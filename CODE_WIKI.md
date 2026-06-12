@@ -1,603 +1,789 @@
-# 装明白 - 装修避坑指南小程序 Code Wiki
+# 装明白 (Zhuang Ming Bai) — Code Wiki
+
+> 装修验收辅助工具 · 让装修过程更透明、更放心
+
+---
+
+## 目录
+
+1. [项目概述](#1-项目概述)
+2. [项目整体架构](#2-项目整体架构)
+3. [技术栈](#3-技术栈)
+4. [Web 前端 (React)](#4-web-前端-react)
+5. [微信小程序 (miniprogram)](#5-微信小程序-miniprogram)
+6. [云函数 (cloudfunctions)](#6-云函数-cloudfunctions)
+7. [数据层](#7-数据层)
+8. [页面路由与导航](#8-页面路由与导航)
+9. [项目运行方式](#9-项目运行方式)
+10. [依赖关系](#10-依赖关系)
+11. [辅助工具脚本](#11-辅助工具脚本)
+
+---
 
 ## 1. 项目概述
 
-### 1.1 项目简介
+**装明白**是一款面向装修业主的验收辅助工具，帮助用户系统化地完成装修各阶段的验收检查，避免施工中被漏项、增项、偷工减料等问题困扰。
 
-**装明白** 是一款面向装修用户的微信小程序，旨在帮助用户在装修过程中识别和规避各类陷阱，提供装修进度管理、费用记账、预算控制等核心功能。
+### 核心功能
 
-### 1.2 核心价值
+| 功能模块 | 说明 |
+|---------|------|
+| **进度管理** | 5大阶段（前期准备→基础工程→面子工程→安装工程→收尾入住），线性推进 |
+| **验收清单** | 6大工种（水电/防水/瓦工/木工/油漆/安装），共65项验收标准，支持快速/详细双模式 |
+| **记账管理** | 记录装修花费，按工种分类统计，支持预算与实际对比 |
+| **工人管理** | 添加/管理各工种工人信息，含报价和阶段关联 |
+| **灵感收集** | 按子阶段收集装修灵感图片 |
+| **知识库** | 装修知识浏览，含术语翻译层 |
+| **参考图对比** | 部分验收项附带合格/不合格参考图片 |
 
-- **避坑指南**: 涵盖水电、防水、瓦工、木工、油漆、安装六大工种，共102项检查点
-- **进度管理**: 10个装修阶段的可视化进度追踪
-- **智能记账**: 装修费用分类统计与预算对比
-- **数据同步**: 支持云端数据同步，多设备数据一致
+### 产品版本
 
-### 1.3 技术栈
-
-| 分类 | 技术 | 版本 |
-|------|------|------|
-| 前端框架 | 微信小程序 | 基础库 2.2.3+ |
-| 后端服务 | 微信云开发 | CloudBase |
-| 数据库 | NoSQL | 文档型数据库 |
-| 开发语言 | JavaScript | ES6+ |
+- **V1.3 (当前)**: 毛坯房装修验收，65项验收标准，4大Tab（进度/验收/记账/我的）
+- **V1.4**: 强化验收流程，增加拍照和备注
+- **V2.0**: 计划支持二手房改造
 
 ---
 
-## 2. 项目架构
-
-### 2.1 整体架构图
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                        微信小程序前端                            │
-├─────────────┬─────────────┬─────────────┬─────────────┬─────────┤
-│   避坑指南   │   装修进度   │    记账     │    我的     │ 预算管理 │
-│  (detect)   │  (progress)  │(bookkeeping)│  (mine)     │ (budget) │
-└──────┬──────┴──────┬──────┴──────┬──────┴──────┬──────┴────┬────┘
-       │             │             │             │           │
-       └─────────────┴─────────────┴─────────────┴───────────┘
-                                │
-                                ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    微信云开发 Cloud Functions                    │
-├─────────────┬─────────────┬─────────────┬─────────────┬─────────┤
-│    user     │   progress  │ bookkeeping │  checklist  │  budget │
-│  用户管理   │   进度管理   │   记账管理   │   清单管理   │ 预算管理 │
-└──────┬──────┴──────┬──────┴──────┬──────┴──────┬──────┴────┬────┘
-       │             │             │             │           │
-       └─────────────┴─────────────┴─────────────┴───────────┘
-                                │
-                                ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                        CloudBase 数据库                          │
-├─────────────┬─────────────┬─────────────┬───────────────────────┤
-│   users     │ bookkeeping │  budgets    │   checklist_results    │
-│  用户表     │   记账表    │   预算表    │      清单结果表        │
-└─────────────┴─────────────┴─────────────┴───────────────────────┘
-```
-
-### 2.2 目录结构
+## 2. 项目整体架构
 
 ```
 zmb_mini/
-├── cloudfunctions/           # 云函数目录
-│   ├── bookkeeping/          # 记账云函数
-│   ├── budget/               # 预算云函数
-│   ├── checklist/            # 清单云函数
-│   ├── common/               # 通用数据云函数
-│   ├── initDB/               # 数据库初始化
-│   ├── progress/             # 进度云函数
-│   ├── quickstartFunctions/  # 快速启动模板
-│   └── user/                 # 用户云函数
-├── miniprogram/              # 小程序前端目录
-│   ├── data/                 # 本地静态数据
-│   │   ├── checklist.js      # 避坑清单数据
-│   │   └── stages.js         # 装修阶段数据
-│   ├── images/               # 图片资源
-│   │   └── icons/            # 图标资源
-│   ├── pages/                # 页面目录
-│   │   ├── bookkeeping/      # 记账页面
-│   │   ├── budget/           # 预算页面
-│   │   ├── checklist/        # 清单页面
-│   │   ├── detect/           # 避坑指南页面
-│   │   ├── mine/             # 个人中心页面
-│   │   ├── progress/         # 进度页面
-│   │   └── profile/          # 个人资料页面
-│   ├── app.js                # 小程序入口文件
-│   ├── app.json              # 小程序配置文件
-│   ├── app.wxss              # 全局样式
-│   └── sitemap.json          # 站点地图
-├── project.config.json       # 项目配置
-└── README.md                 # 项目说明
+├── src/                          # 🟦 Web前端 (React UI原型)
+│   ├── App.tsx                   # 应用主组件 + 底部Tab导航
+│   ├── main.tsx                  # 入口文件
+│   ├── index.css                 # 全局样式 + Tailwind组件层
+│   ├── lib/utils.ts              # 工具函数 (cn)
+│   ├── pages/                    # 页面组件
+│   │   ├── ProgressPage.tsx      # 进度页
+│   │   ├── InspectionPage.tsx    # 验收页
+│   │   ├── BookkeepingPage.tsx   # 记账页
+│   │   └── ProfilePage.tsx       # 个人中心页
+│   └── components/ui/            # 通用UI组件
+│       ├── button.tsx
+│       └── card.tsx
+│
+├── miniprogram/                  # 🟩 微信小程序 (生产应用)
+│   ├── app.js                    # 小程序入口 + 云开发初始化 + 登录/同步
+│   ├── app.json                  # 全局配置 + 页面注册 + TabBar
+│   ├── app.wxss                  # 全局样式
+│   ├── data/                     # 数据层
+│   │   ├── checklist.js          # 65项验收标准数据
+│   │   ├── stages.js             # 5大阶段/子阶段定义 + 装修类型
+│   │   └── preparation.js        # 前期准备阶段数据
+│   ├── pages/                    # 页面模块
+│   │   ├── progress/             # 进度页
+│   │   ├── checklist/            # 验收清单页 + 结果页
+│   │   ├── bookkeeping/          # 记账页
+│   │   ├── budget/               # 预算对比页
+│   │   ├── worker/               # 工人管理页
+│   │   ├── inspiration/          # 灵感收集页
+│   │   ├── knowledge/            # 知识库页
+│   │   ├── reference/            # 参考图页
+│   │   ├── profile/              # 个人资料编辑页
+│   │   └── type-select/          # 装修类型选择页
+│   ├── packageRefA/              # 分包A - 参考图片资源
+│   └── images/                   # 图标资源
+│
+├── cloudfunctions/               # ☁️ 微信云函数
+│   ├── initDB/                   # 数据库初始化
+│   ├── user/                     # 用户登录/资料管理
+│   ├── checklist/                # 验收结果存取
+│   ├── bookkeeping/              # 记账数据CRUD
+│   ├── budget/                   # 预算设置与对比
+│   ├── progress/                 # 进度数据同步
+│   ├── worker/                   # 工人信息管理
+│   ├── inspiration/              # 灵感图片管理
+│   ├── common/                   # 公共常量/枚举
+│   └── quickstartFunctions/      # 快速启动Demo函数
+│
+├── index.html                    # Web入口HTML
+├── vite.config.ts                # Vite构建配置
+├── tailwind.config.ts            # Tailwind CSS配置
+├── tsconfig.json / tsconfig.app.json  # TypeScript配置
+├── postcss.config.js             # PostCSS配置
+├── package.json                  # Web前端依赖
+├── project.config.json           # 微信小程序项目配置
+└── generate_excel.py             # 六维人群画像Excel生成脚本
+```
+
+### 架构图
+
+```
+┌─────────────────────────────────────────────────────┐
+│                   用户终端                            │
+│  ┌──────────────────┐  ┌──────────────────────────┐ │
+│  │  Web浏览器 (React) │  │  微信小程序 (miniprogram) │ │
+│  │  UI原型/演示       │  │  生产应用                  │ │
+│  └──────────────────┘  └──────────┬───────────────┘ │
+└───────────────────────────────────┼──────────────────┘
+                                    │ wx.cloud.callFunction()
+                                    ▼
+┌─────────────────────────────────────────────────────┐
+│           微信云开发 (Tencent CloudBase)              │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐             │
+│  │ 云函数    │ │ 云数据库  │ │ 云存储    │             │
+│  │ user     │ │ users    │ │ 图片/文件 │             │
+│  │ checklist│ │ checklist│ │          │             │
+│  │ bookkeep │ │ bookkeep │ │          │             │
+│  │ budget   │ │ budgets  │ │          │             │
+│  │ progress │ │ stage_pr │ │          │             │
+│  │ worker   │ │ workers  │ │          │             │
+│  │ inspirat.│ │ inspirat.│ │          │             │
+│  └──────────┘ └──────────┘ └──────────┘             │
+└─────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 3. 核心模块详解
+## 3. 技术栈
 
-### 3.1 小程序入口 (app.js)
+### Web前端 (React)
 
-**文件位置**: `miniprogram/app.js`
+| 类别 | 技术 | 版本 |
+|------|------|------|
+| 框架 | React | ^18.3.1 |
+| 构建工具 | Vite | ^6.0.5 |
+| 样式 | Tailwind CSS | ^3.4.17 |
+| 语言 | TypeScript | ~5.6.2 |
+| 图标 | lucide-react | ^0.468.0 |
+| 工具 | class-variance-authority | ^0.7.1 |
+| 工具 | clsx + tailwind-merge | ^2.1.1 / ^2.6.0 |
 
-**核心职责**:
-- 云开发初始化
-- 用户登录流程管理
-- 全局状态管理
-- 云函数调用封装
+### 微信小程序
+
+| 类别 | 技术 |
+|------|------|
+| 框架 | 原生微信小程序 (WXML + WXSS + JS) |
+| 基础库 | 3.16.0 |
+| 云开发 | wx-server-sdk ~2.4.0 |
+| 样式 | rpx 响应式布局 |
+
+### 云函数
+
+| 类别 | 技术 |
+|------|------|
+| 运行时 | Node.js (微信云函数) |
+| SDK | wx-server-sdk ~2.4.0 |
+| 数据库 | 云开发 JSON 文档型数据库 |
+
+---
+
+## 4. Web 前端 (React)
+
+Web前端是一个 **UI原型/演示版本**，用于展示产品设计效果，不连接后端数据。
+
+### 4.1 入口文件
+
+- [main.tsx](file:///workspace/src/main.tsx) — 渲染根组件到 `<div id="root">`
+- [index.html](file:///workspace/index.html) — HTML入口，标题为"装明白 V1.3 - 装修验收辅助工具"
+
+### 4.2 主组件 App.tsx
+
+[App.tsx](file:///workspace/src/App.tsx) — 应用主组件，负责底部Tab导航和页面切换。
+
+**Tab类型定义**:
+```typescript
+type TabType = 'progress' | 'inspection' | 'bookkeeping' | 'profile'
+```
+
+**四个Tab页面**:
+| Tab | 图标 | 组件 | 说明 |
+|-----|------|------|------|
+| 进度 | Home | ProgressPage | 装修阶段进度展示 |
+| 验收 | CheckSquare | InspectionPage | 验收清单检查 |
+| 记账 | Wallet | BookkeepingPage | 花费记录统计 |
+| 我的 | User | ProfilePage | 个人信息与设置 |
+
+### 4.3 页面组件
+
+#### ProgressPage.tsx
+[ProgressPage.tsx](file:///workspace/src/pages/ProgressPage.tsx) — 进度管理页面
+
+- **Stage 接口**: `{ id, name, icon, status, tasks }`
+- **阶段列表**: 设计 → 水电 → 泥木 → 油漆 → 安装
+- **状态**: `current` (进行中) / `completed` (已完成) / `locked` (锁定)
+- **StageDetailPage**: 点击当前阶段进入详情，展示"该做什么/怎么验收/下一步准备"
+
+#### InspectionPage.tsx
+[InspectionPage.tsx](file:///workspace/src/pages/InspectionPage.tsx) — 验收检查页面
+
+- **验收模式**: `quick` (快速验收，仅核心项) / `detailed` (详细验收，全部项)
+- **优先级筛选**: `all` / `core` / `important` / `optional`
+- **InspectionItem 接口**: `{ id, category, name, priority, standard, whyImportant }`
+- **InspectionExecutionPage**: 逐项验收执行界面，含进度条、参考图对比、通行/不合格/跳过按钮
+
+#### BookkeepingPage.tsx
+[BookkeepingPage.tsx](file:///workspace/src/pages/BookkeepingPage.tsx) — 记账管理页面
+
+- **ExpenseRecord 接口**: `{ id, date, category, subcategory, amount, description }`
+- **分类统计**: 硬装/软装/其他支出，含百分比
+- **AddExpensePage**: 记账表单，含金额/分类/子类别/日期
+
+#### ProfilePage.tsx
+[ProfilePage.tsx](file:///workspace/src/pages/ProfilePage.tsx) — 个人中心页面
+
+- **Worker 接口**: `{ id, name, type, phone, rating, reviewCount, ratingDistribution }`
+- **HouseTypeSelector**: 房屋类型选择（毛坯房/二手房）
+- **WorkerDetailPage**: 工人详情，拨打电话，评分分布
+
+### 4.4 UI组件
+
+#### Card
+[card.tsx](file:///workspace/src/components/ui/card.tsx) — 通用卡片组件，提供 `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`
+
+#### Button
+[button.tsx](file:///workspace/src/components/ui/button.tsx) — 通用按钮组件，使用 `class-variance-authority` 实现变体系统：
+
+- **variant**: `default` / `destructive` / `outline` / `secondary` / `ghost` / `link` / `success`
+- **size**: `default` / `sm` / `lg` / `xl` / `icon`
+
+### 4.5 工具函数
+
+[utils.ts](file:///workspace/src/lib/utils.ts) — `cn()` 函数，合并 `clsx` 和 `tailwind-merge`，用于条件化CSS类名。
+
+### 4.6 样式系统
+
+[index.css](file:///workspace/src/index.css) — 定义完整的CSS变量系统和组件样式层：
+
+- **主题色**: 专业蓝色系 (`--primary: 210 100% 56%`)
+- **功能色**: success (绿), warning (黄), info (蓝), destructive (红)
+- **暗色模式**: 通过 `.dark` 类切换
+- **组件样式**: 优先级标签、模式卡片、筛选Tab、验收项卡片、底部导航、浮动按钮、进度条、阶段卡片、评分星星
+
+---
+
+## 5. 微信小程序 (miniprogram)
+
+小程序是项目的**生产应用主体**，包含完整的业务逻辑和数据交互。
+
+### 5.1 应用入口
+
+#### app.js
+[app.js](file:///workspace/miniprogram/app.js) — 小程序生命周期入口
 
 **关键函数**:
 
-| 函数名 | 功能说明 | 参数 | 返回值 |
-|--------|----------|------|--------|
-| `onLaunch()` | 小程序启动时执行，初始化云开发 | 无 | 无 |
-| `login()` | 用户登录，获取openid | 无 | 无（通过回调返回） |
-| `callCloudFunction(name, data)` | 封装云函数调用 | `name`: 云函数名, `data`: 请求参数 | Promise |
+| 函数 | 说明 |
+|------|------|
+| `onLaunch()` | 初始化云开发环境 (`env: cloud1-d0gc2bbth663a7319`)，调用 `login()` |
+| `login()` | 调用 `user` 云函数登录，8秒超时降级为本地模式 |
+| `pullCloudData()` | 启动时从云端拉取进度数据同步到本地 storage |
+| `syncProgressToCloud()` | 将本地进度数据同步到云端 |
+| `callCloudFunction(name, data)` | 封装云函数调用，返回 Promise |
 
-**全局数据结构**:
-
-```javascript
-globalData: {
-  openid: null,      // 用户唯一标识
-  isNew: false,      // 是否新用户
-  userInfo: null,    // 用户信息
-  cloudAvailable: true // 云服务是否可用
-}
-```
-
----
-
-### 3.2 避坑指南模块 (detect)
-
-#### 3.2.1 页面结构
-
-| 页面 | 文件路径 | 功能说明 |
-|------|----------|----------|
-| 首页 | `pages/detect/index` | 展示六大工种入口 |
-| 清单页 | `pages/checklist/checklist` | 具体检查项列表 |
-| 结果页 | `pages/checklist/result` | 检查结果汇总 |
-
-#### 3.2.2 避坑数据结构 (checklist.js)
-
-**文件位置**: `miniprogram/data/checklist.js`
-
-数据包含六大工种：水电、防水、瓦工、木工、油漆、安装
-
-**单项检查点结构**:
-
+**globalData**:
 ```javascript
 {
-  id: "sd_01",                    // 唯一标识
-  name: "强弱电屏蔽管",            // 检查项名称
-  desc: "强电和弱电的线管交叉处...", // 描述
-  level: "red",                   // 风险等级: red/yellow/green
-  reason: "100%增项，不做不合规",   // 风险原因
-  consequence: "信号干扰，网速慢",  // 后果
-  inspection: "检查强弱电交叉处...", // 验收方法
-  quote_aliases: ["弱电屏蔽", ...], // 报价别名
-  common_trap: "报价只列线管不列屏蔽", // 常见陷阱
-  check_suggestion: "强弱电交叉处有没有做屏蔽处理？" // 检查建议
+  openid: null,       // 用户唯一标识
+  isNew: false,       // 是否新用户
+  userInfo: null,     // 用户信息
+  cloudAvailable: true // 云开发是否可用
 }
 ```
 
-**风险等级说明**:
+#### app.json
+[app.json](file:///workspace/miniprogram/app.json) — 全局配置
 
-| 等级 | 标识 | 含义 | 优先级 |
-|------|------|------|--------|
-| red | 🔴 | 必须检查，不做必出问题 | 高 |
-| yellow | 🟡 | 建议检查，大概率增项 | 中 |
-| green | 🟢 | 可选检查，可能增项 | 低 |
+**注册页面**: 16个页面，涵盖进度、验收、记账、工人、灵感、知识库、资料编辑等
 
----
+**分包**:
+- `packageRefA`: 参考图片分包
+- `packageRefB`: 参考图片分包B
 
-### 3.3 装修进度模块 (progress)
+**TabBar**: 4个主要Tab
+| Tab | 路径 | 颜色 |
+|-----|------|------|
+| 进度 | pages/progress/index | #FF6B35 (橙) |
+| 验收 | pages/checklist/checklist | #FF6B35 |
+| 记账 | pages/bookkeeping/index | #FF6B35 |
+| 我的 | pages/mine/index | #FF6B35 |
 
-#### 3.3.1 页面结构
+#### app.wxss
+[app.wxss](file:///workspace/miniprogram/app.wxss) — 全局样式，定义了基础的卡片、按钮、徽章、进度条、空状态等样式，主色为 `#FF6B35` (橙色)。
 
-| 页面 | 文件路径 | 功能说明 |
-|------|----------|----------|
-| 首页 | `pages/progress/index` | 进度总览与阶段切换 |
-| 详情页 | `pages/progress/detail` | 阶段详情与验收标准 |
+### 5.2 数据层
 
-#### 3.3.2 阶段数据结构 (stages.js)
+#### checklist.js — 验收清单核心数据
+[checklist.js](file:///workspace/miniprogram/data/checklist.js) — 项目最核心的数据文件，定义6大工种65项验收标准。
 
-**文件位置**: `miniprogram/data/stages.js`
-
-共10个装修阶段：
-
-| 阶段ID | 阶段名称 | 图标 | 主要任务 |
-|--------|----------|------|----------|
-| 1 | 设计确认 | 📐 | 量房、方案定稿、材料选型 |
-| 2 | 拆改 | 🔨 | 墙体拆除、铲墙皮、砌新墙 |
-| 3 | 水电 | 💡 | 电路水路走向确认、打压测试 |
-| 4 | 防水 | 🚿 | 防水涂料、闭水试验 |
-| 5 | 瓦工 | 🧱 | 地面找平、瓷砖铺贴 |
-| 6 | 木工 | 🪚 | 吊顶龙骨、柜体制作 |
-| 7 | 油漆 | 🎨 | 墙面找平、乳胶漆涂刷 |
-| 8 | 主材安装 | 🚪 | 地板、橱柜、卫浴安装 |
-| 9 | 软装 | 🛋️ | 家具进场、装饰摆放 |
-| 10 | 入住 | 🏠 | 开荒保洁、甲醛检测 |
-
-**阶段数据结构**:
-
+**数据结构**:
 ```javascript
 {
-  id: 1,                          // 阶段ID
-  name: "设计确认",                // 阶段名称
-  icon: "📐",                      // 图标
-  tasks: ["量房确认", "设计方案定稿", ...], // 主要任务
-  inspection: ["尺寸是否准确", ...],       // 验收要点
-  nextPrep: ["预约拆改师傅", ...]         // 下一阶段准备
-}
-```
-
----
-
-### 3.4 记账模块 (bookkeeping)
-
-#### 3.4.1 页面结构
-
-| 页面 | 文件路径 | 功能说明 |
-|------|----------|----------|
-| 首页 | `pages/bookkeeping/index` | 费用汇总与记录列表 |
-| 添加页 | `pages/bookkeeping/add` | 新增记账记录 |
-
-#### 3.4.2 记账记录结构
-
-**云端存储结构**:
-
-```javascript
-{
-  openid: "用户openid",           // 用户标识
-  amount: 2000,                   // 金额（元）
-  category: "主材",               // 分类：主材/辅材/人工/其他
-  trade: "水电",                  // 工种：水电/防水/瓦工/木工/油漆/安装/设计/拆改/软装/其他
-  date: "2024-01-15",            // 日期
-  note: "水管材料",               // 备注
-  brand: "",                     // 品牌（预留）
-  unit_price: 0,                 // 单价（预留）
-  unit: "",                      // 单位（预留）
-  created_at: Date               // 创建时间
-}
-```
-
----
-
-### 3.5 预算模块 (budget)
-
-#### 3.5.1 页面结构
-
-| 页面 | 文件路径 | 功能说明 |
-|------|----------|----------|
-| 设置页 | `pages/budget/set` | 设置各工种预算 |
-| 对比页 | `pages/budget/comparison` | 预算与实际支出对比 |
-
-#### 3.5.2 预算数据结构
-
-**预算设置结构**:
-
-```javascript
-{
-  trade_budgets: {
-    "水电": 50000,
-    "防水": 8000,
-    "瓦工": 15000,
-    // ... 其他工种
-  },
-  total_budget: 150000,          // 总预算
-  created_at: Date,               // 创建时间
-  updated_at: Date                // 更新时间
-}
-```
-
-**预算对比结果结构**:
-
-```javascript
-{
-  total_budget: 150000,          // 总预算
-  total_spent: 85000,             // 总支出
-  trades: [
-    { trade: "水电", budget: 50000, spent: 42000, percentage: 84, status: "yellow" },
-    // ... 其他工种
-  ]
-}
-```
-
-**状态说明**:
-
-| 状态 | 条件 | 含义 |
-|------|------|------|
-| green | 支出 < 80%预算 | 正常 |
-| yellow | 80% ≤ 支出 < 100%预算 | 接近预算 |
-| red | 支出 ≥ 100%预算 | 超支 |
-
----
-
-## 4. 云函数详解
-
-### 4.1 用户云函数 (user)
-
-**文件位置**: `cloudfunctions/user/index.js`
-
-**功能列表**:
-
-| 操作类型 | 函数 | 功能说明 |
-|----------|------|----------|
-| login | `login(openid)` | 用户登录，新用户自动创建 |
-| getProfile | `getProfile(openid)` | 获取用户信息 |
-| updateProfile | `updateProfile(openid, event)` | 更新用户信息 |
-
-**用户表结构**:
-
-```javascript
-{
-  openid: "用户唯一标识",
-  nickName: "",                  // 昵称
-  avatarUrl: "",                 // 头像URL
-  city: "杭州",                  // 城市
-  area: 0,                       // 房屋面积（㎡）
-  house_age: "",                 // 房龄：新房/5年内/10年内/老房
-  tier: "",                      // 装修档次：简装/精装/豪装
-  current_stage: 1,              // 当前装修阶段
-  total_budget: 0,               // 总预算
-  created_at: Date,              // 创建时间
-  updated_at: Date               // 更新时间
-}
-```
-
-### 4.2 进度云函数 (progress)
-
-**文件位置**: `cloudfunctions/progress/index.js`
-
-**功能列表**:
-
-| 操作类型 | 函数 | 功能说明 |
-|----------|------|----------|
-| getStatus | `getStatus(openid)` | 获取当前进度状态 |
-| completeStage | `completeStage(openid, event)` | 完成指定阶段 |
-| resetData | `resetProgressData(openid)` | 重置进度数据 |
-
-### 4.3 记账云函数 (bookkeeping)
-
-**文件位置**: `cloudfunctions/bookkeeping/index.js`
-
-**功能列表**:
-
-| 操作类型 | 函数 | 功能说明 |
-|----------|------|----------|
-| add | `addRecord(openid, event)` | 添加记账记录 |
-| list | `listRecords(openid, event)` | 获取记录列表（分页） |
-| summary | `getSummary(openid)` | 获取费用汇总（今日/本月/总计） |
-| resetData | `resetBookkeepingData(openid)` | 重置记账数据 |
-
-### 4.4 预算云函数 (budget)
-
-**文件位置**: `cloudfunctions/budget/index.js`
-
-**功能列表**:
-
-| 操作类型 | 函数 | 功能说明 |
-|----------|------|----------|
-| set | `setBudget(openid, event)` | 设置预算 |
-| getComparison | `getComparison(openid)` | 获取预算与支出对比 |
-| resetData | `resetBudgetData(openid)` | 重置预算数据 |
-
-### 4.5 清单云函数 (checklist)
-
-**文件位置**: `cloudfunctions/checklist/index.js`
-
-**功能列表**:
-
-| 操作类型 | 函数 | 功能说明 |
-|----------|------|----------|
-| getList | `getList(event)` | 获取清单数据（返回工种名） |
-| saveResult | `saveResult(openid, event)` | 保存检查结果 |
-| resetData | `resetData(openid)` | 重置清单数据 |
-
-### 4.6 通用数据云函数 (common)
-
-**文件位置**: `cloudfunctions/common/index.js`
-
-**功能**: 返回系统通用配置数据
-
-**返回数据结构**:
-
-```javascript
-{
-  trades: ["水电", "防水", "瓦工", "木工", "油漆", "安装", "设计", "拆改", "软装", "其他"],
-  categories: ["主材", "辅材", "人工", "其他"],
-  houseAges: ["新房", "5年内", "10年内", "老房"],
-  tiers: ["简装", "精装", "豪装"]
-}
-```
-
----
-
-## 5. 数据库设计
-
-### 5.1 集合列表
-
-| 集合名 | 用途 | 说明 |
-|--------|------|------|
-| users | 用户信息 | 存储用户基本信息和装修状态 |
-| bookkeeping | 记账记录 | 存储每笔装修支出记录 |
-| budgets | 预算设置 | 存储各工种预算分配 |
-| checklist_results | 清单结果 | 存储避坑清单检查结果 |
-
-### 5.2 数据库权限策略
-
-| 集合 | 读写权限 | 说明 |
-|------|----------|------|
-| users | 仅创建者可读写 | 保护用户隐私 |
-| bookkeeping | 仅创建者可读写 | 用户数据隔离 |
-| budgets | 仅创建者可读写 | 用户数据隔离 |
-| checklist_results | 仅创建者可读写 | 用户数据隔离 |
-
----
-
-## 6. 数据流转流程
-
-### 6.1 用户登录流程
-
-```
-小程序启动 → app.onLaunch() → wx.cloud.init() → 调用 user 云函数 → 获取 openid → 更新 globalData
-                                                                           ↓
-                                                          检查用户是否存在 → 新用户创建记录
-                                                                           ↓
-                                                          触发 loginCallback 回调
-```
-
-### 6.2 进度更新流程
-
-```
-用户点击「完成阶段」→ 确认对话框 → 调用 progress 云函数 → 更新 users.current_stage
-                                                              ↓
-                                                         更新本地存储 currentStage
-                                                              ↓
-                                                         刷新页面显示
-```
-
-### 6.3 记账流程
-
-```
-用户填写表单 → 调用 bookkeeping 云函数 → 保存到 bookkeeping 集合
-                                                         ↓
-                                                    更新用户本地存储
-                                                         ↓
-                                                    刷新首页汇总数据
-```
-
-### 6.4 避坑清单检查流程
-
-```
-选择工种 → 加载 checklist.js 数据 → 用户勾选检查项 → 保存到本地存储
-                                                      ↓
-                                                 点击「查看结果」→ 跳转到结果页
-                                                      ↓
-                                                 调用 checklist 云函数保存结果
-```
-
----
-
-## 7. 项目运行与部署
-
-### 7.1 开发环境配置
-
-**前提条件**:
-- 安装微信开发者工具
-- 注册微信小程序账号
-- 开通云开发服务
-
-**配置步骤**:
-
-1. 打开微信开发者工具，导入项目
-2. 在 `miniprogram/app.js` 中配置云开发环境ID:
-   ```javascript
-   wx.cloud.init({
-     env: "your-env-id",  // 替换为实际环境ID
-     traceUser: true,
-   });
-   ```
-3. 创建云开发环境，配置数据库集合权限
-
-### 7.2 云函数部署
-
-**手动部署**:
-```bash
-# 在微信开发者工具中右键云函数文件夹
-# 选择「上传并部署：云端安装依赖」
-```
-
-**自动部署脚本**:
-```bash
-# 使用 uploadCloudFunction.sh 脚本
-sh uploadCloudFunction.sh
-```
-
-### 7.3 本地开发模式
-
-当云开发不可用时，系统自动切换到本地模式：
-
-```javascript
-// app.js 中的降级处理
-if (!wx.cloud) {
-  this.globalData.openid = "local_dev_user";
-  this.globalData.cloudAvailable = false;
-}
-```
-
-本地数据存储使用 `wx.setStorageSync()` / `wx.getStorageSync()`。
-
----
-
-## 8. 核心设计模式
-
-### 8.1 数据同步策略
-
-**策略**: 本地缓存 + 云端同步
-
-```
-┌─────────────────────┐          ┌─────────────────────┐
-│      小程序前端      │          │       云数据库       │
-├─────────────────────┤          ├─────────────────────┤
-│  wx.setStorageSync  │ ←─────── │   db.collection     │
-│      (本地缓存)      │          │      (云端存储)      │
-└─────────────────────┘          └─────────────────────┘
-         │                                  │
-         └──────────────────────────────────┘
-                  定时/事件触发同步
-```
-
-**同步时机**:
-- 页面显示时 (`onShow`)
-- 数据修改后
-- 网络恢复后
-
-### 8.2 错误处理机制
-
-**网络错误处理**:
-- 云函数调用失败时自动降级到本地模式
-- 8秒超时自动切换本地模式
-- 错误日志输出到控制台
-
-**数据一致性保障**:
-- 本地存储作为临时缓存
-- 云端数据作为权威来源
-- 冲突时以云端数据为准
-
----
-
-## 9. 未来规划
-
-### 9.1 功能迭代路线图
-
-| 版本 | 功能 | 状态 |
-|------|------|------|
-| V1.0 | 避坑指南、进度管理、基础记账 | ✅ 已完成 |
-| V2.0 | 智能预算建议、AI助手 | ⏳ 开发中 |
-| V3.0 | 装修社区、案例分享 | 📋 规划中 |
-
-### 9.2 技术优化方向
-
-- 引入状态管理（如 Redux 或 MobX）
-- 添加数据统计分析模块
-- 支持离线数据同步
-- 优化首屏加载性能
-
----
-
-## 附录：核心配置文件
-
-### app.json 页面路由
-
-```json
-{
-  "pages": [
-    "pages/detect/index",      // 避坑指南首页
-    "pages/progress/index",    // 进度首页
-    "pages/bookkeeping/index", // 记账首页
-    "pages/mine/index",        // 个人中心
-    "pages/checklist/checklist",
-    "pages/checklist/result",
-    "pages/progress/detail",
-    "pages/bookkeeping/add",
-    "pages/budget/comparison",
-    "pages/budget/set",
-    "pages/profile/edit"
-  ],
-  "tabBar": {
-    "list": [
-      { "pagePath": "pages/detect/index", "text": "避坑指南" },
-      { "pagePath": "pages/progress/index", "text": "装修进度" },
-      { "pagePath": "pages/bookkeeping/index", "text": "记账" },
-      { "pagePath": "pages/mine/index", "text": "我的" }
-    ]
+  "工种名": {
+    icon: "💡",
+    summary: "概述",
+    items: [{
+      id: "sd_01",           // 唯一标识
+      name: "验收项名称",
+      desc: "通俗解释",
+      priority: "core",       // core/important/optional
+      why_core: "为什么必须做",
+      inspect_method: "检测方法",
+      common_problem: "常见坑点",
+      reference_images: []   // 参考图文件名
+    }]
   }
 }
 ```
 
+**各工种核心项数量**:
+| 工种 | 核心项 | 重要项 | 可选项 | 总计 |
+|------|--------|--------|--------|------|
+| 水电 | 7 | 5 | 3 | 15 |
+| 防水 | 5 | 3 | 2 | 10 |
+| 瓦工 | 6 | 4 | 2 | 12 |
+| 木工 | 5 | 3 | 2 | 10 |
+| 油漆 | 5 | 3 | 2 | 10 |
+| 安装 | 4 | 3 | 1 | 8 |
+| **合计** | **32** | **21** | **12** | **65** |
+
+#### stages.js — 阶段定义
+[stages.js](file:///workspace/miniprogram/data/stages.js) — 装修阶段与子阶段定义
+
+**装修类型**:
+| 类型 | ID | 说明 |
+|------|-----|------|
+| 毛坯房装修 | rough | MVP支持 |
+| 二手房翻新 | second | MVP支持，含拆旧和换窗 |
+| 局部装修 | partial | ⏳ 延后 |
+| 精装房改造 | luxury | ⏳ 延后 |
+
+**5大阶段**:
+| 阶段 | 子阶段 | 说明 |
+|------|--------|------|
+| 前期准备 | 精细验房、设计方案确认、物业报备 | 开工前准备 |
+| 基础工程 | 拆改、换窗、水电、防水、瓦工 | 隐蔽工程核心 |
+| 面子工程 | 木工、油漆 | 可见效果 |
+| 安装工程 | 吊顶、橱柜、木门、地板、灯具、卫浴 | 主材安装 |
+| 收尾入住 | 保洁、通风、软装 | 入住前收尾 |
+
+**`getStages(type)`**: 根据装修类型返回不同的阶段配置，毛坯房会移除 `second_only` 的子阶段。
+
+#### preparation.js — 前期准备数据
+[preparation.js](file:///workspace/miniprogram/data/preparation.js) — 前期准备阶段的任务清单
+
+**3个子阶段**:
+- sub_yf (精细验房): 6项检查任务
+- sub_sj (设计方案确认): 5项确认任务
+- sub_wy (物业报备): 4项办理任务
+
+**关键函数**:
+- `getSubStagesWithStatus()`: 获取带完成状态的子阶段列表
+- `toggleItem(itemId)`: 切换事项完成状态，自动同步到云端
+- `isAllCompleted()`: 检查是否全部完成
+
+### 5.3 页面模块
+
+#### 进度页 (progress/)
+[progress/index.js](file:///workspace/miniprogram/pages/progress/index.js) — 装修进度管理核心页面
+
+- **onLoad**: 检查装修类型，未选择则跳转选择页
+- **initProgress(type)**: 根据装修类型和存储的进度位置初始化页面数据
+- **loadCloudProgress()**: 从云端加载进度数据
+- **goToDetail()**: 跳转到子阶段详情页
+- **goToChecklist()**: 跳转到验收清单页
+- **goToInspiration()**: 跳转到灵感收集页
+- **goToWorker()**: 跳转到工人管理页
+
+#### 验收清单页 (checklist/)
+[checklist/checklist.js](file:///workspace/miniprogram/pages/checklist/checklist.js) — 验收清单交互页面
+
+- **双模式**: `quick` (快速验收，仅核心项) / `detailed` (详细验收，全部项)
+- **筛选**: 按优先级 `all` / `core` / `important` / `optional` 筛选
+- **三值勾选**: 通过 / 有问题 / 不确定
+- **拍照取证**: 支持拍照上传（最多3张）
+- **备注**: 可为问题项添加备注
+- **结果保存**: 本地存储 + 云端同步
+- **进度推进**: 验收完成后自动推进到下一子阶段
+
+[checklist/result.js](file:///workspace/miniprogram/pages/checklist/result.js) — 验收结果页
+
+- 展示漏项、不确定项、已通过项
+- 漏项附带预估价格范围
+- 复制确认清单到剪贴板
+- 支持继续检查
+
+#### 记账页 (bookkeeping/)
+[bookkeeping/index.js](file:///workspace/miniprogram/pages/bookkeeping/index.js) — 记账主页
+
+- 显示今日/本月/总计花费
+- 最近10条记录
+- 本地数据 + 云端数据双重加载
+
+#### 预算页 (budget/)
+- **set**: 设置各工种预算和总预算
+- **comparison**: 预算与实际花费对比，状态用绿/黄/红标识
+
+#### 工人管理页 (worker/)
+- **index**: 工人列表，按状态筛选
+- **add**: 添加工人（姓名/工种/电话/来源/报价/备注）
+- **detail**: 工人详情查看
+
+#### 灵感收集页 (inspiration/)
+- **index**: 按子阶段查看灵感图片
+- **add**: 添加灵感（图片/备注/来源）
+
+#### 知识库页 (knowledge/)
+- **index**: 知识列表
+- **detail**: 知识详情
+
+#### 参考图页 (reference/)
+- 展示合格/不合格参考图片对比
+
 ---
 
-**文档版本**: v1.0  
-**生成时间**: 2024年  
-**项目状态**: 持续开发中
+## 6. 云函数 (cloudfunctions)
+
+所有云函数统一使用 `wx-server-sdk ~2.4.0`，通过 `cloud.DYNAMIC_CURRENT_ENV` 获取当前环境。
+
+### 6.1 initDB — 数据库初始化
+[initDB/index.js](file:///workspace/cloudfunctions/initDB/index.js)
+
+- 自动创建4个核心集合: `users`, `bookkeeping`, `budgets`, `checklist_results`
+- 返回各集合的初始化状态
+
+### 6.2 user — 用户管理
+[user/index.js](file:///workspace/cloudfunctions/user/index.js)
+
+| 操作 | 类型 | 说明 |
+|------|------|------|
+| `login` | type: "login" | 获取openid，新用户自动创建记录 |
+| `getProfile` | type: "getProfile" | 获取用户资料 |
+| `updateProfile` | type: "updateProfile" | 更新用户资料（昵称/头像/城市/面积/房龄/档次） |
+
+**用户数据结构**:
+```javascript
+{
+  openid, nickName, avatarUrl, city, area,
+  house_age, tier, current_stage, total_budget,
+  created_at, updated_at
+}
+```
+
+### 6.3 checklist — 验收结果管理
+[checklist/index.js](file:///workspace/cloudfunctions/checklist/index.js)
+
+| 操作 | 类型 | 说明 |
+|------|------|------|
+| `getList` | type: "getList" | 获取清单数据 |
+| `saveResult` | type: "saveResult" | 保存验收结果（checked/unchecked/uncertain三分类） |
+| `resetData` | type: "resetData" | 重置当前用户所有验收数据 |
+
+### 6.4 bookkeeping — 记账管理
+[bookkeeping/index.js](file:///workspace/cloudfunctions/bookkeeping/index.js)
+
+| 操作 | 类型 | 说明 |
+|------|------|------|
+| `add` | type: "add" | 添加记账记录 |
+| `list` | type: "list" | 分页查询记录（默认20条/页） |
+| `summary` | type: "summary" | 汇总统计（今日/本月/总计/按工种） |
+| `resetData` | type: "resetData" | 重置记账数据 |
+
+**记账记录数据结构**:
+```javascript
+{
+  openid, amount, category, trade, date,
+  note, brand, unit_price, unit, created_at
+}
+```
+
+### 6.5 budget — 预算管理
+[budget/index.js](file:///workspace/cloudfunctions/budget/index.js)
+
+| 操作 | 类型 | 说明 |
+|------|------|------|
+| `set` | type: "set" | 设置各工种预算和总预算 |
+| `getComparison` | type: "getComparison" | 获取预算与实际花费对比 |
+| `resetData` | type: "resetData" | 重置预算数据 |
+
+**对比状态**: `green` (<80%) / `yellow` (80-100%) / `red` (>100%)
+
+### 6.6 progress — 进度同步
+[progress/index.js](file:///workspace/cloudfunctions/progress/index.js)
+
+| 操作 | action | 说明 |
+|------|--------|------|
+| `getProgress` | getProgress | 获取当前用户进度 |
+| `updateProgress` | updateProgress | 更新进度（阶段/子阶段/装修类型） |
+| `completeSubStage` | completeSubStage | 标记子阶段为已完成 |
+| `syncAllData` | syncAllData | 一次性同步所有进度数据 |
+| `getAllData` | getAllData | 获取所有进度数据（启动时拉取） |
+
+### 6.7 worker — 工人管理
+[worker/index.js](file:///workspace/cloudfunctions/worker/index.js)
+
+| 操作 | action | 说明 |
+|------|--------|------|
+| `list` | list | 按状态筛选工人列表 |
+| `add` | add | 添加工人 |
+| `update` | update | 更新工人信息 |
+| `delete` | delete | 删除工人 |
+
+**工人数据结构**:
+```javascript
+{
+  openid, name, trade, phone, source,
+  quotePrice, note, portfolio, relatedStages,
+  status: 'candidate', rating, createdAt, updatedAt
+}
+```
+
+### 6.8 inspiration — 灵感管理
+[inspiration/index.js](file:///workspace/cloudfunctions/inspiration/index.js)
+
+| 操作 | action | 说明 |
+|------|--------|------|
+| `list` | list | 按子阶段筛选灵感列表 |
+| `add` | add | 添加灵感（图片/备注/来源） |
+| `delete` | delete | 删除灵感 |
+
+### 6.9 common — 公共常量
+[common/index.js](file:///workspace/cloudfunctions/common/index.js)
+
+- 工种列表: 水电、防水、瓦工、木工、油漆、安装、设计、拆改、软装、其他
+- 分类: 主材、辅材、人工、其他
+- 房龄: 新房、5年内、10年内、老房
+- 档次: 简装、精装、豪装
+
+### 6.10 quickstartFunctions — 快速启动Demo
+[quickstartFunctions/index.js](file:///workspace/cloudfunctions/quickstartFunctions/index.js) — 云开发模板Demo函数，包含获取openid、小程序码、集合CRUD操作等示例。
+
+---
+
+## 7. 数据层
+
+### 7.1 本地存储 (wx.Storage)
+
+小程序使用本地存储缓存关键数据，支持离线使用：
+
+| Key | 类型 | 说明 |
+|-----|------|------|
+| `decoration_type` | string | 装修类型 |
+| `currentStageIndex` | number | 当前阶段索引 |
+| `currentSubIndex` | number | 当前子阶段索引 |
+| `progress_start_date` | string | 进度开始日期 |
+| `prep_completed_items` | array | 前期准备已完成项ID |
+| `completedSubs` | array | 已完成的子阶段ID列表 |
+| `checklist_results_{trade}` | string(JSON) | 各工种验收结果 |
+| `checkResults` | object | 全局验收结果汇总 |
+| `bookkeepingRecords` | array | 本地记账记录 |
+| `bookkeepingSummary` | object | 记账汇总缓存 |
+
+### 7.2 云数据库集合
+
+| 集合名 | 说明 | 主要字段 |
+|--------|------|----------|
+| `users` | 用户信息 | openid, nickName, city, area, house_age, tier, total_budget |
+| `bookkeeping` | 记账记录 | openid, amount, category, trade, date, note |
+| `budgets` | 预算设置 | openid, trade_budgets, total_budget |
+| `checklist_results` | 验收结果 | openid, trade, checked_ids, unchecked_ids, uncertain_ids |
+| `stage_progress` | 进度状态 | openid, currentStageIndex, currentSubIndex, completedSubs |
+| `workers` | 工人信息 | openid, name, trade, phone, quotePrice, status |
+| `inspirations` | 灵感记录 | openid, subId, images, note, source |
+
+---
+
+## 8. 页面路由与导航
+
+### 小程序页面路由
+
+```
+TabBar页面:
+  ├── pages/progress/index        → 进度
+  ├── pages/checklist/checklist   → 验收
+  ├── pages/bookkeeping/index     → 记账
+  └── pages/mine/index            → 我的
+
+子页面 (navigateTo):
+  ├── pages/type-select/index     → 装修类型选择
+  ├── pages/progress/detail       → 阶段详情
+  ├── pages/checklist/result      → 验收结果
+  ├── pages/bookkeeping/add       → 添加记账
+  ├── pages/budget/set            → 预算设置
+  ├── pages/budget/comparison     → 预算对比
+  ├── pages/worker/index          → 工人列表
+  ├── pages/worker/add            → 添加工人
+  ├── pages/worker/detail         → 工人详情
+  ├── pages/inspiration/index     → 灵感列表
+  ├── pages/inspiration/add       → 添加灵感
+  ├── pages/knowledge/index       → 知识库
+  ├── pages/knowledge/detail      → 知识详情
+  ├── pages/reference/index       → 参考图
+  └── pages/profile/edit          → 资料编辑
+
+分包:
+  └── packageRefA/pages/reference/index → 参考图分包
+```
+
+### 用户流转路径
+
+```
+启动 → [未选装修类型] → type-select → progress/index
+     → [已选装修类型] → progress/index (直接)
+     
+progress/index → detail → [前期准备] → 准备清单
+              → detail → [施工阶段] → 阶段详情
+              → checklist/checklist → result
+              → inspiration/index
+              → worker/index
+              
+checklist/checklist → result → progress/index
+bookkeeping/index → add → budget/comparison
+```
+
+---
+
+## 9. 项目运行方式
+
+### 9.1 Web前端 (React)
+
+**环境要求**: Node.js 18+
+
+```bash
+# 安装依赖
+npm install
+
+# 开发模式运行
+npm run dev
+
+# 构建生产版本
+npm run build
+
+# 预览构建结果
+npm run preview
+```
+
+**注意**: 根目录 `package.json` 是微信小程序 Node 项目的配置，Web前端的实际依赖配置在 `package-副本20260607103806.json` 中。运行Web前端时需要先恢复该文件为 `package.json`。
+
+**Web前端依赖** (来自 `package-副本20260607103806.json`):
+```json
+{
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.468.0",
+    "tailwind-merge": "^2.6.0",
+    "tailwindcss-animate": "^1.0.7"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "~5.6.2",
+    "vite": "^6.0.5"
+  }
+}
+```
+
+### 9.2 微信小程序
+
+**环境要求**: 微信开发者工具 (基础库 3.16.0+)
+
+1. 打开微信开发者工具
+2. 导入项目，选择 `/workspace` 目录
+3. 填写 AppID: `wx1b592138bf44886e`
+4. 云开发环境ID: `cloud1-d0gc2bbth663a7319`
+
+**云函数部署**:
+```bash
+# 使用 uploadCloudFunction.sh 脚本
+# 或通过微信开发者工具手动上传每个云函数
+```
+
+**项目配置**:
+- [project.config.json](file:///workspace/project.config.json): 小程序根目录 `miniprogram/`，云函数目录 `cloudfunctions/`
+- [project.private.config.json](file:///workspace/project.private.config.json): 私有配置覆盖
+
+### 9.3 辅助脚本
+
+**generate_excel.py**: 生成六维人群画像分析Excel文件
+```bash
+python generate_excel.py
+```
+生成7个工作表：生活场景维度、人群身份维度、年龄阶段维度、核心痛点维度、情绪记忆维度、行动障碍维度、用户优先级矩阵。
+
+---
+
+## 10. 依赖关系
+
+### 10.1 模块依赖图
+
+```
+miniprogram/app.js
+  ├── data/stages.js          (阶段定义)
+  ├── data/preparation.js     (准备阶段数据)
+  ├── data/checklist.js       (验收清单数据)
+  └── cloudfunctions/*        (通过 wx.cloud.callFunction)
+
+pages/progress/index.js
+  ├── data/stages.js
+  └── data/preparation.js
+
+pages/checklist/checklist.js
+  └── data/checklist.js
+
+pages/checklist/result.js
+  └── data/checklist.js
+
+cloudfunctions/budget/index.js
+  └── cloudfunctions/bookkeeping/  (间接：读取bookkeeping集合)
+```
+
+### 10.2 数据流
+
+```
+用户操作 → 小程序页面
+              ↓
+        wx.Storage (本地缓存)
+              ↓
+        app.callCloudFunction()
+              ↓
+          云函数层
+              ↓
+         云数据库 (持久化)
+              ↓
+         app.pullCloudData() (启动时同步回本地)
+```
+
+### 10.3 同步机制
+
+- **写操作**: 页面 → 本地Storage → 异步调用云函数写入云端
+- **读操作**: 先读本地缓存，再异步拉取云端数据覆盖
+- **降级策略**: 云函数不可用时，完全使用本地Storage，openid 设为 `local_dev_user`
+
+---
+
+## 11. 辅助工具脚本
+
+| 文件 | 说明 |
+|------|------|
+| [generate_excel.py](file:///workspace/generate_excel.py) | 生成六维人群画像分析Excel (7个Sheet) |
+| [uploadCloudFunction.sh](file:///workspace/uploadCloudFunction.sh) | 云函数批量部署脚本 |
+| [generate_reference_images.ps1](file:///workspace/generate_reference_images.ps1) | 参考图生成脚本 (PowerShell) |
+
+---
+
+## 附录：项目文档索引
+
+项目根目录包含大量产品设计和运营文档，以下是关键文档：
+
+| 文档 | 说明 |
+|------|------|
+| 装明白-V1.3-PRD.md | V1.3 产品需求文档 |
+| 装明白-V1.4-PRD.md | V1.4 产品需求文档 |
+| 装明白-V1.3-产品方案书.md | V1.3 产品方案 |
+| 装明白-V1.2-产品方案书.md | V1.2 产品方案 |
+| 装明白-6工种必做项清单.md | 验收清单说明 |
+| 装明白-技术架构分析V1.md | 技术架构分析 |
+| 装明白-六维人群画像分析.xlsx | 人群画像Excel |
+| 前期准备阶段-专项设计方案.md | 前期准备设计 |
+| 装明白-产品成长日记-20260607.md | 产品开发日志 |
+| 装明白-小红书种草文案合集15篇.md | 运营文案 |
+| 装明白-V1.3-UI效果图说明.md | UI效果图说明 |
+| 杭州锚点项目数据采集表.md | 市场数据 |
+| 翻译层内容参考-65项.md | 验收项翻译参考 |
