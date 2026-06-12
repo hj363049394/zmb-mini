@@ -1,0 +1,53 @@
+<view class="container">
+  <privacy-popup />
+  <view class="form-section">
+    <!-- 选择阶段 -->
+    <view class="form-item">
+      <text class="form-label">选择阶段</text>
+      <picker class="form-picker" range="{{stageOptions}}" range-key="name" value="{{stageIndex}}" bindchange="bindStageChange">
+        <view class="picker-value {{stage ? '' : 'placeholder'}}">
+          {{stage ? stageName : '请选择阶段'}}
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 上传图片 -->
+    <view class="form-item">
+      <text class="form-label">上传图片（最多9张）</text>
+      <view class="image-grid">
+        <view class="image-item" wx:for="{{images}}" wx:key="*this">
+          <image class="image-preview" src="{{item}}" mode="aspectFill" data-url="{{item}}" bindtap="previewImage"></image>
+          <view class="image-del" data-index="{{index}}" bindtap="deleteImage">✕</view>
+        </view>
+        <view class="image-add" bindtap="chooseImage" wx:if="{{images.length < 9}}">
+          <text class="image-add-icon">+</text>
+          <text class="image-add-text">添加图片</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 备注 -->
+    <view class="form-item">
+      <text class="form-label">备注</text>
+      <textarea class="form-textarea" placeholder="描述一下灵感（最多50字）" maxlength="50" value="{{note}}" bindinput="bindNoteInput"></textarea>
+      <text class="form-count">{{note.length}}/50</text>
+    </view>
+
+    <!-- 来源 -->
+    <view class="form-item">
+      <text class="form-label">来源</text>
+      <picker class="form-picker" range="{{sourceOptions}}" value="{{sourceIndex}}" bindchange="bindSourceChange">
+        <view class="picker-value {{source ? '' : 'placeholder'}}">
+          {{source || '请选择来源'}}
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+  </view>
+
+  <!-- 保存按钮 -->
+  <view class="form-actions">
+    <button class="btn-save" bindtap="save">保存</button>
+  </view>
+</view>

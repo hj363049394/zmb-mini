@@ -1,0 +1,172 @@
+/* 顶部Tab */
+.tab-bar {
+  display: flex;
+  background: #fff;
+  border-bottom: 0.5px solid #f0f0f0;
+}
+
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 14px 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: #999;
+  position: relative;
+}
+
+.tab-item.active {
+  color: #ff6b35;
+  font-weight: 700;
+}
+
+.tab-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 3px;
+  background: #ff6b35;
+  border-radius: 2px;
+}
+
+.tab-badge {
+  display: inline-block;
+  font-size: 10px;
+  background: #ff6b35;
+  color: #fff;
+  padding: 0 6px;
+  border-radius: 10px;
+  margin-left: 4px;
+  line-height: 1.6;
+  vertical-align: middle;
+}
+
+/* 工人列表 */
+.worker-list {
+  padding: 12px 16px 80px;
+}
+
+.worker-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.worker-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.worker-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff6b35, #ff8f5e);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.worker-basic {
+  flex: 1;
+  min-width: 0;
+}
+
+.worker-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a1a1a;
+  display: block;
+}
+
+.worker-trade-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.worker-trade {
+  font-size: 12px;
+  color: #ff6b35;
+  background: #fff0e6;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.worker-rating {
+  display: flex;
+  gap: 1px;
+}
+
+.star {
+  font-size: 12px;
+  color: #F39C12;
+}
+
+.worker-call {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e6faf3;
+  border-radius: 50%;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.worker-meta {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.meta-tag {
+  font-size: 11px;
+  color: #888;
+  background: #f5f5f5;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.price-tag {
+  color: #D63031;
+  background: #ffeaea;
+}
+
+/* 悬浮添加按钮 */
+.fab {
+  position: fixed;
+  right: 20px;
+  bottom: 40px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff6b35, #ff8f5e);
+  color: #fff;
+  font-size: 28px;
+  font-weight: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(255, 107, 53, 0.4);
+  z-index: 10;
+}
+
+.fab:active {
+  opacity: 0.9;
+  transform: scale(0.95);
+}

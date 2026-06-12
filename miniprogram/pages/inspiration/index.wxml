@@ -1,0 +1,52 @@
+<view class="container">
+  <!-- 顶部操作栏 -->
+  <view class="top-bar">
+    <button class="btn-add" bindtap="addInspiration">+ 添加灵感图</button>
+  </view>
+
+  <!-- 阶段筛选 -->
+  <scroll-view class="stage-tabs" scroll-x enable-flex>
+    <view class="stage-tab {{currentStage === item.id ? 'active' : ''}}" wx:for="{{stageOptions}}" wx:key="id" data-stage="{{item.id}}" bindtap="switchStage">{{item.name}}</view>
+  </scroll-view>
+
+  <!-- 瀑布流列表 -->
+  <view class="inspiration-content" wx:if="{{groupedInspirations.length > 0}}">
+    <view class="insp-group" wx:for="{{groupedInspirations}}" wx:key="name">
+      <view class="group-header">{{item.name}}</view>
+      <view class="waterfall">
+        <view class="waterfall-col">
+          <view class="insp-card" wx:for="{{item.items}}" wx:for-item="insp" wx:key="id" wx:if="{{index % 2 === 0}}"
+            data-id="{{insp.id}}" bindlongpress="deleteInspiration">
+            <image class="insp-img" src="{{insp.images[0]}}" mode="widthFix" data-url="{{insp.images[0]}}" data-urls="{{insp.images}}" bindtap="previewImage"></image>
+            <view class="insp-info">
+              <text class="insp-note" wx:if="{{insp.note}}">{{insp.note}}</text>
+              <view class="insp-bottom">
+                <view class="source-tag" wx:if="{{insp.source}}">{{insp.source}}</view>
+                <view class="insp-share" data-item="{{insp}}" bindtap="shareToWorker">分享</view>
+              </view>
+            </view>
+          </view>
+        </view>
+        <view class="waterfall-col">
+          <view class="insp-card" wx:for="{{item.items}}" wx:for-item="insp" wx:key="id" wx:if="{{index % 2 === 1}}"
+            data-id="{{insp.id}}" bindlongpress="deleteInspiration">
+            <image class="insp-img" src="{{insp.images[0]}}" mode="widthFix" data-url="{{insp.images[0]}}" data-urls="{{insp.images}}" bindtap="previewImage"></image>
+            <view class="insp-info">
+              <text class="insp-note" wx:if="{{insp.note}}">{{insp.note}}</text>
+              <view class="insp-bottom">
+                <view class="source-tag" wx:if="{{insp.source}}">{{insp.source}}</view>
+                <view class="insp-share" data-item="{{insp}}" bindtap="shareToWorker">分享</view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{groupedInspirations.length === 0}}">
+    <text class="empty-state-icon">💡</text>
+    <text class="empty-state-text">还没有灵感图，点击上方按钮添加</text>
+  </view>
+</view>

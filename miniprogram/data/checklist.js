@@ -1,0 +1,688 @@
+module.exports = {
+  "水电": {
+    icon: "💡",
+    summary: "隐蔽工程，后期无法补救",
+    items: [
+      {
+        id: "sd_01",
+        name: "冷热水管间距≥15cm",
+        desc: "冷热水管之间要保持至少15厘米距离，防止热水把冷水管也烤热",
+        priority: "core",
+        why_core: "间距不够会导致冷水变温，能耗浪费，且后期无法补救",
+        inspect_method: "用尺量冷热水管间距≥15cm",
+        common_problem: "施工时两根管紧贴走，验收时才发现间距不够",
+        reference_images: ['sd_01_1.jpg', 'sd_01_2.jpg']
+      },
+      {
+        id: "sd_02",
+        name: "打压测试0.8MPa持压30分钟",
+        desc: "用专用机器往管内加压，检测有没有漏水点",
+        priority: "core",
+        why_core: "不打压漏水无保障，入住后渗漏损失巨大，且水管属于隐蔽工程后期无法补救",
+        inspect_method: "打压0.8-1.0MPa，保压30分钟压降≤0.05MPa",
+        common_problem: "装修公司把打压单独拆出来加价，前期报价故意不含，后期说'打压要另收费'",
+        reference_images: ['sd_02_1.jpg', 'sd_02_2.jpg']
+      },
+      {
+        id: "sd_05",
+        name: "下水管存水弯",
+        desc: "下水管必须安装存水弯，利用水封阻止下水道臭气返上来",
+        priority: "core",
+        why_core: "无存水弯会导致下水道臭气、虫子直通室内，严重影响居住健康且后期改造需砸墙",
+        inspect_method: "检查每个下水管是否有存水弯，水封深度≥50mm",
+        common_problem: "施工时省掉存水弯或用直管连接，入住后卫生间持续返臭",
+        reference_images: ['sd_05_1.jpg', 'sd_05_2.jpg']
+      },
+      {
+        id: "sd_06",
+        name: "强弱电间距≥30cm",
+        desc: "强电和弱电线管平行走时保持30cm距离，减少干扰",
+        priority: "core",
+        why_core: "间距不够导致网络信号受干扰，强弱电交叉干扰后期无法修复，只能重新走线",
+        inspect_method: "用尺量强弱电平行间距≥30cm，交叉处90°垂直",
+        common_problem: "工人常图省事紧贴走线，后期网络信号差才发现是强弱电干扰",
+        reference_images: ['sd_06_1.jpg', 'sd_06_2.jpg']
+      },
+      {
+        id: "sd_10",
+        name: "漏电保护器安装",
+        desc: "配电箱内每条回路都要安装漏电保护器，漏电时自动跳闸断电",
+        priority: "core",
+        why_core: "无漏电保护器则漏电不跳闸，有触电致命风险，属于国家安全规范强制项",
+        inspect_method: "按漏保测试按钮，应立即跳闸；检查每条回路是否都有漏保",
+        common_problem: "报价只写'配电箱'不注明漏保数量，施工时部分回路不装漏保",
+        reference_images: ['sd_10_1.jpg', 'sd_10_2.jpg']
+      },
+      {
+        id: "sd_11",
+        name: "接地线连接",
+        desc: "所有插座和用电设备必须有接地线连接到接地端子，漏电时电流通过地线导入大地",
+        priority: "core",
+        why_core: "无接地线则漏电时电流无法导入大地，触电风险极高，属于安全规范强制项",
+        inspect_method: "用插座检测仪检查接地是否有效，地线电阻≤4Ω",
+        common_problem: "施工时地线不接或虚接，插座检测仪显示接地异常",
+        reference_images: ['sd_11_1.jpg', 'sd_11_2.jpg']
+      },
+      {
+        id: "sd_13",
+        name: "等电位连接",
+        desc: "卫生间金属管道等全部用电线连到接地端子上，防触电",
+        priority: "core",
+        why_core: "卫生间潮湿环境漏电无保护路径，触电风险极大，属于国家安全规范强制项",
+        inspect_method: "卫生间等电位端子箱是否与金属管道、钢筋连接",
+        common_problem: "绝大多数报价不含等电位，90%业主不知道有这个要求，属于国家安全规范强制项",
+        reference_images: ['sd_13_1.jpg', 'sd_13_2.jpg']
+      },
+      {
+        id: "sd_03",
+        name: "水管走顶布局",
+        desc: "水管沿天花板走，万一漏水在吊顶里能看到，不用砸地",
+        priority: "important",
+        why_core: "",
+        inspect_method: "水管沿天花板走，吊顶内可检修",
+        common_problem: "报价默认水管走地，走顶比走地多用30-50%材料，施工时问你要不要走顶要加钱",
+        reference_images: []
+      },
+      {
+        id: "sd_04",
+        name: "线管转弯45°弯头",
+        desc: "不能用90°直角弯，要用两个45°弯头拼接成弧形",
+        priority: "important",
+        why_core: "",
+        inspect_method: "转弯用两个45°弯头代替90°直角弯",
+        common_problem: "报价按米计不说明弯头工艺，施工全用直角弯省事，后期换线穿不过去",
+        reference_images: []
+      },
+      {
+        id: "sd_07",
+        name: "线管固定卡子间距60-80cm",
+        desc: "把电线管用塑料卡子固定在墙面/地面上，每隔60-80cm一个",
+        priority: "important",
+        why_core: "",
+        inspect_method: "线管每隔60-80cm一个固定卡",
+        common_problem: "报价含线管不含卡子，卡子按个另算，一个小配件也要加钱",
+        reference_images: []
+      },
+      {
+        id: "sd_09",
+        name: "开关插座定位确认",
+        desc: "水电开工前，和工人一起逐个确认每个开关插座装在哪里",
+        priority: "important",
+        why_core: "",
+        inspect_method: "水电交底时逐个确认位置和数量",
+        common_problem: "报价按点位数计但不包含定位设计，施工时随便装，装完发现位置不对加移位费",
+        reference_images: []
+      },
+      {
+        id: "sd_12",
+        name: "电路分组回路",
+        desc: "全屋电路分成多条独立线路，一条跳闸不影响其他",
+        priority: "important",
+        why_core: "",
+        inspect_method: "冰箱/空调/厨房/照明/插座各独立回路",
+        common_problem: "报价只写'电路改造'不注明回路数，施工时全屋只走2-3路，跳闸频繁才说要加回路",
+        reference_images: []
+      },
+      {
+        id: "sd_08",
+        name: "下水管隔音棉",
+        desc: "下水立管用隔音棉包裹，楼上冲水听不到",
+        priority: "optional",
+        why_core: "",
+        inspect_method: "下水管包裹隔音棉+外层封板",
+        common_problem: "报价写'包管道'但只包了水泥板不包隔音棉，隔音棉要另加",
+        reference_images: []
+      },
+      {
+        id: "sd_14",
+        name: "热水管保温处理",
+        desc: "在热水管外面包一层保温棉，减少热量散失",
+        priority: "optional",
+        why_core: "",
+        inspect_method: "热水管包裹保温棉",
+        common_problem: "报价不含保温棉，施工时不包，入住后发现热水出水慢",
+        reference_images: ['sd_14_1.jpg', 'sd_14_2.jpg']
+      },
+      {
+        id: "sd_15",
+        name: "智能马桶预留插座",
+        desc: "在马桶旁边提前留一个插座，方便以后装智能马桶盖",
+        priority: "optional",
+        why_core: "",
+        inspect_method: "马桶旁预留五孔插座",
+        common_problem: "传统报价不含智能设备预留，入住后想装智能马桶发现没插座要砸墙",
+        reference_images: []
+      }
+    ]
+  },
+  "防水": {
+    icon: "🚿",
+    summary: "漏了就得砸砖重来",
+    items: [
+      {
+        id: "fs_01",
+        name: "闭水试验48h无渗漏",
+        desc: "防水刷完后放满3-5cm深的水，等48小时后去楼下看有没有渗水",
+        priority: "core",
+        why_core: "不做闭水试验等于没做防水，漏水到楼下赔偿+返工，防水属于隐蔽工程后期无法补救",
+        inspect_method: "蓄水48h后检查楼下是否有渗漏",
+        common_problem: "报价写'防水施工'不含闭水试验，做完防水说不做闭水也行，或者只做24小时蒙混过关",
+        reference_images: ['fs_01_1.jpg', 'fs_01_2.jpg']
+      },
+      {
+        id: "fs_02",
+        name: "蓄水深度≥3cm",
+        desc: "闭水试验时蓄水深度至少3厘米，水太浅测不出渗漏",
+        priority: "core",
+        why_core: "蓄水深度不够无法有效检测渗漏，等于白做闭水试验，漏水隐患无法发现",
+        inspect_method: "用尺量蓄水深度≥3cm，标记水位线观察是否下降",
+        common_problem: "施工时只放薄薄一层水，水位下降看不出来，渗漏检测无效",
+        reference_images: ['fs_02_1.jpg', 'fs_02_2.jpg']
+      },
+      {
+        id: "fs_03",
+        name: "卫生间墙面上翻≥30cm",
+        desc: "防水不只是刷地面，墙面也要刷上去至少30厘米高，防止墙面渗水",
+        priority: "core",
+        why_core: "墙面防水高度不够会导致水从墙面渗透，发霉脱皮殃及隔壁房间，后期需砸砖重做",
+        inspect_method: "通用区墙面防水≥30cm，量尺确认",
+        common_problem: "报价只写'防水'不标注墙面高度，施工时墙面只刷20cm",
+        reference_images: ['fs_03_1.jpg', 'fs_03_2.jpg']
+      },
+      {
+        id: "fs_04",
+        name: "淋浴区防水≥1.8m",
+        desc: "淋浴区墙面防水要刷到1.8米高，花洒喷水范围内都要覆盖",
+        priority: "core",
+        why_core: "淋浴区长期受水浸泡，防水高度不够会导致墙面渗水发霉，殃及隔壁房间且后期无法补救",
+        inspect_method: "淋浴区墙面防水≥1.8m，量尺确认",
+        common_problem: "报价不标注淋浴区防水高度，施工时墙面只刷30cm，远不够1.8米",
+        reference_images: ['fs_04_1.jpg', 'fs_04_2.jpg']
+      },
+      {
+        id: "fs_05",
+        name: "防水层涂刷均匀无漏刷",
+        desc: "防水涂料要刷两遍，第二遍和第一遍方向垂直（十字交叉法），确保无漏刷缝隙",
+        priority: "core",
+        why_core: "涂刷不均匀或漏刷会形成渗水通道，整体防水性能失效，后期需砸砖重做",
+        inspect_method: "两遍涂刷方向垂直（十字交叉法），目视无漏刷、无起泡、无露底",
+        common_problem: "报价不标注涂刷遍数，施工时一遍就完事，验收也看不出来",
+        reference_images: ['fs_05_1.jpg', 'fs_05_2.jpg']
+      },
+      {
+        id: "fs_06",
+        name: "地漏防水处理",
+        desc: "地漏周围要额外刷防水涂料加强，因为地漏是地面最低点",
+        priority: "important",
+        why_core: "",
+        inspect_method: "地漏周边防水涂料加强，坡度向地漏",
+        common_problem: "报价不含地漏处加强处理，地漏是渗水高发区却没额外加强",
+        reference_images: []
+      },
+      {
+        id: "fs_07",
+        name: "门槛石防水处理",
+        desc: "门槛石下面和两侧也要刷防水，不然水会从门框底部渗出去",
+        priority: "important",
+        why_core: "",
+        inspect_method: "门槛石下方及两侧做防水层",
+        common_problem: "报价只写地面墙面防水，门槛石防水单独漏掉，水从门框底下渗出去才发现",
+        reference_images: ['fs_07_1.jpg', 'fs_07_2.jpg']
+      },
+      {
+        id: "fs_08",
+        name: "管根防水加强",
+        desc: "下水管穿过楼板的根部最易漏水，要多加一层防水涂料+玻纤布加强",
+        priority: "important",
+        why_core: "",
+        inspect_method: "管道根部用防水涂料加玻纤布做附加层",
+        common_problem: "报价只写整体防水不含管根加强，最易漏水的地方反而没加强，后期渗水再修要砸砖",
+        reference_images: ['fs_08_1.jpg', 'fs_08_2.jpg']
+      },
+      {
+        id: "fs_09",
+        name: "门口外翻防水",
+        desc: "门槛外面的地面也要往外刷30cm防水，防止水绕过门槛渗出去",
+        priority: "optional",
+        why_core: "",
+        inspect_method: "门槛外侧地面做30cm外翻防水",
+        common_problem: "只刷了卫生间里面，门槛外面没刷，水从侧面绕出去",
+        reference_images: []
+      },
+      {
+        id: "fs_10",
+        name: "新旧墙交接处防水加强",
+        desc: "新砌的墙和老墙连接的地方容易开裂，要挂网+多刷一遍防水加强",
+        priority: "optional",
+        why_core: "",
+        inspect_method: "交接处挂网+防水涂料加强",
+        common_problem: "新旧墙交接处不挂网不加强防水，后期开裂渗水再修要砸砖",
+        reference_images: []
+      }
+    ]
+  },
+  "瓦工": {
+    icon: "🧱",
+    summary: "贴砖空鼓，入住就开裂",
+    items: [
+      {
+        id: "wg_01",
+        name: "墙砖空鼓率≤5%",
+        desc: "用空鼓锤敲击墙砖，空鼓面积不超过5%，整块空鼓必须返工",
+        priority: "core",
+        why_core: "墙砖空鼓后期会脱落，砸伤人身风险大，且空鼓面积只会越来越大无法自愈",
+        inspect_method: "用空鼓锤逐块敲击，空鼓声与实贴声明显不同，空鼓率≤5%",
+        common_problem: "工人贴砖时砂浆不满铺，四角抹灰中间空，验收时敲击才发现大面积空鼓",
+        reference_images: ['wg_01_1.jpg', 'wg_01_2.jpg']
+      },
+      {
+        id: "wg_02",
+        name: "地砖空鼓率≤3%",
+        desc: "用空鼓锤敲击地砖，空鼓面积不超过3%，地砖空鼓标准比墙砖更严",
+        priority: "core",
+        why_core: "地砖空鼓踩踏会开裂翘起，维修需砸砖重铺代价大，且影响地面整体平整",
+        inspect_method: "用空鼓锤逐块敲击，空鼓率≤3%，单块空鼓面积≤15%",
+        common_problem: "地砖空鼓验收标准比墙砖更严，工人常以'墙砖标准'糊弄，地砖空鼓隐患更大",
+        reference_images: ['wg_02_1.jpg', 'wg_02_2.jpg']
+      },
+      {
+        id: "wg_03",
+        name: "地漏处排水顺畅",
+        desc: "卫生间地面要往地漏方向微微倾斜，水能自然排走不积水",
+        priority: "core",
+        why_core: "排水不畅导致卫生间长期积水，滋生细菌发臭，且渗漏风险大增",
+        inspect_method: "倒水测试，水流向地漏不积水，排水速度正常",
+        common_problem: "报价不注明坡度工艺，贴完砖地面不积水才说不含找坡，返工要砸砖",
+        reference_images: ['wg_03_1.jpg', 'wg_03_2.jpg']
+      },
+      {
+        id: "wg_04",
+        name: "地漏位于最低点",
+        desc: "地漏必须安装在卫生间地面的最低点，确保所有水都能流向地漏",
+        priority: "core",
+        why_core: "地漏不在最低点会导致局部积水无法排出，长期积水渗漏且滋生细菌",
+        inspect_method: "泼水测试，水应自然流向地漏，地面无积水点",
+        common_problem: "地漏位置偏移或地面坡度不对，导致地漏旁仍有积水区",
+        reference_images: ['wg_04_1.jpg', 'wg_04_2.jpg']
+      },
+      {
+        id: "wg_05",
+        name: "墙压地工艺",
+        desc: "先贴地砖再贴墙砖，最底排墙砖压在地砖上面，缝隙朝下不积水",
+        priority: "core",
+        why_core: "地压墙工艺缝隙朝上易积水渗水，墙压地缝隙朝下防渗且美观，返工需全部重贴",
+        inspect_method: "最底排墙砖压住地砖，缝隙朝下",
+        common_problem: "报价不说明铺贴工艺，默认地压墙（省事但缝隙朝上积水），做墙压地要加钱",
+        reference_images: []
+      },
+      {
+        id: "wg_07",
+        name: "阳角碰角处理",
+        desc: "墙面凸出来的角，两块砖各切45°拼在一起，形成整齐尖角",
+        priority: "core",
+        why_core: "阳角不处理易崩边伤人，且碰角工艺需在贴砖时一次成型，后期无法补做",
+        inspect_method: "阳角做45°碰角或使用阳角条，拼缝均匀无崩边",
+        common_problem: "报价不含碰角工艺，直接用阳角条收口，说碰角要另加钱",
+        reference_images: []
+      },
+      {
+        id: "wg_06",
+        name: "地面找平≤3mm",
+        desc: "用水泥砂浆把地面填平，让高低差不超过3mm",
+        priority: "important",
+        why_core: "",
+        inspect_method: "2m靠尺检查平整度≤3mm",
+        common_problem: "报价不含找平，瓦工做完地面不平才发现，铺地板前再找平要另加钱",
+        reference_images: []
+      },
+      {
+        id: "wg_08",
+        name: "瓷砖对缝",
+        desc: "墙砖和地砖的缝隙要对齐在一条线上，视觉更整齐",
+        priority: "important",
+        why_core: "",
+        inspect_method: "墙地砖缝隙对齐，整体美观",
+        common_problem: "报价不提对缝要求，贴完砖缝不对齐才说对缝要加排版费",
+        reference_images: []
+      },
+      {
+        id: "wg_11",
+        name: "瓷砖泡水(瓷片)",
+        desc: "陶质瓷砖贴之前要泡水2小时以上，不然贴上后会空鼓脱落",
+        priority: "important",
+        why_core: "",
+        inspect_method: "瓷片浸泡至不冒气泡（≥2小时）",
+        common_problem: "陶质砖（瓷片）铺贴前需泡水，工人常省略此步骤",
+        reference_images: []
+      },
+      {
+        id: "wg_12",
+        name: "过门石安装",
+        desc: "各房间门口的门槛石，过渡不同房间地面高度差",
+        priority: "important",
+        why_core: "",
+        inspect_method: "过门石与地面齐平或略高，两侧密封",
+        common_problem: "报价不含过门石，贴完砖才说要装门槛石另加钱，材料费+安装费双加",
+        reference_images: []
+      },
+      {
+        id: "wg_09",
+        name: "墙地砖排版",
+        desc: "贴砖前先排好每块砖的位置，小条砖安排在不显眼的角落",
+        priority: "optional",
+        why_core: "",
+        inspect_method: "非整砖排在阴角/不显眼处",
+        common_problem: "报价不含排版设计，工人贴到哪算哪，小条砖全露在明面上很难看",
+        reference_images: []
+      },
+      {
+        id: "wg_10",
+        name: "腰线/踢脚线",
+        desc: "腰线是墙中间一圈装饰条，踢脚线是墙最底部收口条",
+        priority: "optional",
+        why_core: "",
+        inspect_method: "踢脚线与墙面贴合，腰线位置统一",
+        common_problem: "报价不含腰线踢脚线，或者只含材料不含安装，后期加一条线按米另算",
+        reference_images: []
+      }
+    ]
+  },
+  "木工": {
+    icon: "🪚",
+    summary: "吊顶开裂，柜子尺寸错",
+    items: [
+      {
+        id: "mg_01",
+        name: "石膏板V型缝处理",
+        desc: "吊顶石膏板拼接处，要先把接缝处切成V型槽，再填满嵌缝膏",
+        priority: "core",
+        why_core: "不开V型缝则填缝不实，3-6个月必裂，且裂缝无法根治只能反复修补",
+        inspect_method: "石膏板拼缝处切V型槽，填缝剂填满",
+        common_problem: "报价含吊顶不含V型缝工艺，直接拼接不切槽，后期接缝必裂",
+        reference_images: ['mg_01_1.jpg', 'mg_01_2.jpg']
+      },
+      {
+        id: "mg_02",
+        name: "吊顶转角7字板整板过渡",
+        desc: "吊顶转角处要用一整块切成7字型的石膏板覆盖，因为转角拼缝100%会裂",
+        priority: "core",
+        why_core: "转角处拼接缝1年内必裂，无法根治，7字板整板过渡是唯一有效方案",
+        inspect_method: "转角处不拼接，用整块7字型石膏板",
+        common_problem: "转角处用两块板拼接省材料费，拼缝100%会裂，修了还裂",
+        reference_images: ['mg_02_1.jpg', 'mg_02_2.jpg']
+      },
+      {
+        id: "mg_04",
+        name: "吊顶牢固无松动",
+        desc: "吊顶安装必须牢固，用手推无松动晃动，吊杆和龙骨连接可靠",
+        priority: "core",
+        why_core: "吊顶不牢固有脱落风险，危及人身安全，且震动会导致石膏板接缝开裂",
+        inspect_method: "用手推吊顶无松动，吊杆间距≤1.2m，龙骨连接牢固",
+        common_problem: "吊杆间距过大或龙骨连接不牢，吊顶有晃动感，长期使用下坠开裂",
+        reference_images: ['mg_04_1.jpg', 'mg_04_2.jpg']
+      },
+      {
+        id: "mg_05",
+        name: "龙骨间距≤40cm",
+        desc: "吊顶龙骨间距不超过40厘米，间距过大石膏板会下坠变形",
+        priority: "core",
+        why_core: "龙骨间距过大石膏板受力不足会下坠开裂，且属于隐蔽工程封板后无法调整",
+        inspect_method: "用尺量龙骨间距≤40cm，主龙骨间距≤1.2m",
+        common_problem: "工人为省材料加大龙骨间距，封板后看不出来，半年后石膏板下坠开裂",
+        reference_images: []
+      },
+      {
+        id: "mg_09",
+        name: "预留检修口",
+        desc: "吊顶内藏有水管、线路或空调内机，关键位置要留可打开的检修口",
+        priority: "core",
+        why_core: "无检修口则顶部管线维修需拆吊顶，维修成本极高且破坏装修",
+        inspect_method: "关键位置预留检修口，尺寸≥400×400mm，位置便于检修",
+        common_problem: "报价不含检修口，入住后吊顶里水管漏水或线路故障要拆吊顶修",
+        reference_images: []
+      },
+      {
+        id: "mg_03",
+        name: "柜体背板厚度≥9mm",
+        desc: "定制柜子后面那块板至少9mm厚，5mm的薄板容易变形",
+        priority: "important",
+        why_core: "",
+        inspect_method: "背板≥9mm，敲击无空鼓",
+        common_problem: "报价常不标注背板厚度，默认5mm薄板",
+        reference_images: []
+      },
+      {
+        id: "mg_06",
+        name: "窗帘盒",
+        desc: "窗帘轨道外面做一个长条形木盒子包起来，把轨道藏住",
+        priority: "important",
+        why_core: "",
+        inspect_method: "窗帘盒宽度≥15cm（电动≥20cm）",
+        common_problem: "报价不含窗帘盒，吊顶做完才说要做窗帘盒另加钱",
+        reference_images: []
+      },
+      {
+        id: "mg_07",
+        name: "石膏板错缝拼接",
+        desc: "相邻两排石膏板的拼接缝要错开至少30cm，不能对齐成一条直线",
+        priority: "important",
+        why_core: "",
+        inspect_method: "相邻两排石膏板拼缝错开≥300mm",
+        common_problem: "工人图省事拼缝对齐成一条直线，通缝开裂从这头裂到那头",
+        reference_images: []
+      },
+      {
+        id: "mg_08",
+        name: "吊顶标高确认",
+        desc: "吊顶做多低要提前确认，有中央空调至少要留2.6米层高",
+        priority: "optional",
+        why_core: "",
+        inspect_method: "梁下吊顶标高≥2.4m，中央空调内机≥2.6m",
+        common_problem: "报价不标注标高，实际做低了才说加钱",
+        reference_images: []
+      },
+      {
+        id: "mg_10",
+        name: "柜体封边工艺",
+        desc: "柜子板材边缘要贴封边带，PUR胶封边比EVA胶更牢固不脱胶",
+        priority: "optional",
+        why_core: "",
+        inspect_method: "封边无溢胶、无缝隙，PUR工艺优先",
+        common_problem: "报价不标注封边胶类型，默认用EVA胶（便宜易脱胶），升级PUR要加钱",
+        reference_images: []
+      }
+    ]
+  },
+  "油漆": {
+    icon: "🎨",
+    summary: "墙面开裂起皮，返工代价大",
+    items: [
+      {
+        id: "yq_01",
+        name: "墙面网格布满铺",
+        desc: "在墙面容易开裂的地方贴一层纤维网格布，防止墙面开裂",
+        priority: "core",
+        why_core: "不贴网格布墙面3-6个月开裂，开裂后只能铲掉重做，代价极大",
+        inspect_method: "新旧墙交接处、开槽处满贴网格布",
+        common_problem: "报价不含网格布，只含基础批腻子",
+        reference_images: ['yq_01_1.jpg', 'yq_01_2.jpg']
+      },
+      {
+        id: "yq_02",
+        name: "阴阳角条安装顺直",
+        desc: "阴角阳角处嵌PVC或铝合金直条，保证角线笔直",
+        priority: "core",
+        why_core: "不装角条靠手工做角无法保证笔直，角歪斜影响美观且家具靠不拢墙",
+        inspect_method: "阴阳角安装PVC/铝合金角条，角线笔直",
+        common_problem: "报价不含角条，靠手工做角",
+        reference_images: ['yq_02_1.jpg', 'yq_02_2.jpg']
+      },
+      {
+        id: "yq_05",
+        name: "底漆1遍+面漆2遍",
+        desc: "先刷一遍底漆封闭墙面，再刷两遍面漆，每遍要干透再刷下一遍",
+        priority: "core",
+        why_core: "少刷一遍短期看不出，后期掉粉褪色，底漆封闭不好墙面返碱发花需重刷",
+        inspect_method: "1遍底漆+2遍面漆，每遍干透再刷",
+        common_problem: "报价写'刷漆'不标注遍数，施工只刷一遍底一遍面，少刷一遍业主看不出来",
+        reference_images: ['yq_05_1.jpg', 'yq_05_2.jpg']
+      },
+      {
+        id: "yq_08",
+        name: "墙面无开裂",
+        desc: "墙面完工后应无任何裂缝，裂缝说明基层处理不到位",
+        priority: "core",
+        why_core: "墙面开裂说明基层处理有缺陷，裂缝只会扩大不会自愈，最终导致墙皮脱落",
+        inspect_method: "强光手电侧照墙面，检查有无裂缝",
+        common_problem: "验收时未仔细检查，入住后裂缝逐渐扩大，从细纹变成明显裂缝",
+        reference_images: ['yq_08_1.jpg', 'yq_08_2.jpg']
+      },
+      {
+        id: "yq_09",
+        name: "墙面无起皮脱落",
+        desc: "墙面面漆应与基层粘结牢固，无起皮、脱落、粉化现象",
+        priority: "core",
+        why_core: "起皮脱落说明基层处理或涂刷工艺有严重问题，会持续扩大需铲掉重做",
+        inspect_method: "用手摸墙面不掉粉，胶带粘贴撕下不掉皮",
+        common_problem: "腻子未干透就刷漆或底漆未做，导致面漆附着力差，入住后大面积起皮",
+        reference_images: ['yq_09_1.jpg', 'yq_09_2.jpg']
+      },
+      {
+        id: "yq_03",
+        name: "腻子刮涂2-3遍",
+        desc: "腻子要刮2-3遍，每遍干透再刮下一遍",
+        priority: "important",
+        why_core: "",
+        inspect_method: "批刮2-3遍腻子，每遍干透打磨",
+        common_problem: "报价不标注腻子遍数，2遍就完事，2遍冒充3遍业主也看不出来",
+        reference_images: []
+      },
+      {
+        id: "yq_04",
+        name: "墙面找平≤3mm",
+        desc: "刮腻子不只是让墙变白，还要把墙面刮平，缝隙超过3mm就是没找平",
+        priority: "important",
+        why_core: "",
+        inspect_method: "2m靠尺检查≤3mm（顺平）/≤1mm（垂平）",
+        common_problem: "报价含刮腻子但不区分找平精度",
+        reference_images: []
+      },
+      {
+        id: "yq_06",
+        name: "石膏板钉眼防锈处理",
+        desc: "自攻螺丝头会生锈，要在每个钉眼上点防锈漆",
+        priority: "important",
+        why_core: "",
+        inspect_method: "每个钉眼涂防锈漆",
+        common_problem: "报价不含钉眼防锈，省掉这步看不出来，半年后黄点一个个渗出来",
+        reference_images: []
+      },
+      {
+        id: "yq_07",
+        name: "墙固/地固",
+        desc: "刮腻子前刷墙固让腻子粘更牢，铺地板前刷地固防止地面起沙",
+        priority: "optional",
+        why_core: "",
+        inspect_method: "刮腻子前刷墙固，铺地板前刷地固",
+        common_problem: "报价不含界面剂",
+        reference_images: []
+      },
+      {
+        id: "yq_10",
+        name: "色差验收",
+        desc: "同一面墙要用同一批次的漆，刷完后在自然光下检查色差",
+        priority: "optional",
+        why_core: "",
+        inspect_method: "同一面墙用同一批次乳胶漆，自然光下比对",
+        common_problem: "不同批次乳胶漆混用导致同一面墙有色差，验收时才发现",
+        reference_images: []
+      }
+    ]
+  },
+  "安装": {
+    icon: "🔧",
+    summary: "主材安装，细节决定品质",
+    items: [
+      {
+        id: "az_01",
+        name: "成品保护到位",
+        desc: "在已装好的东西上贴保护膜，防止后续施工刮花碰坏",
+        priority: "core",
+        why_core: "不保护必刮花，修复成本远超保护费用，且部分损伤无法修复只能更换",
+        inspect_method: "门槛、窗户、瓷砖、已装五金全包保护膜",
+        common_problem: "报价常不含保护材料，或只保护部分区域",
+        reference_images: ['az_01_1.jpg', 'az_01_2.jpg']
+      },
+      {
+        id: "az_03",
+        name: "五金件调试正常",
+        desc: "门铰链、抽屉滑轨、锁具装好后要调节到开关顺畅",
+        priority: "core",
+        why_core: "五金未调试则门板歪斜关不严，影响日常使用体验且加速五金磨损",
+        inspect_method: "所有门/抽屉开关顺畅，锁具灵敏，铰链无异响",
+        common_problem: "报价只含安装不含调试，装上门铰链不调松紧，门关不严才说调试另算",
+        reference_images: ['az_03_1.jpg', 'az_03_2.jpg']
+      },
+      {
+        id: "az_05",
+        name: "水路无渗漏",
+        desc: "所有水路接头、角阀、龙头安装后检查无渗漏滴水",
+        priority: "core",
+        why_core: "水路渗漏会导致墙面发霉、地板泡水、殃及楼下，损失远超安装费用",
+        inspect_method: "打开所有水龙头和角阀，检查接头处有无渗漏，观察30分钟",
+        common_problem: "安装后不逐个检查接头，入住后发现角阀处慢渗，墙面已发霉",
+        reference_images: ['az_05_1.jpg', 'az_05_2.jpg']
+      },
+      {
+        id: "az_06",
+        name: "电路通电正常",
+        desc: "所有开关插座、灯具安装后逐个测试通电正常，回路标识清晰",
+        priority: "core",
+        why_core: "电路不通或接线错误有触电和火灾风险，属于安全底线必须逐项验收",
+        inspect_method: "逐个测试开关插座通电，用插座检测仪检查接线正确，配电箱回路标识清晰",
+        common_problem: "安装后不逐个测试，入住后发现部分插座不通电或接线错误",
+        reference_images: ['az_06_1.jpg', 'az_06_2.jpg']
+      },
+      {
+        id: "az_02",
+        name: "打胶收口",
+        desc: "台面、马桶、门套等接缝处打一圈防霉硅胶密封",
+        priority: "important",
+        why_core: "",
+        inspect_method: "台面、洁具、门套等所有接缝处打防霉胶",
+        common_problem: "报价常不含打胶，或只打部分位置",
+        reference_images: []
+      },
+      {
+        id: "az_04",
+        name: "洁具安装密封",
+        desc: "马桶和地面、台盆和墙面之间要打防霉密封胶",
+        priority: "important",
+        why_core: "",
+        inspect_method: "马桶底部一圈防霉密封胶，台盆与墙面打胶",
+        common_problem: "安装马桶台盆不打密封胶，入住后缝隙渗水发霉发臭",
+        reference_images: []
+      },
+      {
+        id: "az_07",
+        name: "排水通畅",
+        desc: "所有下水口排水速度正常，无堵塞、无返水",
+        priority: "important",
+        why_core: "",
+        inspect_method: "逐个下水口倒水测试，排水顺畅无堵塞",
+        common_problem: "安装时建筑垃圾掉入下水管，入住后排水越来越慢才发现堵塞",
+        reference_images: ['az_07_1.jpg', 'az_07_2.jpg']
+      },
+      {
+        id: "az_08",
+        name: "开关面板安装端正",
+        desc: "开关插座面板装上去要端正不歪，接线要牢固",
+        priority: "optional",
+        why_core: "",
+        inspect_method: "面板端正无歪斜，功能正常",
+        common_problem: "面板装歪、螺丝没拧紧、面板和墙之间有缝隙，看着难受还容易进灰",
+        reference_images: []
+      }
+    ]
+  }
+};

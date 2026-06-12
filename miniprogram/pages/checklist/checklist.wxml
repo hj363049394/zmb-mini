@@ -1,0 +1,208 @@
+<view class="container">
+  <!-- ========== 前期准备阶段引导页 ========== -->
+  <block wx:if="{{isPrepStage}}">
+    <view class="guide-page">
+      <view class="guide-icon">🔧</view>
+      <view class="guide-title">验收功能将在施工阶段开启</view>
+      <view class="guide-desc">您当前在前期准备阶段，等基础工程开始后，就可以逐项验收啦！</view>
+
+      <view class="guide-preview-card">
+        <view class="guide-preview-title">💡 提前了解验收要点</view>
+        <view class="guide-preview-list">
+          <view class="guide-preview-item" wx:for="{{coreSummary}}" wx:key="trade">
+            <text class="guide-preview-dot">·</text>
+            <text class="guide-preview-text">{{item.trade}}验收 {{item.count}}项核心</text>
+          </view>
+        </view>
+        <button class="guide-preview-btn" bindtap="previewChecklist">预览验收内容 →</button>
+      </view>
+    </view>
+  </block>
+
+  <!-- ========== 施工阶段验收清单 ========== -->
+  <block wx:else>
+    <!-- 顶部导航 -->
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="onBack">
+        <text class="nav-arrow">←</text>
+      </view>
+      <view class="nav-title">验收清单</view>
+      <view class="nav-count">{{summary.checked}}/{{totalItems}}</view>
+    </view>
+
+    <!-- 验收模式切换 -->
+    <view class="mode-switch">
+      <view class="mode-btn {{checkMode === 'quick' ? 'active' : ''}}" data-mode="quick" bindtap="switchMode">
+        <text class="mode-icon">⚡</text>
+        <text>快速验收</text>
+      </view>
+      <view class="mode-btn {{checkMode === 'detailed' ? 'active' : ''}}" data-mode="detailed" bindtap="switchMode">
+        <text class="mode-icon">📋</text>
+        <text>详细验收</text>
+      </view>
+    </view>
+
+    <!-- 工种切换Tab -->
+    <scroll-view class="trade-tabs" scroll-x enable-flex>
+      <view class="trade-tab {{currentTrade === item ? 'active' : ''}}" wx:for="{{trades}}" wx:key="*this" data-trade="{{item}}" bindtap="switchTrade">{{tradeIcons[item]}} {{item}}</view>
+    </scroll-view>
+
+    <!-- 快速验收模式 -->
+    <block wx:if="{{checkMode === 'quick'}}">
+      <view class="quick-tip">
+        <text class="quick-tip-text">仅检查核心必检项，约5分钟完成</text>
+      </view>
+
+      <view class="checklist-content">
+        <view class="trade-section" wx:for="{{groupedCoreItems}}" wx:key="trade">
+          <view class="section-header">
+            <text class="section-icon">{{tradeIcons[item.trade]}}</text>
+            <text class="section-title">{{item.trade}}验收</text>
+          </view>
+          <view class="check-list">
+            <view class="check-item" wx:for="{{item.items}}" wx:for-item="checkItem" wx:key="id">
+              <view class="check-info">
+                <view class="check-name-row">
+                  <view class="priority-tag core-tag">核心</view>
+                  <text class="check-name">{{checkItem.name}}</text>
+                </view>
+                <view class="check-desc">{{checkItem.desc}}</view>
+                <!-- 勾选"有问题"时展开拍照区域 -->
+                <view class="problem-photo-area" wx:if="{{results[checkItem.id] === 'problem'}}">
+                  <view class="photo-area-label">📸 拍照记录问题</view>
+                  <view class="photo-grid">
+                    <view class="photo-item" wx:for="{{checkItem.photos}}" wx:for-item="photo" wx:key="*this">
+                      <image class="photo-img" src="{{photo}}" mode="aspectFill" bindtap="previewPhoto" data-src="{{photo}}"></image>
+                      <view class="photo-del" data-id="{{checkItem.id}}" data-src="{{photo}}" bindtap="deletePhoto">✕</view>
+                    </view>
+                    <view class="photo-add" data-id="{{checkItem.id}}" bindtap="addPhoto" wx:if="{{checkItem.canAddPhoto}}">
+                      <text class="photo-add-icon">+</text>
+                      <text class="photo-add-text">拍照</text>
+                    </view>
+                  </view>
+                  <textarea class="remark-input" placeholder="添加问题备注（选填）" value="{{problemRemarks[checkItem.id] || ''}}" data-id="{{checkItem.id}}" bindinput="inputRemark" maxlength="200" />
+                </view>
+              </view>
+              <view class="tri-check-group">
+                <view class="tri-btn passed {{results[checkItem.id] === 'passed' ? 'active' : ''}}" data-id="{{checkItem.id}}" data-status="passed" bindtap="checkItem">
+                  <text class="tri-icon">✓</text>
+                  <text class="tri-label">通过</text>
+                </view>
+                <view class="tri-btn problem {{results[checkItem.id] === 'problem' ? 'active' : ''}}" data-id="{{checkItem.id}}" data-status="problem" bindtap="checkItem">
+                  <text class="tri-icon">✗</text>
+                  <text class="tri-label">有问题</text>
+                </view>
+                <view class="tri-btn uncertain {{results[checkItem.id] === 'uncertain' ? 'active' : ''}}" data-id="{{checkItem.id}}" data-status="uncertain" bindtap="checkItem">
+                  <text class="tri-icon">?</text>
+                  <text class="tri-label">不确定</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 快速验收底部操作 -->
+      <view class="quick-actions">
+        <button class="btn-pass-all" bindtap="quickPassAll">✅ 全部通过，完成验收</button>
+        <button class="btn-switch-detailed" bindtap="saveResult">保存验收结果</button>
+      </view>
+    </block>
+
+    <!-- 详细验收模式 -->
+    <block wx:if="{{checkMode === 'detailed'}}">
+      <!-- 筛选Tab -->
+      <view class="filter-bar">
+        <view class="filter-tag {{filterPriority === 'all' ? 'active' : ''}}" data-priority="all" bindtap="setFilter">全部</view>
+        <view class="filter-tag filter-core {{filterPriority === 'core' ? 'active' : ''}}" data-priority="core" bindtap="setFilter">🔴 核心</view>
+        <view class="filter-tag filter-important {{filterPriority === 'important' ? 'active' : ''}}" data-priority="important" bindtap="setFilter">🟡 重要</view>
+        <view class="filter-tag filter-optional {{filterPriority === 'optional' ? 'active' : ''}}" data-priority="optional" bindtap="setFilter">⚪ 可选</view>
+      </view>
+
+      <view class="checklist-content">
+        <view class="trade-section" wx:for="{{groupedFilteredItems}}" wx:key="trade">
+          <view class="section-header">
+            <text class="section-icon">{{tradeIcons[item.trade]}}</text>
+            <text class="section-title">{{item.trade}}验收</text>
+          </view>
+          <view class="check-list">
+            <view class="check-item" wx:for="{{item.items}}" wx:for-item="checkItem" wx:key="id">
+              <view class="check-info">
+                <view class="check-name-row">
+                  <view class="priority-tag {{checkItem.priority}}-tag">{{checkItem.priority === 'core' ? '核心' : checkItem.priority === 'important' ? '重要' : '可选'}}</view>
+                  <text class="check-name">{{checkItem.name}}</text>
+                </view>
+                <view class="check-desc">{{checkItem.desc}}</view>
+                <!-- 展开详情 -->
+                <view class="check-expand" wx:if="{{expandedId === checkItem.id}}">
+                  <view class="expand-row" wx:if="{{checkItem.inspect_method}}">
+                    <text class="expand-label">验收方法：</text>
+                    <text class="expand-value">{{checkItem.inspect_method}}</text>
+                  </view>
+                  <view class="expand-row" wx:if="{{checkItem.common_problem}}">
+                    <text class="expand-label">常见问题：</text>
+                    <text class="expand-value">{{checkItem.common_problem}}</text>
+                  </view>
+                </view>
+                <!-- 勾选"有问题"时展开拍照区域 -->
+                <view class="problem-photo-area" wx:if="{{results[checkItem.id] === 'problem'}}">
+                  <view class="photo-area-label">📸 拍照记录问题</view>
+                  <view class="photo-grid">
+                    <view class="photo-item" wx:for="{{checkItem.photos}}" wx:for-item="photo" wx:key="*this">
+                      <image class="photo-img" src="{{photo}}" mode="aspectFill" bindtap="previewPhoto" data-src="{{photo}}"></image>
+                      <view class="photo-del" data-id="{{checkItem.id}}" data-src="{{photo}}" bindtap="deletePhoto">✕</view>
+                    </view>
+                    <view class="photo-add" data-id="{{checkItem.id}}" bindtap="addPhoto" wx:if="{{checkItem.canAddPhoto}}">
+                      <text class="photo-add-icon">+</text>
+                      <text class="photo-add-text">拍照</text>
+                    </view>
+                  </view>
+                  <textarea class="remark-input" placeholder="添加问题备注（选填）" value="{{problemRemarks[checkItem.id] || ''}}" data-id="{{checkItem.id}}" bindinput="inputRemark" maxlength="200" />
+                </view>
+              </view>
+              <view class="tri-check-group">
+                <view class="tri-btn passed {{results[checkItem.id] === 'passed' ? 'active' : ''}}" data-id="{{checkItem.id}}" data-status="passed" bindtap="checkItem">
+                  <text class="tri-icon">✓</text>
+                  <text class="tri-label">通过</text>
+                </view>
+                <view class="tri-btn problem {{results[checkItem.id] === 'problem' ? 'active' : ''}}" data-id="{{checkItem.id}}" data-status="problem" bindtap="checkItem">
+                  <text class="tri-icon">✗</text>
+                  <text class="tri-label">有问题</text>
+                </view>
+                <view class="tri-btn uncertain {{results[checkItem.id] === 'uncertain' ? 'active' : ''}}" data-id="{{checkItem.id}}" data-status="uncertain" bindtap="checkItem">
+                  <text class="tri-icon">?</text>
+                  <text class="tri-label">不确定</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 详细验收底部汇总 -->
+      <view class="detailed-summary">
+        <view class="summary-title">验收结果汇总</view>
+        <view class="summary-row">
+          <view class="summary-item passed-item">
+            <text class="summary-num">{{summary.passed}}</text>
+            <text class="summary-label">✅通过</text>
+          </view>
+          <view class="summary-item problem-item">
+            <text class="summary-num">{{summary.problem}}</text>
+            <text class="summary-label">❌有问题</text>
+          </view>
+          <view class="summary-item uncertain-item">
+            <text class="summary-num">{{summary.uncertain}}</text>
+            <text class="summary-label">❓不确定</text>
+          </view>
+          <view class="summary-item unchecked-item">
+            <text class="summary-num">{{summary.unchecked}}</text>
+            <text class="summary-label">未检查</text>
+          </view>
+        </view>
+        <button class="btn-save" bindtap="saveResult">保存验收结果</button>
+      </view>
+    </block>
+  </block>
+  <privacy-popup />
+</view>

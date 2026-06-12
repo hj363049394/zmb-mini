@@ -1,0 +1,33 @@
+<view class="container">
+  <scroll-view class="trade-tabs" scroll-x enable-flex>
+    <view class="trade-tab {{trade === item ? 'active' : ''}}" wx:for="{{trades}}" wx:key="*this" data-trade="{{item}}" bindtap="switchTrade">{{tradeIcons[item]}} {{item}}</view>
+  </scroll-view>
+
+  <view class="ref-content">
+    <view class="ref-group" wx:for="{{groups}}" wx:key="name">
+      <view class="section-header">
+        <text class="section-icon">{{tradeIcons[trade]}}</text>
+        <text class="section-title">{{item.name}}</text>
+        <text class="section-count">{{item.items.length}}项</text>
+      </view>
+
+      <view class="ref-item" wx:for="{{item.items}}" wx:for-item="refItem" wx:key="id">
+        <view class="ref-name-row">
+          <view class="priority-tag {{refItem.priority}}-tag">{{refItem.priority === 'core' ? '核心' : refItem.priority === 'important' ? '重要' : '可选'}}</view>
+          <text class="ref-name">{{refItem.name}}</text>
+        </view>
+        <view class="ref-images">
+          <image class="ref-thumb" wx:for="{{refItem.images}}" wx:for-item="img" wx:key="*this"
+            src="{{img}}" mode="aspectFill"
+            data-url="{{img}}" data-urls="{{refItem.images}}"
+            bindtap="previewImage"></image>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{groups.length === 0 || groups[0].items.length === 0}}">
+      <text class="empty-state-icon">📷</text>
+      <text class="empty-state-text">暂无参考图</text>
+    </view>
+  </view>
+</view>

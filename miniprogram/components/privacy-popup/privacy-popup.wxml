@@ -1,0 +1,26 @@
+<view class="privacy-mask" wx:if="{{showPrivacy}}" bindtap="handleDisagree">
+  <view class="privacy-panel" catchtap="">
+    <view class="privacy-title">用户隐私保护提示</view>
+    <view class="privacy-desc">
+      感谢您使用装明白。在使用相关功能前，我们需要获取您的同意：
+    </view>
+    <view class="privacy-list">
+      <view class="privacy-item">
+        <text class="privacy-dot">·</text>
+        <text class="privacy-text">用于记录验收问题、保存灵感图和工人照片，我们需要访问您的相册/相机</text>
+      </view>
+      <view class="privacy-item">
+        <text class="privacy-dot">·</text>
+        <text class="privacy-text">用于联系工人，我们需要使用拨打电话功能</text>
+      </view>
+    </view>
+    <view class="privacy-desc">
+      您可以通过系统设置管理已授权的隐私信息。我们仅会出于上述目的使用您的信息，详情请查看
+      <text class="privacy-link" bindtap="openPrivacyContract">《隐私保护指引》</text>
+    </view>
+    <view class="privacy-btns">
+      <view class="privacy-btn disagree" bindtap="handleDisagree">拒绝</view>
+      <button class="privacy-btn agree" open-type="agreePrivacyAuthorization" bindagreeprivacyauthorization="handleAgree">同意</button>
+    </view>
+  </view>
+</view>

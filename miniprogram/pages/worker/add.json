@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "添加工人",
+  "usingComponents": {
+    "privacy-popup": "/components/privacy-popup/privacy-popup"
+  }
+}

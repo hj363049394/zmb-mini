@@ -1,0 +1,3281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>装明白 V1.3 - UI效果图</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; background: #1a1a2e; color: #2D3436; display: flex; height: 100vh; overflow: hidden; }
+
+/* 左侧导航 */
+.sidebar { width: 220px; background: #16213e; color: #e0e0e0; padding: 20px 0; overflow-y: auto; flex-shrink: 0; }
+.sidebar h2 { font-size: 16px; padding: 0 16px 12px; color: #FF6B35; border-bottom: 1px solid #2a3a5c; margin-bottom: 8px; }
+.sidebar .nav-group { padding: 4px 0; }
+.sidebar .nav-group-title { font-size: 11px; color: #636E72; padding: 8px 16px 4px; text-transform: uppercase; letter-spacing: 1px; }
+.sidebar .nav-item { padding: 10px 16px 10px 24px; cursor: pointer; font-size: 13px; transition: all 0.2s; border-left: 3px solid transparent; }
+.sidebar .nav-item:hover { background: #1f3460; color: #fff; }
+.sidebar .nav-item.active { background: #1f3460; color: #FF6B35; border-left-color: #FF6B35; font-weight: 600; }
+
+/* 手机模拟器 */
+.phone-area { flex: 1; display: flex; align-items: center; justify-content: center; }
+.phone-frame { width: 395px; height: 812px; background: #000; border-radius: 44px; padding: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 0 0 2px #333; position: relative; }
+.phone-screen { width: 371px; height: 788px; background: #F5F6F8; border-radius: 34px; overflow: hidden; position: relative; }
+.phone-notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 150px; height: 28px; background: #000; border-radius: 0 0 18px 18px; z-index: 100; }
+.phone-statusbar { height: 44px; background: #fff; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 24px 4px; font-size: 12px; font-weight: 600; position: relative; z-index: 99; }
+.phone-statusbar .time { font-size: 14px; font-weight: 700; }
+.phone-statusbar .icons { display: flex; gap: 4px; align-items: center; font-size: 11px; }
+
+/* 页面容器 */
+.pages-container { height: calc(788px - 44px); overflow: hidden; position: relative; }
+.page { display: none; height: 100%; overflow-y: auto; background: #F5F6F8; }
+.page.active { display: flex; flex-direction: column; }
+.page::-webkit-scrollbar { width: 0; }
+
+/* 微信小程序导航栏 */
+.wx-navbar { height: 44px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; color: #2D3436; position: relative; border-bottom: 0.5px solid #eee; flex-shrink: 0; }
+.wx-navbar .back { position: absolute; left: 12px; font-size: 20px; cursor: pointer; color: #2D3436; }
+.wx-navbar .more { position: absolute; right: 12px; font-size: 18px; cursor: pointer; color: #636E72; }
+
+/* 页面内容区 */
+.page-body { flex: 1; overflow-y: auto; padding-bottom: 8px; }
+.page-body::-webkit-scrollbar { width: 0; }
+
+/* 底部Tab */
+.tab-bar { height: 56px; background: #fff; border-top: 0.5px solid #e0e0e0; display: flex; flex-shrink: 0; }
+.tab-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; font-size: 10px; color: #636E72; transition: color 0.2s; }
+.tab-item .tab-icon { font-size: 22px; margin-bottom: 2px; }
+.tab-item.active { color: #FF6B35; }
+
+/* 通用样式 */
+.card { background: #fff; border-radius: 12px; margin: 0 16px 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+.section-title { font-size: 15px; font-weight: 600; color: #2D3436; margin-bottom: 12px; }
+.text-primary { color: #FF6B35; }
+.text-success { color: #00B894; }
+.text-warning { color: #F39C12; }
+.text-danger { color: #D63031; }
+.text-secondary { color: #636E72; }
+.text-sm { font-size: 12px; }
+.text-xs { font-size: 11px; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 500; }
+.badge-primary { background: rgba(255,107,53,0.12); color: #FF6B35; }
+.badge-success { background: rgba(0,184,148,0.12); color: #00B894; }
+.badge-warning { background: rgba(243,156,18,0.12); color: #F39C12; }
+.badge-danger { background: rgba(214,48,49,0.12); color: #D63031; }
+.btn { display: block; width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; text-align: center; }
+.btn-primary { background: #FF6B35; color: #fff; }
+.btn-primary:active { background: #e55a28; }
+.btn-outline { background: #fff; color: #FF6B35; border: 1.5px solid #FF6B35; }
+.btn-sm { padding: 8px 16px; font-size: 13px; width: auto; display: inline-block; }
+
+/* ========== 页面1：装修类型选择 ========== */
+.type-card { background: #fff; border-radius: 12px; margin: 0 16px 12px; padding: 20px 16px; display: flex; align-items: center; gap: 14px; border: 2px solid transparent; cursor: pointer; transition: all 0.2s; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+.type-card:hover { border-color: #FF6B35; }
+.type-card.selected { border-color: #FF6B35; background: rgba(255,107,53,0.04); }
+.type-card .type-icon { width: 52px; height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
+.type-card .type-info h3 { font-size: 16px; font-weight: 600; color: #2D3436; margin-bottom: 4px; }
+.type-card .type-info p { font-size: 12px; color: #636E72; line-height: 1.4; }
+.type-card .check-mark { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #ddd; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+.type-card.selected .check-mark { background: #FF6B35; border-color: #FF6B35; color: #fff; }
+
+/* ========== 页面1-步骤2：阶段选择 ========== */
+.stage-select-card { background: #fff; border-radius: 12px; margin: 0 16px 12px; padding: 16px; border: 2px solid transparent; border-left: 4px solid #ddd; cursor: pointer; transition: all 0.25s; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+.stage-select-card:hover { border-color: #FF6B35; border-left-color: inherit; }
+.stage-select-card.selected { border-color: #FF6B35; background: rgba(255,107,53,0.03); }
+.stage-select-card.selected .stage-select-title::after { content: '✓'; margin-left: 6px; color: #FF6B35; font-weight: 700; }
+.stage-select-header { display: flex; align-items: center; gap: 12px; }
+.stage-select-emoji { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; background: rgba(0,0,0,0.03); flex-shrink: 0; }
+.stage-select-info { flex: 1; }
+.stage-select-title { font-size: 16px; font-weight: 600; color: #2D3436; }
+.stage-select-desc { font-size: 12px; color: #636E72; margin-top: 2px; }
+.stage-recommend-tag { display: inline-block; font-size: 10px; padding: 1px 8px; border-radius: 4px; background: #FFF5F0; color: #FF6B35; font-weight: 600; vertical-align: middle; margin-left: 4px; }
+.stage-sub-list { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #eee; }
+.stage-sub-label { font-size: 12px; color: #636E72; margin-bottom: 8px; font-weight: 500; }
+.stage-sub-item { font-size: 14px; color: #2D3436; padding: 6px 0 6px 20px; cursor: pointer; transition: color 0.2s; position: relative; }
+.stage-sub-item::before { content: ''; position: absolute; left: 4px; top: 50%; transform: translateY(-50%); width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #dfe6e9; background: #fff; transition: all 0.2s; }
+.stage-sub-item.active { color: #FF6B35; font-weight: 600; }
+.stage-sub-item.active::before { border-color: #FF6B35; background: #FF6B35; box-shadow: inset 0 0 0 2px #fff; }
+.stage-sub-item.optional { color: #b2bec3; font-style: italic; }
+.stage-sub-item.optional.active { color: #FF6B35; }
+
+/* ========== 页面2：进度首页 ========== */
+.progress-top-card { background: linear-gradient(135deg, #FF6B35, #FF8F5E); border-radius: 12px; margin: 12px 16px; padding: 20px; color: #fff; }
+.progress-top-card .stage-label { font-size: 12px; opacity: 0.85; margin-bottom: 4px; }
+.progress-top-card .stage-name { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+.progress-top-card .stage-meta { display: flex; align-items: center; gap: 12px; font-size: 12px; opacity: 0.9; margin-bottom: 12px; }
+.progress-top-card .progress-bar { height: 6px; background: rgba(255,255,255,0.3); border-radius: 3px; overflow: hidden; }
+.progress-top-card .progress-fill { height: 100%; background: #fff; border-radius: 3px; }
+.progress-top-card .progress-text { text-align: right; font-size: 11px; margin-top: 4px; opacity: 0.85; }
+.progress-top-card .type-tag { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; background: rgba(255,255,255,0.2); }
+
+/* 上一步/下一步卡片 */
+.step-card { display: flex; align-items: center; padding: 14px 16px; border-radius: 10px; margin: 0 16px 10px; cursor: pointer; transition: opacity 0.2s; }
+.step-card:active { opacity: 0.7; }
+.step-card.prev { background: #F0F0F0; }
+.step-card.next { background: #F8F8F8; }
+.step-card .step-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; margin-right: 12px; }
+.step-card.prev .step-icon { background: #00B894; color: #fff; }
+.step-card.next .step-icon { background: #dfe6e9; color: #636E72; }
+.step-card .step-info { flex: 1; }
+.step-card .step-title { font-size: 14px; font-weight: 600; color: #2D3436; }
+.step-card .step-sub { font-size: 12px; color: #636E72; margin-top: 2px; }
+.step-card .step-action { font-size: 13px; color: #FF6B35; font-weight: 500; }
+
+/* 当前阶段卡片 */
+.current-stage-card { background: #fff; border-radius: 12px; margin: 0 16px 12px; padding: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); border-left: 4px solid #FF6B35; }
+.current-stage-card .stage-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.current-stage-card .stage-title { font-size: 18px; font-weight: 700; color: #2D3436; }
+.current-stage-card .stage-status { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 10px; font-size: 12px; font-weight: 500; background: rgba(255,107,53,0.1); color: #FF6B35; }
+.current-stage-card .stage-status .pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: #FF6B35; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+.current-stage-card .task-section { margin-bottom: 12px; }
+.current-stage-card .task-section-title { font-size: 13px; font-weight: 600; color: #2D3436; margin-bottom: 6px; display: flex; align-items: center; gap: 4px; }
+.current-stage-card .task-item { display: flex; align-items: flex-start; gap: 6px; font-size: 13px; color: #2D3436; line-height: 1.5; margin-bottom: 4px; }
+.current-stage-card .task-item .dot { width: 5px; height: 5px; border-radius: 50%; background: #FF6B35; margin-top: 7px; flex-shrink: 0; }
+.current-stage-card .task-item .dot.red { background: #D63031; }
+.current-stage-card .entry-row { display: flex; gap: 10px; margin-bottom: 14px; }
+.current-stage-card .entry-item { flex: 1; padding: 10px 12px; background: linear-gradient(135deg, rgba(255,107,53,0.06), rgba(255,143,94,0.06)); border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: opacity 0.2s; }
+.current-stage-card .entry-item:active { opacity: 0.7; }
+.current-stage-card .entry-icon { font-size: 20px; }
+.current-stage-card .entry-text { font-size: 13px; font-weight: 600; color: #2D3436; }
+.current-stage-card .entry-desc { font-size: 11px; color: #636E72; margin-top: 1px; }
+
+/* 全部进度 - 可折叠 */
+.full-progress { margin: 0 16px 12px; }
+.full-progress-toggle { display: flex; align-items: center; justify-content: center; padding: 12px; background: #fff; border-radius: 10px; cursor: pointer; font-size: 13px; color: #636E72; box-shadow: 0 1px 4px rgba(0,0,0,0.04); transition: all 0.2s; }
+.full-progress-toggle:active { background: #f8f8f8; }
+.full-progress-toggle .toggle-arrow { margin-right: 6px; transition: transform 0.3s; display: inline-block; }
+.full-progress-toggle.expanded .toggle-arrow { transform: rotate(90deg); }
+.full-progress-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+.full-progress-body.show { max-height: 600px; }
+.full-progress-body .timeline-vertical { padding: 12px 16px 8px; background: #fff; border-radius: 0 0 10px 10px; }
+.timeline-v-item { display: flex; align-items: flex-start; position: relative; padding-left: 24px; padding-bottom: 16px; cursor: pointer; }
+.timeline-v-item:last-child { padding-bottom: 0; }
+.timeline-v-item::before { content: ''; position: absolute; left: 7px; top: 16px; bottom: 0; width: 2px; background: #dfe6e9; }
+.timeline-v-item:last-child::before { display: none; }
+.timeline-v-item.completed::before { background: #00B894; }
+.timeline-v-item.current::before { background: linear-gradient(180deg, #FF6B35, #dfe6e9); }
+.timeline-v-item.current:last-child::before { background: #FF6B35; }
+.timeline-v-dot { position: absolute; left: 0; top: 2px; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; z-index: 2; }
+.timeline-v-dot.completed { background: #00B894; color: #fff; }
+.timeline-v-dot.current { background: #FF6B35; color: #fff; box-shadow: 0 0 0 3px rgba(255,107,53,0.2); }
+.timeline-v-dot.pending { background: #dfe6e9; color: #636E72; }
+.timeline-v-content { flex: 1; }
+.timeline-v-title { font-size: 14px; font-weight: 600; color: #2D3436; }
+.timeline-v-item.current .timeline-v-title { color: #FF6B35; }
+.timeline-v-item.pending .timeline-v-title { color: #636E72; }
+.timeline-v-status { font-size: 11px; color: #636E72; margin-top: 1px; }
+.timeline-v-item.completed .timeline-v-status { color: #00B894; }
+.timeline-v-item.current .timeline-v-status { color: #FF6B35; }
+/* 子阶段 */
+.timeline-v-sub { margin-top: 6px; padding-left: 0; }
+.timeline-v-sub-item { display: flex; align-items: center; gap: 6px; padding: 3px 0; font-size: 12px; color: #636E72; position: relative; }
+.timeline-v-sub-item .sub-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.timeline-v-sub-item .sub-dot.done { background: #00B894; }
+.timeline-v-sub-item .sub-dot.active { background: #FF6B35; box-shadow: 0 0 0 2px rgba(255,107,53,0.2); }
+.timeline-v-sub-item .sub-dot.pending { background: #dfe6e9; }
+.timeline-v-sub-item.active { color: #FF6B35; font-weight: 600; }
+.timeline-v-sub-item.optional { color: #b2bec3; font-style: italic; }
+
+/* 折叠面板 */
+.collapse-panel { border-bottom: 0.5px solid #f0f0f0; }
+.collapse-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; cursor: pointer; }
+.collapse-header h4 { font-size: 15px; font-weight: 600; color: #2D3436; }
+.collapse-header .arrow { font-size: 12px; color: #636E72; transition: transform 0.2s; }
+.collapse-header.expanded .arrow { transform: rotate(180deg); }
+.collapse-body { padding-bottom: 14px; display: none; }
+.collapse-body.show { display: block; }
+.collapse-item { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; font-size: 13px; color: #2D3436; line-height: 1.5; }
+.collapse-item .dot { width: 6px; height: 6px; border-radius: 50%; background: #FF6B35; margin-top: 7px; flex-shrink: 0; }
+
+/* ========== 页面4：验收清单 ========== */
+.checklist-category { margin-bottom: 4px; }
+.checklist-category-title { font-size: 14px; font-weight: 600; color: #2D3436; padding: 12px 0 8px; border-bottom: 0.5px solid #f0f0f0; }
+.checklist-item { display: flex; align-items: center; padding: 12px 0; border-bottom: 0.5px solid #f5f5f5; cursor: pointer; }
+.checklist-item:last-child { border-bottom: none; }
+.checklist-item .item-name { flex: 1; font-size: 14px; color: #2D3436; }
+.checklist-item .risk-dot { width: 10px; height: 10px; border-radius: 50%; margin-right: 10px; flex-shrink: 0; }
+.risk-high { background: #D63031; }
+.risk-medium { background: #F39C12; }
+.risk-low { background: #00B894; }
+.checklist-item .tri-check { display: flex; gap: 4px; margin-left: 8px; }
+.tri-btn { width: 28px; height: 28px; border-radius: 6px; border: 1.5px solid #ddd; display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; background: #fff; transition: all 0.15s; }
+.tri-btn.pass { border-color: #00B894; background: #00B894; color: #fff; }
+.tri-btn.fail { border-color: #D63031; background: #D63031; color: #fff; }
+.tri-btn.uncertain { border-color: #F39C12; background: #F39C12; color: #fff; }
+
+/* 验收汇总 */
+.summary-row { display: flex; gap: 12px; }
+.summary-item { flex: 1; text-align: center; padding: 12px 8px; border-radius: 8px; }
+.summary-item .num { font-size: 24px; font-weight: 700; }
+.summary-item .label { font-size: 11px; margin-top: 2px; }
+
+/* ========== 页面5：验收项详情 ========== */
+.ref-image { width: 100%; height: 140px; background: #e9ecef; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #636E72; font-size: 12px; margin-bottom: 8px; cursor: pointer; transition: opacity 0.2s; }
+.ref-image:hover { opacity: 0.85; }
+.ref-image .placeholder-icon { font-size: 32px; margin-bottom: 6px; opacity: 0.5; }
+
+/* ========== 参考图列表页 ========== */
+.ref-category-title { font-size: 15px; font-weight: 700; color: #2D3436; padding-left: 10px; border-left: 3px solid #FF6B35; margin-bottom: 12px; }
+.ref-item { margin-bottom: 16px; }
+.ref-item-name { font-size: 13px; font-weight: 600; color: #2D3436; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.ref-item-name .ref-tag { font-size: 10px; padding: 1px 6px; border-radius: 4px; background: rgba(255,107,53,0.1); color: #FF6B35; font-weight: 500; }
+.ref-thumbs { display: flex; gap: 8px; flex-wrap: wrap; }
+.ref-thumb { width: 100px; height: 75px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; font-size: 11px; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; position: relative; overflow: hidden; }
+.ref-thumb:hover { transform: scale(1.03); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+.ref-thumb .thumb-emoji { font-size: 22px; margin-bottom: 3px; }
+.ref-thumb .thumb-label { font-size: 9px; opacity: 0.9; text-align: center; line-height: 1.2; max-width: 88px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ref-caption { font-size: 11px; color: #636E72; margin-top: 4px; line-height: 1.4; }
+.tri-check-large { display: flex; gap: 10px; }
+.tri-check-large .tri-btn-lg { flex: 1; padding: 12px; border-radius: 8px; border: 2px solid #ddd; text-align: center; cursor: pointer; font-size: 14px; font-weight: 600; background: #fff; transition: all 0.15s; }
+.tri-check-large .tri-btn-lg.pass { border-color: #00B894; background: rgba(0,184,148,0.08); color: #00B894; }
+.tri-check-large .tri-btn-lg.fail { border-color: #D63031; background: rgba(214,48,49,0.08); color: #D63031; }
+.tri-check-large .tri-btn-lg.uncertain { border-color: #F39C12; background: rgba(243,156,18,0.08); color: #F39C12; }
+.photo-upload { width: 80px; height: 80px; border: 2px dashed #ddd; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #636E72; font-size: 11px; cursor: pointer; }
+.photo-upload .plus { font-size: 24px; margin-bottom: 2px; }
+
+/* ========== 页面6：记账首页 ========== */
+.budget-card { background: linear-gradient(135deg, #FF6B35, #ff8f5e); border-radius: 12px; margin: 12px 16px; padding: 20px; color: #fff; }
+.budget-card .budget-title { font-size: 12px; opacity: 0.85; margin-bottom: 12px; }
+.budget-card .budget-amount { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+.budget-card .budget-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 13px; }
+.budget-card .progress-bar { height: 6px; background: rgba(255,255,255,0.3); border-radius: 3px; overflow: hidden; }
+.budget-card .progress-fill { height: 100%; background: #fff; border-radius: 3px; }
+.quick-entry { display: flex; gap: 10px; margin: 0 16px 12px; }
+.quick-item { flex: 1; background: #fff; border-radius: 12px; padding: 14px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+.quick-item .quick-label { font-size: 11px; color: #636E72; margin-bottom: 4px; }
+.quick-item .quick-value { font-size: 18px; font-weight: 700; color: #2D3436; }
+.quick-item.add-btn { background: #FF6B35; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+.quick-item.add-btn .quick-label { color: rgba(255,255,255,0.85); }
+.quick-item.add-btn .quick-value { color: #fff; font-size: 22px; }
+.budget-trade { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 0.5px solid #f5f5f5; }
+.budget-trade:last-child { border-bottom: none; }
+.budget-trade .trade-name { font-size: 14px; color: #2D3436; }
+.budget-trade .trade-amount { font-size: 13px; color: #636E72; }
+.budget-trade .trade-status { font-size: 16px; }
+.record-item { display: flex; align-items: center; padding: 12px 0; border-bottom: 0.5px solid #f5f5f5; }
+.record-item:last-child { border-bottom: none; }
+.record-item .record-info { flex: 1; }
+.record-item .record-name { font-size: 14px; color: #2D3436; }
+.record-item .record-meta { font-size: 11px; color: #636E72; margin-top: 2px; }
+.record-item .record-amount { font-size: 16px; font-weight: 600; color: #D63031; }
+
+/* ========== 页面7：新增记账 ========== */
+.form-group { margin-bottom: 16px; }
+.form-label { font-size: 13px; color: #636E72; margin-bottom: 6px; display: block; }
+.form-input { width: 100%; padding: 12px; border: 1.5px solid #e0e0e0; border-radius: 8px; font-size: 15px; outline: none; background: #fff; color: #2D3436; }
+.form-input:focus { border-color: #FF6B35; }
+.form-input-lg { font-size: 32px; font-weight: 700; text-align: center; border: none; border-bottom: 2px solid #FF6B35; border-radius: 0; padding: 8px; }
+.chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 8px 16px; border-radius: 20px; font-size: 13px; border: 1.5px solid #e0e0e0; background: #fff; color: #636E72; cursor: pointer; transition: all 0.15s; }
+.chip.active { border-color: #FF6B35; background: rgba(255,107,53,0.08); color: #FF6B35; font-weight: 600; }
+
+/* ========== 页面8：我的 ========== */
+.profile-card { background: linear-gradient(135deg, #FF6B35, #ff8f5e); border-radius: 12px; margin: 12px 16px; padding: 24px 20px; color: #fff; display: flex; align-items: center; gap: 14px; }
+.profile-avatar { width: 56px; height: 56px; border-radius: 20px; background: rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; font-size: 28px; }
+.profile-name { font-size: 18px; font-weight: 600; }
+.profile-desc { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+.archive-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.archive-item { text-align: center; padding: 10px 4px; background: #f8f9fa; border-radius: 8px; }
+.archive-item .archive-value { font-size: 15px; font-weight: 600; color: #2D3436; }
+.archive-item .archive-label { font-size: 11px; color: #636E72; margin-top: 2px; }
+.menu-item { display: flex; align-items: center; padding: 14px 0; border-bottom: 0.5px solid #f5f5f5; cursor: pointer; }
+.menu-item:last-child { border-bottom: none; }
+.menu-item .menu-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-right: 12px; }
+.menu-item .menu-text { flex: 1; font-size: 15px; color: #2D3436; }
+.menu-item .menu-arrow { color: #ccc; font-size: 14px; }
+.menu-tag { font-size: 10px; padding: 1px 6px; border-radius: 4px; margin-left: 6px; }
+
+/* ========== 页面9：避坑知识库 ========== */
+.knowledge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.knowledge-card { background: #fff; border-radius: 12px; padding: 16px; text-align: center; cursor: pointer; transition: all 0.2s; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+.knowledge-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+.knowledge-card .k-icon { font-size: 32px; margin-bottom: 8px; }
+.knowledge-card .k-name { font-size: 15px; font-weight: 600; color: #2D3436; margin-bottom: 4px; }
+.knowledge-card .k-desc { font-size: 11px; color: #636E72; line-height: 1.4; }
+
+/* ========== 页面10：用户灵感图 ========== */
+.inspiration-header { padding: 12px 16px 8px; display: flex; align-items: center; justify-content: space-between; }
+.inspiration-header .stage-name { font-size: 18px; font-weight: 700; color: #2D3436; }
+.inspiration-header .stage-tag { font-size: 12px; color: #636E72; }
+.masonry-grid { padding: 0 16px; display: flex; gap: 10px; }
+.masonry-col { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.inspiration-img-card { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.04); cursor: pointer; transition: all 0.2s; }
+.inspiration-img-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+.inspiration-img-card .img-placeholder { width: 100%; display: flex; align-items: center; justify-content: center; color: #636E72; font-size: 12px; }
+.inspiration-img-card .img-info { padding: 8px 10px; }
+.inspiration-img-card .img-remark { font-size: 12px; color: #2D3436; line-height: 1.4; margin-bottom: 4px; }
+.inspiration-img-card .img-source { font-size: 10px; color: #636E72; display: flex; align-items: center; gap: 3px; }
+.inspiration-img-card .img-source .source-tag { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10px; background: rgba(255,107,53,0.1); color: #FF6B35; }
+.fab-upload { position: absolute; bottom: 80px; right: 20px; width: 52px; height: 52px; border-radius: 50%; background: #FF6B35; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 4px 16px rgba(255,107,53,0.4); cursor: pointer; z-index: 10; transition: transform 0.2s; }
+.fab-upload:hover { transform: scale(1.1); }
+.share-worker-btn { margin: 12px 16px 20px; }
+
+/* 大图遮罩 */
+.lightbox-overlay { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 200; align-items: center; justify-content: center; flex-direction: column; }
+.lightbox-overlay.show { display: flex; }
+.lightbox-overlay .lightbox-img { width: 90%; height: 60%; background: #e9ecef; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #636E72; font-size: 14px; }
+.lightbox-overlay .lightbox-close { position: absolute; top: 60px; right: 16px; color: #fff; font-size: 24px; cursor: pointer; }
+.lightbox-overlay .lightbox-info { color: #fff; font-size: 13px; margin-top: 12px; text-align: center; max-width: 80%; }
+
+/* ========== 页面11：工人信息 ========== */
+.worker-tabs { display: flex; background: #fff; border-bottom: 0.5px solid #eee; flex-shrink: 0; }
+.worker-tab { flex: 1; text-align: center; padding: 12px 0; font-size: 14px; color: #636E72; cursor: pointer; position: relative; transition: color 0.2s; }
+.worker-tab.active { color: #FF6B35; font-weight: 600; }
+.worker-tab.active::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 32px; height: 3px; background: #FF6B35; border-radius: 2px; }
+.worker-card { background: #fff; border-radius: 12px; margin: 0 16px 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); cursor: pointer; transition: all 0.2s; }
+.worker-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+.worker-card-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.worker-avatar { width: 44px; height: 44px; border-radius: 50%; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.worker-card-info { flex: 1; }
+.worker-card-name { font-size: 15px; font-weight: 600; color: #2D3436; }
+.worker-card-trade { font-size: 12px; color: #636E72; margin-top: 2px; }
+.worker-card-phone { font-size: 13px; color: #FF6B35; display: flex; align-items: center; gap: 4px; }
+.worker-card-bottom { display: flex; align-items: center; justify-content: space-between; }
+.worker-card-works { display: flex; gap: 6px; }
+.worker-work-thumb { width: 44px; height: 44px; border-radius: 6px; background: #e9ecef; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #636E72; }
+.worker-card-meta { display: flex; align-items: center; gap: 8px; }
+.worker-stars { color: #F39C12; font-size: 12px; letter-spacing: 1px; }
+.worker-source-tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; background: rgba(0,184,148,0.1); color: #00B894; }
+.add-worker-btn { margin: 0 16px 20px; }
+
+/* 工人详情 */
+.worker-detail-section { margin-bottom: 12px; }
+.worker-detail-section .detail-label { font-size: 12px; color: #636E72; margin-bottom: 6px; }
+.worker-detail-section .detail-value { font-size: 14px; color: #2D3436; line-height: 1.6; }
+.worker-detail-works { display: flex; gap: 8px; flex-wrap: wrap; }
+.worker-detail-work { width: 72px; height: 72px; border-radius: 8px; background: #e9ecef; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #636E72; }
+.call-btn { display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+/* ========== 前期准备阶段 - 蓝色主题 ========== */
+.progress-top-card.blue-theme { background: linear-gradient(135deg, #3498db, #2980b9); }
+.current-stage-card.blue-theme { border-left-color: #3498db; }
+.current-stage-card.blue-theme .stage-status { background: rgba(52,152,219,0.1); color: #3498db; }
+.current-stage-card.blue-theme .stage-status .pulse-dot { background: #3498db; }
+.current-stage-card.blue-theme .task-item .dot { background: #3498db; }
+.current-stage-card.blue-theme .entry-item { background: linear-gradient(135deg, rgba(52,152,219,0.06), rgba(41,128,185,0.06)); }
+.btn-blue { background: #3498db; color: #fff; display: block; width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; text-align: center; }
+.btn-blue:active { background: #2980b9; }
+.btn-green { background: #00B894; color: #fff; display: block; width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; text-align: center; }
+.btn-green:active { background: #00a381; }
+
+/* 验收引导页 */
+.guide-page { display: flex; flex-direction: column; align-items: center; padding: 40px 24px 20px; text-align: center; }
+.guide-page .guide-icon { font-size: 56px; margin-bottom: 20px; }
+.guide-page .guide-title { font-size: 18px; font-weight: 700; color: #2D3436; margin-bottom: 8px; }
+.guide-page .guide-desc { font-size: 14px; color: #636E72; line-height: 1.6; margin-bottom: 24px; }
+.guide-card { width: 100%; background: #EBF5FB; border-radius: 12px; padding: 18px 16px; margin-bottom: 14px; text-align: left; }
+.guide-card .guide-card-title { font-size: 15px; font-weight: 600; color: #2D3436; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.guide-card .guide-card-item { font-size: 13px; color: #2D3436; padding: 4px 0; display: flex; align-items: center; gap: 6px; }
+.guide-card .guide-card-item .dot { width: 5px; height: 5px; border-radius: 50%; background: #3498db; flex-shrink: 0; }
+.guide-card .guide-card-btn { display: inline-block; margin-top: 10px; padding: 8px 16px; background: #3498db; color: #fff; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.guide-card .guide-card-btn:active { background: #2980b9; }
+.guide-card.green-card { background: #E8F8F5; }
+.guide-card.green-card .guide-card-btn { background: #00B894; }
+.guide-card.green-card .guide-card-btn:active { background: #00a381; }
+
+/* 确认弹窗 */
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; align-items: center; justify-content: center; }
+.modal-overlay.show { display: flex; }
+.modal-box { background: #fff; border-radius: 16px; padding: 24px 20px; width: 300px; max-width: 90%; }
+.modal-box .modal-title { font-size: 18px; font-weight: 700; color: #2D3436; margin-bottom: 16px; text-align: center; }
+.modal-box .modal-item { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #2D3436; padding: 6px 0; }
+.modal-box .modal-warning { background: #FFF8E1; border-radius: 8px; padding: 10px 12px; margin: 12px 0; font-size: 13px; color: #F39C12; display: flex; align-items: flex-start; gap: 6px; line-height: 1.5; }
+.modal-box .modal-btns { display: flex; gap: 10px; margin-top: 16px; }
+.modal-box .modal-btns button { flex: 1; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.modal-box .modal-btn-cancel { background: #f0f0f0; color: #636E72; }
+.modal-box .modal-btn-confirm { background: #00B894; color: #fff; }
+
+/* 前期准备详情 - 折叠面板蓝色主题 */
+.prep-collapse-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; cursor: pointer; }
+.prep-collapse-header h4 { font-size: 15px; font-weight: 600; color: #2D3436; display: flex; align-items: center; gap: 8px; }
+.prep-collapse-header .arrow { font-size: 12px; color: #636E72; transition: transform 0.2s; }
+.prep-collapse-header.expanded .arrow { transform: rotate(180deg); }
+.prep-collapse-body { padding-bottom: 14px; display: none; }
+.prep-collapse-body.show { display: block; }
+.prep-status-done { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: rgba(0,184,148,0.12); color: #00B894; font-weight: 500; }
+.prep-status-active { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: rgba(52,152,219,0.12); color: #3498db; font-weight: 500; }
+.prep-status-pending { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: rgba(150,150,150,0.12); color: #999; font-weight: 500; }
+
+/* 动画 */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.page.active .page-body { animation: fadeIn 0.25s ease; }
+</style>
+</head>
+<body>
+
+<!-- 左侧导航 -->
+<div class="sidebar">
+  <h2>📱 装明白 V1.3</h2>
+  <div class="nav-group">
+    <div class="nav-group-title">入口页</div>
+    <div class="nav-item active" onclick="showPage('page-type')">装修类型选择</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">Tab1 进度</div>
+    <div class="nav-item" onclick="showPage('page-progress')">进度首页</div>
+    <div class="nav-item" onclick="showPage('page-stage-detail')">阶段详情</div>
+    <div class="nav-item" onclick="showPage('page-progress-prep')">📋 前期准备-进度首页</div>
+    <div class="nav-item" onclick="showPage('page-detail-prep')">📋 前期准备-阶段详情</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">Tab2 验收</div>
+    <div class="nav-item" onclick="showPage('page-checklist')">验收清单首页</div>
+    <div class="nav-item" onclick="showPage('page-checklist-detail')">验收项详情</div>
+    <div class="nav-item" onclick="showPage('page-reference-images')">📷 参考图库</div>
+    <div class="nav-item" onclick="showPage('page-report')">📋 验收报告</div>
+    <div class="nav-item" onclick="showPage('page-checklist-guide')">🔧 验收引导页（前期准备）</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">Tab3 记账</div>
+    <div class="nav-item" onclick="showPage('page-accounting')">记账首页</div>
+    <div class="nav-item" onclick="showPage('page-add-record')">新增记账</div>
+    <div class="nav-item" onclick="showPage('page-budget')">💰 预算设置</div>
+    <div class="nav-item" onclick="showPage('page-budget-compare')">📊 预算对比</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">Tab4 我的</div>
+    <div class="nav-item" onclick="showPage('page-mine')">我的</div>
+    <div class="nav-item" onclick="showPage('page-knowledge')">避坑知识库</div>
+    <div class="nav-item" onclick="showPage('page-auspicious')">🕐 吉时查询</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-title">V1.3 新增</div>
+    <div class="nav-item" onclick="showPage('page-inspiration')">🖼️ 用户灵感图</div>
+    <div class="nav-item" onclick="showPage('page-worker')">👷 工人信息</div>
+  </div>
+</div>
+
+<!-- 手机模拟器 -->
+<div class="phone-area">
+  <div class="phone-frame">
+    <div class="phone-screen">
+      <div class="phone-notch"></div>
+      <div class="phone-statusbar">
+        <span class="time">9:41</span>
+        <span class="icons">📶 🔋</span>
+      </div>
+      <div class="pages-container">
+
+        <!-- ==================== 页面1：装修类型选择 ==================== -->
+        <div id="page-type" class="page active">
+          <div class="wx-navbar">装修类型选择</div>
+          <div class="page-body" style="padding-top:8px;">
+            <div id="type-select-step1">
+              <div style="padding:8px 16px 16px; text-align:center;">
+                <div style="font-size:20px; font-weight:700; color:#2D3436; margin-bottom:4px;">请选择您的装修类型</div>
+                <div style="font-size:13px; color:#636E72;">不同类型对应不同的工序流程</div>
+              </div>
+              <div class="type-card selected" onclick="selectType(this, '🏠 毛坯房装修')" style="position:relative;">
+                <div class="type-icon" style="background:rgba(255,107,53,0.1);">🏠</div>
+                <div class="type-info">
+                  <h3>毛坯房装修</h3>
+                  <p>新房毛坯，从零开始装修</p>
+                </div>
+                <div class="check-mark">✓</div>
+                <span style="position:absolute; top:8px; right:8px; font-size:10px; padding:2px 8px; border-radius:4px; background:rgba(0,184,148,0.15); color:#00B894; font-weight:600;">✅ MVP</span>
+              </div>
+              <div class="type-card" onclick="selectType(this, '🔄 二手房翻新')" style="position:relative;">
+                <div class="type-icon" style="background:rgba(243,156,18,0.1);">🔄</div>
+                <div class="type-info">
+                  <h3>二手房翻新</h3>
+                  <p>老房改造，需拆除原有装修，含拆旧和换窗</p>
+                </div>
+                <div class="check-mark">✓</div>
+                <span style="position:absolute; top:8px; right:8px; font-size:10px; padding:2px 8px; border-radius:4px; background:rgba(0,184,148,0.15); color:#00B894; font-weight:600;">✅ MVP</span>
+              </div>
+              <div class="type-card" style="position:relative; opacity:0.6;" onclick="alert('该类型将在后续版本支持')">
+                <div class="type-icon" style="background:rgba(108,92,231,0.1);">🔧</div>
+                <div class="type-info">
+                  <h3>局部装修</h3>
+                  <p>只翻新厨房/卫生间等局部空间</p>
+                </div>
+                <div class="check-mark">✓</div>
+                <span style="position:absolute; top:8px; right:8px; font-size:10px; padding:2px 8px; border-radius:4px; background:rgba(99,110,114,0.12); color:#636E72; font-weight:600;">🔜 V1.2</span>
+              </div>
+              <div class="type-card" style="position:relative; opacity:0.6;" onclick="alert('该类型将在后续版本支持')">
+                <div class="type-icon" style="background:rgba(253,203,110,0.1);">✨</div>
+                <div class="type-info">
+                  <h3>精装房改造</h3>
+                  <p>已精装，只需局部改造和软装</p>
+                </div>
+                <div class="check-mark">✓</div>
+                <span style="position:absolute; top:8px; right:8px; font-size:10px; padding:2px 8px; border-radius:4px; background:rgba(99,110,114,0.12); color:#636E72; font-weight:600;">🔜 V1.2</span>
+              </div>
+              <div style="padding:8px 16px 20px;">
+                <button class="btn btn-primary" onclick="goToStep2()">下一步：选择阶段</button>
+              </div>
+            </div>
+
+            <!-- 步骤2：选择当前阶段 -->
+            <div id="type-select-step2" style="display:none;">
+              <div style="padding:8px 16px 12px;">
+                <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
+                  <span onclick="goToStep1()" style="cursor:pointer; font-size:16px; color:#636E72;">←</span>
+                  <span id="selected-type-label" style="font-size:13px; color:#FF6B35; font-weight:600;">已选择：🏠 毛坯房装修</span>
+                </div>
+                <div style="font-size:20px; font-weight:700; color:#2D3436; margin-bottom:4px;">您的装修进行到哪一步了？</div>
+                <div style="font-size:13px; color:#636E72;">选择当前阶段，我们将为您定制进度跟踪</div>
+              </div>
+
+              <!-- 阶段卡片列表 -->
+              <div id="stage-cards-container">
+                <!-- 前期准备 -->
+                <div class="stage-select-card" data-stage="0" onclick="selectStage(this, 0)" style="border-left-color:#6C5CE7;">
+                  <div class="stage-select-header">
+                    <div class="stage-select-emoji">📋</div>
+                    <div class="stage-select-info">
+                      <div class="stage-select-title">前期准备</div>
+                      <div class="stage-select-desc">验房/设计/报备</div>
+                    </div>
+                  </div>
+                  <div class="stage-sub-list" style="display:none;">
+                    <div class="stage-sub-label">具体到哪一步？</div>
+                    <div class="stage-sub-item optional" onclick="event.stopPropagation(); selectSubStage(this, 0, 0)">○ 拆改（可选）</div>
+                    <div class="stage-sub-item" onclick="event.stopPropagation(); selectSubStage(this, 0, 1)">○ 验房</div>
+                    <div class="stage-sub-item" onclick="event.stopPropagation(); selectSubStage(this, 0, 2)">○ 设计</div>
+                    <div class="stage-sub-item" onclick="event.stopPropagation(); selectSubStage(this, 0, 3)">○ 报备</div>
+                  </div>
+                </div>
+
+                <!-- 基础工程 -->
+                <div class="stage-select-card" data-stage="1" onclick="selectStage(this, 1)" style="border-left-color:#FF6B35;">
+                  <div class="stage-select-header">
+                    <div class="stage-select-emoji">🏗️</div>
+                    <div class="stage-select-info">
+                      <div class="stage-select-title">基础工程 <span class="stage-recommend-tag">推荐</span></div>
+                      <div class="stage-select-desc">拆改/水电/防水/瓦工</div>
+                    </div>
+                  </div>
+                  <div class="stage-sub-list" style="display:none;">
+                    <div class="stage-sub-label">具体到哪一步？</div>
+                    <div class="stage-sub-item optional" onclick="event.stopPropagation(); selectSubStage(this, 1, 0)">○ 拆改（可选）</div>
+                    <div class="stage-sub-item" onclick="event.stopPropagation(); selectSubStage(this, 1, 1)">○ 水电</div>
+                    <div class="stage-sub-item" onclick="event.stopPropagation(); selectSubStage(this, 1, 2)">○ 防水</div>
+                    <div class="stage-sub-item" onclick="event.stopPropagation(); selectSubStage(this, 1, 3)">○ 瓦工</div>
+                  </div>
+                </div>
+
+                <!-- 面子工程 -->
+                <div class="stage-select-card" data-stage="2" onclick="selectStage(this, 2)" style="border-left-color:#00B894;">
+                  <div class="stage-select-header">
+                    <div class="stage-select-emoji">🎨</div>
+                    <div class="stage-select-info">
+                      <div class="stage-select-title">面子工程</div>
+                      <div class="stage-select-desc">木工/油漆</div>
+                    </div>
+                  </div>
+                  <div class="stage-sub-list" style="display:none;">
+                    <div class="stage-sub-label">具体到哪一步？</div>
+                    <div class="stage-sub-item" onclick="event.stopPropagation(); selectSubStage(this, 2, 0)">○ 木工</div>
+                    <div class="stage-sub-item" onclick="event.stopPropagation(); selectSubStage(this, 2, 1)">○ 油漆</div>
+                  </div>
+                </div>
+
+                <!-- 安装工程 -->
+                <div class="stage-select-card" data-stage="3" onclick="selectStage(this, 3)" style="border-left-color:#F39C12;">
+                  <div class="stage-select-header">
+                    <div class="stage-select-emoji">🔧</div>
+                    <div class="stage-select-info">
+                      <div class="stage-select-title">安装工程</div>
+                      <div class="stage-select-desc">吊顶/橱柜/门/地板/灯具/卫浴</div>
+                    </div>
+                  </div>
+                  <div class="stage-sub-list" style="display:none;">
+                    <div class="stage-sub-label">具体到哪一步？</div>
+                    <div class="stage-sub-item" onclick="event.stopPropagation(); selectSubStage(this, 3, 0)">○ 吊顶</div>
+                    <div class="stage-sub-item" onclick="event.stopPropagation(); selectSubStage(this, 3, 1)">○ 橱柜</div>
+                    <div class="stage-sub-item" onclick="event.stopPropagation(); selectSubStage(this, 3, 2)">○ 门</div>
+                    <div class="stage-sub-item" onclick="event.stopPropagation(); selectSubStage(this, 3, 3)">○ 地板</div>
+                    <div class="stage-sub-item" onclick="event.stopPropagation(); selectSubStage(this, 3, 4)">○ 灯具</div>
+                    <div class="stage-sub-item" onclick="event.stopPropagation(); selectSubStage(this, 3, 5)">○ 卫浴</div>
+                  </div>
+                </div>
+
+                <!-- 收尾入住 -->
+                <div class="stage-select-card" data-stage="4" onclick="selectStage(this, 4)" style="border-left-color:#0984E3;">
+                  <div class="stage-select-header">
+                    <div class="stage-select-emoji">🏠</div>
+                    <div class="stage-select-info">
+                      <div class="stage-select-title">收尾入住</div>
+                      <div class="stage-select-desc">保洁/通风/软装</div>
+                    </div>
+                  </div>
+                  <div class="stage-sub-list" style="display:none;">
+                    <div class="stage-sub-label">具体到哪一步？</div>
+                    <div class="stage-sub-item" onclick="event.stopPropagation(); selectSubStage(this, 4, 0)">○ 保洁</div>
+                    <div class="stage-sub-item" onclick="event.stopPropagation(); selectSubStage(this, 4, 1)">○ 通风</div>
+                    <div class="stage-sub-item" onclick="event.stopPropagation(); selectSubStage(this, 4, 2)">○ 软装</div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="padding:4px 16px 0; text-align:center;">
+                <div style="font-size:12px; color:#b2bec3;">还没开始？选"前期准备"就行</div>
+              </div>
+              <div style="padding:12px 16px 20px;">
+                <button class="btn btn-primary" onclick="confirmStageSelect()">开始使用</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 页面2：进度首页（Tab1） ==================== -->
+        <div id="page-progress" class="page">
+          <div class="wx-navbar">装修进度</div>
+          <div class="page-body">
+            <!-- 1. 顶部大卡片（橙色渐变） -->
+            <div class="progress-top-card">
+              <div class="stage-label">当前阶段</div>
+              <div class="stage-name">水电改造 ● 进行中</div>
+              <div class="stage-meta">
+                <span>所属阶段：基础工程（第2/5阶段）</span>
+                <span class="type-tag">毛坯房</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:40%;"></div>
+              </div>
+              <div class="progress-text">整体进度 40%</div>
+            </div>
+
+            <!-- 2. 上一步卡片 -->
+            <div class="step-card prev" onclick="showPage('page-stage-detail')">
+              <div class="step-icon">✓</div>
+              <div class="step-info">
+                <div class="step-title">防水 已完成</div>
+                <div class="step-sub">2026-05-28 完成</div>
+              </div>
+              <span class="step-action">查看详情 →</span>
+            </div>
+
+            <!-- 3. 当前阶段卡片（白色，左侧橙色竖条） -->
+            <div class="current-stage-card">
+              <div class="stage-header">
+                <div class="stage-title">水电改造</div>
+                <div class="stage-status"><span class="pulse-dot"></span> 进行中（第7天）</div>
+              </div>
+
+              <!-- 该做什么 -->
+              <div class="task-section">
+                <div class="task-section-title">📋 该做什么</div>
+                <div class="task-item"><span class="dot"></span>电路走向确认，确定开关插座位置</div>
+                <div class="task-item"><span class="dot"></span>水路打压测试，检查水管密封性</div>
+                <div class="task-item"><span class="dot"></span>强弱电间距检查，避免信号干扰</div>
+              </div>
+
+              <!-- 怎么验收 -->
+              <div class="task-section">
+                <div class="task-section-title">✅ 怎么验收</div>
+                <div class="task-item"><span class="dot red"></span>冷热水管间距≥15cm</div>
+                <div class="task-item"><span class="dot red"></span>打压0.8MPa持压30分钟</div>
+                <div class="task-item"><span class="dot red"></span>强弱电间距≥30cm</div>
+              </div>
+
+              <!-- 灵感图 + 工人信息入口 -->
+              <div class="entry-row">
+                <div class="entry-item" onclick="showPage('page-inspiration')">
+                  <span class="entry-icon">🖼️</span>
+                  <div>
+                    <div class="entry-text">灵感图</div>
+                    <div class="entry-desc">收集想要的效果</div>
+                  </div>
+                </div>
+                <div class="entry-item" onclick="showPage('page-worker')">
+                  <span class="entry-icon">👷</span>
+                  <div>
+                    <div class="entry-text">工人信息</div>
+                    <div class="entry-desc">查看/添加工人</div>
+                  </div>
+                </div>
+              </div>
+
+              <button class="btn btn-primary" onclick="showPage('page-checklist')">开始验收</button>
+            </div>
+
+            <!-- 4. 下一步卡片 -->
+            <div class="step-card next" onclick="alert('即将进入瓦工铺贴准备页面')">
+              <div class="step-icon">○</div>
+              <div class="step-info">
+                <div class="step-title">瓦工铺贴</div>
+                <div class="step-sub">预计6月15日开始</div>
+              </div>
+              <span class="step-action">提前准备 →</span>
+            </div>
+
+            <!-- 5. 全部进度入口（可折叠） -->
+            <div class="full-progress">
+              <div class="full-progress-toggle" id="fullProgressToggle" onclick="toggleFullProgress()">
+                <span class="toggle-arrow">▸</span> 点击查看完整时间线
+              </div>
+              <div class="full-progress-body" id="fullProgressBody">
+                <div class="timeline-vertical">
+                  <!-- 第1阶段：前期准备 ✓ 已完成 -->
+                  <div class="timeline-v-item completed" onclick="alert('跳转到：前期准备')">
+                    <div class="timeline-v-dot completed">✓</div>
+                    <div class="timeline-v-content">
+                      <div class="timeline-v-title">第1阶段：前期准备</div>
+                      <div class="timeline-v-status">✓ 已完成</div>
+                    </div>
+                  </div>
+                  <!-- 第2阶段：基础工程 ● 进行中 -->
+                  <div class="timeline-v-item current" onclick="alert('跳转到：基础工程')">
+                    <div class="timeline-v-dot current">●</div>
+                    <div class="timeline-v-content">
+                      <div class="timeline-v-title">第2阶段：基础工程</div>
+                      <div class="timeline-v-status">● 进行中</div>
+                      <div class="timeline-v-sub">
+                        <div class="timeline-v-sub-item"><span class="sub-dot done"></span>拆改 ✓ 已完成</div>
+                        <div class="timeline-v-sub-item optional"><span class="sub-dot pending"></span>拆改 ○ 可选</div>
+                        <div class="timeline-v-sub-item active"><span class="sub-dot active"></span>水电 ● 进行中 ← 当前</div>
+                        <div class="timeline-v-sub-item"><span class="sub-dot pending"></span>防水 ○ 待开始</div>
+                        <div class="timeline-v-sub-item"><span class="sub-dot pending"></span>瓦工 ○ 待开始</div>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- 第3阶段：面子工程 -->
+                  <div class="timeline-v-item pending" onclick="alert('跳转到：面子工程')">
+                    <div class="timeline-v-dot pending">○</div>
+                    <div class="timeline-v-content">
+                      <div class="timeline-v-title">第3阶段：面子工程</div>
+                      <div class="timeline-v-status">○ 待开始</div>
+                    </div>
+                  </div>
+                  <!-- 第4阶段：安装工程 -->
+                  <div class="timeline-v-item pending" onclick="alert('跳转到：安装工程')">
+                    <div class="timeline-v-dot pending">○</div>
+                    <div class="timeline-v-content">
+                      <div class="timeline-v-title">第4阶段：安装工程</div>
+                      <div class="timeline-v-status">○ 待开始</div>
+                    </div>
+                  </div>
+                  <!-- 第5阶段：收尾入住 -->
+                  <div class="timeline-v-item pending" onclick="alert('跳转到：收尾入住')">
+                    <div class="timeline-v-dot pending">○</div>
+                    <div class="timeline-v-content">
+                      <div class="timeline-v-title">第5阶段：收尾入住</div>
+                      <div class="timeline-v-status">○ 待开始</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 6. 装修类型修改入口 -->
+            <div style="text-align:center; padding:4px 0 16px;">
+              <span style="font-size:12px; color:#636E72; cursor:pointer;" onclick="showPage('page-type')">✏️ 修改装修类型</span>
+            </div>
+          </div>
+          <!-- 底部Tab -->
+          <div class="tab-bar">
+            <div class="tab-item active" onclick="switchTab('progress')"><span class="tab-icon">📊</span>进度</div>
+            <div class="tab-item" onclick="switchTab('checklist')"><span class="tab-icon">✅</span>验收</div>
+            <div class="tab-item" onclick="switchTab('accounting')"><span class="tab-icon">💰</span>记账</div>
+            <div class="tab-item" onclick="switchTab('mine')"><span class="tab-icon">👤</span>我的</div>
+          </div>
+        </div>
+
+        <!-- ==================== 页面3：阶段详情 ==================== -->
+        <div id="page-stage-detail" class="page">
+          <div class="wx-navbar">
+            <span class="back" onclick="showPage('page-progress')">‹</span>
+            阶段详情
+          </div>
+          <div class="page-body">
+            <!-- 顶部 -->
+            <div class="card" style="display:flex; align-items:center; justify-content:space-between;">
+              <div>
+                <div style="font-size:20px; font-weight:700; color:#2D3436;">水电</div>
+                <div style="font-size:12px; color:#636E72; margin-top:2px;">基础工程 · 第2步</div>
+              </div>
+              <span class="badge badge-primary">进行中</span>
+            </div>
+
+            <!-- 该做什么 -->
+            <div class="card">
+              <div class="collapse-panel">
+                <div class="collapse-header expanded" onclick="toggleCollapse(this)">
+                  <h4>📋 该做什么</h4>
+                  <span class="arrow">▼</span>
+                </div>
+                <div class="collapse-body show">
+                  <div class="collapse-item"><span class="dot"></span>电路走向确认，确定开关插座位置</div>
+                  <div class="collapse-item"><span class="dot"></span>水路打压测试，检查水管密封性</div>
+                  <div class="collapse-item"><span class="dot"></span>强弱电间距检查，避免信号干扰</div>
+                  <div class="collapse-item"><span class="dot"></span>水电拍照留底，方便日后维修定位</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 怎么验收 -->
+            <div class="card">
+              <div class="section-title">✅ 怎么验收</div>
+              <div style="padding:10px 14px; background:#fff8f0; border-radius:8px; margin-bottom:10px; border-left:3px solid #D63031;">
+                <div style="font-size:14px; font-weight:600; color:#2D3436;">冷热水管间距≥15cm</div>
+                <div style="font-size:12px; color:#636E72; margin-top:2px;">避免热水传递热量到冷水管</div>
+              </div>
+              <div style="padding:10px 14px; background:#fff8f0; border-radius:8px; margin-bottom:10px; border-left:3px solid #D63031;">
+                <div style="font-size:14px; font-weight:600; color:#2D3436;">打压0.8MPa持压30分钟</div>
+                <div style="font-size:12px; color:#636E72; margin-top:2px;">压力下降不超过0.05MPa为合格</div>
+              </div>
+              <div style="padding:10px 14px; background:#fff8f0; border-radius:8px; margin-bottom:10px; border-left:3px solid #D63031;">
+                <div style="font-size:14px; font-weight:600; color:#2D3436;">强弱电间距≥30cm</div>
+                <div style="font-size:12px; color:#636E72; margin-top:2px;">避免强电干扰弱电信号</div>
+              </div>
+              <div style="padding:10px 14px; background:#f0faf6; border-radius:8px; margin-bottom:10px; border-left:3px solid #00B894;">
+                <div style="font-size:14px; font-weight:600; color:#2D3436;">等电位连接</div>
+                <div style="font-size:12px; color:#636E72; margin-top:2px;">卫生间等电位端子箱连接到位</div>
+              </div>
+              <div style="display:flex; gap:10px; margin-top:4px;">
+                <span style="font-size:13px; color:#FF6B35; cursor:pointer; display:flex; align-items:center; gap:4px;" onclick="showPage('page-reference-images')">📷 查看标准参考图</span>
+                <span style="font-size:13px; color:#FF6B35; cursor:pointer;" onclick="showPage('page-checklist')">查看完整验收清单 →</span>
+              </div>
+              <!-- 灵感图入口 -->
+              <div style="margin-top:12px; padding:12px 14px; background:linear-gradient(135deg, rgba(255,107,53,0.08), rgba(255,143,94,0.08)); border-radius:8px; cursor:pointer; display:flex; align-items:center; justify-content:space-between;" onclick="showPage('page-inspiration')">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:20px;">🖼️</span>
+                  <div>
+                    <div style="font-size:14px; font-weight:600; color:#2D3436;">我的灵感图</div>
+                    <div style="font-size:11px; color:#636E72;">收集想要的效果，分享给工人</div>
+                  </div>
+                </div>
+                <span style="font-size:16px; color:#FF6B35;">→</span>
+              </div>
+            </div>
+
+            <!-- 下一步准备 -->
+            <div class="card">
+              <div class="collapse-panel">
+                <div class="collapse-header" onclick="toggleCollapse(this)">
+                  <h4>🔜 下一步准备</h4>
+                  <span class="arrow">▼</span>
+                </div>
+                <div class="collapse-body">
+                  <div class="collapse-item"><span class="dot" style="background:#F39C12;"></span>防水材料提前3天采购</div>
+                  <div class="collapse-item"><span class="dot" style="background:#F39C12;"></span>瓷砖提前选定型号和数量</div>
+                  <div class="collapse-item"><span class="dot" style="background:#F39C12;"></span>确认防水施工区域和高度</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 用户灵感图区域 -->
+            <div class="card">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                <div class="section-title" style="margin-bottom:0;">🖼️ 用户灵感图</div>
+                <span style="font-size:12px; color:#FF6B35; cursor:pointer;" onclick="showPage('page-inspiration')">查看全部 →</span>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <div style="width:72px; height:72px; border-radius:8px; background:#e9ecef; display:flex; align-items:center; justify-content:center; font-size:20px; color:#636E72;">🚿</div>
+                <div style="width:72px; height:72px; border-radius:8px; background:#e9ecef; display:flex; align-items:center; justify-content:center; font-size:20px; color:#636E72;">💡</div>
+                <div style="width:72px; height:72px; border-radius:8px; background:#e9ecef; display:flex; align-items:center; justify-content:center; font-size:20px; color:#636E72;">🔌</div>
+                <div style="width:72px; height:72px; border-radius:8px; border:2px dashed #ddd; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:11px; color:#636E72; cursor:pointer;">
+                  <span style="font-size:18px;">+</span>
+                  <span>上传</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 工人信息区域 -->
+            <div class="card">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                <div class="section-title" style="margin-bottom:0;">👷 工人信息</div>
+                <span style="font-size:12px; color:#FF6B35; cursor:pointer;" onclick="showPage('page-worker')">查看全部 →</span>
+              </div>
+              <!-- 已记录工人 -->
+              <div style="display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:0.5px solid #f5f5f5;">
+                <div style="width:36px; height:36px; border-radius:50%; background:#f0f0f0; display:flex; align-items:center; justify-content:center; font-size:18px;">👷</div>
+                <div style="flex:1;">
+                  <div style="font-size:14px; font-weight:600; color:#2D3436;">王师傅</div>
+                  <div style="font-size:11px; color:#636E72;">水电工 · ⭐⭐⭐⭐⭐</div>
+                </div>
+                <span class="badge badge-success">已选定</span>
+              </div>
+              <!-- 候选人 -->
+              <div style="display:flex; align-items:center; gap:10px; padding:10px 0;">
+                <div style="width:36px; height:36px; border-radius:50%; background:#f0f0f0; display:flex; align-items:center; justify-content:center; font-size:18px;">👷</div>
+                <div style="flex:1;">
+                  <div style="font-size:14px; font-weight:600; color:#2D3436;">李师傅</div>
+                  <div style="font-size:11px; color:#636E72;">水电工 · ⭐⭐⭐⭐</div>
+                </div>
+                <span class="badge badge-warning">候选人</span>
+              </div>
+              <!-- 添加按钮 -->
+              <div style="padding-top:8px;">
+                <button class="btn btn-outline btn-sm" onclick="showPage('page-worker')">+ 添加工人</button>
+              </div>
+            </div>
+
+            <div style="padding:0 16px 20px;">
+              <button class="btn btn-primary" onclick="showPage('page-checklist')">开始验收</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 页面4：验收清单首页（Tab2） ==================== -->
+        <div id="page-checklist" class="page">
+          <div class="wx-navbar">验收清单</div>
+          <div class="page-body">
+            <!-- 顶部卡片 -->
+            <div class="card" style="display:flex; align-items:center; justify-content:space-between;">
+              <div>
+                <div style="font-size:18px; font-weight:700; color:#2D3436;">水电验收</div>
+                <div style="font-size:12px; color:#636E72; margin-top:2px;">基础工程 · 当前工种</div>
+              </div>
+              <span class="badge badge-warning">未验收</span>
+            </div>
+
+            <!-- 验收模式切换 -->
+            <div style="margin:0 16px 12px; display:flex; background:#f0f0f0; border-radius:8px; padding:3px;">
+              <div class="check-mode-tab active" onclick="switchCheckMode('quick')" id="mode-quick" style="flex:1; text-align:center; padding:8px 0; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; transition:all 0.2s; background:#fff; color:#FF6B35; box-shadow:0 1px 3px rgba(0,0,0,0.08);">⚡ 快速验收</div>
+              <div class="check-mode-tab" onclick="switchCheckMode('detailed')" id="mode-detailed" style="flex:1; text-align:center; padding:8px 0; border-radius:6px; font-size:13px; font-weight:500; cursor:pointer; transition:all 0.2s; color:#636E72;">📋 详细验收</div>
+            </div>
+
+            <!-- 快速验收说明 -->
+            <div id="quick-notice" style="margin:0 16px 12px; padding:10px 14px; background:#fff8f0; border-radius:8px; font-size:12px; color:#636E72; line-height:1.6;">
+              ⚡ 仅检查核心必检项，约5分钟完成
+            </div>
+
+            <!-- 详细验收-优先级筛选Tab -->
+            <div id="priority-filter" style="margin:0 16px 12px; display:none;">
+              <div style="display:flex; gap:8px;">
+                <span class="priority-chip active" onclick="filterPriority(this,'all')" style="padding:5px 14px; border-radius:16px; font-size:12px; cursor:pointer; background:rgba(255,107,53,0.1); color:#FF6B35; font-weight:600; border:1.5px solid #FF6B35;">全部</span>
+                <span class="priority-chip" onclick="filterPriority(this,'core')" style="padding:5px 14px; border-radius:16px; font-size:12px; cursor:pointer; background:rgba(214,48,49,0.06); color:#D63031; border:1.5px solid transparent;">🔴 核心</span>
+                <span class="priority-chip" onclick="filterPriority(this,'important')" style="padding:5px 14px; border-radius:16px; font-size:12px; cursor:pointer; background:rgba(243,156,18,0.06); color:#F39C12; border:1.5px solid transparent;">🟡 重要</span>
+                <span class="priority-chip" onclick="filterPriority(this,'optional')" style="padding:5px 14px; border-radius:16px; font-size:12px; cursor:pointer; background:rgba(0,184,148,0.06); color:#00B894; border:1.5px solid transparent;">🟢 可选</span>
+              </div>
+            </div>
+
+            <!-- 验收项列表 -->
+            <div class="card">
+              <!-- 水管验收 -->
+              <div class="checklist-category">
+                <div class="checklist-category-title">🔧 水管验收</div>
+                <div class="checklist-item" onclick="showPage('page-checklist-detail')" data-priority="core">
+                  <span class="risk-dot risk-high"></span>
+                  <span class="item-name">冷热水管间距≥15cm</span>
+                  <span class="priority-tag" style="font-size:10px; padding:1px 6px; border-radius:4px; background:rgba(214,48,49,0.1); color:#D63031; font-weight:600; margin-right:4px; white-space:nowrap;">核心</span>
+                  <div class="tri-check">
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'pass')">✅</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'fail')">❌</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'uncertain')">❓</div>
+                  </div>
+                </div>
+                <div class="checklist-item" data-priority="core">
+                  <span class="risk-dot risk-high"></span>
+                  <span class="item-name">打压测试0.8MPa持压30分钟</span>
+                  <span class="priority-tag" style="font-size:10px; padding:1px 6px; border-radius:4px; background:rgba(214,48,49,0.1); color:#D63031; font-weight:600; margin-right:4px; white-space:nowrap;">核心</span>
+                  <div class="tri-check">
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'pass')">✅</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'fail')">❌</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'uncertain')">❓</div>
+                  </div>
+                </div>
+                <div class="checklist-item" data-priority="core">
+                  <span class="risk-dot risk-high"></span>
+                  <span class="item-name">下水管存水弯</span>
+                  <span class="priority-tag" style="font-size:10px; padding:1px 6px; border-radius:4px; background:rgba(214,48,49,0.1); color:#D63031; font-weight:600; margin-right:4px; white-space:nowrap;">核心</span>
+                  <div class="tri-check">
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'pass')">✅</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'fail')">❌</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'uncertain')">❓</div>
+                  </div>
+                </div>
+                <div class="checklist-item checklist-item-detailed" data-priority="important" style="display:none;">
+                  <span class="risk-dot risk-medium"></span>
+                  <span class="item-name">水管走顶布局</span>
+                  <span class="priority-tag" style="font-size:10px; padding:1px 6px; border-radius:4px; background:rgba(243,156,18,0.1); color:#F39C12; font-weight:600; margin-right:4px; white-space:nowrap;">重要</span>
+                  <div class="tri-check">
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'pass')">✅</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'fail')">❌</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'uncertain')">❓</div>
+                  </div>
+                </div>
+                <div class="checklist-item checklist-item-detailed" data-priority="important" style="display:none;">
+                  <span class="risk-dot risk-medium"></span>
+                  <span class="item-name">热水管保温处理</span>
+                  <span class="priority-tag" style="font-size:10px; padding:1px 6px; border-radius:4px; background:rgba(243,156,18,0.1); color:#F39C12; font-weight:600; margin-right:4px; white-space:nowrap;">重要</span>
+                  <div class="tri-check">
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'pass')">✅</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'fail')">❌</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'uncertain')">❓</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 电路验收 -->
+              <div class="checklist-category">
+                <div class="checklist-category-title">⚡ 电路验收</div>
+                <div class="checklist-item" data-priority="core">
+                  <span class="risk-dot risk-high"></span>
+                  <span class="item-name">强弱电间距≥30cm</span>
+                  <span class="priority-tag" style="font-size:10px; padding:1px 6px; border-radius:4px; background:rgba(214,48,49,0.1); color:#D63031; font-weight:600; margin-right:4px; white-space:nowrap;">核心</span>
+                  <div class="tri-check">
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'pass')">✅</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'fail')">❌</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'uncertain')">❓</div>
+                  </div>
+                </div>
+                <div class="checklist-item" data-priority="core">
+                  <span class="risk-dot risk-high"></span>
+                  <span class="item-name">漏电保护器安装</span>
+                  <span class="priority-tag" style="font-size:10px; padding:1px 6px; border-radius:4px; background:rgba(214,48,49,0.1); color:#D63031; font-weight:600; margin-right:4px; white-space:nowrap;">核心</span>
+                  <div class="tri-check">
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'pass')">✅</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'fail')">❌</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'uncertain')">❓</div>
+                  </div>
+                </div>
+                <div class="checklist-item" data-priority="core">
+                  <span class="risk-dot risk-high"></span>
+                  <span class="item-name">接地线连接</span>
+                  <span class="priority-tag" style="font-size:10px; padding:1px 6px; border-radius:4px; background:rgba(214,48,49,0.1); color:#D63031; font-weight:600; margin-right:4px; white-space:nowrap;">核心</span>
+                  <div class="tri-check">
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'pass')">✅</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'fail')">❌</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'uncertain')">❓</div>
+                  </div>
+                </div>
+                <div class="checklist-item checklist-item-detailed" data-priority="important" style="display:none;">
+                  <span class="risk-dot risk-medium"></span>
+                  <span class="item-name">线管内电线占比≤40%</span>
+                  <span class="priority-tag" style="font-size:10px; padding:1px 6px; border-radius:4px; background:rgba(243,156,18,0.1); color:#F39C12; font-weight:600; margin-right:4px; white-space:nowrap;">重要</span>
+                  <div class="tri-check">
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'pass')">✅</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'fail')">❌</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'uncertain')">❓</div>
+                  </div>
+                </div>
+                <div class="checklist-item checklist-item-detailed" data-priority="optional" style="display:none;">
+                  <span class="risk-dot risk-low"></span>
+                  <span class="item-name">插座回路分组合理</span>
+                  <span class="priority-tag" style="font-size:10px; padding:1px 6px; border-radius:4px; background:rgba(0,184,148,0.1); color:#00B894; font-weight:600; margin-right:4px; white-space:nowrap;">可选</span>
+                  <div class="tri-check">
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'pass')">✅</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'fail')">❌</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'uncertain')">❓</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 综合验收 -->
+              <div class="checklist-category">
+                <div class="checklist-category-title">🔍 综合验收</div>
+                <div class="checklist-item" data-priority="core">
+                  <span class="risk-dot risk-high"></span>
+                  <span class="item-name">等电位连接</span>
+                  <span class="priority-tag" style="font-size:10px; padding:1px 6px; border-radius:4px; background:rgba(214,48,49,0.1); color:#D63031; font-weight:600; margin-right:4px; white-space:nowrap;">核心</span>
+                  <div class="tri-check">
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'pass')">✅</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'fail')">❌</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'uncertain')">❓</div>
+                  </div>
+                </div>
+                <div class="checklist-item" data-priority="core">
+                  <span class="risk-dot risk-high"></span>
+                  <span class="item-name">水电点位与设计图一致</span>
+                  <span class="priority-tag" style="font-size:10px; padding:1px 6px; border-radius:4px; background:rgba(214,48,49,0.1); color:#D63031; font-weight:600; margin-right:4px; white-space:nowrap;">核心</span>
+                  <div class="tri-check">
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'pass')">✅</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'fail')">❌</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'uncertain')">❓</div>
+                  </div>
+                </div>
+                <div class="checklist-item checklist-item-detailed" data-priority="important" style="display:none;">
+                  <span class="risk-dot risk-medium"></span>
+                  <span class="item-name">水电拍照留底</span>
+                  <span class="priority-tag" style="font-size:10px; padding:1px 6px; border-radius:4px; background:rgba(243,156,18,0.1); color:#F39C12; font-weight:600; margin-right:4px; white-space:nowrap;">重要</span>
+                  <div class="tri-check">
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'pass')">✅</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'fail')">❌</div>
+                    <div class="tri-btn" onclick="event.stopPropagation();triCheck(this,'uncertain')">❓</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 快速验收-全部通过按钮 -->
+            <div id="quick-pass-btn" style="padding:0 16px 12px;">
+              <button class="btn btn-primary" onclick="quickPassAll()" style="background:linear-gradient(135deg, #00B894, #00D2A0); display:flex; align-items:center; justify-content:center; gap:6px;">
+                ✅ 全部通过，完成验收
+              </button>
+            </div>
+
+            <!-- 验收结果汇总 -->
+            <div class="card">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                <div class="section-title" style="margin-bottom:0;">验收结果汇总</div>
+                <span id="check-mode-badge" class="badge badge-primary" style="font-size:10px;">⚡ 快速验收</span>
+              </div>
+              <div class="summary-row">
+                <div class="summary-item" style="background:rgba(0,184,148,0.08);">
+                  <div class="num text-success">0</div>
+                  <div class="label text-success">已通过</div>
+                </div>
+                <div class="summary-item" style="background:rgba(214,48,49,0.08);">
+                  <div class="num text-danger">0</div>
+                  <div class="label text-danger">有问题</div>
+                </div>
+                <div class="summary-item" style="background:rgba(243,156,18,0.08);">
+                  <div class="num text-warning">0</div>
+                  <div class="label text-warning">不确定</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 底部按钮 -->
+            <div style="padding:0 16px 20px; display:flex; gap:10px;">
+              <button class="btn btn-outline" style="flex:1;" onclick="showPage('page-progress')">保存并返回</button>
+              <button class="btn btn-primary" style="flex:1;">保存并分享</button>
+            </div>
+          </div>
+          <div class="tab-bar">
+            <div class="tab-item" onclick="switchTab('progress')"><span class="tab-icon">📊</span>进度</div>
+            <div class="tab-item active" onclick="switchTab('checklist')"><span class="tab-icon">✅</span>验收</div>
+            <div class="tab-item" onclick="switchTab('accounting')"><span class="tab-icon">💰</span>记账</div>
+            <div class="tab-item" onclick="switchTab('mine')"><span class="tab-icon">👤</span>我的</div>
+          </div>
+        </div>
+
+        <!-- ==================== 页面5：验收项详情 ==================== -->
+        <div id="page-checklist-detail" class="page">
+          <div class="wx-navbar">
+            <span class="back" onclick="showPage('page-checklist')">‹</span>
+            验收详情
+          </div>
+          <div class="page-body">
+            <!-- 项目名称+风险等级+优先级 -->
+            <div class="card">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+                <span style="font-size:18px; font-weight:700; color:#2D3436;">冷热水管间距≥15cm</span>
+                <span class="badge badge-danger">🔴 必须做</span>
+                <span style="font-size:10px; padding:2px 8px; border-radius:4px; background:rgba(214,48,49,0.1); color:#D63031; font-weight:600;">🔴 核心必检</span>
+              </div>
+              <div style="padding:8px 12px; background:#fff5f5; border-radius:6px; margin-bottom:8px; font-size:12px; color:#D63031; line-height:1.5;">
+                💡 核心原因：冷热水混水会导致烫伤风险，且整改需砸墙
+              </div>
+              <div style="font-size:13px; color:#636E72; line-height:1.6;">
+                冷热水管间距应≥15cm，避免热水传递热量到冷水管，影响使用体验
+              </div>
+            </div>
+
+            <!-- 验收标准 -->
+            <div class="card">
+              <div class="section-title">📏 验收标准</div>
+              <div style="font-size:13px; color:#2D3436; line-height:1.8;">
+                <div>• 用卷尺测量冷热水管中心距离</div>
+                <div>• 间距不足15cm需整改</div>
+                <div>• 冷水管在下方，热水管在上方</div>
+              </div>
+            </div>
+
+            <!-- 参考图 -->
+            <div class="card">
+              <div class="section-title">📷 标准参考图</div>
+              <div style="display:flex; gap:8px; margin-bottom:8px;">
+                <div style="width:100px; height:75px; border-radius:8px; background:linear-gradient(135deg,#FF6B35,#FF8F5E); display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; font-size:11px; cursor:pointer; position:relative;" onclick="alert('查看大图：冷热水管间距示意图（标准间距）')">
+                  <span style="font-size:20px; margin-bottom:2px;">📐</span>
+                  <span style="font-size:9px; opacity:0.9;">间距示意</span>
+                  <span style="position:absolute; top:4px; right:4px; font-size:8px; padding:1px 4px; border-radius:3px; background:rgba(255,255,255,0.25); color:#fff;">核心项</span>
+                </div>
+                <div style="width:100px; height:75px; border-radius:8px; background:linear-gradient(135deg,#e55a28,#FF6B35); display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; font-size:11px; cursor:pointer; position:relative;" onclick="alert('查看大图：冷热水管间距示意图（错误示例）')">
+                  <span style="font-size:20px; margin-bottom:2px;">❌</span>
+                  <span style="font-size:9px; opacity:0.9;">错误示例</span>
+                  <span style="position:absolute; top:4px; right:4px; font-size:8px; padding:1px 4px; border-radius:3px; background:rgba(255,255,255,0.25); color:#fff;">核心项</span>
+                </div>
+              </div>
+              <div style="font-size:11px; color:#636E72; margin-bottom:4px;">冷热水管间距示意图 · 标准：≥15cm</div>
+              <div style="width:100px; height:75px; border-radius:8px; background:linear-gradient(135deg,#00B894,#55efc4); display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; font-size:11px; cursor:pointer; margin-bottom:4px;" onclick="alert('查看大图：水管走顶正确做法示意图')">
+                <span style="font-size:20px; margin-bottom:2px;">🏠</span>
+                <span style="font-size:9px; opacity:0.9;">走顶示意</span>
+              </div>
+              <div style="font-size:11px; color:#636E72;">水管走顶正确做法示意图</div>
+              <div style="text-align:center; font-size:12px; color:#636E72; margin-top:8px;">点击查看大图</div>
+            </div>
+
+            <!-- 灵感图（我想要的效果） -->
+            <div class="card">
+              <div class="section-title">🖼️ 灵感图（我想要的效果）</div>
+              <div style="font-size:12px; color:#636E72; margin-bottom:10px;">上传你想要的效果图，让工人更清楚你的需求</div>
+              <div style="display:flex; gap:8px; margin-bottom:10px;">
+                <div style="width:100px; height:80px; border-radius:8px; background:#e9ecef; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:12px; color:#636E72;">
+                  <span style="font-size:22px; margin-bottom:4px;">🚿</span>
+                  <span>花洒走管效果</span>
+                </div>
+                <div style="width:100px; height:80px; border-radius:8px; background:#e9ecef; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:12px; color:#636E72;">
+                  <span style="font-size:22px; margin-bottom:4px;">🔌</span>
+                  <span>插座布局参考</span>
+                </div>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="showPage('page-inspiration')">+ 上传灵感图</button>
+            </div>
+
+            <!-- 三值勾选 -->
+            <div class="card">
+              <div class="section-title">验收结果</div>
+              <div class="tri-check-large">
+                <div class="tri-btn-lg" onclick="triCheckLg(this,'pass')">✅ 已通过</div>
+                <div class="tri-btn-lg" onclick="triCheckLg(this,'fail')">❌ 有问题</div>
+                <div class="tri-btn-lg" onclick="triCheckLg(this,'uncertain')">❓ 不确定</div>
+              </div>
+            </div>
+
+            <!-- 问题拍照 -->
+            <div class="card">
+              <div class="section-title">📸 问题拍照</div>
+              <div style="font-size:12px; color:#636E72; margin-bottom:10px;">勾选"有问题"后可拍照记录</div>
+              <div style="display:flex; gap:10px;">
+                <div class="photo-upload">
+                  <span class="plus">+</span>
+                  <span>拍照</span>
+                </div>
+                <div class="photo-upload">
+                  <span class="plus">+</span>
+                  <span>相册</span>
+                </div>
+              </div>
+              <div style="margin-top:10px;">
+                <textarea placeholder="添加备注说明..." style="width:100%; height:60px; border:1.5px solid #e0e0e0; border-radius:8px; padding:10px; font-size:13px; resize:none; outline:none; font-family:inherit;"></textarea>
+              </div>
+            </div>
+
+            <div style="padding:0 16px 20px;">
+              <button class="btn btn-primary" onclick="showPage('page-checklist')">保存并返回</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 页面6：记账首页（Tab3） ==================== -->
+        <div id="page-accounting" class="page">
+          <div class="wx-navbar">
+            记账
+            <span id="accounting-mode-toggle" style="position:absolute; right:12px; font-size:11px; padding:3px 10px; border-radius:12px; background:rgba(255,107,53,0.1); color:#FF6B35; cursor:pointer; font-weight:600;" onclick="toggleAccountingMode()">完整版</span>
+          </div>
+          <div class="page-body">
+            <!-- ===== 完整版内容 ===== -->
+            <div id="accounting-full">
+              <!-- 顶部预算卡片 -->
+              <div class="budget-card" style="position:relative;">
+                <span style="position:absolute; top:8px; right:8px; font-size:10px; padding:2px 8px; border-radius:4px; background:rgba(255,255,255,0.2); color:#fff; font-weight:600;">🔜 V1.2</span>
+                <div class="budget-title">预算概览</div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                  <div>
+                    <div style="font-size:11px; opacity:0.8;">总预算</div>
+                    <div style="font-size:22px; font-weight:700;">¥150,000</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-size:11px; opacity:0.8;">已花费</div>
+                    <div style="font-size:22px; font-weight:700;">¥85,000</div>
+                  </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:13px;">
+                  <span>剩余 ¥65,000</span>
+                  <span>56.7%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width:56.7%;"></div>
+                </div>
+              </div>
+
+              <!-- 快捷入口 -->
+              <div class="quick-entry">
+                <div class="quick-item">
+                  <div class="quick-label">今日花费</div>
+                  <div class="quick-value">¥1,200</div>
+                </div>
+                <div class="quick-item">
+                  <div class="quick-label">本月花费</div>
+                  <div class="quick-value">¥15,600</div>
+                </div>
+                <div class="quick-item add-btn" onclick="showPage('page-add-record')">
+                  <div class="quick-label">记一笔</div>
+                  <div class="quick-value">+</div>
+                </div>
+              </div>
+
+              <!-- 预算状态列表（按工种） -->
+              <div class="card">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                  <div class="section-title" style="margin-bottom:0;">📊 预算状态</div>
+                  <span style="font-size:10px; padding:2px 8px; border-radius:4px; background:rgba(99,110,114,0.12); color:#636E72; font-weight:600;">🔜 V1.2</span>
+                </div>
+                <div class="budget-trade">
+                  <span class="trade-name">⚡ 水电</span>
+                  <span class="trade-amount">¥25,000/¥30,000</span>
+                  <span class="trade-status">🟢</span>
+                </div>
+                <div class="budget-trade">
+                  <span class="trade-name">💧 防水</span>
+                  <span class="trade-amount">¥8,000/¥8,000</span>
+                  <span class="trade-status">🟡</span>
+                </div>
+                <div class="budget-trade">
+                  <span class="trade-name">🧱 瓦工</span>
+                  <span class="trade-amount">¥18,000/¥20,000</span>
+                  <span class="trade-status">🟡</span>
+                </div>
+                <div class="budget-trade">
+                  <span class="trade-name">🪚 木工</span>
+                  <span class="trade-amount">¥16,000/¥15,000</span>
+                  <span class="trade-status">🔴</span>
+                </div>
+                <div class="budget-trade">
+                  <span class="trade-name">🎨 油漆</span>
+                  <span class="trade-amount">¥5,000/¥10,000</span>
+                  <span class="trade-status">🟢</span>
+                </div>
+                <div class="budget-trade">
+                  <span class="trade-name">🏠 主材</span>
+                  <span class="trade-amount">¥12,000/¥50,000</span>
+                  <span class="trade-status">🟢</span>
+                </div>
+                <div class="budget-trade">
+                  <span class="trade-name">📦 其他</span>
+                  <span class="trade-amount">¥5,000/¥17,000</span>
+                  <span class="trade-status">🟢</span>
+                </div>
+                <div style="padding-top:8px; text-align:center;">
+                  <span style="font-size:12px; color:#FF6B35; cursor:pointer;" onclick="showPage('page-budget-compare')">查看预算对比详情 →</span>
+                </div>
+              </div>
+
+              <!-- 最近记账 -->
+              <div class="card">
+                <div class="section-title">最近记账</div>
+                <div class="record-item">
+                  <div class="record-info">
+                    <div class="record-name">水电材料</div>
+                    <div class="record-meta">今日 10:30 · 辅材 · 水电</div>
+                  </div>
+                  <div class="record-amount">-¥800</div>
+                </div>
+                <div class="record-item">
+                  <div class="record-info">
+                    <div class="record-name">水电工费</div>
+                    <div class="record-meta">今日 09:15 · 人工 · 水电</div>
+                  </div>
+                  <div class="record-amount">-¥400</div>
+                </div>
+                <div class="record-item">
+                  <div class="record-info">
+                    <div class="record-name">PVC线管</div>
+                    <div class="record-meta">昨日 16:20 · 辅材 · 水电</div>
+                  </div>
+                  <div class="record-amount">-¥350</div>
+                </div>
+                <div class="record-item">
+                  <div class="record-info">
+                    <div class="record-name">电线（4平方）</div>
+                    <div class="record-meta">昨日 10:00 · 主材 · 水电</div>
+                  </div>
+                  <div class="record-amount">-¥1,200</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ===== 简化版内容（默认隐藏） ===== -->
+            <div id="accounting-simple" style="display:none;">
+              <!-- 顶部花费汇总卡片 -->
+              <div class="budget-card">
+                <div class="budget-title">花费汇总</div>
+                <div class="budget-amount">¥85,000</div>
+                <div class="budget-row">
+                  <span>今日 ¥1,200</span>
+                  <span>本月 ¥15,600</span>
+                </div>
+              </div>
+
+              <!-- 快捷入口 -->
+              <div class="quick-entry">
+                <div class="quick-item">
+                  <div class="quick-label">今日花费</div>
+                  <div class="quick-value">¥1,200</div>
+                </div>
+                <div class="quick-item">
+                  <div class="quick-label">本月花费</div>
+                  <div class="quick-value">¥15,600</div>
+                </div>
+                <div class="quick-item add-btn" onclick="showPage('page-add-record')">
+                  <div class="quick-label">记一笔</div>
+                  <div class="quick-value">+</div>
+                </div>
+              </div>
+
+              <!-- 最近记账 -->
+              <div class="card">
+                <div class="section-title">最近记账</div>
+                <div class="record-item">
+                  <div class="record-info">
+                    <div class="record-name">水电材料</div>
+                    <div class="record-meta">今日 10:30 · 辅材 · 水电</div>
+                  </div>
+                  <div class="record-amount">-¥800</div>
+                </div>
+                <div class="record-item">
+                  <div class="record-info">
+                    <div class="record-name">水电工费</div>
+                    <div class="record-meta">今日 09:15 · 人工 · 水电</div>
+                  </div>
+                  <div class="record-amount">-¥400</div>
+                </div>
+                <div class="record-item">
+                  <div class="record-info">
+                    <div class="record-name">PVC线管</div>
+                    <div class="record-meta">昨日 16:20 · 辅材 · 水电</div>
+                  </div>
+                  <div class="record-amount">-¥350</div>
+                </div>
+                <div class="record-item">
+                  <div class="record-info">
+                    <div class="record-name">电线（4平方）</div>
+                    <div class="record-meta">昨日 10:00 · 主材 · 水电</div>
+                  </div>
+                  <div class="record-amount">-¥1,200</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tab-bar">
+            <div class="tab-item" onclick="switchTab('progress')"><span class="tab-icon">📊</span>进度</div>
+            <div class="tab-item" onclick="switchTab('checklist')"><span class="tab-icon">✅</span>验收</div>
+            <div class="tab-item active" onclick="switchTab('accounting')"><span class="tab-icon">💰</span>记账</div>
+            <div class="tab-item" onclick="switchTab('mine')"><span class="tab-icon">👤</span>我的</div>
+          </div>
+        </div>
+
+        <!-- ==================== 页面7：新增记账 ==================== -->
+        <div id="page-add-record" class="page">
+          <div class="wx-navbar">
+            <span class="back" onclick="showPage('page-accounting')">‹</span>
+            记一笔
+          </div>
+          <div class="page-body">
+            <!-- 金额输入 -->
+            <div class="card" style="text-align:center; padding:24px 16px;">
+              <div style="font-size:13px; color:#636E72; margin-bottom:8px;">金额（元）</div>
+              <input type="text" class="form-input form-input-lg" value="800" style="color:#FF6B35;" readonly>
+            </div>
+
+            <!-- 分类选择 -->
+            <div class="card">
+              <div class="form-group">
+                <label class="form-label">分类</label>
+                <div class="chip-group">
+                  <span class="chip" onclick="selectChip(this)">主材</span>
+                  <span class="chip active" onclick="selectChip(this)">辅材</span>
+                  <span class="chip" onclick="selectChip(this)">人工</span>
+                  <span class="chip" onclick="selectChip(this)">其他</span>
+                </div>
+              </div>
+
+              <!-- 工种选择 -->
+              <div class="form-group">
+                <label class="form-label">工种（自动关联当前阶段）</label>
+                <div class="chip-group">
+                  <span class="chip active" onclick="selectChip(this)">水电</span>
+                  <span class="chip" onclick="selectChip(this)">防水</span>
+                  <span class="chip" onclick="selectChip(this)">瓦工</span>
+                  <span class="chip" onclick="selectChip(this)">木工</span>
+                  <span class="chip" onclick="selectChip(this)">油漆</span>
+                </div>
+              </div>
+
+              <!-- 日期选择 -->
+              <div class="form-group">
+                <label class="form-label">日期</label>
+                <input type="text" class="form-input" value="2026-06-04" readonly style="color:#2D3436;">
+              </div>
+
+              <!-- 备注 -->
+              <div class="form-group">
+                <label class="form-label">备注</label>
+                <input type="text" class="form-input" placeholder="选填，如：水电材料采购" style="color:#2D3436;">
+              </div>
+            </div>
+
+            <div style="padding:0 16px 20px;">
+              <button class="btn btn-primary" onclick="showPage('page-accounting')">保存</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 页面8：我的（Tab4） ==================== -->
+        <div id="page-mine" class="page">
+          <div class="wx-navbar">我的</div>
+          <div class="page-body">
+            <!-- 用户信息卡片 -->
+            <div class="profile-card">
+              <div class="profile-avatar">👤</div>
+              <div>
+                <div class="profile-name">装修小白</div>
+                <div class="profile-desc">正在装修中 · 水电阶段</div>
+              </div>
+            </div>
+
+            <!-- 装修档案 -->
+            <div class="card">
+              <div class="section-title">🏠 装修档案</div>
+              <div class="archive-grid">
+                <div class="archive-item">
+                  <div class="archive-value">杭州</div>
+                  <div class="archive-label">城市</div>
+                </div>
+                <div class="archive-item">
+                  <div class="archive-value">90㎡</div>
+                  <div class="archive-label">面积</div>
+                </div>
+                <div class="archive-item">
+                  <div class="archive-value">5年</div>
+                  <div class="archive-label">房龄</div>
+                </div>
+                <div class="archive-item">
+                  <div class="archive-value">中档</div>
+                  <div class="archive-label">档次</div>
+                </div>
+                <div class="archive-item">
+                  <div class="archive-value">毛坯房</div>
+                  <div class="archive-label">装修类型</div>
+                </div>
+                <div class="archive-item">
+                  <div class="archive-value">水电</div>
+                  <div class="archive-label">当前阶段</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 功能入口 -->
+            <div class="card">
+              <div class="menu-item" onclick="showPage('page-knowledge')">
+                <div class="menu-icon" style="background:rgba(255,107,53,0.1);">📚</div>
+                <span class="menu-text">避坑知识库</span>
+                <span class="menu-tag badge-primary">6大工种</span>
+                <span class="menu-arrow">›</span>
+              </div>
+              <div class="menu-item" onclick="showPage('page-worker')">
+                <div class="menu-icon" style="background:rgba(0,184,148,0.1);">👷</div>
+                <span class="menu-text">工人信息记录</span>
+                <span class="menu-tag badge-warning">V1.3</span>
+                <span class="menu-arrow">›</span>
+              </div>
+              <div class="menu-item" onclick="showPage('page-inspiration')">
+                <div class="menu-icon" style="background:rgba(108,92,231,0.1);">🖼️</div>
+                <span class="menu-text">用户灵感图</span>
+                <span class="menu-tag badge-warning">V1.3</span>
+                <span class="menu-arrow">›</span>
+              </div>
+              <div class="menu-item" onclick="showPage('page-auspicious')">
+                <div class="menu-icon" style="background:rgba(243,156,18,0.1);">🕐</div>
+                <span class="menu-text">吉时查询</span>
+                <span class="menu-tag" style="font-size:10px; padding:1px 6px; border-radius:4px; background:rgba(99,110,114,0.12); color:#636E72;">🔜 V1.2</span>
+                <span class="menu-arrow">›</span>
+              </div>
+              <div class="menu-item" onclick="showPage('page-budget')">
+                <div class="menu-icon" style="background:rgba(116,185,255,0.1);">📊</div>
+                <span class="menu-text">预算设置</span>
+                <span class="menu-tag" style="font-size:10px; padding:1px 6px; border-radius:4px; background:rgba(99,110,114,0.12); color:#636E72;">🔜 V1.2</span>
+                <span class="menu-arrow">›</span>
+              </div>
+              <div class="menu-item" onclick="showPage('page-report')">
+                <div class="menu-icon" style="background:rgba(108,92,231,0.1);">📋</div>
+                <span class="menu-text">验收报告历史</span>
+                <span class="menu-arrow">›</span>
+              </div>
+              <div class="menu-item">
+                <div class="menu-icon" style="background:rgba(116,185,255,0.1);">📊</div>
+                <span class="menu-text">记账导出</span>
+                <span class="menu-arrow">›</span>
+              </div>
+              <div class="menu-item">
+                <div class="menu-icon" style="background:rgba(223,230,233,0.5);">⚙️</div>
+                <span class="menu-text">设置</span>
+                <span class="menu-arrow">›</span>
+              </div>
+            </div>
+          </div>
+          <div class="tab-bar">
+            <div class="tab-item" onclick="switchTab('progress')"><span class="tab-icon">📊</span>进度</div>
+            <div class="tab-item" onclick="switchTab('checklist')"><span class="tab-icon">✅</span>验收</div>
+            <div class="tab-item" onclick="switchTab('accounting')"><span class="tab-icon">💰</span>记账</div>
+            <div class="tab-item active" onclick="switchTab('mine')"><span class="tab-icon">👤</span>我的</div>
+          </div>
+        </div>
+
+        <!-- ==================== 页面9：避坑知识库 ==================== -->
+        <div id="page-knowledge" class="page">
+          <div class="wx-navbar">
+            <span class="back" onclick="showPage('page-mine')">‹</span>
+            避坑知识库
+          </div>
+          <div class="page-body">
+            <div style="padding:12px 16px 8px; font-size:13px; color:#636E72; line-height:1.6;">
+              💡 每个工种都有常见的坑，提前了解避免踩雷
+            </div>
+            <div class="card">
+              <div class="knowledge-grid">
+                <div class="knowledge-card">
+                  <div class="k-icon">⚡</div>
+                  <div class="k-name">水电</div>
+                  <div class="k-desc">冷热水管间距、打压测试、强弱电间距</div>
+                </div>
+                <div class="knowledge-card">
+                  <div class="k-icon">💧</div>
+                  <div class="k-name">防水</div>
+                  <div class="k-desc">闭水试验、墙面上翻、门槛石防水</div>
+                </div>
+                <div class="knowledge-card">
+                  <div class="k-icon">🧱</div>
+                  <div class="k-name">瓦工</div>
+                  <div class="k-desc">空鼓检查、地漏坡度、墙压地工艺</div>
+                </div>
+                <div class="knowledge-card">
+                  <div class="k-icon">🪚</div>
+                  <div class="k-name">木工</div>
+                  <div class="k-desc">石膏板V型缝、吊顶转角7字板</div>
+                </div>
+                <div class="knowledge-card">
+                  <div class="k-icon">🎨</div>
+                  <div class="k-name">油漆</div>
+                  <div class="k-desc">墙面网格布、阴阳角条、底漆面漆</div>
+                </div>
+                <div class="knowledge-card">
+                  <div class="k-icon">🔩</div>
+                  <div class="k-name">安装</div>
+                  <div class="k-desc">成品保护、打胶收口、五金调试</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 知识预览 -->
+            <div class="card">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                <span style="font-size:20px;">⚡</span>
+                <span style="font-size:15px; font-weight:600; color:#2D3436;">水电避坑要点</span>
+              </div>
+              <div style="padding:8px 12px; background:#fff5f5; border-radius:8px; margin-bottom:8px; border-left:3px solid #D63031;">
+                <div style="font-size:13px; font-weight:600; color:#D63031;">🔴 冷热水管必须分槽</div>
+                <div style="font-size:12px; color:#636E72; margin-top:2px;">不分槽会导致冷水管变热，夏天洗手都是热水</div>
+              </div>
+              <div style="padding:8px 12px; background:#fff8f0; border-radius:8px; margin-bottom:8px; border-left:3px solid #F39C12;">
+                <div style="font-size:13px; font-weight:600; color:#F39C12;">🟡 水电完工必须拍照</div>
+                <div style="font-size:12px; color:#636E72; margin-top:2px;">后期打孔安装需要避开管线，没有照片只能凭记忆</div>
+              </div>
+              <div style="padding:8px 12px; background:#f0faf6; border-radius:8px; border-left:3px solid #00B894;">
+                <div style="font-size:13px; font-weight:600; color:#00B894;">🟢 强弱电交叉处包锡箔纸</div>
+                <div style="font-size:12px; color:#636E72; margin-top:2px;">防止强电干扰弱电信号，网速不稳可能就是这个原因</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 页面10：用户灵感图 ==================== -->
+        <div id="page-inspiration" class="page">
+          <div class="wx-navbar">
+            <span class="back" onclick="showPage('page-stage-detail')">‹</span>
+            用户灵感图
+          </div>
+          <div class="page-body" style="position:relative;">
+            <!-- 顶部阶段名称 -->
+            <div class="inspiration-header">
+              <div>
+                <div class="stage-name">水电灵感图</div>
+                <div class="stage-tag">基础工程 · 当前阶段</div>
+              </div>
+              <span class="badge badge-primary">3张</span>
+            </div>
+
+            <!-- 瀑布流图片列表 -->
+            <div class="masonry-grid">
+              <!-- 左列 -->
+              <div class="masonry-col">
+                <div class="inspiration-img-card" onclick="showLightbox('花洒走管效果参考', '来自小红书')">
+                  <div class="img-placeholder" style="height:140px; background:#e9ecef;">🚿</div>
+                  <div class="img-info">
+                    <div class="img-remark">花洒走管效果参考，冷热水管间距15cm</div>
+                    <div class="img-source"><span class="source-tag">小红书</span> 3天前上传</div>
+                  </div>
+                </div>
+                <div class="inspiration-img-card" onclick="showLightbox('开关插座布局方案', '来自装修群')">
+                  <div class="img-placeholder" style="height:100px; background:#e9ecef;">🔌</div>
+                  <div class="img-info">
+                    <div class="img-remark">开关插座布局方案，床头双控</div>
+                    <div class="img-source"><span class="source-tag">装修群</span> 1天前上传</div>
+                  </div>
+                </div>
+              </div>
+              <!-- 右列 -->
+              <div class="masonry-col">
+                <div class="inspiration-img-card" onclick="showLightbox('厨房水电定位图', '来自设计师')">
+                  <div class="img-placeholder" style="height:110px; background:#e9ecef;">💡</div>
+                  <div class="img-info">
+                    <div class="img-remark">厨房水电定位图，洗碗机预留</div>
+                    <div class="img-source"><span class="source-tag">设计师</span> 5天前上传</div>
+                  </div>
+                </div>
+                <div class="inspiration-img-card" onclick="showLightbox('卫生间等电位做法', '来自抖音')">
+                  <div class="img-placeholder" style="height:130px; background:#e9ecef;">🛁</div>
+                  <div class="img-info">
+                    <div class="img-remark">卫生间等电位做法参考</div>
+                    <div class="img-source"><span class="source-tag">抖音</span> 2天前上传</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 悬浮上传按钮 -->
+            <div class="fab-upload" onclick="alert('上传灵感图')">+</div>
+
+            <!-- 分享给工人按钮 -->
+            <div class="share-worker-btn">
+              <button class="btn btn-primary" style="display:flex; align-items:center; justify-content:center; gap:6px;">
+                <span>📤</span> 分享给工人
+              </button>
+            </div>
+          </div>
+
+          <!-- 大图遮罩 -->
+          <div class="lightbox-overlay" id="lightbox-overlay">
+            <div class="lightbox-close" onclick="hideLightbox()">✕</div>
+            <div class="lightbox-img" id="lightbox-img">🖼️</div>
+            <div class="lightbox-info" id="lightbox-info">图片备注信息</div>
+          </div>
+        </div>
+
+        <!-- ==================== 页面11：工人信息 ==================== -->
+        <div id="page-worker" class="page">
+          <div class="wx-navbar">
+            <span class="back" onclick="showPage('page-stage-detail')">‹</span>
+            工人信息
+          </div>
+          <!-- Tab切换 -->
+          <div class="worker-tabs">
+            <div class="worker-tab active" onclick="switchWorkerTab(this, 'candidate')">候选人</div>
+            <div class="worker-tab" onclick="switchWorkerTab(this, 'selected')">已选定</div>
+          </div>
+          <div class="page-body">
+            <!-- 候选人列表 -->
+            <div id="worker-candidate" class="worker-tab-content">
+              <div style="padding:12px 16px 8px; font-size:12px; color:#636E72;">
+                💡 记录候选人信息，方便对比选择
+              </div>
+
+              <!-- 工人卡片1 -->
+              <div class="worker-card" onclick="showPage('page-worker-detail')">
+                <div class="worker-card-top">
+                  <div class="worker-avatar">👷</div>
+                  <div class="worker-card-info">
+                    <div class="worker-card-name">王师傅</div>
+                    <div class="worker-card-trade">水电工 · 15年经验</div>
+                  </div>
+                  <div class="worker-card-phone">📞 138****6789</div>
+                </div>
+                <div class="worker-card-bottom">
+                  <div class="worker-card-works">
+                    <div class="worker-work-thumb">🚿</div>
+                    <div class="worker-work-thumb">🔌</div>
+                    <div class="worker-work-thumb">💡</div>
+                  </div>
+                  <div class="worker-card-meta">
+                    <div class="worker-stars">⭐⭐⭐⭐⭐</div>
+                    <span class="worker-source-tag">邻居推荐</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 工人卡片2 -->
+              <div class="worker-card" onclick="showPage('page-worker-detail')">
+                <div class="worker-card-top">
+                  <div class="worker-avatar">👷</div>
+                  <div class="worker-card-info">
+                    <div class="worker-card-name">李师傅</div>
+                    <div class="worker-card-trade">水电工 · 10年经验</div>
+                  </div>
+                  <div class="worker-card-phone">📞 159****2345</div>
+                </div>
+                <div class="worker-card-bottom">
+                  <div class="worker-card-works">
+                    <div class="worker-work-thumb">🛁</div>
+                    <div class="worker-work-thumb">🔧</div>
+                  </div>
+                  <div class="worker-card-meta">
+                    <div class="worker-stars">⭐⭐⭐⭐</div>
+                    <span class="worker-source-tag">装修群</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 工人卡片3 -->
+              <div class="worker-card" onclick="showPage('page-worker-detail')">
+                <div class="worker-card-top">
+                  <div class="worker-avatar">👷</div>
+                  <div class="worker-card-info">
+                    <div class="worker-card-name">张师傅</div>
+                    <div class="worker-card-trade">水电工 · 8年经验</div>
+                  </div>
+                  <div class="worker-card-phone">📞 186****7890</div>
+                </div>
+                <div class="worker-card-bottom">
+                  <div class="worker-card-works">
+                    <div class="worker-work-thumb">🏠</div>
+                  </div>
+                  <div class="worker-card-meta">
+                    <div class="worker-stars">⭐⭐⭐⭐</div>
+                    <span class="worker-source-tag">平台推荐</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 添加工人按钮 -->
+              <div class="add-worker-btn">
+                <button class="btn btn-outline" style="display:flex; align-items:center; justify-content:center; gap:6px;">
+                  <span>+</span> 添加工人
+                </button>
+              </div>
+            </div>
+
+            <!-- 已选定列表 -->
+            <div id="worker-selected" class="worker-tab-content" style="display:none;">
+              <div style="padding:12px 16px 8px; font-size:12px; color:#636E72;">
+                ✅ 已选定的工人，关联到对应阶段
+              </div>
+
+              <!-- 已选定工人卡片 -->
+              <div class="worker-card" onclick="showPage('page-worker-detail')">
+                <div class="worker-card-top">
+                  <div class="worker-avatar" style="background:rgba(0,184,148,0.1);">👷</div>
+                  <div class="worker-card-info">
+                    <div class="worker-card-name">王师傅</div>
+                    <div class="worker-card-trade">水电工 · 15年经验</div>
+                  </div>
+                  <span class="badge badge-success">已选定</span>
+                </div>
+                <div class="worker-card-bottom">
+                  <div class="worker-card-works">
+                    <div class="worker-work-thumb">🚿</div>
+                    <div class="worker-work-thumb">🔌</div>
+                    <div class="worker-work-thumb">💡</div>
+                  </div>
+                  <div class="worker-card-meta">
+                    <div class="worker-stars">⭐⭐⭐⭐⭐</div>
+                    <span class="worker-source-tag">邻居推荐</span>
+                  </div>
+                </div>
+                <div style="margin-top:8px; padding-top:8px; border-top:0.5px solid #f0f0f0; font-size:12px; color:#636E72;">
+                  关联阶段：水电（进行中）
+                </div>
+              </div>
+
+              <div class="add-worker-btn">
+                <button class="btn btn-outline" style="display:flex; align-items:center; justify-content:center; gap:6px;">
+                  <span>+</span> 添加工人
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 页面12：工人详情 ==================== -->
+        <div id="page-worker-detail" class="page">
+          <div class="wx-navbar">
+            <span class="back" onclick="showPage('page-worker')">‹</span>
+            工人详情
+          </div>
+          <div class="page-body">
+            <!-- 基本信息 -->
+            <div class="card" style="text-align:center; padding:24px 16px;">
+              <div style="width:64px; height:64px; border-radius:50%; background:#f0f0f0; display:flex; align-items:center; justify-content:center; font-size:32px; margin:0 auto 12px;">👷</div>
+              <div style="font-size:20px; font-weight:700; color:#2D3436;">王师傅</div>
+              <div style="font-size:13px; color:#636E72; margin-top:4px;">水电工 · 15年经验</div>
+              <div style="margin-top:8px;">
+                <span class="badge badge-success">已选定</span>
+              </div>
+            </div>
+
+            <!-- 联系方式 -->
+            <div class="card">
+              <div class="section-title">📞 联系方式</div>
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <div>
+                  <div style="font-size:15px; color:#2D3436; font-weight:600;">138****6789</div>
+                  <div style="font-size:12px; color:#636E72; margin-top:2px;">手机号码</div>
+                </div>
+                <button class="btn btn-primary btn-sm call-btn">📞 一键拨打</button>
+              </div>
+            </div>
+
+            <!-- 作品集 -->
+            <div class="card">
+              <div class="section-title">📷 作品集</div>
+              <div class="worker-detail-works">
+                <div class="worker-detail-work">🚿</div>
+                <div class="worker-detail-work">🔌</div>
+                <div class="worker-detail-work">💡</div>
+                <div class="worker-detail-work">🛁</div>
+                <div class="worker-detail-work">🔧</div>
+              </div>
+            </div>
+
+            <!-- 来源 -->
+            <div class="card">
+              <div class="section-title">🏷️ 来源</div>
+              <div style="display:flex; gap:8px;">
+                <span class="badge badge-primary">邻居推荐</span>
+                <span class="badge badge-success">已验证</span>
+              </div>
+            </div>
+
+            <!-- 关联阶段 -->
+            <div class="card">
+              <div class="section-title">🔗 关联阶段</div>
+              <div style="display:flex; align-items:center; gap:10px; padding:8px 0;">
+                <div style="width:8px; height:8px; border-radius:50%; background:#FF6B35;"></div>
+                <div>
+                  <div style="font-size:14px; font-weight:600; color:#2D3436;">水电</div>
+                  <div style="font-size:12px; color:#636E72;">基础工程 · 进行中</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 评价 -->
+            <div class="card">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                <div class="section-title" style="margin-bottom:0;">⭐ 评价</div>
+                <span style="font-size:10px; padding:2px 8px; border-radius:4px; background:rgba(99,110,114,0.12); color:#636E72; font-weight:600;">🔜 V1.2</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+                <div style="display:flex; gap:4px;" id="worker-rating-stars">
+                  <span style="font-size:24px; cursor:pointer; color:#F39C12;" onclick="setRating(1)">★</span>
+                  <span style="font-size:24px; cursor:pointer; color:#F39C12;" onclick="setRating(2)">★</span>
+                  <span style="font-size:24px; cursor:pointer; color:#F39C12;" onclick="setRating(3)">★</span>
+                  <span style="font-size:24px; cursor:pointer; color:#F39C12;" onclick="setRating(4)">★</span>
+                  <span style="font-size:24px; cursor:pointer; color:#F39C12;" onclick="setRating(5)">★</span>
+                </div>
+                <span style="font-size:14px; font-weight:600; color:#2D3436;" id="rating-value">5.0</span>
+              </div>
+              <div style="margin-bottom:12px;">
+                <textarea placeholder="请输入您的评价..." style="width:100%; height:80px; border:1.5px solid #e0e0e0; border-radius:8px; padding:10px; font-size:13px; resize:none; outline:none; font-family:inherit; color:#2D3436;"></textarea>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="alert('评价功能将在V1.2版本支持')">提交评价</button>
+            </div>
+
+            <!-- 底部拨打按钮 -->
+            <div style="padding:0 16px 20px;">
+              <button class="btn btn-primary" style="display:flex; align-items:center; justify-content:center; gap:6px;">
+                📞 一键拨打电话
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 页面13：预算设置 ==================== -->
+        <div id="page-budget" class="page">
+          <div class="wx-navbar">
+            <span class="back" onclick="showPage('page-accounting')">‹</span>
+            预算设置
+            <span style="position:absolute; right:12px; font-size:10px; padding:2px 8px; border-radius:4px; background:rgba(99,110,114,0.12); color:#636E72; font-weight:600;">🔜 V1.2</span>
+          </div>
+          <div class="page-body">
+            <div style="padding:12px 16px 8px; font-size:13px; color:#636E72; line-height:1.6;">
+              设置您的装修预算，方便跟踪花费
+            </div>
+
+            <!-- 总预算 -->
+            <div class="card" style="text-align:center; padding:24px 16px;">
+              <div style="font-size:13px; color:#636E72; margin-bottom:8px;">总预算（元）</div>
+              <input type="text" class="form-input form-input-lg" value="150,000" style="color:#FF6B35;" readonly>
+            </div>
+
+            <!-- 各工种预算 -->
+            <div class="card">
+              <div class="section-title">📋 各工种预算</div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:0.5px solid #f5f5f5;">
+                <span style="font-size:14px; color:#2D3436; font-weight:500;">⚡ 水电</span>
+                <div style="display:flex; align-items:center; gap:4px;">
+                  <span style="font-size:13px; color:#636E72;">¥</span>
+                  <input type="text" style="width:100px; padding:6px 8px; border:1.5px solid #e0e0e0; border-radius:6px; font-size:14px; text-align:right; outline:none; color:#2D3436;" value="30,000" readonly>
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:0.5px solid #f5f5f5;">
+                <span style="font-size:14px; color:#2D3436; font-weight:500;">💧 防水</span>
+                <div style="display:flex; align-items:center; gap:4px;">
+                  <span style="font-size:13px; color:#636E72;">¥</span>
+                  <input type="text" style="width:100px; padding:6px 8px; border:1.5px solid #e0e0e0; border-radius:6px; font-size:14px; text-align:right; outline:none; color:#2D3436;" value="8,000" readonly>
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:0.5px solid #f5f5f5;">
+                <span style="font-size:14px; color:#2D3436; font-weight:500;">🧱 瓦工</span>
+                <div style="display:flex; align-items:center; gap:4px;">
+                  <span style="font-size:13px; color:#636E72;">¥</span>
+                  <input type="text" style="width:100px; padding:6px 8px; border:1.5px solid #e0e0e0; border-radius:6px; font-size:14px; text-align:right; outline:none; color:#2D3436;" value="20,000" readonly>
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:0.5px solid #f5f5f5;">
+                <span style="font-size:14px; color:#2D3436; font-weight:500;">🪚 木工</span>
+                <div style="display:flex; align-items:center; gap:4px;">
+                  <span style="font-size:13px; color:#636E72;">¥</span>
+                  <input type="text" style="width:100px; padding:6px 8px; border:1.5px solid #e0e0e0; border-radius:6px; font-size:14px; text-align:right; outline:none; color:#2D3436;" value="15,000" readonly>
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:0.5px solid #f5f5f5;">
+                <span style="font-size:14px; color:#2D3436; font-weight:500;">🎨 油漆</span>
+                <div style="display:flex; align-items:center; gap:4px;">
+                  <span style="font-size:13px; color:#636E72;">¥</span>
+                  <input type="text" style="width:100px; padding:6px 8px; border:1.5px solid #e0e0e0; border-radius:6px; font-size:14px; text-align:right; outline:none; color:#2D3436;" value="10,000" readonly>
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:0.5px solid #f5f5f5;">
+                <span style="font-size:14px; color:#2D3436; font-weight:500;">🏠 主材</span>
+                <div style="display:flex; align-items:center; gap:4px;">
+                  <span style="font-size:13px; color:#636E72;">¥</span>
+                  <input type="text" style="width:100px; padding:6px 8px; border:1.5px solid #e0e0e0; border-radius:6px; font-size:14px; text-align:right; outline:none; color:#2D3436;" value="50,000" readonly>
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0;">
+                <span style="font-size:14px; color:#2D3436; font-weight:500;">📦 其他</span>
+                <div style="display:flex; align-items:center; gap:4px;">
+                  <span style="font-size:13px; color:#636E72;">¥</span>
+                  <input type="text" style="width:100px; padding:6px 8px; border:1.5px solid #e0e0e0; border-radius:6px; font-size:14px; text-align:right; outline:none; color:#2D3436;" value="17,000" readonly>
+                </div>
+              </div>
+            </div>
+
+            <!-- 差额提示 -->
+            <div class="card" style="background:#f0faf6; border:1px solid rgba(0,184,148,0.2);">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:18px;">✅</span>
+                <div>
+                  <div style="font-size:13px; font-weight:600; color:#00B894;">工种预算之和与总预算一致</div>
+                  <div style="font-size:12px; color:#636E72; margin-top:2px;">工种合计 ¥150,000 = 总预算 ¥150,000</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="padding:0 16px 20px;">
+              <button class="btn btn-primary" onclick="alert('预算设置功能将在V1.2版本支持')">保存预算</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 页面14：预算对比 ==================== -->
+        <div id="page-budget-compare" class="page">
+          <div class="wx-navbar">
+            <span class="back" onclick="showPage('page-accounting')">‹</span>
+            预算对比
+            <span style="position:absolute; right:12px; font-size:10px; padding:2px 8px; border-radius:4px; background:rgba(99,110,114,0.12); color:#636E72; font-weight:600;">🔜 V1.2</span>
+          </div>
+          <div class="page-body">
+            <!-- 顶部总预算卡片 -->
+            <div class="budget-card">
+              <div class="budget-title">总预算概览</div>
+              <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                <div>
+                  <div style="font-size:11px; opacity:0.8;">总预算</div>
+                  <div style="font-size:22px; font-weight:700;">¥150,000</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:11px; opacity:0.8;">已花费</div>
+                  <div style="font-size:22px; font-weight:700;">¥85,000</div>
+                </div>
+              </div>
+              <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:13px;">
+                <span>剩余 ¥65,000</span>
+                <span>56.7%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:56.7%;"></div>
+              </div>
+            </div>
+
+            <!-- 按工种预算对比列表 -->
+            <div class="card">
+              <div class="section-title">📊 按工种预算对比</div>
+              <!-- 超支工种置顶 -->
+              <div style="padding:12px 14px; background:#fff5f5; border-radius:8px; margin-bottom:10px; border-left:3px solid #D63031;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <span style="font-size:16px;">🪚</span>
+                    <span style="font-size:14px; font-weight:600; color:#2D3436;">木工</span>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <span style="font-size:10px; padding:2px 8px; border-radius:4px; background:rgba(214,48,49,0.12); color:#D63031; font-weight:600;">🔴 超支</span>
+                  </div>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; font-size:13px; color:#636E72;">
+                  <span>已花 ¥16,000 / 预算 ¥15,000</span>
+                  <span style="color:#D63031; font-weight:600;">超支 ¥1,000</span>
+                </div>
+                <div style="height:4px; background:rgba(214,48,49,0.15); border-radius:2px; margin-top:6px; overflow:hidden;">
+                  <div style="height:100%; width:100%; background:#D63031; border-radius:2px;"></div>
+                </div>
+              </div>
+
+              <!-- 注意工种 -->
+              <div style="padding:12px 14px; background:#fff8f0; border-radius:8px; margin-bottom:10px; border-left:3px solid #F39C12;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <span style="font-size:16px;">💧</span>
+                    <span style="font-size:14px; font-weight:600; color:#2D3436;">防水</span>
+                  </div>
+                  <span style="font-size:10px; padding:2px 8px; border-radius:4px; background:rgba(243,156,18,0.12); color:#F39C12; font-weight:600;">🟡 注意</span>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; font-size:13px; color:#636E72;">
+                  <span>已花 ¥8,000 / 预算 ¥8,000</span>
+                  <span style="color:#F39C12; font-weight:600;">已达上限</span>
+                </div>
+                <div style="height:4px; background:rgba(243,156,18,0.15); border-radius:2px; margin-top:6px; overflow:hidden;">
+                  <div style="height:100%; width:100%; background:#F39C12; border-radius:2px;"></div>
+                </div>
+              </div>
+
+              <div style="padding:12px 14px; background:#fff8f0; border-radius:8px; margin-bottom:10px; border-left:3px solid #F39C12;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <span style="font-size:16px;">🧱</span>
+                    <span style="font-size:14px; font-weight:600; color:#2D3436;">瓦工</span>
+                  </div>
+                  <span style="font-size:10px; padding:2px 8px; border-radius:4px; background:rgba(243,156,18,0.12); color:#F39C12; font-weight:600;">🟡 注意</span>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; font-size:13px; color:#636E72;">
+                  <span>已花 ¥18,000 / 预算 ¥20,000</span>
+                  <span style="color:#F39C12; font-weight:600;">90%</span>
+                </div>
+                <div style="height:4px; background:rgba(243,156,18,0.15); border-radius:2px; margin-top:6px; overflow:hidden;">
+                  <div style="height:100%; width:90%; background:#F39C12; border-radius:2px;"></div>
+                </div>
+              </div>
+
+              <!-- 健康工种 -->
+              <div style="padding:12px 14px; background:#f0faf6; border-radius:8px; margin-bottom:10px; border-left:3px solid #00B894;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <span style="font-size:16px;">⚡</span>
+                    <span style="font-size:14px; font-weight:600; color:#2D3436;">水电</span>
+                  </div>
+                  <span style="font-size:10px; padding:2px 8px; border-radius:4px; background:rgba(0,184,148,0.12); color:#00B894; font-weight:600;">🟢 健康</span>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; font-size:13px; color:#636E72;">
+                  <span>已花 ¥25,000 / 预算 ¥30,000</span>
+                  <span style="color:#00B894; font-weight:600;">83.3%</span>
+                </div>
+                <div style="height:4px; background:rgba(0,184,148,0.15); border-radius:2px; margin-top:6px; overflow:hidden;">
+                  <div style="height:100%; width:83.3%; background:#00B894; border-radius:2px;"></div>
+                </div>
+              </div>
+
+              <div style="padding:12px 14px; background:#f0faf6; border-radius:8px; margin-bottom:10px; border-left:3px solid #00B894;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <span style="font-size:16px;">🎨</span>
+                    <span style="font-size:14px; font-weight:600; color:#2D3436;">油漆</span>
+                  </div>
+                  <span style="font-size:10px; padding:2px 8px; border-radius:4px; background:rgba(0,184,148,0.12); color:#00B894; font-weight:600;">🟢 健康</span>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; font-size:13px; color:#636E72;">
+                  <span>已花 ¥5,000 / 预算 ¥10,000</span>
+                  <span style="color:#00B894; font-weight:600;">50%</span>
+                </div>
+                <div style="height:4px; background:rgba(0,184,148,0.15); border-radius:2px; margin-top:6px; overflow:hidden;">
+                  <div style="height:100%; width:50%; background:#00B894; border-radius:2px;"></div>
+                </div>
+              </div>
+
+              <div style="padding:12px 14px; background:#f0faf6; border-radius:8px; margin-bottom:10px; border-left:3px solid #00B894;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <span style="font-size:16px;">🏠</span>
+                    <span style="font-size:14px; font-weight:600; color:#2D3436;">主材</span>
+                  </div>
+                  <span style="font-size:10px; padding:2px 8px; border-radius:4px; background:rgba(0,184,148,0.12); color:#00B894; font-weight:600;">🟢 健康</span>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; font-size:13px; color:#636E72;">
+                  <span>已花 ¥12,000 / 预算 ¥50,000</span>
+                  <span style="color:#00B894; font-weight:600;">24%</span>
+                </div>
+                <div style="height:4px; background:rgba(0,184,148,0.15); border-radius:2px; margin-top:6px; overflow:hidden;">
+                  <div style="height:100%; width:24%; background:#00B894; border-radius:2px;"></div>
+                </div>
+              </div>
+
+              <div style="padding:12px 14px; background:#f0faf6; border-radius:8px; margin-bottom:0; border-left:3px solid #00B894;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <span style="font-size:16px;">📦</span>
+                    <span style="font-size:14px; font-weight:600; color:#2D3436;">其他</span>
+                  </div>
+                  <span style="font-size:10px; padding:2px 8px; border-radius:4px; background:rgba(0,184,148,0.12); color:#00B894; font-weight:600;">🟢 健康</span>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; font-size:13px; color:#636E72;">
+                  <span>已花 ¥5,000 / 预算 ¥17,000</span>
+                  <span style="color:#00B894; font-weight:600;">29.4%</span>
+                </div>
+                <div style="height:4px; background:rgba(0,184,148,0.15); border-radius:2px; margin-top:6px; overflow:hidden;">
+                  <div style="height:100%; width:29.4%; background:#00B894; border-radius:2px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 页面15：吉时查询 ==================== -->
+        <div id="page-auspicious" class="page">
+          <div class="wx-navbar">
+            <span class="back" onclick="showPage('page-mine')">‹</span>
+            吉时查询
+            <span style="position:absolute; right:12px; font-size:10px; padding:2px 8px; border-radius:4px; background:rgba(99,110,114,0.12); color:#636E72; font-weight:600;">🔜 V1.2</span>
+          </div>
+          <div class="page-body">
+            <div style="padding:12px 16px 8px; font-size:13px; color:#636E72; line-height:1.6;">
+              选择关键节点，查询吉时吉日
+            </div>
+
+            <!-- 节点选择 -->
+            <div class="card">
+              <div class="section-title">🎯 选择节点</div>
+              <div class="chip-group">
+                <span class="chip active" onclick="selectChip(this)">开工</span>
+                <span class="chip" onclick="selectChip(this)">水电开工</span>
+                <span class="chip" onclick="selectChip(this)">安装开工</span>
+                <span class="chip" onclick="selectChip(this)">竣工</span>
+                <span class="chip" onclick="selectChip(this)">入住</span>
+              </div>
+            </div>
+
+            <!-- 日期选择 -->
+            <div class="card">
+              <div class="section-title">📅 选择日期</div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <input type="text" class="form-input" value="2026-06-15" readonly style="flex:1; color:#2D3436;">
+                <button class="btn btn-primary btn-sm">查询</button>
+              </div>
+            </div>
+
+            <!-- 查询结果 -->
+            <div class="card">
+              <div class="section-title">🔮 查询结果</div>
+              <div style="text-align:center; padding:8px 0 12px; font-size:15px; font-weight:600; color:#2D3436;">
+                2026年6月15日 · 农历五月二十
+              </div>
+
+              <!-- 宜 -->
+              <div style="padding:12px 14px; background:#f0faf6; border-radius:8px; margin-bottom:10px; border-left:3px solid #00B894;">
+                <div style="font-size:13px; font-weight:600; color:#00B894; margin-bottom:6px;">✅ 宜</div>
+                <div style="font-size:14px; color:#2D3436; line-height:1.8;">
+                  动土 · 修造 · 安床
+                </div>
+              </div>
+
+              <!-- 忌 -->
+              <div style="padding:12px 14px; background:#fff5f5; border-radius:8px; margin-bottom:10px; border-left:3px solid #D63031;">
+                <div style="font-size:13px; font-weight:600; color:#D63031; margin-bottom:6px;">❌ 忌</div>
+                <div style="font-size:14px; color:#2D3436; line-height:1.8;">
+                  掘井 · 破土
+                </div>
+              </div>
+
+              <!-- 推荐吉时 -->
+              <div style="padding:12px 14px; background:rgba(255,107,53,0.06); border-radius:8px; border-left:3px solid #FF6B35;">
+                <div style="font-size:13px; font-weight:600; color:#FF6B35; margin-bottom:6px;">🕐 推荐吉时</div>
+                <div style="font-size:14px; color:#2D3436; line-height:1.8;">
+                  辰时（7-9点）· 巳时（9-11点）
+                </div>
+              </div>
+            </div>
+
+            <!-- 免责声明 -->
+            <div style="padding:8px 16px 20px; text-align:center; font-size:11px; color:#b2bec3; line-height:1.6;">
+              ⚠️ 以上信息仅供参考，请结合实际情况安排施工
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 页面16：验收报告 ==================== -->
+        <div id="page-report" class="page">
+          <div class="wx-navbar">
+            <span class="back" onclick="showPage('page-checklist')">‹</span>
+            验收报告
+            <span style="position:absolute; right:12px; font-size:10px; padding:2px 8px; border-radius:4px; background:rgba(99,110,114,0.12); color:#636E72; font-weight:600;">🔜 V1.2</span>
+          </div>
+          <div class="page-body">
+            <!-- 报告标题 -->
+            <div class="card" style="text-align:center; padding:20px 16px;">
+              <div style="font-size:20px; font-weight:700; color:#2D3436; margin-bottom:4px;">📋 验收报告</div>
+              <div style="font-size:12px; color:#636E72;">生成时间：2026-06-04 14:30</div>
+            </div>
+
+            <!-- 阶段信息 -->
+            <div class="card">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                <div>
+                  <div style="font-size:16px; font-weight:700; color:#2D3436;">基础工程 - 水电</div>
+                  <div style="font-size:12px; color:#636E72; margin-top:2px;">验收模式：快速验收</div>
+                </div>
+                <span class="badge badge-primary">⚡ 快速</span>
+              </div>
+            </div>
+
+            <!-- 验收结果汇总 -->
+            <div class="card">
+              <div class="section-title">📊 验收结果汇总</div>
+              <div class="summary-row">
+                <div class="summary-item" style="background:rgba(0,184,148,0.08);">
+                  <div class="num text-success">7</div>
+                  <div class="label text-success">✅ 通过</div>
+                </div>
+                <div class="summary-item" style="background:rgba(214,48,49,0.08);">
+                  <div class="num text-danger">0</div>
+                  <div class="label text-danger">❌ 有问题</div>
+                </div>
+                <div class="summary-item" style="background:rgba(243,156,18,0.08);">
+                  <div class="num text-warning">0</div>
+                  <div class="label text-warning">❓ 不确定</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 验收项明细 -->
+            <div class="card">
+              <div class="section-title">📝 验收项明细</div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:0.5px solid #f5f5f5;">
+                <span style="font-size:14px; color:#2D3436;">冷热水管间距≥15cm</span>
+                <span style="font-size:14px; color:#00B894; font-weight:600;">✅ 通过</span>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:0.5px solid #f5f5f5;">
+                <span style="font-size:14px; color:#2D3436;">打压测试0.8MPa持压30分钟</span>
+                <span style="font-size:14px; color:#00B894; font-weight:600;">✅ 通过</span>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:0.5px solid #f5f5f5;">
+                <span style="font-size:14px; color:#2D3436;">下水管存水弯</span>
+                <span style="font-size:14px; color:#00B894; font-weight:600;">✅ 通过</span>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:0.5px solid #f5f5f5;">
+                <span style="font-size:14px; color:#2D3436;">强弱电间距≥30cm</span>
+                <span style="font-size:14px; color:#00B894; font-weight:600;">✅ 通过</span>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:0.5px solid #f5f5f5;">
+                <span style="font-size:14px; color:#2D3436;">漏电保护器安装</span>
+                <span style="font-size:14px; color:#00B894; font-weight:600;">✅ 通过</span>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:0.5px solid #f5f5f5;">
+                <span style="font-size:14px; color:#2D3436;">接地线连接</span>
+                <span style="font-size:14px; color:#00B894; font-weight:600;">✅ 通过</span>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0;">
+                <span style="font-size:14px; color:#2D3436;">等电位连接</span>
+                <span style="font-size:14px; color:#00B894; font-weight:600;">✅ 通过</span>
+              </div>
+            </div>
+
+            <!-- 底部按钮 -->
+            <div style="padding:0 16px 20px; display:flex; gap:10px;">
+              <button class="btn btn-outline" style="flex:1; display:flex; align-items:center; justify-content:center; gap:6px;">
+                📤 分享给工长
+              </button>
+              <button class="btn btn-primary" style="flex:1; display:flex; align-items:center; justify-content:center; gap:6px;">
+                🖼️ 保存为图片
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- pages-container end -->
+
+      <!-- ==================== 前期准备-进度首页 ==================== -->
+      <div id="page-progress-prep" class="page">
+        <div class="wx-navbar">装修进度</div>
+        <div class="page-body">
+          <!-- 1. 顶部大卡片（蓝色渐变） -->
+          <div class="progress-top-card blue-theme">
+            <div class="stage-label">当前阶段</div>
+            <div class="stage-name">📋 前期准备 ● 进行中</div>
+            <div class="stage-meta">
+              <span>第1阶段/共5阶段</span>
+              <span class="type-tag">毛坯房</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:0%;"></div>
+            </div>
+            <div class="progress-text">整体进度 0%</div>
+          </div>
+
+          <!-- 2. 当前阶段卡片（白色，左侧蓝色竖条） -->
+          <div class="current-stage-card blue-theme">
+            <div class="stage-header">
+              <div class="stage-title">📋 前期准备</div>
+              <div class="stage-status"><span class="pulse-dot"></span> 进行中（第3天）</div>
+            </div>
+
+            <!-- 准备事项 -->
+            <div class="task-section">
+              <div class="task-section-title">准备事项</div>
+              <div class="task-item"><span class="dot" style="background:#00B894;"></span> ✅ 精细验房（已完成）</div>
+              <div class="task-item"><span class="dot"></span> ● 设计方案确认（进行中）</div>
+              <div class="task-item"><span class="dot" style="background:#999;"></span> ○ 物业报备（待做）</div>
+            </div>
+
+            <!-- 完成进度 -->
+            <div style="margin-bottom:14px;">
+              <div style="display:flex; justify-content:space-between; font-size:13px; color:#636E72; margin-bottom:6px;">
+                <span>完成进度</span>
+                <span style="color:#3498db; font-weight:600;">1/3  33%</span>
+              </div>
+              <div style="height:6px; background:#EBF5FB; border-radius:3px; overflow:hidden;">
+                <div style="width:33%; height:100%; background:#3498db; border-radius:3px;"></div>
+              </div>
+            </div>
+
+            <!-- 灵感图 + 工人信息入口 -->
+            <div class="entry-row">
+              <div class="entry-item" onclick="showPage('page-inspiration')">
+                <span class="entry-icon">🖼️</span>
+                <div>
+                  <div class="entry-text">收集设计灵感</div>
+                  <div class="entry-desc">收集想要的效果</div>
+                </div>
+              </div>
+              <div class="entry-item" onclick="showPage('page-worker')">
+                <span class="entry-icon">👷</span>
+                <div>
+                  <div class="entry-text">提前收集工人</div>
+                  <div class="entry-desc">开工不慌张</div>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn-blue" onclick="showPage('page-detail-prep')">查看准备清单</button>
+          </div>
+
+          <!-- 3. 下一步卡片 -->
+          <div class="step-card next" onclick="alert('即将进入基础工程准备页面')">
+            <div class="step-icon">○</div>
+            <div class="step-info">
+              <div class="step-title">基础工程-水电</div>
+              <div class="step-sub">完成前期准备后开始</div>
+            </div>
+            <span class="step-action" style="color:#3498db;">提前了解 →</span>
+          </div>
+
+          <!-- 4. 全部进度入口 -->
+          <div class="full-progress">
+            <div class="full-progress-toggle" id="fullProgressTogglePrep" onclick="toggleFullProgressPrep()">
+              <span class="toggle-arrow">▸</span> 点击查看完整时间线
+            </div>
+            <div class="full-progress-body" id="fullProgressBodyPrep">
+              <div class="timeline-vertical">
+                <!-- 第1阶段：前期准备 ● 进行中 -->
+                <div class="timeline-v-item current" onclick="showPage('page-progress-prep')">
+                  <div class="timeline-v-dot current" style="background:#3498db; box-shadow:0 0 0 3px rgba(52,152,219,0.2);">●</div>
+                  <div class="timeline-v-content">
+                    <div class="timeline-v-title" style="color:#3498db;">第1阶段：前期准备</div>
+                    <div class="timeline-v-status" style="color:#3498db;">● 进行中</div>
+                  </div>
+                </div>
+                <!-- 第2阶段：基础工程 -->
+                <div class="timeline-v-item pending" onclick="alert('跳转到：基础工程')">
+                  <div class="timeline-v-dot pending">○</div>
+                  <div class="timeline-v-content">
+                    <div class="timeline-v-title">第2阶段：基础工程</div>
+                    <div class="timeline-v-status">○ 待开始</div>
+                  </div>
+                </div>
+                <!-- 第3阶段：面子工程 -->
+                <div class="timeline-v-item pending" onclick="alert('跳转到：面子工程')">
+                  <div class="timeline-v-dot pending">○</div>
+                  <div class="timeline-v-content">
+                    <div class="timeline-v-title">第3阶段：面子工程</div>
+                    <div class="timeline-v-status">○ 待开始</div>
+                  </div>
+                </div>
+                <!-- 第4阶段：安装工程 -->
+                <div class="timeline-v-item pending" onclick="alert('跳转到：安装工程')">
+                  <div class="timeline-v-dot pending">○</div>
+                  <div class="timeline-v-content">
+                    <div class="timeline-v-title">第4阶段：安装工程</div>
+                    <div class="timeline-v-status">○ 待开始</div>
+                  </div>
+                </div>
+                <!-- 第5阶段：收尾入住 -->
+                <div class="timeline-v-item pending" onclick="alert('跳转到：收尾入住')">
+                  <div class="timeline-v-dot pending">○</div>
+                  <div class="timeline-v-content">
+                    <div class="timeline-v-title">第5阶段：收尾入住</div>
+                    <div class="timeline-v-status">○ 待开始</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. 装修类型修改入口 -->
+          <div style="text-align:center; padding:4px 0 16px;">
+            <span style="font-size:12px; color:#636E72; cursor:pointer;" onclick="showPage('page-type')">✏️ 修改装修类型</span>
+          </div>
+        </div>
+        <!-- 底部Tab -->
+        <div class="tab-bar">
+          <div class="tab-item active" onclick="switchTab('progress-prep')"><span class="tab-icon">📊</span>进度</div>
+          <div class="tab-item" onclick="switchTab('checklist-guide')"><span class="tab-icon">✅</span>验收</div>
+          <div class="tab-item" onclick="switchTab('accounting')"><span class="tab-icon">💰</span>记账</div>
+          <div class="tab-item" onclick="switchTab('mine')"><span class="tab-icon">👤</span>我的</div>
+        </div>
+      </div>
+
+      <!-- ==================== 前期准备-阶段详情 ==================== -->
+      <div id="page-detail-prep" class="page">
+        <div class="wx-navbar">
+          <span class="back" onclick="showPage('page-progress-prep')">‹</span>
+          前期准备详情
+        </div>
+        <div class="page-body">
+          <!-- 顶部卡片（蓝色渐变） -->
+          <div class="progress-top-card blue-theme" style="margin-top:12px;">
+            <div style="font-size:22px; font-weight:700; margin-bottom:4px;">📋 前期准备</div>
+            <div style="font-size:13px; opacity:0.9; margin-bottom:4px;">装修前的准备工作</div>
+            <div style="font-size:12px; opacity:0.85;">第3天</div>
+          </div>
+
+          <!-- 🔍 精细验房（折叠面板，已展开） -->
+          <div class="card">
+            <div class="prep-collapse-header expanded" onclick="togglePrepCollapse(this)">
+              <h4>🔍 精细验房 <span class="prep-status-done">✅ 已完成</span></h4>
+              <span class="arrow">▼</span>
+            </div>
+            <div class="prep-collapse-body show">
+              <div class="collapse-item"><span class="dot" style="background:#00B894;"></span>检查墙面空鼓裂缝</div>
+              <div class="collapse-item"><span class="dot" style="background:#00B894;"></span>检查门窗密封性</div>
+              <div class="collapse-item"><span class="dot" style="background:#00B894;"></span>检查排水管道</div>
+              <div class="collapse-item"><span class="dot" style="background:#00B894;"></span>检查电路通电</div>
+              <div class="collapse-item"><span class="dot" style="background:#00B894;"></span>测量房屋实际面积</div>
+              <div class="collapse-item"><span class="dot" style="background:#00B894;"></span>拍照留底（建议）</div>
+            </div>
+          </div>
+
+          <!-- 📐 设计方案确认（折叠面板，已展开） -->
+          <div class="card">
+            <div class="prep-collapse-header expanded" onclick="togglePrepCollapse(this)">
+              <h4>📐 设计方案确认 <span class="prep-status-active">● 进行中</span></h4>
+              <span class="arrow">▼</span>
+            </div>
+            <div class="prep-collapse-body show">
+              <div class="collapse-item"><span class="dot"></span>确认平面布局方案</div>
+              <div class="collapse-item"><span class="dot"></span>确认水电点位图</div>
+              <div class="collapse-item"><span class="dot"></span>确认吊顶/柜体方案</div>
+              <div class="collapse-item"><span class="dot"></span>确认材料清单和预算</div>
+              <div class="collapse-item"><span class="dot"></span>签订施工合同</div>
+            </div>
+          </div>
+
+          <!-- 📝 物业报备（折叠面板，已收起） -->
+          <div class="card">
+            <div class="prep-collapse-header" onclick="togglePrepCollapse(this)">
+              <h4>📝 物业报备 <span class="prep-status-pending">○ 待做</span></h4>
+              <span class="arrow">▼</span>
+            </div>
+            <div class="prep-collapse-body">
+              <div class="collapse-item"><span class="dot" style="background:#999;"></span>办理装修许可证</div>
+              <div class="collapse-item"><span class="dot" style="background:#999;"></span>缴纳装修押金</div>
+              <div class="collapse-item"><span class="dot" style="background:#999;"></span>确认施工时间规定</div>
+              <div class="collapse-item"><span class="dot" style="background:#999;"></span>告知邻居（建议）</div>
+            </div>
+          </div>
+
+          <!-- 📌 下一步准备 -->
+          <div class="card">
+            <div class="section-title">📌 下一步准备</div>
+            <div class="collapse-item"><span class="dot" style="background:#F39C12;"></span>提前了解水电验收要点</div>
+            <div class="collapse-item"><span class="dot" style="background:#F39C12;"></span>收集水电灵感图</div>
+            <div class="collapse-item"><span class="dot" style="background:#F39C12;"></span>开始收集水电工人信息</div>
+            <div style="margin-top:8px;">
+              <span style="font-size:13px; color:#3498db; cursor:pointer; font-weight:500;">查看水电验收要点 →</span>
+            </div>
+          </div>
+
+          <!-- 🖼️ 收集设计灵感 -->
+          <div class="card">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+              <div class="section-title" style="margin-bottom:0;">🖼️ 收集设计灵感</div>
+            </div>
+            <div style="font-size:12px; color:#636E72; margin-bottom:10px;">收集喜欢的设计，拿给设计师看</div>
+            <span style="font-size:13px; color:#3498db; cursor:pointer; font-weight:500;" onclick="showPage('page-inspiration')">查看/上传灵感图 →</span>
+          </div>
+
+          <!-- 👷 提前收集工人信息 -->
+          <div class="card">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+              <div class="section-title" style="margin-bottom:0;">👷 提前收集工人信息</div>
+            </div>
+            <div style="font-size:12px; color:#636E72; margin-bottom:10px;">提前收集候选人，开工不慌张</div>
+            <span style="font-size:13px; color:#3498db; cursor:pointer; font-weight:500;" onclick="showPage('page-worker')">查看/添加工人 →</span>
+          </div>
+
+          <!-- 标记完成按钮 -->
+          <div style="padding:0 16px 20px;">
+            <button class="btn-green" onclick="showPrepCompleteModal()">标记前期准备完成</button>
+            <div style="text-align:center; font-size:12px; color:#636E72; margin-top:8px;">完成后进入基础工程阶段</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 验收Tab引导页（前期准备阶段） ==================== -->
+      <div id="page-checklist-guide" class="page">
+        <div class="wx-navbar">验收</div>
+        <div class="page-body">
+          <div class="guide-page">
+            <div class="guide-icon">🔧</div>
+            <div class="guide-title">验收功能将在施工阶段开启</div>
+            <div class="guide-desc">
+              您当前在前期准备阶段，<br>
+              等基础工程开始后，<br>
+              就可以逐项验收啦！
+            </div>
+
+            <!-- 提前了解验收要点 -->
+            <div class="guide-card">
+              <div class="guide-card-title">💡 提前了解验收要点</div>
+              <div class="guide-card-item"><span class="dot"></span>水电验收 7项核心</div>
+              <div class="guide-card-item"><span class="dot"></span>防水验收 5项核心</div>
+              <div class="guide-card-item"><span class="dot"></span>瓦工验收 6项核心</div>
+              <div class="guide-card-item"><span class="dot"></span>木工验收 5项核心</div>
+              <div class="guide-card-item"><span class="dot"></span>油漆验收 5项核心</div>
+              <div class="guide-card-item"><span class="dot"></span>安装验收 4项核心</div>
+              <div class="guide-card-btn" onclick="showPage('page-checklist')">预览验收内容 →</div>
+            </div>
+
+            <!-- 先收集灵感图 -->
+            <div class="guide-card green-card">
+              <div class="guide-card-title">🖼️ 先收集灵感图</div>
+              <div style="font-size:13px; color:#2D3436; line-height:1.6; margin-bottom:8px;">
+                把喜欢的设计存起来<br>
+                施工时拿给工人看
+              </div>
+              <div class="guide-card-btn" onclick="showPage('page-inspiration')">去收集灵感 →</div>
+            </div>
+          </div>
+        </div>
+        <!-- 底部Tab -->
+        <div class="tab-bar">
+          <div class="tab-item" onclick="switchTab('progress-prep')"><span class="tab-icon">📊</span>进度</div>
+          <div class="tab-item active" style="color:#3498db;" onclick="switchTab('checklist-guide')"><span class="tab-icon">✅</span>验收</div>
+          <div class="tab-item" onclick="switchTab('accounting')"><span class="tab-icon">💰</span>记账</div>
+          <div class="tab-item" onclick="switchTab('mine')"><span class="tab-icon">👤</span>我的</div>
+        </div>
+      </div>
+
+      <!-- ==================== 标记完成确认弹窗 ==================== -->
+      <div id="prep-complete-modal" class="modal-overlay">
+        <div class="modal-box">
+          <div class="modal-title">确认前期准备已完成？</div>
+          <div class="modal-item">✅ 精细验房（6/6项已看）</div>
+          <div class="modal-item">✅ 设计方案确认（5/5项已看）</div>
+          <div class="modal-item">⚠️ 物业报备（1/4项已看）</div>
+          <div class="modal-warning">
+            ⚠️ 物业报备还有3项未查看，<br>确定要进入下一阶段吗？
+          </div>
+          <div class="modal-btns">
+            <button class="modal-btn-cancel" onclick="hidePrepCompleteModal()">再看看</button>
+            <button class="modal-btn-confirm" onclick="confirmPrepComplete()">确认进入下一阶段</button>
+          </div>
+        </div>
+      </div>
+
+        <!-- ==================== 页面：参考图列表页 ==================== -->
+        <div id="page-reference-images" class="page">
+          <div class="wx-navbar">
+            <span class="back" onclick="showPage('page-stage-detail')">‹</span>
+            水电验收参考图
+          </div>
+          <div class="page-body">
+            <!-- 阶段说明 -->
+            <div style="padding:12px 16px 4px; font-size:13px; color:#636E72; line-height:1.6;">
+              以下是水电阶段的标准做法参考图，点击查看大图
+            </div>
+
+            <!-- 水管验收 -->
+            <div class="card">
+              <div class="ref-category-title">🔧 水管验收</div>
+
+              <div class="ref-item">
+                <div class="ref-item-name">冷热水管间距示意图 <span class="ref-tag">核心项·2张</span></div>
+                <div class="ref-thumbs">
+                  <div class="ref-thumb" style="background:linear-gradient(135deg,#FF6B35,#FF8F5E);" onclick="alert('查看大图：冷热水管间距示意图（标准间距）')">
+                    <span class="thumb-emoji">📐</span>
+                    <span class="thumb-label">标准间距示意</span>
+                  </div>
+                  <div class="ref-thumb" style="background:linear-gradient(135deg,#e55a28,#FF6B35);" onclick="alert('查看大图：冷热水管间距示意图（错误示例）')">
+                    <span class="thumb-emoji">❌</span>
+                    <span class="thumb-label">间距不足示例</span>
+                  </div>
+                </div>
+                <div class="ref-caption">标准：≥15cm，冷水管在下热水管在上</div>
+              </div>
+
+              <div class="ref-item">
+                <div class="ref-item-name">打压测试示意图 <span class="ref-tag">核心项·2张</span></div>
+                <div class="ref-thumbs">
+                  <div class="ref-thumb" style="background:linear-gradient(135deg,#0984e3,#74b9ff);" onclick="alert('查看大图：打压测试示意图（压力表读数）')">
+                    <span class="thumb-emoji">📊</span>
+                    <span class="thumb-label">压力表读数</span>
+                  </div>
+                  <div class="ref-thumb" style="background:linear-gradient(135deg,#0652DD,#0984e3);" onclick="alert('查看大图：打压测试示意图（测试操作）')">
+                    <span class="thumb-emoji">🔧</span>
+                    <span class="thumb-label">测试操作示意</span>
+                  </div>
+                </div>
+                <div class="ref-caption">标准：0.8MPa持压30分钟，压降≤0.05MPa</div>
+              </div>
+
+              <div class="ref-item">
+                <div class="ref-item-name">水管走顶布局示意图 <span class="ref-tag">1张</span></div>
+                <div class="ref-thumbs">
+                  <div class="ref-thumb" style="background:linear-gradient(135deg,#00B894,#55efc4);" onclick="alert('查看大图：水管走顶布局示意图')">
+                    <span class="thumb-emoji">🏠</span>
+                    <span class="thumb-label">走顶布局示意</span>
+                  </div>
+                </div>
+                <div class="ref-caption">水管走顶便于后期检修，避免地面漏水</div>
+              </div>
+
+              <div class="ref-item">
+                <div class="ref-item-name">热水管保温处理示意图 <span class="ref-tag">1张</span></div>
+                <div class="ref-thumbs">
+                  <div class="ref-thumb" style="background:linear-gradient(135deg,#e17055,#fab1a0);" onclick="alert('查看大图：热水管保温处理示意图')">
+                    <span class="thumb-emoji">🧣</span>
+                    <span class="thumb-label">保温套管示意</span>
+                  </div>
+                </div>
+                <div class="ref-caption">热水管需包裹保温棉，减少热量损失</div>
+              </div>
+
+              <div class="ref-item">
+                <div class="ref-item-name">下水管存水弯示意图 <span class="ref-tag">核心项·2张</span></div>
+                <div class="ref-thumbs">
+                  <div class="ref-thumb" style="background:linear-gradient(135deg,#6c5ce7,#a29bfe);" onclick="alert('查看大图：下水管存水弯示意图（正确做法）')">
+                    <span class="thumb-emoji">✅</span>
+                    <span class="thumb-label">存水弯正确做法</span>
+                  </div>
+                  <div class="ref-thumb" style="background:linear-gradient(135deg,#5f27cd,#6c5ce7);" onclick="alert('查看大图：下水管存水弯示意图（错误示例）')">
+                    <span class="thumb-emoji">❌</span>
+                    <span class="thumb-label">无存水弯示例</span>
+                  </div>
+                </div>
+                <div class="ref-caption">存水弯防臭防虫，下水管必须安装</div>
+              </div>
+            </div>
+
+            <!-- 电路验收 -->
+            <div class="card">
+              <div class="ref-category-title">⚡ 电路验收</div>
+
+              <div class="ref-item">
+                <div class="ref-item-name">强弱电间距示意图 <span class="ref-tag">核心项·2张</span></div>
+                <div class="ref-thumbs">
+                  <div class="ref-thumb" style="background:linear-gradient(135deg,#D63031,#ff7675);" onclick="alert('查看大图：强弱电间距示意图（标准间距）')">
+                    <span class="thumb-emoji">📏</span>
+                    <span class="thumb-label">标准间距示意</span>
+                  </div>
+                  <div class="ref-thumb" style="background:linear-gradient(135deg,#b71540,#D63031);" onclick="alert('查看大图：强弱电间距示意图（干扰示例）')">
+                    <span class="thumb-emoji">⚡</span>
+                    <span class="thumb-label">信号干扰示例</span>
+                  </div>
+                </div>
+                <div class="ref-caption">标准：≥30cm，避免强电干扰弱电信号</div>
+              </div>
+
+              <div class="ref-item">
+                <div class="ref-item-name">线管内电线占比示意图 <span class="ref-tag">1张</span></div>
+                <div class="ref-thumbs">
+                  <div class="ref-thumb" style="background:linear-gradient(135deg,#fdcb6e,#f39c12);" onclick="alert('查看大图：线管内电线占比示意图')">
+                    <span class="thumb-emoji">🔌</span>
+                    <span class="thumb-label">电线占比示意</span>
+                  </div>
+                </div>
+                <div class="ref-caption">线管内电线截面积不超过管内截面积40%</div>
+              </div>
+
+              <div class="ref-item">
+                <div class="ref-item-name">强弱电交叉处锡箔纸示意图 <span class="ref-tag">1张</span></div>
+                <div class="ref-thumbs">
+                  <div class="ref-thumb" style="background:linear-gradient(135deg,#636e72,#b2bec3);" onclick="alert('查看大图：强弱电交叉处锡箔纸示意图')">
+                    <span class="thumb-emoji">🛡️</span>
+                    <span class="thumb-label">锡箔纸屏蔽示意</span>
+                  </div>
+                </div>
+                <div class="ref-caption">交叉处需包裹锡箔纸，长度≥30cm</div>
+              </div>
+
+              <div class="ref-item">
+                <div class="ref-item-name">漏电保护器安装示意图 <span class="ref-tag">核心项·2张</span></div>
+                <div class="ref-thumbs">
+                  <div class="ref-thumb" style="background:linear-gradient(135deg,#00cec9,#81ecec);" onclick="alert('查看大图：漏电保护器安装示意图（配电箱）')">
+                    <span class="thumb-emoji">🔋</span>
+                    <span class="thumb-label">配电箱安装</span>
+                  </div>
+                  <div class="ref-thumb" style="background:linear-gradient(135deg,#00b894,#00cec9);" onclick="alert('查看大图：漏电保护器安装示意图（接线示意）')">
+                    <span class="thumb-emoji">⚡</span>
+                    <span class="thumb-label">接线方式示意</span>
+                  </div>
+                </div>
+                <div class="ref-caption">每回路必须安装漏电保护器，动作电流≤30mA</div>
+              </div>
+
+              <div class="ref-item">
+                <div class="ref-item-name">接地线连接示意图 <span class="ref-tag">1张</span></div>
+                <div class="ref-thumbs">
+                  <div class="ref-thumb" style="background:linear-gradient(135deg,#2d3436,#636e72);" onclick="alert('查看大图：接地线连接示意图')">
+                    <span class="thumb-emoji">🔒</span>
+                    <span class="thumb-label">接地线连接示意</span>
+                  </div>
+                </div>
+                <div class="ref-caption">金属外壳电器必须有可靠接地</div>
+              </div>
+            </div>
+
+            <!-- 综合验收 -->
+            <div class="card">
+              <div class="ref-category-title">🔍 综合验收</div>
+
+              <div class="ref-item">
+                <div class="ref-item-name">等电位连接示意图 <span class="ref-tag">核心项·2张</span></div>
+                <div class="ref-thumbs">
+                  <div class="ref-thumb" style="background:linear-gradient(135deg,#6c5ce7,#a29bfe);" onclick="alert('查看大图：等电位连接示意图（端子箱）')">
+                    <span class="thumb-emoji">📦</span>
+                    <span class="thumb-label">端子箱连接</span>
+                  </div>
+                  <div class="ref-thumb" style="background:linear-gradient(135deg,#5f27cd,#6c5ce7);" onclick="alert('查看大图：等电位连接示意图（连接方式）')">
+                    <span class="thumb-emoji">🔗</span>
+                    <span class="thumb-label">连接方式示意</span>
+                  </div>
+                </div>
+                <div class="ref-caption">卫生间等电位端子箱必须连接到位</div>
+              </div>
+
+              <div class="ref-item">
+                <div class="ref-item-name">水电点位对照示意图 <span class="ref-tag">1张</span></div>
+                <div class="ref-thumbs">
+                  <div class="ref-thumb" style="background:linear-gradient(135deg,#0984e3,#74b9ff);" onclick="alert('查看大图：水电点位对照示意图')">
+                    <span class="thumb-emoji">📍</span>
+                    <span class="thumb-label">点位对照示意</span>
+                  </div>
+                </div>
+                <div class="ref-caption">对照设计图纸核对水电点位位置</div>
+              </div>
+
+              <div class="ref-item">
+                <div class="ref-item-name">水电拍照留底示意图 <span class="ref-tag">1张</span></div>
+                <div class="ref-thumbs">
+                  <div class="ref-thumb" style="background:linear-gradient(135deg,#fd79a8,#e84393);" onclick="alert('查看大图：水电拍照留底示意图')">
+                    <span class="thumb-emoji">📸</span>
+                    <span class="thumb-label">拍照留底示意</span>
+                  </div>
+                </div>
+                <div class="ref-caption">封槽前拍照留底，便于后期维修定位</div>
+              </div>
+            </div>
+
+            <!-- 底部提示 -->
+            <div style="text-align:center; padding:16px; font-size:12px; color:#b2bec3;">
+              共 13 项参考图 · 点击缩略图查看大图
+            </div>
+          </div>
+        </div>
+
+    </div><!-- phone-screen end -->
+  </div><!-- phone-frame end -->
+</div><!-- phone-area end -->
+
+<script>
+// 页面切换
+function showPage(pageId) {
+  // 隐藏所有页面
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  // 显示目标页面
+  document.getElementById(pageId).classList.add('active');
+  // 更新左侧导航高亮
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navItems = document.querySelectorAll('.nav-item');
+  const pageNavMap = {
+    'page-type': 0,
+    'page-progress': 1,
+    'page-stage-detail': 2,
+    'page-progress-prep': 3,
+    'page-detail-prep': 4,
+    'page-checklist': 5,
+    'page-checklist-detail': 6,
+    'page-reference-images': 7,
+    'page-report': 8,
+    'page-checklist-guide': 9,
+    'page-accounting': 10,
+    'page-add-record': 11,
+    'page-budget': 12,
+    'page-budget-compare': 13,
+    'page-mine': 14,
+    'page-knowledge': 15,
+    'page-auspicious': 16,
+    'page-inspiration': 17,
+    'page-worker': 18,
+    'page-worker-detail': 19
+  };
+  const idx = pageNavMap[pageId];
+  if (idx !== undefined && navItems[idx]) {
+    navItems[idx].classList.add('active');
+  }
+  // 滚动到顶部
+  const pageBody = document.getElementById(pageId).querySelector('.page-body');
+  if (pageBody) pageBody.scrollTop = 0;
+}
+
+// 记账首页 简化版/完整版 切换
+var accountingMode = 'full'; // 'full' or 'simple'
+function toggleAccountingMode() {
+  var toggle = document.getElementById('accounting-mode-toggle');
+  var fullContent = document.getElementById('accounting-full');
+  var simpleContent = document.getElementById('accounting-simple');
+  if (accountingMode === 'full') {
+    accountingMode = 'simple';
+    fullContent.style.display = 'none';
+    simpleContent.style.display = 'block';
+    toggle.textContent = '简化版';
+  } else {
+    accountingMode = 'full';
+    fullContent.style.display = 'block';
+    simpleContent.style.display = 'none';
+    toggle.textContent = '完整版';
+  }
+}
+
+// 工人详情 评分
+function setRating(stars) {
+  var ratingStars = document.getElementById('worker-rating-stars').children;
+  var ratingValue = document.getElementById('rating-value');
+  for (var i = 0; i < ratingStars.length; i++) {
+    if (i < stars) {
+      ratingStars[i].style.color = '#F39C12';
+    } else {
+      ratingStars[i].style.color = '#ddd';
+    }
+  }
+  ratingValue.textContent = stars + '.0';
+}
+
+// Tab切换
+function switchTab(tab) {
+  const tabPageMap = {
+    'progress': 'page-progress',
+    'progress-prep': 'page-progress-prep',
+    'checklist': 'page-checklist',
+    'checklist-guide': 'page-checklist-guide',
+    'accounting': 'page-accounting',
+    'mine': 'page-mine'
+  };
+  showPage(tabPageMap[tab]);
+}
+
+// 装修类型选择
+var selectedTypeName = '🏠 毛坯房装修';
+var selectedStageIndex = -1;
+var selectedSubStageIndex = -1;
+
+function selectType(el, name) {
+  document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedTypeName = name;
+}
+
+// 步骤1 → 步骤2
+function goToStep2() {
+  document.getElementById('type-select-step1').style.display = 'none';
+  document.getElementById('type-select-step2').style.display = 'block';
+  document.getElementById('selected-type-label').textContent = '已选择：' + selectedTypeName;
+  // 重置选择状态，让用户自己选择阶段
+  selectedStageIndex = -1;
+  selectedSubStageIndex = -1;
+}
+
+// 步骤2 → 步骤1
+function goToStep1() {
+  document.getElementById('type-select-step2').style.display = 'none';
+  document.getElementById('type-select-step1').style.display = 'block';
+}
+
+// 选择阶段
+function selectStage(card, stageIndex) {
+  // 取消其他阶段的选中
+  document.querySelectorAll('.stage-select-card').forEach(c => {
+    c.classList.remove('selected');
+    c.querySelector('.stage-sub-list').style.display = 'none';
+    // 清除子阶段选中
+    c.querySelectorAll('.stage-sub-item').forEach(s => s.classList.remove('active'));
+  });
+  // 选中当前阶段
+  card.classList.add('selected');
+  selectedStageIndex = stageIndex;
+  // 展开子阶段
+  var subList = card.querySelector('.stage-sub-list');
+  subList.style.display = 'block';
+  // 默认选中第一个非可选的子阶段
+  var subItems = subList.querySelectorAll('.stage-sub-item');
+  var firstNonOptional = null;
+  for (var i = 0; i < subItems.length; i++) {
+    if (!subItems[i].classList.contains('optional')) {
+      firstNonOptional = subItems[i];
+      selectedSubStageIndex = i;
+      break;
+    }
+  }
+  if (firstNonOptional) {
+    firstNonOptional.classList.add('active');
+  }
+}
+
+// 选择子阶段
+function selectSubStage(item, stageIndex, subIndex) {
+  // 清除同组其他子阶段选中
+  var subList = item.parentElement;
+  subList.querySelectorAll('.stage-sub-item').forEach(s => s.classList.remove('active'));
+  item.classList.add('active');
+  selectedSubStageIndex = subIndex;
+}
+
+// 确认阶段选择
+function confirmStageSelect() {
+  if (selectedStageIndex === -1) {
+    alert('请先选择当前阶段');
+    return;
+  }
+  if (selectedStageIndex === 0) {
+    // 前期准备阶段 → 蓝色主题进度首页
+    alert('已保存，即将进入前期准备进度首页');
+    showPage('page-progress-prep');
+  } else {
+    // 施工阶段 → 橙色主题进度首页
+    alert('已保存，即将进入进度首页');
+    showPage('page-progress');
+  }
+}
+
+// 折叠面板
+function toggleCollapse(header) {
+  const body = header.nextElementSibling;
+  const isExpanded = header.classList.contains('expanded');
+  if (isExpanded) {
+    header.classList.remove('expanded');
+    body.classList.remove('show');
+  } else {
+    header.classList.add('expanded');
+    body.classList.add('show');
+  }
+}
+
+// 三值勾选（小）
+function triCheck(btn, type) {
+  const group = btn.parentElement;
+  group.querySelectorAll('.tri-btn').forEach(b => {
+    b.classList.remove('pass', 'fail', 'uncertain');
+  });
+  btn.classList.add(type);
+}
+
+// 三值勾选（大）
+function triCheckLg(btn, type) {
+  const group = btn.parentElement;
+  group.querySelectorAll('.tri-btn-lg').forEach(b => {
+    b.classList.remove('pass', 'fail', 'uncertain');
+  });
+  btn.classList.add(type);
+}
+
+// Chip选择
+function selectChip(chip) {
+  const group = chip.parentElement;
+  group.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+}
+
+// 灵感图大图查看
+function showLightbox(remark, source) {
+  const overlay = document.getElementById('lightbox-overlay');
+  const img = document.getElementById('lightbox-img');
+  const info = document.getElementById('lightbox-info');
+  img.innerHTML = '🖼️ ' + remark;
+  info.textContent = remark + ' · ' + source;
+  overlay.classList.add('show');
+}
+
+function hideLightbox() {
+  document.getElementById('lightbox-overlay').classList.remove('show');
+}
+
+// 工人信息Tab切换
+function switchWorkerTab(tab, type) {
+  document.querySelectorAll('.worker-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  document.getElementById('worker-candidate').style.display = type === 'candidate' ? 'block' : 'none';
+  document.getElementById('worker-selected').style.display = type === 'selected' ? 'block' : 'none';
+}
+
+// 全部进度展开/收起
+function toggleFullProgress() {
+  const toggle = document.getElementById('fullProgressToggle');
+  const body = document.getElementById('fullProgressBody');
+  const isExpanded = toggle.classList.contains('expanded');
+  if (isExpanded) {
+    toggle.classList.remove('expanded');
+    body.classList.remove('show');
+    toggle.innerHTML = '<span class="toggle-arrow">▸</span> 点击查看完整时间线';
+  } else {
+    toggle.classList.add('expanded');
+    body.classList.add('show');
+    toggle.innerHTML = '<span class="toggle-arrow">▸</span> 收起完整时间线';
+  }
+}
+
+// 验收模式切换
+var currentCheckMode = 'quick'; // 'quick' or 'detailed'
+function switchCheckMode(mode) {
+  currentCheckMode = mode;
+  var quickTab = document.getElementById('mode-quick');
+  var detailedTab = document.getElementById('mode-detailed');
+  var quickNotice = document.getElementById('quick-notice');
+  var priorityFilter = document.getElementById('priority-filter');
+  var quickPassBtn = document.getElementById('quick-pass-btn');
+  var checkModeBadge = document.getElementById('check-mode-badge');
+  var detailedItems = document.querySelectorAll('.checklist-item-detailed');
+
+  if (mode === 'quick') {
+    quickTab.style.background = '#fff';
+    quickTab.style.color = '#FF6B35';
+    quickTab.style.fontWeight = '600';
+    quickTab.style.boxShadow = '0 1px 3px rgba(0,0,0,0.08)';
+    detailedTab.style.background = 'transparent';
+    detailedTab.style.color = '#636E72';
+    detailedTab.style.fontWeight = '500';
+    detailedTab.style.boxShadow = 'none';
+    quickNotice.style.display = 'block';
+    quickNotice.innerHTML = '⚡ 仅检查核心必检项，约5分钟完成';
+    priorityFilter.style.display = 'none';
+    quickPassBtn.style.display = 'block';
+    checkModeBadge.innerHTML = '⚡ 快速验收';
+    checkModeBadge.className = 'badge badge-primary';
+    checkModeBadge.style.fontSize = '10px';
+    // 隐藏非核心项
+    detailedItems.forEach(function(item) {
+      item.style.display = 'none';
+    });
+  } else {
+    detailedTab.style.background = '#fff';
+    detailedTab.style.color = '#FF6B35';
+    detailedTab.style.fontWeight = '600';
+    detailedTab.style.boxShadow = '0 1px 3px rgba(0,0,0,0.08)';
+    quickTab.style.background = 'transparent';
+    quickTab.style.color = '#636E72';
+    quickTab.style.fontWeight = '500';
+    quickTab.style.boxShadow = 'none';
+    quickNotice.style.display = 'block';
+    quickNotice.innerHTML = '📋 对照以下清单逐项检查，发现问题请拍照记录';
+    priorityFilter.style.display = 'block';
+    quickPassBtn.style.display = 'none';
+    checkModeBadge.innerHTML = '📋 详细验收';
+    checkModeBadge.className = 'badge badge-primary';
+    checkModeBadge.style.fontSize = '10px';
+    // 显示所有项
+    detailedItems.forEach(function(item) {
+      item.style.display = 'flex';
+    });
+  }
+}
+
+// 优先级筛选
+var currentPriority = 'all';
+function filterPriority(chip, priority) {
+  currentPriority = priority;
+  // 更新chip样式
+  var chips = chip.parentElement.querySelectorAll('.priority-chip');
+  chips.forEach(function(c) {
+    c.classList.remove('active');
+    c.style.borderColor = 'transparent';
+    c.style.fontWeight = '500';
+  });
+  chip.classList.add('active');
+  chip.style.borderColor = chip.style.color;
+  chip.style.fontWeight = '600';
+
+  // 筛选验收项
+  var allItems = document.querySelectorAll('#page-checklist .checklist-item');
+  allItems.forEach(function(item) {
+    var itemPriority = item.getAttribute('data-priority');
+    if (priority === 'all') {
+      item.style.display = 'flex';
+    } else if (itemPriority === priority) {
+      item.style.display = 'flex';
+    } else {
+      item.style.display = 'none';
+    }
+  });
+}
+
+// 快速验收-全部通过
+function quickPassAll() {
+  if (confirm('确认所有核心必检项全部通过？\n\n此操作将一键标记所有核心项为"已通过"，请确保已实际检查。')) {
+    // 标记所有核心项为通过
+    var coreItems = document.querySelectorAll('#page-checklist .checklist-item[data-priority="core"]');
+    coreItems.forEach(function(item) {
+      var passBtn = item.querySelector('.tri-btn');
+      if (passBtn) {
+        triCheck(passBtn, 'pass');
+      }
+    });
+    // 更新汇总数字
+    var summaryNums = document.querySelectorAll('#page-checklist .summary-item .num');
+    if (summaryNums.length >= 3) {
+      summaryNums[0].textContent = coreItems.length;
+      summaryNums[1].textContent = '0';
+      summaryNums[2].textContent = '0';
+    }
+    alert('✅ 验收完成！所有核心项已标记为通过。');
+  }
+}
+
+// ========== 前期准备阶段交互 ==========
+
+// 前期准备-进度首页 全部进度展开/收起
+function toggleFullProgressPrep() {
+  const toggle = document.getElementById('fullProgressTogglePrep');
+  const body = document.getElementById('fullProgressBodyPrep');
+  const isExpanded = toggle.classList.contains('expanded');
+  if (isExpanded) {
+    toggle.classList.remove('expanded');
+    body.classList.remove('show');
+    toggle.innerHTML = '<span class="toggle-arrow">▸</span> 点击查看完整时间线';
+  } else {
+    toggle.classList.add('expanded');
+    body.classList.add('show');
+    toggle.innerHTML = '<span class="toggle-arrow">▸</span> 收起完整时间线';
+  }
+}
+
+// 前期准备-阶段详情 折叠面板
+function togglePrepCollapse(header) {
+  const body = header.nextElementSibling;
+  const isExpanded = header.classList.contains('expanded');
+  if (isExpanded) {
+    header.classList.remove('expanded');
+    body.classList.remove('show');
+  } else {
+    header.classList.add('expanded');
+    body.classList.add('show');
+  }
+}
+
+// 标记完成确认弹窗
+function showPrepCompleteModal() {
+  document.getElementById('prep-complete-modal').classList.add('show');
+}
+
+function hidePrepCompleteModal() {
+  document.getElementById('prep-complete-modal').classList.remove('show');
+}
+
+function confirmPrepComplete() {
+  hidePrepCompleteModal();
+  alert('已进入基础工程阶段');
+}
+</script>
+
+</body>
+</html>

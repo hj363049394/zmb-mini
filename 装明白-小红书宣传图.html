@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>装明白 - 小红书宣传图</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacangFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: #1a1a1a; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 30px 0; flex-wrap: wrap; gap: 30px; }
+
+  .card { width: 375px; height: 500px; background: #fff; border-radius: 16px; overflow: hidden; position: relative; box-shadow: 0 8px 30px rgba(0,0,0,0.3); flex-shrink: 0; }
+
+  /* === 图1：封面图 === */
+  .card-1 { background: linear-gradient(160deg, #FF6B35 0%, #FF8F65 40%, #FFA07A 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 28px; text-align: center; }
+  .card-1 .logo-text { font-size: 42px; font-weight: 900; color: #fff; letter-spacing: 4px; text-shadow: 0 2px 10px rgba(0,0,0,0.15); margin-bottom: 8px; }
+  .card-1 .slogan { font-size: 16px; color: rgba(255,255,255,0.9); font-weight: 500; margin-bottom: 28px; letter-spacing: 2px; }
+  .card-1 .phone-mockup { width: 200px; height: 360px; background: #fff; border-radius: 24px; box-shadow: 0 12px 40px rgba(0,0,0,0.2); padding: 12px; display: flex; flex-direction: column; }
+  .card-1 .mockup-header { background: linear-gradient(180deg, #FFF5F0 0%, #fff 100%); padding: 16px 12px 8px; text-align: center; border-radius: 12px 12px 0 0; }
+  .card-1 .mockup-header .big-num { font-size: 28px; font-weight: 900; color: #D63031; }
+  .card-1 .mockup-header .sub { font-size: 11px; color: #888; margin-top: 2px; }
+  .card-1 .mockup-badges { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
+  .card-1 .mockup-badge { font-size: 9px; padding: 2px 8px; border-radius: 10px; color: #fff; font-weight: 500; }
+  .card-1 .badge-red { background: #D63031; }
+  .card-1 .badge-yellow { background: #F39C12; }
+  .card-1 .badge-green { background: #00B894; }
+  .card-1 .mockup-items { padding: 8px 12px; flex: 1; }
+  .card-1 .mockup-item { display: flex; align-items: center; gap: 6px; padding: 4px 0; font-size: 10px; color: #555; }
+  .card-1 .mockup-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .card-1 .mockup-price { font-size: 9px; color: #D63031; margin-left: auto; font-weight: 500; }
+  .card-1 .stats-row { display: flex; gap: 12px; margin-top: 20px; }
+  .card-1 .stat-item { background: rgba(255,255,255,0.2); border-radius: 12px; padding: 10px 14px; text-align: center; backdrop-filter: blur(4px); }
+  .card-1 .stat-num { font-size: 22px; font-weight: 900; color: #fff; }
+  .card-1 .stat-label { font-size: 10px; color: rgba(255,255,255,0.8); margin-top: 2px; }
+
+  /* === 图2：清单自检 === */
+  .card-2 { background: #f5f6f8; display: flex; flex-direction: column; }
+  .card-2 .header { background: #fff; padding: 20px 20px 12px; }
+  .card-2 .header-title { font-size: 20px; font-weight: 700; color: #1a1a1a; }
+  .card-2 .header-title span { color: #FF6B35; }
+  .card-2 .header-sub { font-size: 12px; color: #999; margin-top: 4px; }
+  .card-2 .trade-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 16px; }
+  .card-2 .trade-item { background: #fff; border-radius: 10px; padding: 10px 6px; text-align: center; border: 1.5px solid #eee; }
+  .card-2 .trade-item .icon { font-size: 20px; }
+  .card-2 .trade-item .name { font-size: 11px; font-weight: 600; color: #1a1a1a; margin-top: 3px; }
+  .card-2 .trade-item .count { font-size: 9px; color: #999; }
+  .card-2 .trade-item.highlight { border-color: #FF6B35; background: #FFF5F0; }
+  .card-2 .checklist-preview { background: #fff; margin: 8px 16px; border-radius: 10px; padding: 12px; }
+  .card-2 .check-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 0.5px solid #f0f0f0; font-size: 12px; }
+  .card-2 .check-item:last-child { border: none; }
+  .card-2 .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .card-2 .dot-red { background: #D63031; }
+  .card-2 .dot-yellow { background: #F39C12; }
+  .card-2 .dot-green { background: #00B894; }
+  .card-2 .check-name { flex: 1; color: #1a1a1a; font-weight: 500; }
+  .card-2 .check-reason { font-size: 10px; color: #D63031; font-weight: 500; white-space: nowrap; }
+  .card-2 .level-stats { display: flex; gap: 8px; padding: 8px 16px; }
+  .card-2 .level-stat { flex: 1; text-align: center; padding: 8px; border-radius: 8px; }
+  .card-2 .level-stat.red { background: #FFF0F0; }
+  .card-2 .level-stat.yellow { background: #FFF8E1; }
+  .card-2 .level-stat.green { background: #E8F5E9; }
+  .card-2 .level-num { font-size: 20px; font-weight: 800; }
+  .card-2 .level-num.red { color: #D63031; }
+  .card-2 .level-num.yellow { color: #F39C12; }
+  .card-2 .level-num.green { color: #00B894; }
+  .card-2 .level-label { font-size: 9px; color: #888; margin-top: 2px; }
+  .card-2 .bottom-tag { text-align: center; padding: 8px; font-size: 12px; color: #FF6B35; font-weight: 600; background: #FFF5F0; margin: 8px 16px 12px; border-radius: 8px; }
+
+  /* === 图3：进度+记账+预算 === */
+  .card-3 { background: #f5f6f8; display: flex; flex-direction: column; }
+  .card-3 .header { background: #fff; padding: 20px 20px 12px; }
+  .card-3 .header-title { font-size: 20px; font-weight: 700; color: #1a1a1a; }
+  .card-3 .header-title span { color: #FF6B35; }
+  .card-3 .section { background: #fff; margin: 8px 16px; border-radius: 10px; padding: 14px; }
+  .card-3 .section-label { font-size: 11px; color: #FF6B35; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 4px; }
+  .card-3 .progress-bar-wrap { margin-bottom: 8px; }
+  .card-3 .progress-info { display: flex; justify-content: space-between; font-size: 11px; color: #999; margin-bottom: 4px; }
+  .card-3 .progress-bar { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; }
+  .card-3 .progress-fill { height: 100%; border-radius: 4px; }
+  .card-3 .timeline-mini { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+  .card-3 .tl-node { font-size: 9px; padding: 3px 6px; border-radius: 4px; font-weight: 500; }
+  .card-3 .tl-done { background: #E8F5E9; color: #00B894; }
+  .card-3 .tl-current { background: #FFF3E0; color: #FF6B35; font-weight: 700; }
+  .card-3 .tl-locked { background: #f5f5f5; color: #ccc; }
+  .card-3 .tl-arrow { color: #ddd; font-size: 10px; }
+  .card-3 .money-row { display: flex; text-align: center; }
+  .card-3 .money-col { flex: 1; padding: 8px 0; }
+  .card-3 .money-col + .money-col { border-left: 0.5px solid #f0f0f0; }
+  .card-3 .money-amount { font-size: 18px; font-weight: 800; color: #1a1a1a; }
+  .card-3 .money-label { font-size: 9px; color: #999; margin-top: 2px; }
+  .card-3 .budget-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 12px; }
+  .card-3 .budget-trade { width: 40px; color: #1a1a1a; font-weight: 600; font-size: 11px; }
+  .card-3 .budget-bar-wrap { flex: 1; }
+  .card-3 .budget-bar { height: 6px; background: #eee; border-radius: 3px; overflow: hidden; }
+  .card-3 .budget-pct { font-size: 10px; color: #999; width: 30px; text-align: right; }
+  .card-3 .bottom-tag { text-align: center; padding: 8px; font-size: 12px; color: #FF6B35; font-weight: 600; background: #FFF5F0; margin: 8px 16px 12px; border-radius: 8px; }
+
+  /* === 图4：数据痛点 === */
+  .card-4 { background: linear-gradient(160deg, #2D3436 0%, #3d3d3d 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 24px; text-align: center; color: #fff; }
+  .card-4 .pain-stat { font-size: 36px; font-weight: 900; color: #FF6B35; margin-bottom: 4px; }
+  .card-4 .pain-label { font-size: 13px; color: rgba(255,255,255,0.7); margin-bottom: 24px; }
+  .card-4 .big-num { font-size: 56px; font-weight: 900; color: #FF6B35; line-height: 1; }
+  .card-4 .big-label { font-size: 14px; color: rgba(255,255,255,0.8); margin-top: 4px; margin-bottom: 20px; }
+  .card-4 .trade-icons { display: flex; gap: 12px; margin-bottom: 24px; }
+  .card-4 .trade-icon-item { text-align: center; }
+  .card-4 .trade-icon-item .icon { font-size: 24px; }
+  .card-4 .trade-icon-item .label { font-size: 9px; color: rgba(255,255,255,0.6); margin-top: 3px; }
+  .card-4 .vs-card { background: rgba(255,255,255,0.08); border-radius: 12px; padding: 16px 20px; width: 100%; display: flex; align-items: center; gap: 12px; }
+  .card-4 .vs-left { text-align: left; flex: 1; }
+  .card-4 .vs-right { text-align: right; flex: 1; }
+  .card-4 .vs-num { font-size: 22px; font-weight: 800; }
+  .card-4 .vs-num.red { color: #D63031; }
+  .card-4 .vs-num.green { color: #00B894; }
+  .card-4 .vs-label { font-size: 10px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+  .card-4 .vs-center { font-size: 16px; font-weight: 700; color: #FF6B35; }
+  .card-4 .pain2 { margin-top: 16px; font-size: 12px; color: rgba(255,255,255,0.5); }
+  .card-4 .pain2 span { color: #FF6B35; font-weight: 700; font-size: 16px; }
+
+  /* === 图5：CTA === */
+  .card-5 { background: #fff; display: flex; flex-direction: column; align-items: center; padding: 32px 24px; text-align: center; }
+  .card-5 .cta-title { font-size: 22px; font-weight: 800; color: #1a1a1a; margin-bottom: 6px; }
+  .card-5 .cta-title span { color: #FF6B35; }
+  .card-5 .cta-sub { font-size: 13px; color: #999; margin-bottom: 24px; }
+  .card-5 .qr-area { width: 140px; height: 140px; border: 3px solid #FF6B35; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+  .card-5 .qr-placeholder { font-size: 14px; color: #FF6B35; font-weight: 600; text-align: center; line-height: 1.4; }
+  .card-5 .search-hint { font-size: 14px; color: #1a1a1a; font-weight: 600; margin-bottom: 24px; }
+  .card-5 .search-hint span { color: #FF6B35; }
+  .card-5 .steps { display: flex; gap: 8px; width: 100%; }
+  .card-5 .step { flex: 1; text-align: center; }
+  .card-5 .step-num { width: 28px; height: 28px; border-radius: 50%; background: #FF6B35; color: #fff; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+  .card-5 .step-text { font-size: 11px; color: #555; font-weight: 500; line-height: 1.3; }
+  .card-5 .step-arrow { color: #FF6B35; font-size: 14px; align-self: center; margin-top: -14px; }
+  .card-5 .brand-bar { margin-top: auto; width: 100%; background: #FF6B35; padding: 14px; border-radius: 12px; color: #fff; font-size: 16px; font-weight: 700; letter-spacing: 2px; }
+
+  /* Page label */
+  .page-label { position: absolute; top: -24px; left: 0; right: 0; text-align: center; font-size: 12px; font-weight: 600; color: #999; }
+  .card-wrapper { position: relative; }
+</style>
+</head>
+<body>
+
+<!-- 图1：封面图 -->
+<div class="card-wrapper">
+  <div class="page-label">图1 封面图 · 核心卖点冲击</div>
+  <div class="card card-1">
+    <div class="logo-text">装明白</div>
+    <div class="slogan">装修不再被糊弄</div>
+    <div class="phone-mockup">
+      <div class="mockup-header">
+        <div class="big-num">发现 5 个漏项</div>
+        <div class="sub">你的报价单可能漏了这些项目</div>
+        <div class="mockup-badges">
+          <span class="mockup-badge badge-red">🔴 3项必做</span>
+          <span class="mockup-badge badge-yellow">🟡 1项注意</span>
+          <span class="mockup-badge badge-green">🟢 1项可能</span>
+        </div>
+      </div>
+      <div class="mockup-items">
+        <div class="mockup-item"><div class="mockup-dot" style="background:#D63031;"></div>水管打压测试<span class="mockup-price">¥800-1,500</span></div>
+        <div class="mockup-item"><div class="mockup-dot" style="background:#F39C12;"></div>下水管隔音棉<span class="mockup-price">¥200-500</span></div>
+        <div class="mockup-item"><div class="mockup-dot" style="background:#D63031;"></div>强弱电屏蔽管<span class="mockup-price">¥300-800</span></div>
+        <div class="mockup-item"><div class="mockup-dot" style="background:#D63031;"></div>闭水试验48h<span class="mockup-price">¥100-300</span></div>
+        <div class="mockup-item"><div class="mockup-dot" style="background:#00B894;"></div>底盒锁扣<span class="mockup-price">¥50-150</span></div>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-item"><div class="stat-num">65</div><div class="stat-label">必做项清单</div></div>
+      <div class="stat-item"><div class="stat-num">30s</div><div class="stat-label">出检测报告</div></div>
+      <div class="stat-item"><div class="stat-num">6</div><div class="stat-label">工种全覆盖</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 图2：清单自检 -->
+<div class="card-wrapper">
+  <div class="page-label">图2 功能展示 · 清单自检</div>
+  <div class="card card-2">
+    <div class="header">
+      <div class="header-title">报价单漏了啥？<span>一对照就知道</span></div>
+      <div class="header-sub">6大工种 · 65项必做项 · 逐项打勾</div>
+    </div>
+    <div class="trade-grid">
+      <div class="trade-item highlight"><div class="icon">💡</div><div class="name">水电</div><div class="count">15项</div></div>
+      <div class="trade-item"><div class="icon">🚿</div><div class="name">防水</div><div class="count">10项</div></div>
+      <div class="trade-item"><div class="icon">🧱</div><div class="name">瓦工</div><div class="count">12项</div></div>
+      <div class="trade-item"><div class="icon">🪚</div><div class="name">木工</div><div class="count">10项</div></div>
+      <div class="trade-item"><div class="icon">🎨</div><div class="name">油漆</div><div class="count">10项</div></div>
+      <div class="trade-item"><div class="icon">🔧</div><div class="name">安装</div><div class="count">8项</div></div>
+    </div>
+    <div class="checklist-preview">
+      <div class="check-item"><div class="dot dot-red"></div><div class="check-name">强弱电屏蔽管</div><div class="check-reason">100%增项</div></div>
+      <div class="check-item"><div class="dot dot-red"></div><div class="check-name">水管打压测试</div><div class="check-reason">100%增项</div></div>
+      <div class="check-item"><div class="dot dot-red"></div><div class="check-name">闭水试验48小时</div><div class="check-reason">100%增项</div></div>
+      <div class="check-item"><div class="dot dot-yellow"></div><div class="check-name">下水管隔音棉</div><div class="check-reason">大概率增项</div></div>
+      <div class="check-item"><div class="dot dot-green"></div><div class="check-name">智能马桶预留插座</div><div class="check-reason">可能增项</div></div>
+    </div>
+    <div class="level-stats">
+      <div class="level-stat red"><div class="level-num red">14</div><div class="level-label">🔴 100%增项</div></div>
+      <div class="level-stat yellow"><div class="level-num yellow">35</div><div class="level-label">🟡 大概率增项</div></div>
+      <div class="level-stat green"><div class="level-num green">16</div><div class="level-label">🟢 可能增项</div></div>
+    </div>
+    <div class="bottom-tag">拿到报价单，逐项打勾，漏项秒发现 ✅</div>
+  </div>
+</div>
+
+<!-- 图3：进度+记账+预算 -->
+<div class="card-wrapper">
+  <div class="page-label">图3 功能展示 · 进度+记账+预算</div>
+  <div class="card card-3">
+    <div class="header">
+      <div class="header-title">装修全程<span>不迷路</span></div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">📍 装修进度路线图</div>
+      <div class="timeline-mini">
+        <span class="tl-node tl-done">✓ 设计</span><span class="tl-arrow">›</span>
+        <span class="tl-node tl-done">✓ 拆改</span><span class="tl-arrow">›</span>
+        <span class="tl-node tl-current">水电</span><span class="tl-arrow">›</span>
+        <span class="tl-node tl-locked">防水</span><span class="tl-arrow">›</span>
+        <span class="tl-node tl-locked">瓦工</span><span class="tl-arrow">›</span>
+        <span class="tl-node tl-locked">...</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">💰 装修记账</div>
+      <div class="money-row">
+        <div class="money-col"><div class="money-amount">¥320</div><div class="money-label">今日</div></div>
+        <div class="money-col"><div class="money-amount">¥8,560</div><div class="money-label">本月</div></div>
+        <div class="money-col"><div class="money-amount">¥42,300</div><div class="money-label">累计</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">📊 预算 vs 实际</div>
+      <div class="budget-row">
+        <div class="budget-trade">水电</div>
+        <div class="budget-bar-wrap"><div class="budget-bar"><div class="progress-fill" style="width:93%;background:#F39C12;height:100%;border-radius:3px;"></div></div></div>
+        <div class="budget-pct" style="color:#F39C12;">93%</div>
+      </div>
+      <div class="budget-row">
+        <div class="budget-trade">防水</div>
+        <div class="budget-bar-wrap"><div class="budget-bar"><div class="progress-fill" style="width:93%;background:#F39C12;height:100%;border-radius:3px;"></div></div></div>
+        <div class="budget-pct" style="color:#F39C12;">93%</div>
+      </div>
+      <div class="budget-row">
+        <div class="budget-trade">瓦工</div>
+        <div class="budget-bar-wrap"><div class="budget-bar"><div class="progress-fill" style="width:50%;background:#00B894;height:100%;border-radius:3px;"></div></div></div>
+        <div class="budget-pct" style="color:#00B894;">50%</div>
+      </div>
+      <div class="budget-row">
+        <div class="budget-trade">木工</div>
+        <div class="budget-bar-wrap"><div class="budget-bar"><div class="progress-fill" style="width:0%;background:#eee;height:100%;border-radius:3px;"></div></div></div>
+        <div class="budget-pct">0%</div>
+      </div>
+    </div>
+
+    <div class="bottom-tag">从签约到入住，进度、花费、预算一目了然 ✅</div>
+  </div>
+</div>
+
+<!-- 图4：数据痛点 -->
+<div class="card-wrapper">
+  <div class="page-label">图4 数据亮点 · 痛点共鸣</div>
+  <div class="card card-4">
+    <div class="pain-stat">65%</div>
+    <div class="pain-label">装修纠纷源于预算失控</div>
+    <div class="big-num">65</div>
+    <div class="big-label">项必做项清单</div>
+    <div class="trade-icons">
+      <div class="trade-icon-item"><div class="icon">💡</div><div class="label">水电</div></div>
+      <div class="trade-icon-item"><div class="icon">🚿</div><div class="label">防水</div></div>
+      <div class="trade-icon-item"><div class="icon">🧱</div><div class="label">瓦工</div></div>
+      <div class="trade-icon-item"><div class="icon">🪚</div><div class="label">木工</div></div>
+      <div class="trade-icon-item"><div class="icon">🎨</div><div class="label">油漆</div></div>
+      <div class="trade-icon-item"><div class="icon">🔧</div><div class="label">安装</div></div>
+    </div>
+    <div class="vs-card">
+      <div class="vs-left"><div class="vs-num red">10万+</div><div class="vs-label">装修消费决策</div></div>
+      <div class="vs-center">VS</div>
+      <div class="vs-right"><div class="vs-num green">49元</div><div class="vs-label">检测费（V4上线）</div></div>
+    </div>
+    <div class="pain2"><span>70%</span> 业主遭遇过价格虚高</div>
+  </div>
+</div>
+
+<!-- 图5：CTA -->
+<div class="card-wrapper">
+  <div class="page-label">图5 CTA引导 · 促使用</div>
+  <div class="card card-5">
+    <div class="cta-title">装修避坑，从<span>装明白</span>开始</div>
+    <div class="cta-sub">微信小程序 · 免费使用</div>
+    <div class="qr-area">
+      <div class="qr-placeholder">小程序码<br>占位区</div>
+    </div>
+    <div class="search-hint">微信搜索：<span>装明白</span></div>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-text">打开小程序</div></div>
+      <div class="step-arrow">›</div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">选择工种</div></div>
+      <div class="step-arrow">›</div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">逐项打勾</div></div>
+      <div class="step-arrow">›</div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">发现漏项</div></div>
+    </div>
+    <div class="brand-bar">装明白 · 装修不再被糊弄</div>
+  </div>
+</div>
+
+</body>
+</html>

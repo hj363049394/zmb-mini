@@ -1,0 +1,64 @@
+const cloud = require("wx-server-sdk");
+cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
+const db = cloud.database();
+
+exports.main = async (event, context) => {
+  const wxContext = cloud.getWXContext();
+  const openid = wxContext.OPENID;
+
+  switch (event.type) {
+    case "getList":
+      return await getList(event);
+    case "saveResult":
+      return await saveResult(openid, event);
+    case "resetData":
+      return await resetData(openid);
+    default:
+      return { code: -1, msg: "未知操作" };
+  }
+};
+
+async function getList(event) {
+  return { code: 0, trade: event.trade };
+}
+
+async function saveResult(openid, event) {
+  try {
+    const { trade, checked_ids, unchecked_ids, uncertain_ids } = event;
+    const existing = await db.collection("checklist_results")
+      .where({ openid, trade })
+      .get();
+    const data = {
+      openid,
+      trade,
+      checked_ids: checked_ids || [],
+      unchecked_ids: unchecked_ids || [],
+      uncertain_ids: uncertain_ids || [],
+      updated_at: db.serverDate(),
+    };
+    if (existing.data.length > 0) {
+      await db.collection("checklist_results")
+        .doc(existing.data[0]._id)
+        .update({ data });
+    } else {
+      data.created_at = db.serverDate();
+      await db.collection("checklist_results").add({ data });
+    }
+    return { code: 0, msg: "保存成功" };
+  } catch (e) {
+    return { code: -1, msg: "保存失败", err: e };
+  }
+}
+
+async function resetData(openid) {
+  try {
+    const res = await db.collection("checklist_results").where({ openid }).get();
+    for (let i = 0; i < res.data.length; i++) {
+      await db.collection("checklist_results").doc(res.data[i]._id).remove();
+    }
+    return { code: 0, msg: "重置成功" };
+  } catch (e) {
+    if (e.errCode === -502005) return { code: 0, msg: "无数据" };
+    return { code: -1, msg: "重置失败", err: e };
+  }
+}

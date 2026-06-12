@@ -1,0 +1,52 @@
+<view class="container">
+  <view class="total-budget-area">
+    <view class="form-label">总预算（元）</view>
+    <view class="total-input-wrap">
+      <text class="total-prefix">¥</text>
+      <input
+        class="total-input"
+        type="digit"
+        value="{{totalBudget}}"
+        bindinput="onTotalBudgetInput"
+        placeholder="0"
+      />
+    </view>
+  </view>
+
+  <view class="section-title">按工种分配</view>
+  <view class="trade-budget-list card">
+    <view class="trade-budget-item" wx:for="{{tradeList}}" wx:key="*this">
+      <text class="trade-budget-name">{{item}}</text>
+      <view class="trade-budget-input-wrap">
+        <text class="trade-budget-prefix">¥</text>
+        <input
+          class="trade-budget-input"
+          type="digit"
+          value="{{tradeBudgets[item]}}"
+          data-trade="{{item}}"
+          bindinput="onTradeBudgetInput"
+          placeholder="0"
+        />
+      </view>
+    </view>
+    <view class="trade-budget-total">
+      <text>合计</text>
+      <text class="total-amount">¥{{totalTradeBudget}}</text>
+    </view>
+  </view>
+
+  <view class="smart-allocate disabled-area" bindtap="onSmartAllocate">
+    <view class="coming-soon-tag">V2上线</view>
+    <view class="card disabled-overlay smart-card">
+      <text class="smart-icon">🧮</text>
+      <view>
+        <view class="smart-title">智能分配</view>
+        <view class="smart-desc">输入总预算，按行业比例自动分配</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-action">
+    <button class="btn-primary" bindtap="onSave">保存预算</button>
+  </view>
+</view>

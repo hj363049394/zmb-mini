@@ -1,0 +1,71 @@
+<view class="container" wx:if="{{worker}}">
+  <privacy-popup />
+  <!-- 基本信息卡片 -->
+  <view class="info-card">
+    <view class="info-header">
+      <view class="info-avatar">{{worker.name[0] || '工'}}</view>
+      <view class="info-main">
+        <text class="info-name">{{worker.name}}</text>
+        <view class="info-trade-row">
+          <text class="info-trade">{{worker.trade}}</text>
+          <view class="status-tag {{worker.status === 'selected' ? 'selected' : 'candidate'}}">
+            {{worker.status === 'selected' ? '已选定' : '候选人'}}
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="info-row" wx:if="{{worker.phone}}">
+      <text class="info-label">📞 电话</text>
+      <text class="info-value">{{worker.phone}}</text>
+    </view>
+    <view class="info-row" wx:if="{{worker.source}}">
+      <text class="info-label">📌 来源</text>
+      <text class="info-value">{{worker.source}}</text>
+    </view>
+    <view class="info-row" wx:if="{{worker.price}}">
+      <text class="info-label">💰 报价</text>
+      <text class="info-value price-value">{{worker.price}}</text>
+    </view>
+    <view class="info-row" wx:if="{{worker.note}}">
+      <text class="info-label">📝 备注</text>
+      <text class="info-value">{{worker.note}}</text>
+    </view>
+  </view>
+
+  <!-- 作品集 -->
+  <view class="section-card" wx:if="{{worker.images && worker.images.length > 0}}">
+    <view class="section-title">📸 作品集</view>
+    <scroll-view class="works-scroll" scroll-x enable-flex>
+      <image class="works-img" wx:for="{{worker.images}}" wx:key="*this" src="{{item}}" mode="aspectFill" data-url="{{item}}" bindtap="previewImage"></image>
+    </scroll-view>
+  </view>
+
+  <!-- 关联阶段 -->
+  <view class="section-card" wx:if="{{worker.stages && worker.stages.length > 0}}">
+    <view class="section-title">🔗 关联阶段</view>
+    <view class="stage-tags">
+      <view class="stage-tag" wx:for="{{worker.stages}}" wx:key="*this">{{item}}</view>
+    </view>
+  </view>
+
+  <!-- 评分区域 -->
+  <view class="section-card">
+    <view class="section-title">⭐ 评分</view>
+    <view class="rating-area">
+      <view class="rating-star {{worker.rating >= item ? 'active' : ''}}" wx:for="{{ratingStars}}" wx:key="*this" data-rating="{{item}}" bindtap="setRating">★</view>
+      <text class="rating-text" wx:if="{{worker.rating > 0}}">{{worker.rating}}星</text>
+      <text class="rating-text placeholder" wx:else>点击评分</text>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-area">
+    <button class="btn-confirm" wx:if="{{worker.status === 'candidate'}}" bindtap="confirmSelect">确认选择</button>
+    <button class="btn-call" bindtap="makeCall">📞 拨打电话</button>
+    <view class="action-row">
+      <button class="btn-edit" bindtap="editWorker">编辑</button>
+      <button class="btn-delete" bindtap="deleteWorker">删除</button>
+    </view>
+  </view>
+</view>

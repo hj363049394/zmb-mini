@@ -1,0 +1,71 @@
+<view class="container">
+  <privacy-popup />
+  <view class="form-section">
+    <!-- 姓名 -->
+    <view class="form-item">
+      <text class="form-label">姓名</text>
+      <input class="form-input" placeholder="请输入工人姓名" value="{{name}}" bindinput="bindNameInput" />
+    </view>
+
+    <!-- 工种 -->
+    <view class="form-item">
+      <text class="form-label">工种</text>
+      <picker class="form-picker" range="{{tradeOptions}}" value="{{tradeIndex}}" bindchange="bindTradeChange">
+        <view class="picker-value {{trade ? '' : 'placeholder'}}">
+          {{trade || '请选择工种'}}
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 联系电话 -->
+    <view class="form-item">
+      <text class="form-label">联系电话</text>
+      <input class="form-input" type="number" placeholder="请输入联系电话" value="{{phone}}" bindinput="bindPhoneInput" />
+    </view>
+
+    <!-- 来源 -->
+    <view class="form-item">
+      <text class="form-label">来源</text>
+      <picker class="form-picker" range="{{sourceOptions}}" value="{{sourceIndex}}" bindchange="bindSourceChange">
+        <view class="picker-value {{source ? '' : 'placeholder'}}">
+          {{source || '请选择来源'}}
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 报价 -->
+    <view class="form-item">
+      <text class="form-label">报价（选填）</text>
+      <input class="form-input" placeholder="如：3万" value="{{price}}" bindinput="bindPriceInput" />
+    </view>
+
+    <!-- 备注 -->
+    <view class="form-item">
+      <text class="form-label">备注（选填，最多50字）</text>
+      <textarea class="form-textarea" placeholder="备注信息" maxlength="50" value="{{note}}" bindinput="bindNoteInput"></textarea>
+      <text class="form-count">{{note.length}}/50</text>
+    </view>
+
+    <!-- 作品照片 -->
+    <view class="form-item">
+      <text class="form-label">作品照片（选填，最多6张）</text>
+      <view class="image-grid">
+        <view class="image-item" wx:for="{{images}}" wx:key="*this">
+          <image class="image-preview" src="{{item}}" mode="aspectFill" data-url="{{item}}" bindtap="previewImage"></image>
+          <view class="image-del" data-index="{{index}}" bindtap="deleteImage">✕</view>
+        </view>
+        <view class="image-add" bindtap="chooseImage" wx:if="{{images.length < 6}}">
+          <text class="image-add-icon">+</text>
+          <text class="image-add-text">添加照片</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 保存按钮 -->
+  <view class="form-actions">
+    <button class="btn-save" bindtap="save">保存</button>
+  </view>
+</view>

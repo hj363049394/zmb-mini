@@ -1,0 +1,344 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 60rpx 40rpx 40rpx;
+  background-color: #f5f5f5;
+  box-sizing: border-box;
+}
+
+/* 顶部欢迎区 */
+.header {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 60rpx;
+}
+
+.welcome {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+
+.subtitle {
+  font-size: 28rpx;
+  color: #888;
+  line-height: 1.5;
+}
+
+/* 类型卡片网格 */
+.type-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.type-card {
+  width: 330rpx;
+  background: #fff;
+  border-radius: 12rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+  padding: 36rpx 28rpx;
+  margin-bottom: 28rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  box-sizing: border-box;
+  border: 4rpx solid transparent;
+  transition: all 0.2s ease;
+}
+
+.type-card:active {
+  transform: scale(0.97);
+}
+
+.type-card.selected {
+  border-color: #FF6B35;
+  box-shadow: 0 4rpx 20rpx rgba(255, 107, 53, 0.25);
+}
+
+.type-card.disabled {
+  opacity: 0.6;
+}
+
+.type-icon {
+  font-size: 64rpx;
+  margin-bottom: 20rpx;
+}
+
+.type-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+
+.type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+  margin-bottom: 16rpx;
+}
+
+.badge-mvp {
+  background-color: #00B894;
+}
+
+.badge-later {
+  background-color: #999;
+}
+
+.badge-text {
+  font-size: 22rpx;
+  color: #fff;
+}
+
+.type-desc {
+  font-size: 24rpx;
+  color: #999;
+  line-height: 1.5;
+}
+
+/* 底部下一步按钮 */
+.footer {
+  margin-top: auto;
+  padding-top: 40rpx;
+  text-align: center;
+}
+
+.btn-next {
+  background-color: #FF6B35;
+  border-radius: 12rpx;
+  padding: 28rpx 0;
+  text-align: center;
+  box-shadow: 0 6rpx 20rpx rgba(255, 107, 53, 0.3);
+}
+
+.btn-next:active {
+  opacity: 0.85;
+}
+
+.btn-next-text {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+/* ========== 步骤2：选择当前阶段 ========== */
+.step2-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 24rpx;
+  background-color: #f5f5f5;
+  box-sizing: border-box;
+}
+
+/* 顶部导航 */
+.step2-header {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0 30rpx;
+}
+
+.back-btn {
+  padding: 10rpx 20rpx 10rpx 0;
+}
+
+.back-arrow {
+  font-size: 40rpx;
+  color: #333;
+  font-weight: bold;
+}
+
+.selected-type-info {
+  margin-left: 16rpx;
+}
+
+.selected-type-label {
+  font-size: 28rpx;
+  color: #666;
+  background-color: #f0f0f0;
+  padding: 8rpx 20rpx;
+  border-radius: 20rpx;
+}
+
+/* 标题 */
+.step2-title {
+  margin-bottom: 36rpx;
+}
+
+.step2-title-text {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #333;
+  line-height: 1.4;
+}
+
+/* 阶段卡片列表 */
+.stage-list {
+  flex: 1;
+}
+
+.stage-card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 28rpx 24rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+  border-left: 4rpx solid #ddd;
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+.stage-card:active {
+  transform: scale(0.98);
+}
+
+.stage-card.stage-selected {
+  border-color: #FF6B35;
+  box-shadow: 0 4rpx 20rpx rgba(255, 107, 53, 0.2);
+}
+
+.stage-card.stage-recommend {
+  border-left-color: #FF6B35;
+}
+
+/* 推荐标签 */
+.recommend-tag {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background-color: #FFF5F0;
+  padding: 6rpx 16rpx;
+  border-radius: 0 16rpx 0 12rpx;
+}
+
+.recommend-tag-text {
+  font-size: 22rpx;
+  color: #FF6B35;
+  font-weight: bold;
+}
+
+/* 阶段主信息 */
+.stage-main {
+  display: flex;
+  align-items: center;
+}
+
+.stage-icon {
+  font-size: 48rpx;
+  margin-right: 20rpx;
+}
+
+.stage-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.stage-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.stage-desc {
+  font-size: 24rpx;
+  color: #999;
+  line-height: 1.4;
+}
+
+.stage-arrow {
+  font-size: 24rpx;
+  color: #ccc;
+  margin-left: 16rpx;
+}
+
+/* 子阶段列表 */
+.sub-stage-list {
+  margin-top: 20rpx;
+  padding-left: 40rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.sub-stage-item {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+}
+
+.sub-dot {
+  font-size: 28rpx;
+  color: #ccc;
+  margin-right: 16rpx;
+}
+
+.sub-dot-active {
+  color: #FF6B35;
+}
+
+.sub-name {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.sub-optional-tag {
+  font-size: 22rpx;
+  color: #bbb;
+  margin-left: 8rpx;
+}
+
+.sub-stage-item.sub-selected .sub-name {
+  color: #FF6B35;
+  font-weight: bold;
+}
+
+.sub-stage-item.sub-optional .sub-name {
+  color: #999;
+}
+
+.sub-stage-item.sub-optional.sub-selected .sub-name {
+  color: #FF6B35;
+}
+
+/* 底部提示和按钮 */
+.step2-footer {
+  margin-top: auto;
+  padding-top: 30rpx;
+  padding-bottom: 20rpx;
+}
+
+.step2-hint {
+  display: block;
+  text-align: center;
+  font-size: 24rpx;
+  color: #999;
+  margin-bottom: 24rpx;
+}
+
+.btn-start {
+  background-color: #FF6B35;
+  border-radius: 12rpx;
+  padding: 28rpx 0;
+  text-align: center;
+  box-shadow: 0 6rpx 20rpx rgba(255, 107, 53, 0.3);
+}
+
+.btn-start:active {
+  opacity: 0.85;
+}
+
+.btn-start-text {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #fff;
+}

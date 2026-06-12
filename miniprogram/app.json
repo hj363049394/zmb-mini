@@ -1,0 +1,79 @@
+{
+  "pages": [
+    "pages/progress/index",
+    "pages/checklist/checklist",
+    "pages/bookkeeping/index",
+    "pages/mine/index",
+    "pages/type-select/index",
+    "pages/progress/detail",
+    "pages/checklist/result",
+    "pages/inspiration/index",
+    "pages/inspiration/add",
+    "pages/worker/index",
+    "pages/worker/add",
+    "pages/worker/detail",
+    "pages/bookkeeping/add",
+    "pages/knowledge/index",
+    "pages/knowledge/detail",
+    "pages/profile/edit"
+  ],
+  "subpackages": [
+    {
+      "root": "packageRefA",
+      "name": "refA",
+      "pages": [
+        "pages/reference/index"
+      ]
+    },
+    {
+      "root": "packageRefB",
+      "name": "refB",
+      "pages": [
+        "pages/reference/index"
+      ]
+    }
+  ],
+  "window": {
+    "backgroundColor": "#F5F6F8",
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "navigationBarTitleText": "装明白",
+    "navigationBarTextStyle": "black"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#FF6B35",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/progress/index",
+        "text": "进度",
+        "iconPath": "images/icons/progress.png",
+        "selectedIconPath": "images/icons/progress-active.png"
+      },
+      {
+        "pagePath": "pages/checklist/checklist",
+        "text": "验收",
+        "iconPath": "images/icons/detect.png",
+        "selectedIconPath": "images/icons/detect-active.png"
+      },
+      {
+        "pagePath": "pages/bookkeeping/index",
+        "text": "记账",
+        "iconPath": "images/icons/bookkeeping.png",
+        "selectedIconPath": "images/icons/bookkeeping-active.png"
+      },
+      {
+        "pagePath": "pages/mine/index",
+        "text": "我的",
+        "iconPath": "images/icons/mine.png",
+        "selectedIconPath": "images/icons/mine-active.png"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "__usePrivacyCheck__": true
+}

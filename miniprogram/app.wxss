@@ -1,0 +1,269 @@
+page {
+  background: #f5f6f8;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", sans-serif;
+  color: #2d3436;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 100vh;
+}
+
+.page-header {
+  padding: 16px;
+  background: #fff;
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1a1a1a;
+  line-height: 1.3;
+}
+
+.page-subtitle {
+  font-size: 13px;
+  color: #888;
+  margin-top: 4px;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1a1a1a;
+  padding: 16px 16px 8px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 12px;
+  margin: 0 16px 12px;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 14px;
+  background: #ff6b35;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.btn-primary:active {
+  background: #e65a28;
+}
+
+.btn-secondary {
+  width: 100%;
+  padding: 14px;
+  background: #fff;
+  color: #ff6b35;
+  border: 1.5px solid #ff6b35;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  color: #fff;
+  font-weight: 500;
+}
+
+.badge-red {
+  background: #d63031;
+}
+
+.badge-yellow {
+  background: #f39c12;
+}
+
+.badge-green {
+  background: #00b894;
+}
+
+.badge-gray {
+  background: #999;
+}
+
+.progress-bar {
+  height: 8px;
+  background: #eee;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.3s;
+}
+
+.progress-green {
+  background: #00b894;
+}
+
+.progress-yellow {
+  background: #f39c12;
+}
+
+.progress-red {
+  background: #d63031;
+}
+
+.progress-orange {
+  background: #ff6b35;
+}
+
+.disabled-overlay {
+  position: relative;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.coming-soon-tag {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #636e72;
+  color: #fff;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 500;
+  z-index: 1;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 40px;
+}
+
+.empty-state-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.empty-state-text {
+  font-size: 14px;
+  color: #999;
+  margin-bottom: 20px;
+}
+
+button {
+  background: initial;
+  text-align: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+button:focus {
+  outline: 0;
+}
+
+button::after {
+  border: none;
+}
+
+/* V1.3 全局样式 */
+page {
+  background-color: #F5F6F8;
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: #333333;
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+
+/* 通用卡片 */
+.card {
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin: 20rpx 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.06);
+}
+
+/* 优先级标签 */
+.priority-tag {
+  display: inline-block;
+  font-size: 20rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 6rpx;
+  color: #FFFFFF;
+  margin-right: 8rpx;
+}
+.priority-core { background: #D63031; }
+.priority-important { background: #F39C12; }
+.priority-optional { background: #999999; }
+
+/* 主色按钮 */
+.btn-primary {
+  background: #FF6B35;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 12rpx;
+  padding: 20rpx 40rpx;
+  font-size: 30rpx;
+  font-weight: 500;
+  text-align: center;
+}
+.btn-primary::after { border: none; }
+
+/* 悬浮按钮 */
+.fab {
+  position: fixed;
+  right: 40rpx;
+  bottom: 120rpx;
+  width: 100rpx;
+  height: 100rpx;
+  background: #FF6B35;
+  color: #FFFFFF;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48rpx;
+  box-shadow: 0 4rpx 16rpx rgba(255,107,53,0.4);
+  z-index: 100;
+}
+
+/* 延后标签 */
+.coming-soon-tag {
+  display: inline-block;
+  font-size: 20rpx;
+  padding: 2rpx 8rpx;
+  border-radius: 4rpx;
+  background: #F0F0F0;
+  color: #999;
+  margin-left: 8rpx;
+}
+
+/* MVP标签 */
+.mvp-tag {
+  display: inline-block;
+  font-size: 20rpx;
+  padding: 2rpx 8rpx;
+  border-radius: 4rpx;
+  background: #E8F8F5;
+  color: #00B894;
+  margin-left: 8rpx;
+}

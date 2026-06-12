@@ -1,0 +1,232 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* 基础颜色 - 装明白V1.3主题色 */
+    --background: 210 20% 98%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    /* 主色调 - 专业蓝色系 */
+    --primary: 210 100% 56%;
+    --primary-foreground: 0 0% 100%;
+    --primary-light: 210 100% 95%;
+    --primary-glow: 210 100% 70%;
+
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+
+    --accent: 210 40% 96%;
+    --accent-foreground: 222 47% 11%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 210 100% 56%;
+
+    /* 功能色 */
+    --success: 142 72% 29%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+
+    --info: 210 100% 56%;
+    --info-foreground: 0 0% 100%;
+
+    /* 圆角 */
+    --radius: 0.5rem;
+
+    /* 渐变效果 */
+    --gradient-primary: linear-gradient(135deg, hsl(210 100% 56%), hsl(210 100% 70%));
+    --gradient-subtle: linear-gradient(180deg, hsl(210 20% 98%), hsl(210 20% 96%));
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%), hsl(210 20% 99%));
+
+    /* 阴影效果 */
+    --shadow-elegant: 0 10px 30px -10px hsl(210 100% 56% / 0.2);
+    --shadow-glow: 0 0 40px hsl(210 100% 70% / 0.3);
+    --shadow-soft: 0 2px 8px hsl(222 47% 11% / 0.08);
+
+    /* 动画过渡 */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-fast: all 0.15s ease;
+  }
+
+  .dark {
+    --background: 222 47% 11%;
+    --foreground: 210 40% 98%;
+
+    --card: 222 47% 11%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222 47% 11%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 210 100% 56%;
+    --primary-foreground: 0 0% 100%;
+    --primary-light: 210 100% 20%;
+    --primary-glow: 210 100% 40%;
+
+    --secondary: 217 33% 18%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217 33% 18%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 217 33% 18%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217 33% 18%;
+    --input: 217 33% 18%;
+    --ring: 210 100% 56%;
+
+    --success: 142 72% 29%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+
+    --info: 210 100% 56%;
+    --info-foreground: 0 0% 100%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "tnum" on, "lnum" on;
+  }
+}
+
+@layer components {
+  /* 优先级标识样式 */
+  .priority-core {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-red-50 text-red-700 border border-red-200;
+  }
+
+  .priority-important {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-yellow-50 text-yellow-700 border border-yellow-200;
+  }
+
+  .priority-optional {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-gray-50 text-gray-600 border border-gray-200;
+  }
+
+  /* 验收模式卡片 */
+  .mode-card {
+    @apply relative p-4 rounded-lg border-2 cursor-pointer transition-all duration-200;
+  }
+
+  .mode-card.active {
+    @apply border-primary bg-primary-light shadow-elegant;
+  }
+
+  .mode-card.inactive {
+    @apply border-border bg-card hover:border-primary/50;
+  }
+
+  /* 筛选Tab样式 */
+  .filter-tab {
+    @apply px-3 py-2 rounded-md text-sm font-medium transition-colors cursor-pointer whitespace-nowrap;
+  }
+
+  .filter-tab.active {
+    @apply bg-primary text-white;
+  }
+
+  .filter-tab.inactive {
+    @apply bg-muted text-muted-foreground hover:bg-accent;
+  }
+
+  /* 验收项卡片 */
+  .inspection-item {
+    @apply p-4 rounded-lg border bg-card transition-all duration-200 hover:shadow-soft;
+  }
+
+  .inspection-item.core {
+    @apply border-l-4 border-l-red-500;
+  }
+
+  .inspection-item.important {
+    @apply border-l-4 border-l-yellow-500;
+  }
+
+  .inspection-item.optional {
+    @apply border-l-4 border-l-gray-300;
+  }
+
+  /* 底部导航 */
+  .bottom-nav {
+    @apply fixed bottom-0 left-0 right-0 bg-white border-t border-border shadow-lg z-50;
+  }
+
+  .nav-item {
+    @apply flex flex-col items-center justify-center py-2 px-1 transition-colors cursor-pointer;
+  }
+
+  .nav-item.active {
+    @apply text-primary;
+  }
+
+  .nav-item.inactive {
+    @apply text-muted-foreground hover:text-foreground;
+  }
+
+  /* 浮动按钮 */
+  .fab {
+    @apply fixed bottom-20 right-4 w-14 h-14 rounded-full bg-primary text-white shadow-elegant flex items-center justify-center cursor-pointer transition-all duration-200 hover:scale-110 active:scale-95;
+  }
+
+  /* 进度条 */
+  .progress-bar {
+    @apply h-2 bg-muted rounded-full overflow-hidden;
+  }
+
+  .progress-bar-fill {
+    @apply h-full bg-gradient-primary transition-all duration-300 ease-out;
+  }
+
+  /* 阶段卡片 */
+  .stage-card {
+    @apply p-4 rounded-lg border bg-card transition-all duration-200 cursor-pointer;
+  }
+
+  .stage-card.current {
+    @apply border-primary shadow-elegant bg-gradient-card;
+  }
+
+  .stage-card.locked {
+    @apply opacity-60 cursor-not-allowed;
+  }
+
+  /* 评分星星 */
+  .rating-stars {
+    @apply flex gap-1;
+  }
+
+  .rating-star {
+    @apply text-yellow-400;
+  }
+
+  .rating-star.empty {
+    @apply text-gray-300;
+  }
+}

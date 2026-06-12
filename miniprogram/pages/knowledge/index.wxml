@@ -1,0 +1,32 @@
+<view class="container">
+  <!-- 顶部说明 -->
+  <view class="header">
+    <view class="header-title">避坑知识库</view>
+    <view class="header-desc">了解装修常见坑，做个明白人</view>
+  </view>
+
+  <!-- 工种切换Tab -->
+  <scroll-view class="trade-tabs" scroll-x enable-flex>
+    <view class="trade-tab {{currentTrade === item ? 'active' : ''}}" wx:for="{{trades}}" wx:key="*this" data-trade="{{item}}" bindtap="switchTrade">{{tradeIcons[item]}} {{item}}</view>
+  </scroll-view>
+
+  <!-- 知识列表 -->
+  <view class="knowledge-list">
+    <view class="knowledge-item" wx:for="{{items}}" wx:key="id" data-id="{{item.id}}" bindtap="goToDetail">
+      <view class="item-header">
+        <view class="priority-tag {{item.priority}}-tag">{{item.priority === 'core' ? '核心' : item.priority === 'important' ? '重要' : '可选'}}</view>
+        <text class="item-title">{{item.title}}</text>
+      </view>
+      <view class="item-desc">{{item.desc}}</view>
+      <view class="item-footer">
+        <text class="item-arrow">查看详情 ›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{items.length === 0}}">
+    <text class="empty-state-icon">📚</text>
+    <text class="empty-state-text">暂无该工种的知识内容</text>
+  </view>
+</view>

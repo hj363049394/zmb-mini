@@ -1,0 +1,90 @@
+.amount-area {
+  padding: 40px 16px 24px;
+  text-align: center;
+  background: #fff;
+}
+
+.amount-label {
+  font-size: 13px;
+  color: #999;
+  margin-bottom: 4px;
+}
+
+.amount-input-wrap {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+}
+
+.amount-prefix {
+  font-size: 36px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.amount-input {
+  font-size: 36px;
+  font-weight: 700;
+  color: #1a1a1a;
+  border-bottom: 2px solid #ff6b35;
+  padding-bottom: 4px;
+  min-width: 120px;
+  max-width: 280px;
+  height: 56px;
+  line-height: 56px;
+  text-align: center;
+}
+
+.form-area {
+  padding: 16px;
+  padding-bottom: 100px;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-label {
+  font-size: 13px;
+  color: #888;
+  margin-bottom: 6px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid #eee;
+  border-radius: 8px;
+  font-size: 15px;
+  color: #1a1a1a;
+  background: #fafafa;
+}
+
+.tag-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tag-btn {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  border: 1.5px solid #eee;
+  background: #fff;
+  color: #666;
+}
+
+.tag-btn.active {
+  background: #fff3e0;
+  border-color: #ff6b35;
+  color: #ff6b35;
+  font-weight: 500;
+}
+
+.bottom-action {
+  padding: 20px 16px;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  background: #fff;
+}

@@ -1,0 +1,537 @@
+/* 页面容器 */
+.container {
+  min-height: 100vh;
+  background: #F5F5F5;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+
+/* ========== 顶部大卡片 ========== */
+.hero-card {
+  background: linear-gradient(135deg, #FF6B35, #FF8F5E);
+  color: #fff;
+  padding: 28px 20px 24px;
+}
+
+.hero-sub-name {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.hero-stage-name {
+  font-size: 13px;
+  opacity: 0.85;
+  margin-top: 4px;
+}
+
+.hero-progress-bar {
+  margin-top: 16px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.hero-progress-fill {
+  height: 100%;
+  background: #fff;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.hero-percent {
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.hero-type-name {
+  font-size: 12px;
+  opacity: 0.7;
+  margin-top: 4px;
+}
+
+/* ========== 上一步卡片 ========== */
+.prev-card {
+  margin: 12px 16px 0;
+  background: #F0F0F0;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.prev-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.prev-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #00B894;
+  color: #fff;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.prev-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.prev-name {
+  font-size: 14px;
+  color: #666;
+  font-weight: 500;
+}
+
+.prev-date {
+  font-size: 11px;
+  color: #999;
+  margin-top: 2px;
+}
+
+.prev-link {
+  font-size: 12px;
+  color: #999;
+  flex-shrink: 0;
+}
+
+/* ========== 当前阶段卡片 ========== */
+.current-card {
+  margin: 12px 16px 0;
+  background: #fff;
+  border-radius: 10px;
+  padding: 18px 16px;
+  border-left: 4px solid #FF6B35;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.current-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1A1A1A;
+}
+
+.current-status {
+  font-size: 13px;
+  color: #FF6B35;
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.current-section {
+  margin-top: 14px;
+}
+
+.current-section-label {
+  font-size: 13px;
+  color: #888;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.current-task {
+  font-size: 13px;
+  color: #333;
+  line-height: 1.8;
+}
+
+.current-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.action-btn {
+  font-size: 13px;
+  color: #FF6B35;
+  background: #FFF5F0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.checklist-btn {
+  margin-top: 16px;
+  background: #FF6B35;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: none;
+  width: 100%;
+  height: 44px;
+  line-height: 44px;
+  padding: 0;
+}
+
+.checklist-btn::after {
+  border: none;
+}
+
+/* ========== 下一步卡片 ========== */
+.next-card {
+  margin: 12px 16px 0;
+  background: #F8F8F8;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.next-dot {
+  font-size: 14px;
+  color: #CCC;
+  flex-shrink: 0;
+}
+
+.next-info {
+  flex: 1;
+}
+
+.next-name {
+  font-size: 14px;
+  color: #999;
+  font-weight: 500;
+}
+
+.next-date {
+  font-size: 11px;
+  color: #BBB;
+  margin-top: 2px;
+}
+
+.next-link {
+  font-size: 12px;
+  color: #FF6B35;
+  flex-shrink: 0;
+}
+
+/* ========== 可折叠时间线 ========== */
+.timeline-toggle {
+  margin: 16px 16px 0;
+  padding: 12px 16px;
+  background: #fff;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #666;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.timeline-toggle-icon {
+  font-size: 14px;
+  color: #FF6B35;
+}
+
+.timeline-panel {
+  margin: 8px 16px 0;
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.timeline-stage {
+  position: relative;
+  padding-left: 20px;
+}
+
+.timeline-stage + .timeline-stage {
+  margin-top: 4px;
+}
+
+/* 阶段级竖线 */
+.timeline-stage::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #E8E8E8;
+}
+
+.timeline-stage:last-child::before {
+  display: none;
+}
+
+.tl-stage-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  padding: 6px 0;
+}
+
+.tl-stage-dot {
+  position: absolute;
+  left: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  z-index: 1;
+}
+
+.tl-stage-dot.done {
+  background: #00B894;
+}
+
+.tl-stage-dot.current {
+  background: #FF6B35;
+  box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.15);
+}
+
+.tl-stage-dot.locked {
+  background: #DDD;
+}
+
+.tl-stage-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1A1A1A;
+}
+
+.timeline-stage .tl-stage-dot.locked + .tl-stage-row .tl-stage-name,
+.tl-stage-dot.locked ~ .tl-stage-name {
+  color: #BBB;
+}
+
+.tl-done-mark {
+  color: #00B894;
+  font-size: 12px;
+  margin-left: 4px;
+}
+
+.tl-current-mark {
+  color: #FF6B35;
+  font-size: 11px;
+  margin-left: 4px;
+}
+
+/* 子阶段 */
+.tl-subs {
+  padding-left: 8px;
+  margin-bottom: 4px;
+}
+
+.tl-sub-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  position: relative;
+}
+
+.tl-sub-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tl-sub-dot.done {
+  background: #00B894;
+}
+
+.tl-sub-dot.current {
+  background: #FF6B35;
+  box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.15);
+}
+
+.tl-sub-dot.locked {
+  background: #DDD;
+}
+
+.tl-sub-name {
+  font-size: 13px;
+  color: #666;
+}
+
+.tl-sub-current {
+  background: #FFF5F0;
+  border-radius: 6px;
+  padding: 4px 8px;
+  margin: 2px 0;
+}
+
+.tl-sub-current .tl-sub-name {
+  color: #FF6B35;
+  font-weight: 600;
+}
+
+.tl-sub-current-tag {
+  font-size: 11px;
+  color: #FF6B35;
+  margin-left: 4px;
+}
+
+.tl-sub-optional {
+  font-size: 11px;
+  color: #BBB;
+  margin-left: 2px;
+}
+
+/* ========== 前期准备阶段蓝色主题 ========== */
+.hero-card.prep-theme {
+  background: linear-gradient(135deg, #3498db, #2980b9);
+}
+
+.current-card.prep-theme {
+  border-left-color: #3498db;
+}
+
+.current-status.prep-status {
+  color: #3498db;
+}
+
+/* 准备事项 */
+.prep-task {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 13px;
+  color: #333;
+  line-height: 1.8;
+}
+
+.prep-task-dot {
+  flex-shrink: 0;
+  font-size: 13px;
+}
+
+.prep-task-dot.dot-done {
+  color: #00B894;
+}
+
+.prep-task-dot.dot-active {
+  color: #3498db;
+}
+
+.prep-task-dot.dot-pending {
+  color: #999;
+}
+
+/* 完成进度 */
+.prep-progress-section {
+  margin-top: 14px;
+  margin-bottom: 4px;
+}
+
+.prep-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #636E72;
+  margin-bottom: 6px;
+}
+
+.prep-progress-num {
+  color: #3498db;
+  font-weight: 600;
+}
+
+.prep-progress-bar {
+  height: 6px;
+  background: #EBF5FB;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.prep-progress-fill {
+  height: 100%;
+  background: #3498db;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+/* 灵感图/工人入口（蓝色主题） */
+.prep-actions {
+  margin-top: 16px;
+}
+
+.prep-action-btn {
+  color: #3498db !important;
+  background: #EBF5FB !important;
+}
+
+/* 查看准备清单按钮 */
+.prep-checklist-btn {
+  margin-top: 16px;
+  background: #3498db;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: none;
+  width: 100%;
+  height: 44px;
+  line-height: 44px;
+  padding: 0;
+}
+
+.prep-checklist-btn::after {
+  border: none;
+}
+
+/* 时间线蓝色主题 */
+.prep-icon {
+  color: #3498db !important;
+}
+
+.prep-link {
+  color: #3498db !important;
+}
+
+.tl-stage-dot.prep-dot.current {
+  background: #3498db;
+  box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.15);
+}
+
+.tl-current-mark.prep-mark {
+  color: #3498db;
+}
+
+.tl-sub-prep {
+  background: #EBF5FB;
+  border-radius: 6px;
+  padding: 4px 8px;
+  margin: 2px 0;
+}
+
+.tl-sub-prep .tl-sub-name {
+  color: #3498db;
+  font-weight: 600;
+}
+
+.tl-sub-dot.prep-sub-dot.current {
+  background: #3498db;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+}
+
+.tl-sub-current-tag.prep-mark {
+  color: #3498db;
+}
+
+/* ========== 底部链接 ========== */
+.bottom-link {
+  text-align: center;
+  font-size: 13px;
+  color: #999;
+  margin-top: 24px;
+  padding: 12px 0;
+}

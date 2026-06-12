@@ -1,0 +1,104 @@
+<view class="container">
+  <!-- 步骤1：选择装修类型 -->
+  <view wx:if="{{step === 1}}">
+    <!-- 顶部欢迎区 -->
+    <view class="header">
+      <text class="welcome">欢迎来到装明白 👋</text>
+      <text class="subtitle">选择您的装修类型，我们将为您定制专属流程</text>
+    </view>
+
+    <!-- 类型卡片网格 -->
+    <view class="type-grid">
+      <view
+        class="type-card {{item.mvp ? '' : 'disabled'}} {{selectedType === item.id ? 'selected' : ''}}"
+        wx:for="{{types}}"
+        wx:key="id"
+        data-type="{{item.id}}"
+        bindtap="selectType"
+      >
+        <text class="type-icon">{{item.icon}}</text>
+        <text class="type-name">{{item.name}}</text>
+        <view class="type-badge {{item.mvp ? 'badge-mvp' : 'badge-later'}}">
+          <text class="badge-text">{{item.mvp ? '✅ MVP' : '🔜 V1.2'}}</text>
+        </view>
+        <text class="type-desc">{{item.desc}}</text>
+      </view>
+    </view>
+
+    <!-- 底部下一步按钮 -->
+    <view class="footer" wx:if="{{selectedType}}">
+      <view class="btn-next" bindtap="goToStep2">
+        <text class="btn-next-text">下一步：选择阶段</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 步骤2：选择当前阶段 -->
+  <view wx:if="{{step === 2}}" class="step2-container">
+    <!-- 顶部导航 -->
+    <view class="step2-header">
+      <view class="back-btn" bindtap="goToStep1">
+        <text class="back-arrow">←</text>
+      </view>
+      <view class="selected-type-info">
+        <text class="selected-type-label">已选择：{{selectedTypeIcon}} {{selectedTypeName}}</text>
+      </view>
+    </view>
+
+    <!-- 标题 -->
+    <view class="step2-title">
+      <text class="step2-title-text">您的装修进行到哪一步了？</text>
+    </view>
+
+    <!-- 阶段卡片列表 -->
+    <view class="stage-list">
+      <view
+        class="stage-card {{selectedStageIndex === index ? 'stage-selected' : ''}} {{index === 1 ? 'stage-recommend' : ''}}"
+        wx:for="{{stages}}"
+        wx:key="id"
+        data-index="{{index}}"
+        bindtap="selectStage"
+      >
+        <!-- 推荐标签 -->
+        <view class="recommend-tag" wx:if="{{index === 1}}">
+          <text class="recommend-tag-text">推荐</text>
+        </view>
+
+        <!-- 阶段主信息 -->
+        <view class="stage-main">
+          <text class="stage-icon">{{item.icon}}</text>
+          <view class="stage-info">
+            <text class="stage-name">{{item.name}}</text>
+            <text class="stage-desc">{{item.sub_stages_summary}}</text>
+          </view>
+          <text class="stage-arrow">{{expandedStageIndex === index ? '▲' : '▼'}}</text>
+        </view>
+
+        <!-- 子阶段列表（展开时显示） -->
+        <view class="sub-stage-list" wx:if="{{expandedStageIndex === index}}">
+          <view
+            class="sub-stage-item {{selectedSubIndex === subIdx ? 'sub-selected' : ''}} {{sub.optional ? 'sub-optional' : ''}}"
+            wx:for="{{item.sub_stages}}"
+            wx:for-item="sub"
+            wx:for-index="subIdx"
+            wx:key="id"
+            data-sub-index="{{subIdx}}"
+            catchtap="selectSubStage"
+          >
+            <text class="sub-dot {{selectedSubIndex === subIdx ? 'sub-dot-active' : ''}}">{{selectedSubIndex === subIdx ? '●' : '○'}}</text>
+            <text class="sub-name">{{sub.name}}</text>
+            <text class="sub-optional-tag" wx:if="{{sub.optional}}">（可选）</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部提示和按钮 -->
+    <view class="step2-footer">
+      <text class="step2-hint">还没开始？选"前期准备"就行</text>
+      <view class="btn-start" bindtap="confirmAndStart">
+        <text class="btn-start-text">开始使用</text>
+      </view>
+    </view>
+  </view>
+</view>

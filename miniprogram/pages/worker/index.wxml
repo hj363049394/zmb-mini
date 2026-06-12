@@ -1,0 +1,43 @@
+<view class="container">
+  <privacy-popup />
+  <!-- 顶部Tab -->
+  <view class="tab-bar">
+    <view class="tab-item {{currentTab === item.key ? 'active' : ''}}" wx:for="{{tabs}}" wx:key="key" data-tab="{{item.key}}" bindtap="switchTab">
+      {{item.name}}
+      <view class="tab-badge" wx:if="{{item.key === 'candidate' && candidateCount > 0}}">{{candidateCount}}</view>
+      <view class="tab-badge badge-selected" wx:if="{{item.key === 'selected' && selectedCount > 0}}">{{selectedCount}}</view>
+    </view>
+  </view>
+
+  <!-- 工人列表 -->
+  <view class="worker-list" wx:if="{{filteredWorkers.length > 0}}">
+    <view class="worker-card" wx:for="{{filteredWorkers}}" wx:key="id" data-id="{{item.id}}" bindtap="goToDetail">
+      <view class="worker-header">
+        <view class="worker-avatar">{{item.name[0] || '工'}}</view>
+        <view class="worker-basic">
+          <text class="worker-name">{{item.name}}</text>
+          <view class="worker-trade-row">
+            <text class="worker-trade">{{item.trade}}</text>
+            <view class="worker-rating">
+              <text class="star" wx:for="{{5}}" wx:key="*this" wx:for-item="star">{{star < item.rating ? '★' : '☆'}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="worker-call" data-phone="{{item.phone}}" catchtap="makeCall">📞</view>
+      </view>
+      <view class="worker-meta">
+        <view class="meta-tag" wx:if="{{item.source}}">来源：{{item.source}}</view>
+        <view class="meta-tag price-tag" wx:if="{{item.price}}">报价：{{item.price}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{filteredWorkers.length === 0}}">
+    <text class="empty-state-icon">👷</text>
+    <text class="empty-state-text">{{currentTab === 'candidate' ? '还没有候选人，点击右下角添加' : '还没有选定工人'}}</text>
+  </view>
+
+  <!-- 悬浮添加按钮 -->
+  <view class="fab" bindtap="addWorker">+</view>
+</view>

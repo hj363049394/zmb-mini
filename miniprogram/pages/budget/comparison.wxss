@@ -1,0 +1,87 @@
+.overview-card {
+  margin: 12px 16px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.overview-row {
+  display: flex;
+  text-align: center;
+}
+
+.overview-col {
+  flex: 1;
+}
+
+.overview-col + .overview-col {
+  border-left: 0.5px solid #f0f0f0;
+}
+
+.overview-label {
+  font-size: 12px;
+  color: #999;
+  margin-bottom: 4px;
+}
+
+.overview-amount {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.overview-amount.danger {
+  color: #d63031;
+}
+
+.overview-amount.success {
+  color: #00b894;
+}
+
+.trade-list {
+  padding: 8px 16px;
+}
+
+.budget-row {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  gap: 10px;
+  border-bottom: 0.5px solid #f0f0f0;
+}
+
+.budget-row:last-child {
+  border-bottom: none;
+}
+
+.budget-trade {
+  font-size: 13px;
+  color: #1a1a1a;
+  width: 50px;
+  flex-shrink: 0;
+}
+
+.budget-bar-wrap {
+  flex: 1;
+}
+
+.budget-info {
+  font-size: 11px;
+  color: #999;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 3px;
+}
+
+.budget-percent {
+  font-size: 11px;
+  color: #999;
+  text-align: right;
+  margin-top: 2px;
+}
+
+.bottom-action {
+  padding: 16px;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}

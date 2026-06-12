@@ -1,0 +1,2642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>装明白 V1.4 - UI效果图</title>
+<style>
+/* ========== RESET & BASE ========== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --primary: #1E40AF;
+  --primary-light: #3B82F6;
+  --cta-orange: #F97316;
+  --prep-blue: #0EA5E9;
+  --success-green: #059669;
+  --bg: #FAFAF9;
+  --card-bg: #FFFFFF;
+  --text-primary: #1C1917;
+  --text-secondary: #57534E;
+  --text-muted: #A8A29E;
+  --border: #E7E5E4;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+  --shadow-lg: 0 4px 12px rgba(0,0,0,0.08), 0 12px 32px rgba(0,0,0,0.06);
+  --radius-card: 16px;
+  --radius-btn: 12px;
+  --radius-lg: 24px;
+  --font: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  --transition: 250ms ease;
+}
+
+body {
+  font-family: var(--font);
+  background: #E8E6E3;
+  color: var(--text-primary);
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== SIDEBAR ========== */
+.sidebar {
+  width: 240px;
+  background: #1C1917;
+  color: #FAFAF9;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow-y: auto;
+}
+
+.sidebar-header {
+  padding: 24px 20px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.sidebar-header h1 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.sidebar-header p {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.sidebar-nav {
+  padding: 12px 10px;
+  flex: 1;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: var(--transition);
+  margin-bottom: 2px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.55);
+  position: relative;
+}
+
+.nav-item:hover {
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.85);
+}
+
+.nav-item.active {
+  background: rgba(59,130,246,0.15);
+  color: #93C5FD;
+}
+
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 20px;
+  background: var(--primary-light);
+  border-radius: 0 3px 3px 0;
+}
+
+.nav-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.nav-dot.orange { background: var(--cta-orange); }
+.nav-dot.blue { background: var(--primary-light); }
+.nav-dot.sky { background: var(--prep-blue); }
+.nav-dot.green { background: var(--success-green); }
+.nav-dot.grey { background: var(--text-muted); }
+
+/* ========== PHONE FRAME ========== */
+.phone-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #E8E6E3 0%, #D6D3D1 100%);
+}
+
+.phone-frame {
+  width: 375px;
+  height: 812px;
+  background: var(--bg);
+  border-radius: 44px;
+  box-shadow: 0 0 0 2px #1C1917, 0 0 0 6px #3A3A3C, var(--shadow-lg), 0 24px 64px rgba(0,0,0,0.18);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Status Bar */
+.status-bar {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
+  background: transparent;
+  position: relative;
+  z-index: 10;
+}
+
+.status-bar .notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 126px;
+  height: 30px;
+  background: #1C1917;
+  border-radius: 0 0 20px 20px;
+}
+
+.status-icons {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.status-icons svg { width: 16px; height: 16px; }
+
+/* Page Content */
+.page-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.page-content::-webkit-scrollbar { width: 0; }
+
+/* Page Container */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ========== COMMON COMPONENTS ========== */
+
+/* Section Title */
+.section-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+  padding: 0 4px;
+}
+
+/* Cards */
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+  transition: var(--transition);
+}
+
+.card:active { transform: scale(0.985); }
+
+/* Buttons */
+.btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  border-radius: var(--radius-btn);
+  font-size: 16px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: var(--transition);
+  width: 100%;
+  letter-spacing: 0.5px;
+}
+
+.btn-orange {
+  background: linear-gradient(135deg, #FB923C 0%, #F97316 50%, #EA580C 100%);
+  color: white;
+  box-shadow: 0 4px 16px rgba(249,115,22,0.3);
+}
+
+.btn-orange:active { box-shadow: 0 2px 8px rgba(249,115,22,0.2); transform: scale(0.98); }
+
+.btn-blue {
+  background: linear-gradient(135deg, #60A5FA 0%, #3B82F6 50%, #2563EB 100%);
+  color: white;
+  box-shadow: 0 4px 16px rgba(59,130,246,0.3);
+}
+
+.btn-green {
+  background: linear-gradient(135deg, #34D399 0%, #059669 50%, #047857 100%);
+  color: white;
+  box-shadow: 0 4px 16px rgba(5,150,105,0.3);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1.5px solid var(--border);
+  color: var(--text-secondary);
+  height: 44px;
+}
+
+.btn-outline:active { background: var(--bg); }
+
+/* Hero Card */
+.hero-card {
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-card.orange-grad {
+  background: linear-gradient(135deg, #FB923C 0%, #F97316 40%, #EA580C 100%);
+}
+
+.hero-card.blue-grad {
+  background: linear-gradient(135deg, #38BDF8 0%, #0EA5E9 40%, #0284C7 100%);
+}
+
+.hero-card::after {
+  content: '';
+  position: absolute;
+  top: -30%;
+  right: -20%;
+  width: 160px;
+  height: 160px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 50%;
+}
+
+.hero-card::before {
+  content: '';
+  position: absolute;
+  bottom: -40%;
+  left: -10%;
+  width: 120px;
+  height: 120px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 50%;
+}
+
+.hero-label {
+  font-size: 13px;
+  opacity: 0.85;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.hero-title {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.hero-sub {
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+/* Progress Bar */
+.progress-bar {
+  height: 6px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 3px;
+  margin-top: 16px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: rgba(255,255,255,0.9);
+  border-radius: 3px;
+  transition: width 600ms ease;
+}
+
+/* Tab Bar */
+.tab-bar {
+  display: flex;
+  background: var(--card-bg);
+  border-top: 1px solid var(--border);
+  padding: 8px 0 28px;
+  flex-shrink: 0;
+}
+
+.tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: var(--transition);
+  padding: 4px 0;
+}
+
+.tab-item.active { color: var(--primary-light); }
+
+.tab-icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Badge */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.badge-orange { background: #FFF7ED; color: #EA580C; }
+.badge-blue { background: #EFF6FF; color: #1E40AF; }
+.badge-green { background: #ECFDF5; color: #059669; }
+.badge-grey { background: #F5F5F4; color: var(--text-secondary); }
+
+/* Inline SVG Icons */
+.icon-svg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Collapsible Panel */
+.panel {
+  background: var(--card-bg);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  margin-bottom: 8px;
+  box-shadow: var(--shadow);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.panel-header:active { background: #FAFAF9; }
+
+.panel-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.panel-arrow {
+  width: 20px;
+  height: 20px;
+  transition: transform 200ms ease;
+}
+
+.panel.open .panel-arrow { transform: rotate(180deg); }
+
+.panel-body {
+  padding: 0 20px 16px;
+  display: none;
+}
+
+.panel.open .panel-body { display: block; }
+
+/* Checklist Item */
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #F5F5F4;
+}
+
+.check-item:last-child { border-bottom: none; }
+
+.check-box {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.check-box.checked {
+  background: var(--success-green);
+  border-color: var(--success-green);
+}
+
+.check-box.checked svg { display: block; }
+.check-box svg { display: none; }
+
+.check-text {
+  font-size: 14px;
+  color: var(--text-primary);
+  flex: 1;
+}
+
+.check-text.done {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+/* Three-value Checkbox */
+.tri-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tri-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+  font-size: 10px;
+  font-weight: 700;
+  background: white;
+}
+
+.tri-btn.pass { border-color: #059669; background: #ECFDF5; color: #059669; }
+.tri-btn.issue { border-color: #DC2626; background: #FEF2F2; color: #DC2626; }
+.tri-btn.unsure { border-color: #D97706; background: #FFFBEB; color: #D97706; }
+
+/* ========== PAGE 1: Type Select ========== */
+.type-card {
+  background: var(--card-bg);
+  border-radius: var(--radius-card);
+  padding: 28px 24px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: var(--transition);
+  border: 2px solid transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+.type-card:active { transform: scale(0.97); }
+
+.type-card.selected {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.12), var(--shadow);
+}
+
+.type-card .type-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.type-card .type-icon.blue-bg { background: #EFF6FF; }
+.type-card .type-icon.green-bg { background: #ECFDF5; }
+
+.type-card h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.type-card p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.type-check {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.type-card.selected .type-check { display: flex; }
+
+/* Stage List */
+.stage-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid #F5F5F4;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.stage-item:last-child { border-bottom: none; }
+
+.stage-radio {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+
+.stage-item.selected .stage-radio {
+  border-color: var(--primary-light);
+  background: var(--primary-light);
+}
+
+.stage-radio-inner {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: white;
+  display: none;
+}
+
+.stage-item.selected .stage-radio-inner { display: block; }
+
+.stage-info h4 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.stage-info p {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ========== PAGE 2: Progress - Construction ========== */
+.stage-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(255,255,255,0.2);
+  color: white;
+}
+
+.current-section {
+  padding: 20px;
+  background: var(--card-bg);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+}
+
+.current-section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+
+.action-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #F5F5F4;
+}
+
+.action-row:last-child { border-bottom: none; }
+
+.action-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.action-icon.blue { background: #EFF6FF; }
+.action-icon.orange { background: #FFF7ED; }
+
+.action-text {
+  flex: 1;
+}
+
+.action-text h4 { font-size: 15px; font-weight: 600; }
+.action-text p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+.action-arrow {
+  color: var(--text-muted);
+}
+
+/* Timeline */
+.timeline-item {
+  display: flex;
+  gap: 14px;
+  padding: 12px 0;
+  position: relative;
+}
+
+.timeline-dot-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.timeline-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: white;
+  flex-shrink: 0;
+}
+
+.timeline-dot.completed { background: var(--success-green); border-color: var(--success-green); }
+.timeline-dot.current { background: var(--cta-orange); border-color: var(--cta-orange); box-shadow: 0 0 0 4px rgba(249,115,22,0.15); }
+
+.timeline-line {
+  width: 2px;
+  flex: 1;
+  background: var(--border);
+  margin-top: 4px;
+}
+
+.timeline-line.completed { background: var(--success-green); }
+
+.timeline-content h4 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.timeline-content p {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.timeline-content .current-text { color: var(--cta-orange); }
+
+/* Quick Actions */
+.quick-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.quick-card {
+  background: var(--card-bg);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.quick-card:active { transform: scale(0.97); }
+
+.quick-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.quick-card h4 { font-size: 14px; font-weight: 600; }
+.quick-card p { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+/* ========== PAGE 6: Checklist ========== */
+.mode-switch {
+  display: flex;
+  background: #F5F5F4;
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.mode-btn {
+  flex: 1;
+  text-align: center;
+  padding: 8px 0;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  color: var(--text-secondary);
+}
+
+.mode-btn.active {
+  background: white;
+  color: var(--text-primary);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.trade-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.trade-tabs::-webkit-scrollbar { display: none; }
+
+.trade-tab {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  background: #F5F5F4;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+
+.trade-tab.active {
+  background: var(--primary);
+  color: white;
+}
+
+.checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #F5F5F4;
+}
+
+.checklist-item:last-child { border-bottom: none; }
+
+.checklist-text {
+  flex: 1;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.summary-bar {
+  position: sticky;
+  bottom: 0;
+  background: var(--card-bg);
+  border-top: 1px solid var(--border);
+  padding: 16px 20px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.summary-stats {
+  display: flex;
+  gap: 16px;
+}
+
+.summary-stat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ========== PAGE 8: Bookkeeping ========== */
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+}
+
+.summary-card {
+  background: var(--card-bg);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.summary-card .label {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.summary-card .amount {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.summary-card .amount.orange { color: var(--cta-orange); }
+.summary-card .amount.blue { color: var(--primary-light); }
+.summary-card .amount.green { color: var(--success-green); }
+
+.fab {
+  position: absolute;
+  bottom: 100px;
+  right: 20px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FB923C, #F97316);
+  color: white;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(249,115,22,0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 300;
+  transition: var(--transition);
+  z-index: 5;
+}
+
+.fab:active { transform: scale(0.92); }
+
+.entry-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid #F5F5F4;
+}
+
+.entry-item:last-child { border-bottom: none; }
+
+.entry-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.entry-info { flex: 1; }
+.entry-info h4 { font-size: 14px; font-weight: 600; }
+.entry-info p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.entry-amount { font-size: 16px; font-weight: 700; color: var(--cta-orange); }
+
+/* ========== PAGE 9: Mine ========== */
+.profile-card {
+  background: linear-gradient(135deg, #1E40AF 0%, #3B82F6 100%);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.profile-card::after {
+  content: '';
+  position: absolute;
+  top: -30%;
+  right: -15%;
+  width: 140px;
+  height: 140px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 50%;
+}
+
+.profile-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.profile-name {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.profile-meta {
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid #F5F5F4;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.menu-item:last-child { border-bottom: none; }
+.menu-item:active { background: #FAFAF9; }
+
+.menu-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.menu-text { flex: 1; font-size: 15px; font-weight: 500; }
+
+.menu-arrow { color: var(--text-muted); }
+
+/* ========== PAGE 7: Guide ========== */
+.guide-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.guide-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 24px;
+  background: #EFF6FF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.guide-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.guide-desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.preview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.preview-item {
+  background: #F5F5F4;
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+}
+
+.preview-item h4 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.preview-item p { font-size: 20px; font-weight: 700; color: var(--primary-light); }
+
+/* ========== Sub-stage panels for pre-construction ========== */
+.sub-panel {
+  background: var(--card-bg);
+  border-radius: var(--radius-card);
+  padding: 16px 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 10px;
+}
+
+.sub-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.sub-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sub-panel-title h4 { font-size: 15px; font-weight: 600; }
+
+.sub-panel-badge {
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sub-panel-badge.done { background: #ECFDF5; color: #059669; }
+.sub-panel-badge.pending { background: #FFF7ED; color: #EA580C; }
+
+/* Nav header for detail pages */
+.nav-header {
+  display: flex;
+  align-items: center;
+  padding: 12px 20px;
+  gap: 12px;
+}
+
+.nav-back {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--card-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: var(--transition);
+}
+
+.nav-back:active { background: #F5F5F4; }
+
+.nav-title {
+  font-size: 17px;
+  font-weight: 700;
+  flex: 1;
+}
+
+/* Entry card */
+.entry-card {
+  background: var(--card-bg);
+  border-radius: var(--radius-card);
+  padding: 16px 20px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.entry-card:active { transform: scale(0.98); }
+
+.entry-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.entry-card-text h4 { font-size: 15px; font-weight: 600; }
+.entry-card-text p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.entry-card-arrow { color: var(--text-muted); margin-left: auto; }
+
+/* Bottom sticky button area */
+.bottom-action {
+  padding: 16px 20px 28px;
+  background: var(--bg);
+  position: sticky;
+  bottom: 0;
+}
+
+/* ========== Animations ========== */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page.active { animation: fadeIn 300ms ease; }
+
+/* ========== Responsive ========== */
+@media (max-width: 700px) {
+  .sidebar { display: none; }
+  .phone-frame { border-radius: 0; width: 100%; height: 100vh; box-shadow: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========== SIDEBAR ========== -->
+<div class="sidebar">
+  <div class="sidebar-header">
+    <h1>装明白 V1.4</h1>
+    <p>UI 效果图 / Premium Design</p>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-item active" onclick="switchPage(1)">
+      <span class="nav-dot orange"></span>
+      <span>选择装修类型</span>
+    </div>
+    <div class="nav-item" onclick="switchPage(2)">
+      <span class="nav-dot orange"></span>
+      <span>进度首页 - 施工阶段</span>
+    </div>
+    <div class="nav-item" onclick="switchPage(3)">
+      <span class="nav-dot sky"></span>
+      <span>进度首页 - 前期准备</span>
+    </div>
+    <div class="nav-item" onclick="switchPage(4)">
+      <span class="nav-dot orange"></span>
+      <span>阶段详情 - 施工</span>
+    </div>
+    <div class="nav-item" onclick="switchPage(5)">
+      <span class="nav-dot sky"></span>
+      <span>阶段详情 - 前期准备</span>
+    </div>
+    <div class="nav-item" onclick="switchPage(6)">
+      <span class="nav-dot blue"></span>
+      <span>验收清单 - 施工</span>
+    </div>
+    <div class="nav-item" onclick="switchPage(7)">
+      <span class="nav-dot sky"></span>
+      <span>验收清单 - 前期引导</span>
+    </div>
+    <div class="nav-item" onclick="switchPage(8)">
+      <span class="nav-dot green"></span>
+      <span>记账</span>
+    </div>
+    <div class="nav-item" onclick="switchPage(9)">
+      <span class="nav-dot grey"></span>
+      <span>我的</span>
+    </div>
+    <div class="nav-item" onclick="switchPage(10)">
+      <span class="nav-dot orange"></span>
+      <span>验收总结报告</span>
+    </div>
+    <div class="nav-item" onclick="switchPage(11)">
+      <span class="nav-dot blue"></span>
+      <span>验收项详情-知识卡片</span>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PHONE FRAME ========== -->
+<div class="phone-area">
+  <div class="phone-frame">
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="notch"></div>
+      <div class="status-icons">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 12h2V7H1v5zm4 0h2V4H5v8zm4 0h2V1H9v11zm4 0h2V5h-2v7z"/></svg>
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2C5.2 2 2.8 3.3 1.3 5.3l1.2.9C3.8 4.3 5.8 3.2 8 3.2s4.2 1.1 5.5 3l1.2-.9C13.2 3.3 10.8 2 8 2zm0 3.2c-1.8 0-3.4.8-4.5 2.1l1.2.9c.8-1 2-1.6 3.3-1.6s2.5.6 3.3 1.6l1.2-.9C11.4 6 9.8 5.2 8 5.2zm0 3.2c-1 0-1.9.5-2.5 1.2L8 12.5l2.5-2.9C9.9 8.9 9 8.4 8 8.4z"/></svg>
+        <svg viewBox="0 0 20 12" fill="currentColor"><rect x="0" y="1" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="2" y="3" width="10" height="6" rx="1" fill="currentColor"/><rect x="17" y="4" width="2" height="4" rx="1" fill="currentColor"/></svg>
+      </div>
+    </div>
+
+    <!-- Page Content -->
+    <div class="page-content">
+
+      <!-- ===== PAGE 1: Type Select ===== -->
+      <div class="page active" id="page-1">
+        <div style="padding: 20px;">
+          <!-- Step Indicator -->
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:24px;">
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--primary-light);color:white;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;">1</div>
+            <div style="flex:1;height:2px;background:var(--border);border-radius:1px;"><div style="width:50%;height:100%;background:var(--primary-light);border-radius:1px;"></div></div>
+            <div style="width:28px;height:28px;border-radius:50%;background:#F5F5F4;color:var(--text-muted);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;">2</div>
+          </div>
+
+          <h2 style="font-size:22px;font-weight:700;margin-bottom:6px;">选择装修类型</h2>
+          <p style="font-size:14px;color:var(--text-secondary);margin-bottom:20px;">我们将根据您的房屋类型提供定制化指导</p>
+
+          <!-- Type Cards -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px;">
+            <div class="type-card selected" onclick="selectType(this)">
+              <div class="type-check">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="white"><path d="M5.5 10L2.5 7l1-1 2 2 5-5 1 1z"/></svg>
+              </div>
+              <div class="type-icon blue-bg">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#3B82F6" stroke-width="2"><rect x="4" y="8" width="20" height="16" rx="2"/><path d="M4 14h20M10 8V4M18 8V4"/></svg>
+              </div>
+              <h3>毛坯房</h3>
+              <p>全新装修<br>从零开始</p>
+            </div>
+            <div class="type-card" onclick="selectType(this)">
+              <div class="type-check">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="white"><path d="M5.5 10L2.5 7l1-1 2 2 5-5 1 1z"/></svg>
+              </div>
+              <div class="type-icon green-bg">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#059669" stroke-width="2"><path d="M4 22V8l6-4 8 4v14"/><path d="M10 4v18M18 8v14"/><path d="M4 14h6M18 14h6"/></svg>
+              </div>
+              <h3>二手房</h3>
+              <p>翻新改造<br>焕然一新</p>
+            </div>
+          </div>
+
+          <!-- Step 2: Stage Select -->
+          <h2 style="font-size:22px;font-weight:700;margin-bottom:6px;">选择当前阶段</h2>
+          <p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px;">您目前处于装修的哪个阶段？</p>
+
+          <div class="card" style="padding:8px 20px;">
+            <div class="stage-item selected" onclick="selectStage(this)">
+              <div class="stage-radio"><div class="stage-radio-inner"></div></div>
+              <div class="stage-info">
+                <h4>前期准备</h4>
+                <p>验房、设计、报备等准备工作</p>
+              </div>
+            </div>
+            <div class="stage-item" onclick="selectStage(this)">
+              <div class="stage-radio"><div class="stage-radio-inner"></div></div>
+              <div class="stage-info">
+                <h4>水电阶段</h4>
+                <p>水路电路改造施工</p>
+              </div>
+            </div>
+            <div class="stage-item" onclick="selectStage(this)">
+              <div class="stage-radio"><div class="stage-radio-inner"></div></div>
+              <div class="stage-info">
+                <h4>瓦工阶段</h4>
+                <p>贴砖、防水等泥瓦工程</p>
+              </div>
+            </div>
+            <div class="stage-item" onclick="selectStage(this)">
+              <div class="stage-radio"><div class="stage-radio-inner"></div></div>
+              <div class="stage-info">
+                <h4>木工阶段</h4>
+                <p>吊顶、柜体等木作工程</p>
+              </div>
+            </div>
+            <div class="stage-item" onclick="selectStage(this)">
+              <div class="stage-radio"><div class="stage-radio-inner"></div></div>
+              <div class="stage-info">
+                <h4>油漆阶段</h4>
+                <p>墙面找平、刷漆等</p>
+              </div>
+            </div>
+            <div class="stage-item" onclick="selectStage(this)">
+              <div class="stage-radio"><div class="stage-radio-inner"></div></div>
+              <div class="stage-info">
+                <h4>安装阶段</h4>
+                <p>橱柜、洁具、灯具安装</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- CTA -->
+          <div style="padding:20px 0 28px;">
+            <button class="btn-primary btn-orange">开始使用</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PAGE 2: Progress - Construction ===== -->
+      <div class="page" id="page-2">
+        <div style="padding:20px;">
+          <!-- Hero Card -->
+          <div class="hero-card orange-grad" style="margin-bottom:16px;">
+            <div class="stage-tag">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="white"><circle cx="6" cy="6" r="3"/></svg>
+              水电阶段
+            </div>
+            <div class="hero-title" style="margin-top:12px;">水电改造</div>
+            <div class="hero-sub">已进行 12 天</div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:60%;"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px;opacity:0.7;">
+              <span>进度 60%</span>
+              <span>预计剩余 8 天</span>
+            </div>
+          </div>
+
+          <!-- Current Stage Card -->
+          <div class="current-section">
+            <div class="current-section-title">当前阶段</div>
+            <div class="action-row">
+              <div class="action-icon blue">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M9 3v8l5.5 3"/><circle cx="10" cy="10" r="8"/></svg>
+              </div>
+              <div class="action-text">
+                <h4>该做什么</h4>
+                <p>了解水电阶段的核心施工要点</p>
+              </div>
+              <div class="action-arrow">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
+              </div>
+            </div>
+            <div class="action-row">
+              <div class="action-icon orange">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#F97316" stroke-width="2"><path d="M4 10l4 4 8-8"/><rect x="2" y="2" width="16" height="16" rx="3"/></svg>
+              </div>
+              <div class="action-text">
+                <h4>怎么验收</h4>
+                <p>水电验收的关键检查项</p>
+              </div>
+              <div class="action-arrow">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
+              </div>
+            </div>
+            <div style="padding-top:12px;">
+              <button class="btn-primary btn-orange" style="height:44px;font-size:14px;">开始验收</button>
+            </div>
+          </div>
+
+          <!-- Next Stage Preview -->
+          <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <span class="badge badge-grey">下一阶段</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
+            </div>
+            <h4 style="font-size:16px;font-weight:700;margin-bottom:4px;">防水工程</h4>
+            <p style="font-size:13px;color:var(--text-secondary);">水电完成后进入防水阶段，需提前了解防水材料与施工规范</p>
+          </div>
+
+          <!-- Timeline -->
+          <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+              <div class="section-title" style="margin-bottom:0;">装修进度</div>
+              <span style="font-size:12px;color:var(--text-muted);">展开</span>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot-wrap">
+                <div class="timeline-dot completed"></div>
+                <div class="timeline-line completed"></div>
+              </div>
+              <div class="timeline-content">
+                <h4>前期准备</h4>
+                <p>已完成</p>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot-wrap">
+                <div class="timeline-dot current"></div>
+                <div class="timeline-line"></div>
+              </div>
+              <div class="timeline-content">
+                <h4 class="current-text">水电阶段</h4>
+                <p class="current-text">进行中 - 第12天</p>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot-wrap">
+                <div class="timeline-dot"></div>
+                <div class="timeline-line"></div>
+              </div>
+              <div class="timeline-content">
+                <h4>瓦工阶段</h4>
+                <p>待开始</p>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot-wrap">
+                <div class="timeline-dot"></div>
+                <div class="timeline-line"></div>
+              </div>
+              <div class="timeline-content">
+                <h4>木工阶段</h4>
+                <p>待开始</p>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot-wrap">
+                <div class="timeline-dot"></div>
+              </div>
+              <div class="timeline-content">
+                <h4>油漆安装</h4>
+                <p>待开始</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="section-title">快捷入口</div>
+          <div class="quick-grid">
+            <div class="quick-card">
+              <div class="quick-icon" style="background:#FFF7ED;">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#F97316" stroke-width="2"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="13" y="3" width="6" height="6" rx="1"/><rect x="3" y="13" width="6" height="6" rx="1"/><rect x="13" y="13" width="6" height="6" rx="1"/></svg>
+              </div>
+              <div>
+                <h4>灵感图</h4>
+                <p>收集装修灵感</p>
+              </div>
+            </div>
+            <div class="quick-card">
+              <div class="quick-icon" style="background:#EFF6FF;">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#3B82F6" stroke-width="2"><circle cx="11" cy="7" r="4"/><path d="M3 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+              </div>
+              <div>
+                <h4>工人信息</h4>
+                <p>管理施工团队</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Bar -->
+        <div class="tab-bar">
+          <div class="tab-item active">
+            <div class="tab-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M3 11h6v8H3zM13 3h6v16h-6z"/><path d="M3 3h6v6H3z"/></svg>
+            </div>
+            <span>进度</span>
+          </div>
+          <div class="tab-item">
+            <div class="tab-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#A8A29E" stroke-width="2"><rect x="3" y="3" width="16" height="16" rx="3"/><path d="M7 11h8M11 7v8"/></svg>
+            </div>
+            <span>记账</span>
+          </div>
+          <div class="tab-item">
+            <div class="tab-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#A8A29E" stroke-width="2"><circle cx="11" cy="7" r="4"/><path d="M3 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            </div>
+            <span>我的</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PAGE 3: Progress - Pre-construction ===== -->
+      <div class="page" id="page-3">
+        <div style="padding:20px;">
+          <!-- Hero Card -->
+          <div class="hero-card blue-grad" style="margin-bottom:16px;">
+            <div class="stage-tag" style="background:rgba(255,255,255,0.15);">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="white"><path d="M6 1v4l3 2" stroke="white" stroke-width="1.5" fill="none"/></svg>
+              前期准备
+            </div>
+            <div class="hero-title" style="margin-top:12px;">前期准备阶段</div>
+            <div class="hero-sub">已进行 18 天</div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:33%;"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px;opacity:0.7;">
+              <span>1/3 项已完成</span>
+              <span>预计剩余 30 天</span>
+            </div>
+          </div>
+
+          <!-- Preparation Checklist -->
+          <div class="section-title">准备事项</div>
+
+          <div class="sub-panel">
+            <div class="sub-panel-header">
+              <div class="sub-panel-title">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#059669" stroke-width="2"><path d="M4 10l4 4 8-8"/></svg>
+                <h4>验房</h4>
+              </div>
+              <span class="sub-panel-badge done">已完成</span>
+            </div>
+            <p style="font-size:13px;color:var(--text-secondary);">检查房屋质量，记录问题并提交整改</p>
+          </div>
+
+          <div class="sub-panel">
+            <div class="sub-panel-header">
+              <div class="sub-panel-title">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#F97316" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M10 7v3l2 2"/></svg>
+                <h4>设计</h4>
+              </div>
+              <span class="sub-panel-badge pending">进行中</span>
+            </div>
+            <p style="font-size:13px;color:var(--text-secondary);">确定装修风格、平面布局与设计方案</p>
+          </div>
+
+          <div class="sub-panel">
+            <div class="sub-panel-header">
+              <div class="sub-panel-title">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#A8A29E" stroke-width="2"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M7 10h6"/></svg>
+                <h4>报备</h4>
+              </div>
+              <span class="sub-panel-badge" style="background:#F5F5F4;color:var(--text-muted);">未开始</span>
+            </div>
+            <p style="font-size:13px;color:var(--text-secondary);">物业报备、办理施工许可证等手续</p>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="card" style="margin-top:4px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+              <span style="font-size:13px;font-weight:600;">准备进度</span>
+              <span style="font-size:13px;color:var(--primary-light);font-weight:600;">1/3</span>
+            </div>
+            <div style="height:8px;background:#F5F5F4;border-radius:4px;overflow:hidden;">
+              <div style="width:33%;height:100%;background:linear-gradient(90deg,#38BDF8,#0EA5E9);border-radius:4px;transition:width 600ms ease;"></div>
+            </div>
+          </div>
+
+          <!-- CTA -->
+          <div style="padding:8px 0;">
+            <button class="btn-primary btn-blue" style="height:48px;">查看准备清单</button>
+          </div>
+
+          <!-- Timeline -->
+          <div class="card" style="margin-top:8px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+              <div class="section-title" style="margin-bottom:0;">装修进度</div>
+              <span style="font-size:12px;color:var(--text-muted);">展开</span>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot-wrap">
+                <div class="timeline-dot current"></div>
+                <div class="timeline-line"></div>
+              </div>
+              <div class="timeline-content">
+                <h4 style="color:var(--prep-blue);">前期准备</h4>
+                <p style="color:var(--prep-blue);">进行中 - 第18天</p>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot-wrap">
+                <div class="timeline-dot"></div>
+                <div class="timeline-line"></div>
+              </div>
+              <div class="timeline-content">
+                <h4>水电阶段</h4>
+                <p>待开始</p>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot-wrap">
+                <div class="timeline-dot"></div>
+                <div class="timeline-line"></div>
+              </div>
+              <div class="timeline-content">
+                <h4>瓦工阶段</h4>
+                <p>待开始</p>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot-wrap">
+                <div class="timeline-dot"></div>
+                <div class="timeline-line"></div>
+              </div>
+              <div class="timeline-content">
+                <h4>木工阶段</h4>
+                <p>待开始</p>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot-wrap">
+                <div class="timeline-dot"></div>
+              </div>
+              <div class="timeline-content">
+                <h4>油漆安装</h4>
+                <p>待开始</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="section-title" style="margin-top:12px;">快捷入口</div>
+          <div class="quick-grid">
+            <div class="quick-card">
+              <div class="quick-icon" style="background:#FFF7ED;">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#F97316" stroke-width="2"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="13" y="3" width="6" height="6" rx="1"/><rect x="3" y="13" width="6" height="6" rx="1"/><rect x="13" y="13" width="6" height="6" rx="1"/></svg>
+              </div>
+              <div>
+                <h4>灵感图</h4>
+                <p>收集装修灵感</p>
+              </div>
+            </div>
+            <div class="quick-card">
+              <div class="quick-icon" style="background:#EFF6FF;">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#3B82F6" stroke-width="2"><circle cx="11" cy="7" r="4"/><path d="M3 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+              </div>
+              <div>
+                <h4>工人信息</h4>
+                <p>管理施工团队</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Bar -->
+        <div class="tab-bar">
+          <div class="tab-item active">
+            <div class="tab-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M3 11h6v8H3zM13 3h6v16h-6z"/><path d="M3 3h6v6H3z"/></svg>
+            </div>
+            <span>进度</span>
+          </div>
+          <div class="tab-item">
+            <div class="tab-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#A8A29E" stroke-width="2"><rect x="3" y="3" width="16" height="16" rx="3"/><path d="M7 11h8M11 7v8"/></svg>
+            </div>
+            <span>记账</span>
+          </div>
+          <div class="tab-item">
+            <div class="tab-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#A8A29E" stroke-width="2"><circle cx="11" cy="7" r="4"/><path d="M3 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            </div>
+            <span>我的</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PAGE 4: Stage Detail - Construction ===== -->
+      <div class="page" id="page-4">
+        <div style="padding:0 20px 20px;">
+          <!-- Nav Header -->
+          <div class="nav-header" style="padding-left:0;padding-right:0;">
+            <div class="nav-back">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#1C1917" stroke-width="2"><path d="M12 3L6 9l6 6"/></svg>
+            </div>
+            <div class="nav-title">水电阶段</div>
+          </div>
+
+          <!-- Top Card -->
+          <div class="hero-card orange-grad" style="margin-bottom:16px;padding:20px;">
+            <div class="hero-label">当前阶段</div>
+            <div class="hero-title" style="font-size:20px;">水电改造</div>
+            <div class="hero-sub">第 12 天 / 预计 20 天</div>
+            <div class="progress-bar" style="margin-top:12px;">
+              <div class="progress-fill" style="width:60%;"></div>
+            </div>
+          </div>
+
+          <!-- Collapsible Panels -->
+          <div class="panel open">
+            <div class="panel-header" onclick="togglePanel(this)">
+              <div class="panel-title" style="display:flex;align-items:center;gap:8px;">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#3B82F6" stroke-width="2"><circle cx="9" cy="9" r="7"/><path d="M9 6v6M6 9h6"/></svg>
+                该做什么
+              </div>
+              <svg class="panel-arrow" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M5 8l5 5 5-5"/></svg>
+            </div>
+            <div class="panel-body">
+              <div class="check-item">
+                <div class="check-box checked">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="white"><path d="M5.5 10L2.5 7l1-1 2 2 5-5 1 1z"/></svg>
+                </div>
+                <span class="check-text done">确定水电点位位置</span>
+              </div>
+              <div class="check-item">
+                <div class="check-box checked">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="white"><path d="M5.5 10L2.5 7l1-1 2 2 5-5 1 1z"/></svg>
+                </div>
+                <span class="check-text done">水路走向规划确认</span>
+              </div>
+              <div class="check-item">
+                <div class="check-box"></div>
+                <span class="check-text">开槽施工与布管</span>
+              </div>
+              <div class="check-item">
+                <div class="check-box"></div>
+                <span class="check-text">强弱电分离布线</span>
+              </div>
+              <div class="check-item">
+                <div class="check-box"></div>
+                <span class="check-text">水电验收与打压测试</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header" onclick="togglePanel(this)">
+              <div class="panel-title" style="display:flex;align-items:center;gap:8px;">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#F97316" stroke-width="2"><path d="M4 13l3-3 3 3 4-5"/><rect x="2" y="2" width="14" height="14" rx="3"/></svg>
+                怎么验收
+              </div>
+              <svg class="panel-arrow" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M5 8l5 5 5-5"/></svg>
+            </div>
+            <div class="panel-body">
+              <div class="check-item">
+                <div class="check-box"></div>
+                <span class="check-text">水路打压测试 0.8MPa 30分钟</span>
+              </div>
+              <div class="check-item">
+                <div class="check-box"></div>
+                <span class="check-text">电路绝缘电阻测试</span>
+              </div>
+              <div class="check-item">
+                <div class="check-box"></div>
+                <span class="check-text">检查管线是否横平竖直</span>
+              </div>
+              <div class="check-item">
+                <div class="check-box"></div>
+                <span class="check-text">确认开关插座位置与数量</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header" onclick="togglePanel(this)">
+              <div class="panel-title" style="display:flex;align-items:center;gap:8px;">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#059669" stroke-width="2"><path d="M3 9l4 4 8-8"/><circle cx="9" cy="9" r="7"/></svg>
+                下一步准备
+              </div>
+              <svg class="panel-arrow" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M5 8l5 5 5-5"/></svg>
+            </div>
+            <div class="panel-body">
+              <p style="font-size:14px;color:var(--text-secondary);line-height:1.7;">
+                水电验收通过后，需要提前选购瓷砖、地漏等瓦工阶段材料，并预约瓦工师傅进场时间。
+              </p>
+            </div>
+          </div>
+
+          <!-- Entry Cards -->
+          <div style="margin-top:12px;">
+            <div class="entry-card">
+              <div class="entry-card-icon" style="background:#FFF7ED;">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#F97316" stroke-width="2"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="13" y="3" width="6" height="6" rx="1"/><rect x="3" y="13" width="6" height="6" rx="1"/><rect x="13" y="13" width="6" height="6" rx="1"/></svg>
+              </div>
+              <div class="entry-card-text">
+                <h4>灵感图</h4>
+                <p>收集水电阶段参考图</p>
+              </div>
+              <div class="entry-card-arrow">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
+              </div>
+            </div>
+            <div class="entry-card">
+              <div class="entry-card-icon" style="background:#EFF6FF;">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#3B82F6" stroke-width="2"><circle cx="11" cy="7" r="4"/><path d="M3 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+              </div>
+              <div class="entry-card-text">
+                <h4>工人信息</h4>
+                <p>查看水电师傅信息</p>
+              </div>
+              <div class="entry-card-arrow">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Action -->
+          <div class="bottom-action">
+            <button class="btn-primary btn-orange">开始验收</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PAGE 5: Stage Detail - Pre-construction ===== -->
+      <div class="page" id="page-5">
+        <div style="padding:0 20px 20px;">
+          <!-- Nav Header -->
+          <div class="nav-header" style="padding-left:0;padding-right:0;">
+            <div class="nav-back">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#1C1917" stroke-width="2"><path d="M12 3L6 9l6 6"/></svg>
+            </div>
+            <div class="nav-title">前期准备</div>
+          </div>
+
+          <!-- Top Card -->
+          <div class="hero-card blue-grad" style="margin-bottom:16px;padding:20px;">
+            <div class="hero-label">准备阶段</div>
+            <div class="hero-title" style="font-size:20px;">前期准备</div>
+            <div class="hero-sub">第 18 天 / 预计 48 天</div>
+            <div class="progress-bar" style="margin-top:12px;">
+              <div class="progress-fill" style="width:33%;"></div>
+            </div>
+          </div>
+
+          <!-- Sub-stage Panels -->
+          <div class="sub-panel">
+            <div class="sub-panel-header">
+              <div class="sub-panel-title">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#059669" stroke-width="2"><path d="M4 13l3-3 3 3 4-5"/><rect x="2" y="2" width="14" height="14" rx="3"/></svg>
+                <h4>验房</h4>
+              </div>
+              <span class="sub-panel-badge done">已完成</span>
+            </div>
+            <div class="check-item" style="padding:8px 0;">
+              <div class="check-box checked">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="white"><path d="M5.5 10L2.5 7l1-1 2 2 5-5 1 1z"/></svg>
+              </div>
+              <span class="check-text done">墙面空鼓检查</span>
+            </div>
+            <div class="check-item" style="padding:8px 0;">
+              <div class="check-box checked">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="white"><path d="M5.5 10L2.5 7l1-1 2 2 5-5 1 1z"/></svg>
+              </div>
+              <span class="check-text done">门窗密封性检查</span>
+            </div>
+            <div class="check-item" style="padding:8px 0;">
+              <div class="check-box checked">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="white"><path d="M5.5 10L2.5 7l1-1 2 2 5-5 1 1z"/></svg>
+              </div>
+              <span class="check-text done">水电基础检测</span>
+            </div>
+          </div>
+
+          <div class="sub-panel">
+            <div class="sub-panel-header">
+              <div class="sub-panel-title">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#F97316" stroke-width="2"><circle cx="9" cy="9" r="7"/><path d="M9 6v3l2 1"/></svg>
+                <h4>设计</h4>
+              </div>
+              <span class="sub-panel-badge pending">进行中</span>
+            </div>
+            <div class="check-item" style="padding:8px 0;">
+              <div class="check-box checked">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="white"><path d="M5.5 10L2.5 7l1-1 2 2 5-5 1 1z"/></svg>
+              </div>
+              <span class="check-text done">确定装修风格</span>
+            </div>
+            <div class="check-item" style="padding:8px 0;">
+              <div class="check-box"></div>
+              <span class="check-text">平面布局方案确认</span>
+            </div>
+            <div class="check-item" style="padding:8px 0;">
+              <div class="check-box"></div>
+              <span class="check-text">施工图审核</span>
+            </div>
+            <div class="check-item" style="padding:8px 0;">
+              <div class="check-box"></div>
+              <span class="check-text">材料清单确认</span>
+            </div>
+          </div>
+
+          <div class="sub-panel">
+            <div class="sub-panel-header">
+              <div class="sub-panel-title">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#A8A29E" stroke-width="2"><rect x="3" y="3" width="12" height="12" rx="2"/><path d="M7 9h4"/></svg>
+                <h4>报备</h4>
+              </div>
+              <span class="sub-panel-badge" style="background:#F5F5F4;color:var(--text-muted);">未开始</span>
+            </div>
+            <div class="check-item" style="padding:8px 0;">
+              <div class="check-box"></div>
+              <span class="check-text">物业装修报备</span>
+            </div>
+            <div class="check-item" style="padding:8px 0;">
+              <div class="check-box"></div>
+              <span class="check-text">办理施工许可证</span>
+            </div>
+            <div class="check-item" style="padding:8px 0;">
+              <div class="check-box"></div>
+              <span class="check-text">缴纳装修押金</span>
+            </div>
+          </div>
+
+          <!-- Next Preparation -->
+          <div class="card" style="margin-top:4px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <span class="badge badge-blue">下一步</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
+            </div>
+            <h4 style="font-size:16px;font-weight:700;margin-bottom:4px;">水电阶段</h4>
+            <p style="font-size:13px;color:var(--text-secondary);">前期准备完成后，正式进入施工阶段</p>
+          </div>
+
+          <!-- Entry Cards -->
+          <div style="margin-top:8px;">
+            <div class="entry-card">
+              <div class="entry-card-icon" style="background:#FFF7ED;">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#F97316" stroke-width="2"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="13" y="3" width="6" height="6" rx="1"/><rect x="3" y="13" width="6" height="6" rx="1"/><rect x="13" y="13" width="6" height="6" rx="1"/></svg>
+              </div>
+              <div class="entry-card-text">
+                <h4>收集设计灵感</h4>
+                <p>浏览和保存喜欢的风格</p>
+              </div>
+              <div class="entry-card-arrow">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
+              </div>
+            </div>
+            <div class="entry-card">
+              <div class="entry-card-icon" style="background:#EFF6FF;">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#3B82F6" stroke-width="2"><circle cx="11" cy="7" r="4"/><path d="M3 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+              </div>
+              <div class="entry-card-text">
+                <h4>提前收集工人</h4>
+                <p>为施工阶段储备工人资源</p>
+              </div>
+              <div class="entry-card-arrow">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Action -->
+          <div class="bottom-action">
+            <button class="btn-primary btn-green">标记前期准备完成</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PAGE 6: Checklist - Construction ===== -->
+      <div class="page" id="page-6">
+        <div style="padding:0 20px 20px;">
+          <!-- Nav Header -->
+          <div class="nav-header" style="padding-left:0;padding-right:0;">
+            <div class="nav-back">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#1C1917" stroke-width="2"><path d="M12 3L6 9l6 6"/></svg>
+            </div>
+            <div class="nav-title">水电验收</div>
+          </div>
+
+          <!-- Mode Switch -->
+          <div class="mode-switch" style="margin-bottom:16px;">
+            <div class="mode-btn active">快速验收</div>
+            <div class="mode-btn">详细验收</div>
+          </div>
+
+          <!-- Trade Tabs -->
+          <div class="trade-tabs" style="margin-bottom:16px;">
+            <div class="trade-tab active">水电</div>
+            <div class="trade-tab">防水</div>
+            <div class="trade-tab">瓦工</div>
+            <div class="trade-tab">木工</div>
+            <div class="trade-tab">油漆</div>
+            <div class="trade-tab">安装</div>
+          </div>
+
+          <!-- Checklist Items -->
+          <div class="card" style="padding:8px 20px;">
+            <div class="checklist-item">
+              <span class="checklist-text">水路打压测试</span>
+              <div class="tri-check">
+                <div class="tri-btn pass" title="通过">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 7l3 3 4-5.5"/></svg>
+                </div>
+                <div class="tri-btn" title="有问题">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/></svg>
+                </div>
+                <div class="tri-btn" title="不确定">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 3v4M7 9v1"/></svg>
+                </div>
+              </div>
+            </div>
+            <div class="checklist-item">
+              <span class="checklist-text">电路绝缘电阻测试</span>
+              <div class="tri-check">
+                <div class="tri-btn pass">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 7l3 3 4-5.5"/></svg>
+                </div>
+                <div class="tri-btn">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/></svg>
+                </div>
+                <div class="tri-btn">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 3v4M7 9v1"/></svg>
+                </div>
+              </div>
+            </div>
+            <div class="checklist-item">
+              <span class="checklist-text">管线横平竖直</span>
+              <div class="tri-check">
+                <div class="tri-btn">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 7l3 3 4-5.5"/></svg>
+                </div>
+                <div class="tri-btn issue">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/></svg>
+                </div>
+                <div class="tri-btn">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 3v4M7 9v1"/></svg>
+                </div>
+              </div>
+            </div>
+            <div class="checklist-item">
+              <span class="checklist-text">开关插座位置与数量</span>
+              <div class="tri-check">
+                <div class="tri-btn">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 7l3 3 4-5.5"/></svg>
+                </div>
+                <div class="tri-btn">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/></svg>
+                </div>
+                <div class="tri-btn unsure">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 3v4M7 9v1"/></svg>
+                </div>
+              </div>
+            </div>
+            <div class="checklist-item">
+              <span class="checklist-text">冷热水管间距检查</span>
+              <div class="tri-check">
+                <div class="tri-btn">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 7l3 3 4-5.5"/></svg>
+                </div>
+                <div class="tri-btn">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/></svg>
+                </div>
+                <div class="tri-btn">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 3v4M7 9v1"/></svg>
+                </div>
+              </div>
+            </div>
+            <div class="checklist-item">
+              <span class="checklist-text">强弱电分离布线</span>
+              <div class="tri-check">
+                <div class="tri-btn">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 7l3 3 4-5.5"/></svg>
+                </div>
+                <div class="tri-btn">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/></svg>
+                </div>
+                <div class="tri-btn">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 3v4M7 9v1"/></svg>
+                </div>
+              </div>
+            </div>
+            <div class="checklist-item">
+              <span class="checklist-text">排水管道坡度检查</span>
+              <div class="tri-check">
+                <div class="tri-btn">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 7l3 3 4-5.5"/></svg>
+                </div>
+                <div class="tri-btn">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/></svg>
+                </div>
+                <div class="tri-btn">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 3v4M7 9v1"/></svg>
+                </div>
+              </div>
+            </div>
+            <div class="checklist-item">
+              <span class="checklist-text">线管弯头工艺检查</span>
+              <div class="tri-check">
+                <div class="tri-btn">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 7l3 3 4-5.5"/></svg>
+                </div>
+                <div class="tri-btn">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/></svg>
+                </div>
+                <div class="tri-btn">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 3v4M7 9v1"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary Bar -->
+        <div class="summary-bar">
+          <div class="summary-stats">
+            <div class="summary-stat" style="color:#059669;">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M3.5 7l3 3 4-5.5"/></svg>
+              <span>2 通过</span>
+            </div>
+            <div class="summary-stat" style="color:#DC2626;">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/></svg>
+              <span>1 问题</span>
+            </div>
+            <div class="summary-stat" style="color:#D97706;">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3v4M7 9v1"/></svg>
+              <span>1 不确定</span>
+            </div>
+          </div>
+          <div style="font-size:13px;color:var(--text-muted);">4/8 待检</div>
+        </div>
+      </div>
+
+      <!-- ===== PAGE 7: Checklist - Pre-construction Guide ===== -->
+      <div class="page" id="page-7">
+        <div style="padding:20px;">
+          <!-- Nav Header -->
+          <div class="nav-header" style="padding-left:0;padding-right:0;">
+            <div class="nav-back">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#1C1917" stroke-width="2"><path d="M12 3L6 9l6 6"/></svg>
+            </div>
+            <div class="nav-title">验收清单</div>
+          </div>
+
+          <!-- Guide Center -->
+          <div class="guide-center">
+            <div class="guide-icon">
+              <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#3B82F6" stroke-width="2"><rect x="6" y="4" width="28" height="32" rx="4"/><path d="M14 14h12M14 20h12M14 26h8"/><circle cx="12" cy="14" r="1" fill="#3B82F6"/><circle cx="12" cy="20" r="1" fill="#3B82F6"/><circle cx="12" cy="26" r="1" fill="#3B82F6"/></svg>
+            </div>
+            <div class="guide-title">验收功能将在施工阶段开启</div>
+            <div class="guide-desc">前期准备阶段无需验收，进入施工阶段后即可使用完整的验收清单功能</div>
+
+            <!-- Preview Card -->
+            <div class="card" style="width:100%;text-align:left;margin-bottom:16px;">
+              <div style="font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:12px;">验收内容预览</div>
+              <div class="preview-grid">
+                <div class="preview-item">
+                  <h4>水电</h4>
+                  <p>8</p>
+                </div>
+                <div class="preview-item">
+                  <h4>防水</h4>
+                  <p>5</p>
+                </div>
+                <div class="preview-item">
+                  <h4>瓦工</h4>
+                  <p>7</p>
+                </div>
+                <div class="preview-item">
+                  <h4>木工</h4>
+                  <p>6</p>
+                </div>
+                <div class="preview-item">
+                  <h4>油漆</h4>
+                  <p>6</p>
+                </div>
+                <div class="preview-item">
+                  <h4>安装</h4>
+                  <p>9</p>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn-primary btn-blue" style="height:48px;">预览验收内容</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PAGE 8: Bookkeeping ===== -->
+      <div class="page" id="page-8">
+        <div style="padding:20px;position:relative;min-height:100%;">
+          <h2 style="font-size:22px;font-weight:700;margin-bottom:16px;">记账</h2>
+
+          <!-- Summary Cards -->
+          <div class="summary-grid" style="margin-bottom:20px;">
+            <div class="summary-card">
+              <div class="label">总花费</div>
+              <div class="amount orange">86,420</div>
+            </div>
+            <div class="summary-card">
+              <div class="label">今日</div>
+              <div class="amount blue">1,280</div>
+            </div>
+            <div class="summary-card">
+              <div class="label">本月</div>
+              <div class="amount green">12,650</div>
+            </div>
+          </div>
+
+          <!-- Recent Entries -->
+          <div class="section-title">最近记录</div>
+          <div class="card" style="padding:4px 20px;">
+            <div class="entry-item">
+              <div class="entry-icon" style="background:#EFF6FF;color:#3B82F6;">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 14l4-4 3 3 7-8"/></svg>
+              </div>
+              <div class="entry-info">
+                <h4>水电材料费</h4>
+                <p>今天 14:30</p>
+              </div>
+              <div class="entry-amount">-680</div>
+            </div>
+            <div class="entry-item">
+              <div class="entry-icon" style="background:#FFF7ED;color:#F97316;">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M2 17c0-4 3-6 7-6s7 2 7 6"/></svg>
+              </div>
+              <div class="entry-info">
+                <h4>水电工人工费</h4>
+                <p>今天 10:00</p>
+              </div>
+              <div class="entry-amount">-600</div>
+            </div>
+            <div class="entry-item">
+              <div class="entry-icon" style="background:#ECFDF5;color:#059669;">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="12" height="12" rx="2"/><path d="M7 9h4"/></svg>
+              </div>
+              <div class="entry-info">
+                <h4>设计费尾款</h4>
+                <p>昨天 16:20</p>
+              </div>
+              <div class="entry-amount">-3,000</div>
+            </div>
+            <div class="entry-item">
+              <div class="entry-icon" style="background:#EFF6FF;color:#3B82F6;">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="12" height="9" rx="2"/><path d="M6 6V4a3 3 0 016 0v2"/></svg>
+              </div>
+              <div class="entry-info">
+                <h4>开关插座采购</h4>
+                <p>昨天 09:15</p>
+              </div>
+              <div class="entry-amount">-420</div>
+            </div>
+            <div class="entry-item">
+              <div class="entry-icon" style="background:#FFF7ED;color:#F97316;">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="7"/><path d="M9 6v6M6 9h6"/></svg>
+              </div>
+              <div class="entry-info">
+                <h4>水管管材采购</h4>
+                <p>06-05 11:30</p>
+              </div>
+              <div class="entry-amount">-1,250</div>
+            </div>
+          </div>
+
+          <!-- FAB -->
+          <button class="fab">+</button>
+        </div>
+
+        <!-- Tab Bar -->
+        <div class="tab-bar">
+          <div class="tab-item">
+            <div class="tab-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M3 11h6v8H3zM13 3h6v16h-6z"/><path d="M3 3h6v6H3z"/></svg>
+            </div>
+            <span>进度</span>
+          </div>
+          <div class="tab-item active">
+            <div class="tab-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#3B82F6" stroke-width="2"><rect x="3" y="3" width="16" height="16" rx="3"/><path d="M7 11h8M11 7v8"/></svg>
+            </div>
+            <span>记账</span>
+          </div>
+          <div class="tab-item">
+            <div class="tab-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#A8A29E" stroke-width="2"><circle cx="11" cy="7" r="4"/><path d="M3 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            </div>
+            <span>我的</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PAGE 9: Mine ===== -->
+      <div class="page" id="page-9">
+        <div style="padding:20px;">
+          <!-- Profile Card -->
+          <div class="profile-card" style="margin-bottom:20px;">
+            <div class="profile-avatar">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="white" stroke-width="2"><circle cx="14" cy="10" r="5"/><path d="M4 25c0-5 4.5-8 10-8s10 3 10 8"/></svg>
+            </div>
+            <div class="profile-name">张先生</div>
+            <div class="profile-meta">毛坯房装修 / 水电阶段</div>
+          </div>
+
+          <!-- Menu -->
+          <div class="card" style="padding:4px 20px;">
+            <div class="menu-item">
+              <div class="menu-icon" style="background:#FFF7ED;">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#F97316" stroke-width="2"><circle cx="10" cy="7" r="4"/><path d="M2 18c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+              </div>
+              <span class="menu-text">工人信息</span>
+              <svg class="menu-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
+            </div>
+            <div class="menu-item">
+              <div class="menu-icon" style="background:#FEF3C7;">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#D97706" stroke-width="2"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="11" y="3" width="6" height="6" rx="1"/><rect x="3" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/></svg>
+              </div>
+              <span class="menu-text">灵感图</span>
+              <svg class="menu-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
+            </div>
+            <div class="menu-item">
+              <div class="menu-icon" style="background:#F5F5F4;">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#57534E" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M10 7v3l2 1"/></svg>
+              </div>
+              <span class="menu-text">设置</span>
+              <svg class="menu-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
+            </div>
+          </div>
+
+          <!-- App Info -->
+          <div style="text-align:center;margin-top:32px;">
+            <p style="font-size:12px;color:var(--text-muted);">装明白 V1.4</p>
+            <p style="font-size:11px;color:var(--text-muted);margin-top:4px;">让装修不再糊涂</p>
+          </div>
+        </div>
+
+        <!-- Tab Bar -->
+        <div class="tab-bar">
+          <div class="tab-item">
+            <div class="tab-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M3 11h6v8H3zM13 3h6v16h-6z"/><path d="M3 3h6v6H3z"/></svg>
+            </div>
+            <span>进度</span>
+          </div>
+          <div class="tab-item">
+            <div class="tab-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#A8A29E" stroke-width="2"><rect x="3" y="3" width="16" height="16" rx="3"/><path d="M7 11h8M11 7v8"/></svg>
+            </div>
+            <span>记账</span>
+          </div>
+          <div class="tab-item active">
+            <div class="tab-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#3B82F6" stroke-width="2"><circle cx="11" cy="7" r="4"/><path d="M3 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            </div>
+            <span>我的</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PAGE 10: Inspection Report ===== -->
+      <div class="page" id="page-10">
+        <div style="padding:20px;">
+          <!-- Back Header -->
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            <span style="font-size:17px;font-weight:700;">验收报告</span>
+          </div>
+
+          <!-- Report Info Card -->
+          <div class="hero-card orange-grad" style="margin-bottom:16px;">
+            <div style="position:relative;z-index:1;">
+              <div style="font-size:12px;opacity:0.85;margin-bottom:4px;">水电验收报告</div>
+              <div style="font-size:22px;font-weight:700;margin-bottom:8px;">水电验收完成</div>
+              <div style="display:flex;gap:12px;font-size:12px;opacity:0.85;">
+                <span>2026-06-12</span>
+                <span>快速验收</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Summary Card -->
+          <div class="card">
+            <div style="font-size:15px;font-weight:700;margin-bottom:16px;">验收结果</div>
+            <div style="display:flex;justify-content:space-around;margin-bottom:16px;">
+              <div style="text-align:center;">
+                <div style="font-size:28px;font-weight:700;color:#059669;">5</div>
+                <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">✅ 通过</div>
+              </div>
+              <div style="width:1px;background:var(--border);"></div>
+              <div style="text-align:center;">
+                <div style="font-size:28px;font-weight:700;color:#DC2626;">1</div>
+                <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">❌ 有问题</div>
+              </div>
+              <div style="width:1px;background:var(--border);"></div>
+              <div style="text-align:center;">
+                <div style="font-size:28px;font-weight:700;color:#D97706;">1</div>
+                <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">❓ 不确定</div>
+              </div>
+            </div>
+            <!-- Progress Bar -->
+            <div style="background:#F5F5F4;border-radius:8px;height:8px;overflow:hidden;">
+              <div style="width:71%;height:100%;background:linear-gradient(90deg,#059669,#34D399);border-radius:8px;"></div>
+            </div>
+            <div style="text-align:center;font-size:13px;color:var(--text-secondary);margin-top:8px;">通过率 71%</div>
+          </div>
+
+          <!-- Problem Items -->
+          <div class="card" style="border-left:3px solid #DC2626;">
+            <div style="font-size:15px;font-weight:700;margin-bottom:12px;color:#DC2626;">❌ 问题项（1项）</div>
+            <div style="background:#FEF2F2;border-radius:10px;padding:14px;">
+              <div style="font-size:14px;font-weight:600;margin-bottom:6px;">打压测试0.8MPa持压30分钟</div>
+              <div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">备注：压力表30分钟后降了0.1MPa，未达标</div>
+              <div style="display:flex;gap:8px;">
+                <div style="width:56px;height:56px;background:#FEE2E2;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#DC2626" stroke-width="2"><rect x="3" y="3" width="14" height="14" rx="2"/><circle cx="10" cy="10" r="3"/></svg>
+                </div>
+                <div style="width:56px;height:56px;background:#FEE2E2;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#DC2626" stroke-width="2"><rect x="3" y="3" width="14" height="14" rx="2"/><circle cx="10" cy="10" r="3"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Analysis Section -->
+          <div class="card" style="background:linear-gradient(135deg,#EFF6FF,#F0F9FF);border:1px solid #BFDBFE;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+              <div style="width:28px;height:28px;background:linear-gradient(135deg,#3B82F6,#2563EB);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="white"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm0 2.5a1 1 0 110 2 1 1 0 010-2zM6 11V9.5h1V7H6V6h2.5v3.5h1V11H6z"/></svg>
+              </div>
+              <span style="font-size:15px;font-weight:700;color:#1E40AF;">AI验收建议</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+              <span style="background:#FEF3C7;color:#D97706;font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;">🟡 中等风险</span>
+              <span style="font-size:13px;color:#1E40AF;">建议优先处理后再进入下一阶段</span>
+            </div>
+            <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:8px;">
+              <div style="font-weight:600;color:var(--text-primary);margin-bottom:4px;">📋 优先处理</div>
+              打压测试不达标 → 要求施工方重新打压，确认管路无渗漏
+            </div>
+            <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;">
+              <div style="font-weight:600;color:var(--text-primary);margin-bottom:4px;">💡 下一步建议</div>
+              1. 联系施工方整改打压问题<br>
+              2. 整改完成后重新验收<br>
+              3. 确认无误后进入防水阶段
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:10px;padding-top:8px;border-top:1px solid #BFDBFE;">
+              ⚠️ AI建议仅供参考，具体问题请咨询专业监理
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div style="margin-top:8px;">
+            <button class="btn-primary btn-orange" style="margin-bottom:10px;">
+              📤 分享验收报告
+            </button>
+            <button class="btn-primary btn-outline">
+              返回进度页
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PAGE 11: Inspection Detail with Knowledge Card ===== -->
+      <div class="page" id="page-11">
+        <div style="padding:20px;">
+          <!-- Back Header -->
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            <span style="font-size:17px;font-weight:700;">验收项详情</span>
+          </div>
+
+          <!-- Item Title -->
+          <div style="margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <span style="background:#FEE2E2;color:#DC2626;font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;">🔴 核心必检</span>
+              <span style="background:#FEF2F2;color:#DC2626;font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;">必须做</span>
+            </div>
+            <h2 style="font-size:20px;font-weight:700;line-height:1.4;">打压测试0.8MPa持压30分钟</h2>
+          </div>
+
+          <!-- Standard Description -->
+          <div class="card">
+            <div style="font-size:14px;font-weight:600;margin-bottom:8px;">📋 验收标准</div>
+            <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;">
+              水路施工完成后必须进行打压测试，0.8MPa压力下30分钟压降≤0.05MPa为合格。
+            </div>
+          </div>
+
+          <!-- ★ NEW: Knowledge Card ★ -->
+          <div class="card" style="background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border:1px solid #FDE68A;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+              <div style="width:28px;height:28px;background:linear-gradient(135deg,#F59E0B,#D97706);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                <span style="font-size:14px;">💡</span>
+              </div>
+              <span style="font-size:15px;font-weight:700;color:#92400E;">为什么要查这项？</span>
+            </div>
+            <div style="font-size:13px;color:#78350F;line-height:1.6;margin-bottom:14px;">
+              不做打压测试，入住后漏水损失巨大，维修需砸地，费用可达数万元。
+            </div>
+            <div style="background:white;border-radius:10px;padding:12px;margin-bottom:10px;">
+              <div style="font-size:13px;font-weight:600;color:#DC2626;margin-bottom:8px;">⚠️ 常见坑</div>
+              <div style="font-size:13px;color:var(--text-secondary);line-height:1.8;">
+                · 工人说"不用打压" → <span style="color:#DC2626;font-weight:600;">必须打！</span><br>
+                · 只打10分钟 → <span style="color:#DC2626;font-weight:600;">必须30分钟</span><br>
+                · 压降超过0.05MPa → <span style="color:#DC2626;font-weight:600;">不合格</span>
+              </div>
+            </div>
+            <div style="background:white;border-radius:10px;padding:12px;">
+              <div style="font-size:13px;font-weight:600;color:#059669;margin-bottom:6px;">📖 正确做法</div>
+              <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;">
+                监督打压测试全程，0.8MPa压力下30分钟压降≤0.05MPa为合格
+              </div>
+            </div>
+          </div>
+
+          <!-- Inspect Method -->
+          <div class="card">
+            <div style="font-size:14px;font-weight:600;margin-bottom:8px;">🔍 验收方法</div>
+            <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;">
+              监督打压测试全程，记录压力表读数。确认测试压力0.8MPa，持压时间≥30分钟，压降≤0.05MPa。
+            </div>
+          </div>
+
+          <!-- Reference Images -->
+          <div class="card">
+            <div style="font-size:14px;font-weight:600;margin-bottom:10px;">📷 标准参考图</div>
+            <div style="display:flex;gap:10px;overflow-x:auto;">
+              <div style="min-width:140px;height:100px;background:#F5F5F4;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                <span style="font-size:11px;color:var(--text-muted);">打压泵连接示意</span>
+              </div>
+              <div style="min-width:140px;height:100px;background:#F5F5F4;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                <span style="font-size:11px;color:var(--text-muted);">压力表读数示例</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tri-check -->
+          <div class="card">
+            <div style="font-size:14px;font-weight:600;margin-bottom:12px;">验收结果</div>
+            <div style="display:flex;gap:10px;">
+              <div style="flex:1;text-align:center;padding:12px 0;background:#F0FDF4;border:2px solid #059669;border-radius:12px;">
+                <div style="font-size:20px;">✅</div>
+                <div style="font-size:12px;color:#059669;font-weight:600;margin-top:4px;">通过</div>
+              </div>
+              <div style="flex:1;text-align:center;padding:12px 0;background:#FEF2F2;border:2px solid transparent;border-radius:12px;">
+                <div style="font-size:20px;">❌</div>
+                <div style="font-size:12px;color:#DC2626;font-weight:600;margin-top:4px;">有问题</div>
+              </div>
+              <div style="flex:1;text-align:center;padding:12px 0;background:#FFFBEB;border:2px solid transparent;border-radius:12px;">
+                <div style="font-size:20px;">❓</div>
+                <div style="font-size:12px;color:#D97706;font-weight:600;margin-top:4px;">不确定</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /page-content -->
+  </div><!-- /phone-frame -->
+</div><!-- /phone-area -->
+
+<script>
+// Page switching
+function switchPage(num) {
+  // Update nav
+  document.querySelectorAll('.nav-item').forEach((item, i) => {
+    item.classList.toggle('active', i === num - 1);
+  });
+  // Update pages
+  document.querySelectorAll('.page').forEach((page, i) => {
+    page.classList.toggle('active', i === num - 1);
+  });
+  // Scroll to top
+  document.querySelector('.page-content').scrollTop = 0;
+}
+
+// Type card selection
+function selectType(el) {
+  document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// Stage selection
+function selectStage(el) {
+  document.querySelectorAll('.stage-item').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// Panel toggle
+function togglePanel(header) {
+  const panel = header.parentElement;
+  panel.classList.toggle('open');
+}
+
+// Checkbox toggle
+document.addEventListener('click', function(e) {
+  if (e.target.closest('.check-box')) {
+    const box = e.target.closest('.check-box');
+    box.classList.toggle('checked');
+    const text = box.nextElementSibling;
+    if (text) text.classList.toggle('done');
+  }
+});
+
+// Mode switch
+document.addEventListener('click', function(e) {
+  if (e.target.closest('.mode-btn')) {
+    const btn = e.target.closest('.mode-btn');
+    btn.parentElement.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+});
+
+// Trade tab switch
+document.addEventListener('click', function(e) {
+  if (e.target.closest('.trade-tab')) {
+    const tab = e.target.closest('.trade-tab');
+    tab.parentElement.querySelectorAll('.trade-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+  }
+});
+
+// Tri-check toggle
+document.addEventListener('click', function(e) {
+  const triBtn = e.target.closest('.tri-btn');
+  if (triBtn) {
+    const siblings = triBtn.parentElement.querySelectorAll('.tri-btn');
+    siblings.forEach(s => {
+      if (s !== triBtn) {
+        s.classList.remove('pass', 'issue', 'unsure');
+      }
+    });
+    // Toggle this button's state
+    const type = triBtn.classList.contains('pass') ? '' :
+                 triBtn.classList.contains('issue') ? '' :
+                 triBtn.classList.contains('unsure') ? '' : null;
+    // Determine which type this button represents
+    const btns = Array.from(siblings);
+    const idx = btns.indexOf(triBtn);
+    const types = ['pass', 'issue', 'unsure'];
+    if (triBtn.classList.contains(types[idx])) {
+      triBtn.classList.remove(types[idx]);
+    } else {
+      triBtn.classList.remove('pass', 'issue', 'unsure');
+      triBtn.classList.add(types[idx]);
+    }
+  }
+});
+</script>
+
+</body>
+</html>

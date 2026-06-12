@@ -1,0 +1,117 @@
+.summary-card {
+  margin: 0 16px 12px;
+  background: linear-gradient(135deg, #2d3436, #636e72);
+  border-radius: 12px;
+  padding: 20px;
+  color: #fff;
+}
+
+.summary-title {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 4px;
+}
+
+.summary-total {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.summary-row {
+  display: flex;
+  text-align: center;
+}
+
+.summary-col {
+  flex: 1;
+}
+
+.summary-col + .summary-col {
+  border-left: 0.5px solid rgba(255, 255, 255, 0.15);
+}
+
+.summary-amount {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.summary-label {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 2px;
+}
+
+.record-list {
+  padding: 0;
+}
+
+.record-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 0.5px solid #f0f0f0;
+}
+
+.record-item:last-child {
+  border-bottom: none;
+}
+
+.record-left {
+  flex: 1;
+}
+
+.record-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.record-cat-tag {
+  display: inline-block;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #e8f5e9;
+  color: #00b894;
+  flex-shrink: 0;
+}
+
+.record-note-text {
+  font-size: 14px;
+  color: #1a1a1a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.record-date {
+  font-size: 12px;
+  color: #999;
+  margin-top: 2px;
+}
+
+.record-amount {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a1a1a;
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+
+.fab {
+  position: fixed;
+  bottom: 100px;
+  right: 20px;
+  width: 52px;
+  height: 52px;
+  background: #ff6b35;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 28px;
+  box-shadow: 0 4px 12px rgba(255, 107, 53, 0.4);
+  z-index: 10;
+}

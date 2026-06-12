@@ -1,0 +1,53 @@
+<view class="container">
+  <view class="form-area">
+    <view class="form-group">
+      <view class="form-label">所在城市</view>
+      <picker range="{{cities}}" value="{{cityIndex}}" bindchange="onCityChange">
+        <view class="form-input picker-input">
+          {{cities[cityIndex]}} ▼
+        </view>
+      </picker>
+    </view>
+
+    <view class="form-group">
+      <view class="form-label">房屋面积（m²）</view>
+      <input
+        class="form-input"
+        type="digit"
+        value="{{area}}"
+        bindinput="onAreaInput"
+        placeholder="请输入面积"
+      />
+    </view>
+
+    <view class="form-group">
+      <view class="form-label">房龄</view>
+      <view class="tag-group">
+        <view
+          class="tag-btn {{selectedHouseAge === item ? 'active' : ''}}"
+          wx:for="{{houseAges}}"
+          wx:key="*this"
+          data-value="{{item}}"
+          bindtap="onHouseAgeTap"
+        >{{item}}</view>
+      </view>
+    </view>
+
+    <view class="form-group">
+      <view class="form-label">装修档次</view>
+      <view class="tag-group">
+        <view
+          class="tag-btn {{selectedTier === item ? 'active' : ''}}"
+          wx:for="{{tiers}}"
+          wx:key="*this"
+          data-value="{{item}}"
+          bindtap="onTierTap"
+        >{{item}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-action">
+    <button class="btn-primary" bindtap="onSave">保存</button>
+  </view>
+</view>

@@ -1,0 +1,44 @@
+<view class="container">
+  <view class="page-header">
+    <view class="page-title">先看懂，再查清</view>
+    <view class="page-subtitle">装修必做项清单，看完就知道坑在哪</view>
+  </view>
+
+  <view class="section-title">检测状态看板</view>
+  <view class="trade-grid">
+    <view
+      class="trade-card {{item.checked ? 'trade-checked' : 'trade-unchecked'}}"
+      wx:for="{{trades}}"
+      wx:key="name"
+      data-trade="{{item.name}}"
+      bindtap="onTradeTap"
+    >
+      <view class="trade-icon">{{item.icon}}</view>
+      <view class="trade-name">{{item.name}}</view>
+      <view class="trade-status">
+        <view wx:if="{{item.checked}}" class="trade-leak-count">{{item.uncheckedCount}}个漏项</view>
+        <view wx:if="{{item.checked && item.uncertainCount > 0}}" class="trade-uncertain-count">{{item.uncertainCount}}项待确认</view>
+        <view wx:if="{{item.checked}}" class="trade-badges">
+          <text wx:if="{{item.redCount > 0}}" class="mini-badge red">🔴{{item.redCount}}</text>
+          <text wx:if="{{item.yellowCount > 0}}" class="mini-badge yellow">🟡{{item.yellowCount}}</text>
+          <text wx:if="{{item.greenCount > 0}}" class="mini-badge green">🟢{{item.greenCount}}</text>
+        </view>
+        <view class="trade-summary">{{item.summary}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-title">AI 智能检测</view>
+  <view class="card-wrap disabled-area" bindtap="onAITap">
+    <view class="coming-soon-tag">即将上线 V3</view>
+    <view class="card disabled-overlay">
+      <view class="ai-card-inner">
+        <view class="ai-icon">🤖</view>
+        <view>
+          <view class="ai-title">AI 智能报价检测</view>
+          <view class="ai-desc">上传报价单，AI 30秒出检测报告</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

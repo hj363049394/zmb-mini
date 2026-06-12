@@ -1,0 +1,130 @@
+<view class="container">
+  <view class="profile-card" bindtap="onProfileTap">
+    <block wx:if="{{isLogin}}">
+      <image class="profile-avatar-img" src="{{avatarUrl}}" mode="aspectFill"></image>
+    </block>
+    <block wx:else>
+      <view class="profile-avatar">😊</view>
+    </block>
+    <view class="profile-info">
+      <block wx:if="{{isLogin}}">
+        <view class="profile-name">{{nickName}}</view>
+        <view class="profile-hint">{{hasProfile ? '装修档案已完善' : '完善装修档案获取个性化建议'}}</view>
+      </block>
+      <block wx:else>
+        <view class="profile-name">装修小白</view>
+        <view class="profile-hint login-hint">点击登录 ›</view>
+      </block>
+    </view>
+  </view>
+
+  <view class="login-mask" wx:if="{{showLoginPanel}}" bindtap="onHideLogin">
+    <view class="login-panel" catchtap="onNoop">
+      <view class="login-panel-title">设置昵称登录</view>
+      <view class="login-panel-desc">设置一个昵称即可开始使用</view>
+      <input class="login-panel-input" type="text" placeholder="请输入昵称" value="{{inputNickName}}" bindinput="onInputNickName" confirm-type="done" bindconfirm="onConfirmLogin" />
+      <button class="login-panel-btn" bindtap="onConfirmLogin">确认登录</button>
+    </view>
+  </view>
+
+  <view class="profile-section">
+    <view class="card">
+      <view class="profile-header">
+        <text class="profile-title">装修档案</text>
+        <text class="profile-edit" bindtap="onEditProfile">编辑</text>
+      </view>
+      <view class="profile-grid">
+        <view class="profile-item">城市: <text class="profile-value">{{city}}</text></view>
+        <view class="profile-item">面积: <text class="profile-value">{{area}}m²</text></view>
+        <view class="profile-item">类型: <text class="profile-value">{{typeName || '未设置'}}</text></view>
+        <view class="profile-item">阶段: <text class="profile-value">{{currentStageName || '未设置'}}</text></view>
+      </view>
+      <view class="profile-action" bindtap="onChangeType">修改装修类型</view>
+    </view>
+  </view>
+
+  <view class="menu-section">
+    <view class="section-title">功能入口</view>
+    <view class="card menu-card">
+      <view class="menu-item" bindtap="onKnowledge">
+        <text class="menu-icon">📚</text>
+        <text class="menu-label">避坑知识库</text>
+        <text class="menu-arrow">›</text>
+      </view>
+      <view class="menu-item" bindtap="onWorker">
+        <text class="menu-icon">👷</text>
+        <text class="menu-label">工人信息</text>
+        <text class="menu-arrow">›</text>
+      </view>
+      <view class="menu-item" bindtap="onInspiration">
+        <text class="menu-icon">🖼️</text>
+        <text class="menu-label">我的灵感图</text>
+        <text class="menu-arrow">›</text>
+      </view>
+      <view class="menu-item disabled" bindtap="onComingSoon">
+        <view class="coming-soon-tag-inline">🔜V1.2</view>
+        <text class="menu-icon">🕐</text>
+        <text class="menu-label">吉时查询</text>
+        <text class="menu-arrow">›</text>
+      </view>
+      <view class="menu-item disabled" bindtap="onComingSoon">
+        <view class="coming-soon-tag-inline">🔜V1.2</view>
+        <text class="menu-icon">💰</text>
+        <text class="menu-label">预算设置</text>
+        <text class="menu-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="menu-section">
+    <view class="section-title">设置</view>
+    <view class="card menu-card">
+      <view class="menu-item" bindtap="onAbout">
+        <text class="menu-icon">ℹ️</text>
+        <text class="menu-label">关于我们</text>
+        <text class="menu-arrow">›</text>
+      </view>
+      <view class="menu-item" bindtap="onResetData">
+        <text class="menu-icon">🔄</text>
+        <text class="menu-label">清除数据</text>
+        <text class="menu-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="reset-mask" wx:if="{{showResetPanel}}" bindtap="onHideReset">
+    <view class="reset-panel" catchtap="onNoop">
+      <view class="reset-panel-title">重置数据</view>
+      <view class="reset-panel-desc">选择要清除的数据，操作不可恢复</view>
+      <view class="reset-options">
+        <view class="reset-option {{resetDetect ? 'active' : ''}}" bindtap="onToggleResetDetect">
+          <view class="reset-check">{{resetDetect ? '✅' : '⬜'}}</view>
+          <view class="reset-option-text">
+            <view class="reset-option-name">避坑指南</view>
+            <view class="reset-option-desc">清除检测结果和勾选状态</view>
+          </view>
+        </view>
+        <view class="reset-option {{resetProgress ? 'active' : ''}}" bindtap="onToggleResetProgress">
+          <view class="reset-check">{{resetProgress ? '✅' : '⬜'}}</view>
+          <view class="reset-option-text">
+            <view class="reset-option-name">装修进度</view>
+            <view class="reset-option-desc">清除当前进度阶段</view>
+          </view>
+        </view>
+        <view class="reset-option {{resetBookkeeping ? 'active' : ''}}" bindtap="onToggleResetBookkeeping">
+          <view class="reset-check">{{resetBookkeeping ? '✅' : '⬜'}}</view>
+          <view class="reset-option-text">
+            <view class="reset-option-name">记账</view>
+            <view class="reset-option-desc">清除记账记录和预算数据</view>
+          </view>
+        </view>
+      </view>
+      <view class="reset-panel-btns">
+        <button class="reset-cancel-btn" bindtap="onHideReset">取消</button>
+        <button class="reset-confirm-btn" bindtap="onConfirmReset">确认重置</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="version">装明白 V1.3</view>
+</view>

@@ -1,0 +1,55 @@
+<view class="container">
+  <view class="amount-area">
+    <view class="amount-label">金额（元）</view>
+    <view class="amount-input-wrap">
+      <text class="amount-prefix">¥</text>
+      <input
+        class="amount-input"
+        type="digit"
+        value="{{amount}}"
+        bindinput="onAmountInput"
+        adjust-position="{{true}}"
+        cursor-spacing="120"
+        placeholder="0"
+      />
+    </view>
+  </view>
+
+  <view class="form-area">
+    <view class="form-group">
+      <view class="form-label">分类</view>
+      <view class="tag-group">
+        <view
+          class="tag-btn {{selectedCategory === item ? 'active' : ''}}"
+          wx:for="{{categories}}"
+          wx:key="*this"
+          data-category="{{item}}"
+          bindtap="onCategoryTap"
+        >{{item}}</view>
+      </view>
+    </view>
+
+    <view class="form-group">
+      <view class="form-label">日期</view>
+      <picker mode="date" value="{{date}}" bindchange="onDateChange">
+        <view class="form-input">{{date}}</view>
+      </picker>
+    </view>
+
+    <view class="form-group">
+      <view class="form-label">备注</view>
+      <input
+        class="form-input"
+        value="{{note}}"
+        bindinput="onNoteInput"
+        adjust-position="{{true}}"
+        cursor-spacing="80"
+        placeholder="选填，如：4平方电线"
+      />
+    </view>
+  </view>
+
+  <view class="bottom-action">
+    <button class="btn-primary" bindtap="onSave">保存</button>
+  </view>
+</view>

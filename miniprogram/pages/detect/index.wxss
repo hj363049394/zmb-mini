@@ -1,0 +1,123 @@
+.trade-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 0 16px 12px;
+}
+
+.trade-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px 8px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  border: 1.5px solid #eee;
+  transition: transform 0.15s;
+}
+
+.trade-card:active {
+  transform: scale(0.97);
+  border-color: #ff6b35;
+}
+
+.trade-card.trade-checked {
+  border-color: #ff6b35;
+  background: #fff8f5;
+}
+
+.trade-card.trade-unchecked {
+  opacity: 0.55;
+}
+
+.trade-icon {
+  font-size: 26px;
+  margin-bottom: 4px;
+}
+
+.trade-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.trade-status {
+  margin-top: 4px;
+}
+
+.trade-leak-count {
+  font-size: 12px;
+  color: #d63031;
+  font-weight: 600;
+}
+
+.trade-uncertain-count {
+  font-size: 10px;
+  color: #e17055;
+  font-weight: 500;
+  margin-top: 1px;
+}
+
+.trade-badges {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  margin-top: 2px;
+  flex-wrap: wrap;
+}
+
+.mini-badge {
+  font-size: 9px;
+  padding: 1px 4px;
+  border-radius: 6px;
+  background: #f5f5f5;
+}
+
+.mini-badge.red {
+  color: #d63031;
+  background: #ffeaea;
+}
+
+.mini-badge.yellow {
+  color: #e17055;
+  background: #fff3e0;
+}
+
+.mini-badge.green {
+  color: #00b894;
+  background: #e0f7ef;
+}
+
+.trade-summary {
+  font-size: 10px;
+  color: #888;
+  margin-top: 4px;
+  line-height: 1.3;
+  padding: 0 2px;
+}
+
+.disabled-area {
+  position: relative;
+  padding: 0 16px;
+}
+
+.ai-card-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ai-icon {
+  font-size: 32px;
+}
+
+.ai-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.ai-desc {
+  font-size: 12px;
+  color: #888;
+  margin-top: 2px;
+}

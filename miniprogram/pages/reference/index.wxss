@@ -1,0 +1,134 @@
+/* 工种切换Tab */
+.trade-tabs {
+  white-space: nowrap;
+  padding: 0 16px;
+  background: #fff;
+  border-bottom: 0.5px solid #f0f0f0;
+}
+
+.trade-tab {
+  display: inline-block;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #999;
+  position: relative;
+}
+
+.trade-tab.active {
+  color: #ff6b35;
+  font-weight: 700;
+}
+
+.trade-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 3px;
+  background: #ff6b35;
+  border-radius: 2px;
+}
+
+/* 内容区 */
+.ref-content {
+  padding-bottom: 20px;
+}
+
+.ref-group {
+  margin-bottom: 4px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 16px 6px;
+  background: #fafafa;
+  border-top: 0.5px solid #f0f0f0;
+}
+
+.section-icon {
+  font-size: 16px;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a1a1a;
+  flex: 1;
+}
+
+.section-count {
+  font-size: 12px;
+  color: #999;
+}
+
+/* 参考图项 */
+.ref-item {
+  padding: 12px 16px;
+  background: #fff;
+  border-bottom: 0.5px solid #f5f5f5;
+}
+
+.ref-item:last-child {
+  border-bottom: none;
+}
+
+.ref-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.priority-tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  flex-shrink: 0;
+  line-height: 1.6;
+}
+
+.core-tag {
+  background: #ffeaea;
+  color: #D63031;
+  border: 0.5px solid #ffcccc;
+}
+
+.important-tag {
+  background: #fff8e1;
+  color: #F39C12;
+  border: 0.5px solid #ffe0b2;
+}
+
+.optional-tag {
+  background: #f5f5f5;
+  color: #999;
+  border: 0.5px solid #e0e0e0;
+}
+
+.ref-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1a1a1a;
+  flex: 1;
+}
+
+/* 缩略图2张并排 */
+.ref-images {
+  display: flex;
+  gap: 10px;
+}
+
+.ref-thumb {
+  width: 48%;
+  height: 0;
+  padding-bottom: 36%;
+  border-radius: 8px;
+  background: #f5f5f5;
+}

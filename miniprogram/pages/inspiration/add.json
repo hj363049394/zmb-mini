@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "添加灵感图",
+  "usingComponents": {
+    "privacy-popup": "/components/privacy-popup/privacy-popup"
+  }
+}

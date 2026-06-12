@@ -1,0 +1,305 @@
+var stagesData = require("../../data/stages.js");
+
+Page({
+  data: {
+    isLogin: false,
+    nickName: "装修小白",
+    avatarUrl: "",
+    city: "杭州",
+    area: 0,
+    typeName: "",
+    currentStageName: "",
+    hasProfile: false,
+    showLoginPanel: false,
+    inputNickName: "",
+    showResetPanel: false,
+    resetDetect: false,
+    resetProgress: false,
+    resetBookkeeping: false,
+  },
+
+  onLoad: function () {
+    this.loadLocalProfile();
+  },
+
+  onShow: function () {
+    this.loadLocalProfile();
+    this.loadCloudProfile();
+  },
+
+  loadLocalProfile: function () {
+    var cached = wx.getStorageSync("userProfile");
+    var typeName = "";
+    var currentStageName = "";
+
+    // 获取装修类型名称
+    var decorationType = wx.getStorageSync("decoration_type");
+    if (decorationType) {
+      var types = stagesData.types;
+      for (var i = 0; i < types.length; i++) {
+        if (types[i].id === decorationType) {
+          typeName = types[i].name;
+          break;
+        }
+      }
+    }
+
+    // 获取当前阶段名称
+    var savedStageIdx = wx.getStorageSync("currentStageIndex");
+    var savedSubIdx = wx.getStorageSync("currentSubIndex");
+    if (decorationType && (savedStageIdx !== "" && savedStageIdx !== undefined)) {
+      var stages = stagesData.getStages(decorationType);
+      var stageIdx = savedStageIdx || 0;
+      var subIdx = savedSubIdx || 0;
+      if (stageIdx < stages.length) {
+        var stage = stages[stageIdx];
+        if (subIdx < stage.sub_stages.length) {
+          currentStageName = stage.name + "-" + stage.sub_stages[subIdx].name;
+        } else {
+          currentStageName = stage.name;
+        }
+      }
+    }
+
+    var updateData = {
+      typeName: typeName,
+      currentStageName: currentStageName,
+    };
+
+    if (cached) {
+      updateData.nickName = cached.nickName || "装修小白";
+      updateData.avatarUrl = cached.avatarUrl || "";
+      updateData.city = cached.city || "杭州";
+      updateData.area = cached.area || 0;
+      updateData.hasProfile = !!(cached.city && cached.area);
+      updateData.isLogin = !!(cached.nickName && cached.nickName !== "装修小白");
+    }
+
+    this.setData(updateData);
+  },
+
+  loadCloudProfile: function () {
+    var app = getApp();
+    var openid = app.globalData.openid;
+    if (!openid || app.globalData.cloudAvailable === false) return;
+
+    var self = this;
+    app.callCloudFunction("user", { type: "getProfile", openid: openid }).then(function (res) {
+      if (res.code === 0 && res.data) {
+        var profile = res.data;
+        var localProfile = wx.getStorageSync("userProfile") || {};
+        var updateData = {};
+        var needUpdate = false;
+
+        if (profile.nickName && profile.nickName !== localProfile.nickName) {
+          updateData.nickName = profile.nickName;
+          needUpdate = true;
+        }
+        if (profile.avatarUrl && profile.avatarUrl !== localProfile.avatarUrl) {
+          updateData.avatarUrl = profile.avatarUrl;
+          needUpdate = true;
+        }
+
+        if (needUpdate) {
+          var merged = {};
+          for (var key in localProfile) {
+            if (localProfile.hasOwnProperty(key)) {
+              merged[key] = localProfile[key];
+            }
+          }
+          for (var key2 in updateData) {
+            if (updateData.hasOwnProperty(key2)) {
+              merged[key2] = updateData[key2];
+            }
+          }
+          wx.setStorageSync("userProfile", merged);
+          self.setData({
+            nickName: merged.nickName || "装修小白",
+            avatarUrl: merged.avatarUrl || "",
+            isLogin: !!(merged.nickName && merged.nickName !== "装修小白"),
+          });
+        }
+      }
+    }).catch(function () {});
+  },
+
+  onProfileTap: function () {
+    if (this.data.isLogin) {
+      wx.navigateTo({ url: "/pages/profile/edit" });
+    } else {
+      this.setData({ showLoginPanel: true, inputNickName: "" });
+    }
+  },
+
+  onNoop: function () {},
+
+  onHideLogin: function () {
+    this.setData({ showLoginPanel: false });
+  },
+
+  onInputNickName: function (e) {
+    this.setData({ inputNickName: e.detail.value });
+  },
+
+  onConfirmLogin: function () {
+    var nickName = this.data.inputNickName;
+    if (!nickName || !nickName.trim()) {
+      wx.showToast({ title: "请输入昵称", icon: "none" });
+      return;
+    }
+
+    nickName = nickName.trim();
+    this.setData({
+      nickName: nickName,
+      isLogin: true,
+      showLoginPanel: false,
+    });
+
+    var localProfile = wx.getStorageSync("userProfile") || {};
+    localProfile.nickName = nickName;
+    wx.setStorageSync("userProfile", localProfile);
+
+    this.syncToCloud(localProfile);
+    wx.showToast({ title: "登录成功", icon: "success" });
+  },
+
+  syncToCloud: function (localProfile) {
+    var app = getApp();
+    var openid = app.globalData.openid;
+    if (!openid || app.globalData.cloudAvailable === false) return;
+    if (!localProfile.nickName && !localProfile.avatarUrl) return;
+
+    app.callCloudFunction("user", {
+      type: "updateProfile",
+      openid: openid,
+      nickName: localProfile.nickName || "",
+      avatarUrl: localProfile.avatarUrl || "",
+    }).then(function () {
+      console.log("用户信息已同步到云端");
+    }).catch(function () {
+      console.log("用户信息同步云端失败，已保存本地");
+    });
+  },
+
+  onEditProfile: function () {
+    wx.navigateTo({ url: "/pages/profile/edit" });
+  },
+
+  onChangeType: function () {
+    wx.navigateTo({ url: "/pages/type-select/index" });
+  },
+
+  onKnowledge: function () {
+    wx.navigateTo({ url: "/pages/knowledge/index" });
+  },
+
+  onWorker: function () {
+    wx.navigateTo({ url: "/pages/worker/index" });
+  },
+
+  onInspiration: function () {
+    wx.navigateTo({ url: "/pages/inspiration/index" });
+  },
+
+  onComingSoon: function () {
+    wx.showToast({ title: "该功能将在V1.2版本上线", icon: "none" });
+  },
+
+  onAbout: function () {
+    wx.showModal({
+      title: "关于装明白",
+      content: "装明白 —— 你的装修陪伴者，从头到尾不糊涂\nV1.3\n\n帮你验收避坑、跟踪进度、记好每一笔账，装修路上不再焦虑。",
+      showCancel: false,
+    });
+  },
+
+  onResetData: function () {
+    this.setData({
+      showResetPanel: true,
+      resetDetect: false,
+      resetProgress: false,
+      resetBookkeeping: false,
+    });
+  },
+
+  onHideReset: function () {
+    this.setData({ showResetPanel: false });
+  },
+
+  onToggleResetDetect: function () {
+    this.setData({ resetDetect: !this.data.resetDetect });
+  },
+
+  onToggleResetProgress: function () {
+    this.setData({ resetProgress: !this.data.resetProgress });
+  },
+
+  onToggleResetBookkeeping: function () {
+    this.setData({ resetBookkeeping: !this.data.resetBookkeeping });
+  },
+
+  onConfirmReset: function () {
+    var d = this.data;
+    if (!d.resetDetect && !d.resetProgress && !d.resetBookkeeping) {
+      wx.showToast({ title: "请选择要重置的数据", icon: "none" });
+      return;
+    }
+
+    var names = [];
+    if (d.resetDetect) names.push("避坑指南");
+    if (d.resetProgress) names.push("装修进度");
+    if (d.resetBookkeeping) names.push("记账");
+
+    var self = this;
+    wx.showModal({
+      title: "确认重置",
+      content: "将清除「" + names.join("、") + "」的所有数据，此操作不可恢复，确认继续？",
+      confirmColor: "#ff6b35",
+      success: function (res) {
+        if (!res.confirm) return;
+
+        if (d.resetDetect) {
+          wx.removeStorageSync("checkResults");
+          var trades = ["水电", "防水", "瓦工", "木工", "油漆", "安装"];
+          for (var i = 0; i < trades.length; i++) {
+            wx.removeStorageSync("checklist_" + trades[i]);
+          }
+          self.resetCloudData("checklist");
+        }
+
+        if (d.resetProgress) {
+          wx.removeStorageSync("currentStage");
+          wx.removeStorageSync("currentStageIndex");
+          wx.removeStorageSync("currentSubIndex");
+          self.resetCloudData("progress");
+        }
+
+        if (d.resetBookkeeping) {
+          wx.removeStorageSync("bookkeepingRecords");
+          wx.removeStorageSync("bookkeepingSummary");
+          wx.removeStorageSync("budgetData");
+          self.resetCloudData("bookkeeping");
+          self.resetCloudData("budget");
+        }
+
+        self.setData({ showResetPanel: false });
+        wx.showToast({ title: "重置成功", icon: "success" });
+      },
+    });
+  },
+
+  resetCloudData: function (module) {
+    var app = getApp();
+    var openid = app.globalData.openid;
+    if (!openid || app.globalData.cloudAvailable === false) return;
+
+    app.callCloudFunction(module, {
+      type: "resetData",
+      openid: openid,
+    }).then(function () {
+      console.log(module + " 云端数据已重置");
+    }).catch(function () {
+      console.log(module + " 云端数据重置失败");
+    });
+  },
+});

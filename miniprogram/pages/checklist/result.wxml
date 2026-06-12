@@ -1,0 +1,96 @@
+<view class="container">
+  <view class="custom-nav">
+    <view class="custom-nav-title">检测结果</view>
+  </view>
+
+  <view class="result-scroll">
+  <view class="result-header">
+    <view wx:if="{{noMissing}}" class="result-good">
+      <view class="result-good-icon">✅</view>
+      <view class="result-good-text">恭喜！该工种暂未发现漏项</view>
+    </view>
+    <block wx:else>
+      <view class="result-summary">
+        <text class="result-leak-num">{{totalLeak}}</text>
+        <text class="result-unit">个漏项</text>
+        <text wx:if="{{totalUncertain > 0}}" class="result-uncertain-summary">，{{totalUncertain}}项需确认</text>
+      </view>
+      <view class="result-badges">
+        <text wx:if="{{redCount > 0}}" class="badge badge-red">🔴 {{redCount}} 项必做</text>
+        <text wx:if="{{yellowCount > 0}}" class="badge badge-yellow">🟡 {{yellowCount}} 项注意</text>
+        <text wx:if="{{greenCount > 0}}" class="badge badge-green">🟢 {{greenCount}} 项可能</text>
+      </view>
+      <view class="result-hint">你的报价单可能漏了这些项目</view>
+    </block>
+  </view>
+
+  <view class="result-section" wx:if="{{leakItems.length > 0}}">
+    <view class="section-label leak-label">🚨 漏项（报价没有，需补上）</view>
+    <view class="result-list">
+      <view class="result-item {{item.level}}" wx:for="{{leakItems}}" wx:key="id">
+        <view class="result-item-content">
+          <view class="result-name">{{item.name}}</view>
+          <view class="result-desc">{{item.desc}}</view>
+          <view class="result-suggest-row" wx:if="{{item.check_suggestion}}">
+            <text class="result-suggest-label">💡</text>
+            <text class="result-suggest-value">"{{item.check_suggestion}}"</text>
+          </view>
+          <view class="result-price" wx:if="{{item.priceMin}}">预估增项 ¥{{item.priceMin}} - {{item.priceMax}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="result-section" wx:if="{{uncertainItems.length > 0}}">
+    <view class="section-label uncertain-label">⚠️ 需确认（不确定有没有）</view>
+    <view class="result-list">
+      <view class="result-item uncertain" wx:for="{{uncertainItems}}" wx:key="id">
+        <view class="result-item-content">
+          <view class="result-name">{{item.name}}</view>
+          <view class="result-desc">{{item.desc}}</view>
+          <view class="result-alias-row" wx:if="{{item.quote_aliases && item.quote_aliases.length > 0}}">
+            <text class="result-alias-label">📝 报价单可能写成：</text>
+            <text class="result-alias-tags">{{item.quote_aliases.join('、')}}</text>
+          </view>
+          <view class="result-suggest-row" wx:if="{{item.check_suggestion}}">
+            <text class="result-suggest-label">💡</text>
+            <text class="result-suggest-value">"{{item.check_suggestion}}"</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="result-section" wx:if="{{passedItems.length > 0}}">
+    <view class="section-label passed-label" bindtap="onTogglePassed">
+      ✅ 已通过（{{totalPassed}}项）
+      <text class="toggle-hint">{{showPassed ? '收起 ▲' : '展开 ▼'}}</text>
+    </view>
+    <view class="result-list" wx:if="{{showPassed}}">
+      <view class="result-item passed" wx:for="{{passedItems}}" wx:key="id">
+        <view class="result-item-content">
+          <view class="result-name">{{item.name}}</view>
+          <view class="result-desc">{{item.desc}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="deep-report disabled-area" bindtap="onDeepReport">
+    <view class="coming-soon-tag">V4上线</view>
+    <view class="card disabled-overlay deep-card">
+      <view class="deep-icon">📊</view>
+      <view>
+        <view class="deep-title">深度检测报告</view>
+        <view class="deep-desc">获取具体砍价建议和同小区参考价 · ¥49</view>
+      </view>
+    </view>
+  </view>
+  </view>
+
+  <view class="result-actions-fixed">
+    <button class="btn-action" bindtap="onCheckOther">检查其他工种</button>
+    <button class="btn-action btn-copy" bindtap="onCopyChecklist">📋复制待确认清单</button>
+    <button class="btn-action btn-primary-action" bindtap="onContinueCheck">继续检测</button>
+  </view>
+</view>

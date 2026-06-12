@@ -1,0 +1,266 @@
+/* 基本信息卡片 */
+.info-card {
+  background: #fff;
+  margin: 12px 16px;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.info-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 0.5px solid #f5f5f5;
+}
+
+.info-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff6b35, #ff8f5e);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.info-main {
+  flex: 1;
+}
+
+.info-name {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a1a;
+  display: block;
+}
+
+.info-trade-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.info-trade {
+  font-size: 13px;
+  color: #ff6b35;
+  background: #fff0e6;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.status-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.status-tag.candidate {
+  background: #fff8e1;
+  color: #F39C12;
+}
+
+.status-tag.selected {
+  background: #e6faf3;
+  color: #00B894;
+}
+
+.info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.info-row:last-child {
+  margin-bottom: 0;
+}
+
+.info-label {
+  font-size: 13px;
+  color: #999;
+  flex-shrink: 0;
+  min-width: 60px;
+}
+
+.info-value {
+  font-size: 13px;
+  color: #1a1a1a;
+  flex: 1;
+}
+
+.price-value {
+  color: #D63031;
+  font-weight: 600;
+}
+
+/* 区块卡片 */
+.section-card {
+  background: #fff;
+  margin: 0 16px 12px;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 12px;
+}
+
+/* 作品集横向滚动 */
+.works-scroll {
+  white-space: nowrap;
+}
+
+.works-img {
+  width: 120px;
+  height: 90px;
+  border-radius: 8px;
+  margin-right: 10px;
+  display: inline-block;
+}
+
+/* 关联阶段标签 */
+.stage-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stage-tag {
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: #f0f0f0;
+  color: #555;
+  font-weight: 500;
+}
+
+/* 评分区域 */
+.rating-area {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rating-star {
+  font-size: 28px;
+  color: #ddd;
+  transition: color 0.15s;
+}
+
+.rating-star.active {
+  color: #F39C12;
+}
+
+.rating-text {
+  font-size: 14px;
+  color: #F39C12;
+  font-weight: 600;
+  margin-left: 8px;
+}
+
+.rating-text.placeholder {
+  color: #ccc;
+  font-weight: 400;
+}
+
+/* 操作按钮 */
+.action-area {
+  padding: 0 16px 30px;
+}
+
+.btn-confirm {
+  width: 100%;
+  background: linear-gradient(135deg, #00B894, #00d2a8);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 0;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+
+.btn-confirm::after {
+  border: none;
+}
+
+.btn-confirm:active {
+  opacity: 0.9;
+}
+
+.btn-call {
+  width: 100%;
+  background: #fff;
+  color: #ff6b35;
+  font-size: 15px;
+  font-weight: 600;
+  border: 1.5px solid #ff6b35;
+  border-radius: 10px;
+  padding: 12px 0;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+
+.btn-call::after {
+  border: none;
+}
+
+.btn-call:active {
+  background: #fff8f0;
+}
+
+.action-row {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-edit {
+  flex: 1;
+  background: #fff;
+  color: #555;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 11px 0;
+  line-height: 1;
+}
+
+.btn-edit::after {
+  border: none;
+}
+
+.btn-delete {
+  flex: 1;
+  background: #fff;
+  color: #D63031;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid #ffcccc;
+  border-radius: 10px;
+  padding: 11px 0;
+  line-height: 1;
+}
+
+.btn-delete::after {
+  border: none;
+}
+
+.btn-delete:active {
+  background: #fff5f5;
+}
