@@ -425,13 +425,16 @@
   background: #f5f5f5;
 }
 
-/* 海报Canvas（移到屏幕外左侧，确保渲染但不遮挡页面） */
+/* 海报Canvas（居中放置确保渲染，极小透明度隐藏） */
 .poster-canvas {
   position: fixed;
-  left: -1000px;
-  top: 0;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   width: 300px;
   height: 400px;
+  opacity: 0.001;
+  pointer-events: none;
 }
 
 /* 海报预览弹窗 */
