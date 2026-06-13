@@ -430,10 +430,13 @@ Page({
 
     this.saveResults();
 
-    // 只有当所有项都已勾选时才推进进度（有未勾选项说明用户还没验完）
+    // 只有当所有项都已勾选且全部通过时才推进进度
+    // 有问题项或不确定项说明验收未通过，不推进到下一阶段
     var totalItems = this.data.totalItems || this.data.items.length;
     var checkedCount = this.data.summary.checked || 0;
-    if (checkedCount >= totalItems) {
+    var problemCount = this.data.summary.problem || 0;
+    var uncertainCount = this.data.summary.uncertain || 0;
+    if (checkedCount >= totalItems && problemCount === 0 && uncertainCount === 0) {
       this.advanceProgress(this.data.currentTrade);
     }
 

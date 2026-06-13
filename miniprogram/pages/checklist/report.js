@@ -341,10 +341,10 @@ Page({
         ctx.font = '11px sans-serif';
         ctx.fillText('装明白 —— 你的装修陪伴者', width / 2, height - 20 - 9);
 
-        // 导出为图片
+        // 导出为图片（Canvas 2D 模式必须传 canvas 节点）
         setTimeout(function() {
           wx.canvasToTempFilePath({
-            canvasId: 'posterCanvas',
+            canvas: canvas,
             width: width,
             height: height,
             destWidth: width * 2,
@@ -359,12 +359,11 @@ Page({
             },
             fail: function(err) {
               console.error('canvasToTempFilePath失败:', err);
-              // 降级：尝试使用 canvas.toDataURL 或直接提示
               wx.hideLoading();
               that.setData({ posterGenerating: false });
               wx.showToast({ title: '海报生成失败，请重试', icon: 'none' });
             }
-          }, that);
+          });
         }, 200);
       });
   },
