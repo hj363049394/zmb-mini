@@ -354,6 +354,13 @@
   gap: 6px;
 }
 
+.expand-arrow {
+  margin-left: auto;
+  font-size: 10px;
+  color: #ccc;
+  flex-shrink: 0;
+}
+
 .priority-tag {
   display: inline-block;
   padding: 1px 6px;

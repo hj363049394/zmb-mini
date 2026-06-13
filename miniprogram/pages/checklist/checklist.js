@@ -318,6 +318,14 @@ Page({
     this.filterItems();
   },
 
+  // 展开/收起验收项知识卡片
+  toggleExpand: function(e) {
+    var id = e.currentTarget.dataset.id;
+    this.setData({
+      expandedId: this.data.expandedId === id ? '' : id
+    });
+  },
+
   checkItem: function(e) {
     var id = e.currentTarget.dataset.id;
     var status = e.currentTarget.dataset.status;

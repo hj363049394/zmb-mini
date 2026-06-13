@@ -76,12 +76,30 @@
           <view class="check-list">
             <view class="check-item" wx:for="{{item.items}}" wx:for-item="checkItem" wx:key="id">
               <view class="check-info">
-                <view class="check-name-row">
+                <view class="check-name-row" data-id="{{checkItem.id}}" bindtap="toggleExpand">
                   <view class="priority-tag core-tag">核心</view>
                   <text class="check-name">{{checkItem.name}}</text>
+                  <text class="expand-arrow">{{expandedId === checkItem.id ? '▲' : '▼'}}</text>
                 </view>
                 <view class="check-desc">{{checkItem.desc}}</view>
-                <!-- 勾选"有问题"时展开拍照区域 -->
+                <!-- 展开详情 -->
+                <view class="check-expand" wx:if="{{expandedId === checkItem.id}}">
+                  <!-- 知识卡片 -->
+                  <view class="knowledge-card" wx:if="{{checkItem.why_core}}">
+                    <view class="kc-section">
+                      <text class="kc-title">💡 为什么要查这项？</text>
+                      <text class="kc-text">{{checkItem.why_core}}</text>
+                    </view>
+                    <view class="kc-section" wx:if="{{checkItem.common_problem}}">
+                      <text class="kc-title">⚠️ 常见坑</text>
+                      <text class="kc-text">· {{checkItem.common_problem}}</text>
+                    </view>
+                    <view class="kc-section" wx:if="{{checkItem.inspect_method}}">
+                      <text class="kc-title">📖 正确做法</text>
+                      <text class="kc-text">{{checkItem.inspect_method}}</text>
+                    </view>
+                  </view>
+                </view>
                 <view class="problem-photo-area" wx:if="{{results[checkItem.id] === 'problem'}}">
                   <view class="photo-area-label">📸 拍照记录问题</view>
                   <view class="photo-grid">
@@ -142,9 +160,10 @@
           <view class="check-list">
             <view class="check-item" wx:for="{{item.items}}" wx:for-item="checkItem" wx:key="id">
               <view class="check-info">
-                <view class="check-name-row">
+                <view class="check-name-row" data-id="{{checkItem.id}}" bindtap="toggleExpand">
                   <view class="priority-tag {{checkItem.priority}}-tag">{{checkItem.priority === 'core' ? '核心' : checkItem.priority === 'important' ? '重要' : '可选'}}</view>
                   <text class="check-name">{{checkItem.name}}</text>
+                  <text class="expand-arrow">{{expandedId === checkItem.id ? '▲' : '▼'}}</text>
                 </view>
                 <view class="check-desc">{{checkItem.desc}}</view>
                 <!-- 展开详情 -->
