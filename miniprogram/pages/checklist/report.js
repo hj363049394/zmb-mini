@@ -223,194 +223,11 @@ Page({
     });
   },
 
-  // 分享验收报告（生成海报）
+  // 分享验收报告（打开海报弹窗）
   shareReport: function() {
     var that = this;
-    if (that.data.posterGenerating) return;
-    that.setData({ posterGenerating: true, showPosterModal: true, posterTempPath: '' });
-
-    // 弹框 wx:if 挂载完成后再绘制 canvas（等下一帧）
-    setTimeout(function() {
-      var width = 280;
-      var height = 500;
-      var ctx = wx.createCanvasContext('posterCanvas', that);
-
-      // 背景
-      ctx.setFillStyle('#FFFFFF');
-      ctx.fillRect(0, 0, width, height);
-
-      // 顶部色条
-      ctx.setFillStyle('#FF6B35');
-      ctx.fillRect(0, 0, width, 5);
-
-      // 标题
-      ctx.setFillStyle('#1a1a1a');
-      ctx.setFontSize(16);
-      ctx.setTextAlign('center');
-      ctx.fillText(that.data.trade + '验收报告', width / 2, 32);
-
-      // 日期和模式
-      ctx.setFillStyle('#999999');
-      ctx.setFontSize(11);
-      ctx.fillText(that.data.reportDate + '  ·  ' + that.data.checkModeText, width / 2, 50);
-
-      // 分隔线
-      ctx.setStrokeStyle('#f0f0f0');
-      ctx.setLineWidth(1);
-      ctx.beginPath();
-      ctx.moveTo(18, 64);
-      ctx.lineTo(width - 18, 64);
-      ctx.stroke();
-
-      // 验收结果
-      var s = that.data.summary;
-      var y = 82;
-
-      ctx.setFillStyle('#1a1a1a');
-      ctx.setFontSize(13);
-      ctx.setTextAlign('left');
-      ctx.fillText('验收结果', 18, y);
-
-      y += 22;
-      ctx.setFontSize(12);
-      ctx.setFillStyle('#00B894');
-      ctx.fillText('通过 ' + s.passed + ' 项', 18, y);
-      ctx.setFillStyle('#D63031');
-      ctx.fillText('有问题 ' + s.problem + ' 项', 105, y);
-      ctx.setFillStyle('#F39C12');
-      ctx.fillText('不确定 ' + s.uncertain + ' 项', 200, y);
-
-      // 通过率
-      y += 26;
-      ctx.setFillStyle('#1a1a1a');
-      ctx.setFontSize(12);
-      ctx.fillText('通过率 ' + s.passRate + '%', 18, y);
-
-      // 通过率进度条
-      y += 12;
-      var barWidth = width - 36;
-      ctx.setFillStyle('#f0f0f0');
-      ctx.fillRect(18, y, barWidth, 6);
-      ctx.setFillStyle('#00B894');
-      ctx.fillRect(18, y, barWidth * s.passRate / 100, 6);
-
-      // 问题项详情
-      var problemItems = that.data.problemItems || [];
-      if (problemItems.length > 0) {
-        y += 24;
-        ctx.setFillStyle('#1a1a1a');
-        ctx.setFontSize(13);
-        ctx.setTextAlign('left');
-        ctx.fillText('问题项详情', 18, y);
-
-        ctx.setFillStyle('#D63031');
-        ctx.setFontSize(10);
-        ctx.setTextAlign('right');
-        ctx.fillText(problemItems.length + '项', width - 18, y);
-
-        y += 5;
-        ctx.setStrokeStyle('#f5f5f5');
-        ctx.setLineWidth(1);
-        ctx.beginPath();
-        ctx.moveTo(18, y);
-        ctx.lineTo(width - 18, y);
-        ctx.stroke();
-
-        // 列表（最多显示 5 个）
-        var maxShow = 5;
-        var showItems = problemItems.slice(0, maxShow);
-        y += 16;
-        ctx.setFontSize(11);
-        for (var i = 0; i < showItems.length; i++) {
-          var item = showItems[i];
-          // 序号圆点
-          ctx.setFillStyle('#D63031');
-          ctx.beginPath();
-          ctx.arc(26, y - 4, 6, 0, 2 * Math.PI);
-          ctx.fill();
-          ctx.setFillStyle('#ffffff');
-          ctx.setFontSize(9);
-          ctx.setTextAlign('center');
-          ctx.fillText(String(i + 1), 26, y - 1);
-
-          // 名称（超长截断）
-          var name = item.name || '';
-          ctx.setFillStyle('#1a1a1a');
-          ctx.setFontSize(11);
-          ctx.setTextAlign('left');
-          var maxNameWidth = width - 50;
-          while (ctx.measureText(name).width > maxNameWidth && name.length > 1) {
-            name = name.substring(0, name.length - 1);
-          }
-          if (name !== (item.name || '')) {
-            name = name.substring(0, name.length - 1) + '…';
-          }
-          ctx.fillText(name, 38, y);
-
-          y += 18;
-        }
-        // 超过限制提示
-        if (problemItems.length > maxShow) {
-          ctx.setFillStyle('#999999');
-          ctx.setFontSize(10);
-          ctx.setTextAlign('left');
-          ctx.fillText('…等共 ' + problemItems.length + ' 项', 18, y);
-          y += 14;
-        }
-      }
-
-      // 小程序码区域
-      y += 24;
-      var qrSize = 55;
-      var qrX = (width - qrSize) / 2;
-
-      if (that.data.qrCodePath) {
-        ctx.drawImage(that.data.qrCodePath, qrX, y, qrSize, qrSize);
-      } else {
-        ctx.setFillStyle('#f5f5f5');
-        ctx.fillRect(qrX, y, qrSize, qrSize);
-        ctx.setFillStyle('#cccccc');
-        ctx.setFontSize(10);
-        ctx.setTextAlign('center');
-        ctx.fillText('小程序码', qrX + qrSize / 2, y + qrSize / 2 + 4);
-      }
-
-      // 扫码提示
-      ctx.setFillStyle('#666666');
-      ctx.setFontSize(10);
-      ctx.fillText('扫码查看详细验收结果', width / 2, y + qrSize + 14);
-
-      // 底部品牌
-      ctx.setFillStyle('#cccccc');
-      ctx.setFontSize(10);
-      ctx.fillText('装明白 —— 你的装修陪伴者', width / 2, height - 18);
-
-      // 绘制完成后截图
-      ctx.draw(false, function() {
-        setTimeout(function() {
-          wx.canvasToTempFilePath({
-            canvasId: 'posterCanvas',
-            x: 0,
-            y: 0,
-            width: width,
-            height: height,
-            destWidth: width * 2,
-            destHeight: height * 2,
-            success: function(res) {
-              that.setData({
-                posterGenerating: false,
-                posterTempPath: res.tempFilePath
-              });
-            },
-            fail: function(err) {
-              console.error('canvasToTempFilePath fail:', err);
-              that.setData({ posterGenerating: false });
-              wx.showToast({ title: '海报生成失败', icon: 'none' });
-            }
-          }, that);
-        }, 300);
-      });
-    }, 100);
+    if (that.data.showPosterModal) return;
+    that.setData({ showPosterModal: true });
   },
 
   // 关闭海报弹窗
@@ -418,89 +235,65 @@ Page({
     this.setData({ showPosterModal: false });
   },
 
-  // 保存海报到相册
-  savePosterToAlbum: function() {
+  // 长按小程序码可预览大图
+  previewPosterImage: function() {
     var that = this;
-    wx.showLoading({ title: '保存中...' });
-    
-    wx.saveImageToPhotosAlbum({
-      filePath: that.data.posterTempPath,
-      success: function() {
-        wx.hideLoading();
-        wx.showToast({ title: '已保存到相册', icon: 'success' });
-        that.setData({ showPosterModal: false });
-      },
-      fail: function(err) {
-        wx.hideLoading();
-        if (err.errMsg.indexOf('auth deny') !== -1 || err.errMsg.indexOf('authorize') !== -1) {
-          // 用户拒绝授权，引导开启
-          wx.showModal({
-            title: '提示',
-            content: '需要您授权保存到相册的权限',
-            confirmText: '去设置',
-            success: function(res) {
-              if (res.confirm) {
-                wx.openSetting();
-              }
-            }
-          });
-        } else {
-          wx.showToast({ title: '保存失败', icon: 'none' });
-        }
-      }
-    });
+    if (!that.data.qrCodePath) return;
+    wx.previewImage({ urls: [that.data.qrCodePath] });
   },
 
-  // 分享海报给好友
-  sharePosterToFriend: function() {
+  // 保存海报到相册（直接保存小程序码图片）
+  savePosterToAlbum: function() {
     var that = this;
-    // 先上传到云存储获取临时链接
-    wx.showLoading({ title: '准备分享...' });
-    
-    wx.cloud.uploadFile({
-      cloudPath: 'posters/report_' + Date.now() + '.png',
-      filePath: that.data.posterTempPath,
-      success: function(res) {
-        wx.hideLoading();
-        // 获取临时链接
-        wx.cloud.getTempFileURL({
-          fileList: [res.fileID],
-          success: function(urlRes) {
-            if (urlRes.fileList && urlRes.fileList.length > 0) {
-              var url = urlRes.fileList[0].tempFileURL;
-              // 使用微信分享图片功能
-              wx.showModal({
-                title: '分享给好友',
-                content: '海报已生成，您可以长按图片保存或分享给好友',
-                showCancel: false,
-                confirmText: '知道了'
-              });
-              // 预览图片，用户可以长按保存
-              wx.previewImage({
-                urls: [url]
-              });
-              that.setData({ showPosterModal: false });
-            }
-          },
-          fail: function() {
+    var imgPath = that.data.qrCodePath;
+    if (!imgPath) {
+      wx.showToast({ title: '小程序码加载中', icon: 'none' });
+      return;
+    }
+
+    // 先检查 / 申请相册权限
+    wx.authorize({
+      scope: 'scope.writePhotosAlbum',
+      success: function() {
+        wx.showLoading({ title: '保存中...' });
+        wx.saveImageToPhotosAlbum({
+          filePath: imgPath,
+          success: function() {
             wx.hideLoading();
-            // 降级：直接预览本地图片
-            wx.previewImage({
-              urls: [that.data.posterTempPath]
-            });
-            that.setData({ showPosterModal: false });
+            wx.showToast({ title: '已保存到相册', icon: 'success' });
+          },
+          fail: function(err) {
+            wx.hideLoading();
+            console.error('saveImageToPhotosAlbum fail:', err);
+            wx.showToast({ title: '保存失败', icon: 'none' });
           }
         });
       },
       fail: function() {
-        wx.hideLoading();
-        // 降级：直接预览本地图片
-        wx.previewImage({
-          urls: [that.data.posterTempPath]
+        // 用户拒绝授权，引导去设置
+        wx.showModal({
+          title: '需要您的授权',
+          content: '保存图片到相册需要您授权"保存到相册"权限',
+          confirmText: '去设置',
+          success: function(res) {
+            if (res.confirm) {
+              wx.openSetting();
+            }
+          }
         });
-        that.setData({ showPosterModal: false });
       }
     });
+  },
+
+  // 分享海报给好友（预览图片让用户长按分享）
+  sharePosterToFriend: function() {
+    var that = this;
+    var imgPath = that.data.qrCodePath;
+    if (!imgPath) {
+      wx.showToast({ title: '小程序码加载中', icon: 'none' });
+      return;
+    }
+    wx.previewImage({ urls: [imgPath] });
   },
 
   onShareAppMessage: function() {
