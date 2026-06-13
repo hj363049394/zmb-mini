@@ -79,7 +79,7 @@ module.exports = {
     },
 
     // ===== Stage3 面子工程 (stageIndex: 2) =====
-    // 木工
+    // 木工（含吊顶）
     {
       trade: '木工',
       subId: 'sub_mg',
@@ -87,7 +87,8 @@ module.exports = {
       subIndex: 0,
       hasChecklist: true,
       itemCount: 10,
-      optional: true
+      optional: true,
+      note: '含吊顶龙骨/石膏板/窗帘盒，行业标准先吊顶再贴砖'
     },
     // 油漆
     {
@@ -100,7 +101,7 @@ module.exports = {
     },
 
     // ===== Stage4 安装工程 (stageIndex: 3) =====
-    // 安装 — 聚合了Stage4的6个子阶段为1个验收Tab
+    // 安装 — 聚合了Stage4的7个子阶段为1个验收Tab
     {
       trade: '安装',
       subId: null,
@@ -109,9 +110,9 @@ module.exports = {
       hasChecklist: true,
       itemCount: 8,
       isAggregated: true,
-      aggregatedFrom: ['sub_dd', 'sub_cg', 'sub_men', 'sub_db', 'sub_dj', 'sub_wy'],
-      aggregatedNames: ['吊顶安装', '橱柜安装', '木门安装', '地板安装', '灯具安装', '卫浴安装'],
-      note: 'Stage4的6个子阶段合并为一个"安装"验收Tab'
+      aggregatedFrom: ['sub_cg', 'sub_men', 'sub_db', 'sub_kg', 'sub_dj', 'sub_wy', 'sub_cl'],
+      aggregatedNames: ['橱柜安装', '木门安装', '地板安装', '开关插座安装', '灯具安装', '卫浴安装', '窗帘安装'],
+      note: 'Stage4的7个子阶段合并为一个"安装"验收Tab'
     },
 
     // ===== Stage5 收尾入住 (stageIndex: 4) =====

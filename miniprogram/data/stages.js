@@ -63,7 +63,7 @@ module.exports = {
       icon: '🎨',
       order: 3,
       sub_stages: [
-        { id: 'sub_mg', name: '木工', icon: '🪚', optional: true, desc: '无吊顶无定制柜可跳过' },
+        { id: 'sub_mg', name: '木工', icon: '🪚', optional: true, desc: '含吊顶龙骨/石膏板/窗帘盒，无吊顶无定制柜可跳过' },
         { id: 'sub_yq', name: '油漆', icon: '🖌️', optional: false }
       ]
     },
@@ -73,12 +73,13 @@ module.exports = {
       icon: '🔧',
       order: 4,
       sub_stages: [
-        { id: 'sub_dd', name: '吊顶安装', icon: '💡', optional: false },
         { id: 'sub_cg', name: '橱柜安装', icon: '🗄️', optional: false },
         { id: 'sub_men', name: '木门安装', icon: '🚪', optional: false },
         { id: 'sub_db', name: '地板安装', icon: '🪵', optional: false },
+        { id: 'sub_kg', name: '开关插座安装', icon: '🔌', optional: false },
         { id: 'sub_dj', name: '灯具安装', icon: '💡', optional: false },
-        { id: 'sub_wy', name: '卫浴安装', icon: '🚿', optional: false }
+        { id: 'sub_wy', name: '卫浴安装', icon: '🚿', optional: false },
+        { id: 'sub_cl', name: '窗帘安装', icon: '🪟', optional: false }
       ]
     },
     {
