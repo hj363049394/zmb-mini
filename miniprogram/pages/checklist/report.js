@@ -14,6 +14,7 @@ Page({
     showPosterModal: false,
     posterTempPath: '',
     qrCodePath: '',
+    canvasVisible: false,
     loading: false
   },
 
@@ -223,7 +224,7 @@ Page({
   shareReport: function() {
     var that = this;
     if (that.data.posterGenerating) return;
-    that.setData({ posterGenerating: false, showPosterModal: false, posterTempPath: '' });
+    that.setData({ posterGenerating: false, showPosterModal: false, posterTempPath: '', canvasVisible: true });
     wx.showLoading({ title: '生成海报中...' });
 
     var ctx = wx.createCanvasContext('posterCanvas', this);
@@ -289,21 +290,28 @@ Page({
     ctx.setFillStyle('#00B894');
     ctx.fillRect(20, y, barWidth * s.passRate / 100, 8);
 
-    // 小程序码占位
+    // 小程序码区域
     y += 30;
     var qrSize = 80;
     var qrX = (width - qrSize) / 2;
-    ctx.setFillStyle('#f5f5f5');
-    ctx.fillRect(qrX, y, qrSize, qrSize);
-    ctx.setFillStyle('#cccccc');
-    ctx.setFontSize(10);
-    ctx.setTextAlign('center');
-    ctx.fillText('小程序码', qrX + qrSize / 2, y + qrSize / 2 + 4);
+
+    // 绘制小程序码（如果有真实图片）
+    if (that.data.qrCodePath) {
+      ctx.drawImage(that.data.qrCodePath, qrX, y, qrSize, qrSize);
+    } else {
+      // 占位框
+      ctx.setFillStyle('#f5f5f5');
+      ctx.fillRect(qrX, y, qrSize, qrSize);
+      ctx.setFillStyle('#cccccc');
+      ctx.setFontSize(10);
+      ctx.setTextAlign('center');
+      ctx.fillText('小程序码', qrX + qrSize / 2, y + qrSize / 2 + 4);
+    }
 
     // 扫码提示
     ctx.setFillStyle('#666666');
     ctx.setFontSize(11);
-    ctx.fillText('扫码查看详细验收结果', width / 2, y + qrSize + 18);
+    ctx.fillText('扫码查看详细验收结果', width / 2, y + qrSize + 16);
 
     // 底部品牌
     ctx.setFillStyle('#cccccc');
@@ -312,7 +320,7 @@ Page({
 
     // 绘制到Canvas
     ctx.draw(false, function() {
-      // 等待绘制完成
+      // 等待绘制完成后再截图
       setTimeout(function() {
         wx.canvasToTempFilePath({
           canvasId: 'posterCanvas',
@@ -324,20 +332,22 @@ Page({
           destHeight: height * 2,
           success: function(res) {
             wx.hideLoading();
+            // 截图完成，隐藏Canvas，显示弹框
             that.setData({
               posterGenerating: false,
               posterTempPath: res.tempFilePath,
-              showPosterModal: true
+              showPosterModal: true,
+              canvasVisible: false
             });
           },
           fail: function(err) {
             console.error('canvasToTempFilePath fail:', err);
             wx.hideLoading();
-            that.setData({ posterGenerating: false });
+            that.setData({ posterGenerating: false, canvasVisible: false });
             wx.showToast({ title: '海报生成失败', icon: 'none' });
           }
         }, that);
-      }, 500);
+      }, 600);
     });
   },
 

@@ -136,7 +136,7 @@
   </view>
 
   <!-- 海报Canvas -->
-  <canvas canvas-id="posterCanvas" class="poster-canvas"></canvas>
+  <canvas canvas-id="posterCanvas" class="poster-canvas {{canvasVisible ? 'canvas-visible' : ''}}"></canvas>
 
   <!-- 海报预览弹窗 -->
   <view class="poster-modal" wx:if="{{showPosterModal}}" catchtap="closePosterModal">
