@@ -223,58 +223,48 @@ Page({
       return;
     }
 
-    // 先申请相册权限
-    wx.authorize({
-      scope: 'scope.writePhotosAlbum',
-      success: function() {
-        // 本地包内路径（/images/zmb.png）需要先转成真实文件路径
-        if (imgPath.indexOf('/') === 0 && imgPath.indexOf('http') !== 0) {
-          wx.showLoading({ title: '准备中...' });
-          wx.getImageInfo({
-            src: imgPath,
-            success: function(res) {
-              wx.hideLoading();
-              // getImageInfo 返回的 res.path 是可用的本地文件路径
-              that._doSaveImage(res.path);
-            },
-            fail: function(err) {
-              wx.hideLoading();
-              console.error('getImageInfo 失败:', err);
-              wx.showToast({ title: '获取图片失败', icon: 'none' });
-            }
-          });
-        } else {
-          that._doSaveImage(imgPath);
+    // 本地包内路径（/images/zmb.png）需要先转成真实文件路径
+    if (imgPath.indexOf('/') === 0 && imgPath.indexOf('http') !== 0) {
+      wx.getImageInfo({
+        src: imgPath,
+        success: function(res) {
+          // getImageInfo 返回的 res.path 是可用的本地文件路径
+          that._saveLocalImage(res.path);
+        },
+        fail: function(err) {
+          console.error('getImageInfo 失败:', err);
+          wx.showToast({ title: '获取图片失败', icon: 'none' });
         }
-      },
-      fail: function() {
-        wx.showModal({
-          title: '需要您的授权',
-          content: '保存图片到相册需要您授权"保存到相册"权限',
-          confirmText: '去设置',
-          success: function(res) {
-            if (res.confirm) {
-              wx.openSetting();
-            }
-          }
-        });
-      }
-    });
+      });
+    } else {
+      that._saveLocalImage(imgPath);
+    }
   },
 
-  // 实际执行保存
-  _doSaveImage: function(filePath) {
-    wx.showLoading({ title: '保存中...' });
+  // 保存本地文件路径到相册（处理权限）
+  _saveLocalImage: function(filePath) {
     wx.saveImageToPhotosAlbum({
       filePath: filePath,
       success: function() {
-        wx.hideLoading();
         wx.showToast({ title: '已保存到相册', icon: 'success' });
       },
       fail: function(err) {
-        wx.hideLoading();
         console.error('saveImageToPhotosAlbum fail:', err);
-        wx.showToast({ title: '保存失败', icon: 'none' });
+        // 权限被拒绝，引导去设置
+        if (err.errMsg && (err.errMsg.indexOf('auth') !== -1 || err.errMsg.indexOf('deny') !== -1 || err.errMsg.indexOf('authorize') !== -1)) {
+          wx.showModal({
+            title: '需要您的授权',
+            content: '保存图片到相册需要您授权"保存到相册"权限',
+            confirmText: '去设置',
+            success: function(res) {
+              if (res.confirm) {
+                wx.openSetting();
+              }
+            }
+          });
+        } else {
+          wx.showToast({ title: '保存失败', icon: 'none' });
+        }
       }
     });
   },
