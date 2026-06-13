@@ -161,13 +161,20 @@ Page({
   },
 
   // 加载小程序码
-  _loadQRCode: function() {
+  _loadQRCode: function(retryCount) {
     var that = this;
     var app = getApp();
+    retryCount = retryCount || 0;
 
-    // 先检查本地缓存
-    var cachedQR = wx.getStorageSync('wxacode_path');
-    if (cachedQR) {
+    // 清理旧的临时路径缓存（重启后会失效）
+    var oldCache = wx.getStorageSync('wxacode_path');
+    if (oldCache) {
+      wx.removeStorageSync('wxacode_path');
+    }
+
+    // 优先用缓存的 https URL（2小时内有效，不会失效）
+    var cachedQR = wx.getStorageSync('wxacode_url');
+    if (cachedQR && cachedQR.indexOf('http') === 0) {
       that.setData({ qrCodePath: cachedQR });
       return;
     }
@@ -175,21 +182,41 @@ Page({
     // 调用云函数生成小程序码
     app.callCloudFunction('getWXACode', {}).then(function(res) {
       if (res && res.code === 0 && res.fileID) {
-        // 云存储 fileID 需要先下载到本地临时路径（wx.getImageInfo 不支持 cloud 协议）
-        wx.cloud.downloadFile({
-          fileID: res.fileID,
-          success: function(downloadRes) {
-            var localPath = downloadRes.tempFilePath;
-            wx.setStorageSync('wxacode_path', localPath);
-            that.setData({ qrCodePath: localPath });
+        // 优先用 getTempFileURL 拿 https URL（image 元素可直接显示）
+        wx.cloud.getTempFileURL({
+          fileList: [res.fileID],
+          success: function(urlRes) {
+            if (urlRes.fileList && urlRes.fileList.length > 0) {
+              var url = urlRes.fileList[0].tempFileURL;
+              wx.setStorageSync('wxacode_url', url);
+              that.setData({ qrCodePath: url });
+            }
           },
           fail: function(err) {
-            console.log('小程序码下载失败', err);
+            console.error('getTempFileURL 失败，降级 downloadFile', err);
+            // 降级：downloadFile 到本地临时路径
+            wx.cloud.downloadFile({
+              fileID: res.fileID,
+              success: function(downloadRes) {
+                that.setData({ qrCodePath: downloadRes.tempFilePath });
+              },
+              fail: function(err2) {
+                console.error('downloadFile 也失败', err2);
+              }
+            });
           }
         });
+      } else {
+        console.error('getWXACode 返回异常', res);
+        if (retryCount < 2) {
+          setTimeout(function() { that._loadQRCode(retryCount + 1); }, 1000);
+        }
       }
     }).catch(function(err) {
-      console.log('小程序码加载失败', err);
+      console.error('getWXACode 调用失败', err);
+      if (retryCount < 2) {
+        setTimeout(function() { that._loadQRCode(retryCount + 1); }, 1000);
+      }
     });
   },
 
@@ -242,7 +269,7 @@ Page({
     wx.previewImage({ urls: [that.data.qrCodePath] });
   },
 
-  // 保存海报到相册（直接保存小程序码图片）
+  // 保存海报到相册（小程序码图片）
   savePosterToAlbum: function() {
     var that = this;
     var imgPath = that.data.qrCodePath;
@@ -251,26 +278,29 @@ Page({
       return;
     }
 
-    // 先检查 / 申请相册权限
+    // 先申请相册权限
     wx.authorize({
       scope: 'scope.writePhotosAlbum',
       success: function() {
-        wx.showLoading({ title: '保存中...' });
-        wx.saveImageToPhotosAlbum({
-          filePath: imgPath,
-          success: function() {
-            wx.hideLoading();
-            wx.showToast({ title: '已保存到相册', icon: 'success' });
-          },
-          fail: function(err) {
-            wx.hideLoading();
-            console.error('saveImageToPhotosAlbum fail:', err);
-            wx.showToast({ title: '保存失败', icon: 'none' });
-          }
-        });
+        // 如果是 https URL，先下载到本地临时路径（saveImage 不支持网络图）
+        if (imgPath.indexOf('http') === 0) {
+          wx.showLoading({ title: '下载中...' });
+          wx.downloadFile({
+            url: imgPath,
+            success: function(res) {
+              wx.hideLoading();
+              that._doSaveImage(res.tempFilePath);
+            },
+            fail: function() {
+              wx.hideLoading();
+              wx.showToast({ title: '下载失败', icon: 'none' });
+            }
+          });
+        } else {
+          that._doSaveImage(imgPath);
+        }
       },
       fail: function() {
-        // 用户拒绝授权，引导去设置
         wx.showModal({
           title: '需要您的授权',
           content: '保存图片到相册需要您授权"保存到相册"权限',
@@ -281,6 +311,23 @@ Page({
             }
           }
         });
+      }
+    });
+  },
+
+  // 实际执行保存
+  _doSaveImage: function(filePath) {
+    wx.showLoading({ title: '保存中...' });
+    wx.saveImageToPhotosAlbum({
+      filePath: filePath,
+      success: function() {
+        wx.hideLoading();
+        wx.showToast({ title: '已保存到相册', icon: 'success' });
+      },
+      fail: function(err) {
+        wx.hideLoading();
+        console.error('saveImageToPhotosAlbum fail:', err);
+        wx.showToast({ title: '保存失败', icon: 'none' });
       }
     });
   },
