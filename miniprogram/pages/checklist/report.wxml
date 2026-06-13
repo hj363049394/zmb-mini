@@ -135,8 +135,8 @@
     <button class="btn-back" bindtap="backToProgress">返回进度页</button>
   </view>
 
-  <!-- 海报Canvas -->
-  <canvas canvas-id="posterCanvas" class="poster-canvas {{canvasVisible ? 'canvas-visible' : ''}}"></canvas>
+  <!-- 海报Canvas（z-index:0 在container下面，始终渲染但被覆盖） -->
+  <canvas canvas-id="posterCanvas" class="poster-canvas"></canvas>
 
   <!-- 海报预览弹窗 -->
   <view class="poster-modal" wx:if="{{showPosterModal}}" catchtap="closePosterModal">

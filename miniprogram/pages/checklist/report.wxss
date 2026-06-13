@@ -425,19 +425,15 @@
   background: #f5f5f5;
 }
 
-/* 海报Canvas（默认隐藏，生成时显示在视口内） */
+/* 海报Canvas（opacity:0.01 确保渲染但几乎不可见） */
 .poster-canvas {
   position: fixed;
-  left: -9999px;
-  top: -9999px;
+  left: 0;
+  top: 0;
   width: 300px;
   height: 400px;
-}
-
-/* Canvas 可见状态（生成海报时临时显示） */
-.canvas-visible {
-  left: -7500rpx;
-  top: 0;
+  opacity: 0.01;
+  pointer-events: none;
 }
 
 /* 海报预览弹窗 */
@@ -451,7 +447,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: 9999;
 }
 
 .poster-modal-content {

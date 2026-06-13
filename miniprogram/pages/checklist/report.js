@@ -14,7 +14,6 @@ Page({
     showPosterModal: false,
     posterTempPath: '',
     qrCodePath: '',
-    canvasVisible: false,
     loading: false
   },
 
@@ -224,10 +223,10 @@ Page({
   shareReport: function() {
     var that = this;
     if (that.data.posterGenerating) return;
-    that.setData({ posterGenerating: false, showPosterModal: false, posterTempPath: '', canvasVisible: true });
+    that.setData({ posterGenerating: false, showPosterModal: false, posterTempPath: '' });
     wx.showLoading({ title: '生成海报中...' });
 
-    var ctx = wx.createCanvasContext('posterCanvas', this);
+    var ctx = wx.createCanvasContext('posterCanvas', that);
     var width = 300;
     var height = 400;
 
@@ -295,11 +294,9 @@ Page({
     var qrSize = 80;
     var qrX = (width - qrSize) / 2;
 
-    // 绘制小程序码（如果有真实图片）
     if (that.data.qrCodePath) {
       ctx.drawImage(that.data.qrCodePath, qrX, y, qrSize, qrSize);
     } else {
-      // 占位框
       ctx.setFillStyle('#f5f5f5');
       ctx.fillRect(qrX, y, qrSize, qrSize);
       ctx.setFillStyle('#cccccc');
@@ -318,9 +315,8 @@ Page({
     ctx.setFontSize(11);
     ctx.fillText('装明白 —— 你的装修陪伴者', width / 2, height - 20);
 
-    // 绘制到Canvas
+    // 绘制完成后截图
     ctx.draw(false, function() {
-      // 等待绘制完成后再截图
       setTimeout(function() {
         wx.canvasToTempFilePath({
           canvasId: 'posterCanvas',
@@ -332,22 +328,20 @@ Page({
           destHeight: height * 2,
           success: function(res) {
             wx.hideLoading();
-            // 截图完成，隐藏Canvas，显示弹框
             that.setData({
               posterGenerating: false,
               posterTempPath: res.tempFilePath,
-              showPosterModal: true,
-              canvasVisible: false
+              showPosterModal: true
             });
           },
           fail: function(err) {
             console.error('canvasToTempFilePath fail:', err);
             wx.hideLoading();
-            that.setData({ posterGenerating: false, canvasVisible: false });
+            that.setData({ posterGenerating: false });
             wx.showToast({ title: '海报生成失败', icon: 'none' });
           }
         }, that);
-      }, 600);
+      }, 500);
     });
   },
 
