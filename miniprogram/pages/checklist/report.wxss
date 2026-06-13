@@ -425,16 +425,16 @@
   background: #f5f5f5;
 }
 
-/* 海报Canvas（隐藏但保留在视口内，确保截图可用） */
+/* 海报Canvas（固定在页面底层，不可见但可截图） */
 .poster-canvas {
   position: fixed;
   left: 0;
   top: 0;
   width: 300px;
   height: 400px;
-  opacity: 0;
+  z-index: -999;
+  opacity: 0.01;
   pointer-events: none;
-  z-index: -1;
 }
 
 /* 海报预览弹窗 */
