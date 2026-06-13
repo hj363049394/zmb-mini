@@ -135,7 +135,12 @@
     <button class="btn-back" bindtap="backToProgress">返回进度页</button>
   </view>
 
-  <!-- 海报弹窗（view + image 直接显示，小程序码用 image） -->
+  <!-- 海报Canvas（用于生成海报图片，隐藏但保持渲染） -->
+  <view class="poster-canvas-wrap">
+    <canvas canvas-id="posterCanvas" class="poster-canvas-hidden"></canvas>
+  </view>
+
+  <!-- 海报弹窗（view + image 直接显示） -->
   <view class="poster-modal" wx:if="{{showPosterModal}}" catchtap="closePosterModal">
     <view class="poster-modal-content" catchtap="">
       <view class="poster-title">{{trade}}验收报告</view>
@@ -173,13 +178,12 @@
         class="poster-qr-img"
         src="/images/zmb.png"
         mode="aspectFit"
-        bindlongtap="previewPosterImage"
       ></image>
       <view class="poster-tip">扫码查看详细验收结果</view>
       <view class="poster-brand">装明白 —— 你的装修陪伴者</view>
 
       <view class="poster-actions">
-        <button class="poster-action-btn save-btn" bindtap="savePosterToAlbum">保存到相册</button>
+        <button class="poster-action-btn save-btn" bindtap="savePosterToAlbum" loading="{{posterSaving}}">{{posterSaving ? '保存中...' : '保存到相册'}}</button>
         <button class="poster-action-btn share-btn" bindtap="sharePosterToFriend">分享给好友</button>
       </view>
       <view class="poster-close-btn" bindtap="closePosterModal">✕</view>
