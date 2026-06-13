@@ -59,6 +59,7 @@
     <!-- 当前工种的状态提示 -->
     <view class="trade-status-hint" wx:if="{{tradeStates[currentTrade] === 'completed'}}">
       <text class="status-hint-text">该阶段已验收完成，可回看历史结果</text>
+      <view class="status-hint-action" bindtap="viewReport" data-trade="{{currentTrade}}">查看报告</view>
     </view>
 
     <!-- 快速验收模式 -->

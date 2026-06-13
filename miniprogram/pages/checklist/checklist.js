@@ -523,6 +523,14 @@ Page({
     }
   },
 
+  // 查看历史验收报告
+  viewReport: function(e) {
+    var trade = e.currentTarget.dataset.trade || this.data.currentTrade;
+    wx.navigateTo({
+      url: '/pages/checklist/report?trade=' + encodeURIComponent(trade)
+    });
+  },
+
   onBack: function() {
     this.saveResults();
     wx.switchTab({ url: '/pages/progress/index' });

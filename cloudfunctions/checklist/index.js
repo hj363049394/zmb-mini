@@ -13,6 +13,8 @@ exports.main = async (event, context) => {
       return await saveResult(openid, event);
     case "generateReport":
       return await generateReport(openid, event);
+    case "getReport":
+      return await getReport(openid, event);
     case "resetData":
       return await resetData(openid);
     default:
@@ -85,5 +87,25 @@ async function generateReport(openid, event) {
     return { code: 0, msg: "报告生成成功", report_id: res._id };
   } catch (e) {
     return { code: -1, msg: "报告生成失败", err: e };
+  }
+}
+
+async function getReport(openid, event) {
+  try {
+    const { trade } = event;
+    const res = await db.collection("inspection_reports")
+      .where({ openid, trade })
+      .orderBy("created_at", "desc")
+      .limit(1)
+      .get();
+
+    if (res.data && res.data.length > 0) {
+      return { code: 0, data: res.data[0] };
+    } else {
+      return { code: -1, msg: "暂无验收报告" };
+    }
+  } catch (e) {
+    if (e.errCode === -502005) return { code: -1, msg: "暂无验收报告" };
+    return { code: -1, msg: "获取报告失败", err: e };
   }
 }

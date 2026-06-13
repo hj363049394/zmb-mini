@@ -13,19 +13,109 @@ Page({
     posterGenerating: false,
     showPosterModal: false,
     posterTempPath: '',
-    qrCodePath: ''
+    qrCodePath: '',
+    loading: false
   },
 
   onLoad: function(options) {
+    var that = this;
+    var trade = options.trade || '';
+
+    // 场景1：从验收清单跳转，使用本地最新报告数据
     var reportData = wx.getStorageSync('latest_report');
-    if (!reportData) {
-      wx.showToast({ title: '无验收报告数据', icon: 'none' });
-      setTimeout(function() {
-        wx.switchTab({ url: '/pages/progress/index' });
-      }, 1500);
+    if (reportData) {
+      that._renderReport(reportData);
+      // 持久化到工种专属缓存（不清除 latest_report，供后续回看）
+      if (reportData.trade) {
+        wx.setStorageSync('checklist_report_' + reportData.trade, reportData);
+      }
+      that._loadQRCode();
       return;
     }
 
+    // 场景2：查看历史报告，通过 trade 参数加载
+    if (trade) {
+      // 先查本地工种专属缓存
+      var cachedReport = wx.getStorageSync('checklist_report_' + trade);
+      if (cachedReport) {
+        that._renderReport(cachedReport);
+        that._loadQRCode();
+        return;
+      }
+      // 本地无缓存，从云端加载
+      that._loadReportFromCloud(trade);
+      return;
+    }
+
+    // 场景3：无数据
+    wx.showToast({ title: '无验收报告数据', icon: 'none' });
+    setTimeout(function() {
+      wx.switchTab({ url: '/pages/progress/index' });
+    }, 1500);
+  },
+
+  // 从云端加载历史报告
+  _loadReportFromCloud: function(trade) {
+    var that = this;
+    that.setData({ loading: true });
+    wx.showLoading({ title: '加载报告中...' });
+
+    var app = getApp();
+    app.callCloudFunction('checklist', {
+      type: 'getReport',
+      trade: trade
+    }).then(function(res) {
+      wx.hideLoading();
+      that.setData({ loading: false });
+
+      if (res && res.code === 0 && res.data) {
+        var cloudData = res.data;
+        // 将云端数据转换为报告页所需的格式
+        var reportData = {
+          trade: cloudData.trade,
+          check_mode: cloudData.check_mode,
+          report_date: cloudData.report_date,
+          summary: cloudData.summary || {},
+          items: [],
+          results: {},
+          problemPhotos: {},
+          problemRemarks: {},
+          ai_analysis: cloudData.ai_analysis || null
+        };
+
+        // 从 problem_items 还原数据
+        var problemItems = cloudData.problem_items || [];
+        for (var i = 0; i < problemItems.length; i++) {
+          var pi = problemItems[i];
+          reportData.items.push({ id: pi.item_id, name: pi.name });
+          reportData.results[pi.item_id] = 'problem';
+          if (pi.note) reportData.problemRemarks[pi.item_id] = pi.note;
+          if (pi.photos) reportData.problemPhotos[pi.item_id] = pi.photos;
+        }
+
+        // 缓存到本地
+        wx.setStorageSync('checklist_report_' + trade, reportData);
+        that._renderReport(reportData);
+        that._loadQRCode();
+      } else {
+        wx.showToast({ title: '暂无验收报告', icon: 'none' });
+        setTimeout(function() {
+          wx.navigateBack();
+        }, 1500);
+      }
+    }).catch(function(err) {
+      wx.hideLoading();
+      that.setData({ loading: false });
+      console.log('云端加载报告失败', err);
+      wx.showToast({ title: '加载失败', icon: 'none' });
+      setTimeout(function() {
+        wx.navigateBack();
+      }, 1500);
+    });
+  },
+
+  // 渲染报告数据到页面
+  _renderReport: function(reportData) {
     var modeText = reportData.check_mode === 'quick' ? '快速验收' : '详细验收';
     var total = reportData.summary.passed + reportData.summary.problem + reportData.summary.uncertain;
     var passRate = total > 0 ? Math.round((reportData.summary.passed / total) * 1000) / 10 : 0;
@@ -68,9 +158,6 @@ Page({
       aiAnalysis: reportData.ai_analysis || null,
       aiAvailable: !!reportData.ai_analysis
     });
-
-    // 预加载小程序码
-    this._loadQRCode();
   },
 
   // 加载小程序码
@@ -360,8 +447,6 @@ Page({
 
   // 返回进度页
   backToProgress: function() {
-    // 清除报告缓存
-    wx.removeStorageSync('latest_report');
     wx.switchTab({ url: '/pages/progress/index' });
   }
 });
