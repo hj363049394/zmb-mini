@@ -129,7 +129,7 @@
 
   <!-- 底部操作按钮 -->
   <view class="bottom-actions">
-    <button class="btn-share" bindtap="shareReport" loading="{{posterGenerating}}">
+    <button class="btn-share" bindtap="shareReport" loading="{{posterGenerating}}" wx:if="{{false}}">
       {{posterGenerating ? '生成中...' : '分享验收报告'}}
     </button>
     <button class="btn-back" bindtap="backToProgress">返回进度页</button>
