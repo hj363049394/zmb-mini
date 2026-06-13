@@ -209,60 +209,25 @@ Page({
 
   // 长按小程序码可预览大图
   previewPosterImage: function() {
-    wx.previewImage({ urls: ['/images/zmb.png'] });
+    wx.previewImage({ urls: ['/images/zmb.png'], current: '/images/zmb.png' });
   },
 
-  // 保存海报到相册（小程序码图片）
+  // 保存海报到相册（预览图片，长按保存到相册）
   savePosterToAlbum: function() {
-    var that = this;
-    wx.showLoading({ title: '准备中...' });
-
-    // 包内图片需要先通过 getImageInfo 获取真实文件路径
-    wx.getImageInfo({
-      src: '/images/zmb.png',
-      success: function(res) {
-        wx.hideLoading();
-        that._saveLocalImage(res.path);
-      },
-      fail: function(err) {
-        wx.hideLoading();
-        console.error('getImageInfo 失败:', err);
-        wx.showToast({ title: '获取图片失败', icon: 'none' });
-      }
-    });
+    wx.previewImage({ urls: ['/images/zmb.png'], current: '/images/zmb.png' });
   },
 
-  // 保存本地文件路径到相册（处理权限）
-  _saveLocalImage: function(filePath) {
-    wx.saveImageToPhotosAlbum({
-      filePath: filePath,
-      success: function() {
-        wx.showToast({ title: '已保存到相册', icon: 'success' });
-      },
-      fail: function(err) {
-        console.error('saveImageToPhotosAlbum fail:', err);
-        // 权限被拒绝，引导去设置
-        if (err.errMsg && (err.errMsg.indexOf('auth') !== -1 || err.errMsg.indexOf('deny') !== -1 || err.errMsg.indexOf('authorize') !== -1)) {
-          wx.showModal({
-            title: '需要您的授权',
-            content: '保存图片到相册需要您授权"保存到相册"权限',
-            confirmText: '去设置',
-            success: function(res) {
-              if (res.confirm) {
-                wx.openSetting();
-              }
-            }
-          });
-        } else {
-          wx.showToast({ title: '保存失败', icon: 'none' });
-        }
-      }
-    });
-  },
-
-  // 分享海报给好友（预览图片让用户长按分享）
+  // 分享海报给好友（预览图片，长按分享）
   sharePosterToFriend: function() {
-    wx.previewImage({ urls: ['/images/zmb.png'] });
+    wx.showModal({
+      title: '分享给好友',
+      content: '已打开小程序码图片，长按图片即可保存或转发给好友',
+      showCancel: false,
+      confirmText: '知道了',
+      success: function() {
+        wx.previewImage({ urls: ['/images/zmb.png'], current: '/images/zmb.png' });
+      }
+    });
   },
 
   onShareAppMessage: function() {

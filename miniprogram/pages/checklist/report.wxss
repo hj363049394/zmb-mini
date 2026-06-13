@@ -576,6 +576,8 @@
   height: 110px;
   display: block;
   margin: 0 auto;
+  background: #f8f8f8;
+  border-radius: 6px;
 }
 
 .poster-qr-placeholder {
