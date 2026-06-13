@@ -240,6 +240,8 @@ Page({
         // ignore parse errors
       }
     }
+    // 恢复数据后重新加载items，确保照片等数据正确绑定到验收项上
+    this.loadChecklist();
   },
 
   saveResults: function() {
@@ -428,8 +430,12 @@ Page({
 
     this.saveResults();
 
-    // 推进进度：使用映射表推进到下一个子阶段
-    this.advanceProgress(this.data.currentTrade);
+    // 只有当所有项都已勾选时才推进进度（有未勾选项说明用户还没验完）
+    var totalItems = this.data.totalItems || this.data.items.length;
+    var checkedCount = this.data.summary.checked || 0;
+    if (checkedCount >= totalItems) {
+      this.advanceProgress(this.data.currentTrade);
+    }
 
     // 构建问题项列表
     var problemItemsList = [];

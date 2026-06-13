@@ -135,8 +135,8 @@
     <button class="btn-back" bindtap="backToProgress">返回进度页</button>
   </view>
 
-  <!-- 海报Canvas（隐藏，使用旧API兼容性更好） -->
-  <canvas canvas-id="posterCanvas" id="posterCanvas" class="poster-canvas"></canvas>
+  <!-- 海报Canvas（Canvas 2D，用于生成海报） -->
+  <canvas type="2d" id="posterCanvas" class="poster-canvas"></canvas>
 
   <!-- 海报预览弹窗 -->
   <view class="poster-modal" wx:if="{{showPosterModal}}" catchtap="closePosterModal">
