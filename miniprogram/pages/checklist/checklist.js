@@ -10,7 +10,7 @@ Page({
     // 每个tab的状态: 'current' | 'available' | 'completed' | 'locked'
     tradeStates: {},
     tradeIcons: {
-      '水电': '💡', '防水': '🚿', '瓦工': '🧱',
+      '封窗': '🪟', '水电': '💡', '防水': '🚿', '瓦工': '🧱',
       '木工': '🪚', '油漆': '🎨', '安装': '🔧'
     },
     items: [],
@@ -26,9 +26,10 @@ Page({
     totalItems: 0,
     isPrepStage: false,
     coreSummary: [
-      { trade: '水电', count: 7 }, { trade: '防水', count: 5 },
-      { trade: '瓦工', count: 6 }, { trade: '木工', count: 5 },
-      { trade: '油漆', count: 5 }, { trade: '安装', count: 4 }
+      { trade: '封窗', count: 6 }, { trade: '水电', count: 7 },
+      { trade: '防水', count: 5 }, { trade: '瓦工', count: 6 },
+      { trade: '木工', count: 5 }, { trade: '油漆', count: 5 },
+      { trade: '安装', count: 4 }
     ]
   },
 

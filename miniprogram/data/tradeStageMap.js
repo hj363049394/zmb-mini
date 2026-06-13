@@ -40,15 +40,15 @@ module.exports = {
       note: 'second_only, 暂无验收标准，V1.4待补充',
       secondOnly: true
     },
-    // 换窗 - 仅二手房
+    // 封窗 — 通用（毛坯房+二手房都需要）
     {
-      trade: '换窗',
-      subId: 'sub_hc',
+      trade: '封窗',
+      subId: 'sub_fc',
       stageIndex: 1,
       subIndex: 1,
-      hasChecklist: false,
-      note: 'second_only, 暂无验收标准，V1.4待补充',
-      secondOnly: true
+      hasChecklist: true,
+      itemCount: 10,
+      note: '阳台封闭/换窗，水电前完成'
     },
     // 水电
     {
