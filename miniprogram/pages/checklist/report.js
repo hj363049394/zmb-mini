@@ -164,7 +164,7 @@ Page({
   _loadQRCode: function() {
     var that = this;
     var app = getApp();
-    
+
     // 先检查本地缓存
     var cachedQR = wx.getStorageSync('wxacode_path');
     if (cachedQR) {
@@ -175,17 +175,21 @@ Page({
     // 调用云函数生成小程序码
     app.callCloudFunction('getWXACode', {}).then(function(res) {
       if (res && res.code === 0 && res.fileID) {
-        // 下载到本地临时文件
-        wx.getImageInfo({
-          src: res.fileID,
-          success: function(imgInfo) {
-            wx.setStorageSync('wxacode_path', imgInfo.path);
-            that.setData({ qrCodePath: imgInfo.path });
+        // 云存储 fileID 需要先下载到本地临时路径（wx.getImageInfo 不支持 cloud 协议）
+        wx.cloud.downloadFile({
+          fileID: res.fileID,
+          success: function(downloadRes) {
+            var localPath = downloadRes.tempFilePath;
+            wx.setStorageSync('wxacode_path', localPath);
+            that.setData({ qrCodePath: localPath });
+          },
+          fail: function(err) {
+            console.log('小程序码下载失败', err);
           }
         });
       }
     }).catch(function(err) {
-      console.log('小程序码加载失败，使用默认二维码', err);
+      console.log('小程序码加载失败', err);
     });
   },
 
@@ -227,8 +231,8 @@ Page({
 
     // 弹框 wx:if 挂载完成后再绘制 canvas（等下一帧）
     setTimeout(function() {
-      var width = 300;
-      var height = 560;
+      var width = 280;
+      var height = 500;
       var ctx = wx.createCanvasContext('posterCanvas', that);
 
       // 背景
@@ -237,127 +241,127 @@ Page({
 
       // 顶部色条
       ctx.setFillStyle('#FF6B35');
-      ctx.fillRect(0, 0, width, 6);
+      ctx.fillRect(0, 0, width, 5);
 
       // 标题
       ctx.setFillStyle('#1a1a1a');
-      ctx.setFontSize(18);
+      ctx.setFontSize(16);
       ctx.setTextAlign('center');
-      ctx.fillText(that.data.trade + '验收报告', width / 2, 40);
+      ctx.fillText(that.data.trade + '验收报告', width / 2, 32);
 
       // 日期和模式
       ctx.setFillStyle('#999999');
-      ctx.setFontSize(12);
-      ctx.fillText(that.data.reportDate + '  ·  ' + that.data.checkModeText, width / 2, 62);
+      ctx.setFontSize(11);
+      ctx.fillText(that.data.reportDate + '  ·  ' + that.data.checkModeText, width / 2, 50);
 
       // 分隔线
       ctx.setStrokeStyle('#f0f0f0');
       ctx.setLineWidth(1);
       ctx.beginPath();
-      ctx.moveTo(20, 78);
-      ctx.lineTo(width - 20, 78);
+      ctx.moveTo(18, 64);
+      ctx.lineTo(width - 18, 64);
       ctx.stroke();
 
       // 验收结果
       var s = that.data.summary;
-      var y = 100;
+      var y = 82;
 
       ctx.setFillStyle('#1a1a1a');
-      ctx.setFontSize(14);
-      ctx.setTextAlign('left');
-      ctx.fillText('验收结果', 20, y);
-
-      y += 26;
       ctx.setFontSize(13);
+      ctx.setTextAlign('left');
+      ctx.fillText('验收结果', 18, y);
+
+      y += 22;
+      ctx.setFontSize(12);
       ctx.setFillStyle('#00B894');
-      ctx.fillText('通过 ' + s.passed + ' 项', 20, y);
+      ctx.fillText('通过 ' + s.passed + ' 项', 18, y);
       ctx.setFillStyle('#D63031');
-      ctx.fillText('有问题 ' + s.problem + ' 项', 120, y);
+      ctx.fillText('有问题 ' + s.problem + ' 项', 105, y);
       ctx.setFillStyle('#F39C12');
-      ctx.fillText('不确定 ' + s.uncertain + ' 项', 220, y);
+      ctx.fillText('不确定 ' + s.uncertain + ' 项', 200, y);
 
       // 通过率
-      y += 30;
+      y += 26;
       ctx.setFillStyle('#1a1a1a');
-      ctx.setFontSize(13);
-      ctx.fillText('通过率 ' + s.passRate + '%', 20, y);
+      ctx.setFontSize(12);
+      ctx.fillText('通过率 ' + s.passRate + '%', 18, y);
 
       // 通过率进度条
-      y += 15;
-      var barWidth = width - 40;
+      y += 12;
+      var barWidth = width - 36;
       ctx.setFillStyle('#f0f0f0');
-      ctx.fillRect(20, y, barWidth, 8);
+      ctx.fillRect(18, y, barWidth, 6);
       ctx.setFillStyle('#00B894');
-      ctx.fillRect(20, y, barWidth * s.passRate / 100, 8);
+      ctx.fillRect(18, y, barWidth * s.passRate / 100, 6);
 
       // 问题项详情
       var problemItems = that.data.problemItems || [];
       if (problemItems.length > 0) {
-        y += 28;
+        y += 24;
         ctx.setFillStyle('#1a1a1a');
-        ctx.setFontSize(14);
+        ctx.setFontSize(13);
         ctx.setTextAlign('left');
-        ctx.fillText('问题项详情', 20, y);
+        ctx.fillText('问题项详情', 18, y);
 
         ctx.setFillStyle('#D63031');
-        ctx.setFontSize(11);
+        ctx.setFontSize(10);
         ctx.setTextAlign('right');
-        ctx.fillText(problemItems.length + '项', width - 20, y);
+        ctx.fillText(problemItems.length + '项', width - 18, y);
 
-        y += 6;
+        y += 5;
         ctx.setStrokeStyle('#f5f5f5');
         ctx.setLineWidth(1);
         ctx.beginPath();
-        ctx.moveTo(20, y);
-        ctx.lineTo(width - 20, y);
+        ctx.moveTo(18, y);
+        ctx.lineTo(width - 18, y);
         ctx.stroke();
 
         // 列表（最多显示 5 个）
         var maxShow = 5;
         var showItems = problemItems.slice(0, maxShow);
-        y += 20;
-        ctx.setFontSize(12);
+        y += 16;
+        ctx.setFontSize(11);
         for (var i = 0; i < showItems.length; i++) {
           var item = showItems[i];
           // 序号圆点
           ctx.setFillStyle('#D63031');
           ctx.beginPath();
-          ctx.arc(28, y - 4, 7, 0, 2 * Math.PI);
+          ctx.arc(26, y - 4, 6, 0, 2 * Math.PI);
           ctx.fill();
           ctx.setFillStyle('#ffffff');
-          ctx.setFontSize(10);
+          ctx.setFontSize(9);
           ctx.setTextAlign('center');
-          ctx.fillText(String(i + 1), 28, y - 1);
+          ctx.fillText(String(i + 1), 26, y - 1);
 
           // 名称（超长截断）
           var name = item.name || '';
           ctx.setFillStyle('#1a1a1a');
-          ctx.setFontSize(12);
+          ctx.setFontSize(11);
           ctx.setTextAlign('left');
-          var maxNameWidth = width - 60;
+          var maxNameWidth = width - 50;
           while (ctx.measureText(name).width > maxNameWidth && name.length > 1) {
             name = name.substring(0, name.length - 1);
           }
           if (name !== (item.name || '')) {
             name = name.substring(0, name.length - 1) + '…';
           }
-          ctx.fillText(name, 42, y);
+          ctx.fillText(name, 38, y);
 
-          y += 22;
+          y += 18;
         }
         // 超过限制提示
         if (problemItems.length > maxShow) {
           ctx.setFillStyle('#999999');
-          ctx.setFontSize(11);
+          ctx.setFontSize(10);
           ctx.setTextAlign('left');
-          ctx.fillText('…等共 ' + problemItems.length + ' 项', 20, y);
-          y += 16;
+          ctx.fillText('…等共 ' + problemItems.length + ' 项', 18, y);
+          y += 14;
         }
       }
 
       // 小程序码区域
-      y += 30;
-      var qrSize = 70;
+      y += 24;
+      var qrSize = 55;
       var qrX = (width - qrSize) / 2;
 
       if (that.data.qrCodePath) {
@@ -373,13 +377,13 @@ Page({
 
       // 扫码提示
       ctx.setFillStyle('#666666');
-      ctx.setFontSize(11);
-      ctx.fillText('扫码查看详细验收结果', width / 2, y + qrSize + 16);
+      ctx.setFontSize(10);
+      ctx.fillText('扫码查看详细验收结果', width / 2, y + qrSize + 14);
 
       // 底部品牌
       ctx.setFillStyle('#cccccc');
-      ctx.setFontSize(11);
-      ctx.fillText('装明白 —— 你的装修陪伴者', width / 2, height - 20);
+      ctx.setFontSize(10);
+      ctx.fillText('装明白 —— 你的装修陪伴者', width / 2, height - 18);
 
       // 绘制完成后截图
       ctx.draw(false, function() {
