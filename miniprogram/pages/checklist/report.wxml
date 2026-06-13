@@ -1,0 +1,152 @@
+<view class="container">
+  <!-- 顶部验收信息 -->
+  <view class="report-header">
+    <view class="report-title">{{trade}}验收报告</view>
+    <view class="report-meta">
+      <text class="report-date">{{reportDate}}</text>
+      <text class="report-mode-tag {{checkMode === 'quick' ? 'mode-quick' : 'mode-detailed'}}">{{checkModeText}}</text>
+    </view>
+  </view>
+
+  <!-- 总体结果卡片 -->
+  <view class="result-card">
+    <view class="result-numbers">
+      <view class="result-num-item">
+        <text class="result-num passed-num">{{summary.passed}}</text>
+        <text class="result-label">通过</text>
+      </view>
+      <view class="result-num-item">
+        <text class="result-num problem-num">{{summary.problem}}</text>
+        <text class="result-label">有问题</text>
+      </view>
+      <view class="result-num-item">
+        <text class="result-num uncertain-num">{{summary.uncertain}}</text>
+        <text class="result-label">不确定</text>
+      </view>
+    </view>
+    <view class="pass-rate-section">
+      <view class="pass-rate-text">
+        <text class="pass-rate-label">通过率</text>
+        <text class="pass-rate-value">{{summary.passRate}}%</text>
+      </view>
+      <view class="pass-rate-bar">
+        <view class="pass-rate-fill" style="width: {{summary.passRate}}%"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 全部通过提示 -->
+  <view class="all-pass-hint" wx:if="{{allPassed}}">
+    <text class="all-pass-icon">✅</text>
+    <text class="all-pass-text">本次验收全部通过，可以放心进入下一阶段</text>
+  </view>
+
+  <!-- 问题项详情列表 -->
+  <view class="problem-section" wx:if="{{hasProblem}}">
+    <view class="section-title-row">
+      <text class="section-title">问题项详情</text>
+      <text class="section-count">{{problemItems.length}}项</text>
+    </view>
+
+    <view class="problem-list">
+      <view class="problem-card" wx:for="{{problemItems}}" wx:key="id">
+        <view class="problem-card-header" bindtap="toggleProblemItem" data-id="{{item.id}}">
+          <view class="problem-index">{{index + 1}}</view>
+          <view class="problem-name">{{item.name}}</view>
+          <text class="problem-expand-icon">{{item.expanded ? '▲' : '▼'}}</text>
+        </view>
+
+        <!-- 展开详情 -->
+        <view class="problem-card-body" wx:if="{{item.expanded}}">
+          <view class="problem-note" wx:if="{{item.note}}">
+            <text class="problem-note-label">备注：</text>
+            <text class="problem-note-value">{{item.note}}</text>
+          </view>
+          <view class="problem-photos" wx:if="{{item.photos.length > 0}}">
+            <text class="problem-photos-label">问题照片：</text>
+            <view class="problem-photo-grid">
+              <image
+                class="problem-photo-img"
+                wx:for="{{item.photos}}"
+                wx:for-item="photo"
+                wx:key="*this"
+                src="{{photo}}"
+                mode="aspectFill"
+                bindtap="previewProblemPhoto"
+                data-src="{{photo}}"
+                data-urls="{{item.photos}}"
+              ></image>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- AI建议区域 -->
+  <view class="ai-section" wx:if="{{aiAvailable}}">
+    <view class="ai-header">
+      <text class="ai-icon">🤖</text>
+      <text class="ai-title">AI验收建议</text>
+    </view>
+    <view class="ai-content">
+      <view class="ai-risk" wx:if="{{aiAnalysis.risk_level}}">
+        <text class="ai-risk-label">风险等级：</text>
+        <text class="ai-risk-value {{aiAnalysis.risk_level === 'high' ? 'risk-high' : aiAnalysis.risk_level === 'medium' ? 'risk-medium' : 'risk-low'}}">{{aiAnalysis.risk_text || aiAnalysis.risk_level}}</text>
+      </view>
+      <view class="ai-priority" wx:if="{{aiAnalysis.priority_items && aiAnalysis.priority_items.length > 0}}">
+        <text class="ai-sub-title">建议优先处理：</text>
+        <view class="ai-priority-item" wx:for="{{aiAnalysis.priority_items}}" wx:key="*this">
+          <text class="ai-priority-dot">·</text>
+          <text>{{item}}</text>
+        </view>
+      </view>
+      <view class="ai-suggestions" wx:if="{{aiAnalysis.suggestions && aiAnalysis.suggestions.length > 0}}">
+        <text class="ai-sub-title">整改建议：</text>
+        <view class="ai-suggestion-item" wx:for="{{aiAnalysis.suggestions}}" wx:key="*this">
+          <text class="ai-suggestion-dot">·</text>
+          <text>{{item}}</text>
+        </view>
+      </view>
+      <view class="ai-next-steps" wx:if="{{aiAnalysis.next_steps && aiAnalysis.next_steps.length > 0}}">
+        <text class="ai-sub-title">下一步行动：</text>
+        <view class="ai-step-item" wx:for="{{aiAnalysis.next_steps}}" wx:key="*this">
+          <text class="ai-step-num">{{index + 1}}.</text>
+          <text>{{item}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- AI暂不可用提示（P2功能预留） -->
+  <view class="ai-section ai-unavailable" wx:if="{{!aiAvailable && !posterGenerating}}">
+    <view class="ai-header">
+      <text class="ai-icon">🤖</text>
+      <text class="ai-title">AI验收建议</text>
+    </view>
+    <view class="ai-unavailable-text">AI分析功能即将上线，敬请期待</view>
+  </view>
+
+  <!-- 底部操作按钮 -->
+  <view class="bottom-actions">
+    <button class="btn-share" bindtap="shareReport" loading="{{posterGenerating}}">
+      {{posterGenerating ? '生成中...' : '分享验收报告'}}
+    </button>
+    <button class="btn-back" bindtap="backToProgress">返回进度页</button>
+  </view>
+
+  <!-- 海报Canvas（隐藏，使用旧API兼容性更好） -->
+  <canvas canvas-id="posterCanvas" id="posterCanvas" class="poster-canvas"></canvas>
+
+  <!-- 海报预览弹窗 -->
+  <view class="poster-modal" wx:if="{{showPosterModal}}" catchtap="closePosterModal">
+    <view class="poster-modal-content" catchtap="">
+      <image class="poster-preview-img" src="{{posterTempPath}}" mode="aspectFit"></image>
+      <view class="poster-actions">
+        <button class="poster-action-btn save-btn" bindtap="savePosterToAlbum">保存到相册</button>
+        <button class="poster-action-btn share-btn" bindtap="sharePosterToFriend">分享给好友</button>
+      </view>
+      <view class="poster-close-btn" bindtap="closePosterModal">✕</view>
+    </view>
+  </view>
+</view>

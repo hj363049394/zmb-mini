@@ -1,0 +1,510 @@
+.container {
+  padding-bottom: 120px;
+  background: #f5f6f8;
+  min-height: 100vh;
+}
+
+/* 顶部验收信息 */
+.report-header {
+  padding: 20px 16px 16px;
+  background: #fff;
+  border-bottom: 0.5px solid #f0f0f0;
+}
+
+.report-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 8px;
+}
+
+.report-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.report-date {
+  font-size: 13px;
+  color: #999;
+}
+
+.report-mode-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.mode-quick {
+  background: #e6faf3;
+  color: #00B894;
+}
+
+.mode-detailed {
+  background: #fff0f0;
+  color: #D63031;
+}
+
+/* 总体结果卡片 */
+.result-card {
+  margin: 12px 16px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.result-numbers {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 20px;
+}
+
+.result-num-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.result-num {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.passed-num { color: #00B894; }
+.problem-num { color: #D63031; }
+.uncertain-num { color: #F39C12; }
+
+.result-label {
+  font-size: 12px;
+  color: #999;
+}
+
+/* 通过率 */
+.pass-rate-section {
+  padding-top: 16px;
+  border-top: 0.5px solid #f0f0f0;
+}
+
+.pass-rate-text {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.pass-rate-label {
+  font-size: 13px;
+  color: #666;
+  font-weight: 600;
+}
+
+.pass-rate-value {
+  font-size: 18px;
+  font-weight: 800;
+  color: #00B894;
+}
+
+.pass-rate-bar {
+  width: 100%;
+  height: 8px;
+  background: #f0f0f0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.pass-rate-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #00B894, #00d2a8);
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+
+/* 全部通过提示 */
+.all-pass-hint {
+  margin: 0 16px 12px;
+  padding: 16px;
+  background: #f0fdf4;
+  border-radius: 12px;
+  border: 1px solid #bbf7d0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.all-pass-icon {
+  font-size: 24px;
+}
+
+.all-pass-text {
+  font-size: 14px;
+  color: #16a34a;
+  font-weight: 600;
+}
+
+/* 问题项详情 */
+.problem-section {
+  margin: 0 16px 12px;
+}
+
+.section-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.section-count {
+  font-size: 12px;
+  color: #D63031;
+  font-weight: 600;
+  background: #ffeaea;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.problem-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.problem-card {
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.problem-card-header {
+  display: flex;
+  align-items: center;
+  padding: 12px 14px;
+  gap: 10px;
+}
+
+.problem-index {
+  width: 22px;
+  height: 22px;
+  background: #D63031;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.problem-name {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+  color: #1a1a1a;
+}
+
+.problem-expand-icon {
+  font-size: 10px;
+  color: #999;
+  flex-shrink: 0;
+}
+
+.problem-card-body {
+  padding: 0 14px 14px;
+  border-top: 0.5px solid #f5f5f5;
+}
+
+.problem-note {
+  margin-top: 10px;
+  display: flex;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.problem-note-label {
+  color: #ff6b35;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.problem-note-value {
+  color: #555;
+}
+
+.problem-photos {
+  margin-top: 10px;
+}
+
+.problem-photos-label {
+  font-size: 12px;
+  color: #ff6b35;
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.problem-photo-grid {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.problem-photo-img {
+  width: 80px;
+  height: 80px;
+  border-radius: 8px;
+}
+
+/* AI建议区域 */
+.ai-section {
+  margin: 0 16px 12px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.ai-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 0.5px solid #f0f0f0;
+}
+
+.ai-icon {
+  font-size: 18px;
+}
+
+.ai-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.ai-content {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.ai-risk {
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ai-risk-label {
+  color: #666;
+  font-weight: 600;
+}
+
+.ai-risk-value {
+  font-weight: 700;
+}
+
+.risk-high { color: #D63031; }
+.risk-medium { color: #F39C12; }
+.risk-low { color: #00B894; }
+
+.ai-sub-title {
+  display: block;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-top: 10px;
+  margin-bottom: 4px;
+}
+
+.ai-priority-item,
+.ai-suggestion-item {
+  display: flex;
+  gap: 4px;
+  padding: 2px 0;
+  color: #555;
+}
+
+.ai-priority-dot {
+  color: #F39C12;
+  flex-shrink: 0;
+}
+
+.ai-suggestion-dot {
+  color: #ff6b35;
+  flex-shrink: 0;
+}
+
+.ai-step-item {
+  display: flex;
+  gap: 4px;
+  padding: 2px 0;
+  color: #555;
+}
+
+.ai-step-num {
+  color: #ff6b35;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* AI不可用 */
+.ai-unavailable {
+  opacity: 0.7;
+}
+
+.ai-unavailable-text {
+  font-size: 13px;
+  color: #999;
+  text-align: center;
+  padding: 10px 0;
+}
+
+/* 底部操作按钮 */
+.bottom-actions {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12px 16px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  background: #fff;
+  box-shadow: 0 -1px 6px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-share {
+  width: 100%;
+  background: linear-gradient(135deg, #ff6b35, #ff8f5e);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  padding: 13px 0;
+  line-height: 1;
+}
+
+.btn-share::after {
+  border: none;
+}
+
+.btn-share:active {
+  opacity: 0.9;
+}
+
+.btn-back {
+  width: 100%;
+  background: #fff;
+  color: #666;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 11px 0;
+  line-height: 1;
+}
+
+.btn-back::after {
+  border: none;
+}
+
+.btn-back:active {
+  background: #f5f5f5;
+}
+
+/* 海报Canvas（隐藏） */
+.poster-canvas {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  width: 300px;
+  height: 400px;
+}
+
+/* 海报预览弹窗 */
+.poster-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.poster-modal-content {
+  width: 85%;
+  max-width: 320px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  position: relative;
+}
+
+.poster-preview-img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.poster-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.poster-action-btn {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 0;
+  line-height: 1;
+}
+
+.poster-action-btn::after {
+  border: none;
+}
+
+.save-btn {
+  background: linear-gradient(135deg, #00B894, #00d2a8);
+  color: #fff;
+}
+
+.share-btn {
+  background: linear-gradient(135deg, #ff6b35, #ff8f5e);
+  color: #fff;
+}
+
+.poster-close-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+}

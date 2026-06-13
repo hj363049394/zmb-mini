@@ -1,0 +1,367 @@
+Page({
+  data: {
+    trade: '',
+    reportDate: '',
+    checkMode: '',
+    checkModeText: '',
+    summary: { passed: 0, problem: 0, uncertain: 0, total: 0, passRate: 0 },
+    problemItems: [],
+    hasProblem: false,
+    allPassed: false,
+    aiAnalysis: null,
+    aiAvailable: false,
+    posterGenerating: false,
+    showPosterModal: false,
+    posterTempPath: '',
+    qrCodePath: ''
+  },
+
+  onLoad: function(options) {
+    var reportData = wx.getStorageSync('latest_report');
+    if (!reportData) {
+      wx.showToast({ title: '无验收报告数据', icon: 'none' });
+      setTimeout(function() {
+        wx.switchTab({ url: '/pages/progress/index' });
+      }, 1500);
+      return;
+    }
+
+    var modeText = reportData.check_mode === 'quick' ? '快速验收' : '详细验收';
+    var total = reportData.summary.passed + reportData.summary.problem + reportData.summary.uncertain;
+    var passRate = total > 0 ? Math.round((reportData.summary.passed / total) * 1000) / 10 : 0;
+
+    // 构建问题项列表
+    var problemItems = [];
+    var items = reportData.items || [];
+    var results = reportData.results || {};
+    var problemPhotos = reportData.problemPhotos || {};
+    var problemRemarks = reportData.problemRemarks || {};
+
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i];
+      var status = results[item.id];
+      if (status === 'problem') {
+        problemItems.push({
+          id: item.id,
+          name: item.name,
+          note: problemRemarks[item.id] || '',
+          photos: problemPhotos[item.id] || []
+        });
+      }
+    }
+
+    this.setData({
+      trade: reportData.trade,
+      reportDate: reportData.report_date || this._formatDate(new Date()),
+      checkMode: reportData.check_mode,
+      checkModeText: modeText,
+      summary: {
+        passed: reportData.summary.passed,
+        problem: reportData.summary.problem,
+        uncertain: reportData.summary.uncertain,
+        total: total,
+        passRate: passRate
+      },
+      problemItems: problemItems,
+      hasProblem: problemItems.length > 0,
+      allPassed: problemItems.length === 0 && reportData.summary.problem === 0,
+      aiAnalysis: reportData.ai_analysis || null,
+      aiAvailable: !!reportData.ai_analysis
+    });
+
+    // 预加载小程序码
+    this._loadQRCode();
+  },
+
+  // 加载小程序码
+  _loadQRCode: function() {
+    var that = this;
+    var app = getApp();
+    
+    // 先检查本地缓存
+    var cachedQR = wx.getStorageSync('wxacode_path');
+    if (cachedQR) {
+      that.setData({ qrCodePath: cachedQR });
+      return;
+    }
+
+    // 调用云函数生成小程序码
+    app.callCloudFunction('getWXACode', {}).then(function(res) {
+      if (res && res.code === 0 && res.fileID) {
+        // 下载到本地临时文件
+        wx.getImageInfo({
+          src: res.fileID,
+          success: function(imgInfo) {
+            wx.setStorageSync('wxacode_path', imgInfo.path);
+            that.setData({ qrCodePath: imgInfo.path });
+          }
+        });
+      }
+    }).catch(function(err) {
+      console.log('小程序码加载失败，使用默认二维码', err);
+    });
+  },
+
+  _formatDate: function(date) {
+    var y = date.getFullYear();
+    var m = date.getMonth() + 1;
+    var d = date.getDate();
+    return y + '-' + (m < 10 ? '0' + m : m) + '-' + (d < 10 ? '0' + d : d);
+  },
+
+  // 展开/收起问题项详情
+  toggleProblemItem: function(e) {
+    var id = e.currentTarget.dataset.id;
+    var problemItems = this.data.problemItems;
+    for (var i = 0; i < problemItems.length; i++) {
+      if (problemItems[i].id === id) {
+        problemItems[i].expanded = !problemItems[i].expanded;
+        break;
+      }
+    }
+    this.setData({ problemItems: problemItems });
+  },
+
+  // 预览问题照片
+  previewProblemPhoto: function(e) {
+    var src = e.currentTarget.dataset.src;
+    var urls = e.currentTarget.dataset.urls;
+    wx.previewImage({
+      current: src,
+      urls: urls
+    });
+  },
+
+  // 分享验收报告（生成海报）
+  shareReport: function() {
+    var that = this;
+    this.setData({ posterGenerating: true });
+
+    wx.showLoading({ title: '生成海报中...' });
+
+    // 使用 wx.createCanvasContext 绘制海报（兼容性更好）
+    var ctx = wx.createCanvasContext('posterCanvas', this);
+    var width = 300;
+    var height = 400; // 优化高度，减少空白
+
+    // 背景
+    ctx.setFillStyle('#FFFFFF');
+    ctx.fillRect(0, 0, width, height);
+
+    // 顶部色条
+    ctx.setFillStyle('#FF6B35');
+    ctx.fillRect(0, 0, width, 6);
+
+    // 标题
+    ctx.setFillStyle('#1a1a1a');
+    ctx.setFontSize(18);
+    ctx.setTextAlign('center');
+    ctx.fillText(that.data.trade + '验收报告', width / 2, 40);
+
+    // 日期和模式
+    ctx.setFillStyle('#999');
+    ctx.setFontSize(12);
+    ctx.fillText(that.data.reportDate + '  ·  ' + that.data.checkModeText, width / 2, 62);
+
+    // 分隔线
+    ctx.setStrokeStyle('#f0f0f0');
+    ctx.setLineWidth(1);
+    ctx.beginPath();
+    ctx.moveTo(20, 78);
+    ctx.lineTo(width - 20, 78);
+    ctx.stroke();
+
+    // 验收结果
+    var s = that.data.summary;
+    var y = 100;
+
+    ctx.setFillStyle('#1a1a1a');
+    ctx.setFontSize(14);
+    ctx.setTextAlign('left');
+    ctx.fillText('验收结果', 20, y);
+
+    y += 26;
+    ctx.setFontSize(13);
+
+    ctx.setFillStyle('#00B894');
+    ctx.fillText('✅ 通过 ' + s.passed + ' 项', 20, y);
+    ctx.setFillStyle('#D63031');
+    ctx.fillText(' 有问题 ' + s.problem + ' 项', 20, y + 22);
+    ctx.setFillStyle('#F39C12');
+    ctx.fillText('❓ 不确定 ' + s.uncertain + ' 项', 20, y + 44);
+
+    // 通过率
+    y += 70;
+    ctx.setFillStyle('#1a1a1a');
+    ctx.setFontSize(13);
+    ctx.fillText('通过率 ' + s.passRate + '%', 20, y);
+
+    // 通过率进度条
+    y += 12;
+    var barWidth = width - 40;
+    var barHeight = 8;
+    ctx.setFillStyle('#f0f0f0');
+    ctx.fillRect(20, y, barWidth, barHeight);
+    ctx.setFillStyle('#00B894');
+    ctx.fillRect(20, y, barWidth * s.passRate / 100, barHeight);
+
+    // 小程序码区域
+    var qrY = y + 30;
+    var qrSize = 80;
+    var qrX = (width - qrSize) / 2;
+    
+    // 绘制小程序码（如果有）
+    if (that.data.qrCodePath) {
+      ctx.drawImage(that.data.qrCodePath, qrX, qrY, qrSize, qrSize);
+    } else {
+      // 占位框
+      ctx.setFillStyle('#f5f5f5');
+      ctx.fillRect(qrX, qrY, qrSize, qrSize);
+      ctx.setFillStyle('#ccc');
+      ctx.setFontSize(10);
+      ctx.setTextAlign('center');
+      ctx.fillText('小程序码', qrX + qrSize / 2, qrY + qrSize / 2 + 3);
+    }
+
+    // 扫码提示
+    ctx.setFillStyle('#666');
+    ctx.setFontSize(11);
+    ctx.setTextAlign('center');
+    ctx.fillText('扫码查看详细验收结果', width / 2, qrY + qrSize + 16);
+
+    // 底部品牌
+    ctx.setFillStyle('#ccc');
+    ctx.setFontSize(11);
+    ctx.fillText('装明白 —— 你的装修陪伴者', width / 2, height - 20);
+
+    ctx.draw(false, function() {
+      setTimeout(function() {
+        wx.canvasToTempFilePath({
+          canvasId: 'posterCanvas',
+          width: width,
+          height: height,
+          destWidth: width * 2,
+          destHeight: height * 2,
+          success: function(res) {
+            wx.hideLoading();
+            that.setData({ 
+              posterGenerating: false, 
+              posterTempPath: res.tempFilePath,
+              showPosterModal: true
+            });
+          },
+          fail: function() {
+            wx.hideLoading();
+            that.setData({ posterGenerating: false });
+            wx.showToast({ title: '海报生成失败', icon: 'none' });
+          }
+        }, that);
+      }, 300);
+    });
+  },
+
+  // 关闭海报弹窗
+  closePosterModal: function() {
+    this.setData({ showPosterModal: false });
+  },
+
+  // 保存海报到相册
+  savePosterToAlbum: function() {
+    var that = this;
+    wx.showLoading({ title: '保存中...' });
+    
+    wx.saveImageToPhotosAlbum({
+      filePath: that.data.posterTempPath,
+      success: function() {
+        wx.hideLoading();
+        wx.showToast({ title: '已保存到相册', icon: 'success' });
+        that.setData({ showPosterModal: false });
+      },
+      fail: function(err) {
+        wx.hideLoading();
+        if (err.errMsg.indexOf('auth deny') !== -1 || err.errMsg.indexOf('authorize') !== -1) {
+          // 用户拒绝授权，引导开启
+          wx.showModal({
+            title: '提示',
+            content: '需要您授权保存到相册的权限',
+            confirmText: '去设置',
+            success: function(res) {
+              if (res.confirm) {
+                wx.openSetting();
+              }
+            }
+          });
+        } else {
+          wx.showToast({ title: '保存失败', icon: 'none' });
+        }
+      }
+    });
+  },
+
+  // 分享海报给好友
+  sharePosterToFriend: function() {
+    var that = this;
+    // 先上传到云存储获取临时链接
+    wx.showLoading({ title: '准备分享...' });
+    
+    wx.cloud.uploadFile({
+      cloudPath: 'posters/report_' + Date.now() + '.png',
+      filePath: that.data.posterTempPath,
+      success: function(res) {
+        wx.hideLoading();
+        // 获取临时链接
+        wx.cloud.getTempFileURL({
+          fileList: [res.fileID],
+          success: function(urlRes) {
+            if (urlRes.fileList && urlRes.fileList.length > 0) {
+              var url = urlRes.fileList[0].tempFileURL;
+              // 使用微信分享图片功能
+              wx.showModal({
+                title: '分享给好友',
+                content: '海报已生成，您可以长按图片保存或分享给好友',
+                showCancel: false,
+                confirmText: '知道了'
+              });
+              // 预览图片，用户可以长按保存
+              wx.previewImage({
+                urls: [url]
+              });
+              that.setData({ showPosterModal: false });
+            }
+          },
+          fail: function() {
+            wx.hideLoading();
+            // 降级：直接预览本地图片
+            wx.previewImage({
+              urls: [that.data.posterTempPath]
+            });
+            that.setData({ showPosterModal: false });
+          }
+        });
+      },
+      fail: function() {
+        wx.hideLoading();
+        // 降级：直接预览本地图片
+        wx.previewImage({
+          urls: [that.data.posterTempPath]
+        });
+        that.setData({ showPosterModal: false });
+      }
+    });
+  },
+
+  onShareAppMessage: function() {
+    var s = this.data.summary;
+    return {
+      title: this.data.trade + '验收报告 - 通过' + s.passed + '项/共' + s.total + '项',
+      path: '/pages/checklist/checklist'
+    };
+  },
+
+  // 返回进度页
+  backToProgress: function() {
+    // 清除报告缓存
+    wx.removeStorageSync('latest_report');
+    wx.switchTab({ url: '/pages/progress/index' });
+  }
+});

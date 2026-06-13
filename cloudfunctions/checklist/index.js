@@ -11,6 +11,8 @@ exports.main = async (event, context) => {
       return await getList(event);
     case "saveResult":
       return await saveResult(openid, event);
+    case "generateReport":
+      return await generateReport(openid, event);
     case "resetData":
       return await resetData(openid);
     default:
@@ -60,5 +62,28 @@ async function resetData(openid) {
   } catch (e) {
     if (e.errCode === -502005) return { code: 0, msg: "无数据" };
     return { code: -1, msg: "重置失败", err: e };
+  }
+}
+
+async function generateReport(openid, event) {
+  try {
+    const { trade, check_mode, summary, problem_items, items_snapshot } = event;
+    const reportData = {
+      openid,
+      trade,
+      check_mode,
+      report_date: new Date().toISOString().slice(0, 10),
+      summary: summary || { passed: 0, problem: 0, uncertain: 0, total: 0, pass_rate: 0 },
+      problem_items: problem_items || [],
+      ai_analysis: null,
+      poster_fileid: null,
+      created_at: db.serverDate(),
+      updated_at: db.serverDate()
+    };
+
+    const res = await db.collection("inspection_reports").add({ data: reportData });
+    return { code: 0, msg: "报告生成成功", report_id: res._id };
+  } catch (e) {
+    return { code: -1, msg: "报告生成失败", err: e };
   }
 }

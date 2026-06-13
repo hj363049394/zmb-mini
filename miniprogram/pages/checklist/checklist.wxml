@@ -149,13 +149,20 @@
                 <view class="check-desc">{{checkItem.desc}}</view>
                 <!-- 展开详情 -->
                 <view class="check-expand" wx:if="{{expandedId === checkItem.id}}">
-                  <view class="expand-row" wx:if="{{checkItem.inspect_method}}">
-                    <text class="expand-label">验收方法：</text>
-                    <text class="expand-value">{{checkItem.inspect_method}}</text>
-                  </view>
-                  <view class="expand-row" wx:if="{{checkItem.common_problem}}">
-                    <text class="expand-label">常见问题：</text>
-                    <text class="expand-value">{{checkItem.common_problem}}</text>
+                  <!-- 知识卡片（位于验收标准之后） -->
+                  <view class="knowledge-card" wx:if="{{checkItem.why_core}}">
+                    <view class="kc-section">
+                      <text class="kc-title">💡 为什么要查这项？</text>
+                      <text class="kc-text">{{checkItem.why_core}}</text>
+                    </view>
+                    <view class="kc-section" wx:if="{{checkItem.common_problem}}">
+                      <text class="kc-title">⚠️ 常见坑</text>
+                      <text class="kc-text">· {{checkItem.common_problem}}</text>
+                    </view>
+                    <view class="kc-section" wx:if="{{checkItem.inspect_method}}">
+                      <text class="kc-title">📖 正确做法</text>
+                      <text class="kc-text">{{checkItem.inspect_method}}</text>
+                    </view>
                   </view>
                 </view>
                 <!-- 勾选"有问题"时展开拍照区域 -->

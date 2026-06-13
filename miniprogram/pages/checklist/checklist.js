@@ -388,22 +388,73 @@ Page({
     // 推进进度：使用映射表推进到下一个子阶段
     this.advanceProgress(this.data.currentTrade);
 
-    var summary = this.data.summary;
-    var hasProblem = summary.problem > 0;
-    var msg = hasProblem
-      ? '验收完成：' + summary.passed + '项通过，' + summary.problem + '项有问题'
-      : '验收完成：' + summary.passed + '项全部通过';
-
-    wx.showModal({
-      title: '验收结果已保存',
-      content: msg,
-      showCancel: false,
-      confirmText: '返回进度',
-      confirmColor: '#FF6B35',
-      success: function() {
-        wx.switchTab({ url: '/pages/progress/index' });
+    // 构建问题项列表
+    var problemItemsList = [];
+    var items = this.data.items;
+    var results = this.data.results;
+    var problemPhotos = this.data.problemPhotos;
+    var problemRemarks = this.data.problemRemarks;
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i];
+      if (results[item.id] === 'problem') {
+        problemItemsList.push({
+          item_id: item.id,
+          name: item.name,
+          note: problemRemarks[item.id] || '',
+          photos: problemPhotos[item.id] || []
+        });
       }
+    }
+
+    // 云端生成报告
+    var app = getApp();
+    var openid = app.globalData.openid;
+    if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
+      var total = this.data.summary.passed + this.data.summary.problem + this.data.summary.uncertain;
+      var passRate = total > 0 ? Math.round((this.data.summary.passed / total) * 1000) / 10 : 0;
+      app.callCloudFunction('checklist', {
+        type: 'generateReport',
+        trade: this.data.currentTrade,
+        check_mode: data.check_mode,
+        summary: {
+          passed: this.data.summary.passed,
+          problem: this.data.summary.problem,
+          uncertain: this.data.summary.uncertain,
+          total: total,
+          pass_rate: passRate
+        },
+        problem_items: problemItemsList
+      }).then(function(res) {
+        console.log('验收报告已生成到云端', res);
+      }).catch(function(err) {
+        console.log('验收报告云端生成失败', err);
+      });
+    }
+
+    // 保存报告数据到本地存储，供报告页读取
+    var reportData = {
+      trade: this.data.currentTrade,
+      check_mode: data.check_mode,
+      summary: this.data.summary,
+      results: this.data.results,
+      problemPhotos: this.data.problemPhotos,
+      problemRemarks: this.data.problemRemarks,
+      items: this.data.items,
+      report_date: this._formatDate(new Date())
+    };
+    wx.setStorageSync('latest_report', reportData);
+
+    // 跳转到验收总结报告页
+    wx.navigateTo({
+      url: '/pages/checklist/report'
     });
+  },
+
+  _formatDate: function(date) {
+    var y = date.getFullYear();
+    var m = date.getMonth() + 1;
+    var d = date.getDate();
+    return y + '-' + (m < 10 ? '0' + m : m) + '-' + (d < 10 ? '0' + d : d);
   },
 
   /**

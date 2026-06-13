@@ -2,6 +2,7 @@
   "pages": [
     "pages/progress/index",
     "pages/checklist/checklist",
+    "pages/checklist/report",
     "pages/bookkeeping/index",
     "pages/mine/index",
     "pages/type-select/index",

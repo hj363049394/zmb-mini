@@ -405,6 +405,40 @@
   border-radius: 8px;
 }
 
+/* 知识卡片样式 */
+.knowledge-card {
+  margin: 10px 0;
+  padding: 12px;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  border-radius: 8px;
+  border: 1px solid #bae6fd;
+}
+
+.kc-section {
+  margin-bottom: 10px;
+}
+
+.kc-section:last-child {
+  margin-bottom: 0;
+}
+
+.kc-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0369a1;
+  margin-bottom: 4px;
+  line-height: 1.4;
+}
+
+.kc-text {
+  display: block;
+  font-size: 12px;
+  color: #475569;
+  line-height: 1.6;
+  padding-left: 2px;
+}
+
 .expand-row {
   display: flex;
   gap: 4px;
