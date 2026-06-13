@@ -190,16 +190,5 @@ Page({
 
   goToChecklist: function() {
     wx.switchTab({ url: '/pages/checklist/checklist' });
-  },
-
-  goToReport: function() {
-    var trade = this.data.details.trade || '';
-    if (!trade) {
-      wx.showToast({ title: '暂无验收报告', icon: 'none' });
-      return;
-    }
-    wx.navigateTo({
-      url: '/pages/checklist/report?trade=' + encodeURIComponent(trade)
-    });
   }
 });

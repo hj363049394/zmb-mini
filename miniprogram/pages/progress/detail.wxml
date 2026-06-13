@@ -176,18 +176,6 @@
       <text class="entry-arrow">查看/添加工人 →</text>
     </view>
 
-    <!-- 验收报告（已完成或进行中的阶段显示） -->
-    <view class="entry-card" wx:if="{{status === 'done' || status === 'current'}}" bindtap="goToReport">
-      <view class="entry-left">
-        <text class="entry-emoji">📊</text>
-        <view class="entry-info">
-          <text class="entry-title">验收报告</text>
-          <text class="entry-desc">{{status === 'done' ? '查看上次验收结果' : '查看验收记录'}}</text>
-        </view>
-      </view>
-      <text class="entry-arrow">查看报告 →</text>
-    </view>
-
     <!-- 底部按钮 -->
     <view class="bottom-action" wx:if="{{status === 'current'}}">
       <button class="btn-check" bindtap="goToChecklist">开始验收</button>
