@@ -427,12 +427,11 @@
   background: #f5f5f5;
 }
 
-/* 海报Canvas（居中放在底层，不遮挡页面内容，用于生成海报图片） */
+/* 海报Canvas（在container外面，fixed定位居中底层，保持渲染能力） */
 .poster-canvas-hidden {
   position: fixed;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+  left: 0;
+  top: 0;
   width: 280px;
   height: 500px;
   z-index: 0;
