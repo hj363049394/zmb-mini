@@ -1,5 +1,6 @@
 var stagesData = require('../../data/stages.js');
 var prepData = require('../../data/preparation.js');
+var tradeStageMap = require('../../data/tradeStageMap');
 
 Page({
   data: {
@@ -194,7 +195,16 @@ Page({
     wx.navigateTo({ url: '/pages/progress/detail?stageId=stage_1&subId=sub_yf&isPrep=1' });
   },
 
+  // 跳转到验收清单，通过 globalData 中转当前工种
   goToChecklist: function() {
+    var currentSubId = this.data.currentSub ? this.data.currentSub.id : null;
+    var targetTrade = null;
+    if (currentSubId) {
+      targetTrade = tradeStageMap.getTradeBySubId(currentSubId);
+    }
+    // 通过 globalData 中转（switchTab 不支持 query 参数）
+    var app = getApp();
+    app.globalData.targetChecklistTrade = targetTrade;
     wx.switchTab({ url: '/pages/checklist/checklist' });
   },
 

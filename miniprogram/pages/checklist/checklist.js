@@ -1,18 +1,17 @@
 var checklistData = require('../../data/checklist.js');
+var tradeStageMap = require('../../data/tradeStageMap');
 
 Page({
   data: {
     checkMode: 'quick',
     filterPriority: 'all',
     currentTrade: '水电',
-    trades: ['水电', '防水', '瓦工', '木工', '油漆', '安装'],
+    trades: [],
+    // 每个tab的状态: 'current' | 'available' | 'completed' | 'locked'
+    tradeStates: {},
     tradeIcons: {
-      '水电': '💡',
-      '防水': '🚿',
-      '瓦工': '🧱',
-      '木工': '🪚',
-      '油漆': '🎨',
-      '安装': '🔧'
+      '水电': '💡', '防水': '🚿', '瓦工': '🧱',
+      '木工': '🪚', '油漆': '🎨', '安装': '🔧'
     },
     items: [],
     coreItems: [],
@@ -25,20 +24,15 @@ Page({
     expandedId: '',
     summary: { passed: 0, problem: 0, uncertain: 0, unchecked: 0, checked: 0 },
     totalItems: 0,
-    // 前期准备阶段引导页
     isPrepStage: false,
     coreSummary: [
-      { trade: '水电', count: 7 },
-      { trade: '防水', count: 5 },
-      { trade: '瓦工', count: 6 },
-      { trade: '木工', count: 5 },
-      { trade: '油漆', count: 5 },
-      { trade: '安装', count: 4 }
+      { trade: '水电', count: 7 }, { trade: '防水', count: 5 },
+      { trade: '瓦工', count: 6 }, { trade: '木工', count: 5 },
+      { trade: '油漆', count: 5 }, { trade: '安装', count: 4 }
     ]
   },
 
   onLoad: function(options) {
-    // 检查是否为前期准备阶段
     var currentStageIndex = wx.getStorageSync('currentStageIndex') || 0;
     var isPrepStage = currentStageIndex === 0;
 
@@ -47,22 +41,38 @@ Page({
       return;
     }
 
-    var trade = options.trade || '水电';
-    this.setData({ currentTrade: trade, isPrepStage: false });
+    // 从进度页跳转时，通过 globalData 中转当前工种
+    var app = getApp();
+    var targetTrade = app.globalData.targetChecklistTrade || options.trade || null;
+
+    this.initTradesAndStates(targetTrade);
+    this.setData({ isPrepStage: false });
     this.loadChecklist();
     this.restoreResults();
+
+    // 清除中转参数
+    if (app.globalData.targetChecklistTrade) {
+      app.globalData.targetChecklistTrade = null;
+    }
   },
 
   onShow: function() {
-    // 每次显示时检查阶段状态（用户可能从详情页标记完成了前期准备）
+    // 每次显示时重新计算tab状态（进度可能已变化）
     var currentStageIndex = wx.getStorageSync('currentStageIndex') || 0;
     var isPrepStage = currentStageIndex === 0;
     if (isPrepStage !== this.data.isPrepStage) {
       this.setData({ isPrepStage: isPrepStage });
       if (!isPrepStage) {
+        this.initTradesAndStates(this.data.currentTrade);
         this.loadChecklist();
         this.restoreResults();
       }
+      return;
+    }
+
+    // 非前期准备阶段，重新刷新tab状态
+    if (!isPrepStage) {
+      this.refreshTabStates();
     }
   },
 
@@ -72,9 +82,80 @@ Page({
     }
   },
 
+  /**
+   * 初始化trades列表和各tab状态
+   * @param {string|null} targetTrade - 目标工种（从进度页传入），优先定位到此tab
+   */
+  initTradesAndStates: function(targetTrade) {
+    var decorationType = wx.getStorageSync('decoration_type') || 'rough';
+    var currentStageIndex = wx.getStorageSync('currentStageIndex') || 1;
+    var currentSubIndex = wx.getStorageSync('currentSubIndex') || 0;
+
+    // 从映射表获取有验收数据的工种列表（按阶段顺序排列）
+    var availableTrades = tradeStageMap.getAvailableTrades(decorationType);
+
+    // 计算每个tab的状态
+    var tradeStates = tradeStageMap.getTradeStates(
+      currentStageIndex, currentSubIndex, decorationType
+    );
+
+    // 过滤出实际显示的trades（仅含 hasChecklist 的）
+    var displayTrades = [];
+    for (var i = 0; i < availableTrades.length; i++) {
+      var t = availableTrades[i];
+      var state = tradeStates[t];
+      // 显示所有有验收标准的tab（包括locked和completed）
+      if (state && state !== 'hidden' && state.indexOf('no_data') === -1) {
+        displayTrades.push(t);
+      }
+    }
+
+    // 确定当前选中的trade：
+    // 1. 有目标工种且该工种可操作 → 用目标工种
+    // 2. 否则 → 找到状态为 current 的第一个tab
+    // 3. 再否则 → 用 available 的第一个
+    // 4. 最后 → 用列表第一个
+    var selectedTrade = targetTrade;
+    if (!selectedTrade || displayTrades.indexOf(selectedTrade) === -1 ||
+        tradeStates[selectedTrade] === 'locked') {
+      selectedTrade = null;
+      for (var j = 0; j < displayTrades.length; j++) {
+        if (tradeStates[displayTrades[j]] === 'current' ||
+            tradeStates[displayTrades[j]] === 'available') {
+          selectedTrade = displayTrades[j];
+          break;
+        }
+      }
+      if (!selectedTrade && displayTrades.length > 0) {
+        selectedTrade = displayTrades[0];
+      }
+    }
+
+    this.setData({
+      trades: displayTrades,
+      tradeStates: tradeStates,
+      currentTrade: selectedTrade || '水电'
+    });
+  },
+
+  /**
+   * 刷新tab状态（不改变当前选中的tab）
+   */
+  refreshTabStates: function() {
+    var decorationType = wx.getStorageSync('decoration_type') || 'rough';
+    var currentStageIndex = wx.getStorageSync('currentStageIndex') || 1;
+    var currentSubIndex = wx.getStorageSync('currentSubIndex') || 0;
+
+    var tradeStates = tradeStageMap.getTradeStates(
+      currentStageIndex, currentSubIndex, decorationType
+    );
+    this.setData({ tradeStates: tradeStates });
+  },
+
   // 前期准备阶段：预览验收内容
   previewChecklist: function() {
     this.setData({ isPrepStage: false });
+    this.initTradesAndStates(null);
     this.loadChecklist();
   },
 
@@ -106,7 +187,11 @@ Page({
     if (saved) {
       try {
         var parsed = JSON.parse(saved);
-      this.setData({ results: parsed.results || {}, problemPhotos: parsed.problemPhotos || {}, problemRemarks: parsed.problemRemarks || {} });
+        this.setData({
+          results: parsed.results || {},
+          problemPhotos: parsed.problemPhotos || {},
+          problemRemarks: parsed.problemRemarks || {}
+        });
       } catch (e) {
         // ignore parse errors
       }
@@ -133,6 +218,14 @@ Page({
   switchTrade: function(e) {
     var trade = e.currentTarget.dataset.trade;
     if (trade === this.data.currentTrade) return;
+
+    // 锁定的tab不允许切换
+    var state = this.data.tradeStates[trade];
+    if (state === 'locked' || state === 'locked_no_data') {
+      var hint = tradeStageMap.getLockedHint(trade);
+      wx.showToast({ title: hint, icon: 'none', duration: 2000 });
+      return;
+    }
 
     this.saveResults();
 
@@ -291,7 +384,7 @@ Page({
 
     this.saveResults();
 
-    // 推进进度：验收完成后更新当前子阶段
+    // 推进进度：使用映射表推进到下一个子阶段
     this.advanceProgress(this.data.currentTrade);
 
     var summary = this.data.summary;
@@ -312,25 +405,30 @@ Page({
     });
   },
 
-  // 验收完成后推进进度到下一个子阶段
+  /**
+   * 验收完成后推进进度到下一个子阶段
+   * 使用 tradeStageMap 替代原来的硬编码映射
+   */
   advanceProgress: function(trade) {
     var stagesData = require('../../data/stages.js');
     var type = wx.getStorageSync('decoration_type') || 'rough';
     var stages = stagesData.getStages(type);
 
-    // 工种名到子阶段ID的映射
-    var tradeToSubId = {
-      '水电': 'sub_sd', '防水': 'sub_fs', '瓦工': 'sub_wg',
-      '木工': 'sub_mg', '油漆': 'sub_yq', '安装': 'sub_az'
-    };
-    var currentSubId = tradeToSubId[trade];
+    // 通过映射表获取工种对应的子阶段信息
+    var tradeInfo = tradeStageMap.getTradeInfo(trade);
+    if (!tradeInfo) return;
+
+    // 安装是聚合的，特殊处理：取聚合的第一个子阶段作为锚点
+    var currentSubId = tradeInfo.subId;
+    if (!currentSubId && tradeInfo.isAggregated && tradeInfo.aggregatedFrom.length > 0) {
+      currentSubId = tradeInfo.aggregatedFrom[0];
+    }
     if (!currentSubId) return;
 
     // 找到当前子阶段在整体进度中的位置
     var currentStageIndex = wx.getStorageSync('currentStageIndex') || 0;
     var currentSubIndex = wx.getStorageSync('currentSubIndex') || 0;
 
-    // 遍历所有阶段，找到当前验收工种对应的位置
     var foundStageIdx = -1;
     var foundSubIdx = -1;
     for (var si = 0; si < stages.length; si++) {

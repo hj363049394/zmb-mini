@@ -42,10 +42,24 @@
       </view>
     </view>
 
-    <!-- 工种切换Tab -->
+    <!-- 工种切换Tab（三态：当前可用/已完成可回看/未到锁定） -->
     <scroll-view class="trade-tabs" scroll-x enable-flex>
-      <view class="trade-tab {{currentTrade === item ? 'active' : ''}}" wx:for="{{trades}}" wx:key="*this" data-trade="{{item}}" bindtap="switchTrade">{{tradeIcons[item]}} {{item}}</view>
+      <view
+        class="trade-tab {{currentTrade === item ? 'active' : ''}} {{tradeStates[item] === 'locked' ? 'locked' : ''}} {{tradeStates[item] === 'completed' ? 'completed' : ''}}"
+        wx:for="{{trades}}" wx:key="*this"
+        data-trade="{{item}}" bindtap="switchTrade">
+        <text class="tab-text">{{tradeIcons[item]}} {{item}}</text>
+        <!-- 已完成标记 -->
+        <text class="tab-badge completed-badge" wx:if="{{tradeStates[item] === 'completed'}}">✓</text>
+        <!-- 锁定标记 -->
+        <text class="tab-badge locked-badge" wx:if="{{tradeStates[item] === 'locked'}}">🔒</text>
+      </view>
     </scroll-view>
+
+    <!-- 当前工种的状态提示 -->
+    <view class="trade-status-hint" wx:if="{{tradeStates[currentTrade] === 'completed'}}">
+      <text class="status-hint-text">该阶段已验收完成，可回看历史结果</text>
+    </view>
 
     <!-- 快速验收模式 -->
     <block wx:if="{{checkMode === 'quick'}}">

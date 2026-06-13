@@ -146,7 +146,7 @@
   font-size: 15px;
 }
 
-/* 工种切换Tab - 横向滚动 */
+/* 工种切换Tab - 横向滚动（三态：当前/已完成/锁定） */
 .trade-tabs {
   white-space: nowrap;
   padding: 0 16px;
@@ -155,14 +155,22 @@
 }
 
 .trade-tab {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   padding: 10px 14px;
   font-size: 13px;
   font-weight: 500;
   color: #999;
   position: relative;
+  transition: opacity 0.2s, color 0.2s;
 }
 
+.tab-text {
+  white-space: nowrap;
+}
+
+/* 当前选中态 */
 .trade-tab.active {
   color: #ff6b35;
   font-weight: 700;
@@ -178,6 +186,34 @@
   height: 3px;
   background: #ff6b35;
   border-radius: 2px;
+}
+
+/* 已完成状态 - 灰色 + 打勾标记 */
+.trade-tab.completed {
+  color: #aaa;
+  opacity: 0.85;
+}
+
+.trade-tab.completed .tab-badge {
+  font-size: 10px;
+  color: #00B894;
+  font-weight: 700;
+}
+
+/* 锁定状态 - 更淡 + 锁图标 */
+.trade-tab.locked {
+  color: #ccc;
+  opacity: 0.6;
+}
+
+.trade-tab.locked .tab-badge {
+  font-size: 9px;
+}
+
+/* Tab内小标记 */
+.tab-badge {
+  margin-left: 2px;
+  line-height: 1;
 }
 
 /* 快速验收提示 */
@@ -663,4 +699,16 @@
   border-radius: 8px;
   box-sizing: border-box;
   line-height: 1.5;
+}
+
+/* 工种状态提示栏 */
+.trade-status-hint {
+  padding: 6px 16px;
+  background: #f0fdf4;
+  border-bottom: 0.5px solid #bbf7d0;
+}
+
+.status-hint-text {
+  font-size: 12px;
+  color: #16a34a;
 }
