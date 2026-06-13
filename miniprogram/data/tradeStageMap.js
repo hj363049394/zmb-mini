@@ -101,18 +101,75 @@ module.exports = {
     },
 
     // ===== Stage4 安装工程 (stageIndex: 3) =====
-    // 安装 — 聚合了Stage4的7个子阶段为1个验收Tab
+    // 橱柜安装
     {
-      trade: '安装',
-      subId: null,
+      trade: '橱柜安装',
+      subId: 'sub_cg',
       stageIndex: 3,
-      subIndex: -1,
+      subIndex: 0,
       hasChecklist: true,
-      itemCount: 8,
-      isAggregated: true,
-      aggregatedFrom: ['sub_cg', 'sub_men', 'sub_db', 'sub_kg', 'sub_dj', 'sub_wy', 'sub_cl'],
-      aggregatedNames: ['橱柜安装', '木门安装', '地板安装', '开关插座安装', '灯具安装', '卫浴安装', '窗帘安装'],
-      note: 'Stage4的7个子阶段合并为一个"安装"验收Tab'
+      itemCount: 3,
+      note: '从原聚合"安装"拆分'
+    },
+    // 木门安装
+    {
+      trade: '木门安装',
+      subId: 'sub_men',
+      stageIndex: 3,
+      subIndex: 1,
+      hasChecklist: true,
+      itemCount: 2,
+      note: '从原聚合"安装"拆分'
+    },
+    // 地板安装
+    {
+      trade: '地板安装',
+      subId: 'sub_db',
+      stageIndex: 3,
+      subIndex: 2,
+      hasChecklist: true,
+      itemCount: 2,
+      note: '从原聚合"安装"拆分'
+    },
+    // 开关插座安装
+    {
+      trade: '开关插座安装',
+      subId: 'sub_kg',
+      stageIndex: 3,
+      subIndex: 3,
+      hasChecklist: true,
+      itemCount: 2,
+      note: '从原聚合"安装"拆分'
+    },
+    // 灯具安装
+    {
+      trade: '灯具安装',
+      subId: 'sub_dj',
+      stageIndex: 3,
+      subIndex: 4,
+      hasChecklist: true,
+      itemCount: 1,
+      note: '从原聚合"安装"拆分'
+    },
+    // 卫浴安装
+    {
+      trade: '卫浴安装',
+      subId: 'sub_wy',
+      stageIndex: 3,
+      subIndex: 5,
+      hasChecklist: true,
+      itemCount: 3,
+      note: '从原聚合"安装"拆分'
+    },
+    // 窗帘安装
+    {
+      trade: '窗帘安装',
+      subId: 'sub_cl',
+      stageIndex: 3,
+      subIndex: 6,
+      hasChecklist: true,
+      itemCount: 1,
+      note: '从原聚合"安装"拆分'
     },
 
     // ===== Stage5 收尾入住 (stageIndex: 4) =====
@@ -219,11 +276,6 @@ module.exports = {
         return this.map[i].trade;
       }
     }
-    // 安装是聚合的，特殊处理
-    var installItem = this.getTradeInfo('安装');
-    if (installItem && installItem.aggregatedFrom.indexOf(subId) !== -1) {
-      return '安装';
-    }
     return null;
   },
 
@@ -261,10 +313,6 @@ module.exports = {
   getLockedHint: function(trade) {
     var info = this.getTradeInfo(trade);
     if (!info) return '该工种暂未开放验收';
-
-    if (info.isAggregated) {
-      return '预计在「安装工程」阶段到达后解锁';
-    }
 
     var stageNames = ['前期准备', '基础工程', '面子工程', '安装工程', '收尾入住'];
     var stageName = stageNames[info.stageIndex] || '后续阶段';

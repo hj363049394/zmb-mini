@@ -696,12 +696,12 @@ module.exports = {
       }
     ]
   },
-  "安装": {
-    icon: "🔧",
-    summary: "主材安装，细节决定品质",
+  "橱柜安装": {
+    icon: "🗄️",
+    summary: "橱柜安装验收，关注尺寸和功能",
     items: [
       {
-        id: "az_01",
+        id: "cg_01",
         name: "成品保护到位",
         desc: "在已装好的东西上贴保护膜，防止后续施工刮花碰坏",
         priority: "core",
@@ -711,17 +711,132 @@ module.exports = {
         reference_images: ['az_01_1.jpg', 'az_01_2.jpg']
       },
       {
-        id: "az_03",
-        name: "五金件调试正常",
-        desc: "门铰链、抽屉滑轨、锁具装好后要调节到开关顺畅",
-        priority: "core",
-        why_core: "五金未调试则门板歪斜关不严，影响日常使用体验且加速五金磨损",
-        inspect_method: "所有门/抽屉开关顺畅，锁具灵敏，铰链无异响",
-        common_problem: "报价只含安装不含调试，装上门铰链不调松紧，门关不严才说调试另算",
-        reference_images: ['az_03_1.jpg', 'az_03_2.jpg']
+        id: "cg_02",
+        name: "打胶收口",
+        desc: "台面与墙面、台面与橱柜接缝处打防霉硅胶密封",
+        priority: "important",
+        why_core: "不打胶接缝处会渗水发霉，橱柜受潮变形",
+        inspect_method: "台面与墙面、台面与橱柜接缝处打防霉胶，胶线均匀无断点",
+        common_problem: "报价常不含打胶，或只打部分位置",
+        reference_images: []
       },
       {
-        id: "az_05",
+        id: "cg_03",
+        name: "五金件调试正常",
+        desc: "门铰链、抽屉滑轨装好后要调节到开关顺畅",
+        priority: "core",
+        why_core: "五金未调试则门板歪斜关不严，影响日常使用体验且加速五金磨损",
+        inspect_method: "所有门/抽屉开关顺畅，铰链无异响，阻尼正常",
+        common_problem: "报价只含安装不含调试，装上门铰链不调松紧，门关不严才说调试另算",
+        reference_images: ['az_03_1.jpg', 'az_03_2.jpg']
+      }
+    ]
+  },
+
+  "木门安装": {
+    icon: "🚪",
+    summary: "木门安装验收，关注开合和密封",
+    items: [
+      {
+        id: "men_01",
+        name: "门扇开合顺畅",
+        desc: "门扇安装后开关顺畅，无卡顿、无异响，锁具灵敏",
+        priority: "core",
+        why_core: "门开合不顺影响日常使用，铰链不调会加速磨损导致门扇下沉",
+        inspect_method: "反复开关门扇，检查是否顺畅无卡顿，锁舌弹出回弹灵敏",
+        common_problem: "安装后不调试铰链，门关不严或开关费力，说调试另算",
+        reference_images: []
+      },
+      {
+        id: "men_02",
+        name: "门套密封胶",
+        desc: "门套与墙面之间打防霉密封胶，防止缝隙渗水发霉",
+        priority: "important",
+        why_core: "门套不打胶，缝隙处容易积灰渗水，导致门套受潮发霉变形",
+        inspect_method: "门套与墙面四周打密封胶，胶线均匀无断点",
+        common_problem: "安装门套不打密封胶，入住后缝隙渗水发霉发臭",
+        reference_images: []
+      }
+    ]
+  },
+
+  "地板安装": {
+    icon: "🪵",
+    summary: "地板安装验收，关注平整和收口",
+    items: [
+      {
+        id: "db_01",
+        name: "地板铺设平整",
+        desc: "地板铺设后表面平整无起伏，行走无响声",
+        priority: "core",
+        why_core: "地板不平会导致行走异响，严重时地板翘起需拆除重铺",
+        inspect_method: "赤脚行走全屋，检查有无明显起伏和咯吱声，靠尺检测平整度",
+        common_problem: "地面找平不到位直接铺地板，入住后走路咯吱响",
+        reference_images: []
+      },
+      {
+        id: "db_02",
+        name: "踢脚线收口",
+        desc: "踢脚线安装牢固、拼接严密，与墙面无缝隙",
+        priority: "important",
+        why_core: "踢脚线缝隙大会积灰、拖地时渗水到墙根，导致墙面受潮",
+        inspect_method: "检查踢脚线是否牢固、拼接处是否严密、与墙面无缝隙",
+        common_problem: "报价不含踢脚线或只含材料不含安装，后期按米另算",
+        reference_images: []
+      }
+    ]
+  },
+
+  "开关插座安装": {
+    icon: "🔌",
+    summary: "开关插座安装验收，关注安全和端正",
+    items: [
+      {
+        id: "kg_01",
+        name: "电路通电正常",
+        desc: "所有开关插座安装后逐个测试通电正常，回路标识清晰",
+        priority: "core",
+        why_core: "电路不通或接线错误有触电和火灾风险，属于安全底线必须逐项验收",
+        inspect_method: "逐个测试开关插座通电，用插座检测仪检查接线正确，配电箱回路标识清晰",
+        common_problem: "安装后不逐个测试，入住后发现部分插座不通电或接线错误",
+        reference_images: ['az_06_1.jpg', 'az_06_2.jpg']
+      },
+      {
+        id: "kg_02",
+        name: "面板安装端正",
+        desc: "开关插座面板装上去要端正不歪，接线要牢固",
+        priority: "important",
+        why_core: "面板歪斜不仅影响美观，螺丝松动还容易进灰导致接触不良",
+        inspect_method: "面板端正无歪斜，功能正常，螺丝拧紧无松动",
+        common_problem: "面板装歪、螺丝没拧紧、面板和墙之间有缝隙，看着难受还容易进灰",
+        reference_images: []
+      }
+    ]
+  },
+
+  "灯具安装": {
+    icon: "💡",
+    summary: "灯具安装验收，关注牢固和功能",
+    items: [
+      {
+        id: "dj_01",
+        name: "灯具安装牢固",
+        desc: "所有灯具安装牢固，吊灯必须有膨胀螺栓固定，开关控制正确",
+        priority: "core",
+        why_core: "灯具安装不牢有坠落风险，特别是吊灯，属于安全隐患必须验收",
+        inspect_method: "轻推灯具检查是否牢固，开关对应关系正确，亮度正常无闪烁",
+        common_problem: "吊灯只用木螺丝固定在石膏板上，时间久了有坠落风险",
+        reference_images: []
+      }
+    ]
+  },
+
+  "卫浴安装": {
+    icon: "🚿",
+    summary: "卫浴安装验收，关注密封和排水",
+    items: [
+      {
+        id: "wy_01",
         name: "水路无渗漏",
         desc: "所有水路接头、角阀、龙头安装后检查无渗漏滴水",
         priority: "core",
@@ -731,53 +846,40 @@ module.exports = {
         reference_images: ['az_05_1.jpg', 'az_05_2.jpg']
       },
       {
-        id: "az_06",
-        name: "电路通电正常",
-        desc: "所有开关插座、灯具安装后逐个测试通电正常，回路标识清晰",
-        priority: "core",
-        why_core: "电路不通或接线错误有触电和火灾风险，属于安全底线必须逐项验收",
-        inspect_method: "逐个测试开关插座通电，用插座检测仪检查接线正确，配电箱回路标识清晰",
-        common_problem: "安装后不逐个测试，入住后发现部分插座不通电或接线错误",
-        reference_images: ['az_06_1.jpg', 'az_06_2.jpg']
-      },
-      {
-        id: "az_02",
-        name: "打胶收口",
-        desc: "台面、马桶、门套等接缝处打一圈防霉硅胶密封",
-        priority: "important",
-        why_core: "",
-        inspect_method: "台面、洁具、门套等所有接缝处打防霉胶",
-        common_problem: "报价常不含打胶，或只打部分位置",
-        reference_images: []
-      },
-      {
-        id: "az_04",
+        id: "wy_02",
         name: "洁具安装密封",
         desc: "马桶和地面、台盆和墙面之间要打防霉密封胶",
-        priority: "important",
-        why_core: "",
-        inspect_method: "马桶底部一圈防霉密封胶，台盆与墙面打胶",
+        priority: "core",
+        why_core: "不打胶缝隙处渗水，导致地面长期潮湿发霉发臭",
+        inspect_method: "马桶底部一圈防霉密封胶，台盆与墙面打胶，胶线均匀",
         common_problem: "安装马桶台盆不打密封胶，入住后缝隙渗水发霉发臭",
         reference_images: []
       },
       {
-        id: "az_07",
+        id: "wy_03",
         name: "排水通畅",
         desc: "所有下水口排水速度正常，无堵塞、无返水",
         priority: "important",
-        why_core: "",
+        why_core: "排水不畅会导致地面积水、异味，严重时需要拆开管道疏通",
         inspect_method: "逐个下水口倒水测试，排水顺畅无堵塞",
         common_problem: "安装时建筑垃圾掉入下水管，入住后排水越来越慢才发现堵塞",
         reference_images: ['az_07_1.jpg', 'az_07_2.jpg']
-      },
+      }
+    ]
+  },
+
+  "窗帘安装": {
+    icon: "🪟",
+    summary: "窗帘安装验收，关注牢固和顺滑",
+    items: [
       {
-        id: "az_08",
-        name: "开关面板安装端正",
-        desc: "开关插座面板装上去要端正不歪，接线要牢固",
-        priority: "optional",
-        why_core: "",
-        inspect_method: "面板端正无歪斜，功能正常",
-        common_problem: "面板装歪、螺丝没拧紧、面板和墙之间有缝隙，看着难受还容易进灰",
+        id: "cl_01",
+        name: "轨道/罗马杆安装牢固",
+        desc: "窗帘轨道或罗马杆安装牢固，拉动顺滑无卡顿",
+        priority: "core",
+        why_core: "轨道安装不牢会导致窗帘拉拽时脱落，砸伤风险",
+        inspect_method: "用力拉拽窗帘检查轨道是否牢固，来回拉动检查是否顺滑",
+        common_problem: "轨道只用塑料膨胀管固定在粉刷层上，拉几次就松了",
         reference_images: []
       }
     ]
