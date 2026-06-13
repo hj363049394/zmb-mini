@@ -71,9 +71,20 @@ Page({
       return;
     }
 
-    // 非前期准备阶段，重新刷新tab状态
+    // 非前期准备阶段，检查是否需要切换工种
     if (!isPrepStage) {
-      this.refreshTabStates();
+      var app = getApp();
+      var targetTrade = app.globalData.targetChecklistTrade || null;
+      if (targetTrade) {
+        // 从进度页跳转，切换到目标工种
+        app.globalData.targetChecklistTrade = null;
+        this.initTradesAndStates(targetTrade);
+        this.loadChecklist();
+        this.restoreResults();
+      } else {
+        // 普通返回，刷新tab状态并自动定位到当前进度对应的工种
+        this.refreshTabStatesAndTrade();
+      }
     }
   },
 
@@ -140,9 +151,10 @@ Page({
   },
 
   /**
-   * 刷新tab状态（不改变当前选中的tab）
+   * 刷新tab状态，并自动定位到当前进度对应的工种
+   * 如果当前选中的工种已变为completed，自动切换到current/available的工种
    */
-  refreshTabStates: function() {
+  refreshTabStatesAndTrade: function() {
     var decorationType = wx.getStorageSync('decoration_type') || 'rough';
     var currentStageIndex = wx.getStorageSync('currentStageIndex') || 1;
     var currentSubIndex = wx.getStorageSync('currentSubIndex') || 0;
@@ -150,6 +162,37 @@ Page({
     var tradeStates = tradeStageMap.getTradeStates(
       currentStageIndex, currentSubIndex, decorationType
     );
+
+    var currentTrade = this.data.currentTrade;
+    var needSwitch = false;
+
+    // 如果当前工种已变为completed或locked，需要切换到当前进度的工种
+    if (tradeStates[currentTrade] === 'completed' || tradeStates[currentTrade] === 'locked') {
+      needSwitch = true;
+    }
+
+    if (needSwitch) {
+      // 找到状态为 current 或 available 的第一个工种
+      var trades = this.data.trades;
+      var newTrade = null;
+      for (var i = 0; i < trades.length; i++) {
+        if (tradeStates[trades[i]] === 'current' || tradeStates[trades[i]] === 'available') {
+          newTrade = trades[i];
+          break;
+        }
+      }
+      if (newTrade && newTrade !== currentTrade) {
+        this.setData({
+          tradeStates: tradeStates,
+          currentTrade: newTrade
+        });
+        this.loadChecklist();
+        this.restoreResults();
+        this.calcSummary();
+        return;
+      }
+    }
+
     this.setData({ tradeStates: tradeStates });
   },
 
