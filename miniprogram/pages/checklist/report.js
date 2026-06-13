@@ -160,64 +160,9 @@ Page({
     });
   },
 
-  // 加载小程序码
-  _loadQRCode: function(retryCount) {
-    var that = this;
-    var app = getApp();
-    retryCount = retryCount || 0;
-
-    // 清理旧的临时路径缓存（重启后会失效）
-    var oldCache = wx.getStorageSync('wxacode_path');
-    if (oldCache) {
-      wx.removeStorageSync('wxacode_path');
-    }
-
-    // 优先用缓存的 https URL（2小时内有效，不会失效）
-    var cachedQR = wx.getStorageSync('wxacode_url');
-    if (cachedQR && cachedQR.indexOf('http') === 0) {
-      that.setData({ qrCodePath: cachedQR });
-      return;
-    }
-
-    // 调用云函数生成小程序码
-    app.callCloudFunction('getWXACode', {}).then(function(res) {
-      if (res && res.code === 0 && res.fileID) {
-        // 优先用 getTempFileURL 拿 https URL（image 元素可直接显示）
-        wx.cloud.getTempFileURL({
-          fileList: [res.fileID],
-          success: function(urlRes) {
-            if (urlRes.fileList && urlRes.fileList.length > 0) {
-              var url = urlRes.fileList[0].tempFileURL;
-              wx.setStorageSync('wxacode_url', url);
-              that.setData({ qrCodePath: url });
-            }
-          },
-          fail: function(err) {
-            console.error('getTempFileURL 失败，降级 downloadFile', err);
-            // 降级：downloadFile 到本地临时路径
-            wx.cloud.downloadFile({
-              fileID: res.fileID,
-              success: function(downloadRes) {
-                that.setData({ qrCodePath: downloadRes.tempFilePath });
-              },
-              fail: function(err2) {
-                console.error('downloadFile 也失败', err2);
-              }
-            });
-          }
-        });
-      } else {
-        console.error('getWXACode 返回异常', res);
-        if (retryCount < 2) {
-          setTimeout(function() { that._loadQRCode(retryCount + 1); }, 1000);
-        }
-      }
-    }).catch(function(err) {
-      console.error('getWXACode 调用失败', err);
-      if (retryCount < 2) {
-        setTimeout(function() { that._loadQRCode(retryCount + 1); }, 1000);
-      }
-    });
+  // 加载小程序码（使用本地图片）
+  _loadQRCode: function() {
+    this.setData({ qrCodePath: '/images/zmb.png' });
   },
 
   _formatDate: function(date) {
@@ -282,18 +227,20 @@ Page({
     wx.authorize({
       scope: 'scope.writePhotosAlbum',
       success: function() {
-        // 如果是 https URL，先下载到本地临时路径（saveImage 不支持网络图）
-        if (imgPath.indexOf('http') === 0) {
-          wx.showLoading({ title: '下载中...' });
-          wx.downloadFile({
-            url: imgPath,
+        // 本地包内路径（/images/zmb.png）需要先转成真实文件路径
+        if (imgPath.indexOf('/') === 0 && imgPath.indexOf('http') !== 0) {
+          wx.showLoading({ title: '准备中...' });
+          wx.getImageInfo({
+            src: imgPath,
             success: function(res) {
               wx.hideLoading();
-              that._doSaveImage(res.tempFilePath);
+              // getImageInfo 返回的 res.path 是可用的本地文件路径
+              that._doSaveImage(res.path);
             },
-            fail: function() {
+            fail: function(err) {
               wx.hideLoading();
-              wx.showToast({ title: '下载失败', icon: 'none' });
+              console.error('getImageInfo 失败:', err);
+              wx.showToast({ title: '获取图片失败', icon: 'none' });
             }
           });
         } else {
