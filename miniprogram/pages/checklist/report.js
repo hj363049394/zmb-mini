@@ -228,7 +228,7 @@ Page({
     // 弹框 wx:if 挂载完成后再绘制 canvas（等下一帧）
     setTimeout(function() {
       var width = 300;
-      var height = 400;
+      var height = 560;
       var ctx = wx.createCanvasContext('posterCanvas', that);
 
       // 背景
@@ -290,9 +290,74 @@ Page({
       ctx.setFillStyle('#00B894');
       ctx.fillRect(20, y, barWidth * s.passRate / 100, 8);
 
+      // 问题项详情
+      var problemItems = that.data.problemItems || [];
+      if (problemItems.length > 0) {
+        y += 28;
+        ctx.setFillStyle('#1a1a1a');
+        ctx.setFontSize(14);
+        ctx.setTextAlign('left');
+        ctx.fillText('问题项详情', 20, y);
+
+        ctx.setFillStyle('#D63031');
+        ctx.setFontSize(11);
+        ctx.setTextAlign('right');
+        ctx.fillText(problemItems.length + '项', width - 20, y);
+
+        y += 6;
+        ctx.setStrokeStyle('#f5f5f5');
+        ctx.setLineWidth(1);
+        ctx.beginPath();
+        ctx.moveTo(20, y);
+        ctx.lineTo(width - 20, y);
+        ctx.stroke();
+
+        // 列表（最多显示 5 个）
+        var maxShow = 5;
+        var showItems = problemItems.slice(0, maxShow);
+        y += 20;
+        ctx.setFontSize(12);
+        for (var i = 0; i < showItems.length; i++) {
+          var item = showItems[i];
+          // 序号圆点
+          ctx.setFillStyle('#D63031');
+          ctx.beginPath();
+          ctx.arc(28, y - 4, 7, 0, 2 * Math.PI);
+          ctx.fill();
+          ctx.setFillStyle('#ffffff');
+          ctx.setFontSize(10);
+          ctx.setTextAlign('center');
+          ctx.fillText(String(i + 1), 28, y - 1);
+
+          // 名称（超长截断）
+          var name = item.name || '';
+          ctx.setFillStyle('#1a1a1a');
+          ctx.setFontSize(12);
+          ctx.setTextAlign('left');
+          var maxNameWidth = width - 60;
+          while (ctx.measureText(name).width > maxNameWidth && name.length > 1) {
+            name = name.substring(0, name.length - 1);
+          }
+          if (name !== (item.name || '')) {
+            name = name.substring(0, name.length - 1) + '…';
+          }
+          ctx.fillText(name, 42, y);
+
+          y += 22;
+        }
+        // 超过限制提示
+        if (problemItems.length > maxShow) {
+          ctx.setFillStyle('#999999');
+          ctx.setFontSize(11);
+          ctx.setTextAlign('left');
+          ctx.fillText('…等共 ' + problemItems.length + ' 项', 20, y);
+          y += 16;
+        }
+      }
+
       // 小程序码区域
       y += 30;
-      var qrSize = 80;
+      var qrSize = 70;
       var qrX = (width - qrSize) / 2;
 
       if (that.data.qrCodePath) {

@@ -430,7 +430,7 @@
 /* 海报Canvas（在弹框内居中渲染） */
 .poster-canvas {
   width: 300px;
-  height: 400px;
+  height: 560px;
   background: #fff;
   border-radius: 8px;
   margin-bottom: 16px;
