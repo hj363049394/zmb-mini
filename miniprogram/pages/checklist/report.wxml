@@ -135,13 +135,14 @@
     <button class="btn-back" bindtap="backToProgress">返回进度页</button>
   </view>
 
-  <!-- 海报Canvas（z-index:0 在container下面，始终渲染但被覆盖） -->
-  <canvas canvas-id="posterCanvas" class="poster-canvas"></canvas>
-
-  <!-- 海报预览弹窗 -->
+  <!-- 海报弹窗（canvas 直接在弹框内渲染） -->
   <view class="poster-modal" wx:if="{{showPosterModal}}" catchtap="closePosterModal">
     <view class="poster-modal-content" catchtap="">
-      <image class="poster-preview-img" src="{{posterTempPath}}" mode="aspectFit"></image>
+      <canvas
+        canvas-id="posterCanvas"
+        class="poster-canvas"
+        disable-scroll="true"
+      ></canvas>
       <view class="poster-actions">
         <button class="poster-action-btn save-btn" bindtap="savePosterToAlbum">保存到相册</button>
         <button class="poster-action-btn share-btn" bindtap="sharePosterToFriend">分享给好友</button>

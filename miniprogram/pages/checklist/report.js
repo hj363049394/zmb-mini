@@ -223,126 +223,125 @@ Page({
   shareReport: function() {
     var that = this;
     if (that.data.posterGenerating) return;
-    that.setData({ posterGenerating: false, showPosterModal: false, posterTempPath: '' });
-    wx.showLoading({ title: '生成海报中...' });
+    that.setData({ posterGenerating: true, showPosterModal: true, posterTempPath: '' });
 
-    var ctx = wx.createCanvasContext('posterCanvas', that);
-    var width = 300;
-    var height = 400;
+    // 弹框 wx:if 挂载完成后再绘制 canvas（等下一帧）
+    setTimeout(function() {
+      var width = 300;
+      var height = 400;
+      var ctx = wx.createCanvasContext('posterCanvas', that);
 
-    // 背景
-    ctx.setFillStyle('#FFFFFF');
-    ctx.fillRect(0, 0, width, height);
+      // 背景
+      ctx.setFillStyle('#FFFFFF');
+      ctx.fillRect(0, 0, width, height);
 
-    // 顶部色条
-    ctx.setFillStyle('#FF6B35');
-    ctx.fillRect(0, 0, width, 6);
+      // 顶部色条
+      ctx.setFillStyle('#FF6B35');
+      ctx.fillRect(0, 0, width, 6);
 
-    // 标题
-    ctx.setFillStyle('#1a1a1a');
-    ctx.setFontSize(18);
-    ctx.setTextAlign('center');
-    ctx.fillText(that.data.trade + '验收报告', width / 2, 40);
-
-    // 日期和模式
-    ctx.setFillStyle('#999999');
-    ctx.setFontSize(12);
-    ctx.fillText(that.data.reportDate + '  ·  ' + that.data.checkModeText, width / 2, 62);
-
-    // 分隔线
-    ctx.setStrokeStyle('#f0f0f0');
-    ctx.setLineWidth(1);
-    ctx.beginPath();
-    ctx.moveTo(20, 78);
-    ctx.lineTo(width - 20, 78);
-    ctx.stroke();
-
-    // 验收结果
-    var s = that.data.summary;
-    var y = 100;
-
-    ctx.setFillStyle('#1a1a1a');
-    ctx.setFontSize(14);
-    ctx.setTextAlign('left');
-    ctx.fillText('验收结果', 20, y);
-
-    y += 26;
-    ctx.setFontSize(13);
-    ctx.setFillStyle('#00B894');
-    ctx.fillText('通过 ' + s.passed + ' 项', 20, y);
-    ctx.setFillStyle('#D63031');
-    ctx.fillText('有问题 ' + s.problem + ' 项', 120, y);
-    ctx.setFillStyle('#F39C12');
-    ctx.fillText('不确定 ' + s.uncertain + ' 项', 220, y);
-
-    // 通过率
-    y += 30;
-    ctx.setFillStyle('#1a1a1a');
-    ctx.setFontSize(13);
-    ctx.fillText('通过率 ' + s.passRate + '%', 20, y);
-
-    // 通过率进度条
-    y += 15;
-    var barWidth = width - 40;
-    ctx.setFillStyle('#f0f0f0');
-    ctx.fillRect(20, y, barWidth, 8);
-    ctx.setFillStyle('#00B894');
-    ctx.fillRect(20, y, barWidth * s.passRate / 100, 8);
-
-    // 小程序码区域
-    y += 30;
-    var qrSize = 80;
-    var qrX = (width - qrSize) / 2;
-
-    if (that.data.qrCodePath) {
-      ctx.drawImage(that.data.qrCodePath, qrX, y, qrSize, qrSize);
-    } else {
-      ctx.setFillStyle('#f5f5f5');
-      ctx.fillRect(qrX, y, qrSize, qrSize);
-      ctx.setFillStyle('#cccccc');
-      ctx.setFontSize(10);
+      // 标题
+      ctx.setFillStyle('#1a1a1a');
+      ctx.setFontSize(18);
       ctx.setTextAlign('center');
-      ctx.fillText('小程序码', qrX + qrSize / 2, y + qrSize / 2 + 4);
-    }
+      ctx.fillText(that.data.trade + '验收报告', width / 2, 40);
 
-    // 扫码提示
-    ctx.setFillStyle('#666666');
-    ctx.setFontSize(11);
-    ctx.fillText('扫码查看详细验收结果', width / 2, y + qrSize + 16);
+      // 日期和模式
+      ctx.setFillStyle('#999999');
+      ctx.setFontSize(12);
+      ctx.fillText(that.data.reportDate + '  ·  ' + that.data.checkModeText, width / 2, 62);
 
-    // 底部品牌
-    ctx.setFillStyle('#cccccc');
-    ctx.setFontSize(11);
-    ctx.fillText('装明白 —— 你的装修陪伴者', width / 2, height - 20);
+      // 分隔线
+      ctx.setStrokeStyle('#f0f0f0');
+      ctx.setLineWidth(1);
+      ctx.beginPath();
+      ctx.moveTo(20, 78);
+      ctx.lineTo(width - 20, 78);
+      ctx.stroke();
 
-    // 绘制完成后截图
-    ctx.draw(false, function() {
-      setTimeout(function() {
-        wx.canvasToTempFilePath({
-          canvasId: 'posterCanvas',
-          x: 0,
-          y: 0,
-          width: width,
-          height: height,
-          destWidth: width * 2,
-          destHeight: height * 2,
-          success: function(res) {
-            wx.hideLoading();
-            that.setData({
-              posterGenerating: false,
-              posterTempPath: res.tempFilePath,
-              showPosterModal: true
-            });
-          },
-          fail: function(err) {
-            console.error('canvasToTempFilePath fail:', err);
-            wx.hideLoading();
-            that.setData({ posterGenerating: false });
-            wx.showToast({ title: '海报生成失败', icon: 'none' });
-          }
-        }, that);
-      }, 500);
-    });
+      // 验收结果
+      var s = that.data.summary;
+      var y = 100;
+
+      ctx.setFillStyle('#1a1a1a');
+      ctx.setFontSize(14);
+      ctx.setTextAlign('left');
+      ctx.fillText('验收结果', 20, y);
+
+      y += 26;
+      ctx.setFontSize(13);
+      ctx.setFillStyle('#00B894');
+      ctx.fillText('通过 ' + s.passed + ' 项', 20, y);
+      ctx.setFillStyle('#D63031');
+      ctx.fillText('有问题 ' + s.problem + ' 项', 120, y);
+      ctx.setFillStyle('#F39C12');
+      ctx.fillText('不确定 ' + s.uncertain + ' 项', 220, y);
+
+      // 通过率
+      y += 30;
+      ctx.setFillStyle('#1a1a1a');
+      ctx.setFontSize(13);
+      ctx.fillText('通过率 ' + s.passRate + '%', 20, y);
+
+      // 通过率进度条
+      y += 15;
+      var barWidth = width - 40;
+      ctx.setFillStyle('#f0f0f0');
+      ctx.fillRect(20, y, barWidth, 8);
+      ctx.setFillStyle('#00B894');
+      ctx.fillRect(20, y, barWidth * s.passRate / 100, 8);
+
+      // 小程序码区域
+      y += 30;
+      var qrSize = 80;
+      var qrX = (width - qrSize) / 2;
+
+      if (that.data.qrCodePath) {
+        ctx.drawImage(that.data.qrCodePath, qrX, y, qrSize, qrSize);
+      } else {
+        ctx.setFillStyle('#f5f5f5');
+        ctx.fillRect(qrX, y, qrSize, qrSize);
+        ctx.setFillStyle('#cccccc');
+        ctx.setFontSize(10);
+        ctx.setTextAlign('center');
+        ctx.fillText('小程序码', qrX + qrSize / 2, y + qrSize / 2 + 4);
+      }
+
+      // 扫码提示
+      ctx.setFillStyle('#666666');
+      ctx.setFontSize(11);
+      ctx.fillText('扫码查看详细验收结果', width / 2, y + qrSize + 16);
+
+      // 底部品牌
+      ctx.setFillStyle('#cccccc');
+      ctx.setFontSize(11);
+      ctx.fillText('装明白 —— 你的装修陪伴者', width / 2, height - 20);
+
+      // 绘制完成后截图
+      ctx.draw(false, function() {
+        setTimeout(function() {
+          wx.canvasToTempFilePath({
+            canvasId: 'posterCanvas',
+            x: 0,
+            y: 0,
+            width: width,
+            height: height,
+            destWidth: width * 2,
+            destHeight: height * 2,
+            success: function(res) {
+              that.setData({
+                posterGenerating: false,
+                posterTempPath: res.tempFilePath
+              });
+            },
+            fail: function(err) {
+              console.error('canvasToTempFilePath fail:', err);
+              that.setData({ posterGenerating: false });
+              wx.showToast({ title: '海报生成失败', icon: 'none' });
+            }
+          }, that);
+        }, 300);
+      });
+    }, 100);
   },
 
   // 关闭海报弹窗
