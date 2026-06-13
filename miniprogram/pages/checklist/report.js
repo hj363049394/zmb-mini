@@ -160,9 +160,9 @@ Page({
     });
   },
 
-  // 加载小程序码（使用本地图片）
+  // 加载小程序码（本地图片，wxml 已直接引用）
   _loadQRCode: function() {
-    this.setData({ qrCodePath: '/images/zmb.png' });
+    // 不需要动态设置，wxml 中 image src 已写死 /images/zmb.png
   },
 
   _formatDate: function(date) {
@@ -209,36 +209,27 @@ Page({
 
   // 长按小程序码可预览大图
   previewPosterImage: function() {
-    var that = this;
-    if (!that.data.qrCodePath) return;
-    wx.previewImage({ urls: [that.data.qrCodePath] });
+    wx.previewImage({ urls: ['/images/zmb.png'] });
   },
 
   // 保存海报到相册（小程序码图片）
   savePosterToAlbum: function() {
     var that = this;
-    var imgPath = that.data.qrCodePath;
-    if (!imgPath) {
-      wx.showToast({ title: '小程序码加载中', icon: 'none' });
-      return;
-    }
+    wx.showLoading({ title: '准备中...' });
 
-    // 本地包内路径（/images/zmb.png）需要先转成真实文件路径
-    if (imgPath.indexOf('/') === 0 && imgPath.indexOf('http') !== 0) {
-      wx.getImageInfo({
-        src: imgPath,
-        success: function(res) {
-          // getImageInfo 返回的 res.path 是可用的本地文件路径
-          that._saveLocalImage(res.path);
-        },
-        fail: function(err) {
-          console.error('getImageInfo 失败:', err);
-          wx.showToast({ title: '获取图片失败', icon: 'none' });
-        }
-      });
-    } else {
-      that._saveLocalImage(imgPath);
-    }
+    // 包内图片需要先通过 getImageInfo 获取真实文件路径
+    wx.getImageInfo({
+      src: '/images/zmb.png',
+      success: function(res) {
+        wx.hideLoading();
+        that._saveLocalImage(res.path);
+      },
+      fail: function(err) {
+        wx.hideLoading();
+        console.error('getImageInfo 失败:', err);
+        wx.showToast({ title: '获取图片失败', icon: 'none' });
+      }
+    });
   },
 
   // 保存本地文件路径到相册（处理权限）
@@ -271,13 +262,7 @@ Page({
 
   // 分享海报给好友（预览图片让用户长按分享）
   sharePosterToFriend: function() {
-    var that = this;
-    var imgPath = that.data.qrCodePath;
-    if (!imgPath) {
-      wx.showToast({ title: '小程序码加载中', icon: 'none' });
-      return;
-    }
-    wx.previewImage({ urls: [imgPath] });
+    wx.previewImage({ urls: ['/images/zmb.png'] });
   },
 
   onShareAppMessage: function() {

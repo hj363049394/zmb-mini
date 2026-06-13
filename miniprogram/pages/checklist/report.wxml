@@ -171,14 +171,10 @@
 
       <image
         class="poster-qr-img"
-        src="{{qrCodePath}}"
+        src="/images/zmb.png"
         mode="aspectFit"
-        wx:if="{{qrCodePath}}"
         bindlongtap="previewPosterImage"
       ></image>
-      <view class="poster-qr-placeholder" wx:else>
-        <view class="qr-placeholder-box">小程序码</view>
-      </view>
       <view class="poster-tip">扫码查看详细验收结果</view>
       <view class="poster-brand">装明白 —— 你的装修陪伴者</view>
 
