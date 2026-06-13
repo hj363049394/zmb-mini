@@ -79,6 +79,7 @@
                 <view class="check-name-row" data-id="{{checkItem.id}}" bindtap="toggleExpand">
                   <view class="priority-tag core-tag">核心</view>
                   <text class="check-name">{{checkItem.name}}</text>
+                  <text class="knowledge-hint">点击查看避坑知识</text>
                   <text class="expand-arrow">{{expandedId === checkItem.id ? '▲' : '▼'}}</text>
                 </view>
                 <view class="check-desc">{{checkItem.desc}}</view>
@@ -163,6 +164,7 @@
                 <view class="check-name-row" data-id="{{checkItem.id}}" bindtap="toggleExpand">
                   <view class="priority-tag {{checkItem.priority}}-tag">{{checkItem.priority === 'core' ? '核心' : checkItem.priority === 'important' ? '重要' : '可选'}}</view>
                   <text class="check-name">{{checkItem.name}}</text>
+                  <text class="knowledge-hint">点击查看避坑知识</text>
                   <text class="expand-arrow">{{expandedId === checkItem.id ? '▲' : '▼'}}</text>
                 </view>
                 <view class="check-desc">{{checkItem.desc}}</view>
