@@ -1,7 +1,7 @@
 module.exports = {
   "封窗": {
     icon: "🪟",
-    summary: "水电前必须完成，窗框定位影响插座和防水",
+    summary: "水电后、防水前必须完成，窗框定位影响贴砖和防水",
     items: [
       {
         id: "fc_01",

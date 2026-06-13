@@ -51,8 +51,8 @@ module.exports = {
       order: 2,
       sub_stages: [
         { id: 'sub_cj', name: '拆改', icon: '🔨', optional: true, second_only: true, second_required: true, desc: '二手房必选，毛坯房可跳过' },
-        { id: 'sub_fc', name: '封窗', icon: '🪟', optional: false, desc: '阳台封闭/换窗，水电前完成' },
         { id: 'sub_sd', name: '水电', icon: '💡', optional: false },
+        { id: 'sub_fc', name: '封窗', icon: '🪟', optional: false, desc: '阳台封闭/换窗，水电后防水前完成' },
         { id: 'sub_fs', name: '防水', icon: '🚿', optional: false },
         { id: 'sub_wg', name: '瓦工', icon: '🧱', optional: false }
       ]

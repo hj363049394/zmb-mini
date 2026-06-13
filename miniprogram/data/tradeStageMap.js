@@ -40,24 +40,24 @@ module.exports = {
       note: 'second_only, 暂无验收标准，V1.4待补充',
       secondOnly: true
     },
-    // 封窗 — 通用（毛坯房+二手房都需要）
-    {
-      trade: '封窗',
-      subId: 'sub_fc',
-      stageIndex: 1,
-      subIndex: 1,
-      hasChecklist: true,
-      itemCount: 10,
-      note: '阳台封闭/换窗，水电前完成'
-    },
     // 水电
     {
       trade: '水电',
       subId: 'sub_sd',
       stageIndex: 1,
-      subIndex: 2,
+      subIndex: 1,
       hasChecklist: true,
       itemCount: 15
+    },
+    // 封窗 — 通用（毛坯房+二手房都需要），水电后防水前
+    {
+      trade: '封窗',
+      subId: 'sub_fc',
+      stageIndex: 1,
+      subIndex: 2,
+      hasChecklist: true,
+      itemCount: 10,
+      note: '阳台封闭/换窗，水电后防水前完成'
     },
     // 防水
     {
