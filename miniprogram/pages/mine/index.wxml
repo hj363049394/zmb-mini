@@ -1,6 +1,6 @@
 <view class="container">
-  <view class="profile-card" bindtap="onProfileTap">
-    <view class="profile-top">
+  <view class="profile-card">
+    <view class="profile-top" bindtap="onProfileTap">
       <block wx:if="{{isLogin}}">
         <image class="profile-avatar-img" src="{{avatarUrl}}" mode="aspectFill"></image>
       </block>
