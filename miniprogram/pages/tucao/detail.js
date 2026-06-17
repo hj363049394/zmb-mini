@@ -70,7 +70,7 @@ Page({
 
   checkVoted: function() {
     var that = this
-    var openid = wx.getStorageSync('openid') || ''
+    var openid = getApp().globalData.openid || wx.getStorageSync('openid') || ''
     if (!openid) return
     db.collection('tucao_useful').where({
       _openid: openid,
@@ -83,7 +83,7 @@ Page({
 
   toggleUseful: function() {
     var that = this
-    var openid = wx.getStorageSync('openid') || ''
+    var openid = getApp().globalData.openid || wx.getStorageSync('openid') || ''
 
     db.collection('tucao_useful').where({
       _openid: openid,
@@ -135,7 +135,7 @@ Page({
     }
 
     // 检查是否设置了昵称
-    var openid = wx.getStorageSync('openid') || ''
+    var openid = getApp().globalData.openid || wx.getStorageSync('openid') || ''
     if (!openid) {
       wx.showToast({ title: '请先登录', icon: 'none' })
       return
@@ -198,7 +198,7 @@ Page({
   toggleReplyUseful: function(e) {
     var that = this
     var replyId = e.currentTarget.dataset.id
-    var openid = wx.getStorageSync('openid') || ''
+    var openid = getApp().globalData.openid || wx.getStorageSync('openid') || ''
 
     db.collection('tucao_useful').where({
       _openid: openid,

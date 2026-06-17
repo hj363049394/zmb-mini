@@ -80,7 +80,7 @@ Page({
     that.setData({ submitting: true })
 
     // 获取用户资料
-    var openid = wx.getStorageSync('openid') || ''
+    var openid = getApp().globalData.openid || wx.getStorageSync('openid') || ''
     var profilePromise = openid ? db.collection('users').where({
       _openid: openid
     }).get() : Promise.resolve({ data: [] })

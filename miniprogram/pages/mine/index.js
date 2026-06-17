@@ -213,7 +213,7 @@ Page({
 
   loadTucaoStats: function () {
     var that = this;
-    var openid = wx.getStorageSync("openid") || "";
+    var openid = getApp().globalData.openid || wx.getStorageSync("openid") || "";
     if (!openid) return;
 
     // 统计我的吐槽数

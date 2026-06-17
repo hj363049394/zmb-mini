@@ -148,7 +148,7 @@ Page({
 
   checkProfile: function(callback) {
     var that = this
-    var openid = wx.getStorageSync('openid') || ''
+    var openid = getApp().globalData.openid || wx.getStorageSync('openid') || ''
     if (!openid) { callback(true); return }
     db.collection('users').where({
       _openid: openid
@@ -176,7 +176,7 @@ Page({
   toggleUseful: function(e) {
     var that = this
     var postId = e.currentTarget.dataset.id
-    var openid = wx.getStorageSync('openid') || ''
+    var openid = getApp().globalData.openid || wx.getStorageSync('openid') || ''
 
     // 检查是否已投票
     db.collection('tucao_useful').where({
