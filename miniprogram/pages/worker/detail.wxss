@@ -30,6 +30,10 @@
   flex-shrink: 0;
 }
 
+.info-avatar.avatar-merchant {
+  background: linear-gradient(135deg, #3B82F6, #60A5FA);
+}
+
 .info-main {
   flex: 1;
 }
@@ -57,6 +61,11 @@
   font-weight: 500;
 }
 
+.info-trade.trade-merchant {
+  color: #3B82F6;
+  background: #EFF6FF;
+}
+
 .status-tag {
   font-size: 11px;
   padding: 2px 8px;
@@ -72,6 +81,11 @@
 .status-tag.selected {
   background: #e6faf3;
   color: #00B894;
+}
+
+.status-tag.merchant-tag {
+  background: #EFF6FF;
+  color: #3B82F6;
 }
 
 .info-row {

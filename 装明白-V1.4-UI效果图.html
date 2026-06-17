@@ -1219,6 +1219,10 @@ body {
       <span class="nav-dot blue"></span>
       <span>验收项详情-知识卡片</span>
     </div>
+    <div class="nav-item" onclick="switchPage(12)">
+      <span class="nav-dot orange"></span>
+      <span>工人+合作商家</span>
+    </div>
   </div>
 </div>
 
@@ -2542,6 +2546,90 @@ body {
             </div>
           </div>
 
+        </div>
+      </div>
+
+      <!-- ===== PAGE 12: Worker + Merchant ===== -->
+      <div class="page" id="page-12">
+        <div style="padding:20px;">
+          <!-- Header -->
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            <span style="font-size:17px;font-weight:700;">工人与商家</span>
+          </div>
+
+          <!-- Tab Bar: 候选人 / 已选定 / 合作商家 -->
+          <div style="display:flex;gap:0;margin-bottom:20px;background:#F5F5F4;border-radius:12px;padding:4px;">
+            <div style="flex:1;text-align:center;padding:8px 0;font-size:13px;font-weight:600;border-radius:10px;background:#fff;color:var(--text-primary);box-shadow:0 1px 3px rgba(0,0,0,0.08);">候选人</div>
+            <div style="flex:1;text-align:center;padding:8px 0;font-size:13px;color:var(--text-secondary);">已选定</div>
+            <div style="flex:1;text-align:center;padding:8px 0;font-size:13px;color:var(--text-secondary);">合作商家</div>
+          </div>
+
+          <!-- Worker Card 1 -->
+          <div class="card" style="margin-bottom:12px;padding:16px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#60A5FA);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:700;">王</div>
+              <div style="flex:1;">
+                <div style="font-size:15px;font-weight:600;">王师傅</div>
+                <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+                  <span style="font-size:12px;color:var(--text-secondary);background:#EFF6FF;padding:2px 8px;border-radius:4px;">水电</span>
+                  <span style="color:#F59E0B;font-size:12px;">★★★★☆</span>
+                </div>
+              </div>
+              <div style="width:36px;height:36px;border-radius:50%;background:#F0FDF4;display:flex;align-items:center;justify-content:center;font-size:18px;">📞</div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <span style="font-size:11px;color:var(--text-secondary);background:#F5F5F4;padding:2px 8px;border-radius:4px;">来源：朋友推荐</span>
+              <span style="font-size:11px;color:var(--text-secondary);background:#FFF7ED;padding:2px 8px;border-radius:4px;">报价：2.5万</span>
+            </div>
+          </div>
+
+          <!-- Worker Card 2 -->
+          <div class="card" style="margin-bottom:12px;padding:16px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#8B5CF6,#A78BFA);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:700;">李</div>
+              <div style="flex:1;">
+                <div style="font-size:15px;font-weight:600;">李工</div>
+                <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+                  <span style="font-size:12px;color:var(--text-secondary);background:#EFF6FF;padding:2px 8px;border-radius:4px;">防水</span>
+                  <span style="color:#F59E0B;font-size:12px;">★★★☆☆</span>
+                </div>
+              </div>
+              <div style="width:36px;height:36px;border-radius:50%;background:#F0FDF4;display:flex;align-items:center;justify-content:center;font-size:18px;">📞</div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <span style="font-size:11px;color:var(--text-secondary);background:#F5F5F4;padding:2px 8px;border-radius:4px;">来源：装修公司</span>
+              <span style="font-size:11px;color:var(--text-secondary);background:#FFF7ED;padding:2px 8px;border-radius:4px;">报价：1.8万</span>
+            </div>
+          </div>
+
+          <!-- Divider with label -->
+          <div style="text-align:center;margin:20px 0 16px;position:relative;">
+            <div style="position:absolute;top:50%;left:0;right:0;height:1px;background:var(--border);"></div>
+            <span style="position:relative;background:var(--bg-primary);padding:0 12px;font-size:12px;color:var(--text-muted);">点击"合作商家"Tab查看</span>
+          </div>
+
+          <!-- Merchant Preview (dimmed) -->
+          <div class="card" style="margin-bottom:12px;padding:16px;opacity:0.5;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#F97316,#FB923C);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:700;">东</div>
+              <div style="flex:1;">
+                <div style="font-size:15px;font-weight:600;">东鹏瓷砖</div>
+                <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+                  <span style="font-size:12px;color:var(--text-secondary);background:#FFF7ED;padding:2px 8px;border-radius:4px;">品类：瓷砖</span>
+                  <span style="color:#F59E0B;font-size:12px;">★★★★☆</span>
+                </div>
+              </div>
+              <div style="width:36px;height:36px;border-radius:50%;background:#F0FDF4;display:flex;align-items:center;justify-content:center;font-size:18px;">📞</div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <span style="font-size:11px;color:var(--text-secondary);background:#F5F5F4;padding:2px 8px;border-radius:4px;">来源：门店</span>
+              <span style="font-size:11px;color:var(--text-secondary);background:#FFF7ED;padding:2px 8px;border-radius:4px;">报价：3.2万</span>
+            </div>
+          </div>
+
+          <!-- Add Button -->
+          <div style="position:fixed;bottom:100px;right:30px;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#60A5FA);display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;box-shadow:0 4px 12px rgba(59,130,246,0.4);">+</div>
         </div>
       </div>
 

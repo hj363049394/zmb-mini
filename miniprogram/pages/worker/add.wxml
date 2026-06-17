@@ -1,18 +1,29 @@
 <view class="container">
   <privacy-popup />
   <view class="form-section">
-    <!-- 姓名 -->
+    <!-- 类型选择 -->
     <view class="form-item">
-      <text class="form-label">姓名</text>
-      <input class="form-input" placeholder="请输入工人姓名" value="{{name}}" bindinput="bindNameInput" />
+      <text class="form-label">类型</text>
+      <picker class="form-picker" range="{{typeOptions}}" value="{{typeIndex}}" bindchange="bindTypeChange">
+        <view class="picker-value">
+          {{typeOptions[typeIndex]}}
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
     </view>
 
-    <!-- 工种 -->
+    <!-- 姓名/店名 -->
     <view class="form-item">
-      <text class="form-label">工种</text>
-      <picker class="form-picker" range="{{tradeOptions}}" value="{{tradeIndex}}" bindchange="bindTradeChange">
+      <text class="form-label">{{type === 'merchant' ? '商家名称' : '姓名'}}</text>
+      <input class="form-input" placeholder="{{namePlaceholder}}" value="{{name}}" bindinput="bindNameInput" />
+    </view>
+
+    <!-- 工种/品类 -->
+    <view class="form-item">
+      <text class="form-label">{{tradeLabel}}</text>
+      <picker class="form-picker" range="{{type === 'merchant' ? merchantTradeOptions : tradeOptions}}" value="{{tradeIndex}}" bindchange="bindTradeChange">
         <view class="picker-value {{trade ? '' : 'placeholder'}}">
-          {{trade || '请选择工种'}}
+          {{trade || '请选择' + tradeLabel}}
           <text class="picker-arrow">›</text>
         </view>
       </picker>

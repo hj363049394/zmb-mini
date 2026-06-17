@@ -3,12 +3,14 @@ Page({
     currentTab: 'candidate',
     tabs: [
       { key: 'candidate', name: '候选人' },
-      { key: 'selected', name: '已选定' }
+      { key: 'selected', name: '已选定' },
+      { key: 'merchant', name: '合作商家' }
     ],
     workers: [],
     filteredWorkers: [],
     candidateCount: 0,
-    selectedCount: 0
+    selectedCount: 0,
+    merchantCount: 0
   },
 
   onLoad: function() {
@@ -36,12 +38,17 @@ Page({
   filterWorkers: function() {
     var tab = this.data.currentTab;
     var workers = this.data.workers;
-    var candidateCount = workers.filter(function(item) { return item.status === 'candidate'; }).length;
-    var selectedCount = workers.filter(function(item) { return item.status === 'selected'; }).length;
-    var list = workers.filter(function(item) {
-      return item.status === tab;
-    });
-    this.setData({ filteredWorkers: list, candidateCount: candidateCount, selectedCount: selectedCount });
+    var candidateCount = workers.filter(function(item) { return item.status === 'candidate' && item.type !== 'merchant'; }).length;
+    var selectedCount = workers.filter(function(item) { return item.status === 'selected' && item.type !== 'merchant'; }).length;
+    var merchantCount = workers.filter(function(item) { return item.type === 'merchant'; }).length;
+
+    var list;
+    if (tab === 'merchant') {
+      list = workers.filter(function(item) { return item.type === 'merchant'; });
+    } else {
+      list = workers.filter(function(item) { return item.status === tab && item.type !== 'merchant'; });
+    }
+    this.setData({ filteredWorkers: list, candidateCount: candidateCount, selectedCount: selectedCount, merchantCount: merchantCount });
   },
 
   switchTab: function(e) {
@@ -51,7 +58,8 @@ Page({
   },
 
   addWorker: function() {
-    wx.navigateTo({ url: '/pages/worker/add' });
+    var type = this.data.currentTab === 'merchant' ? 'merchant' : 'worker';
+    wx.navigateTo({ url: '/pages/worker/add?type=' + type });
   },
 
   goToDetail: function(e) {

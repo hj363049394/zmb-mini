@@ -42,13 +42,14 @@ Page({
 
   confirmSelect: function() {
     var that = this;
+    var worker = that.data.worker;
+    var typeLabel = worker.type === 'merchant' ? '合作商家' : '工人';
     wx.showModal({
       title: '确认选择',
-      content: '确认选择' + that.data.worker.name + '为已选定工人？',
+      content: '确认选择' + worker.name + '为已选定' + typeLabel + '？',
       confirmColor: '#00B894',
       success: function(res) {
         if (res.confirm) {
-          var worker = that.data.worker;
           worker.status = 'selected';
           that.setData({ worker: worker });
           that.saveWorker();
@@ -74,9 +75,11 @@ Page({
 
   deleteWorker: function() {
     var that = this;
+    var worker = that.data.worker;
+    var typeLabel = worker.type === 'merchant' ? '商家信息' : '工人信息';
     wx.showModal({
       title: '确认删除',
-      content: '确定要删除该工人信息吗？',
+      content: '确定要删除该' + typeLabel + '吗？',
       confirmColor: '#D63031',
       success: function(res) {
         if (res.confirm) {

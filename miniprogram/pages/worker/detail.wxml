@@ -3,13 +3,13 @@
   <!-- 基本信息卡片 -->
   <view class="info-card">
     <view class="info-header">
-      <view class="info-avatar">{{worker.name[0] || '工'}}</view>
+      <view class="info-avatar {{worker.type === 'merchant' ? 'avatar-merchant' : ''}}">{{worker.type === 'merchant' ? '商' : (worker.name[0] || '工')}}</view>
       <view class="info-main">
         <text class="info-name">{{worker.name}}</text>
         <view class="info-trade-row">
-          <text class="info-trade">{{worker.trade}}</text>
-          <view class="status-tag {{worker.status === 'selected' ? 'selected' : 'candidate'}}">
-            {{worker.status === 'selected' ? '已选定' : '候选人'}}
+          <text class="info-trade {{worker.type === 'merchant' ? 'trade-merchant' : ''}}">{{worker.trade}}</text>
+          <view class="status-tag {{worker.type === 'merchant' ? 'merchant-tag' : (worker.status === 'selected' ? 'selected' : 'candidate')}}">
+            {{worker.type === 'merchant' ? '合作商家' : (worker.status === 'selected' ? '已选定' : '候选人')}}
           </view>
         </view>
       </view>
@@ -24,7 +24,7 @@
       <text class="info-value">{{worker.source}}</text>
     </view>
     <view class="info-row" wx:if="{{worker.price}}">
-      <text class="info-label">💰 报价</text>
+      <text class="info-label">💰 {{worker.type === 'merchant' ? '报价' : '报价'}}</text>
       <text class="info-value price-value">{{worker.price}}</text>
     </view>
     <view class="info-row" wx:if="{{worker.note}}">
@@ -35,7 +35,7 @@
 
   <!-- 作品集 -->
   <view class="section-card" wx:if="{{worker.images && worker.images.length > 0}}">
-    <view class="section-title">📸 作品集</view>
+    <view class="section-title">📸 {{worker.type === 'merchant' ? '产品展示' : '作品集'}}</view>
     <scroll-view class="works-scroll" scroll-x enable-flex>
       <image class="works-img" wx:for="{{worker.images}}" wx:key="*this" src="{{item}}" mode="aspectFill" data-url="{{item}}" bindtap="previewImage"></image>
     </scroll-view>
@@ -61,7 +61,7 @@
 
   <!-- 操作按钮 -->
   <view class="action-area">
-    <button class="btn-confirm" wx:if="{{worker.status === 'candidate'}}" bindtap="confirmSelect">确认选择</button>
+    <button class="btn-confirm" wx:if="{{worker.type !== 'merchant' && worker.status === 'candidate'}}" bindtap="confirmSelect">确认选择</button>
     <button class="btn-call" bindtap="makeCall">📞 拨打电话</button>
     <view class="action-row">
       <button class="btn-edit" bindtap="editWorker">编辑</button>
