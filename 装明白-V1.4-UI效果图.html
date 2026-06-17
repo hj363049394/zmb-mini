@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>装明白 V1.4 - UI效果图</title>
+<title>装明白 V1.5 - UI效果图</title>
 <style>
 /* ========== RESET & BASE ========== */
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -1171,7 +1171,7 @@ body {
 <!-- ========== SIDEBAR ========== -->
 <div class="sidebar">
   <div class="sidebar-header">
-    <h1>装明白 V1.4</h1>
+    <h1>装明白 V1.5</h1>
     <p>UI 效果图 / Premium Design</p>
   </div>
   <div class="sidebar-nav">
@@ -1222,6 +1222,22 @@ body {
     <div class="nav-item" onclick="switchPage(12)">
       <span class="nav-dot orange"></span>
       <span>工人+合作商家</span>
+    </div>
+    <div class="nav-item" onclick="switchPage(13)">
+      <span class="nav-dot orange"></span>
+      <span>吐槽墙列表</span>
+    </div>
+    <div class="nav-item" onclick="switchPage(14)">
+      <span class="nav-dot orange"></span>
+      <span>发表吐槽</span>
+    </div>
+    <div class="nav-item" onclick="switchPage(15)">
+      <span class="nav-dot blue"></span>
+      <span>吐槽详情+回应</span>
+    </div>
+    <div class="nav-item" onclick="switchPage(16)">
+      <span class="nav-dot grey"></span>
+      <span>我的（V1.5更新）</span>
     </div>
   </div>
 </div>
@@ -1495,6 +1511,12 @@ body {
           </div>
           <div class="tab-item">
             <div class="tab-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H3a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h10a2 2 0 012 2z"/></svg>
+            </div>
+            <span>吐槽</span>
+          </div>
+          <div class="tab-item">
+            <div class="tab-icon">
               <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#A8A29E" stroke-width="2"><circle cx="11" cy="7" r="4"/><path d="M3 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
             </div>
             <span>我的</span>
@@ -1668,6 +1690,12 @@ body {
               <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#A8A29E" stroke-width="2"><rect x="3" y="3" width="16" height="16" rx="3"/><path d="M7 11h8M11 7v8"/></svg>
             </div>
             <span>记账</span>
+          </div>
+          <div class="tab-item">
+            <div class="tab-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H3a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h10a2 2 0 012 2z"/></svg>
+            </div>
+            <span>吐槽</span>
           </div>
           <div class="tab-item">
             <div class="tab-icon">
@@ -2274,6 +2302,12 @@ body {
           </div>
           <div class="tab-item">
             <div class="tab-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H3a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h10a2 2 0 012 2z"/></svg>
+            </div>
+            <span>吐槽</span>
+          </div>
+          <div class="tab-item">
+            <div class="tab-icon">
               <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#A8A29E" stroke-width="2"><circle cx="11" cy="7" r="4"/><path d="M3 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
             </div>
             <span>我的</span>
@@ -2320,7 +2354,7 @@ body {
 
           <!-- App Info -->
           <div style="text-align:center;margin-top:32px;">
-            <p style="font-size:12px;color:var(--text-muted);">装明白 V1.4</p>
+            <p style="font-size:12px;color:var(--text-muted);">装明白 V1.5</p>
             <p style="font-size:11px;color:var(--text-muted);margin-top:4px;">让装修不再糊涂</p>
           </div>
         </div>
@@ -2338,6 +2372,12 @@ body {
               <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#A8A29E" stroke-width="2"><rect x="3" y="3" width="16" height="16" rx="3"/><path d="M7 11h8M11 7v8"/></svg>
             </div>
             <span>记账</span>
+          </div>
+          <div class="tab-item">
+            <div class="tab-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H3a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h10a2 2 0 012 2z"/></svg>
+            </div>
+            <span>吐槽</span>
           </div>
           <div class="tab-item active">
             <div class="tab-icon">
@@ -2632,6 +2672,443 @@ body {
           <div style="position:fixed;bottom:100px;right:30px;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#60A5FA);display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;box-shadow:0 4px 12px rgba(59,130,246,0.4);">+</div>
         </div>
       </div>
+
+      <!-- ===== PAGE 13: Tucao Wall ===== -->
+<div class="page" id="page-13">
+  <div style="padding:20px;">
+    <h2 style="font-size:22px;font-weight:700;margin-bottom:4px;">🔥 装修吐槽墙</h2>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">你的血泪经验，就是别人的护身符</p>
+
+    <!-- Category Tabs -->
+    <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;-webkit-overflow-scrolling:touch;">
+      <div style="flex-shrink:0;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;background:var(--primary);color:white;">全部</div>
+      <div style="flex-shrink:0;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;background:#F5F5F4;color:var(--text-secondary);">材料坑</div>
+      <div style="flex-shrink:0;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;background:#F5F5F4;color:var(--text-secondary);">施工坑</div>
+      <div style="flex-shrink:0;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;background:#F5F5F4;color:var(--text-secondary);">设计坑</div>
+      <div style="flex-shrink:0;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;background:#F5F5F4;color:var(--text-secondary);">合同坑</div>
+      <div style="flex-shrink:0;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;background:#F5F5F4;color:var(--text-secondary);">售后坑</div>
+    </div>
+
+    <!-- Post Card 1 -->
+    <div class="card" style="margin-bottom:12px;padding:16px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <div style="width:32px;height:32px;border-radius:50%;background:#F5F5F4;display:flex;align-items:center;justify-content:center;font-size:16px;">🎭</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;">匿名用户</div>
+          <div style="font-size:11px;color:var(--text-muted);">2小时前</div>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:4px;">
+          <span style="background:#FEF3C7;color:#D97706;font-size:10px;font-weight:600;padding:2px 8px;border-radius:6px;">施工坑</span>
+          <span style="background:#EFF6FF;color:#3B82F6;font-size:10px;font-weight:600;padding:2px 8px;border-radius:6px;">瓦工</span>
+        </div>
+      </div>
+      <div style="font-size:14px;color:var(--text-primary);line-height:1.6;margin-bottom:10px;">
+        卫生间防水只做了一层，工人说规范就是一层，结果闭水试验就漏了，楼下邻居找上门来赔了8000块维修费...
+      </div>
+      <div style="background:#FFFBEB;border-radius:8px;padding:10px;margin-bottom:10px;">
+        <div style="font-size:12px;font-weight:600;color:#92400E;margin-bottom:4px;">💡 避坑建议</div>
+        <div style="font-size:12px;color:#78350F;line-height:1.5;">防水必须做两遍以上，闭水试验48小时，去楼下确认无渗漏才算通过</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <div style="width:72px;height:54px;background:#F5F5F4;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="var(--text-muted)" stroke-width="1.5"><rect x="3" y="3" width="12" height="12" rx="2"/><circle cx="6.5" cy="6.5" r="1.5"/><path d="M15 12l-4-4L3 16"/></svg>
+        </div>
+        <div style="width:72px;height:54px;background:#F5F5F4;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="var(--text-muted)" stroke-width="1.5"><rect x="3" y="3" width="12" height="12" rx="2"/><circle cx="6.5" cy="6.5" r="1.5"/><path d="M15 12l-4-4L3 16"/></svg>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;font-size:12px;color:var(--text-secondary);">
+        <span style="display:flex;align-items:center;gap:4px;color:#F97316;font-weight:600;">👍 23 有用</span>
+        <span style="display:flex;align-items:center;gap:4px;">💬 5 回应</span>
+      </div>
+    </div>
+
+    <!-- Post Card 2 -->
+    <div class="card" style="margin-bottom:12px;padding:16px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#60A5FA);display:flex;align-items:center;justify-content:center;color:white;font-size:14px;font-weight:700;">装</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;">装修避坑侠</div>
+          <div style="font-size:11px;color:var(--text-muted);">5小时前</div>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:4px;">
+          <span style="background:#FEF3C7;color:#D97706;font-size:10px;font-weight:600;padding:2px 8px;border-radius:6px;">材料坑</span>
+          <span style="background:#EFF6FF;color:#3B82F6;font-size:10px;font-weight:600;padding:2px 8px;border-radius:6px;">油工</span>
+        </div>
+      </div>
+      <div style="font-size:14px;color:var(--text-primary);line-height:1.6;margin-bottom:10px;">
+        乳胶漆说好用立邦的，结果工人偷偷换了杂牌，刷出来色差巨大，还一股甲醛味...
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;font-size:12px;color:var(--text-secondary);">
+        <span style="display:flex;align-items:center;gap:4px;">👍 18 有用</span>
+        <span style="display:flex;align-items:center;gap:4px;">💬 3 回应</span>
+      </div>
+    </div>
+
+    <!-- Post Card 3 -->
+    <div class="card" style="margin-bottom:12px;padding:16px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <div style="width:32px;height:32px;border-radius:50%;background:#F5F5F4;display:flex;align-items:center;justify-content:center;font-size:16px;">🎭</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;">匿名用户</div>
+          <div style="font-size:11px;color:var(--text-muted);">1天前</div>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:4px;">
+          <span style="background:#FEF3C7;color:#D97706;font-size:10px;font-weight:600;padding:2px 8px;border-radius:6px;">合同坑</span>
+        </div>
+      </div>
+      <div style="font-size:14px;color:var(--text-primary);line-height:1.6;margin-bottom:10px;">
+        装修公司报价单上写的"水电按实结算"，结果最后比报价多了2万，说是增项，但增的什么也说不清...
+      </div>
+      <div style="background:#FFFBEB;border-radius:8px;padding:10px;margin-bottom:10px;">
+        <div style="font-size:12px;font-weight:600;color:#92400E;margin-bottom:4px;">💡 避坑建议</div>
+        <div style="font-size:12px;color:#78350F;line-height:1.5;">合同必须写明"水电闭口价"或"增项不超过总价的10%"，超出部分施工方承担</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;font-size:12px;color:var(--text-secondary);">
+        <span style="display:flex;align-items:center;gap:4px;color:#F97316;font-weight:600;">👍 45 有用</span>
+        <span style="display:flex;align-items:center;gap:4px;">💬 12 回应</span>
+      </div>
+    </div>
+
+    <!-- FAB -->
+    <div style="position:fixed;bottom:100px;right:20px;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#F97316,#FB923C);display:flex;align-items:center;justify-content:center;color:white;font-size:24px;box-shadow:0 4px 12px rgba(249,115,22,0.4);z-index:5;">✏️</div>
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="tab-bar">
+    <div class="tab-item">
+      <div class="tab-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M3 11h6v8H3zM13 3h6v16h-6z"/><path d="M3 3h6v6H3z"/></svg>
+      </div>
+      <span>进度</span>
+    </div>
+    <div class="tab-item">
+      <div class="tab-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#A8A29E" stroke-width="2"><rect x="3" y="3" width="16" height="16" rx="3"/><path d="M7 11h8M11 7v8"/></svg>
+      </div>
+      <span>记账</span>
+    </div>
+    <div class="tab-item active">
+      <div class="tab-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H3a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h10a2 2 0 012 2z"/></svg>
+      </div>
+      <span>吐槽</span>
+    </div>
+    <div class="tab-item">
+      <div class="tab-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#A8A29E" stroke-width="2"><circle cx="11" cy="7" r="4"/><path d="M3 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      </div>
+      <span>我的</span>
+    </div>
+  </div>
+</div>
+
+      <!-- ===== PAGE 14: Post Tucao ===== -->
+<div class="page" id="page-14">
+  <div style="padding:0 20px 20px;">
+    <!-- Nav Header -->
+    <div class="nav-header" style="padding-left:0;padding-right:0;">
+      <div class="nav-back">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#1C1917" stroke-width="2"><path d="M12 3L6 9l6 6"/></svg>
+      </div>
+      <div class="nav-title">发表吐槽</div>
+    </div>
+
+    <!-- Category Selection -->
+    <div style="margin-bottom:20px;">
+      <div style="font-size:14px;font-weight:600;margin-bottom:10px;">🏷️ 吐槽分类 <span style="color:#DC2626;">*</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <div style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;background:#FEF3C7;color:#D97706;border:1.5px solid #F59E0B;">材料坑</div>
+        <div style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:500;background:#F5F5F4;color:var(--text-secondary);border:1.5px solid transparent;">施工坑</div>
+        <div style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:500;background:#F5F5F4;color:var(--text-secondary);border:1.5px solid transparent;">设计坑</div>
+        <div style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:500;background:#F5F5F4;color:var(--text-secondary);border:1.5px solid transparent;">合同坑</div>
+        <div style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:500;background:#F5F5F4;color:var(--text-secondary);border:1.5px solid transparent;">售后坑</div>
+        <div style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:500;background:#F5F5F4;color:var(--text-secondary);border:1.5px solid transparent;">其他</div>
+      </div>
+    </div>
+
+    <!-- Stage Selection -->
+    <div style="margin-bottom:20px;">
+      <div style="font-size:14px;font-weight:600;margin-bottom:10px;">🔗 关联阶段（可选）</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <div style="padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;background:#F5F5F4;color:var(--text-secondary);">拆改</div>
+        <div style="padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;background:#F5F5F4;color:var(--text-secondary);">水电</div>
+        <div style="padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;background:#EFF6FF;color:#3B82F6;border:1.5px solid #3B82F6;">瓦工</div>
+        <div style="padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;background:#F5F5F4;color:var(--text-secondary);">木工</div>
+        <div style="padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;background:#F5F5F4;color:var(--text-secondary);">油工</div>
+        <div style="padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;background:#F5F5F4;color:var(--text-secondary);">安装</div>
+      </div>
+    </div>
+
+    <!-- Content Input -->
+    <div style="margin-bottom:20px;">
+      <div style="font-size:14px;font-weight:600;margin-bottom:10px;">📝 吐槽内容 <span style="color:#DC2626;">*</span></div>
+      <div style="background:#F5F5F4;border-radius:12px;padding:14px;min-height:120px;">
+        <div style="font-size:14px;color:var(--text-primary);line-height:1.6;">卫生间防水只做了一层，工人说规范就是一层，结果闭水试验就漏了，楼下邻居找上门来赔了8000块维修费</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:8px;text-align:right;">68/500</div>
+      </div>
+    </div>
+
+    <!-- Image Upload -->
+    <div style="margin-bottom:20px;">
+      <div style="font-size:14px;font-weight:600;margin-bottom:10px;">📷 上传图片（最多3张）</div>
+      <div style="display:flex;gap:10px;">
+        <div style="width:80px;height:80px;background:#F5F5F4;border-radius:10px;display:flex;align-items:center;justify-content:center;position:relative;">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="var(--text-muted)" stroke-width="1.5"><rect x="3" y="3" width="12" height="12" rx="2"/><circle cx="6.5" cy="6.5" r="1.5"/><path d="M15 12l-4-4L3 16"/></svg>
+          <div style="position:absolute;top:-4px;right:-4px;width:18px;height:18px;background:#DC2626;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:12px;">×</div>
+        </div>
+        <div style="width:80px;height:80px;background:#F5F5F4;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+        <div style="width:80px;height:80px;background:#F5F5F4;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Advice Input -->
+    <div style="margin-bottom:20px;">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;">
+        <span style="font-size:14px;font-weight:600;">⚠️ 避坑建议</span>
+        <span style="background:#FFFBEB;color:#D97706;font-size:10px;font-weight:600;padding:2px 8px;border-radius:6px;">推荐填写</span>
+      </div>
+      <div style="background:#F5F5F4;border-radius:12px;padding:14px;min-height:80px;">
+        <div style="font-size:14px;color:var(--text-primary);line-height:1.6;">防水必须做两遍以上，闭水试验48小时，去楼下确认无渗漏才算通过</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:8px;text-align:right;">32/300</div>
+      </div>
+    </div>
+
+    <!-- Anonymous Toggle -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;padding:14px;background:#F5F5F4;border-radius:12px;">
+      <div>
+        <div style="font-size:14px;font-weight:600;">🔒 匿名发布</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">开启后显示"匿名用户"</div>
+      </div>
+      <div style="width:48px;height:28px;background:var(--primary-light);border-radius:14px;position:relative;">
+        <div style="width:24px;height:24px;background:white;border-radius:50%;position:absolute;top:2px;right:2px;box-shadow:0 1px 3px rgba(0,0,0,0.1);"></div>
+      </div>
+    </div>
+
+    <!-- Submit Button -->
+    <button class="btn-primary btn-orange" style="height:48px;">发表吐槽</button>
+  </div>
+</div>
+
+      <!-- ===== PAGE 15: Tucao Detail + Replies ===== -->
+<div class="page" id="page-15">
+  <div style="padding:0 20px 20px;">
+    <!-- Nav Header -->
+    <div class="nav-header" style="padding-left:0;padding-right:0;">
+      <div class="nav-back">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#1C1917" stroke-width="2"><path d="M12 3L6 9l6 6"/></svg>
+      </div>
+      <div class="nav-title">吐槽详情</div>
+    </div>
+
+    <!-- Post Content -->
+    <div class="card" style="margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+        <div style="width:36px;height:36px;border-radius:50%;background:#F5F5F4;display:flex;align-items:center;justify-content:center;font-size:18px;">🎭</div>
+        <div>
+          <div style="font-size:14px;font-weight:600;">匿名用户</div>
+          <div style="font-size:11px;color:var(--text-muted);">2小时前</div>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:4px;">
+          <span style="background:#FEF3C7;color:#D97706;font-size:10px;font-weight:600;padding:2px 8px;border-radius:6px;">施工坑</span>
+          <span style="background:#EFF6FF;color:#3B82F6;font-size:10px;font-weight:600;padding:2px 8px;border-radius:6px;">瓦工</span>
+        </div>
+      </div>
+      <div style="font-size:15px;color:var(--text-primary);line-height:1.7;margin-bottom:14px;">
+        卫生间防水只做了一层，工人说规范就是一层，结果闭水试验就漏了，楼下邻居找上门来赔了8000块维修费。找工人理论，工人说"我们一直都是这么做的"，态度非常差。
+      </div>
+      <!-- Images -->
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <div style="flex:1;height:120px;background:#F5F5F4;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        </div>
+        <div style="flex:1;height:120px;background:#F5F5F4;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        </div>
+      </div>
+      <!-- Advice -->
+      <div style="background:#FFFBEB;border-radius:10px;padding:14px;margin-bottom:14px;">
+        <div style="font-size:13px;font-weight:600;color:#92400E;margin-bottom:6px;">💡 避坑建议</div>
+        <div style="font-size:13px;color:#78350F;line-height:1.6;">防水必须做两遍以上，闭水试验48小时，去楼下确认无渗漏才算通过</div>
+      </div>
+      <!-- Useful Button -->
+      <div style="display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #F5F5F4;">
+        <div style="display:flex;align-items:center;gap:6px;padding:6px 14px;background:#FFF7ED;border-radius:20px;font-size:13px;color:#F97316;font-weight:600;">👍 23 有用</div>
+      </div>
+    </div>
+
+    <!-- Replies Section -->
+    <div style="margin-bottom:12px;">
+      <div style="font-size:15px;font-weight:700;margin-bottom:12px;">💬 回应 (5)</div>
+
+      <!-- Reply 1 -->
+      <div class="card" style="margin-bottom:8px;padding:14px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#059669,#34D399);display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:700;">装</div>
+          <div style="font-size:13px;font-weight:600;">装修老司机</div>
+          <div style="font-size:11px;color:var(--text-muted);">3小时前</div>
+        </div>
+        <div style="font-size:13px;color:var(--text-primary);line-height:1.6;margin-bottom:8px;">
+          确实！我家也是这样，后来坚持做了两遍防水才过闭水试验。一定要盯着工人做！
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text-secondary);">
+          <span style="display:flex;align-items:center;gap:3px;">👍 8</span>
+        </div>
+      </div>
+
+      <!-- Reply 2 -->
+      <div class="card" style="margin-bottom:8px;padding:14px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#8B5CF6,#A78BFA);display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:700;">小</div>
+          <div style="font-size:13px;font-weight:600;">小明</div>
+          <div style="font-size:11px;color:var(--text-muted);">1天前</div>
+        </div>
+        <div style="font-size:13px;color:var(--text-primary);line-height:1.6;margin-bottom:8px;">
+          请问闭水试验一般做多久？我家工人说24小时就够了
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text-secondary);">
+          <span style="display:flex;align-items:center;gap:3px;">👍 2</span>
+        </div>
+      </div>
+
+      <!-- Reply 3 -->
+      <div class="card" style="margin-bottom:8px;padding:14px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#F97316,#FB923C);display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:700;">瓦</div>
+          <div style="font-size:13px;font-weight:600;">瓦工张师傅</div>
+          <div style="font-size:11px;color:var(--text-muted);">1天前</div>
+        </div>
+        <div style="font-size:13px;color:var(--text-primary);line-height:1.6;margin-bottom:8px;">
+          作为瓦工说句公道话，规范确实要求两遍防水，一遍是偷工减料。业主们一定要坚持！
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text-secondary);">
+          <span style="display:flex;align-items:center;gap:3px;">👍 15</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reply Input -->
+    <div style="position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--border);">
+      <div style="display:flex;gap:10px;align-items:center;">
+        <div style="flex:1;background:#F5F5F4;border-radius:20px;padding:10px 16px;font-size:13px;color:var(--text-muted);">写下你的回应...</div>
+        <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#60A5FA);display:flex;align-items:center;justify-content:center;color:white;font-size:18px;">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="white" stroke-width="2"><path d="M2 9l14-6-6 14-2-6z"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+      <!-- ===== PAGE 16: Mine (V1.5 Updated) ===== -->
+<div class="page" id="page-16">
+  <div style="padding:20px;">
+    <!-- Profile Card with editable avatar/nickname -->
+    <div class="profile-card" style="margin-bottom:20px;">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+        <div style="position:relative;">
+          <div style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;overflow:hidden;">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="white" stroke-width="2"><circle cx="14" cy="10" r="5"/><path d="M4 25c0-5 4.5-8 10-8s10 3 10 8"/></svg>
+          </div>
+          <div style="position:absolute;bottom:-2px;right:-2px;width:20px;height:20px;background:var(--cta-orange);border-radius:50%;display:flex;align-items:center;justify-content:center;">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="white"><path d="M6 1v5M3.5 3.5h5"/></svg>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:18px;font-weight:700;">装修避坑侠</span>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="2"><path d="M5 3l4 4-4 4"/></svg>
+          </div>
+          <div style="font-size:13px;opacity:0.75;margin-top:2px;">毛坯房装修 / 水电阶段</div>
+        </div>
+      </div>
+      <!-- Tucao Stats -->
+      <div style="display:flex;gap:0;background:rgba(255,255,255,0.1);border-radius:12px;padding:0;">
+        <div style="flex:1;text-align:center;padding:10px 0;border-right:1px solid rgba(255,255,255,0.1);">
+          <div style="font-size:18px;font-weight:700;">12</div>
+          <div style="font-size:11px;opacity:0.7;">我的吐槽</div>
+        </div>
+        <div style="flex:1;text-align:center;padding:10px 0;border-right:1px solid rgba(255,255,255,0.1);">
+          <div style="font-size:18px;font-weight:700;">8</div>
+          <div style="font-size:11px;opacity:0.7;">我的回应</div>
+        </div>
+        <div style="flex:1;text-align:center;padding:10px 0;">
+          <div style="font-size:18px;font-weight:700;">56</div>
+          <div style="font-size:11px;opacity:0.7;">被认同</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu -->
+    <div class="card" style="padding:4px 20px;">
+      <div class="menu-item">
+        <div class="menu-icon" style="background:#FFF7ED;">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#F97316" stroke-width="2"><circle cx="10" cy="7" r="4"/><path d="M2 18c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        </div>
+        <span class="menu-text">工人信息</span>
+        <svg class="menu-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
+      </div>
+      <div class="menu-item">
+        <div class="menu-icon" style="background:#FEF3C7;">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#D97706" stroke-width="2"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="11" y="3" width="6" height="6" rx="1"/><rect x="3" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/></svg>
+        </div>
+        <span class="menu-text">灵感图</span>
+        <svg class="menu-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
+      </div>
+      <div class="menu-item">
+        <div class="menu-icon" style="background:#EFF6FF;">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H3a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h10a2 2 0 012 2z"/></svg>
+        </div>
+        <span class="menu-text">我的吐槽</span>
+        <svg class="menu-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
+      </div>
+      <div class="menu-item">
+        <div class="menu-icon" style="background:#F5F5F4;">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#57534E" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M10 7v3l2 1"/></svg>
+        </div>
+        <span class="menu-text">设置</span>
+        <svg class="menu-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
+      </div>
+    </div>
+
+    <!-- App Info -->
+    <div style="text-align:center;margin-top:32px;">
+      <p style="font-size:12px;color:var(--text-muted);">装明白 V1.5</p>
+      <p style="font-size:11px;color:var(--text-muted);margin-top:4px;">让装修不再糊涂</p>
+    </div>
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="tab-bar">
+    <div class="tab-item">
+      <div class="tab-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M3 11h6v8H3zM13 3h6v16h-6z"/><path d="M3 3h6v6H3z"/></svg>
+      </div>
+      <span>进度</span>
+    </div>
+    <div class="tab-item">
+      <div class="tab-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#A8A29E" stroke-width="2"><rect x="3" y="3" width="16" height="16" rx="3"/><path d="M7 11h8M11 7v8"/></svg>
+      </div>
+      <span>记账</span>
+    </div>
+    <div class="tab-item">
+      <div class="tab-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H3a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h10a2 2 0 012 2z"/></svg>
+      </div>
+      <span>吐槽</span>
+    </div>
+    <div class="tab-item active">
+      <div class="tab-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#3B82F6" stroke-width="2"><circle cx="11" cy="7" r="4"/><path d="M3 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      </div>
+      <span>我的</span>
+    </div>
+  </div>
+</div>
 
     </div><!-- /page-content -->
   </div><!-- /phone-frame -->
