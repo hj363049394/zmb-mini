@@ -81,7 +81,7 @@ Page({
 
     // 获取用户资料
     var openid = wx.getStorageSync('openid') || ''
-    var profilePromise = openid ? db.collection('user_profile').where({
+    var profilePromise = openid ? db.collection('users').where({
       _openid: openid
     }).get() : Promise.resolve({ data: [] })
 

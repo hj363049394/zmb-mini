@@ -2,7 +2,7 @@ const cloud = require("wx-server-sdk");
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 
-const COLLECTIONS = ["users", "bookkeeping", "budgets", "checklist_results"];
+const COLLECTIONS = ["users", "bookkeeping", "budgets", "checklist_results", "tucao_posts", "tucao_replies", "tucao_useful"];
 
 async function ensureCollection(name) {
   try {

@@ -141,7 +141,7 @@ Page({
       return
     }
 
-    db.collection('user_profile').where({ _openid: openid }).count().then(res => {
+    db.collection('users').where({ _openid: openid }).count().then(res => {
       if (res.total === 0) {
         wx.showModal({
           title: '需要设置身份',
@@ -157,7 +157,7 @@ Page({
       }
 
       // 获取用户信息后提交
-      return db.collection('user_profile').where({ _openid: openid }).get()
+      return db.collection('users').where({ _openid: openid }).get()
     }).then(function(profileRes) {
       if (!profileRes || !profileRes.data || profileRes.data.length === 0) return
 
