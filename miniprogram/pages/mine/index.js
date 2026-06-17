@@ -131,7 +131,7 @@ Page({
 
   onProfileTap: function () {
     if (this.data.isLogin) {
-      wx.navigateTo({ url: "/pages/profile/edit" });
+      this.setData({ showLoginPanel: true, inputNickName: this.data.nickName !== '装修小白' ? this.data.nickName : '' });
     } else {
       this.setData({ showLoginPanel: true, inputNickName: "" });
     }
