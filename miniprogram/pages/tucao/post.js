@@ -105,7 +105,7 @@ Page({
       var nickname = '匿名用户'
       var avatarUrl = ''
       if (profileData.data && profileData.data.length > 0) {
-        nickname = profileData.data[0].nickname || '匿名用户'
+        nickname = profileData.data[0].nickName || '匿名用户'
         avatarUrl = profileData.data[0].avatarUrl || ''
       }
 
@@ -132,7 +132,13 @@ Page({
       }, 1500)
     }).catch(function(err) {
       console.error('发布失败:', err)
-      wx.showToast({ title: '发布失败，请重试', icon: 'none' })
+      var errMsg = '发布失败，请重试'
+      if (err && err.errCode) {
+        errMsg = '发布失败(' + err.errCode + ')'
+      } else if (err && err.message) {
+        errMsg = '发布失败: ' + err.message
+      }
+      wx.showToast({ title: errMsg, icon: 'none', duration: 3000 })
       that.setData({ submitting: false })
     })
   }
