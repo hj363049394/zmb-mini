@@ -22,7 +22,7 @@
       </view>
     </view>
     <!-- 吐槽统计 -->
-    <view class="tucao-stats" bindtap="onMyTucao">
+    <view class="tucao-stats" catchtap="onMyTucao">
       <view class="stat-item">
         <text class="stat-num">{{tucaoStats.postCount || 0}}</text>
         <text class="stat-label">我的吐槽</text>
