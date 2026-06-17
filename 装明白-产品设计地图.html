@@ -16,7 +16,7 @@
   }
 
   .page-container {
-    max-width: 900px;
+    max-width: 920px;
     margin: 0 auto;
     background: #fff;
     border-radius: 24px;
@@ -53,18 +53,44 @@
     font-size: 18px;
   }
 
+  /* Legend */
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    padding: 12px 20px 0;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: #666;
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-done { background: #22A06B; }
+  .dot-current { background: #3B82F6; }
+  .dot-next { background: #D97706; }
+  .dot-future { background: #9CA3AF; }
+
   /* Layer */
   .layer {
-    margin: 0 20px 16px;
+    margin: 16px 20px 0;
     border-radius: 16px;
-    padding: 22px 20px 18px;
+    padding: 22px 18px 18px;
     position: relative;
   }
   .layer-header {
     display: flex;
     align-items: center;
     gap: 6px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
   .layer-num {
     font-size: 13px;
@@ -78,14 +104,14 @@
   .layer-subtitle {
     font-size: 11px;
     font-weight: 400;
-    opacity: 0.65;
+    opacity: 0.6;
     margin-left: 4px;
   }
 
   /* Cards row */
   .cards-row {
     display: flex;
-    gap: 12px;
+    gap: 10px;
     justify-content: center;
   }
   .card {
@@ -93,36 +119,60 @@
     min-width: 0;
     background: rgba(255,255,255,0.92);
     border-radius: 12px;
-    padding: 16px 14px 14px;
+    padding: 14px 12px 12px;
     text-align: center;
     box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    position: relative;
     transition: transform 0.2s ease;
   }
   .card:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 16px rgba(0,0,0,0.08);
   }
+
+  /* Version tag */
+  .version-tag {
+    position: absolute;
+    top: -7px;
+    right: 8px;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 8px;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+  }
+  .tag-done { background: #D1FAE5; color: #047857; }
+  .tag-current { background: #DBEAFE; color: #1D4ED8; }
+  .tag-next { background: #FEF3C7; color: #B45309; }
+  .tag-future { background: #F3F4F6; color: #6B7280; }
+
   .card-name {
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 700;
     color: #1a1a2e;
     margin-bottom: 8px;
+    margin-top: 2px;
   }
   .card-item {
-    font-size: 11.5px;
+    font-size: 11px;
     color: #555;
     line-height: 1.75;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .card-item.done { color: #059669; }
+  .card-item.current { color: #2563EB; }
+  .card-item.next { color: #D97706; }
+  .card-item.future { color: #9CA3AF; }
 
   /* Arrow connector */
   .arrow-down {
     text-align: center;
-    font-size: 18px;
-    color: #ccc;
-    margin: 2px 0;
+    font-size: 16px;
+    color: #d0d0d0;
+    margin: 6px 0 2px;
     line-height: 1;
   }
 
@@ -154,8 +204,8 @@
   /* Footer */
   .footer {
     text-align: center;
-    padding: 20px;
-    font-size: 12px;
+    padding: 18px 20px;
+    font-size: 11.5px;
     color: #aaa;
     border-top: 1px solid #f0f0f0;
   }
@@ -164,10 +214,12 @@
     .cards-row { flex-wrap: wrap; }
     .card { min-width: 45%; }
     body { padding: 16px 8px; }
-    .layer { margin: 0 8px 12px; padding: 16px 12px 14px; }
+    .layer { margin: 12px 8px 0; padding: 16px 12px 14px; }
     .card { padding: 12px 10px 10px; }
-    .card-item { font-size: 10.5px; }
-    .header h1 { font-size: 18px; }
+    .card-item { font-size: 10px; }
+    .header h1 { font-size: 17px; }
+    .legend { gap: 14px; }
+    .legend-item { font-size: 10px; }
   }
 </style>
 </head>
@@ -182,34 +234,44 @@
     <div class="header-icons">&#128269; &#8635; &#128338;</div>
   </div>
 
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item"><span class="legend-dot dot-done"></span>V1.5 已实现</div>
+    <div class="legend-item"><span class="legend-dot dot-current"></span>V2.0 开发中</div>
+    <div class="legend-item"><span class="legend-dot dot-next"></span>V2.5 规划中</div>
+    <div class="legend-item"><span class="legend-dot dot-future"></span>V3.0+ 远期</div>
+  </div>
+
   <!-- Layer 1: Core -->
   <div class="layer layer-1">
     <div class="layer-header">
       <span class="layer-num">1 核心体验层</span>
-      <span class="layer-title"></span>
       <span class="layer-subtitle">（已有基础）</span>
     </div>
     <div class="cards-row">
       <div class="card">
+        <div class="version-tag tag-done">V1.5 ✓</div>
         <div class="card-name">装修进度</div>
-        <div class="card-item">阶段 / 子阶段管理</div>
-        <div class="card-item">可视化时间线</div>
-        <div class="card-item">开工日期记录</div>
-        <div class="card-item">进度自动推进</div>
+        <div class="card-item done">阶段 / 子阶段管理</div>
+        <div class="card-item done">可视化时间线</div>
+        <div class="card-item done">开工日期记录</div>
+        <div class="card-item done">云端数据同步</div>
       </div>
       <div class="card">
+        <div class="version-tag tag-done">V1.5 ✓</div>
         <div class="card-name">验收清单</div>
-        <div class="card-item">分工种检查项</div>
-        <div class="card-item">避坑知识关联</div>
-        <div class="card-item">勾选状态持久化</div>
-        <div class="card-item">吐槽墙联动</div>
+        <div class="card-item done">分工种检查项</div>
+        <div class="card-item done">避坑知识关联</div>
+        <div class="card-item done">勾选状态持久化</div>
+        <div class="card-item done">吐槽墙联动</div>
       </div>
       <div class="card">
+        <div class="version-tag tag-done">V1.5 ✓</div>
         <div class="card-name">记账与档案</div>
-        <div class="card-item">支出分类记录</div>
-        <div class="card-item">预算对比分析</div>
-        <div class="card-item">工人信息管理</div>
-        <div class="card-item">灵感图收集</div>
+        <div class="card-item done">支出分类记录</div>
+        <div class="card-item done">预算对比分析</div>
+        <div class="card-item done">工人信息管理（云端）</div>
+        <div class="card-item done">灵感图收集（云端）</div>
       </div>
     </div>
   </div>
@@ -220,37 +282,40 @@
   <div class="layer layer-2">
     <div class="layer-header">
       <span class="layer-num">2 激励体系层</span>
-      <span class="layer-title"></span>
       <span class="layer-subtitle">（重点提升）</span>
     </div>
     <div class="cards-row">
       <div class="card">
+        <div class="version-tag tag-next">V2.5</div>
         <div class="card-name">成就系统</div>
-        <div class="card-item">装修里程碑徽章</div>
-        <div class="card-item">完成度解锁奖励</div>
-        <div class="card-item">装修等级体系</div>
-        <div class="card-item">专属称号标识</div>
+        <div class="card-item next">装修里程碑徽章</div>
+        <div class="card-item next">完成度解锁奖励</div>
+        <div class="card-item next">装修等级体系</div>
+        <div class="card-item future">专属称号标识</div>
       </div>
       <div class="card">
+        <div class="version-tag tag-current">V2.0</div>
         <div class="card-name">连续打卡</div>
-        <div class="card-item">每日验收打卡</div>
-        <div class="card-item">断签保护机制</div>
-        <div class="card-item">连续签到奖励</div>
-        <div class="card-item">日历热力图</div>
+        <div class="card-item current">每日验收打卡</div>
+        <div class="card-item current">断签保护机制</div>
+        <div class="card-item next">连续签到奖励</div>
+        <div class="card-item future">日历热力图</div>
       </div>
       <div class="card">
+        <div class="version-tag tag-next">V2.5</div>
         <div class="card-name">阶段挑战</div>
-        <div class="card-item">节点倒计时</div>
-        <div class="card-item">超前完成加成</div>
-        <div class="card-item">阶段性目标设定</div>
-        <div class="card-item">挑战排行榜</div>
+        <div class="card-item next">节点倒计时</div>
+        <div class="card-item next">超前完成加成</div>
+        <div class="card-item future">阶段性目标设定</div>
+        <div class="card-item future">挑战排行榜</div>
       </div>
       <div class="card">
+        <div class="version-tag tag-current">V2.0</div>
         <div class="card-name">装修日记</div>
-        <div class="card-item">自动生成周报</div>
-        <div class="card-item">全程回顾相册</div>
-        <div class="card-item">装修故事记录</div>
-        <div class="card-item">可分享图片</div>
+        <div class="card-item current">自动生成周报</div>
+        <div class="card-item current">全程回顾相册</div>
+        <div class="card-item next">装修故事记录</div>
+        <div class="card-item future">可分享图片</div>
       </div>
     </div>
   </div>
@@ -264,32 +329,36 @@
     </div>
     <div class="cards-row">
       <div class="card">
+        <div class="version-tag tag-current">V2.0</div>
         <div class="card-name">避坑知识库</div>
-        <div class="card-item">更多工种避坑指南</div>
-        <div class="card-item">分阶段智能推荐</div>
-        <div class="card-item">视频教程内容</div>
-        <div class="card-item">用户经验沉淀</div>
+        <div class="card-item done">基础工种避坑指南</div>
+        <div class="card-item current">更多工种内容扩充</div>
+        <div class="card-item next">分阶段智能推荐</div>
+        <div class="card-item future">视频教程内容</div>
       </div>
       <div class="card">
+        <div class="version-tag tag-future">V3.0+</div>
         <div class="card-name">AI 装修助手</div>
-        <div class="card-item">智能问答咨询</div>
-        <div class="card-item">方案建议推荐</div>
-        <div class="card-item">材料选型辅助</div>
-        <div class="card-item">预算合理性评估</div>
+        <div class="card-item future">智能问答咨询</div>
+        <div class="card-item future">方案建议推荐</div>
+        <div class="card-item future">材料选型辅助</div>
+        <div class="card-item future">预算合理性评估</div>
       </div>
       <div class="card">
+        <div class="version-tag tag-next">V2.5</div>
         <div class="card-name">价格参考库</div>
-        <div class="card-item">材料价格行情</div>
-        <div class="card-item">人工费地区参考</div>
-        <div class="card-item">品牌性价比对比</div>
-        <div class="card-item">历史价格趋势</div>
+        <div class="card-item next">材料价格行情</div>
+        <div class="card-item next">人工费地区参考</div>
+        <div class="card-item future">品牌性价比对比</div>
+        <div class="card-item future">历史价格趋势</div>
       </div>
       <div class="card">
+        <div class="version-tag tag-current">V2.0</div>
         <div class="card-name">社区互动</div>
-        <div class="card-item">话题讨论专区</div>
-        <div class="card-item">装修攻略分享</div>
-        <div class="card-item">达人经验专栏</div>
-        <div class="card-item">问答互助板块</div>
+        <div class="card-item done">吐槽墙 UGC</div>
+        <div class="card-item done">回应与认同功能</div>
+        <div class="card-item current">话题讨论专区</div>
+        <div class="card-item future">达人经验专栏</div>
       </div>
     </div>
   </div>
@@ -300,30 +369,32 @@
   <div class="layer layer-4">
     <div class="layer-header">
       <span class="layer-num">4 社交传播层</span>
-      <span class="layer-title"></span>
       <span class="layer-subtitle">（小程序关键增长）</span>
     </div>
     <div class="cards-row">
       <div class="card">
+        <div class="version-tag tag-current">V2.0</div>
         <div class="card-name">打卡海报</div>
-        <div class="card-item">一键生成进度图</div>
-        <div class="card-item">发朋友圈分享</div>
-        <div class="card-item">装修群传播</div>
-        <div class="card-item">成就展示卡片</div>
+        <div class="card-item current">一键生成进度图</div>
+        <div class="card-item current">发朋友圈分享</div>
+        <div class="card-item next">装修群传播</div>
+        <div class="card-item future">成就展示卡片</div>
       </div>
       <div class="card">
+        <div class="version-tag tag-next">V2.5</div>
         <div class="card-name">装修圈组</div>
-        <div class="card-item">同城装修群</div>
-        <div class="card-item">同小区邻居圈</div>
-        <div class="card-item">微信群联动入口</div>
-        <div class="card-item">圈子 PK 排行</div>
+        <div class="card-item next">同城装修群</div>
+        <div class="card-item next">同小区邻居圈</div>
+        <div class="card-item future">微信群联动入口</div>
+        <div class="card-item future">圈子 PK 排行</div>
       </div>
       <div class="card">
+        <div class="version-tag tag-next">V2.5</div>
         <div class="card-name">邀请裂变</div>
-        <div class="card-item">邀请好友得奖励</div>
-        <div class="card-item">共享经验值加成</div>
-        <div class="card-item">推荐工人赚积分</div>
-        <div class="card-item">共同挑战传播</div>
+        <div class="card-item next">邀请好友得奖励</div>
+        <div class="card-item future">共享经验值加成</div>
+        <div class="card-item future">推荐工人赚积分</div>
+        <div class="card-item future">共同挑战传播</div>
       </div>
     </div>
   </div>
@@ -334,39 +405,42 @@
   <div class="layer layer-5">
     <div class="layer-header">
       <span class="layer-num">5 可持续运营层</span>
-      <span class="layer-title"></span>
       <span class="layer-subtitle">（后续考虑）</span>
     </div>
     <div class="cards-row">
       <div class="card">
+        <div class="version-tag tag-future">V3.0+</div>
         <div class="card-name">商家合作</div>
-        <div class="card-item">本地商家入驻</div>
-        <div class="card-item">优惠团购活动</div>
-        <div class="card-item">广告位变现</div>
+        <div class="card-item future">本地商家入驻</div>
+        <div class="card-item future">优惠团购活动</div>
+        <div class="card-item future">广告位变现</div>
       </div>
       <div class="card">
+        <div class="version-tag tag-future">V3.0+</div>
         <div class="card-name">高级版订阅</div>
-        <div class="card-item">AI 深度分析报告</div>
-        <div class="card-item">专业顾问咨询</div>
-        <div class="card-item">数据导出服务</div>
+        <div class="card-item future">AI 深度分析报告</div>
+        <div class="card-item future">专业顾问咨询</div>
+        <div class="card-item future">数据导出服务</div>
       </div>
       <div class="card">
+        <div class="version-tag tag-future">V3.0+</div>
         <div class="card-name">装后服务</div>
-        <div class="card-item">售后追踪提醒</div>
-        <div class="card-item">维保日历功能</div>
-        <div class="card-item">二次装修引导</div>
+        <div class="card-item future">售后追踪提醒</div>
+        <div class="card-item future">维保日历功能</div>
+        <div class="card-item future">二次装修引导</div>
       </div>
       <div class="card">
+        <div class="version-tag tag-future">V3.0+</div>
         <div class="card-name">品牌联名</div>
-        <div class="card-item">建材品牌合作</div>
-        <div class="card-item">设计师入驻认证</div>
-        <div class="card-item">平台官方背书</div>
+        <div class="card-item future">建材品牌合作</div>
+        <div class="card-item future">设计师入驻认证</div>
+        <div class="card-item future">平台官方背书</div>
       </div>
     </div>
   </div>
 
   <!-- Footer -->
-  <div class="footer">装明白 V1.5+ 产品设计地图 &nbsp;|&nbsp; 从头到尾不糊涂</div>
+  <div class="footer">装明白 产品设计地图 &nbsp;|&nbsp; 从头到尾不糊涂 &nbsp;|&nbsp; 更新于 V1.5</div>
 
 </div>
 
