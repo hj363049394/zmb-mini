@@ -79,11 +79,22 @@ Page({
 
     that.setData({ submitting: true })
 
-    // 获取用户资料
-    var openid = getApp().globalData.openid || wx.getStorageSync('openid') || ''
-    var profilePromise = openid ? db.collection('users').where({
-      _openid: openid
-    }).get() : Promise.resolve({ data: [] })
+    // 获取用户资料：优先本地，其次云端
+    var openid = getApp().globalData.openid || ''
+    var localProfile = wx.getStorageSync('userProfile') || {}
+
+    var profilePromise
+    if (localProfile.nickName && localProfile.nickName !== '装修小白') {
+      // 本地已有昵称，直接使用
+      profilePromise = Promise.resolve({
+        data: [{ nickName: localProfile.nickName, avatarUrl: localProfile.avatarUrl || '' }]
+      })
+    } else if (openid && openid !== 'local_dev_user') {
+      // 本地没有，查云端
+      profilePromise = db.collection('users').where({ _openid: openid }).get()
+    } else {
+      profilePromise = Promise.resolve({ data: [] })
+    }
 
     // 上传图片
     var uploadPromises = []

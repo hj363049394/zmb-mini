@@ -70,7 +70,7 @@ Page({
 
   checkVoted: function() {
     var that = this
-    var openid = getApp().globalData.openid || wx.getStorageSync('openid') || ''
+    var openid = getApp().globalData.openid || ''
     if (!openid) return
     db.collection('tucao_useful').where({
       _openid: openid,
@@ -83,7 +83,7 @@ Page({
 
   toggleUseful: function() {
     var that = this
-    var openid = getApp().globalData.openid || wx.getStorageSync('openid') || ''
+    var openid = getApp().globalData.openid || ''
 
     db.collection('tucao_useful').where({
       _openid: openid,
@@ -134,45 +134,69 @@ Page({
       return
     }
 
-    // 检查是否设置了昵称
-    var openid = getApp().globalData.openid || wx.getStorageSync('openid') || ''
-    if (!openid) {
-      wx.showToast({ title: '请先登录', icon: 'none' })
+    var openid = getApp().globalData.openid || ''
+
+    // 1. 先检查本地是否已设置昵称
+    var localProfile = wx.getStorageSync('userProfile') || {}
+    if (localProfile.nickName && localProfile.nickName !== '装修小白') {
+      that.doSubmitReply(content, localProfile.nickName, localProfile.avatarUrl || '')
       return
     }
 
-    db.collection('users').where({ _openid: openid }).count().then(res => {
-      if (res.total === 0) {
+    // 2. 本地没有，检查云端
+    if (!openid || openid === 'local_dev_user') {
+      wx.showModal({
+        title: '需要设置身份',
+        content: '回应需要先设置昵称和头像',
+        confirmText: '去设置',
+        success: function(m) {
+          if (m.confirm) {
+            wx.switchTab({ url: '/pages/mine/index' })
+          }
+        }
+      })
+      return
+    }
+
+    db.collection('users').where({ _openid: openid }).get().then(function(res) {
+      if (res.data.length > 0 && res.data[0].nickName) {
+        var profile = res.data[0]
+        // 同步到本地
+        var cached = wx.getStorageSync('userProfile') || {}
+        cached.nickName = profile.nickName
+        cached.avatarUrl = profile.avatarUrl || ''
+        wx.setStorageSync('userProfile', cached)
+        that.doSubmitReply(content, profile.nickName, profile.avatarUrl || '')
+      } else {
         wx.showModal({
           title: '需要设置身份',
           content: '回应需要先设置昵称和头像',
           confirmText: '去设置',
           success: function(m) {
             if (m.confirm) {
-              wx.navigateTo({ url: '/pages/profile/edit?from=tucao' })
+              wx.switchTab({ url: '/pages/mine/index' })
             }
           }
         })
-        return null
       }
+    }).catch(function(err) {
+      console.error('检查身份失败:', err)
+      wx.showToast({ title: '发送失败', icon: 'none' })
+    })
+  },
 
-      // 获取用户信息后提交
-      return db.collection('users').where({ _openid: openid }).get()
-    }).then(function(profileRes) {
-      if (!profileRes || !profileRes.data || profileRes.data.length === 0) return
-
-      var profile = profileRes.data[0]
-      return db.collection('tucao_replies').add({
-        data: {
-          postId: that.data.postId,
-          content: content,
-          usefulCount: 0,
-          authorNickname: profile.nickname || '匿名用户',
-          authorAvatar: profile.avatarUrl || '',
-          status: 'normal',
-          createTime: Date.now()
-        }
-      })
+  doSubmitReply: function(content, nickname, avatarUrl) {
+    var that = this
+    db.collection('tucao_replies').add({
+      data: {
+        postId: that.data.postId,
+        content: content,
+        usefulCount: 0,
+        authorNickname: nickname,
+        authorAvatar: avatarUrl,
+        status: 'normal',
+        createTime: Date.now()
+      }
     }).then(function() {
       // 更新回复数
       db.collection('tucao_posts').doc(that.data.postId).update({
@@ -198,7 +222,7 @@ Page({
   toggleReplyUseful: function(e) {
     var that = this
     var replyId = e.currentTarget.dataset.id
-    var openid = getApp().globalData.openid || wx.getStorageSync('openid') || ''
+    var openid = getApp().globalData.openid || ''
 
     db.collection('tucao_useful').where({
       _openid: openid,

@@ -148,35 +148,59 @@ Page({
 
   checkProfile: function(callback) {
     var that = this
-    var openid = getApp().globalData.openid || wx.getStorageSync('openid') || ''
-    if (!openid) { callback(true); return }
+    var openid = getApp().globalData.openid || ''
+
+    // 1. 先检查本地是否已设置昵称
+    var localProfile = wx.getStorageSync('userProfile') || {}
+    if (localProfile.nickName && localProfile.nickName !== '装修小白') {
+      callback(true)
+      return
+    }
+
+    // 2. 本地没有，检查云端 users 集合中是否有 nickName
+    if (!openid || openid === 'local_dev_user') {
+      that.showProfileModal()
+      callback(false)
+      return
+    }
+
     db.collection('users').where({
       _openid: openid
-    }).count().then(res => {
-      if (res.total === 0) {
-        wx.showModal({
-          title: '设置你的身份',
-          content: '发表吐槽前需要先设置昵称和头像',
-          confirmText: '去设置',
-          success: function(modalRes) {
-            if (modalRes.confirm) {
-              wx.switchTab({ url: '/pages/mine/index' })
-            }
-          }
-        })
-        callback(false)
-      } else {
+    }).get().then(res => {
+      if (res.data.length > 0 && res.data[0].nickName) {
+        // 云端有昵称，同步到本地
+        var profile = res.data[0]
+        var cached = wx.getStorageSync('userProfile') || {}
+        cached.nickName = profile.nickName
+        cached.avatarUrl = profile.avatarUrl || ''
+        wx.setStorageSync('userProfile', cached)
         callback(true)
+      } else {
+        that.showProfileModal()
+        callback(false)
       }
     }).catch(err => {
       callback(true) // 出错也允许继续
     })
   },
 
+  showProfileModal: function() {
+    wx.showModal({
+      title: '设置你的身份',
+      content: '发表吐槽前需要先设置昵称和头像',
+      confirmText: '去设置',
+      success: function(modalRes) {
+        if (modalRes.confirm) {
+          wx.switchTab({ url: '/pages/mine/index' })
+        }
+      }
+    })
+  },
+
   toggleUseful: function(e) {
     var that = this
     var postId = e.currentTarget.dataset.id
-    var openid = getApp().globalData.openid || wx.getStorageSync('openid') || ''
+    var openid = getApp().globalData.openid || ''
 
     // 检查是否已投票
     db.collection('tucao_useful').where({
