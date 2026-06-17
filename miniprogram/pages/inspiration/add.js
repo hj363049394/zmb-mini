@@ -10,7 +10,8 @@ Page({
     note: '',
     sourceOptions: ['小红书', '抖音', '朋友推荐', '装修群', '其他'],
     sourceIndex: -1,
-    source: ''
+    source: '',
+    saving: false
   },
 
   onLoad: function() {
@@ -89,7 +90,42 @@ Page({
     });
   },
 
+  uploadImages: function() {
+    var that = this;
+    var images = that.data.images;
+    var app = getApp();
+    var openid = app.globalData.openid;
+
+    if (!openid || openid === 'local_dev_user' || app.globalData.cloudAvailable === false) {
+      return Promise.resolve(images);
+    }
+
+    var uploadPromises = images.map(function(filePath, index) {
+      return new Promise(function(resolve, reject) {
+        if (filePath.indexOf('cloud://') === 0 || filePath.indexOf('http') === 0) {
+          resolve(filePath);
+          return;
+        }
+        var cloudPath = 'inspirations/' + Date.now() + '_' + index + '_' + Math.random().toString(36).substr(2, 9) + '.jpg';
+        wx.cloud.uploadFile({
+          cloudPath: cloudPath,
+          filePath: filePath,
+          success: function(res) {
+            resolve(res.fileID);
+          },
+          fail: function(err) {
+            reject(err);
+          }
+        });
+      });
+    });
+
+    return Promise.all(uploadPromises);
+  },
+
   save: function() {
+    var that = this;
+    if (that.data.saving) return;
     if (!this.data.stage) {
       wx.showToast({ title: '请选择阶段', icon: 'none' });
       return;
@@ -99,52 +135,78 @@ Page({
       return;
     }
 
-    var saved = wx.getStorageSync('inspirations');
-    var list = [];
-    if (saved) {
-      try {
-        list = JSON.parse(saved);
-      } catch (e) {
-        list = [];
-      }
-    }
+    that.setData({ saving: true });
 
-    var newInsp = {
-      id: 'insp_' + Date.now(),
-      stage: this.data.stage,
-      stageName: this.data.stageName,
-      images: this.data.images,
-      note: this.data.note,
-      source: this.data.source,
-      createTime: Date.now()
-    };
+    that.uploadImages().then(function(cloudImages) {
+      var newInsp = {
+        id: 'insp_' + Date.now(),
+        stage: that.data.stage,
+        stageName: that.data.stageName,
+        images: cloudImages,
+        note: that.data.note,
+        source: that.data.source,
+        createTime: Date.now()
+      };
 
-    list.unshift(newInsp);
-    wx.setStorageSync('inspirations', JSON.stringify(list));
-    wx.showToast({ title: '保存成功', icon: 'success' });
-
-    // 同步到云端
-    var app = getApp();
-    var openid = app.globalData.openid;
-    if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
-      app.callCloudFunction('inspiration', {
-        action: 'add',
-        openid: openid,
-        data: {
-          subId: newInsp.stage,
-          images: newInsp.images || [],
-          note: newInsp.note,
-          source: newInsp.source
+      var saved = wx.getStorageSync('inspirations');
+      var list = [];
+      if (saved) {
+        try {
+          list = JSON.parse(saved);
+        } catch (e) {
+          list = [];
         }
-      }).then(function(res) {
-        console.log('灵感图已同步到云端', res);
-      }).catch(function(err) {
-        console.log('灵感图同步失败', err);
-      });
-    }
+      }
+      list.unshift(newInsp);
+      wx.setStorageSync('inspirations', JSON.stringify(list));
 
-    setTimeout(function() {
-      wx.navigateBack();
-    }, 1000);
+      var app = getApp();
+      var openid = app.globalData.openid;
+      if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
+        app.callCloudFunction('inspiration', {
+          action: 'add',
+          openid: openid,
+          data: {
+            stage: newInsp.stage,
+            stageName: newInsp.stageName,
+            images: newInsp.images,
+            note: newInsp.note,
+            source: newInsp.source
+          }
+        }).then(function(res) {
+          console.log('灵感图已同步到云端', res);
+          if (res && res.code === 200 && res.data && res.data._id) {
+            var savedInsps = wx.getStorageSync('inspirations');
+            var inspList = [];
+            if (savedInsps) {
+              try {
+                inspList = JSON.parse(savedInsps);
+              } catch (e) {
+                inspList = [];
+              }
+            }
+            for (var i = 0; i < inspList.length; i++) {
+              if (inspList[i].id === newInsp.id) {
+                inspList[i]._id = res.data._id;
+                break;
+              }
+            }
+            wx.setStorageSync('inspirations', JSON.stringify(inspList));
+          }
+        }).catch(function(err) {
+          console.log('灵感图同步失败', err);
+        });
+      }
+
+      that.setData({ saving: false });
+      wx.showToast({ title: '保存成功', icon: 'success' });
+      setTimeout(function() {
+        wx.navigateBack();
+      }, 1000);
+    }).catch(function(err) {
+      console.error('图片上传失败', err);
+      that.setData({ saving: false });
+      wx.showToast({ title: '保存失败，请重试', icon: 'none' });
+    });
   }
 });

@@ -17,7 +17,8 @@ Page({
     source: '',
     price: '',
     note: '',
-    images: []
+    images: [],
+    saving: false
   },
 
   onLoad: function(options) {
@@ -119,7 +120,42 @@ Page({
     });
   },
 
+  uploadImages: function() {
+    var that = this;
+    var images = that.data.images;
+    var app = getApp();
+    var openid = app.globalData.openid;
+
+    if (!openid || openid === 'local_dev_user' || app.globalData.cloudAvailable === false) {
+      return Promise.resolve(images);
+    }
+
+    var uploadPromises = images.map(function(filePath, index) {
+      return new Promise(function(resolve, reject) {
+        if (filePath.indexOf('cloud://') === 0 || filePath.indexOf('http') === 0) {
+          resolve(filePath);
+          return;
+        }
+        var cloudPath = 'workers/' + Date.now() + '_' + index + '_' + Math.random().toString(36).substr(2, 9) + '.jpg';
+        wx.cloud.uploadFile({
+          cloudPath: cloudPath,
+          filePath: filePath,
+          success: function(res) {
+            resolve(res.fileID);
+          },
+          fail: function(err) {
+            reject(err);
+          }
+        });
+      });
+    });
+
+    return Promise.all(uploadPromises);
+  },
+
   save: function() {
+    var that = this;
+    if (that.data.saving) return;
     if (!this.data.name.trim()) {
       wx.showToast({ title: this.data.type === 'merchant' ? '请输入商家名称' : '请输入姓名', icon: 'none' });
       return;
@@ -133,64 +169,91 @@ Page({
       return;
     }
 
-    var saved = wx.getStorageSync('workers');
-    var list = [];
-    if (saved) {
-      try {
-        list = JSON.parse(saved);
-      } catch (e) {
-        list = [];
-      }
-    }
+    that.setData({ saving: true });
 
-    var isMerchant = this.data.type === 'merchant';
-    var newWorker = {
-      id: (isMerchant ? 'merchant_' : 'worker_') + Date.now(),
-      type: this.data.type,
-      name: this.data.name.trim(),
-      trade: this.data.trade,
-      phone: this.data.phone.trim(),
-      source: this.data.source,
-      price: this.data.price.trim(),
-      note: this.data.note.trim(),
-      images: this.data.images,
-      rating: 0,
-      status: isMerchant ? 'selected' : 'candidate',
-      stages: [],
-      createTime: Date.now()
-    };
+    that.uploadImages().then(function(cloudImages) {
+      var isMerchant = that.data.type === 'merchant';
+      var newWorker = {
+        id: (isMerchant ? 'merchant_' : 'worker_') + Date.now(),
+        type: that.data.type,
+        name: that.data.name.trim(),
+        trade: that.data.trade,
+        phone: that.data.phone.trim(),
+        source: that.data.source,
+        price: that.data.price.trim(),
+        note: that.data.note.trim(),
+        images: cloudImages,
+        rating: 0,
+        status: isMerchant ? 'selected' : 'candidate',
+        stages: [],
+        createTime: Date.now()
+      };
 
-    list.unshift(newWorker);
-    wx.setStorageSync('workers', JSON.stringify(list));
-    wx.showToast({ title: '保存成功', icon: 'success' });
-
-    // 同步到云端
-    var app = getApp();
-    var openid = app.globalData.openid;
-    if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
-      app.callCloudFunction('worker', {
-        action: 'add',
-        openid: openid,
-        data: {
-          name: newWorker.name,
-          trade: newWorker.trade,
-          phone: newWorker.phone,
-          source: newWorker.source,
-          quotePrice: newWorker.price ? Number(newWorker.price) : 0,
-          note: newWorker.note,
-          portfolio: newWorker.images || [],
-          relatedStages: newWorker.stages || [],
-          type: newWorker.type
+      var saved = wx.getStorageSync('workers');
+      var list = [];
+      if (saved) {
+        try {
+          list = JSON.parse(saved);
+        } catch (e) {
+          list = [];
         }
-      }).then(function(res) {
-        console.log('信息已同步到云端', res);
-      }).catch(function(err) {
-        console.log('信息同步失败', err);
-      });
-    }
+      }
+      list.unshift(newWorker);
+      wx.setStorageSync('workers', JSON.stringify(list));
 
-    setTimeout(function() {
-      wx.navigateBack();
-    }, 1000);
+      var app = getApp();
+      var openid = app.globalData.openid;
+      if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
+        app.callCloudFunction('worker', {
+          action: 'add',
+          openid: openid,
+          data: {
+            type: newWorker.type,
+            name: newWorker.name,
+            trade: newWorker.trade,
+            phone: newWorker.phone,
+            source: newWorker.source,
+            price: newWorker.price,
+            note: newWorker.note,
+            images: newWorker.images,
+            rating: newWorker.rating,
+            status: newWorker.status,
+            stages: newWorker.stages
+          }
+        }).then(function(res) {
+          console.log('信息已同步到云端', res);
+          if (res && res.code === 200 && res.data && res.data._id) {
+            var savedWorkers = wx.getStorageSync('workers');
+            var workerList = [];
+            if (savedWorkers) {
+              try {
+                workerList = JSON.parse(savedWorkers);
+              } catch (e) {
+                workerList = [];
+              }
+            }
+            for (var i = 0; i < workerList.length; i++) {
+              if (workerList[i].id === newWorker.id) {
+                workerList[i]._id = res.data._id;
+                break;
+              }
+            }
+            wx.setStorageSync('workers', JSON.stringify(workerList));
+          }
+        }).catch(function(err) {
+          console.log('信息同步失败', err);
+        });
+      }
+
+      that.setData({ saving: false });
+      wx.showToast({ title: '保存成功', icon: 'success' });
+      setTimeout(function() {
+        wx.navigateBack();
+      }, 1000);
+    }).catch(function(err) {
+      console.error('图片上传失败', err);
+      that.setData({ saving: false });
+      wx.showToast({ title: '保存失败，请重试', icon: 'none' });
+    });
   }
 });

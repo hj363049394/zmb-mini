@@ -77,6 +77,6 @@
 
   <!-- 保存按钮 -->
   <view class="form-actions">
-    <button class="btn-save" bindtap="save">保存</button>
+    <button class="btn-save" bindtap="save" disabled="{{saving}}">{{saving ? '保存中...' : '保存'}}</button>
   </view>
 </view>

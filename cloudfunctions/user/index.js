@@ -43,11 +43,10 @@ exports.main = async (event, context) => {
 
 async function login(openid) {
   try {
-    const res = await db.collection("users").where({ openid }).get();
+    const res = await db.collection("users").where({ _openid: openid }).get();
     if (res.data.length === 0) {
       await db.collection("users").add({
         data: {
-          openid,
           nickName: "",
           avatarUrl: "",
           city: "杭州",
@@ -69,7 +68,6 @@ async function login(openid) {
       try {
         await db.collection("users").add({
           data: {
-            openid,
             nickName: "",
             avatarUrl: "",
             city: "杭州",
@@ -93,7 +91,7 @@ async function login(openid) {
 
 async function getProfile(openid) {
   try {
-    const res = await db.collection("users").where({ openid }).get();
+    const res = await db.collection("users").where({ _openid: openid }).get();
     if (res.data.length > 0) {
       return { code: 0, data: res.data[0] };
     }
@@ -115,7 +113,7 @@ async function updateProfile(openid, event) {
 
     await db
       .collection("users")
-      .where({ openid })
+      .where({ _openid: openid })
       .update({ data: updateData });
     return { code: 0, msg: "保存成功" };
   } catch (e) {
@@ -124,7 +122,7 @@ async function updateProfile(openid, event) {
       try {
         await db
           .collection("users")
-          .where({ openid })
+          .where({ _openid: openid })
           .update({ data: { updated_at: db.serverDate() } });
         return { code: 0, msg: "保存成功" };
       } catch (retryErr) {

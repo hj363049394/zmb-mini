@@ -30,6 +30,36 @@ Page({
   },
 
   loadInspirations: function() {
+    var that = this;
+    var app = getApp();
+    var openid = app.globalData.openid;
+
+    if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
+      app.callCloudFunction('inspiration', {
+        action: 'list',
+        openid: openid
+      }).then(function(res) {
+        if (res && res.code === 200 && res.data) {
+          var list = res.data.map(function(item) {
+            item.id = item._id;
+            return item;
+          });
+          that.setData({ inspirations: list });
+          that.groupByStage();
+          wx.setStorageSync('inspirations', JSON.stringify(list));
+        } else {
+          that.loadLocalInspirations();
+        }
+      }).catch(function(err) {
+        console.log('云端加载灵感图失败，使用本地数据', err);
+        that.loadLocalInspirations();
+      });
+    } else {
+      that.loadLocalInspirations();
+    }
+  },
+
+  loadLocalInspirations: function() {
     var saved = wx.getStorageSync('inspirations');
     var list = [];
     if (saved) {
@@ -95,12 +125,34 @@ Page({
       confirmColor: '#D63031',
       success: function(res) {
         if (res.confirm) {
+          var itemToDelete = null;
+          for (var i = 0; i < that.data.inspirations.length; i++) {
+            if (that.data.inspirations[i].id === id) {
+              itemToDelete = that.data.inspirations[i];
+              break;
+            }
+          }
+
           var list = that.data.inspirations.filter(function(item) {
             return item.id !== id;
           });
           wx.setStorageSync('inspirations', JSON.stringify(list));
           that.setData({ inspirations: list });
           that.groupByStage();
+
+          var app = getApp();
+          var openid = app.globalData.openid;
+          if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false && itemToDelete) {
+            app.callCloudFunction('inspiration', {
+              action: 'delete',
+              id: id
+            }).then(function(res) {
+              console.log('灵感图已从云端删除', res);
+            }).catch(function(err) {
+              console.log('云端删除失败', err);
+            });
+          }
+
           wx.showToast({ title: '已删除', icon: 'success' });
         }
       }

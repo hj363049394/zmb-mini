@@ -16,11 +16,9 @@ exports.main = async (event, context) => {
 };
 
 async function listInspirations(event) {
-  var { openid, subId } = event;
+  var { openid } = event;
   try {
-    var query = { openid: openid };
-    if (subId) query.subId = subId;
-    var res = await db.collection('inspirations').where(query).orderBy('createdAt', 'desc').get();
+    var res = await db.collection('inspirations').where({ _openid: openid }).orderBy('createTime', 'desc').get();
     return { code: 200, data: res.data };
   } catch (e) {
     return { code: 500, message: e.message };
@@ -28,16 +26,16 @@ async function listInspirations(event) {
 }
 
 async function addInspiration(event) {
-  var { openid, subId, images, note, source } = event.data;
+  var { data } = event;
   try {
     var res = await db.collection('inspirations').add({
       data: {
-        openid: openid,
-        subId: subId,
-        images: images || [],
-        note: note || '',
-        source: source || '',
-        createdAt: db.serverDate()
+        stage: data.stage || '',
+        stageName: data.stageName || '',
+        images: data.images || [],
+        note: data.note || '',
+        source: data.source || '',
+        createTime: Date.now()
       }
     });
     return { code: 200, data: { _id: res._id } };
@@ -47,7 +45,7 @@ async function addInspiration(event) {
 }
 
 async function deleteInspiration(event) {
-  var { id } = event.data;
+  var { id } = event;
   try {
     await db.collection('inspirations').doc(id).remove();
     return { code: 200, message: '已删除' };

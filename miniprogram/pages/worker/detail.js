@@ -36,6 +36,7 @@ Page({
     var rating = e.currentTarget.dataset.rating;
     var worker = this.data.worker;
     worker.rating = rating;
+    worker.ratedAt = Date.now();
     this.setData({ worker: worker });
     this.saveWorker();
   },
@@ -83,7 +84,7 @@ Page({
       confirmColor: '#D63031',
       success: function(res) {
         if (res.confirm) {
-          var id = that.data.worker.id;
+          var id = worker.id;
           var saved = wx.getStorageSync('workers');
           var list = [];
           if (saved) {
@@ -97,6 +98,20 @@ Page({
             return item.id !== id;
           });
           wx.setStorageSync('workers', JSON.stringify(list));
+
+          var app = getApp();
+          var openid = app.globalData.openid;
+          if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
+            app.callCloudFunction('worker', {
+              action: 'delete',
+              id: id
+            }).then(function(res) {
+              console.log('工人信息已从云端删除', res);
+            }).catch(function(err) {
+              console.log('云端删除失败', err);
+            });
+          }
+
           wx.showToast({ title: '已删除', icon: 'success' });
           setTimeout(function() {
             wx.navigateBack();
@@ -132,5 +147,23 @@ Page({
       }
     }
     wx.setStorageSync('workers', JSON.stringify(list));
+
+    var app = getApp();
+    var openid = app.globalData.openid;
+    if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
+      app.callCloudFunction('worker', {
+        action: 'update',
+        id: worker.id,
+        data: {
+          rating: worker.rating,
+          status: worker.status,
+          ratedAt: worker.ratedAt || null
+        }
+      }).then(function(res) {
+        console.log('工人信息已同步到云端', res);
+      }).catch(function(err) {
+        console.log('工人信息同步失败', err);
+      });
+    }
   }
 });

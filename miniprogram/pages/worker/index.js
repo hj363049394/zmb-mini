@@ -22,6 +22,36 @@ Page({
   },
 
   loadWorkers: function() {
+    var that = this;
+    var app = getApp();
+    var openid = app.globalData.openid;
+
+    if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
+      app.callCloudFunction('worker', {
+        action: 'list',
+        openid: openid
+      }).then(function(res) {
+        if (res && res.code === 200 && res.data) {
+          var list = res.data.map(function(item) {
+            item.id = item._id;
+            return item;
+          });
+          that.setData({ workers: list });
+          that.filterWorkers();
+          wx.setStorageSync('workers', JSON.stringify(list));
+        } else {
+          that.loadLocalWorkers();
+        }
+      }).catch(function(err) {
+        console.log('云端加载工人失败，使用本地数据', err);
+        that.loadLocalWorkers();
+      });
+    } else {
+      that.loadLocalWorkers();
+    }
+  },
+
+  loadLocalWorkers: function() {
     var saved = wx.getStorageSync('workers');
     var list = [];
     if (saved) {

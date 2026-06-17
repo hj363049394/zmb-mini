@@ -18,11 +18,9 @@ exports.main = async (event, context) => {
 };
 
 async function listWorkers(event) {
-  var { openid, status } = event;
+  var { openid } = event;
   try {
-    var query = { openid: openid };
-    if (status) query.status = status;
-    var res = await db.collection('workers').where(query).orderBy('createdAt', 'desc').get();
+    var res = await db.collection('workers').where({ _openid: openid }).orderBy('createTime', 'desc').get();
     return { code: 200, data: res.data };
   } catch (e) {
     return { code: 500, message: e.message };
@@ -30,24 +28,22 @@ async function listWorkers(event) {
 }
 
 async function addWorker(event) {
-  var { openid, name, trade, phone, source, quotePrice, note, portfolio, relatedStages } = event.data;
+  var { data } = event;
   try {
     var res = await db.collection('workers').add({
       data: {
-        openid: openid,
-        name: name,
-        trade: trade,
-        phone: phone,
-        source: source || '',
-        quotePrice: quotePrice || 0,
-        note: note || '',
-        portfolio: portfolio || [],
-        relatedStages: relatedStages || [],
-        status: 'candidate',
-        rating: 0,
-        ratedAt: null,
-        createdAt: db.serverDate(),
-        updatedAt: db.serverDate()
+        type: data.type || 'worker',
+        name: data.name,
+        trade: data.trade,
+        phone: data.phone,
+        source: data.source || '',
+        price: data.price || '',
+        note: data.note || '',
+        images: data.images || [],
+        rating: data.rating || 0,
+        status: data.status || 'candidate',
+        stages: data.stages || [],
+        createTime: Date.now()
       }
     });
     return { code: 200, data: { _id: res._id } };
@@ -59,7 +55,7 @@ async function addWorker(event) {
 async function updateWorker(event) {
   var { id, data } = event;
   try {
-    var updateData = Object.assign({}, data, { updatedAt: db.serverDate() });
+    var updateData = Object.assign({}, data, { updateTime: Date.now() });
     await db.collection('workers').doc(id).update({ data: updateData });
     return { code: 200, message: '已更新' };
   } catch (e) {
@@ -68,7 +64,7 @@ async function updateWorker(event) {
 }
 
 async function deleteWorker(event) {
-  var { id } = event.data;
+  var { id } = event;
   try {
     await db.collection('workers').doc(id).remove();
     return { code: 200, message: '已删除' };

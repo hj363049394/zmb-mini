@@ -12,6 +12,8 @@ Page({
     hasProfile: false,
     showLoginPanel: false,
     inputNickName: "",
+    tempAvatarUrl: "",
+    loginLoading: false,
     showResetPanel: false,
     resetDetect: false,
     resetProgress: false,
@@ -130,11 +132,11 @@ Page({
   },
 
   onProfileTap: function () {
-    if (this.data.isLogin) {
-      this.setData({ showLoginPanel: true, inputNickName: this.data.nickName !== '装修小白' ? this.data.nickName : '' });
-    } else {
-      this.setData({ showLoginPanel: true, inputNickName: "" });
-    }
+    this.setData({
+      showLoginPanel: true,
+      inputNickName: this.data.nickName !== "装修小白" ? this.data.nickName : "",
+      tempAvatarUrl: this.data.avatarUrl || "",
+    });
   },
 
   onNoop: function () {},
@@ -147,26 +149,63 @@ Page({
     this.setData({ inputNickName: e.detail.value });
   },
 
+  // 微信官方头像选择回调
+  onChooseAvatar: function (e) {
+    this.setData({ tempAvatarUrl: e.detail.avatarUrl });
+  },
+
   onConfirmLogin: function () {
-    var nickName = this.data.inputNickName;
+    var that = this;
+    var nickName = that.data.inputNickName;
     if (!nickName || !nickName.trim()) {
       wx.showToast({ title: "请输入昵称", icon: "none" });
       return;
     }
 
     nickName = nickName.trim();
-    this.setData({
-      nickName: nickName,
-      isLogin: true,
-      showLoginPanel: false,
+    that.setData({ loginLoading: true });
+
+    var tempAvatar = that.data.tempAvatarUrl;
+
+    // 如果有新头像（本地临时路径），上传到云存储
+    var avatarPromise = Promise.resolve(that.data.avatarUrl);
+    if (tempAvatar && tempAvatar.indexOf("cloud://") !== 0 && tempAvatar.indexOf("http") !== 0) {
+      avatarPromise = that.uploadAvatar(tempAvatar);
+    } else if (tempAvatar) {
+      avatarPromise = Promise.resolve(tempAvatar);
+    }
+
+    avatarPromise.then(function (cloudAvatarUrl) {
+      that.setData({
+        nickName: nickName,
+        avatarUrl: cloudAvatarUrl,
+        isLogin: true,
+        showLoginPanel: false,
+        loginLoading: false,
+      });
+
+      var localProfile = wx.getStorageSync("userProfile") || {};
+      localProfile.nickName = nickName;
+      localProfile.avatarUrl = cloudAvatarUrl;
+      wx.setStorageSync("userProfile", localProfile);
+
+      that.syncToCloud(localProfile);
+      wx.showToast({ title: "保存成功", icon: "success" });
+    }).catch(function (err) {
+      console.error("登录失败:", err);
+      that.setData({ loginLoading: false });
+      wx.showToast({ title: "保存失败，请重试", icon: "none" });
     });
+  },
 
-    var localProfile = wx.getStorageSync("userProfile") || {};
-    localProfile.nickName = nickName;
-    wx.setStorageSync("userProfile", localProfile);
-
-    this.syncToCloud(localProfile);
-    wx.showToast({ title: "登录成功", icon: "success" });
+  // 上传头像到云存储
+  uploadAvatar: function (filePath) {
+    return wx.cloud.uploadFile({
+      cloudPath: "avatars/" + Date.now() + "_" + Math.random().toString(36).substr(2, 9) + ".jpg",
+      filePath: filePath,
+    }).then(function (res) {
+      return res.fileID;
+    });
   },
 
   syncToCloud: function (localProfile) {
