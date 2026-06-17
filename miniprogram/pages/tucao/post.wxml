@@ -69,7 +69,7 @@
       bindinput="onAdviceInput"
       auto-height
     />
-    <view class="char-count">{{adviceLength}}/300</div>
+    <view class="char-count">{{adviceLength}}/300</view>
   </view>
 
   <!-- 匿名开关 -->
