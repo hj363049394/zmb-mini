@@ -160,7 +160,7 @@ Page({
           confirmText: '去设置',
           success: function(modalRes) {
             if (modalRes.confirm) {
-              wx.navigateTo({ url: '/pages/profile/edit?from=tucao' })
+              wx.switchTab({ url: '/pages/mine/index' })
             }
           }
         })

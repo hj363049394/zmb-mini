@@ -140,7 +140,6 @@
 }
 
 .login-panel-input {
-  margin-top: 20px;
   height: 44px;
   line-height: 44px;
   border: 1.5px solid #e0e0e0;
@@ -148,6 +147,10 @@
   padding: 0 14px;
   font-size: 15px;
   color: #1a1a1a;
+}
+
+.nickname-section {
+  margin-top: 16px;
 }
 
 /* 头像选择区域 */
