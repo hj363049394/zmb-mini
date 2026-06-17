@@ -242,6 +242,32 @@
         </view>
         <button class="btn-save" bindtap="saveResult">保存验收结果</button>
       </view>
+
+      <!-- 关联吐槽区域 -->
+      <view class="tucao-link-section" wx:if="{{relatedTucaoCount > 0 || !tucaoLoaded}}" bindtap="goTucaoList">
+        <view class="tucao-link-header">
+          <view class="tucao-link-icon">💬</view>
+          <text class="tucao-link-title">{{currentTrade}}阶段踩坑记录</text>
+          <view class="tucao-link-count" wx:if="{{tucaoLoaded}}">{{relatedTucaoCount}}条</view>
+        </view>
+        <!-- 吐槽预览（最多显示2条） -->
+        <view class="tucao-preview-list" wx:if="{{tucaoLoaded && relatedTucaos.length > 0}}">
+          <view class="tucao-preview-item" wx:for="{{relatedTucaos}}" wx:key="_id" wx:if="{{index < 2}}">
+            <view class="tp-author-row">
+              <text class="tp-anonymous" wx:if="{{item.isAnonymous}}">🎭 匿名用户</text>
+              <text class="tp-name" wx:else>{{item.authorNickname}}</text>
+              <text class="tp-cat-tag">{{item.categoryName}}</text>
+            </view>
+            <text class="tp-content">{{item.content}}</text>
+            <view class="tp-stats">
+              <text>👍 {{item.usefulCount || 0}}</text>
+              <text>💬 {{item.replyCount || 0}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="tucao-loading" wx:if="{{!tucaoLoaded}}">加载中...</view>
+        <view class="tucao-more" wx:if="{{tucaoLoaded}}">查看全部踩坑记录 →</view>
+      </view>
     </block>
   </block>
   <privacy-popup />

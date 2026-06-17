@@ -30,7 +30,11 @@ Page({
       { trade: '防水', count: 5 }, { trade: '瓦工', count: 6 },
       { trade: '木工', count: 5 }, { trade: '油漆', count: 5 },
       { trade: '安装', count: 4 }
-    ]
+    ],
+    // 关联吐槽
+    relatedTucaos: [],
+    relatedTucaoCount: 0,
+    tucaoLoaded: false
   },
 
   onLoad: function(options) {
@@ -85,6 +89,8 @@ Page({
         // 普通返回，刷新tab状态并自动定位到当前进度对应的工种
         this.refreshTabStatesAndTrade();
       }
+      // 加载关联吐槽
+      this.loadRelatedTucao();
     }
   },
 
@@ -286,6 +292,7 @@ Page({
     this.loadChecklist();
     this.restoreResults();
     this.calcSummary();
+    this.loadRelatedTucao();
   },
 
   filterItems: function() {
@@ -324,6 +331,48 @@ Page({
     this.setData({
       expandedId: this.data.expandedId === id ? '' : id
     });
+  },
+
+  // 加载关联吐槽
+  loadRelatedTucao: function() {
+    var that = this;
+    var stage = that.data.currentTrade;
+
+    // 阶段名称映射（验收工种名 → 吐槽阶段名）
+    var stageMap = {
+      '封窗': '拆改', '水电': '水电', '防水': '水电',
+      '瓦工': '瓦工', '木工': '木工', '油漆': '油工', '安装': '安装'
+    };
+    var tucaoStage = stageMap[stage] || stage;
+
+    that.setData({ tucaoLoaded: false, relatedTucaos: [], relatedTucaoCount: 0 });
+
+    wx.cloud.database().collection('tucao_posts')
+      .where({ status: 'normal', stage: tucaoStage })
+      .orderBy('usefulCount', 'desc')
+      .limit(3)
+      .get().then(function(res) {
+        var list = res.data || [];
+        // 格式化分类名
+        var catMap = { material:'材料坑', construction:'施工坑', design:'设计坑', contract:'合同坑', aftercare:'售后坑', other:'其他' };
+        list = list.map(function(item) {
+          item.categoryName = catMap[item.category] || '其他';
+          return item;
+        });
+        that.setData({
+          relatedTucaos: list,
+          relatedTucaoCount: list.length,
+          tucaoLoaded: true
+        });
+      }).catch(function(err) {
+        console.log('加载关联吐槽失败:', err);
+        that.setData({ tucaoLoaded: true });
+      });
+  },
+
+  // 跳转到吐槽墙（带阶段筛选）
+  goTucaoList: function() {
+    wx.switchTab({ url: '/pages/tucao/index' });
   },
 
   checkItem: function(e) {

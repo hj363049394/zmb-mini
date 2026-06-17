@@ -148,8 +148,10 @@ Page({
 
   checkProfile: function(callback) {
     var that = this
+    var openid = wx.getStorageSync('openid') || ''
+    if (!openid) { callback(true); return }
     db.collection('user_profile').where({
-      _openid: '{openid}'
+      _openid: openid
     }).count().then(res => {
       if (res.total === 0) {
         wx.showModal({

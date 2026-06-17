@@ -70,8 +70,10 @@ Page({
 
   checkVoted: function() {
     var that = this
+    var openid = wx.getStorageSync('openid') || ''
+    if (!openid) return
     db.collection('tucao_useful').where({
-      _openid: '{openid}',
+      _openid: openid,
       targetId: that.data.postId,
       targetType: 'post'
     }).count().then(res => {
@@ -133,7 +135,13 @@ Page({
     }
 
     // 检查是否设置了昵称
-    db.collection('user_profile').where({ _openid: '{openid}' }).count().then(res => {
+    var openid = wx.getStorageSync('openid') || ''
+    if (!openid) {
+      wx.showToast({ title: '请先登录', icon: 'none' })
+      return
+    }
+
+    db.collection('user_profile').where({ _openid: openid }).count().then(res => {
       if (res.total === 0) {
         wx.showModal({
           title: '需要设置身份',
@@ -145,11 +153,11 @@ Page({
             }
           }
         })
-        return
+        return null
       }
 
       // 获取用户信息后提交
-      return db.collection('user_profile').where({ _openid: '{openid}' }).get()
+      return db.collection('user_profile').where({ _openid: openid }).get()
     }).then(function(profileRes) {
       if (!profileRes || !profileRes.data || profileRes.data.length === 0) return
 

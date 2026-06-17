@@ -224,16 +224,37 @@ Page({
       return wx.cloud.database().collection("tucao_replies").where({
         _openid: openid
       }).count().then(function (res2) {
-        // 统计被认同数（我发的帖子和回应被别人标记有用的总数）
-        return wx.cloud.database().collection("tucao_useful").where({
-          targetType: "post"
-        }).count().then(function (res3) {
-          that.setData({
-            tucaoStats: {
-              postCount: res1.total,
-              replyCount: res2.total,
-              usefulCount: res3.total
-            }
+        // 统计被认同数：我发的帖子和回应被别人标记有用的总数
+        return wx.cloud.database().collection("tucao_posts").where({
+          _openid: openid
+        }).field({ _id: true }).get().then(function (postRes) {
+          var postIds = (postRes.data || []).map(function (p) { return p._id })
+          if (postIds.length === 0) {
+            that.setData({
+              tucaoStats: {
+                postCount: res1.total,
+                replyCount: res2.total,
+                usefulCount: 0
+              }
+            });
+            return;
+          }
+          return wx.cloud.database().collection("tucao_replies").where({
+            _openid: openid
+          }).field({ _id: true }).get().then(function (replyRes) {
+            var replyIds = (replyRes.data || []).map(function (r) { return r._id })
+            var allTargetIds = postIds.concat(replyIds)
+            return wx.cloud.database().collection("tucao_useful").where({
+              targetId: wx.cloud.database.command.in(allTargetIds)
+            }).count().then(function (res3) {
+              that.setData({
+                tucaoStats: {
+                  postCount: res1.total,
+                  replyCount: res2.total,
+                  usefulCount: res3.total
+                }
+              });
+            });
           });
         });
       });

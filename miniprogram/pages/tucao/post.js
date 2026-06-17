@@ -80,9 +80,10 @@ Page({
     that.setData({ submitting: true })
 
     // 获取用户资料
-    var profilePromise = db.collection('user_profile').where({
-      _openid: '{openid}'
-    }).get()
+    var openid = wx.getStorageSync('openid') || ''
+    var profilePromise = openid ? db.collection('user_profile').where({
+      _openid: openid
+    }).get() : Promise.resolve({ data: [] })
 
     // 上传图片
     var uploadPromises = []
