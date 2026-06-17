@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>装明白 — 微信小程序产品设计地图</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: #f8f9fa;
+    color: #1a1a2e;
+    line-height: 1.6;
+    padding: 40px 20px;
+  }
+
+  .page-container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 4px 40px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 36px 24px 28px;
+    position: relative;
+  }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1a1a2e;
+    letter-spacing: 1px;
+  }
+  .header h2 {
+    font-size: 15px;
+    font-weight: 500;
+    color: #3B82F6;
+    margin-top: 10px;
+    letter-spacing: 0.5px;
+  }
+  .header-icons {
+    position: absolute;
+    top: 32px;
+    right: 24px;
+    display: flex;
+    gap: 14px;
+    opacity: 0.4;
+    font-size: 18px;
+  }
+
+  /* Layer */
+  .layer {
+    margin: 0 20px 16px;
+    border-radius: 16px;
+    padding: 22px 20px 18px;
+    position: relative;
+  }
+  .layer-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .layer-num {
+    font-size: 13px;
+    font-weight: 700;
+    min-width: 22px;
+  }
+  .layer-title {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .layer-subtitle {
+    font-size: 11px;
+    font-weight: 400;
+    opacity: 0.65;
+    margin-left: 4px;
+  }
+
+  /* Cards row */
+  .cards-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+  .card {
+    flex: 1;
+    min-width: 0;
+    background: rgba(255,255,255,0.92);
+    border-radius: 12px;
+    padding: 16px 14px 14px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    transition: transform 0.2s ease;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  }
+  .card-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 8px;
+  }
+  .card-item {
+    font-size: 11.5px;
+    color: #555;
+    line-height: 1.75;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Arrow connector */
+  .arrow-down {
+    text-align: center;
+    font-size: 18px;
+    color: #ccc;
+    margin: 2px 0;
+    line-height: 1;
+  }
+
+  /* Layer 1 - Core (blue-purple) */
+  .layer-1 { background: linear-gradient(135deg, #E8EEFF, #DFE7FD); border: 1.5px solid #C5D4F8; }
+  .layer-1 .layer-num { color: #4A6CF7; }
+  .layer-1 .card { border: 1px solid #D4DEFC; }
+
+  /* Layer 2 - Incentive (green) */
+  .layer-2 { background: linear-gradient(135deg, #EDFBF2, #E2F8EC); border: 1.5px solid #B8EACC; }
+  .layer-2 .layer-num { color: #22A06B; }
+  .layer-2 .card { border: 1px solid #C8EBD6; }
+
+  /* Layer 3 - Content (orange) */
+  .layer-3 { background: linear-gradient(135deg, #FFF5EB, #FFF0E3); border: 1.5px solid #F0D4B8; }
+  .layer-3 .layer-num { color: #D97706; }
+  .layer-3 .card { border: 1px solid #FAE5D0; }
+
+  /* Layer 4 - Social (pink-red) */
+  .layer-4 { background: linear-gradient(135deg, #FFF0F3, #FFE8EC); border: 1.5px solid #F5C5CC; }
+  .layer-4 .layer-num { color: #E11D48; }
+  .layer-4 .card { border: 1px solid #FCD9DD; }
+
+  /* Layer 5 - Operation (gray-blue) */
+  .layer-5 { background: linear-gradient(135deg, #EFF2F8, #E9ECF4); border: 1.5px solid #CBD2E0; }
+  .layer-5 .layer-num { color: #5B6B82; }
+  .layer-5 .card { border: 1px solid #DCE1EA; }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+    color: #aaa;
+    border-top: 1px solid #f0f0f0;
+  }
+
+  @media (max-width: 600px) {
+    .cards-row { flex-wrap: wrap; }
+    .card { min-width: 45%; }
+    body { padding: 16px 8px; }
+    .layer { margin: 0 8px 12px; padding: 16px 12px 14px; }
+    .card { padding: 12px 10px 10px; }
+    .card-item { font-size: 10.5px; }
+    .header h1 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-container">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>装明白 — 装修陪伴全流程产品演进路线</h1>
+    <h2>微信小程序产品设计地图</h2>
+    <div class="header-icons">&#128269; &#8635; &#128338;</div>
+  </div>
+
+  <!-- Layer 1: Core -->
+  <div class="layer layer-1">
+    <div class="layer-header">
+      <span class="layer-num">1 核心体验层</span>
+      <span class="layer-title"></span>
+      <span class="layer-subtitle">（已有基础）</span>
+    </div>
+    <div class="cards-row">
+      <div class="card">
+        <div class="card-name">装修进度</div>
+        <div class="card-item">阶段 / 子阶段管理</div>
+        <div class="card-item">可视化时间线</div>
+        <div class="card-item">开工日期记录</div>
+        <div class="card-item">进度自动推进</div>
+      </div>
+      <div class="card">
+        <div class="card-name">验收清单</div>
+        <div class="card-item">分工种检查项</div>
+        <div class="card-item">避坑知识关联</div>
+        <div class="card-item">勾选状态持久化</div>
+        <div class="card-item">吐槽墙联动</div>
+      </div>
+      <div class="card">
+        <div class="card-name">记账与档案</div>
+        <div class="card-item">支出分类记录</div>
+        <div class="card-item">预算对比分析</div>
+        <div class="card-item">工人信息管理</div>
+        <div class="card-item">灵感图收集</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">&#8595;</div>
+
+  <!-- Layer 2: Incentive -->
+  <div class="layer layer-2">
+    <div class="layer-header">
+      <span class="layer-num">2 激励体系层</span>
+      <span class="layer-title"></span>
+      <span class="layer-subtitle">（重点提升）</span>
+    </div>
+    <div class="cards-row">
+      <div class="card">
+        <div class="card-name">成就系统</div>
+        <div class="card-item">装修里程碑徽章</div>
+        <div class="card-item">完成度解锁奖励</div>
+        <div class="card-item">装修等级体系</div>
+        <div class="card-item">专属称号标识</div>
+      </div>
+      <div class="card">
+        <div class="card-name">连续打卡</div>
+        <div class="card-item">每日验收打卡</div>
+        <div class="card-item">断签保护机制</div>
+        <div class="card-item">连续签到奖励</div>
+        <div class="card-item">日历热力图</div>
+      </div>
+      <div class="card">
+        <div class="card-name">阶段挑战</div>
+        <div class="card-item">节点倒计时</div>
+        <div class="card-item">超前完成加成</div>
+        <div class="card-item">阶段性目标设定</div>
+        <div class="card-item">挑战排行榜</div>
+      </div>
+      <div class="card">
+        <div class="card-name">装修日记</div>
+        <div class="card-item">自动生成周报</div>
+        <div class="card-item">全程回顾相册</div>
+        <div class="card-item">装修故事记录</div>
+        <div class="card-item">可分享图片</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">&#8595;</div>
+
+  <!-- Layer 3: Content -->
+  <div class="layer layer-3">
+    <div class="layer-header">
+      <span class="layer-num">3 内容拓展层</span>
+    </div>
+    <div class="cards-row">
+      <div class="card">
+        <div class="card-name">避坑知识库</div>
+        <div class="card-item">更多工种避坑指南</div>
+        <div class="card-item">分阶段智能推荐</div>
+        <div class="card-item">视频教程内容</div>
+        <div class="card-item">用户经验沉淀</div>
+      </div>
+      <div class="card">
+        <div class="card-name">AI 装修助手</div>
+        <div class="card-item">智能问答咨询</div>
+        <div class="card-item">方案建议推荐</div>
+        <div class="card-item">材料选型辅助</div>
+        <div class="card-item">预算合理性评估</div>
+      </div>
+      <div class="card">
+        <div class="card-name">价格参考库</div>
+        <div class="card-item">材料价格行情</div>
+        <div class="card-item">人工费地区参考</div>
+        <div class="card-item">品牌性价比对比</div>
+        <div class="card-item">历史价格趋势</div>
+      </div>
+      <div class="card">
+        <div class="card-name">社区互动</div>
+        <div class="card-item">话题讨论专区</div>
+        <div class="card-item">装修攻略分享</div>
+        <div class="card-item">达人经验专栏</div>
+        <div class="card-item">问答互助板块</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">&#8595;</div>
+
+  <!-- Layer 4: Social -->
+  <div class="layer layer-4">
+    <div class="layer-header">
+      <span class="layer-num">4 社交传播层</span>
+      <span class="layer-title"></span>
+      <span class="layer-subtitle">（小程序关键增长）</span>
+    </div>
+    <div class="cards-row">
+      <div class="card">
+        <div class="card-name">打卡海报</div>
+        <div class="card-item">一键生成进度图</div>
+        <div class="card-item">发朋友圈分享</div>
+        <div class="card-item">装修群传播</div>
+        <div class="card-item">成就展示卡片</div>
+      </div>
+      <div class="card">
+        <div class="card-name">装修圈组</div>
+        <div class="card-item">同城装修群</div>
+        <div class="card-item">同小区邻居圈</div>
+        <div class="card-item">微信群联动入口</div>
+        <div class="card-item">圈子 PK 排行</div>
+      </div>
+      <div class="card">
+        <div class="card-name">邀请裂变</div>
+        <div class="card-item">邀请好友得奖励</div>
+        <div class="card-item">共享经验值加成</div>
+        <div class="card-item">推荐工人赚积分</div>
+        <div class="card-item">共同挑战传播</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">&#8595;</div>
+
+  <!-- Layer 5: Operation -->
+  <div class="layer layer-5">
+    <div class="layer-header">
+      <span class="layer-num">5 可持续运营层</span>
+      <span class="layer-title"></span>
+      <span class="layer-subtitle">（后续考虑）</span>
+    </div>
+    <div class="cards-row">
+      <div class="card">
+        <div class="card-name">商家合作</div>
+        <div class="card-item">本地商家入驻</div>
+        <div class="card-item">优惠团购活动</div>
+        <div class="card-item">广告位变现</div>
+      </div>
+      <div class="card">
+        <div class="card-name">高级版订阅</div>
+        <div class="card-item">AI 深度分析报告</div>
+        <div class="card-item">专业顾问咨询</div>
+        <div class="card-item">数据导出服务</div>
+      </div>
+      <div class="card">
+        <div class="card-name">装后服务</div>
+        <div class="card-item">售后追踪提醒</div>
+        <div class="card-item">维保日历功能</div>
+        <div class="card-item">二次装修引导</div>
+      </div>
+      <div class="card">
+        <div class="card-name">品牌联名</div>
+        <div class="card-item">建材品牌合作</div>
+        <div class="card-item">设计师入驻认证</div>
+        <div class="card-item">平台官方背书</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">装明白 V1.5+ 产品设计地图 &nbsp;|&nbsp; 从头到尾不糊涂</div>
+
+</div>
+
+</body>
+</html>
