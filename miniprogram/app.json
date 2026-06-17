@@ -4,6 +4,9 @@
     "pages/checklist/checklist",
     "pages/checklist/report",
     "pages/bookkeeping/index",
+    "pages/tucao/index",
+    "pages/tucao/post",
+    "pages/tucao/detail",
     "pages/mine/index",
     "pages/type-select/index",
     "pages/progress/detail",
@@ -43,7 +46,7 @@
   },
   "tabBar": {
     "color": "#999999",
-    "selectedColor": "#FF6B35",
+    "selectedColor": "#3B82F6",
     "backgroundColor": "#FFFFFF",
     "borderStyle": "white",
     "list": [
@@ -54,16 +57,16 @@
         "selectedIconPath": "images/icons/progress-active.png"
       },
       {
-        "pagePath": "pages/checklist/checklist",
-        "text": "验收",
-        "iconPath": "images/icons/detect.png",
-        "selectedIconPath": "images/icons/detect-active.png"
-      },
-      {
         "pagePath": "pages/bookkeeping/index",
         "text": "记账",
         "iconPath": "images/icons/bookkeeping.png",
         "selectedIconPath": "images/icons/bookkeeping-active.png"
+      },
+      {
+        "pagePath": "pages/tucao/index",
+        "text": "吐槽",
+        "iconPath": "images/icons/tucao.png",
+        "selectedIconPath": "images/icons/tucao-active.png"
       },
       {
         "pagePath": "pages/mine/index",

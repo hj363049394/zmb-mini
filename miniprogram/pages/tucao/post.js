@@ -1,0 +1,138 @@
+const db = wx.cloud.database()
+
+Page({
+  data: {
+    categories: [
+      { key: 'material', name: '材料坑' },
+      { key: 'construction', name: '施工坑' },
+      { key: 'design', name: '设计坑' },
+      { key: 'contract', name: '合同坑' },
+      { key: 'aftercare', name: '售后坑' },
+      { key: 'other', name: '其他' }
+    ],
+    stages: ['拆改', '水电', '瓦工', '木工', '油工', '安装'],
+    selectedCategory: '',
+    selectedStage: '',
+    content: '',
+    contentLength: 0,
+    advice: '',
+    adviceLength: 0,
+    images: [],
+    isAnonymous: true,
+    submitting: false
+  },
+
+  selectCategory: function(e) {
+    this.setData({ selectedCategory: e.currentTarget.dataset.key })
+  },
+
+  selectStage: function(e) {
+    var stage = e.currentTarget.dataset.stage
+    this.setData({ selectedStage: this.data.selectedStage === stage ? '' : stage })
+  },
+
+  onContentInput: function(e) {
+    this.setData({ content: e.detail.value, contentLength: e.detail.value.length })
+  },
+
+  onAdviceInput: function(e) {
+    this.setData({ advice: e.detail.value, adviceLength: e.detail.value.length })
+  },
+
+  chooseImage: function() {
+    var that = this
+    wx.chooseMedia({
+      count: 3 - that.data.images.length,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      success: function(res) {
+        var tempFiles = res.tempFiles.map(function(f) { return f.tempFilePath })
+        var images = that.data.images.concat(tempFiles)
+        that.setData({ images: images })
+      }
+    })
+  },
+
+  deleteImage: function(e) {
+    var index = e.currentTarget.dataset.index
+    var images = this.data.images
+    images.splice(index, 1)
+    this.setData({ images: images })
+  },
+
+  toggleAnonymous: function() {
+    this.setData({ isAnonymous: !this.data.isAnonymous })
+  },
+
+  submitPost: function() {
+    var that = this
+
+    // 校验
+    if (!that.data.selectedCategory) {
+      wx.showToast({ title: '请选择分类', icon: 'none' })
+      return
+    }
+    if (!that.data.content || that.data.content.trim().length < 10) {
+      wx.showToast({ title: '吐槽内容至少10个字', icon: 'none' })
+      return
+    }
+
+    that.setData({ submitting: true })
+
+    // 获取用户资料
+    var profilePromise = db.collection('user_profile').where({
+      _openid: '{openid}'
+    }).get()
+
+    // 上传图片
+    var uploadPromises = []
+    if (that.data.images.length > 0) {
+      that.data.images.forEach(function(imgPath) {
+        uploadPromises.push(
+          wx.cloud.uploadFile({
+            cloudPath: 'tucao/' + Date.now() + '_' + Math.random().toString(36).substr(2, 9) + '.jpg',
+            filePath: imgPath
+          }).then(res => res.fileID)
+        )
+      })
+    }
+
+    Promise.all([profilePromise, Promise.all(uploadPromises)]).then(function(results) {
+      var profileData = results[0]
+      var fileIDs = results[1]
+
+      var nickname = '匿名用户'
+      var avatarUrl = ''
+      if (profileData.data && profileData.data.length > 0) {
+        nickname = profileData.data[0].nickname || '匿名用户'
+        avatarUrl = profileData.data[0].avatarUrl || ''
+      }
+
+      var postData = {
+        category: that.data.selectedCategory,
+        stage: that.data.selectedStage,
+        content: that.data.content.trim(),
+        advice: that.data.advice.trim(),
+        images: fileIDs,
+        usefulCount: 0,
+        replyCount: 0,
+        isAnonymous: that.data.isAnonymous,
+        authorNickname: that.data.isAnonymous ? '' : nickname,
+        authorAvatar: that.data.isAnonymous ? '' : avatarUrl,
+        status: 'normal',
+        createTime: Date.now()
+      }
+
+      return db.collection('tucao_posts').add({ data: postData })
+    }).then(function() {
+      wx.showToast({ title: '发布成功', icon: 'success' })
+      setTimeout(function() {
+        wx.navigateBack()
+      }, 1500)
+    }).catch(function(err) {
+      console.error('发布失败:', err)
+      wx.showToast({ title: '发布失败，请重试', icon: 'none' })
+      that.setData({ submitting: false })
+    })
+  }
+})

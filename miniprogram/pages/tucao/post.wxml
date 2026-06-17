@@ -1,0 +1,92 @@
+<view class="container">
+  <!-- 分类选择 -->
+  <view class="form-section">
+    <view class="section-title">🏷️ 吐槽分类 <text class="required">*</text></view>
+    <view class="tag-list">
+      <view
+        class="form-tag {{selectedCategory === item.key ? 'active' : ''}}"
+        wx:for="{{categories}}" wx:key="key"
+        data-key="{{item.key}}" bindtap="selectCategory"
+      >
+        {{item.name}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 关联阶段 -->
+  <view class="form-section">
+    <view class="section-title">🔗 关联阶段（可选）</view>
+    <view class="tag-list">
+      <view
+        class="stage-tag {{selectedStage === item ? 'active' : ''}}"
+        wx:for="{{stages}}" wx:key="*this"
+        data-stage="{{item}}" bindtap="selectStage"
+      >
+        {{item}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 吐槽内容 -->
+  <view class="form-section">
+    <view class="section-title">📝 吐槽内容 <text class="required">*</text></view>
+    <textarea
+      class="content-input"
+      placeholder="描述你踩的坑...&#10;（建议包含：发生了什么、怎么发现的、损失多少）"
+      maxlength="500"
+      value="{{content}}"
+      bindinput="onContentInput"
+      auto-height
+    />
+    <view class="char-count">{{contentLength}}/500</view>
+  </view>
+
+  <!-- 上传图片 -->
+  <view class="form-section">
+    <view class="section-title">📷 上传图片（最多3张）</view>
+    <view class="image-list">
+      <view class="image-item" wx:for="{{images}}" wx:key="*this">
+        <image class="uploaded-img" src="{{item}}" mode="aspectFill" />
+        <view class="image-delete" data-index="{{index}}" catchtap="deleteImage">×</view>
+      </view>
+      <view class="image-add" wx:if="{{images.length < 3}}" bindtap="chooseImage">
+        <text class="add-icon">+</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 避坑建议 -->
+  <view class="form-section">
+    <view class="section-title">
+      ⚠️ 避坑建议
+      <text class="recommend-tag">推荐填写</text>
+    </view>
+    <textarea
+      class="content-input advice-input"
+      placeholder="如果重来你会怎么做..."
+      maxlength="300"
+      value="{{advice}}"
+      bindinput="onAdviceInput"
+      auto-height
+    />
+    <view class="char-count">{{adviceLength}}/300</div>
+  </view>
+
+  <!-- 匿名开关 -->
+  <view class="form-section toggle-row">
+    <view class="toggle-info">
+      <text class="toggle-title">🔒 匿名发布</text>
+      <text class="toggle-desc">开启后显示"匿名用户"</text>
+    </view>
+    <view class="toggle-switch {{isAnonymous ? 'on' : ''}}" bindtap="toggleAnonymous">
+      <view class="toggle-dot"></view>
+    </view>
+  </view>
+
+  <!-- 提交按钮 -->
+  <view class="submit-area">
+    <button class="submit-btn {{submitting ? 'disabled' : ''}}" bindtap="submitPost" disabled="{{submitting}}">
+      {{submitting ? '发布中...' : '发表吐槽'}}
+    </button>
+  </view>
+</view>

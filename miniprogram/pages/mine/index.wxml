@@ -1,20 +1,42 @@
 <view class="container">
   <view class="profile-card" bindtap="onProfileTap">
-    <block wx:if="{{isLogin}}">
-      <image class="profile-avatar-img" src="{{avatarUrl}}" mode="aspectFill"></image>
-    </block>
-    <block wx:else>
-      <view class="profile-avatar">😊</view>
-    </block>
-    <view class="profile-info">
+    <view class="profile-top">
       <block wx:if="{{isLogin}}">
-        <view class="profile-name">{{nickName}}</view>
-        <view class="profile-hint">{{hasProfile ? '装修档案已完善' : '完善装修档案获取个性化建议'}}</view>
+        <image class="profile-avatar-img" src="{{avatarUrl}}" mode="aspectFill"></image>
       </block>
       <block wx:else>
-        <view class="profile-name">装修小白</view>
-        <view class="profile-hint login-hint">点击登录 ›</view>
+        <view class="profile-avatar">😊</view>
       </block>
+      <view class="profile-info">
+        <block wx:if="{{isLogin}}">
+          <view class="profile-name-row">
+            <text class="profile-name">{{nickName}}</text>
+            <text class="profile-edit-icon">›</text>
+          </view>
+          <view class="profile-hint">{{hasProfile ? '装修档案已完善' : '完善装修档案获取个性化建议'}}</view>
+        </block>
+        <block wx:else>
+          <view class="profile-name">装修小白</view>
+          <view class="profile-hint login-hint">点击登录 ›</view>
+        </block>
+      </view>
+    </view>
+    <!-- 吐槽统计 -->
+    <view class="tucao-stats" bindtap="onMyTucao">
+      <view class="stat-item">
+        <text class="stat-num">{{tucaoStats.postCount || 0}}</text>
+        <text class="stat-label">我的吐槽</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-num">{{tucaoStats.replyCount || 0}}</text>
+        <text class="stat-label">我的回应</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-num">{{tucaoStats.usefulCount || 0}}</text>
+        <text class="stat-label">被认同</text>
+      </view>
     </view>
   </view>
 
@@ -54,6 +76,11 @@
       <view class="menu-item" bindtap="onInspiration">
         <text class="menu-icon">🖼️</text>
         <text class="menu-label">我的灵感图</text>
+        <text class="menu-arrow">›</text>
+      </view>
+      <view class="menu-item" bindtap="onMyTucao">
+        <text class="menu-icon">💬</text>
+        <text class="menu-label">我的吐槽</text>
         <text class="menu-arrow">›</text>
       </view>
       <view class="menu-item disabled" bindtap="onComingSoon">
@@ -121,5 +148,5 @@
     </view>
   </view>
 
-  <view class="version">装明白 V1.3</view>
+  <view class="version">装明白 V1.5</view>
 </view>

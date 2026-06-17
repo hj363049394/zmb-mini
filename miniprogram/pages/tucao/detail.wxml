@@ -1,0 +1,87 @@
+<view class="container" wx:if="{{post}}">
+  <!-- 帖子内容卡片 -->
+  <view class="post-card">
+    <!-- 作者信息 -->
+    <view class="post-header">
+      <image
+        class="author-avatar {{post.isAnonymous ? 'anon' : ''}}"
+        src="{{post.isAnonymous ? '' : (post.authorAvatar || '/images/icons/avatar.png')}}"
+        mode="aspectFill"
+      />
+      <view class="author-info">
+        <text class="author-name">{{post.isAnonymous ? '🎭 匿名用户' : post.authorNickname}}</text>
+        <text class="post-time">{{post.timeAgo}}</text>
+      </view>
+      <view class="post-tags">
+        <text class="tag cat-tag">{{post.categoryName}}</text>
+        <text class="tag stg-tag" wx:if="{{post.stage}}">{{post.stage}}</text>
+      </view>
+    </view>
+
+    <!-- 正文 -->
+    <text class="post-body">{{post.content}}</text>
+
+    <!-- 图片 -->
+    <view class="post-images" wx:if="{{post.images && post.images.length > 0}}">
+      <image
+        class="body-img"
+        wx:for="{{post.images}}" wx:for-item="img" wx:key="*this"
+        src="{{img}}" mode="aspectFill"
+        bindtap="previewImage" data-url="{{img}}"
+      />
+    </view>
+
+    <!-- 避坑建议 -->
+    <view class="advice-box" wx:if="{{post.advice}}">
+      <text class="advice-label">💡 避坑建议</text>
+      <text class="advice-txt">{{post.advice}}</text>
+    </view>
+
+    <!-- 有用按钮 -->
+    <view class="useful-bar">
+      <view class="useful-btn {{hasVoted ? 'voted' : ''}}" bindtap="toggleUseful">
+        👍 {{hasVoted ? ' 已标记' : ' 有用'}} {{post.usefulCount || 0}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 回应区域 -->
+  <view class="reply-section">
+    <text class="reply-title">💬 回应 ({{post.replyCount || 0}})</text>
+
+    <!-- 回应列表 -->
+    <view class="reply-list" wx:if="{{replies.length > 0}}">
+      <view class="reply-item" wx:for="{{replies}}" wx:key="_id">
+        <view class="reply-header">
+          <image class="reply-avatar" src="{{item.authorAvatar || '/images/icons/avatar.png'}}" mode="aspectFill" />
+          <text class="reply-name">{{item.authorNickname}}</text>
+          <text class="reply-time">{{item.timeAgo}}</text>
+        </view>
+        <text class="reply-content">{{item.content}}</text>
+        <view class="reply-action" data-id="{{item._id}}" catchtap="toggleReplyUseful">
+          <text>{{item.hasVoted ? '👍' : '👍🏻'}} {{item.usefulCount || 0}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 无回应 -->
+    <view class="no-reply" wx:if="{{replies.length === 0 && !loadingReplies}}">
+      <text class="no-reply-text">还没有回应，来说两句吧~</text>
+    </view>
+  </view>
+
+  <!-- 底部输入框 -->
+  <view class="bottom-bar">
+    <input
+      class="reply-input"
+      placeholder="写下你的回应..."
+      value="{{replyContent}}"
+      bindinput="onReplyInput"
+      confirm-type="send"
+      bindconfirm="submitReply"
+    />
+    <view class="send-btn" bindtap="submitReply">
+      <text class="send-icon">▶</text>
+    </view>
+  </view>
+</view>

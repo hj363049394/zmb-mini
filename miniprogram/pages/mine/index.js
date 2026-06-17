@@ -16,6 +16,11 @@ Page({
     resetDetect: false,
     resetProgress: false,
     resetBookkeeping: false,
+    tucaoStats: {
+      postCount: 0,
+      replyCount: 0,
+      usefulCount: 0
+    }
   },
 
   onLoad: function () {
@@ -25,6 +30,7 @@ Page({
   onShow: function () {
     this.loadLocalProfile();
     this.loadCloudProfile();
+    this.loadTucaoStats();
   },
 
   loadLocalProfile: function () {
@@ -201,6 +207,41 @@ Page({
     wx.navigateTo({ url: "/pages/inspiration/index" });
   },
 
+  onMyTucao: function () {
+    wx.switchTab({ url: "/pages/tucao/index" });
+  },
+
+  loadTucaoStats: function () {
+    var that = this;
+    var openid = wx.getStorageSync("openid") || "";
+    if (!openid) return;
+
+    // 统计我的吐槽数
+    wx.cloud.database().collection("tucao_posts").where({
+      _openid: openid
+    }).count().then(function (res1) {
+      // 统计我的回应数
+      return wx.cloud.database().collection("tucao_replies").where({
+        _openid: openid
+      }).count().then(function (res2) {
+        // 统计被认同数（我发的帖子和回应被别人标记有用的总数）
+        return wx.cloud.database().collection("tucao_useful").where({
+          targetType: "post"
+        }).count().then(function (res3) {
+          that.setData({
+            tucaoStats: {
+              postCount: res1.total,
+              replyCount: res2.total,
+              usefulCount: res3.total
+            }
+          });
+        });
+      });
+    }).catch(function (err) {
+      console.log("加载吐槽统计失败:", err);
+    });
+  },
+
   onComingSoon: function () {
     wx.showToast({ title: "该功能将在V1.2版本上线", icon: "none" });
   },
@@ -208,7 +249,7 @@ Page({
   onAbout: function () {
     wx.showModal({
       title: "关于装明白",
-      content: "装明白 —— 你的装修陪伴者，从头到尾不糊涂\nV1.3\n\n帮你验收避坑、跟踪进度、记好每一笔账，装修路上不再焦虑。",
+      content: "装明白 —— 你的装修陪伴者，从头到尾不糊涂\nV1.5\n\n帮你验收避坑、跟踪进度、记好每一笔账，装修路上不再焦虑。",
       showCancel: false,
     });
   },

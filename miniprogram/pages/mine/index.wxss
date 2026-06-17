@@ -1,11 +1,16 @@
 .profile-card {
   display: flex;
-  align-items: center;
-  gap: 14px;
+  flex-direction: column;
   padding: 20px 16px;
   background: linear-gradient(135deg, #ff6b35, #ff8f65);
   color: #fff;
   border-radius: 0 0 20px 20px;
+}
+
+.profile-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 
 .profile-avatar {
@@ -42,6 +47,50 @@
   font-size: 12px;
   opacity: 0.85;
   margin-top: 2px;
+}
+
+.profile-name-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.profile-edit-icon {
+  font-size: 16px;
+  opacity: 0.7;
+}
+
+/* 吐槽统计 */
+.tucao-stats {
+  display: flex;
+  gap: 0;
+  background: rgba(255,255,255,0.15);
+  border-radius: 12px;
+  margin-top: 14px;
+}
+
+.stat-item {
+  flex: 1;
+  text-align: center;
+  padding: 10px 0;
+}
+
+.stat-num {
+  font-size: 18px;
+  font-weight: 700;
+  display: block;
+}
+
+.stat-label {
+  font-size: 11px;
+  opacity: 0.75;
+  display: block;
+  margin-top: 2px;
+}
+
+.stat-divider {
+  width: 1px;
+  background: rgba(255,255,255,0.2);
 }
 
 .login-hint {
