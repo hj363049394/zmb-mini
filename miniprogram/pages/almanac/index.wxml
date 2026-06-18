@@ -3,7 +3,7 @@
   <view class="header-card">
     <view class="header-deco">🏮</view>
     <view class="header-title">装修吉日查询</view>
-    <view class="header-desc">选择关键节点，查询吉时吉日\n为装修增添一份仪式感</view>
+    <view class="header-desc">选择关键节点，查看近期吉日\n为装修增添一份仪式感</view>
   </view>
 
   <!-- 节点选择 -->
@@ -21,33 +21,54 @@
     <view class="node-hint">💡 {{nodeHint}}</view>
   </view>
 
-  <!-- 日期选择 -->
+  <!-- 近期吉日（主视图） -->
   <view class="card">
-    <view class="section-title">📅 选择日期</view>
-    <view class="date-row">
-      <view class="date-display">
-        <text class="date-text">{{displayDate}}</text>
-        <text class="date-week">{{weekDay}}</text>
-      </view>
-      <button class="query-btn" bindtap="onQuery" loading="{{loading}}">查询</button>
+    <view class="section-title-row">
+      <text class="section-title">📆 近期{{currentNode}}吉日</text>
+      <text class="section-sub">近30天</text>
     </view>
-    <view class="quick-dates">
-      <view class="quick-date" data-type="today" bindtap="onQuickDate">今天</view>
-      <view class="quick-date" data-type="tomorrow" bindtap="onQuickDate">明天</view>
-      <view class="quick-date" data-type="dayAfter" bindtap="onQuickDate">后天</view>
-      <picker mode="date" value="{{selectedDate}}" bindchange="onDateChange">
-        <view class="quick-date highlight">选日期</view>
-      </picker>
+
+    <!-- 加载中 -->
+    <view wx:if="{{recentLoading}}" class="loading-hint">
+      <text>正在查找吉日...</text>
+    </view>
+
+    <!-- 无吉日 -->
+    <view wx:elif="{{recentDays.length === 0}}" class="empty-hint">
+      <text>暂无近期吉日推荐</text>
+    </view>
+
+    <!-- 吉日列表 -->
+    <view wx:else class="recent-list">
+      <view
+        wx:for="{{recentDays}}"
+        wx:key="date"
+        class="recent-item {{resultDate === item.dateStr ? 'active' : ''}}"
+        data-date="{{item.dateStr}}"
+        bindtap="onTapDay"
+      >
+        <view class="recent-left">
+          <view class="recent-date">{{item.date}}</view>
+          <view class="recent-lunar">{{item.lunarDate}}</view>
+        </view>
+        <view class="recent-right">
+          <view class="recent-yi">宜{{item.matched[0]}}{{item.matched[1] ? '·' + item.matched[1] : ''}}</view>
+          <view class="recent-time">{{item.bestTime}}最佳</view>
+        </view>
+        <view class="recent-arrow">›</view>
+      </view>
     </view>
   </view>
 
-  <!-- 查询结果 -->
+  <!-- 日期详情（点击吉日后展示） -->
   <view class="card" wx:if="{{hasResult && result}}">
-    <view class="section-title">🔮 查询结果</view>
+    <view class="detail-header">
+      <text class="section-title">🔮 {{result.solarDate}}</text>
+      <view class="detail-close" bindtap="onCloseDetail">✕</view>
+    </view>
 
     <!-- 日期信息 -->
     <view class="result-date">
-      <view class="result-solar">{{result.solarDate}}</view>
       <view class="result-lunar">{{result.lunarDate}} · {{result.ganZhi}}</view>
       <view class="result-badge {{result.isAuspicious ? 'auspicious' : 'inauspicious'}}">
         {{result.isAuspicious ? '✨ ' + currentNode + '吉日' : '⚠️ 非吉日'}}
@@ -101,29 +122,25 @@
     </view>
   </view>
 
-  <!-- 无结果提示 -->
-  <view class="card no-result" wx:if="{{!hasResult && !loading}}">
-    <view class="no-result-text">选择日期和节点后点击查询</view>
+  <!-- 加载中提示 -->
+  <view class="card" wx:if="{{loading}}">
+    <view class="loading-hint">正在查询详情...</view>
   </view>
 
-  <!-- 近期吉日推荐 -->
-  <view class="card" wx:if="{{recentDays.length > 0}}">
-    <view class="section-title">📆 近期{{currentNode}}吉日</view>
-    <view class="recent-list">
-      <view
-        wx:for="{{recentDays}}"
-        wx:key="date"
-        class="recent-item"
-      >
-        <view class="recent-left">
-          <view class="recent-date">{{item.date}}</view>
-          <view class="recent-lunar">{{item.lunarDate}}</view>
+  <!-- 手动查询入口 -->
+  <view class="card manual-card">
+    <view class="manual-toggle" bindtap="onToggleManual">
+      <text class="manual-toggle-text">🔍 查询指定日期</text>
+      <text class="manual-toggle-arrow {{showManualQuery ? 'up' : ''}}">›</text>
+    </view>
+    <view wx:if="{{showManualQuery}}" class="manual-body">
+      <picker mode="date" value="{{selectedDate}}" bindchange="onDateChange">
+        <view class="manual-date-picker">
+          <text>{{selectedDate || '选择日期'}}</text>
+          <text class="manual-date-icon">📅</text>
         </view>
-        <view class="recent-right">
-          <view class="recent-yi">宜{{item.matched[0]}}{{item.matched[1] ? '·' + item.matched[1] : ''}}</view>
-          <view class="recent-time">{{item.bestTime}}最佳</view>
-        </view>
-      </view>
+      </picker>
+      <view class="manual-query-btn" bindtap="onManualQuery">查询</view>
     </view>
   </view>
 

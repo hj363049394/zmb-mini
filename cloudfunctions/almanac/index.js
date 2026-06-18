@@ -336,6 +336,10 @@ function getJiShi(year, month, day) {
 
 // ========== 主函数 ==========
 
+function padZero(n) {
+  return n < 10 ? '0' + n : '' + n;
+}
+
 exports.main = async (event, context) => {
   var { action, date, node, startDate, days } = event;
 
@@ -438,6 +442,7 @@ function findRecentAuspicious(startDateStr, days, node) {
       var bestShi = jiShi.find(function (s) { return s.isBest; }) || jiShi[0];
 
       results.push({
+        dateStr: year + '-' + padZero(month) + '-' + padZero(day),
         date: month + '月' + day + '日 周' + weekDays[d.getDay()],
         lunarDate: lunar.fullStr,
         matched: matched.slice(0, 2),

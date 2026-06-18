@@ -522,12 +522,13 @@ test('页面JS包含本地缓存逻辑', function() {
   assert.ok(pageJs.indexOf('setStorageSync') >= 0, '写入本地缓存');
 });
 
-test('页面JS包含节点选择和日期选择逻辑', function() {
+test('页面JS包含节点选择和核心交互逻辑', function() {
   var pageJs = require('fs').readFileSync('./miniprogram/pages/almanac/index.js', 'utf8');
   assert.ok(pageJs.indexOf('onSelectNode') >= 0, '包含节点选择方法');
+  assert.ok(pageJs.indexOf('onTapDay') >= 0, '包含点击吉日方法');
   assert.ok(pageJs.indexOf('onDateChange') >= 0, '包含日期变更方法');
-  assert.ok(pageJs.indexOf('onQuickDate') >= 0, '包含快捷日期方法');
-  assert.ok(pageJs.indexOf('onQuery') >= 0, '包含查询方法');
+  assert.ok(pageJs.indexOf('onManualQuery') >= 0, '包含手动查询方法');
+  assert.ok(pageJs.indexOf('loadRecentDays') >= 0, '包含加载近期吉日方法');
 });
 
 // ==================== 结果汇总 ====================

@@ -55,6 +55,22 @@
   margin-bottom: 12px;
 }
 
+.section-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.section-title-row .section-title {
+  margin-bottom: 0;
+}
+
+.section-sub {
+  font-size: 12px;
+  color: #A8A29E;
+}
+
 /* 节点选择 */
 .chip-group {
   display: flex;
@@ -88,95 +104,123 @@
   line-height: 1.6;
 }
 
-/* 日期选择 */
-.date-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.date-display {
-  flex: 1;
-  padding: 10px 14px;
-  background: #F5F5F4;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.date-text {
+/* 加载和空状态 */
+.loading-hint {
+  text-align: center;
+  padding: 24px 0;
   font-size: 14px;
-  color: #1C1917;
-  font-weight: 500;
-}
-
-.date-week {
-  font-size: 12px;
   color: #A8A29E;
 }
 
-.query-btn {
-  height: 40px;
-  padding: 0 20px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  background: linear-gradient(135deg, #F97316, #FB923C);
-  color: #fff;
-  border: none;
-  line-height: 40px;
-}
-
-.query-btn::after {
-  border: none;
-}
-
-.quick-dates {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.quick-date {
-  flex: 1;
+.empty-hint {
   text-align: center;
-  padding: 6px 0;
+  padding: 24px 0;
+  font-size: 14px;
+  color: #A8A29E;
+}
+
+/* 近期吉日列表（主视图） */
+.recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recent-item {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  background: #F0FDF4;
+  border-radius: 10px;
+  border-left: 3px solid #059669;
+  transition: background 0.2s;
+}
+
+.recent-item.active {
+  background: #ECFDF5;
+  border-left-color: #F97316;
+  box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.2);
+}
+
+.recent-left {
+  flex: 1;
+}
+
+.recent-date {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1C1917;
+}
+
+.recent-lunar {
   font-size: 12px;
   color: #57534E;
-  background: #F5F5F4;
-  border-radius: 6px;
+  margin-top: 2px;
 }
 
-.quick-date.highlight {
-  color: #EA580C;
-  background: #FFF7ED;
-  font-weight: 600;
+.recent-right {
+  text-align: right;
+  margin-right: 8px;
+}
+
+.recent-yi {
+  font-size: 12px;
+  color: #059669;
+  font-weight: 500;
+}
+
+.recent-time {
+  font-size: 11px;
+  color: #F97316;
+  margin-top: 2px;
+}
+
+.recent-arrow {
+  font-size: 16px;
+  color: #A8A29E;
+  font-weight: 300;
+}
+
+/* 详情卡片 */
+.detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.detail-header .section-title {
+  margin-bottom: 0;
+}
+
+.detail-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #F5F5F4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #A8A29E;
 }
 
 /* 查询结果 */
 .result-date {
   text-align: center;
-  padding: 12px 0 16px;
+  padding: 8px 0 16px;
   border-bottom: 1px dashed #E7E5E4;
   margin-bottom: 14px;
-}
-
-.result-solar {
-  font-size: 17px;
-  font-weight: 700;
-  color: #1C1917;
-  margin-bottom: 4px;
 }
 
 .result-lunar {
   font-size: 13px;
   color: #57534E;
+  margin-bottom: 8px;
 }
 
 .result-badge {
   display: inline-block;
-  margin-top: 8px;
   padding: 3px 12px;
   border-radius: 12px;
   font-size: 12px;
@@ -323,61 +367,67 @@
   font-weight: 600;
 }
 
-/* 无结果 */
-.no-result {
-  text-align: center;
-  padding: 32px 16px;
+/* 手动查询 */
+.manual-card {
+  padding: 0;
+  overflow: hidden;
 }
 
-.no-result-text {
-  font-size: 14px;
-  color: #A8A29E;
-}
-
-/* 近期吉日 */
-.recent-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.recent-item {
+.manual-toggle {
   display: flex;
   align-items: center;
-  padding: 10px 12px;
-  background: #F0FDF4;
-  border-radius: 8px;
-  border-left: 3px solid #059669;
+  justify-content: space-between;
+  padding: 14px 16px;
 }
 
-.recent-left {
-  flex: 1;
-}
-
-.recent-date {
+.manual-toggle-text {
   font-size: 14px;
-  font-weight: 600;
-  color: #1C1917;
-}
-
-.recent-lunar {
-  font-size: 12px;
+  font-weight: 500;
   color: #57534E;
 }
 
-.recent-right {
-  text-align: right;
+.manual-toggle-arrow {
+  font-size: 16px;
+  color: #A8A29E;
+  transition: transform 0.2s;
 }
 
-.recent-yi {
-  font-size: 12px;
-  color: #059669;
-  font-weight: 500;
+.manual-toggle-arrow.up {
+  transform: rotate(90deg);
 }
 
-.recent-time {
-  font-size: 11px;
-  color: #F97316;
+.manual-body {
+  padding: 0 16px 14px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.manual-date-picker {
+  flex: 1;
+  padding: 10px 14px;
+  background: #F5F5F4;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #1C1917;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.manual-date-icon {
+  font-size: 16px;
+}
+
+.manual-query-btn {
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #F97316, #FB923C);
+  color: #fff;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  flex-shrink: 0;
 }
 
 /* 免责声明 */

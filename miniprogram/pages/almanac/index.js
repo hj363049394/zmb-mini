@@ -7,43 +7,38 @@ Page({
     currentNode: '开工',
     nodeHint: '',
 
-    // 日期选择
-    selectedDate: '',
-    displayDate: '',
-    weekDay: '',
+    // 近期吉日（主视图）
+    recentDays: [],
+    recentLoading: false,
 
-    // 查询结果
+    // 日期详情（点击吉日或手动查询后展示）
     hasResult: false,
     loading: false,
     result: null,
+    resultDate: '',
 
-    // 近期吉日
-    recentDays: [],
+    // 手动查询
+    selectedDate: '',
+    showManualQuery: false,
 
     // 缓存
-    cacheExpire: 24 * 60 * 60 * 1000 // 缓存1天
+    cacheExpire: 24 * 60 * 60 * 1000
   },
 
   onLoad: function () {
     this.setData({ currentNode: '开工' });
     this.initDate();
     this.updateNodeHint();
-    this.loadCache();
+    this.loadRecentDays();
   },
 
-  // 初始化日期为今天
   initDate: function () {
     var today = new Date();
     var year = today.getFullYear();
     var month = today.getMonth() + 1;
     var day = today.getDate();
-    var dateStr = year + '-' + this.padZero(month) + '-' + this.padZero(day);
-    var weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-
     this.setData({
-      selectedDate: dateStr,
-      displayDate: year + '年' + month + '月' + day + '日',
-      weekDay: weekDays[today.getDay()]
+      selectedDate: year + '-' + this.padZero(month) + '-' + this.padZero(day)
     });
   },
 
@@ -51,7 +46,6 @@ Page({
     return n < 10 ? '0' + n : '' + n;
   },
 
-  // 更新节点提示
   updateNodeHint: function () {
     var nodeHints = {
       '开工': '当前节点"开工"关注：动土、修造、起基',
@@ -60,12 +54,10 @@ Page({
       '竣工': '当前节点"竣工"关注：修造、安门、入宅',
       '入住': '当前节点"入住"关注：入宅、移徙、安床'
     };
-    this.setData({
-      nodeHint: nodeHints[this.data.currentNode] || ''
-    });
+    this.setData({ nodeHint: nodeHints[this.data.currentNode] || '' });
   },
 
-  // 选择节点
+  // 选择节点 → 重新加载吉日列表
   onSelectNode: function (e) {
     var node = e.currentTarget.dataset.node;
     if (node === this.data.currentNode) return;
@@ -73,152 +65,113 @@ Page({
     this.setData({
       currentNode: node,
       hasResult: false,
-      result: null
+      result: null,
+      recentDays: []
     });
     this.updateNodeHint();
-    this.loadCache();
+    this.loadRecentDays();
   },
 
-  // 快捷日期选择
-  onQuickDate: function (e) {
-    var type = e.currentTarget.dataset.type;
-    var target = new Date();
-
-    if (type === 'tomorrow') {
-      target.setDate(target.getDate() + 1);
-    } else if (type === 'dayAfter') {
-      target.setDate(target.getDate() + 2);
-    }
-
-    var year = target.getFullYear();
-    var month = target.getMonth() + 1;
-    var day = target.getDate();
-    var dateStr = year + '-' + this.padZero(month) + '-' + this.padZero(day);
-    var weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-
-    this.setData({
-      selectedDate: dateStr,
-      displayDate: year + '年' + month + '月' + day + '日',
-      weekDay: weekDays[target.getDay()],
-      hasResult: false,
-      result: null
-    });
-    this.loadCache();
+  // 点击吉日条目 → 查看详情
+  onTapDay: function (e) {
+    var dateStr = e.currentTarget.dataset.date;
+    if (!dateStr) return;
+    this.queryDay(dateStr);
   },
 
-  // 日期选择器
-  onDateChange: function (e) {
-    var dateStr = e.detail.value;
-    var parts = dateStr.split('-');
-    var year = parseInt(parts[0]);
-    var month = parseInt(parts[1]);
-    var day = parseInt(parts[2]);
-    var target = new Date(year, month - 1, day);
-    var weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-
-    this.setData({
-      selectedDate: dateStr,
-      displayDate: year + '年' + month + '月' + day + '日',
-      weekDay: weekDays[target.getDay()],
-      hasResult: false,
-      result: null
-    });
-    this.loadCache();
-  },
-
-  // 查询
-  onQuery: function () {
+  // 查询某天详情
+  queryDay: function (dateStr) {
     var self = this;
-    if (!self.data.selectedDate) {
-      wx.showToast({ title: '请选择日期', icon: 'none' });
-      return;
-    }
+    var node = self.data.currentNode;
 
-    // 先检查本地缓存
-    var cacheKey = 'almanac_' + self.data.selectedDate + '_' + self.data.currentNode;
+    // 先检查缓存
+    var cacheKey = 'almanac_' + dateStr + '_' + node;
     var cached = wx.getStorageSync(cacheKey);
     if (cached && (Date.now() - cached.timestamp < self.data.cacheExpire)) {
       self.setData({
         hasResult: true,
-        result: cached.data
+        result: cached.data,
+        resultDate: dateStr
       });
-      self.loadRecentDays();
       return;
     }
 
     self.setData({ loading: true });
 
-    // 调用云函数
     app.callCloudFunction('almanac', {
       action: 'query',
-      date: self.data.selectedDate,
-      node: self.data.currentNode
+      date: dateStr,
+      node: node
     }).then(function (res) {
       self.setData({ loading: false });
-
       if (res.code === 0 && res.data) {
-        // 缓存结果
-        wx.setStorageSync(cacheKey, {
-          data: res.data,
-          timestamp: Date.now()
-        });
-
+        wx.setStorageSync(cacheKey, { data: res.data, timestamp: Date.now() });
         self.setData({
           hasResult: true,
-          result: res.data
+          result: res.data,
+          resultDate: dateStr
         });
-
-        self.loadRecentDays();
       } else {
         wx.showToast({ title: res.msg || '查询失败', icon: 'none' });
       }
-    }).catch(function (err) {
-      console.error('吉时查询失败:', err);
+    }).catch(function () {
       self.setData({ loading: false });
       wx.showToast({ title: '查询失败，请重试', icon: 'none' });
     });
   },
 
-  // 加载近期吉日
+  // 加载近期吉日（主视图）
   loadRecentDays: function () {
     var self = this;
+    var node = self.data.currentNode;
 
     // 检查缓存
-    var recentCacheKey = 'almanac_recent_' + self.data.currentNode;
+    var recentCacheKey = 'almanac_recent_' + node;
     var cached = wx.getStorageSync(recentCacheKey);
     if (cached && (Date.now() - cached.timestamp < self.data.cacheExpire)) {
-      self.setData({ recentDays: cached.data });
+      self.setData({ recentDays: cached.data, recentLoading: false });
       return;
     }
 
+    self.setData({ recentLoading: true });
+
     app.callCloudFunction('almanac', {
       action: 'recentAuspicious',
-      startDate: self.data.selectedDate,
+      startDate: '',
       days: 30,
-      node: self.data.currentNode
+      node: node
     }).then(function (res) {
+      self.setData({ recentLoading: false });
       if (res.code === 0 && res.data) {
-        wx.setStorageSync(recentCacheKey, {
-          data: res.data,
-          timestamp: Date.now()
-        });
+        wx.setStorageSync(recentCacheKey, { data: res.data, timestamp: Date.now() });
         self.setData({ recentDays: res.data });
       }
     }).catch(function () {
-      // 静默失败，不影响主功能
+      self.setData({ recentLoading: false });
     });
   },
 
-  // 加载缓存（自动查询）
-  loadCache: function () {
-    var cacheKey = 'almanac_' + this.data.selectedDate + '_' + this.data.currentNode;
-    var cached = wx.getStorageSync(cacheKey);
-    if (cached && (Date.now() - cached.timestamp < this.data.cacheExpire)) {
-      this.setData({
-        hasResult: true,
-        result: cached.data
-      });
-      this.loadRecentDays();
+  // 展开/收起手动查询
+  onToggleManual: function () {
+    this.setData({ showManualQuery: !this.data.showManualQuery });
+  },
+
+  // 手动日期选择
+  onDateChange: function (e) {
+    this.setData({ selectedDate: e.detail.value });
+  },
+
+  // 手动查询
+  onManualQuery: function () {
+    if (!this.data.selectedDate) {
+      wx.showToast({ title: '请选择日期', icon: 'none' });
+      return;
     }
+    this.queryDay(this.data.selectedDate);
+  },
+
+  // 收起详情
+  onCloseDetail: function () {
+    this.setData({ hasResult: false, result: null });
   }
 });
