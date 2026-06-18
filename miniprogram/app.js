@@ -2,9 +2,7 @@ App({
   onLaunch: function () {
     if (!wx.cloud) {
       console.error("请使用 2.2.3 或以上的基础库以使用云能力");
-      this.globalData.openid = "local_dev_user";
       this.globalData.cloudAvailable = false;
-      this.globalData.isAuthed = false; // 是否已微信授权（拿到昵称头像）
       return;
     }
 
@@ -16,72 +14,60 @@ App({
       console.log("云开发初始化成功");
     } catch (e) {
       console.error("云开发初始化失败", e);
-      this.globalData.openid = "local_dev_user";
       this.globalData.cloudAvailable = false;
-      this.globalData.isAuthed = false;
       return;
     }
 
-    // 启动时静默登录：调用 wx.login 拿 code，云函数换 openid
-    // 注意：wx.login 不需要用户同意（不弹窗）
-    this.silentLogin();
+    // 启动时不自动登录
+    // 检查本地是否有已登录的账户信息（上次用户点登录后保存的）
+    var accountInfo = wx.getStorageSync("accountInfo");
+    if (accountInfo && accountInfo.openid && accountInfo.nickName) {
+      // 已登录用户：自动恢复登录态，后台拉取云端数据
+      this.globalData.openid = accountInfo.openid;
+      this.globalData.isAuthed = true;
+      this.restoreLogin(accountInfo.openid);
+    }
+    // 否则：未登录状态，等用户点击登录按钮
   },
 
-  // 静默登录：启动时自动调用，不弹任何界面
-  silentLogin: function () {
+  // 已登录用户启动时：用 openid 拉取云端最新数据
+  restoreLogin: function (openid) {
     var self = this;
-
-    wx.login({
-      success: function (loginRes) {
-        if (!loginRes.code) {
-          console.error("wx.login 失败，没有 code");
-          return;
+    // 调云函数确认 openid 有效，并拉取云端数据
+    self.callCloudFunction("user", {
+      type: "getProfile",
+      openid: openid
+    }).then(function (res) {
+      if (res && res.code === 0 && res.data) {
+        // 云端有用户数据，同步昵称头像到本地（可能用户在另一台设备改过）
+        var cloudProfile = res.data;
+        if (cloudProfile.nickName || cloudProfile.avatarUrl) {
+          var accountInfo = wx.getStorageSync("accountInfo") || {};
+          if (cloudProfile.nickName) accountInfo.nickName = cloudProfile.nickName;
+          if (cloudProfile.avatarUrl) accountInfo.avatarUrl = cloudProfile.avatarUrl;
+          wx.setStorageSync("accountInfo", accountInfo);
+          wx.setStorageSync("userProfile", {
+            nickName: accountInfo.nickName,
+            avatarUrl: accountInfo.avatarUrl
+          });
         }
-        // 用 code 调云函数，换 openid
-        self.callCloudFunction("user", {
-          type: "login",
-          code: loginRes.code
-        }).then(function (res) {
-          if (res && res.openid) {
-            self.globalData.openid = res.openid;
-            self.globalData.isNew = res.isNew;
-            // 保存到本地（仅作占位，用户点登录后会被真实微信信息覆盖）
-            wx.setStorageSync("openid", res.openid);
-
-            // 如果本地已有微信授权信息，自动同步到云端
-            var accountInfo = wx.getStorageSync("accountInfo");
-            if (accountInfo && accountInfo.nickName) {
-              self.globalData.isAuthed = true;
-              // 把已存在的微信信息同步到云端
-              self.callCloudFunction("user", {
-                type: "updateProfile",
-                openid: res.openid,
-                nickName: accountInfo.nickName || "",
-                avatarUrl: accountInfo.avatarUrl || "",
-              }).catch(function () {});
-            }
-
-            self.pullCloudData();
-            if (typeof self.loginCallback === "function") {
-              self.loginCallback(res);
-            }
-          }
-        }).catch(function (err) {
-          console.error("静默登录失败", err);
-        });
-      },
-      fail: function (err) {
-        console.error("wx.login 失败", err);
       }
+      self.pullCloudData();
+      if (typeof self.loginCallback === "function") {
+        self.loginCallback({ openid: openid });
+      }
+    }).catch(function (err) {
+      console.error("恢复登录态失败", err);
+      // 即使失败，本地仍有 accountInfo，用户可以继续使用
+      self.pullCloudData();
     });
   },
 
-  // 用户点击"登录"按钮后调用：完成微信授权登录
-  // 必须在用户已选好头像、昵称后才能调用
+  // 用户点击"登录"按钮后调用：获取微信信息，完成登录
   doLogin: function (profile) {
     var self = this;
     return new Promise(function (resolve, reject) {
-      // 第一步：调用 wx.login() 拿 code
+      // 第一步：wx.login() 拿 code（换取 openid）
       wx.login({
         success: function (loginRes) {
           if (!loginRes.code) {
@@ -94,52 +80,44 @@ App({
             type: "login",
             code: loginRes.code
           }).then(function (res) {
-            if (res && res.openid) {
-              var openid = res.openid;
-              self.globalData.openid = openid;
-              self.globalData.isNew = res.isNew;
-              self.globalData.isAuthed = true;
-              wx.setStorageSync("openid", openid);
-
-              // 第三步：把用户授权的微信信息（昵称+头像）保存到云端
-              if (profile && profile.nickName) {
-                return self.callCloudFunction("user", {
-                  type: "updateProfile",
-                  openid: openid,
-                  nickName: profile.nickName,
-                  avatarUrl: profile.avatarUrl || "",
-                }).then(function () {
-                  // 第四步：用微信真实信息覆盖本地（替换静默登录的占位数据）
-                  var accountInfo = {
-                    openid: openid,
-                    nickName: profile.nickName,
-                    avatarUrl: profile.avatarUrl || "",
-                    authedAt: Date.now()
-                  };
-                  wx.setStorageSync("accountInfo", accountInfo);
-                  wx.setStorageSync("userProfile", {
-                    nickName: profile.nickName,
-                    avatarUrl: profile.avatarUrl || ""
-                  });
-
-                  self.pullCloudData();
-                  if (typeof self.loginCallback === "function") {
-                    self.loginCallback(res);
-                  }
-                  resolve({ openid: openid, isNew: res.isNew });
-                });
-              } else {
-                // 没有提供 profile，只更新 openid
-                wx.setStorageSync("openid", openid);
-                self.pullCloudData();
-                if (typeof self.loginCallback === "function") {
-                  self.loginCallback(res);
-                }
-                resolve({ openid: openid, isNew: res.isNew });
-              }
-            } else {
+            if (!res || !res.openid) {
               reject({ errMsg: (res && res.msg) || "登录返回异常" });
+              return;
             }
+
+            var openid = res.openid;
+            self.globalData.openid = openid;
+            self.globalData.isAuthed = true;
+
+            // 第三步：把微信信息（昵称+头像+openid）保存到云端
+            return self.callCloudFunction("user", {
+              type: "updateProfile",
+              openid: openid,
+              nickName: profile.nickName || "",
+              avatarUrl: profile.avatarUrl || "",
+            }).then(function () {
+              // 第四步：保存账户信息到本地（openid 作为唯一标识）
+              var accountInfo = {
+                openid: openid,
+                nickName: profile.nickName,
+                avatarUrl: profile.avatarUrl || "",
+                authedAt: Date.now()
+              };
+              wx.setStorageSync("accountInfo", accountInfo);
+              wx.setStorageSync("openid", openid);
+              wx.setStorageSync("userProfile", {
+                nickName: profile.nickName,
+                avatarUrl: profile.avatarUrl || ""
+              });
+
+              // 拉取云端数据（多设备同步的关键）
+              self.pullCloudData();
+
+              if (typeof self.loginCallback === "function") {
+                self.loginCallback({ openid: openid, isNew: res.isNew });
+              }
+              resolve({ openid: openid, isNew: res.isNew });
+            });
           }).catch(function (err) {
             reject({ errMsg: (err && err.errMsg) || "云函数调用失败" });
           });
@@ -240,9 +218,7 @@ App({
 
   globalData: {
     openid: null,
-    isNew: false,
-    isAuthed: false, // 是否已通过点击登录按钮完成微信授权（拿到昵称头像）
-    userInfo: null,
+    isAuthed: false, // 是否已通过点击登录按钮完成微信授权
     cloudAvailable: true,
   },
 });

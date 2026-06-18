@@ -2,8 +2,7 @@ var stagesData = require("../../data/stages.js");
 
 Page({
   data: {
-    isLogin: false,       // 是否已点击登录拿到微信真实信息
-    isSilent: false,      // 是否处于静默登录态（启动自动登录但未授权）
+    isLogin: false,       // 是否已登录（拿到微信真实信息）
     openid: "",
     nickName: "点击登录",
     avatarUrl: "",
@@ -39,14 +38,9 @@ Page({
   },
 
   loadLocalProfile: function () {
-    // 读取账户信息
+    // 读取账户信息（用户点登录后保存的微信真实信息）
     var accountInfo = wx.getStorageSync("accountInfo");
     var userProfile = wx.getStorageSync("userProfile");
-
-    // 读取 app 全局状态（用于判断静默登录态）
-    var app = getApp();
-    var silentOpenid = app.globalData.openid;
-    var isAuthed = app.globalData.isAuthed;
 
     var nickName = "点击登录";
     var avatarUrl = "";
@@ -56,17 +50,17 @@ Page({
     var authedAt = null;
 
     // 优先用 accountInfo（用户已点击登录的微信真实信息）
-    if (accountInfo && accountInfo.openid) {
-      nickName = accountInfo.nickName || "微信用户";
+    if (accountInfo && accountInfo.openid && accountInfo.nickName) {
+      nickName = accountInfo.nickName;
       avatarUrl = accountInfo.avatarUrl || "";
       openid = accountInfo.openid;
       authedAt = accountInfo.authedAt;
-    } else if (userProfile) {
-      nickName = userProfile.nickName || "点击登录";
+    } else if (userProfile && userProfile.nickName) {
+      nickName = userProfile.nickName;
       avatarUrl = userProfile.avatarUrl || "";
     }
 
-    // city/area 仍在 userProfile 中（这些是装修档案信息，非账户信息）
+    // city/area 仍在 userProfile 中（装修档案信息）
     if (userProfile) {
       city = userProfile.city || city;
       area = userProfile.area || area;
@@ -104,10 +98,8 @@ Page({
       }
     }
 
-    // 已登录（已点击登录拿到微信信息）判定：accountInfo.openid + nickName 都存在
+    // 已登录判定：accountInfo 有 openid + nickName
     var isLogin = !!(accountInfo && accountInfo.openid && accountInfo.nickName);
-    // 是否静默登录过（用于显示）
-    var isSilent = !isLogin && !!silentOpenid && silentOpenid !== "local_dev_user";
 
     this.setData({
       nickName: nickName,
@@ -119,8 +111,7 @@ Page({
       typeName: typeName,
       currentStageName: currentStageName,
       hasProfile: !!(city && area),
-      isLogin: isLogin,
-      isSilent: isSilent
+      isLogin: isLogin
     });
   },
 
@@ -245,7 +236,6 @@ Page({
           openid: loginRes.openid,
           authedAt: Date.now(),
           isLogin: true,
-          isSilent: false,
           showLoginPanel: false,
           loginLoading: false,
         });

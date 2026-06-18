@@ -20,10 +20,6 @@
             微信ID: {{openid.substring(0, 8)}}...
           </view>
         </block>
-        <block wx:elif="{{isSilent}}">
-          <view class="profile-name">已静默登录</view>
-          <view class="profile-hint login-hint">点击使用微信账号登录 ›</view>
-        </block>
         <block wx:else>
           <view class="profile-name">点击登录</view>
           <view class="profile-hint login-hint">使用微信账号登录 ›</view>
