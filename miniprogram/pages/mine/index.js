@@ -131,11 +131,22 @@ Page({
     }).catch(function () {});
   },
 
+  // 点击"登录"按钮 → 弹出微信授权登录面板
   onProfileTap: function () {
+    if (this.data.isLogin) {
+      // 已登录，进入资料编辑
+      this.setData({
+        showLoginPanel: true,
+        inputNickName: this.data.nickName !== "装修小白" ? this.data.nickName : "",
+        tempAvatarUrl: this.data.avatarUrl || "",
+      });
+      return;
+    }
+    // 未登录，弹出授权登录面板
     this.setData({
       showLoginPanel: true,
-      inputNickName: this.data.nickName !== "装修小白" ? this.data.nickName : "",
-      tempAvatarUrl: this.data.avatarUrl || "",
+      inputNickName: "",
+      tempAvatarUrl: "",
     });
   },
 
@@ -154,6 +165,7 @@ Page({
     this.setData({ tempAvatarUrl: e.detail.avatarUrl });
   },
 
+  // 微信一键登录
   onConfirmLogin: function () {
     var that = this;
     var nickName = that.data.inputNickName;
@@ -176,25 +188,35 @@ Page({
     }
 
     avatarPromise.then(function (cloudAvatarUrl) {
-      that.setData({
+      // 调用 app.doLogin 完成微信授权登录
+      var app = getApp();
+      return app.doLogin({
         nickName: nickName,
-        avatarUrl: cloudAvatarUrl,
-        isLogin: true,
-        showLoginPanel: false,
-        loginLoading: false,
+        avatarUrl: cloudAvatarUrl
+      }).then(function (loginRes) {
+        // 登录成功，更新本地状态
+        that.setData({
+          nickName: nickName,
+          avatarUrl: cloudAvatarUrl,
+          isLogin: true,
+          showLoginPanel: false,
+          loginLoading: false,
+        });
+
+        var localProfile = wx.getStorageSync("userProfile") || {};
+        localProfile.nickName = nickName;
+        localProfile.avatarUrl = cloudAvatarUrl;
+        wx.setStorageSync("userProfile", localProfile);
+
+        wx.showToast({ title: "微信登录成功", icon: "success" });
       });
-
-      var localProfile = wx.getStorageSync("userProfile") || {};
-      localProfile.nickName = nickName;
-      localProfile.avatarUrl = cloudAvatarUrl;
-      wx.setStorageSync("userProfile", localProfile);
-
-      that.syncToCloud(localProfile);
-      wx.showToast({ title: "保存成功", icon: "success" });
     }).catch(function (err) {
       console.error("登录失败:", err);
       that.setData({ loginLoading: false });
-      wx.showToast({ title: "保存失败，请重试", icon: "none" });
+      wx.showToast({
+        title: (err && err.errMsg) || "登录失败，请重试",
+        icon: "none"
+      });
     });
   },
 

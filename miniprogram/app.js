@@ -3,7 +3,7 @@ App({
     if (!wx.cloud) {
       console.error("请使用 2.2.3 或以上的基础库以使用云能力");
       this.globalData.openid = "local_dev_user";
-      this.globalData.isNew = true;
+      this.globalData.isNew = false;
       this.globalData.cloudAvailable = false;
       return;
     }
@@ -17,66 +17,106 @@ App({
     } catch (e) {
       console.error("云开发初始化失败", e);
       this.globalData.openid = "local_dev_user";
-      this.globalData.isNew = true;
+      this.globalData.isNew = false;
       this.globalData.cloudAvailable = false;
       return;
     }
 
-    this.login();
+    // 检查本地是否已有登录态
+    var cachedOpenid = wx.getStorageSync("openid");
+    var cachedProfile = wx.getStorageSync("userProfile");
+    if (cachedOpenid && cachedProfile && cachedProfile.nickName) {
+      // 已有登录态，后台静默续期 openid
+      this.globalData.openid = cachedOpenid;
+      this.globalData.isNew = false;
+      this.silentLogin();
+    } else {
+      // 未登录，等用户点击登录按钮
+      this.globalData.openid = null;
+      this.globalData.isNew = false;
+    }
   },
 
-  login: function () {
+  // 静默登录（用于已登录用户启动时刷新云端数据，不弹任何界面）
+  silentLogin: function () {
     var self = this;
-    console.log("开始登录流程...");
-
     var loginTimeout = setTimeout(function () {
-      if (!self.globalData.openid) {
-        console.warn("云函数登录超时(8s)，使用本地模式");
-        self.globalData.openid = "local_dev_user";
-        self.globalData.isNew = true;
-        self.globalData.cloudAvailable = false;
-        if (typeof self.loginCallback === "function") {
-          self.loginCallback({ openid: "local_dev_user", isNew: true });
-        }
-      }
+      if (!self.globalData.openid) return;
     }, 8000);
 
-    console.log("调用云函数 user...");
     wx.cloud.callFunction({
       name: "user",
       data: { type: "login" },
       success: function (res) {
         clearTimeout(loginTimeout);
-        console.log("云函数登录结果:", JSON.stringify(res.result));
         if (res.result && res.result.openid) {
           self.globalData.openid = res.result.openid;
           self.globalData.isNew = res.result.isNew;
-          console.log("登录成功，openid:", res.result.openid);
-          // 登录成功后，从云端拉取数据同步到本地
           self.pullCloudData();
           if (typeof self.loginCallback === "function") {
             self.loginCallback(res.result);
-          }
-        } else {
-          console.error("登录返回异常:", res.result);
-          self.globalData.openid = "local_dev_user";
-          self.globalData.isNew = true;
-          self.globalData.cloudAvailable = false;
-          if (typeof self.loginCallback === "function") {
-            self.loginCallback({ openid: "local_dev_user", isNew: true });
           }
         }
       },
       fail: function (err) {
         clearTimeout(loginTimeout);
-        console.error("云函数登录失败，使用本地模式", err);
-        self.globalData.openid = "local_dev_user";
-        self.globalData.isNew = true;
-        self.globalData.cloudAvailable = false;
-        if (typeof self.loginCallback === "function") {
-          self.loginCallback({ openid: "local_dev_user", isNew: true });
-        }
+        console.error("静默登录失败", err);
       },
+    });
+  },
+
+  // 用户点击"登录"按钮后调用：完成微信授权登录
+  doLogin: function (profile) {
+    var self = this;
+    return new Promise(function (resolve, reject) {
+      var loginTimeout = setTimeout(function () {
+        reject({ errMsg: "登录超时，请重试" });
+      }, 8000);
+
+      wx.cloud.callFunction({
+        name: "user",
+        data: { type: "login" },
+        success: function (res) {
+          clearTimeout(loginTimeout);
+          if (res.result && res.result.openid) {
+            self.globalData.openid = res.result.openid;
+            self.globalData.isNew = res.result.isNew;
+            wx.setStorageSync("openid", res.result.openid);
+
+            // 上传用户资料到云端
+            if (profile) {
+              self.callCloudFunction("user", {
+                type: "updateProfile",
+                openid: res.result.openid,
+                nickName: profile.nickName || "",
+                avatarUrl: profile.avatarUrl || "",
+              }).then(function () {
+                self.pullCloudData();
+                if (typeof self.loginCallback === "function") {
+                  self.loginCallback(res.result);
+                }
+                resolve(res.result);
+              }).catch(function (err) {
+                // 即使同步资料失败，登录本身已成功
+                self.pullCloudData();
+                resolve(res.result);
+              });
+            } else {
+              self.pullCloudData();
+              if (typeof self.loginCallback === "function") {
+                self.loginCallback(res.result);
+              }
+              resolve(res.result);
+            }
+          } else {
+            reject({ errMsg: (res.result && res.result.msg) || "登录返回异常" });
+          }
+        },
+        fail: function (err) {
+          clearTimeout(loginTimeout);
+          reject(err);
+        },
+      });
     });
   },
 

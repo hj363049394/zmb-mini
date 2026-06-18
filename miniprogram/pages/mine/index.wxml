@@ -43,7 +43,7 @@
   <view class="login-mask" wx:if="{{showLoginPanel}}" bindtap="onHideLogin">
     <view class="login-panel" catchtap="onNoop">
       <view class="login-panel-title">微信授权登录</view>
-      <view class="login-panel-desc">点击下方按钮使用微信头像和昵称</view>
+      <view class="login-panel-desc">点击下方选择微信头像，并使用微信昵称</view>
 
       <!-- 微信官方头像选择组件 -->
       <view class="avatar-section">
@@ -69,7 +69,7 @@
         />
       </view>
 
-      <button class="login-panel-btn" bindtap="onConfirmLogin" loading="{{loginLoading}}">{{loginLoading ? '保存中...' : '确认登录'}}</button>
+      <button class="login-panel-btn" bindtap="onConfirmLogin" loading="{{loginLoading}}">{{loginLoading ? '登录中...' : '微信一键登录'}}</button>
     </view>
   </view>
 
