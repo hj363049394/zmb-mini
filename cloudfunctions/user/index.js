@@ -31,7 +31,7 @@ exports.main = async (event, context) => {
 
   switch (event.type) {
     case "login":
-      return await login(openid, event.code);
+      return await login(openid);
     case "getProfile":
       return await getProfile(openid);
     case "updateProfile":
@@ -41,22 +41,7 @@ exports.main = async (event, context) => {
   }
 };
 
-async function login(openid, code) {
-  // 如果是通过 code 调用的，需要先换 openid
-  if (!openid && code) {
-    try {
-      const wxContext = cloud.getWXContext();
-      // 云函数场景下，code 已经被云开发处理过，但仍可使用 OPENID
-      openid = wxContext.OPENID;
-    } catch (e) {
-      return { code: -1, msg: "code换取openid失败", err: e };
-    }
-  }
-
-  if (!openid) {
-    return { code: -1, msg: "openid为空" };
-  }
-
+async function login(openid) {
   try {
     const res = await db.collection("users").where({ _openid: openid }).get();
     if (res.data.length === 0) {

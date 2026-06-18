@@ -1,11 +1,8 @@
 <view class="container">
   <view class="profile-card">
     <view class="profile-top" bindtap="onProfileTap">
-      <block wx:if="{{isLogin && avatarUrl}}">
+      <block wx:if="{{isLogin}}">
         <image class="profile-avatar-img" src="{{avatarUrl}}" mode="aspectFill"></image>
-      </block>
-      <block wx:elif="{{isLogin}}">
-        <view class="profile-avatar">👤</view>
       </block>
       <block wx:else>
         <view class="profile-avatar">😊</view>
@@ -16,13 +13,11 @@
             <text class="profile-name">{{nickName}}</text>
             <text class="profile-edit-icon">›</text>
           </view>
-          <view class="profile-hint" wx:if="{{openid}}">
-            微信ID: {{openid.substring(0, 8)}}...
-          </view>
+          <view class="profile-hint">{{hasProfile ? '装修档案已完善' : '完善装修档案获取个性化建议'}}</view>
         </block>
         <block wx:else>
-          <view class="profile-name">点击登录</view>
-          <view class="profile-hint login-hint">使用微信账号登录 ›</view>
+          <view class="profile-name">装修小白</view>
+          <view class="profile-hint login-hint">点击登录 ›</view>
         </block>
       </view>
     </view>
@@ -47,59 +42,34 @@
 
   <view class="login-mask" wx:if="{{showLoginPanel}}" bindtap="onHideLogin">
     <view class="login-panel" catchtap="onNoop">
-      <view class="login-panel-header">
-        <text class="login-panel-title">微信授权登录</text>
-        <view class="login-panel-close" bindtap="onHideLogin">✕</view>
-      </view>
-      <view class="login-panel-desc">点击下方选择您的微信头像与微信昵称\n完成后将以微信账号作为您的身份标识</view>
+      <view class="login-panel-title">微信授权登录</view>
+      <view class="login-panel-desc">点击下方按钮使用微信头像和昵称</view>
 
-      <!-- 头像预览 -->
+      <!-- 微信官方头像选择组件 -->
       <view class="avatar-section">
-        <block wx:if="{{tempAvatarUrl}}">
-          <image class="avatar-preview" src="{{tempAvatarUrl}}" mode="aspectFill"></image>
-        </block>
-        <block wx:else>
-          <view class="avatar-placeholder">
-            <text class="avatar-placeholder-icon">😊</text>
-            <text class="avatar-placeholder-text">微信头像</text>
-          </view>
-        </block>
-        <!-- 头像选择按钮（用 button 而非 view 触发） -->
         <button class="avatar-choose-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
-          {{tempAvatarUrl ? '更换微信头像' : '选择微信头像'}}
+          <image wx:if="{{tempAvatarUrl}}" class="avatar-preview" src="{{tempAvatarUrl}}" mode="aspectFill"></image>
+          <view wx:else class="avatar-placeholder">
+            <text class="avatar-placeholder-icon">📷</text>
+            <text class="avatar-placeholder-text">点击使用微信头像</text>
+          </view>
         </button>
       </view>
 
-      <!-- 昵称显示 + 隐藏的微信昵称输入（点击昵称区域会唤起选择） -->
+      <!-- 微信官方昵称输入组件 -->
       <view class="nickname-section">
-        <view class="nickname-label">微信昵称</view>
-        <view class="nickname-value-wrap">
-          <view class="nickname-value">
-            <text wx:if="{{inputNickName}}">{{inputNickName}}</text>
-            <text wx:else class="nickname-placeholder">点击此处使用微信昵称</text>
-          </view>
-          <input
-            class="nickname-input-overlay"
-            type="nickname"
-            value="{{inputNickName}}"
-            bindinput="onInputNickName"
-            bindblur="onNicknameBlur"
-            placeholder="点击此处使用微信昵称"
-          />
-        </view>
+        <input
+          class="login-panel-input"
+          type="nickname"
+          placeholder="点击使用微信昵称"
+          value="{{inputNickName}}"
+          bindinput="onInputNickName"
+          confirm-type="done"
+          bindconfirm="onConfirmLogin"
+        />
       </view>
 
-      <!-- 登录按钮 -->
-      <button
-        class="login-panel-btn"
-        bindtap="onConfirmLogin"
-        loading="{{loginLoading}}"
-        disabled="{{loginLoading}}"
-      >{{loginLoading ? '登录中...' : '微信一键登录'}}</button>
-
-      <view class="login-protocol">
-        登录即表示同意《用户协议》《隐私政策》
-      </view>
+      <button class="login-panel-btn" bindtap="onConfirmLogin" loading="{{loginLoading}}">{{loginLoading ? '保存中...' : '确认登录'}}</button>
     </view>
   </view>
 

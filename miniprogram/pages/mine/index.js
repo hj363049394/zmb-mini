@@ -2,11 +2,9 @@ var stagesData = require("../../data/stages.js");
 
 Page({
   data: {
-    isLogin: false,       // 是否已登录（拿到微信真实信息）
-    openid: "",
-    nickName: "点击登录",
+    isLogin: false,
+    nickName: "装修小白",
     avatarUrl: "",
-    authedAt: null,
     city: "杭州",
     area: 0,
     typeName: "",
@@ -38,34 +36,7 @@ Page({
   },
 
   loadLocalProfile: function () {
-    // 读取账户信息（用户点登录后保存的微信真实信息）
-    var accountInfo = wx.getStorageSync("accountInfo");
-    var userProfile = wx.getStorageSync("userProfile");
-
-    var nickName = "点击登录";
-    var avatarUrl = "";
-    var city = "杭州";
-    var area = 0;
-    var openid = "";
-    var authedAt = null;
-
-    // 优先用 accountInfo（用户已点击登录的微信真实信息）
-    if (accountInfo && accountInfo.openid && accountInfo.nickName) {
-      nickName = accountInfo.nickName;
-      avatarUrl = accountInfo.avatarUrl || "";
-      openid = accountInfo.openid;
-      authedAt = accountInfo.authedAt;
-    } else if (userProfile && userProfile.nickName) {
-      nickName = userProfile.nickName;
-      avatarUrl = userProfile.avatarUrl || "";
-    }
-
-    // city/area 仍在 userProfile 中（装修档案信息）
-    if (userProfile) {
-      city = userProfile.city || city;
-      area = userProfile.area || area;
-    }
-
+    var cached = wx.getStorageSync("userProfile");
     var typeName = "";
     var currentStageName = "";
 
@@ -98,21 +69,21 @@ Page({
       }
     }
 
-    // 已登录判定：accountInfo 有 openid + nickName
-    var isLogin = !!(accountInfo && accountInfo.openid && accountInfo.nickName);
-
-    this.setData({
-      nickName: nickName,
-      avatarUrl: avatarUrl,
-      city: city,
-      area: area,
-      openid: openid,
-      authedAt: authedAt,
+    var updateData = {
       typeName: typeName,
       currentStageName: currentStageName,
-      hasProfile: !!(city && area),
-      isLogin: isLogin
-    });
+    };
+
+    if (cached) {
+      updateData.nickName = cached.nickName || "装修小白";
+      updateData.avatarUrl = cached.avatarUrl || "";
+      updateData.city = cached.city || "杭州";
+      updateData.area = cached.area || 0;
+      updateData.hasProfile = !!(cached.city && cached.area);
+      updateData.isLogin = !!(cached.nickName && cached.nickName !== "装修小白");
+    }
+
+    this.setData(updateData);
   },
 
   loadCloudProfile: function () {
@@ -160,22 +131,11 @@ Page({
     }).catch(function () {});
   },
 
-  // 点击"登录"按钮 → 弹出微信授权登录面板
   onProfileTap: function () {
-    if (this.data.isLogin) {
-      // 已登录（已拿到微信真实信息），进入资料编辑
-      this.setData({
-        showLoginPanel: true,
-        inputNickName: this.data.nickName,
-        tempAvatarUrl: this.data.avatarUrl || "",
-      });
-      return;
-    }
-    // 未登录（包括静默登录未授权的情况），弹出授权登录面板
     this.setData({
       showLoginPanel: true,
-      inputNickName: "",
-      tempAvatarUrl: "",
+      inputNickName: this.data.nickName !== "装修小白" ? this.data.nickName : "",
+      tempAvatarUrl: this.data.avatarUrl || "",
     });
   },
 
@@ -189,66 +149,52 @@ Page({
     this.setData({ inputNickName: e.detail.value });
   },
 
-  onNicknameBlur: function (e) {
-    this.setData({ inputNickName: e.detail.value });
-  },
-
   // 微信官方头像选择回调
   onChooseAvatar: function (e) {
     this.setData({ tempAvatarUrl: e.detail.avatarUrl });
   },
 
-  // 微信一键登录
   onConfirmLogin: function () {
     var that = this;
     var nickName = that.data.inputNickName;
-    var tempAvatar = that.data.tempAvatarUrl;
-
     if (!nickName || !nickName.trim()) {
-      wx.showToast({ title: "请先选择微信昵称", icon: "none" });
-      return;
-    }
-    if (!tempAvatar) {
-      wx.showToast({ title: "请先选择微信头像", icon: "none" });
+      wx.showToast({ title: "请输入昵称", icon: "none" });
       return;
     }
 
     nickName = nickName.trim();
     that.setData({ loginLoading: true });
 
-    // 如果是新选的头像（本地临时路径），上传到云存储
-    var avatarPromise = Promise.resolve(tempAvatar);
-    if (tempAvatar.indexOf("cloud://") !== 0 && tempAvatar.indexOf("http") !== 0) {
+    var tempAvatar = that.data.tempAvatarUrl;
+
+    // 如果有新头像（本地临时路径），上传到云存储
+    var avatarPromise = Promise.resolve(that.data.avatarUrl);
+    if (tempAvatar && tempAvatar.indexOf("cloud://") !== 0 && tempAvatar.indexOf("http") !== 0) {
       avatarPromise = that.uploadAvatar(tempAvatar);
+    } else if (tempAvatar) {
+      avatarPromise = Promise.resolve(tempAvatar);
     }
 
     avatarPromise.then(function (cloudAvatarUrl) {
-      // 调用 app.doLogin 完成微信授权登录
-      var app = getApp();
-      return app.doLogin({
+      that.setData({
         nickName: nickName,
-        avatarUrl: cloudAvatarUrl
-      }).then(function (loginRes) {
-        // 登录成功：用微信真实信息更新本地
-        that.setData({
-          nickName: nickName,
-          avatarUrl: cloudAvatarUrl,
-          openid: loginRes.openid,
-          authedAt: Date.now(),
-          isLogin: true,
-          showLoginPanel: false,
-          loginLoading: false,
-        });
-
-        wx.showToast({ title: "微信登录成功", icon: "success" });
+        avatarUrl: cloudAvatarUrl,
+        isLogin: true,
+        showLoginPanel: false,
+        loginLoading: false,
       });
+
+      var localProfile = wx.getStorageSync("userProfile") || {};
+      localProfile.nickName = nickName;
+      localProfile.avatarUrl = cloudAvatarUrl;
+      wx.setStorageSync("userProfile", localProfile);
+
+      that.syncToCloud(localProfile);
+      wx.showToast({ title: "保存成功", icon: "success" });
     }).catch(function (err) {
       console.error("登录失败:", err);
       that.setData({ loginLoading: false });
-      wx.showToast({
-        title: (err && err.errMsg) || "登录失败，请重试",
-        icon: "none"
-      });
+      wx.showToast({ title: "保存失败，请重试", icon: "none" });
     });
   },
 
