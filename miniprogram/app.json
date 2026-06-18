@@ -57,6 +57,12 @@
         "selectedIconPath": "images/icons/progress-active.png"
       },
       {
+        "pagePath": "pages/checklist/checklist",
+        "text": "验收",
+        "iconPath": "images/icons/detect.png",
+        "selectedIconPath": "images/icons/detect-active.png"
+      },
+      {
         "pagePath": "pages/bookkeeping/index",
         "text": "记账",
         "iconPath": "images/icons/bookkeeping.png",
