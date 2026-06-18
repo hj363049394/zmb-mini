@@ -301,6 +301,111 @@ test('所有新增页面文件完整', function() {
   });
 });
 
+// ==================== 测试组9: 收尾验收标准（P2） ====================
+console.log('\n📦 测试组9: 收尾验收标准（P2）');
+
+test('保洁验收项存在且包含5项', function() {
+  assert.ok(checklistData['保洁'], '保洁验收数据存在');
+  assert.strictEqual(checklistData['保洁'].items.length, 5, '保洁验收项为5个');
+});
+
+test('通风验收项存在且包含4项', function() {
+  assert.ok(checklistData['通风'], '通风验收数据存在');
+  assert.strictEqual(checklistData['通风'].items.length, 4, '通风验收项为4个');
+});
+
+test('软装验收项存在且包含4项', function() {
+  assert.ok(checklistData['软装'], '软装验收数据存在');
+  assert.strictEqual(checklistData['软装'].items.length, 4, '软装验收项为4个');
+});
+
+test('保洁核心验收项有why_core字段', function() {
+  var items = checklistData['保洁'].items;
+  var coreItems = items.filter(function(item) { return item.priority === 'core'; });
+  assert.ok(coreItems.length >= 2, '保洁至少2个核心项');
+  coreItems.forEach(function(item) {
+    assert.ok(item.why_core, item.name + ' 应有 why_core 字段');
+  });
+});
+
+test('通风核心验收项有why_core字段', function() {
+  var items = checklistData['通风'].items;
+  var coreItems = items.filter(function(item) { return item.priority === 'core'; });
+  assert.ok(coreItems.length >= 1, '通风至少1个核心项');
+  coreItems.forEach(function(item) {
+    assert.ok(item.why_core, item.name + ' 应有 why_core 字段');
+  });
+});
+
+test('保洁/通风/软装在tradeStageMap中hasChecklist为true', function() {
+  var map = tradeStageMap.map;
+  ['保洁', '通风', '软装'].forEach(function(trade) {
+    var found = map.find(function(item) { return item.trade === trade; });
+    assert.ok(found, trade + ' 映射存在');
+    assert.strictEqual(found.hasChecklist, true, trade + ' hasChecklist 应为 true');
+  });
+});
+
+test('保洁/通风/软装验收项有完整字段', function() {
+  ['保洁', '通风', '软装'].forEach(function(trade) {
+    checklistData[trade].items.forEach(function(item, idx) {
+      assert.ok(item.id, trade + '[' + idx + '] 缺少 id');
+      assert.ok(item.name, trade + '[' + idx + '] 缺少 name');
+      assert.ok(item.desc, trade + '[' + idx + '] 缺少 desc');
+      assert.ok(item.priority, trade + '[' + idx + '] 缺少 priority');
+    });
+  });
+});
+
+// ==================== 测试组10: 预计工期（P2） ====================
+console.log('\n📦 测试组10: 预计工期（P2）');
+
+test('毛坯房/二手房所有阶段有estimatedDays字段', function() {
+  var stages = stagesData.getStages('rough');
+  stages.forEach(function(stage) {
+    assert.ok(stage.estimatedDays > 0, stage.name + ' 应有 estimatedDays > 0');
+  });
+});
+
+test('局部装修所有阶段有estimatedDays字段', function() {
+  var stages = stagesData.getStages('partial');
+  stages.forEach(function(stage) {
+    assert.ok(stage.estimatedDays > 0, stage.name + ' 应有 estimatedDays > 0');
+  });
+});
+
+test('精装房所有阶段有estimatedDays字段', function() {
+  var stages = stagesData.getStages('luxury');
+  stages.forEach(function(stage) {
+    assert.ok(stage.estimatedDays > 0, stage.name + ' 应有 estimatedDays > 0');
+  });
+});
+
+test('毛坯房总工期合理（100-250天）', function() {
+  var stages = stagesData.getStages('rough');
+  var total = stages.reduce(function(sum, s) { return sum + s.estimatedDays; }, 0);
+  assert.ok(total >= 100 && total <= 250, '毛坯房总工期应在100-250天之间，当前' + total + '天');
+});
+
+test('局部装修总工期合理（20-60天）', function() {
+  var stages = stagesData.getStages('partial');
+  var total = stages.reduce(function(sum, s) { return sum + s.estimatedDays; }, 0);
+  assert.ok(total >= 20 && total <= 60, '局部装修总工期应在20-60天之间，当前' + total + '天');
+});
+
+test('精装房总工期合理（20-60天）', function() {
+  var stages = stagesData.getStages('luxury');
+  var total = stages.reduce(function(sum, s) { return sum + s.estimatedDays; }, 0);
+  assert.ok(total >= 20 && total <= 60, '精装房总工期应在20-60天之间，当前' + total + '天');
+});
+
+test('进度页面工期展示相关文件存在', function() {
+  var fs = require('fs');
+  assert.ok(fs.existsSync('./miniprogram/pages/progress/index.js'), '进度页面JS存在');
+  assert.ok(fs.existsSync('./miniprogram/pages/progress/index.wxml'), '进度页面WXML存在');
+  assert.ok(fs.existsSync('./miniprogram/pages/progress/index.wxss'), '进度页面WXSS存在');
+});
+
 // ==================== 结果汇总 ====================
 console.log('\n' + '='.repeat(50));
 console.log('测试结果: ✅ ' + passed + ' 通过, ❌ ' + failed + ' 失败');

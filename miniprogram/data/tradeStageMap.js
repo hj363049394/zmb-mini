@@ -180,8 +180,9 @@ module.exports = {
       subId: 'sub_bj',
       stageIndex: 4,
       subIndex: 0,
-      hasChecklist: false,
-      note: '暂无验收标准，V1.4待补充'
+      hasChecklist: true,
+      itemCount: 5,
+      note: '开荒保洁验收，确保入住前全屋清洁到位'
     },
     // 通风
     {
@@ -189,8 +190,9 @@ module.exports = {
       subId: 'sub_tf',
       stageIndex: 4,
       subIndex: 1,
-      hasChecklist: false,
-      note: '暂无验收标准，V1.4待补充'
+      hasChecklist: true,
+      itemCount: 4,
+      note: '通风阶段验收，确保室内空气质量达标'
     },
     // 软装
     {
@@ -198,8 +200,9 @@ module.exports = {
       subId: 'sub_rz',
       stageIndex: 4,
       subIndex: 2,
-      hasChecklist: false,
-      note: '暂无验收标准，V1.4待补充'
+      hasChecklist: true,
+      itemCount: 4,
+      note: '软装布置验收，确保风格统一和品质达标'
     },
 
     // ===== 局部装修专属工种 =====

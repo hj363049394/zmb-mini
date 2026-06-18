@@ -1278,5 +1278,36 @@ module.exports = {
         common_problem: "新家具甲醛超标，需要长时间通风才能使用"
       }
     ]
+  },
+  "保洁": {
+    icon: "🧹",
+    summary: "开荒保洁验收，确保入住前全屋清洁到位",
+    items: [
+      { id: "bj_1", name: "窗户玻璃无污渍", desc: "所有窗户玻璃内外无水渍、胶渍、灰尘，透光清晰", priority: "core", why_core: "玻璃污渍干固后极难清除，入住后发现需请专业保洁返工", inspect_method: "逆光检查每扇窗户，特别注意角落和边框缝隙", common_problem: "保洁只擦玻璃中间，边角和窗框缝隙残留水泥灰和胶渍" },
+      { id: "bj_2", name: "瓷砖缝隙无残留", desc: "所有瓷砖缝隙无水泥残留、无填缝剂溢出", priority: "core", why_core: "缝隙残留影响美观且难以后期清理，属于施工收尾问题", inspect_method: "逐面墙检查瓷砖缝隙，手摸无凸起颗粒", common_problem: "瓦工填缝后未及时清理，干固后保洁也擦不掉" },
+      { id: "bj_3", name: "橱柜内部无灰尘", desc: "橱柜、衣柜内部隔板和角落无灰尘和施工残留", priority: "normal", why_core: "", inspect_method: "打开所有柜门，用白手套或纸巾擦拭检查", common_problem: "保洁只擦柜体外部，内部隔板和角落积灰" },
+      { id: "bj_4", name: "地漏排水通畅", desc: "所有地漏排水顺畅，无堵塞和积水", priority: "core", why_core: "地漏堵塞会导致卫生间积水，影响使用和卫生", inspect_method: "逐个地漏倒水测试，观察排水速度", common_problem: "施工碎渣掉入地漏未清理，入住后排水越来越慢" },
+      { id: "bj_5", name: "开关面板无污渍", desc: "所有开关插座面板无水泥灰、油漆点和指纹", priority: "normal", why_core: "", inspect_method: "逐个检查面板表面和边缘", common_problem: "油漆工刷墙时溅到面板上，干后难以擦除" }
+    ]
+  },
+  "通风": {
+    icon: "🌬️",
+    summary: "通风阶段验收，确保室内空气质量达标",
+    items: [
+      { id: "tf_1", name: "甲醛检测达标", desc: "室内甲醛浓度≤0.08mg/m³，符合国标GB/T18883", priority: "core", why_core: "甲醛超标严重危害健康，尤其对儿童和孕妇，不可妥协", inspect_method: "关闭门窗12小时后用甲醛检测仪或试剂盒检测，建议请CMA资质机构检测", common_problem: "用廉价检测盒结果不准，或只测一次就入住" },
+      { id: "tf_2", name: "TVOC检测达标", desc: "总挥发性有机物≤0.6mg/m³", priority: "core", why_core: "TVOC超标会引起头晕恶心，长期接触损害肝脏", inspect_method: "专业检测机构采样分析，或使用TVOC检测仪", common_problem: "只关注甲醛忽略TVOC，苯系物同样危害健康" },
+      { id: "tf_3", name: "通风时长足够", desc: "自然通风至少30天，期间保持全天开窗", priority: "normal", why_core: "", inspect_method: "记录开窗通风起止日期，确保连续通风", common_problem: "冬天或雨季通风不足就急于入住" },
+      { id: "tf_4", name: "无异味残留", desc: "室内无明显刺鼻气味和异味", priority: "normal", why_core: "", inspect_method: "关闭门窗2小时后进入，主观判断有无异味", common_problem: "通风后仍有异味，可能是某些材料持续释放有害物质" }
+    ]
+  },
+  "软装": {
+    icon: "🛋️",
+    summary: "软装布置验收，确保风格统一和品质达标",
+    items: [
+      { id: "rz_1", name: "家具无异味", desc: "新家具无刺鼻气味，甲醛释放量符合E1级标准", priority: "core", why_core: "劣质家具甲醛超标是室内污染主要来源之一，危害健康", inspect_method: "打开柜门闻有无刺鼻气味，查看家具环保等级标识", common_problem: "网购便宜家具用劣质板材，甲醛超标数月不散" },
+      { id: "rz_2", name: "窗帘遮光达标", desc: "卧室窗帘遮光率≥80%，客厅遮光率≥50%", priority: "normal", why_core: "", inspect_method: "白天拉上窗帘检查透光程度", common_problem: "样品和实际遮光效果差异大，安装后发现遮不住光" },
+      { id: "rz_3", name: "家具尺寸合适", desc: "家具尺寸与空间匹配，通道宽度≥60cm", priority: "normal", why_core: "", inspect_method: "用卷尺测量家具与墙面间距，确保通道和活动空间", common_problem: "未精确量尺寸就下单，家具到货后放不下或挡住开关" },
+      { id: "rz_4", name: "风格色彩统一", desc: "软装风格与整体装修风格协调，色彩搭配和谐", priority: "normal", why_core: "", inspect_method: "整体审视各空间软装搭配，检查色彩不超过3个主色调", common_problem: "各件软装单独看好，放在一起风格混乱色彩冲突" }
+    ]
   }
 };

@@ -22,7 +22,10 @@ Page({
     prepSubStages: [],
     prepCompletedCount: 0,
     prepTotalCount: 3,
-    prepPercent: 0
+    prepPercent: 0,
+    stageEstimatedDays: 0,
+    stageElapsedDays: 0,
+    stageWarning: false
   },
 
   onLoad: function() {
@@ -128,6 +131,25 @@ Page({
       currentDay = Math.max(1, Math.ceil((now - start) / (1000 * 60 * 60 * 24)));
     }
 
+    // 计算工期信息
+    var stageEstimatedDays = 0;
+    var stageElapsedDays = 0;
+    var stageWarning = false;
+
+    if (startDate && currentStageIndex > 0) {
+      var rawStages = stagesData.getStages(type);
+      if (currentStageIndex < rawStages.length) {
+        stageEstimatedDays = rawStages[currentStageIndex].estimatedDays || 0;
+      }
+      // 计算当前阶段已用天数：总天数减去前面阶段的工期之和
+      var prevDays = 0;
+      for (var pi = 0; pi < currentStageIndex; pi++) {
+        prevDays += (rawStages[pi].estimatedDays || 0);
+      }
+      stageElapsedDays = Math.max(0, currentDay - prevDays);
+      stageWarning = stageEstimatedDays > 0 && stageElapsedDays > stageEstimatedDays;
+    }
+
     // 前期准备阶段数据
     var prepSubStages = [];
     var prepCompletedCount = 0;
@@ -156,7 +178,10 @@ Page({
       prepSubStages: prepSubStages,
       prepCompletedCount: prepCompletedCount,
       prepTotalCount: prepTotalCount,
-      prepPercent: prepPercent
+      prepPercent: prepPercent,
+      stageEstimatedDays: stageEstimatedDays,
+      stageElapsedDays: stageElapsedDays,
+      stageWarning: stageWarning
     });
   },
 

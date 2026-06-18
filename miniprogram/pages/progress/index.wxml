@@ -76,6 +76,22 @@
       <view class="current-title">{{currentSub.name}}</view>
       <view class="current-status">进行中（第{{currentDay}}天）</view>
 
+      <!-- 工期信息 -->
+      <view class="duration-info" wx:if="{{stageEstimatedDays > 0}}">
+        <view class="duration-row">
+          <text class="duration-label">预计工期</text>
+          <text class="duration-value">{{stageEstimatedDays}}天</text>
+        </view>
+        <view class="duration-row">
+          <text class="duration-label">已用天数</text>
+          <text class="duration-value {{stageWarning ? 'warning' : ''}}">{{stageElapsedDays}}天</text>
+        </view>
+        <view class="duration-warning" wx:if="{{stageWarning}}">
+          <text class="warning-icon">⚠️</text>
+          <text class="warning-text">已超出预计工期</text>
+        </view>
+      </view>
+
       <view class="current-section" wx:if="{{currentSub.tasks && currentSub.tasks.length}}">
         <view class="current-section-label">该做什么：</view>
         <view class="current-task" wx:for="{{currentSub.tasks}}" wx:key="*this">· {{item}}</view>

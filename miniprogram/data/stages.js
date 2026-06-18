@@ -38,6 +38,7 @@ module.exports = {
       name: '前期准备',
       icon: '📋',
       order: 1,
+      estimatedDays: 14,
       sub_stages: [
         { id: 'sub_yf', name: '精细验房', icon: '🔍', optional: false },
         { id: 'sub_sj', name: '设计方案确认', icon: '📐', optional: false },
@@ -49,6 +50,7 @@ module.exports = {
       name: '基础工程',
       icon: '🏗️',
       order: 2,
+      estimatedDays: 45,
       sub_stages: [
         { id: 'sub_cj', name: '拆改', icon: '🔨', optional: true, second_only: true, second_required: true, desc: '二手房必选，毛坯房可跳过' },
         { id: 'sub_sd', name: '水电', icon: '💡', optional: false },
@@ -62,6 +64,7 @@ module.exports = {
       name: '面子工程',
       icon: '🎨',
       order: 3,
+      estimatedDays: 25,
       sub_stages: [
         { id: 'sub_mg', name: '木工', icon: '🪚', optional: true, desc: '含吊顶龙骨/石膏板/窗帘盒，无吊顶无定制柜可跳过' },
         { id: 'sub_yq', name: '油漆', icon: '🖌️', optional: false }
@@ -72,6 +75,7 @@ module.exports = {
       name: '安装工程',
       icon: '🔧',
       order: 4,
+      estimatedDays: 30,
       sub_stages: [
         { id: 'sub_cg', name: '橱柜安装', icon: '🗄️', optional: false },
         { id: 'sub_men', name: '木门安装', icon: '🚪', optional: false },
@@ -87,6 +91,7 @@ module.exports = {
       name: '收尾入住',
       icon: '🏠',
       order: 5,
+      estimatedDays: 60,
       sub_stages: [
         { id: 'sub_bj', name: '保洁', icon: '🧹', optional: false },
         { id: 'sub_tf', name: '通风', icon: '🌬️', optional: false },
@@ -102,6 +107,7 @@ module.exports = {
       name: '前期准备',
       icon: '📋',
       order: 1,
+      estimatedDays: 7,
       sub_stages: [
         { id: 'sub_p_kj', name: '空间选择', icon: '🏠', optional: false, desc: '选择需要装修的空间（厨房/卫生间/阳台等）' },
         { id: 'sub_p_fa', name: '方案确认', icon: '📐', optional: false },
@@ -114,6 +120,7 @@ module.exports = {
       name: '局部施工',
       icon: '🏗️',
       order: 2,
+      estimatedDays: 20,
       sub_stages: [
         { id: 'sub_p_cc', name: '局部拆除', icon: '🔨', optional: true, desc: '如需拆除原有瓷砖/洁具等' },
         { id: 'sub_sd', name: '水电', icon: '💡', optional: false, desc: '局部水电改造，点位调整' },
@@ -126,6 +133,7 @@ module.exports = {
       name: '安装收尾',
       icon: '🔧',
       order: 3,
+      estimatedDays: 10,
       sub_stages: [
         { id: 'sub_cg', name: '橱柜安装', icon: '🗄️', optional: true, desc: '厨房翻新时必选' },
         { id: 'sub_wy', name: '卫浴安装', icon: '🚿', optional: true, desc: '卫生间翻新时必选' },
@@ -143,6 +151,7 @@ module.exports = {
       name: '前期准备',
       icon: '📋',
       order: 1,
+      estimatedDays: 7,
       sub_stages: [
         { id: 'sub_l_pg', name: '原有设施评估', icon: '🔍', optional: false, desc: '检查精装房原有设施状况' },
         { id: 'sub_sj', name: '改造方案确认', icon: '📐', optional: false, desc: '确认改造范围和软装方案' }
@@ -153,6 +162,7 @@ module.exports = {
       name: '局部改造',
       icon: '🔧',
       order: 2,
+      estimatedDays: 15,
       sub_stages: [
         { id: 'sub_l_qm', name: '墙面翻新', icon: '🖌️', optional: true, desc: '如需刷漆改色或墙纸更换' },
         { id: 'sub_dj', name: '灯具更换', icon: '💡', optional: true, desc: '更换灯具/开关面板' },
@@ -164,6 +174,7 @@ module.exports = {
       name: '软装搭配',
       icon: '🛋️',
       order: 3,
+      estimatedDays: 20,
       sub_stages: [
         { id: 'sub_l_jj', name: '家具选购', icon: '🪑', optional: false },
         { id: 'sub_cl', name: '窗帘安装', icon: '🪟', optional: false },
