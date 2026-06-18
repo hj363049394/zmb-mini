@@ -41,9 +41,10 @@ Page({
   onLoad: function(options) {
     var currentStageIndex = wx.getStorageSync('currentStageIndex') || 0;
     var isPrepStage = currentStageIndex === 0;
+    var decorationType = wx.getStorageSync('decoration_type') || 'rough';
 
     if (isPrepStage) {
-      this.setData({ isPrepStage: true });
+      this.setData({ isPrepStage: true, _lastDecorationType: decorationType });
       return;
     }
 
@@ -66,12 +67,34 @@ Page({
     // 每次显示时重新计算tab状态（进度可能已变化）
     var currentStageIndex = wx.getStorageSync('currentStageIndex') || 0;
     var isPrepStage = currentStageIndex === 0;
+    var decorationType = wx.getStorageSync('decoration_type') || 'rough';
+    var typeChanged = (decorationType !== this.data._lastDecorationType);
+
     if (isPrepStage !== this.data.isPrepStage) {
-      this.setData({ isPrepStage: isPrepStage });
+      this.setData({ isPrepStage: isPrepStage, _lastDecorationType: decorationType });
       if (!isPrepStage) {
         this.initTradesAndStates(this.data.currentTrade);
         this.loadChecklist();
         this.restoreResults();
+      }
+      return;
+    }
+
+    // 装修类型变化时，无论是否前期准备阶段，都需要更新
+    if (typeChanged) {
+      this.saveResults();
+      this.setData({
+        _lastDecorationType: decorationType,
+        results: {},
+        problemPhotos: {},
+        problemRemarks: {}
+      });
+      if (!isPrepStage) {
+        this.initTradesAndStates(null);
+        this.loadChecklist();
+        this.restoreResults();
+        this.calcSummary();
+        this.loadRelatedTucao();
       }
       return;
     }
@@ -259,6 +282,14 @@ Page({
     return type + '_';
   },
 
+  // 获取当前内存数据所属类型的存储key前缀
+  // 内存中的results/problemPhotos等数据属于_lastDecorationType类型，
+  // 而非当前storage中的decoration_type（可能已被切换）
+  getDataOwnerPrefix: function() {
+    var type = this.data._lastDecorationType || wx.getStorageSync('decoration_type') || 'rough';
+    return type + '_';
+  },
+
   restoreResults: function() {
     var trade = this.data.currentTrade;
     var prefix = this.getStorageKeyPrefix();
@@ -281,7 +312,9 @@ Page({
 
   saveResults: function() {
     var trade = this.data.currentTrade;
-    var prefix = this.getStorageKeyPrefix();
+    // 使用数据所属类型的前缀，而非当前storage中的类型
+    // 因为内存中的数据属于_lastDecorationType，可能和当前decoration_type不同
+    var prefix = this.getDataOwnerPrefix();
     var data = JSON.stringify({
       results: this.data.results,
       problemPhotos: this.data.problemPhotos,
@@ -571,7 +604,7 @@ Page({
     }
 
     // 保存报告数据到本地存储，供报告页读取（按装修类型隔离）
-    var prefix = this.getStorageKeyPrefix();
+    var prefix = this.getDataOwnerPrefix();
     var reportData = {
       trade: this.data.currentTrade,
       check_mode: data.check_mode,
@@ -639,7 +672,7 @@ Page({
     // 只有当验收的工种是当前进度所在的子阶段时，才推进
     if (foundStageIdx === currentStageIndex && foundSubIdx === currentSubIndex) {
       // 记录已完成的子阶段（按装修类型隔离）
-      var typePrefix = this.getStorageKeyPrefix();
+      var typePrefix = this.getDataOwnerPrefix();
       var completedSubs = wx.getStorageSync(typePrefix + 'completedSubs') || [];
       if (completedSubs.indexOf(currentSubId) === -1) {
         completedSubs.push(currentSubId);

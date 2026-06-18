@@ -33,6 +33,7 @@ Page({
     var that = this;
     var app = getApp();
     var openid = app.globalData.openid;
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
 
     if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
       app.callCloudFunction('inspiration', {

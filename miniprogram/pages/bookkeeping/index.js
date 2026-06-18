@@ -36,6 +36,7 @@ Page({
     if (!openid || app.globalData.cloudAvailable === false) return;
 
     var self = this;
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
 
     app.callCloudFunction("bookkeeping", { type: "summary", openid }).then(function (res) {
       if (res.code === 0) {
