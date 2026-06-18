@@ -3,6 +3,7 @@ var stagesData = require("../../data/stages.js");
 Page({
   data: {
     isLogin: false,
+    openid: "",
     nickName: "装修小白",
     avatarUrl: "",
     city: "杭州",
@@ -101,6 +102,7 @@ Page({
       avatarUrl: avatarUrl,
       city: city,
       area: area,
+      openid: openid,
       typeName: typeName,
       currentStageName: currentStageName,
       hasProfile: !!(city && area),
@@ -183,6 +185,10 @@ Page({
     this.setData({ inputNickName: e.detail.value });
   },
 
+  onNicknameBlur: function (e) {
+    this.setData({ inputNickName: e.detail.value });
+  },
+
   // 微信官方头像选择回调
   onChooseAvatar: function (e) {
     this.setData({ tempAvatarUrl: e.detail.avatarUrl });
@@ -192,21 +198,25 @@ Page({
   onConfirmLogin: function () {
     var that = this;
     var nickName = that.data.inputNickName;
+    var tempAvatar = that.data.tempAvatarUrl;
+
     if (!nickName || !nickName.trim()) {
-      wx.showToast({ title: "请输入昵称", icon: "none" });
+      wx.showToast({ title: "请先选择微信昵称", icon: "none" });
+      return;
+    }
+    if (!tempAvatar) {
+      wx.showToast({ title: "请先选择微信头像", icon: "none" });
       return;
     }
 
     nickName = nickName.trim();
     that.setData({ loginLoading: true });
 
-    var tempAvatar = that.data.tempAvatarUrl;
-
     // 如果有新头像（本地临时路径），上传到云存储
     var avatarPromise = Promise.resolve(that.data.avatarUrl);
-    if (tempAvatar && tempAvatar.indexOf("cloud://") !== 0 && tempAvatar.indexOf("http") !== 0) {
+    if (tempAvatar.indexOf("cloud://") !== 0 && tempAvatar.indexOf("http") !== 0) {
       avatarPromise = that.uploadAvatar(tempAvatar);
-    } else if (tempAvatar) {
+    } else {
       avatarPromise = Promise.resolve(tempAvatar);
     }
 
@@ -236,6 +246,7 @@ Page({
         that.setData({
           nickName: nickName,
           avatarUrl: cloudAvatarUrl,
+          openid: loginRes.openid,
           isLogin: true,
           showLoginPanel: false,
           loginLoading: false,
