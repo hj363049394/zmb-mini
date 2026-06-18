@@ -40,15 +40,10 @@ App({
   // 静默登录（用于已登录用户启动时刷新云端数据，不弹任何界面）
   silentLogin: function () {
     var self = this;
-    var loginTimeout = setTimeout(function () {
-      if (!self.globalData.openid) return;
-    }, 8000);
-
     wx.cloud.callFunction({
       name: "user",
       data: { type: "login" },
       success: function (res) {
-        clearTimeout(loginTimeout);
         if (res.result && res.result.openid) {
           self.globalData.openid = res.result.openid;
           self.globalData.isNew = res.result.isNew;
@@ -59,7 +54,6 @@ App({
         }
       },
       fail: function (err) {
-        clearTimeout(loginTimeout);
         console.error("静默登录失败", err);
       },
     });
@@ -69,53 +63,60 @@ App({
   doLogin: function (profile) {
     var self = this;
     return new Promise(function (resolve, reject) {
-      var loginTimeout = setTimeout(function () {
-        reject({ errMsg: "登录超时，请重试" });
-      }, 8000);
+      // 第一步：调用 wx.login() 触发微信授权
+      wx.login({
+        success: function (loginRes) {
+          if (!loginRes.code) {
+            reject({ errMsg: "微信授权失败，请重试" });
+            return;
+          }
 
-      wx.cloud.callFunction({
-        name: "user",
-        data: { type: "login" },
-        success: function (res) {
-          clearTimeout(loginTimeout);
-          if (res.result && res.result.openid) {
-            self.globalData.openid = res.result.openid;
-            self.globalData.isNew = res.result.isNew;
-            wx.setStorageSync("openid", res.result.openid);
+          // 第二步：用 code 调云函数，换取 openid + session_key
+          self.callCloudFunction("user", {
+            type: "login",
+            code: loginRes.code
+          }).then(function (res) {
+            if (res && res.openid) {
+              self.globalData.openid = res.openid;
+              self.globalData.isNew = res.isNew;
+              wx.setStorageSync("openid", res.openid);
 
-            // 上传用户资料到云端
-            if (profile) {
-              self.callCloudFunction("user", {
-                type: "updateProfile",
-                openid: res.result.openid,
-                nickName: profile.nickName || "",
-                avatarUrl: profile.avatarUrl || "",
-              }).then(function () {
+              // 第三步：保存账户信息到云端
+              if (profile) {
+                return self.callCloudFunction("user", {
+                  type: "updateProfile",
+                  openid: res.openid,
+                  nickName: profile.nickName || "",
+                  avatarUrl: profile.avatarUrl || "",
+                }).then(function () {
+                  self.pullCloudData();
+                  if (typeof self.loginCallback === "function") {
+                    self.loginCallback(res);
+                  }
+                  resolve(res);
+                }).catch(function (err) {
+                  // 即使同步资料失败，登录本身已成功
+                  console.warn("资料同步失败，但登录已成功", err);
+                  self.pullCloudData();
+                  resolve(res);
+                });
+              } else {
                 self.pullCloudData();
                 if (typeof self.loginCallback === "function") {
-                  self.loginCallback(res.result);
+                  self.loginCallback(res);
                 }
-                resolve(res.result);
-              }).catch(function (err) {
-                // 即使同步资料失败，登录本身已成功
-                self.pullCloudData();
-                resolve(res.result);
-              });
-            } else {
-              self.pullCloudData();
-              if (typeof self.loginCallback === "function") {
-                self.loginCallback(res.result);
+                resolve(res);
               }
-              resolve(res.result);
+            } else {
+              reject({ errMsg: (res && res.msg) || "登录返回异常" });
             }
-          } else {
-            reject({ errMsg: (res.result && res.result.msg) || "登录返回异常" });
-          }
+          }).catch(function (err) {
+            reject({ errMsg: (err && err.errMsg) || "云函数调用失败" });
+          });
         },
         fail: function (err) {
-          clearTimeout(loginTimeout);
-          reject(err);
-        },
+          reject({ errMsg: (err && err.errMsg) || "微信授权失败" });
+        }
       });
     });
   },

@@ -36,7 +36,34 @@ Page({
   },
 
   loadLocalProfile: function () {
-    var cached = wx.getStorageSync("userProfile");
+    // 优先从 accountInfo 读取账户信息（openid + nickName）
+    var accountInfo = wx.getStorageSync("accountInfo");
+    var userProfile = wx.getStorageSync("userProfile");
+    var nickName = "装修小白";
+    var avatarUrl = "";
+    var city = "杭州";
+    var area = 0;
+    var openid = "";
+    var loginAt = null;
+
+    if (accountInfo) {
+      nickName = accountInfo.nickName || userProfile.nickName || "装修小白";
+      avatarUrl = accountInfo.avatarUrl || userProfile.avatarUrl || "";
+      openid = accountInfo.openid || "";
+      loginAt = accountInfo.loginAt || null;
+    } else if (userProfile) {
+      nickName = userProfile.nickName || "装修小白";
+      avatarUrl = userProfile.avatarUrl || "";
+      city = userProfile.city || "杭州";
+      area = userProfile.area || 0;
+    }
+
+    // city/area 仍在 userProfile 中（这些是装修档案信息，非账户信息）
+    if (userProfile) {
+      city = userProfile.city || city;
+      area = userProfile.area || area;
+    }
+
     var typeName = "";
     var currentStageName = "";
 
@@ -69,21 +96,17 @@ Page({
       }
     }
 
-    var updateData = {
+    this.setData({
+      nickName: nickName,
+      avatarUrl: avatarUrl,
+      city: city,
+      area: area,
       typeName: typeName,
       currentStageName: currentStageName,
-    };
-
-    if (cached) {
-      updateData.nickName = cached.nickName || "装修小白";
-      updateData.avatarUrl = cached.avatarUrl || "";
-      updateData.city = cached.city || "杭州";
-      updateData.area = cached.area || 0;
-      updateData.hasProfile = !!(cached.city && cached.area);
-      updateData.isLogin = !!(cached.nickName && cached.nickName !== "装修小白");
-    }
-
-    this.setData(updateData);
+      hasProfile: !!(city && area),
+      // 已登录判定：accountInfo 存在且有 openid + nickName
+      isLogin: !!(openid && nickName && nickName !== "装修小白")
+    });
   },
 
   loadCloudProfile: function () {
@@ -194,7 +217,22 @@ Page({
         nickName: nickName,
         avatarUrl: cloudAvatarUrl
       }).then(function (loginRes) {
-        // 登录成功，更新本地状态
+        // 登录成功：以 openid + nickName 作为账户信息保存
+        var accountInfo = {
+          openid: loginRes.openid,
+          nickName: nickName,
+          avatarUrl: cloudAvatarUrl,
+          loginAt: Date.now()
+        };
+
+        // 保存账户信息到独立 storage key
+        wx.setStorageSync("accountInfo", accountInfo);
+        wx.setStorageSync("userProfile", {
+          nickName: nickName,
+          avatarUrl: cloudAvatarUrl
+        });
+
+        // 更新页面状态
         that.setData({
           nickName: nickName,
           avatarUrl: cloudAvatarUrl,
@@ -202,11 +240,6 @@ Page({
           showLoginPanel: false,
           loginLoading: false,
         });
-
-        var localProfile = wx.getStorageSync("userProfile") || {};
-        localProfile.nickName = nickName;
-        localProfile.avatarUrl = cloudAvatarUrl;
-        wx.setStorageSync("userProfile", localProfile);
 
         wx.showToast({ title: "微信登录成功", icon: "success" });
       });
