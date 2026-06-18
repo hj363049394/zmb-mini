@@ -231,9 +231,16 @@ Page({
     this.calcSummary();
   },
 
+  // 获取当前装修类型的存储key前缀
+  getStorageKeyPrefix: function() {
+    var type = wx.getStorageSync('decoration_type') || 'rough';
+    return type + '_';
+  },
+
   restoreResults: function() {
     var trade = this.data.currentTrade;
-    var saved = wx.getStorageSync('checklist_results_' + trade);
+    var prefix = this.getStorageKeyPrefix();
+    var saved = wx.getStorageSync(prefix + 'checklist_results_' + trade);
     if (saved) {
       try {
         var parsed = JSON.parse(saved);
@@ -252,12 +259,13 @@ Page({
 
   saveResults: function() {
     var trade = this.data.currentTrade;
+    var prefix = this.getStorageKeyPrefix();
     var data = JSON.stringify({
       results: this.data.results,
       problemPhotos: this.data.problemPhotos,
       problemRemarks: this.data.problemRemarks
     });
-    wx.setStorageSync('checklist_results_' + trade, data);
+    wx.setStorageSync(prefix + 'checklist_results_' + trade, data);
   },
 
   switchMode: function(e) {
@@ -645,13 +653,60 @@ Page({
       sizeType: ['compressed'],
       sourceType: ['camera', 'album'],
       success: function(res) {
-        var photos = that.data.problemPhotos[id] || [];
-        var newPhotos = photos.concat(res.tempFilePaths);
-        var problemPhotos = that.data.problemPhotos;
-        problemPhotos[id] = newPhotos;
-        that.setData({ problemPhotos: problemPhotos });
-        that.updateItemPhotos(id, newPhotos);
-        that.saveResults();
+        var tempPaths = res.tempFilePaths;
+
+        // 上传图片到云存储
+        var app = getApp();
+        var openid = app.globalData.openid || '';
+        if (!openid || openid === 'local_dev_user' || app.globalData.cloudAvailable === false) {
+          // 无云端环境，直接保存临时路径（可能重启后失效）
+          var photos = that.data.problemPhotos[id] || [];
+          var newPhotos = photos.concat(tempPaths);
+          var problemPhotos = that.data.problemPhotos;
+          problemPhotos[id] = newPhotos;
+          that.setData({ problemPhotos: problemPhotos });
+          that.updateItemPhotos(id, newPhotos);
+          that.saveResults();
+          return;
+        }
+
+        // 逐张上传到云存储
+        var uploadPromises = tempPaths.map(function(tempPath, index) {
+          return new Promise(function(resolve, reject) {
+            var cloudPath = 'checklist/' + Date.now() + '_' + id + '_' + index + '_' + Math.random().toString(36).substr(2, 9) + '.jpg';
+            wx.cloud.uploadFile({
+              cloudPath: cloudPath,
+              filePath: tempPath,
+              success: function(uploadRes) {
+                resolve(uploadRes.fileID);
+              },
+              fail: function(err) {
+                console.error('验收图片上传失败:', err);
+                reject(err);
+              }
+            });
+          });
+        });
+
+        Promise.all(uploadPromises).then(function(cloudFileIDs) {
+          var photos = that.data.problemPhotos[id] || [];
+          var newPhotos = photos.concat(cloudFileIDs);
+          var problemPhotos = that.data.problemPhotos;
+          problemPhotos[id] = newPhotos;
+          that.setData({ problemPhotos: problemPhotos });
+          that.updateItemPhotos(id, newPhotos);
+          that.saveResults();
+        }).catch(function(err) {
+          console.error('部分图片上传失败，使用本地路径:', err);
+          // 上传失败时回退到临时路径
+          var photos = that.data.problemPhotos[id] || [];
+          var newPhotos = photos.concat(tempPaths);
+          var problemPhotos = that.data.problemPhotos;
+          problemPhotos[id] = newPhotos;
+          that.setData({ problemPhotos: problemPhotos });
+          that.updateItemPhotos(id, newPhotos);
+          that.saveResults();
+        });
       }
     });
   },
