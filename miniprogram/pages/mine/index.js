@@ -302,6 +302,10 @@ Page({
     });
   },
 
+  onAlmanac: function () {
+    wx.navigateTo({ url: "/pages/almanac/index" });
+  },
+
   onBudgetSet: function () {
     wx.navigateTo({ url: "/pages/budget/index" });
   },

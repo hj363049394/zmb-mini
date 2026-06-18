@@ -406,6 +406,130 @@ test('进度页面工期展示相关文件存在', function() {
   assert.ok(fs.existsSync('./miniprogram/pages/progress/index.wxss'), '进度页面WXSS存在');
 });
 
+// ==================== 测试组11: 吉时查询功能 ====================
+console.log('\n📦 测试组11: 吉时查询功能');
+
+// 加载云函数核心算法（提取公共逻辑进行测试）
+var almanacCode = require('fs').readFileSync('./cloudfunctions/almanac/index.js', 'utf8');
+
+// 提取云函数中的核心函数进行测试
+// 由于云函数使用exports.main，需要模拟环境
+var mockCloud = { init: function() {}, DYNAMIC_CURRENT_ENV: 'test' };
+var mockWxServerSdk = { init: function() {} };
+
+// 直接require云函数模块
+var almanacModule;
+try {
+  // 模拟wx-server-sdk
+  require.cache[require.resolve('wx-server-sdk')] = {
+    id: 'wx-server-sdk',
+    filename: 'wx-server-sdk',
+    loaded: true,
+    exports: mockWxServerSdk
+  };
+  almanacModule = require('../cloudfunctions/almanac/index.js');
+} catch(e) {
+  // 如果require失败，手动提取函数
+  almanacModule = null;
+}
+
+test('云函数almanac文件存在', function() {
+  var fs = require('fs');
+  assert.ok(fs.existsSync('./cloudfunctions/almanac/index.js'), '云函数JS存在');
+  assert.ok(fs.existsSync('./cloudfunctions/almanac/package.json'), '云函数package.json存在');
+});
+
+test('小程序页面almanac文件存在', function() {
+  var fs = require('fs');
+  assert.ok(fs.existsSync('./miniprogram/pages/almanac/index.js'), '页面JS存在');
+  assert.ok(fs.existsSync('./miniprogram/pages/almanac/index.wxml'), '页面WXML存在');
+  assert.ok(fs.existsSync('./miniprogram/pages/almanac/index.wxss'), '页面WXSS存在');
+  assert.ok(fs.existsSync('./miniprogram/pages/almanac/index.json'), '页面JSON存在');
+});
+
+test('app.json注册了almanac页面', function() {
+  var appJson = require('../miniprogram/app.json');
+  assert.ok(appJson.pages.indexOf('pages/almanac/index') >= 0, 'almanac页面已注册');
+});
+
+test('云函数包含query和recentAuspicious两个action', function() {
+  assert.ok(almanacCode.indexOf("action: 'query'") >= 0 || almanacCode.indexOf("case 'query'") >= 0, '包含query action');
+  assert.ok(almanacCode.indexOf("action: 'recentAuspicious'") >= 0 || almanacCode.indexOf("case 'recentAuspicious'") >= 0, '包含recentAuspicious action');
+});
+
+test('云函数包含5个装修节点映射', function() {
+  var nodes = ['开工', '水电开工', '安装开工', '竣工', '入住'];
+  nodes.forEach(function(node) {
+    assert.ok(almanacCode.indexOf("'" + node + "'") >= 0 || almanacCode.indexOf('"' + node + '"') >= 0, '包含节点: ' + node);
+  });
+});
+
+test('云函数包含天干地支数据', function() {
+  assert.ok(almanacCode.indexOf('tianGan') >= 0, '包含天干数据');
+  assert.ok(almanacCode.indexOf('diZhi') >= 0, '包含地支数据');
+  assert.ok(almanacCode.indexOf('甲') >= 0, '天干包含甲');
+  assert.ok(almanacCode.indexOf('子') >= 0, '地支包含子');
+});
+
+test('云函数包含建除十二值', function() {
+  var jianChu = ['建', '除', '满', '平', '定', '执', '破', '危', '成', '收', '开', '闭'];
+  assert.ok(almanacCode.indexOf('jianChuNames') >= 0, '包含建除名称');
+  assert.ok(almanacCode.indexOf('jianChuYiJi') >= 0, '包含建除宜忌');
+});
+
+test('云函数包含农历计算', function() {
+  assert.ok(almanacCode.indexOf('solar2lunar') >= 0, '包含阳历转农历函数');
+  assert.ok(almanacCode.indexOf('lunarInfo') >= 0, '包含农历数据');
+});
+
+test('云函数包含吉时计算', function() {
+  assert.ok(almanacCode.indexOf('getJiShi') >= 0, '包含吉时计算函数');
+  assert.ok(almanacCode.indexOf('shiChen') >= 0, '包含时辰数据');
+});
+
+test('云函数query返回结构完整', function() {
+  // 验证返回字段
+  var requiredFields = ['solarDate', 'lunarDate', 'ganZhi', 'yi', 'ji', 'jiShi', 'focusItems', 'isAuspicious', 'nodeHint'];
+  requiredFields.forEach(function(field) {
+    assert.ok(almanacCode.indexOf(field) >= 0, '返回结构包含字段: ' + field);
+  });
+});
+
+test('云函数recentAuspicious返回结构完整', function() {
+  var requiredFields = ['date', 'lunarDate', 'matched', 'bestTime'];
+  requiredFields.forEach(function(field) {
+    assert.ok(almanacCode.indexOf(field) >= 0, '近期吉日返回包含字段: ' + field);
+  });
+});
+
+test('我的页面包含吉时查询跳转方法', function() {
+  var mineJs = require('fs').readFileSync('./miniprogram/pages/mine/index.js', 'utf8');
+  assert.ok(mineJs.indexOf('onAlmanac') >= 0, '包含onAlmanac方法');
+  assert.ok(mineJs.indexOf('/pages/almanac/index') >= 0, '跳转路径正确');
+});
+
+test('我的页面WXML包含吉时查询入口', function() {
+  var mineWxml = require('fs').readFileSync('./miniprogram/pages/mine/index.wxml', 'utf8');
+  assert.ok(mineWxml.indexOf('吉时查询') >= 0, '包含吉时查询文本');
+  assert.ok(mineWxml.indexOf('onAlmanac') >= 0, '绑定onAlmanac事件');
+});
+
+test('页面JS包含本地缓存逻辑', function() {
+  var pageJs = require('fs').readFileSync('./miniprogram/pages/almanac/index.js', 'utf8');
+  assert.ok(pageJs.indexOf('almanac_') >= 0, '包含缓存key前缀');
+  assert.ok(pageJs.indexOf('cacheExpire') >= 0, '包含缓存过期时间');
+  assert.ok(pageJs.indexOf('getStorageSync') >= 0, '使用本地缓存');
+  assert.ok(pageJs.indexOf('setStorageSync') >= 0, '写入本地缓存');
+});
+
+test('页面JS包含节点选择和日期选择逻辑', function() {
+  var pageJs = require('fs').readFileSync('./miniprogram/pages/almanac/index.js', 'utf8');
+  assert.ok(pageJs.indexOf('onSelectNode') >= 0, '包含节点选择方法');
+  assert.ok(pageJs.indexOf('onDateChange') >= 0, '包含日期变更方法');
+  assert.ok(pageJs.indexOf('onQuickDate') >= 0, '包含快捷日期方法');
+  assert.ok(pageJs.indexOf('onQuery') >= 0, '包含查询方法');
+});
+
 // ==================== 结果汇总 ====================
 console.log('\n' + '='.repeat(50));
 console.log('测试结果: ✅ ' + passed + ' 通过, ❌ ' + failed + ' 失败');

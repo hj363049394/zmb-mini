@@ -20,7 +20,8 @@
     "pages/knowledge/index",
     "pages/knowledge/detail",
     "pages/profile/edit",
-    "pages/budget/index"
+    "pages/budget/index",
+    "pages/almanac/index"
   ],
   "subpackages": [
     {

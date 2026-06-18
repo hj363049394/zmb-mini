@@ -1,0 +1,134 @@
+<view class="container">
+  <!-- 顶部装饰卡片 -->
+  <view class="header-card">
+    <view class="header-deco">🏮</view>
+    <view class="header-title">装修吉日查询</view>
+    <view class="header-desc">选择关键节点，查询吉时吉日\n为装修增添一份仪式感</view>
+  </view>
+
+  <!-- 节点选择 -->
+  <view class="card">
+    <view class="section-title">🎯 选择装修节点</view>
+    <view class="chip-group">
+      <view
+        wx:for="{{nodes}}"
+        wx:key="*this"
+        class="chip {{currentNode === item ? 'active' : ''}}"
+        data-node="{{item}}"
+        bindtap="onSelectNode"
+      >{{item}}</view>
+    </view>
+    <view class="node-hint">💡 {{nodeHint}}</view>
+  </view>
+
+  <!-- 日期选择 -->
+  <view class="card">
+    <view class="section-title">📅 选择日期</view>
+    <view class="date-row">
+      <view class="date-display">
+        <text class="date-text">{{displayDate}}</text>
+        <text class="date-week">{{weekDay}}</text>
+      </view>
+      <button class="query-btn" bindtap="onQuery" loading="{{loading}}">查询</button>
+    </view>
+    <view class="quick-dates">
+      <view class="quick-date" data-type="today" bindtap="onQuickDate">今天</view>
+      <view class="quick-date" data-type="tomorrow" bindtap="onQuickDate">明天</view>
+      <view class="quick-date" data-type="dayAfter" bindtap="onQuickDate">后天</view>
+      <picker mode="date" value="{{selectedDate}}" bindchange="onDateChange">
+        <view class="quick-date highlight">选日期</view>
+      </picker>
+    </view>
+  </view>
+
+  <!-- 查询结果 -->
+  <view class="card" wx:if="{{hasResult && result}}">
+    <view class="section-title">🔮 查询结果</view>
+
+    <!-- 日期信息 -->
+    <view class="result-date">
+      <view class="result-solar">{{result.solarDate}}</view>
+      <view class="result-lunar">{{result.lunarDate}} · {{result.ganZhi}}</view>
+      <view class="result-badge {{result.isAuspicious ? 'auspicious' : 'inauspicious'}}">
+        {{result.isAuspicious ? '✨ ' + currentNode + '吉日' : '⚠️ 非吉日'}}
+      </view>
+    </view>
+
+    <!-- 宜 -->
+    <view class="yi-section">
+      <view class="yi-title">✅ 宜</view>
+      <view class="tag-group">
+        <view
+          wx:for="{{result.yi}}"
+          wx:key="*this"
+          class="tag {{result.focusItems.indexOf(item) >= 0 ? 'focus' : ''}}"
+        >{{item}}</view>
+      </view>
+      <view class="focus-hint" wx:if="{{result.focusItems.length > 0}}">
+        🎯 标记项为"{{currentNode}}"节点重点关注
+      </view>
+    </view>
+
+    <!-- 忌 -->
+    <view class="ji-section">
+      <view class="ji-title">❌ 忌</view>
+      <view class="tag-group">
+        <view
+          wx:for="{{result.ji}}"
+          wx:key="*this"
+          class="tag ji-tag"
+        >{{item}}</view>
+      </view>
+    </view>
+
+    <!-- 吉时 -->
+    <view class="jishi-section">
+      <view class="jishi-title">🕐 推荐吉时</view>
+      <view class="jishi-list">
+        <view
+          wx:for="{{result.jiShi}}"
+          wx:key="name"
+          class="jishi-item"
+        >
+          <text class="jishi-icon">{{item.icon}}</text>
+          <view class="jishi-info">
+            <view class="jishi-name">{{item.name}}</view>
+            <view class="jishi-range">{{item.range}}</view>
+          </view>
+          <view class="jishi-label {{item.isBest ? 'best' : ''}}">{{item.label}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 无结果提示 -->
+  <view class="card no-result" wx:if="{{!hasResult && !loading}}">
+    <view class="no-result-text">选择日期和节点后点击查询</view>
+  </view>
+
+  <!-- 近期吉日推荐 -->
+  <view class="card" wx:if="{{recentDays.length > 0}}">
+    <view class="section-title">📆 近期{{currentNode}}吉日</view>
+    <view class="recent-list">
+      <view
+        wx:for="{{recentDays}}"
+        wx:key="date"
+        class="recent-item"
+      >
+        <view class="recent-left">
+          <view class="recent-date">{{item.date}}</view>
+          <view class="recent-lunar">{{item.lunarDate}}</view>
+        </view>
+        <view class="recent-right">
+          <view class="recent-yi">宜{{item.matched[0]}}{{item.matched[1] ? '·' + item.matched[1] : ''}}</view>
+          <view class="recent-time">{{item.bestTime}}最佳</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 免责声明 -->
+  <view class="disclaimer">
+    ⚠️ 以上信息仅供参考娱乐，请结合实际情况安排施工\n数据来源：传统黄历
+  </view>
+</view>

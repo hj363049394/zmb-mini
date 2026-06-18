@@ -107,8 +107,7 @@
         <text class="menu-label">我的吐槽</text>
         <text class="menu-arrow">›</text>
       </view>
-      <view class="menu-item disabled" bindtap="onComingSoon">
-        <view class="coming-soon-tag-inline">🔜V1.2</view>
+      <view class="menu-item" bindtap="onAlmanac">
         <text class="menu-icon">🕐</text>
         <text class="menu-label">吉时查询</text>
         <text class="menu-arrow">›</text>
