@@ -893,5 +893,330 @@ module.exports = {
         reference_images: []
       }
     ]
+  },
+
+  // ===== 局部装修专属工种 =====
+  "局部拆除": {
+    icon: "🔨",
+    summary: "局部装修拆除需精准，避免破坏非施工区域",
+    items: [
+      {
+        id: "pcc_01",
+        name: "拆除范围准确无多拆",
+        desc: "仅拆除改造范围内的瓷砖、洁具、橱柜等，不得超出约定范围",
+        priority: "core",
+        why_core: "多拆会增加修复成本，破坏不需要改造的区域",
+        inspect_method: "对照施工图纸逐项确认拆除范围，标记保留区域",
+        common_problem: "施工方为图方便扩大拆除范围，导致额外修复费用"
+      },
+      {
+        id: "pcc_02",
+        name: "承重墙和结构未破坏",
+        desc: "拆除过程中不得破坏承重墙、梁、柱等结构构件",
+        priority: "core",
+        why_core: "破坏承重结构影响整栋楼安全，属违法行为",
+        inspect_method: "对照原始户型图确认承重墙位置，检查拆除区域是否有结构损伤",
+        common_problem: "误拆承重墙或承重墙开洞过大"
+      },
+      {
+        id: "pcc_03",
+        name: "管线保护完好",
+        desc: "拆除时需保护保留的水管、电线、燃气管线",
+        priority: "core",
+        why_core: "管线损坏会导致漏水、停电、燃气泄漏等安全隐患",
+        inspect_method: "拆除后检查保留管线是否完好，水压和电路是否正常",
+        common_problem: "野蛮施工导致暗管破裂，后期才发现漏水"
+      },
+      {
+        id: "pcc_04",
+        name: "垃圾及时清运",
+        desc: "拆除垃圾每日清运或集中堆放指定位置，不占用公共区域",
+        priority: "normal",
+        why_core: "",
+        inspect_method: "检查楼道和公共区域无堆放建筑垃圾",
+        common_problem: "垃圾长期堆放影响邻里关系，物业可能罚款"
+      },
+      {
+        id: "pcc_05",
+        name: "下水管道保护到位",
+        desc: "拆除前封堵所有下水口，防止碎渣掉入造成堵塞",
+        priority: "core",
+        why_core: "碎渣掉入下水管道会导致严重堵塞，维修成本极高",
+        inspect_method: "拆除前确认下水口已封堵，拆除后检查管道通畅",
+        common_problem: "未封堵下水口，瓷砖碎渣掉入导致管道堵塞"
+      }
+    ]
+  },
+  "成品保护": {
+    icon: "🛡️",
+    summary: "局部装修必须做好成品保护，避免施工损坏已装修区域",
+    items: [
+      {
+        id: "pbh_01",
+        name: "地面保护膜铺设完整",
+        desc: "非施工区域地面铺设专用保护膜，覆盖到位无遗漏",
+        priority: "core",
+        why_core: "地面未保护会被砂石划伤、重物砸坏，修复成本远高于保护成本",
+        inspect_method: "检查所有非施工区域地面是否覆盖保护膜，接缝处是否用胶带密封",
+        common_problem: "只铺了部分区域，过道和门口遗漏"
+      },
+      {
+        id: "pbh_02",
+        name: "门窗和家具贴保护膜",
+        desc: "施工区域附近的门窗、家具、柜体贴保护膜",
+        priority: "core",
+        why_core: "拆除和施工产生的灰尘和碎渣会划伤门窗和家具表面",
+        inspect_method: "检查施工区域2米范围内的门窗和家具是否贴保护膜",
+        common_problem: "只保护了大门，忽略了室内门和窗户"
+      },
+      {
+        id: "pbh_03",
+        name: "下水口已封堵",
+        desc: "所有非施工区域下水口用专用盖或胶带封堵",
+        priority: "core",
+        why_core: "施工碎渣掉入下水管道会造成严重堵塞",
+        inspect_method: "逐个检查下水口是否封堵严实",
+        common_problem: "地漏和洗手盆下水口未封堵"
+      },
+      {
+        id: "pbh_04",
+        name: "开关面板保护到位",
+        desc: "非施工区域的开关插座面板用保护膜覆盖",
+        priority: "normal",
+        why_core: "",
+        inspect_method: "检查面板是否被保护膜覆盖，无灰尘进入",
+        common_problem: "面板缝隙进灰导致接触不良"
+      }
+    ]
+  },
+
+  // ===== 精装房改造专属工种 =====
+  "原有设施评估": {
+    icon: "🔍",
+    summary: "精装房改造前必须全面评估原有设施状况，确定改造范围",
+    items: [
+      {
+        id: "lpg_01",
+        name: "墙面空鼓检测",
+        desc: "用空鼓锤敲击所有墙面，标记空鼓位置",
+        priority: "core",
+        why_core: "空鼓墙面直接刷漆或贴墙纸会脱落，必须先处理",
+        inspect_method: "用空鼓锤逐面敲击，空鼓声音清脆，正常声音沉闷",
+        common_problem: "开发商交付的精装房空鼓率普遍偏高，需全部标记处理"
+      },
+      {
+        id: "lpg_02",
+        name: "门窗密封性检查",
+        desc: "检查所有门窗的密封条、五金件和开关顺畅度",
+        priority: "core",
+        why_core: "密封性差的门窗隔音隔热差，雨天可能渗水",
+        inspect_method: "关闭门窗后用纸条测试密封性，开关是否顺畅无异响",
+        common_problem: "密封条老化或安装不到位，推拉门轨道不顺畅"
+      },
+      {
+        id: "lpg_03",
+        name: "水电设施检查",
+        desc: "检查所有开关插座、水龙头、下水是否正常",
+        priority: "core",
+        why_core: "水电问题是安全隐患，改造前必须确认现状",
+        inspect_method: "逐个测试开关插座，检查水压和排水速度",
+        common_problem: "部分插座无地线，水压不足，下水缓慢"
+      },
+      {
+        id: "lpg_04",
+        name: "防水状况检查",
+        desc: "检查卫生间、厨房、阳台的防水状况",
+        priority: "core",
+        why_core: "原有防水可能不达标，改造前需确认是否需要重做",
+        inspect_method: "检查墙角和管根有无渗水痕迹，必要时做闭水试验",
+        common_problem: "精装房防水层薄，闭水试验可能不合格"
+      },
+      {
+        id: "lpg_05",
+        name: "墙面平整度检测",
+        desc: "用靠尺检测墙面平整度和垂直度",
+        priority: "normal",
+        why_core: "",
+        inspect_method: "2米靠尺检测，平整度误差≤3mm",
+        common_problem: "精装房墙面平整度不达标，影响后续刷漆效果"
+      },
+      {
+        id: "lpg_06",
+        name: "记录需改造项目清单",
+        desc: "将所有需要改造的项目整理成清单，作为施工依据",
+        priority: "core",
+        why_core: "明确的改造清单避免施工遗漏和增项纠纷",
+        inspect_method: "清单应包含项目名称、改造内容、预算和工期",
+        common_problem: "口头约定改造范围，后期增项不断"
+      }
+    ]
+  },
+  "墙面翻新": {
+    icon: "🖌️",
+    summary: "精装房墙面翻新需处理好基层，确保新涂层附着牢固",
+    items: [
+      {
+        id: "lqm_01",
+        name: "基层处理到位",
+        desc: "铲除松动涂层，打磨光滑，修补裂缝和孔洞",
+        priority: "core",
+        why_core: "基层不处理好，新涂层会起皮脱落",
+        inspect_method: "手摸墙面无粉化，目测无裂缝和孔洞",
+        common_problem: "直接在旧漆面上刷漆，未做基层处理导致起皮"
+      },
+      {
+        id: "lqm_02",
+        name: "底漆涂刷均匀",
+        desc: "涂刷一遍底漆，覆盖均匀无遗漏",
+        priority: "core",
+        why_core: "底漆封闭碱性，增强面漆附着力，不刷底漆面漆易脱落",
+        inspect_method: "墙面颜色均匀，无透底现象",
+        common_problem: "为省成本不刷底漆，或底漆兑水过多"
+      },
+      {
+        id: "lqm_03",
+        name: "面漆颜色均匀无色差",
+        desc: "面漆涂刷两遍，颜色一致无流挂",
+        priority: "core",
+        why_core: "色差和流挂影响美观，修复困难",
+        inspect_method: "侧面观察墙面颜色是否均匀，近距离检查有无流挂",
+        common_problem: "不同批次漆有色差，涂刷不均匀"
+      },
+      {
+        id: "lqm_04",
+        name: "墙纸无气泡无翘边",
+        desc: "墙纸铺贴平整，接缝严密，无气泡和翘边",
+        priority: "core",
+        why_core: "气泡和翘边是墙纸最常见问题，影响美观和使用寿命",
+        inspect_method: "近距离检查墙纸表面和接缝，用手摸是否平整",
+        common_problem: "胶水涂刷不均匀导致气泡，边角未压实导致翘边"
+      },
+      {
+        id: "lqm_05",
+        name: "成品保护恢复",
+        desc: "施工完成后清理保护膜，恢复原有设施",
+        priority: "normal",
+        why_core: "",
+        inspect_method: "检查地面、家具、开关面板无漆渍",
+        common_problem: "漆渍溅到地板和家具上难以清理"
+      }
+    ]
+  },
+  "灯具更换": {
+    icon: "💡",
+    summary: "精装房更换灯具需确保电路安全和安装牢固",
+    items: [
+      {
+        id: "ldj_01",
+        name: "电路负荷匹配",
+        desc: "新灯具功率不超过原线路负荷能力",
+        priority: "core",
+        why_core: "超负荷使用会导致线路过热，存在火灾隐患",
+        inspect_method: "确认新灯具总功率≤原开关和线路额定功率",
+        common_problem: "多个大功率灯具共用一个回路导致跳闸"
+      },
+      {
+        id: "ldj_02",
+        name: "安装牢固无松动",
+        desc: "灯具安装牢固，吊灯需用膨胀螺栓固定",
+        priority: "core",
+        why_core: "灯具掉落可能造成人身伤害",
+        inspect_method: "用手轻摇灯具检查是否牢固，吊灯检查固定方式",
+        common_problem: "直接用自攻螺丝固定在石膏板上，承重不够"
+      },
+      {
+        id: "ldj_03",
+        name: "开关面板匹配",
+        desc: "更换的开关面板与灯具控制方式匹配",
+        priority: "normal",
+        why_core: "",
+        inspect_method: "测试每个开关对应的灯具是否正确，双控是否正常",
+        common_problem: "双控开关接错线导致控制混乱"
+      }
+    ]
+  },
+  "卫浴更换": {
+    icon: "🚿",
+    summary: "精装房更换卫浴需确保水路连接和排水畅通",
+    items: [
+      {
+        id: "lwy_01",
+        name: "水路连接无渗漏",
+        desc: "花洒、龙头、角阀连接处无渗漏",
+        priority: "core",
+        why_core: "渗漏会导致墙面发霉和楼下漏水，维修成本极高",
+        inspect_method: "安装后开最大水压运行10分钟，检查所有连接处",
+        common_problem: "角阀未拧紧或生料带缠绕不够导致慢渗"
+      },
+      {
+        id: "lwy_02",
+        name: "排水顺畅无堵塞",
+        desc: "马桶、台盆、地漏排水顺畅",
+        priority: "core",
+        why_core: "排水不畅影响日常使用，严重时需要拆改",
+        inspect_method: "同时打开所有水龙头测试排水速度，马桶连续冲水3次",
+        common_problem: "马桶移位后排水坡度不够导致堵塞"
+      },
+      {
+        id: "lwy_03",
+        name: "安装位置准确",
+        desc: "卫浴设备安装位置与设计方案一致",
+        priority: "normal",
+        why_core: "",
+        inspect_method: "对照设计图检查设备位置、高度和间距",
+        common_problem: "马桶坑距不对导致安装后缝隙大"
+      },
+      {
+        id: "lwy_04",
+        name: "防水完整无破坏",
+        desc: "更换卫浴未破坏原有防水层，管根处补刷防水",
+        priority: "core",
+        why_core: "管根是防水最薄弱的环节，破坏后极易渗漏",
+        inspect_method: "检查管根和墙角防水是否完整，必要时做闭水试验",
+        common_problem: "更换马桶时破坏了管根防水，未补做导致渗漏"
+      }
+    ]
+  },
+  "家具选购": {
+    icon: "🪑",
+    summary: "精装房家具选购需关注尺寸匹配、材质环保和安装质量",
+    items: [
+      {
+        id: "ljj_01",
+        name: "尺寸与空间匹配",
+        desc: "家具尺寸与房间空间匹配，预留足够的活动空间",
+        priority: "core",
+        why_core: "尺寸不合适会导致空间拥挤或功能缺失，退换成本高",
+        inspect_method: "对照户型图和实际测量确认家具尺寸，预留≥60cm通道",
+        common_problem: "只看展厅效果未考虑实际空间，买回来放不下"
+      },
+      {
+        id: "ljj_02",
+        name: "材质与样品一致",
+        desc: "收到的家具材质、颜色与展厅样品或图片一致",
+        priority: "core",
+        why_core: "货不对板是家具消费最常见的问题",
+        inspect_method: "对比订单描述和实物，检查材质标识和检测报告",
+        common_problem: "展厅展示实木，交付为板材贴皮"
+      },
+      {
+        id: "ljj_03",
+        name: "安装牢固无损坏",
+        desc: "家具安装牢固，五金件齐全，无磕碰划伤",
+        priority: "core",
+        why_core: "安装不牢固影响使用寿命，损坏影响美观",
+        inspect_method: "检查所有连接件是否拧紧，抽屉和门板是否顺畅，表面无划痕",
+        common_problem: "安装师傅赶工导致螺丝未拧紧，搬运时磕碰"
+      },
+      {
+        id: "ljj_04",
+        name: "环保达标无异味",
+        desc: "家具甲醛释放量符合国标，无明显刺鼻气味",
+        priority: "core",
+        why_core: "甲醛超标严重影响健康，尤其对儿童和老人",
+        inspect_method: "闻是否有刺鼻气味，要求商家提供环保检测报告",
+        common_problem: "新家具甲醛超标，需要长时间通风才能使用"
+      }
+    ]
   }
 };

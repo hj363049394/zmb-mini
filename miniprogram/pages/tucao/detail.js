@@ -187,17 +187,44 @@ Page({
 
   doSubmitReply: function(content, nickname, avatarUrl) {
     var that = this
-    db.collection('tucao_replies').add({
-      data: {
-        postId: that.data.postId,
+
+    // 内容安全检测
+    var openid = getApp().globalData.openid || ''
+    var checkPromise
+    if (openid && openid !== 'local_dev_user') {
+      checkPromise = getApp().callCloudFunction('contentCheck', {
         content: content,
-        usefulCount: 0,
-        authorNickname: nickname,
-        authorAvatar: avatarUrl,
-        status: 'normal',
-        createTime: Date.now()
+        scene: 2,
+        openid: openid
+      })
+    } else {
+      checkPromise = Promise.resolve({ code: 0 })
+    }
+
+    checkPromise.then(function(checkResult) {
+      if (checkResult && checkResult.code === 1) {
+        wx.showModal({
+          title: '内容审核未通过',
+          content: checkResult.msg || '内容包含违规信息，请修改后重新发布',
+          showCancel: false
+        })
+        return
       }
+
+      return db.collection('tucao_replies').add({
+        data: {
+          postId: that.data.postId,
+          content: content,
+          usefulCount: 0,
+          authorNickname: nickname,
+          authorAvatar: avatarUrl,
+          status: 'normal',
+          createTime: Date.now()
+        }
+      })
     }).then(function() {
+      if (!arguments.length) return // 内容检测未通过
+
       // 更新回复数
       db.collection('tucao_posts').doc(that.data.postId).update({
         data: { replyCount: db.command.inc(1) }

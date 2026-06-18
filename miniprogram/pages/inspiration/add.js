@@ -19,7 +19,8 @@ Page({
   },
 
   initStageOptions: function() {
-    var stages = stagesData.stages;
+    var type = wx.getStorageSync('decoration_type') || 'rough';
+    var stages = stagesData.getStages(type);
     var options = [];
     for (var i = 0; i < stages.length; i++) {
       var subs = stages[i].sub_stages;

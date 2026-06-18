@@ -11,6 +11,8 @@ Page({
       { key: 'other', name: '其他' }
     ],
     stages: ['拆改', '水电', '瓦工', '木工', '油工', '安装'],
+    partialStages: ['局部拆除', '水电', '防水', '瓦工', '安装'],
+    luxuryStages: ['墙面翻新', '灯具更换', '卫浴更换', '软装'],
     selectedCategory: '',
     selectedStage: '',
     content: '',
@@ -20,6 +22,18 @@ Page({
     images: [],
     isAnonymous: true,
     submitting: false
+  },
+
+  onLoad: function() {
+    // 根据装修类型动态设置阶段选项
+    var decorationType = wx.getStorageSync('decoration_type') || 'rough';
+    var stages = this.data.stages;
+    if (decorationType === 'partial') {
+      stages = this.data.partialStages;
+    } else if (decorationType === 'luxury') {
+      stages = this.data.luxuryStages;
+    }
+    this.setData({ stages: stages });
   },
 
   selectCategory: function(e) {
@@ -79,37 +93,67 @@ Page({
 
     that.setData({ submitting: true })
 
-    // 获取用户资料：优先本地，其次云端
+    // 内容安全检测
     var openid = getApp().globalData.openid || ''
-    var localProfile = wx.getStorageSync('userProfile') || {}
+    var checkContent = that.data.content.trim()
+    if (that.data.advice && that.data.advice.trim()) {
+      checkContent = checkContent + ' ' + that.data.advice.trim()
+    }
 
-    var profilePromise
-    if (localProfile.nickName && localProfile.nickName !== '装修小白') {
-      // 本地已有昵称，直接使用
-      profilePromise = Promise.resolve({
-        data: [{ nickName: localProfile.nickName, avatarUrl: localProfile.avatarUrl || '' }]
+    var checkPromise
+    if (openid && openid !== 'local_dev_user') {
+      checkPromise = getApp().callCloudFunction('contentCheck', {
+        content: checkContent,
+        scene: 2,
+        openid: openid
       })
-    } else if (openid && openid !== 'local_dev_user') {
-      // 本地没有，查云端
-      profilePromise = db.collection('users').where({ _openid: openid }).get()
     } else {
-      profilePromise = Promise.resolve({ data: [] })
+      checkPromise = Promise.resolve({ code: 0 })
     }
 
-    // 上传图片
-    var uploadPromises = []
-    if (that.data.images.length > 0) {
-      that.data.images.forEach(function(imgPath) {
-        uploadPromises.push(
-          wx.cloud.uploadFile({
-            cloudPath: 'tucao/' + Date.now() + '_' + Math.random().toString(36).substr(2, 9) + '.jpg',
-            filePath: imgPath
-          }).then(res => res.fileID)
-        )
-      })
-    }
+    checkPromise.then(function(checkResult) {
+      if (checkResult && checkResult.code === 1) {
+        // 内容违规
+        wx.showModal({
+          title: '内容审核未通过',
+          content: checkResult.msg || '内容包含违规信息，请修改后重新发布',
+          showCancel: false
+        })
+        that.setData({ submitting: false })
+        return
+      }
 
-    Promise.all([profilePromise, Promise.all(uploadPromises)]).then(function(results) {
+      // 获取用户资料：优先本地，其次云端
+      var localProfile = wx.getStorageSync('userProfile') || {}
+
+      var profilePromise
+      if (localProfile.nickName && localProfile.nickName !== '装修小白') {
+        profilePromise = Promise.resolve({
+          data: [{ nickName: localProfile.nickName, avatarUrl: localProfile.avatarUrl || '' }]
+        })
+      } else if (openid && openid !== 'local_dev_user') {
+        profilePromise = db.collection('users').where({ _openid: openid }).get()
+      } else {
+        profilePromise = Promise.resolve({ data: [] })
+      }
+
+      // 上传图片
+      var uploadPromises = []
+      if (that.data.images.length > 0) {
+        that.data.images.forEach(function(imgPath) {
+          uploadPromises.push(
+            wx.cloud.uploadFile({
+              cloudPath: 'tucao/' + Date.now() + '_' + Math.random().toString(36).substr(2, 9) + '.jpg',
+              filePath: imgPath
+            }).then(res => res.fileID)
+          )
+        })
+      }
+
+      return Promise.all([profilePromise, Promise.all(uploadPromises)])
+    }).then(function(results) {
+      if (!results) return // 内容检测未通过时 results 为 undefined
+
       var profileData = results[0]
       var fileIDs = results[1]
 
@@ -137,6 +181,7 @@ Page({
 
       return db.collection('tucao_posts').add({ data: postData })
     }).then(function() {
+      if (!arguments.length) return // 内容检测未通过
       wx.showToast({ title: '发布成功', icon: 'success' })
       setTimeout(function() {
         wx.navigateBack()

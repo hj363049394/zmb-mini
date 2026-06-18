@@ -20,18 +20,18 @@ module.exports = {
       name: '局部装修',
       icon: '🔧',
       desc: '只翻新厨房/卫生间等局部空间',
-      mvp: false
+      mvp: true
     },
     {
       id: 'luxury',
       name: '精装房改造',
       icon: '✨',
       desc: '已精装，只需局部改造和软装',
-      mvp: false
+      mvp: true
     }
   ],
 
-  // 5大阶段定义
+  // 5大阶段定义（毛坯房/二手房通用）
   stages: [
     {
       id: 'stage_1',
@@ -95,12 +95,89 @@ module.exports = {
     }
   ],
 
+  // 局部装修阶段定义
+  partialStages: [
+    {
+      id: 'stage_1',
+      name: '前期准备',
+      icon: '📋',
+      order: 1,
+      sub_stages: [
+        { id: 'sub_p_kj', name: '空间选择', icon: '🏠', optional: false, desc: '选择需要装修的空间（厨房/卫生间/阳台等）' },
+        { id: 'sub_p_fa', name: '方案确认', icon: '📐', optional: false },
+        { id: 'sub_p_bh', name: '成品保护', icon: '🛡️', optional: false, desc: '保护未施工区域的成品和地面' },
+        { id: 'sub_wy', name: '物业报备', icon: '📝', optional: false }
+      ]
+    },
+    {
+      id: 'stage_2',
+      name: '局部施工',
+      icon: '🏗️',
+      order: 2,
+      sub_stages: [
+        { id: 'sub_p_cc', name: '局部拆除', icon: '🔨', optional: true, desc: '如需拆除原有瓷砖/洁具等' },
+        { id: 'sub_sd', name: '水电', icon: '💡', optional: false, desc: '局部水电改造，点位调整' },
+        { id: 'sub_fs', name: '防水', icon: '🚿', optional: false, desc: '卫生间/厨房防水必做' },
+        { id: 'sub_wg', name: '瓦工', icon: '🧱', optional: false, desc: '局部贴砖' }
+      ]
+    },
+    {
+      id: 'stage_3',
+      name: '安装收尾',
+      icon: '🔧',
+      order: 3,
+      sub_stages: [
+        { id: 'sub_cg', name: '橱柜安装', icon: '🗄️', optional: true, desc: '厨房翻新时必选' },
+        { id: 'sub_wy', name: '卫浴安装', icon: '🚿', optional: true, desc: '卫生间翻新时必选' },
+        { id: 'sub_dj', name: '灯具安装', icon: '💡', optional: true },
+        { id: 'sub_cl', name: '窗帘安装', icon: '🪟', optional: true },
+        { id: 'sub_bj', name: '保洁', icon: '🧹', optional: false }
+      ]
+    }
+  ],
+
+  // 精装房改造阶段定义
+  luxuryStages: [
+    {
+      id: 'stage_1',
+      name: '前期准备',
+      icon: '📋',
+      order: 1,
+      sub_stages: [
+        { id: 'sub_l_pg', name: '原有设施评估', icon: '🔍', optional: false, desc: '检查精装房原有设施状况' },
+        { id: 'sub_sj', name: '改造方案确认', icon: '📐', optional: false, desc: '确认改造范围和软装方案' }
+      ]
+    },
+    {
+      id: 'stage_2',
+      name: '局部改造',
+      icon: '🔧',
+      order: 2,
+      sub_stages: [
+        { id: 'sub_l_qm', name: '墙面翻新', icon: '🖌️', optional: true, desc: '如需刷漆改色或墙纸更换' },
+        { id: 'sub_dj', name: '灯具更换', icon: '💡', optional: true, desc: '更换灯具/开关面板' },
+        { id: 'sub_wy', name: '卫浴更换', icon: '🚿', optional: true, desc: '更换花洒/马桶/台盆等' }
+      ]
+    },
+    {
+      id: 'stage_3',
+      name: '软装搭配',
+      icon: '🛋️',
+      order: 3,
+      sub_stages: [
+        { id: 'sub_l_jj', name: '家具选购', icon: '🪑', optional: false },
+        { id: 'sub_cl', name: '窗帘安装', icon: '🪟', optional: false },
+        { id: 'sub_rz', name: '软装布置', icon: '🎨', optional: false, desc: '挂画/绿植/摆件/地毯等' },
+        { id: 'sub_bj', name: '保洁', icon: '🧹', optional: false }
+      ]
+    }
+  ],
+
   // 获取指定装修类型的阶段配置
   getStages: function(type) {
-    var allStages = this.stages;
     if (type === 'rough') {
       // 毛坯房：移除second_only的子阶段
-      return allStages.map(function(stage) {
+      return this.stages.map(function(stage) {
         return Object.assign({}, stage, {
           sub_stages: stage.sub_stages.filter(function(sub) {
             return !sub.second_only;
@@ -109,7 +186,7 @@ module.exports = {
       });
     } else if (type === 'second') {
       // 二手房：全部子阶段保留，second_only的变为必选或可选
-      return allStages.map(function(stage) {
+      return this.stages.map(function(stage) {
         return Object.assign({}, stage, {
           sub_stages: stage.sub_stages.map(function(sub) {
             if (sub.second_only && sub.second_required) {
@@ -119,7 +196,13 @@ module.exports = {
           })
         });
       });
+    } else if (type === 'partial') {
+      // 局部装修：使用独立的3阶段流程
+      return this.partialStages;
+    } else if (type === 'luxury') {
+      // 精装房改造：使用独立的3阶段流程
+      return this.luxuryStages;
     }
-    return allStages;
+    return this.stages;
   }
 };

@@ -35,13 +35,6 @@ Page({
   selectType: function (e) {
     var type = e.currentTarget.dataset.type;
     var typeItem = stagesData.types.find(function (t) { return t.id === type; });
-    if (!typeItem.mvp) {
-      wx.showToast({
-        title: '该类型将在后续版本支持',
-        icon: 'none'
-      });
-      return;
-    }
     this.setData({
       selectedType: type,
       selectedTypeName: typeItem.name,

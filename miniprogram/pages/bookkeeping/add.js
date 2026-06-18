@@ -2,6 +2,8 @@ Page({
   data: {
     amount: "",
     categories: ["主材", "辅材", "人工", "其他"],
+    partialCategories: ["主材", "辅材", "人工", "成品保护", "局部拆除", "其他"],
+    luxuryCategories: ["家具", "软装", "家电", "智能家居", "人工", "其他"],
     selectedCategory: "主材",
     date: "",
     note: "",
@@ -18,7 +20,18 @@ Page({
       "-" +
       (day < 10 ? "0" + day : day);
 
-    this.setData({ date: dateStr });
+    // 根据装修类型动态设置分类
+    var decorationType = wx.getStorageSync('decoration_type') || 'rough';
+    var categories = this.data.categories;
+    var defaultCategory = '主材';
+    if (decorationType === 'partial') {
+      categories = this.data.partialCategories;
+    } else if (decorationType === 'luxury') {
+      categories = this.data.luxuryCategories;
+      defaultCategory = '家具';
+    }
+
+    this.setData({ date: dateStr, categories: categories, selectedCategory: defaultCategory });
   },
 
   onAmountInput: function (e) {

@@ -10,7 +10,7 @@
     <!-- 类型卡片网格 -->
     <view class="type-grid">
       <view
-        class="type-card {{item.mvp ? '' : 'disabled'}} {{selectedType === item.id ? 'selected' : ''}}"
+        class="type-card {{selectedType === item.id ? 'selected' : ''}}"
         wx:for="{{types}}"
         wx:key="id"
         data-type="{{item.id}}"
@@ -18,8 +18,8 @@
       >
         <text class="type-icon">{{item.icon}}</text>
         <text class="type-name">{{item.name}}</text>
-        <view class="type-badge {{item.mvp ? 'badge-mvp' : 'badge-later'}}">
-          <text class="badge-text">{{item.mvp ? '✅ MVP' : '🔜 V1.2'}}</text>
+        <view class="type-badge badge-mvp">
+          <text class="badge-text">✅ 可选</text>
         </view>
         <text class="type-desc">{{item.desc}}</text>
       </view>

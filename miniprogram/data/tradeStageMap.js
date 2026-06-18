@@ -199,6 +199,80 @@ module.exports = {
       subIndex: 2,
       hasChecklist: false,
       note: '暂无验收标准，V1.4待补充'
+    },
+
+    // ===== 局部装修专属工种 =====
+    {
+      trade: '局部拆除',
+      subId: 'sub_p_cc',
+      stageIndex: 1,
+      subIndex: 0,
+      hasChecklist: true,
+      itemCount: 5,
+      partialOnly: true,
+      note: '局部装修专属，拆除原有瓷砖/洁具等'
+    },
+    {
+      trade: '成品保护',
+      subId: 'sub_p_bh',
+      stageIndex: 0,
+      subIndex: 2,
+      hasChecklist: true,
+      itemCount: 4,
+      partialOnly: true,
+      note: '局部装修专属，保护未施工区域'
+    },
+
+    // ===== 精装房改造专属工种 =====
+    {
+      trade: '原有设施评估',
+      subId: 'sub_l_pg',
+      stageIndex: 0,
+      subIndex: 0,
+      hasChecklist: true,
+      itemCount: 6,
+      luxuryOnly: true,
+      note: '精装房专属，检查原有设施状况'
+    },
+    {
+      trade: '墙面翻新',
+      subId: 'sub_l_qm',
+      stageIndex: 1,
+      subIndex: 0,
+      hasChecklist: true,
+      itemCount: 5,
+      luxuryOnly: true,
+      note: '精装房专属，刷漆改色或墙纸更换'
+    },
+    {
+      trade: '灯具更换',
+      subId: 'sub_dj',
+      stageIndex: 1,
+      subIndex: 1,
+      hasChecklist: true,
+      itemCount: 3,
+      luxuryOnly: true,
+      note: '精装房专属，更换灯具/开关面板'
+    },
+    {
+      trade: '卫浴更换',
+      subId: 'sub_wy',
+      stageIndex: 1,
+      subIndex: 2,
+      hasChecklist: true,
+      itemCount: 4,
+      luxuryOnly: true,
+      note: '精装房专属，更换花洒/马桶/台盆等'
+    },
+    {
+      trade: '家具选购',
+      subId: 'sub_l_jj',
+      stageIndex: 2,
+      subIndex: 0,
+      hasChecklist: true,
+      itemCount: 4,
+      luxuryOnly: true,
+      note: '精装房专属，家具选购验收'
     }
   ],
 
@@ -225,15 +299,43 @@ module.exports = {
       var item = self.map[i];
       var trade = item.trade;
 
-      // second_only 的工种在毛坯房模式下隐藏
-      if (item.secondOnly && decorationType === 'rough') {
+      // second_only 的工种在毛坯房/局部/精装房模式下隐藏
+      if (item.secondOnly && decorationType !== 'second') {
         states[trade] = 'hidden';
         continue;
       }
 
+      // partialOnly 的工种仅在局部装修模式下显示
+      if (item.partialOnly && decorationType !== 'partial') {
+        states[trade] = 'hidden';
+        continue;
+      }
+
+      // luxuryOnly 的工种仅在精装房模式下显示
+      if (item.luxuryOnly && decorationType !== 'luxury') {
+        states[trade] = 'hidden';
+        continue;
+      }
+
+      // 局部装修/精装房：隐藏不适用的通用工种
+      if (decorationType === 'partial') {
+        // 局部装修不显示的工种
+        var partialHidden = ['前期准备', '拆改', '封窗', '木工', '油漆', '木门安装', '地板安装', '开关插座安装', '通风', '软装'];
+        if (partialHidden.indexOf(trade) !== -1) {
+          states[trade] = 'hidden';
+          continue;
+        }
+      } else if (decorationType === 'luxury') {
+        // 精装房不显示的工种
+        var luxuryHidden = ['前期准备', '拆改', '水电', '封窗', '防水', '瓦工', '木工', '油漆', '橱柜安装', '木门安装', '地板安装', '开关插座安装', '通风', '软装'];
+        if (luxuryHidden.indexOf(trade) !== -1) {
+          states[trade] = 'hidden';
+          continue;
+        }
+      }
+
       // 没有验收数据的工种标记为 no_data（显示但不可操作）
       if (!item.hasChecklist) {
-        // 收尾入住阶段的工种：如果还没到该阶段则locked，到了则available(但无数据)
         if (item.stageIndex < currentStageIndex) {
           states[trade] = 'completed_no_data';
         } else if (item.stageIndex === currentStageIndex) {
@@ -246,19 +348,14 @@ module.exports = {
 
       // 有验收数据的工种
       if (item.stageIndex < currentStageIndex) {
-        // 已过的大阶段 → 已完成
         states[trade] = 'completed';
       } else if (item.stageIndex === currentStageIndex) {
-        // 同一大阶段内
         if (item.subIndex <= currentSubIndex) {
-          // 当前或之前的位置 → 可用
           states[trade] = (item.subIndex === currentSubIndex) ? 'current' : 'available';
         } else {
-          // 同阶段内更后面的位置 → 可提前验收
           states[trade] = 'available';
         }
       } else {
-        // 后续大阶段 → 锁定
         states[trade] = 'locked';
       }
     }
@@ -297,10 +394,18 @@ module.exports = {
    */
   getAvailableTrades: function(decorationType) {
     var result = [];
+    // 局部装修/精装房模式下不适用的通用工种
+    var partialHidden = ['前期准备', '拆改', '封窗', '木工', '油漆', '木门安装', '地板安装', '开关插座安装', '通风', '软装'];
+    var luxuryHidden = ['前期准备', '拆改', '水电', '封窗', '防水', '瓦工', '木工', '油漆', '橱柜安装', '木门安装', '地板安装', '开关插座安装', '通风', '软装'];
+
     for (var i = 0; i < this.map.length; i++) {
       var item = this.map[i];
-      // 过滤掉 hidden 和 no_data 的工种
-      if (item.secondOnly && decorationType === 'rough') continue;
+      // 过滤掉 hidden 的工种
+      if (item.secondOnly && decorationType !== 'second') continue;
+      if (item.partialOnly && decorationType !== 'partial') continue;
+      if (item.luxuryOnly && decorationType !== 'luxury') continue;
+      if (decorationType === 'partial' && partialHidden.indexOf(item.trade) !== -1) continue;
+      if (decorationType === 'luxury' && luxuryHidden.indexOf(item.trade) !== -1) continue;
       if (!item.hasChecklist) continue;
       result.push(item.trade);
     }

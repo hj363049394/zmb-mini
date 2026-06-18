@@ -7,7 +7,10 @@ Page({
     namePlaceholder: '请输入工人姓名',
     tradeLabel: '工种',
     tradeOptions: ['水电', '防水', '瓦工', '木工', '油漆', '安装', '其他'],
+    partialTradeOptions: ['水电', '防水', '瓦工', '局部拆除', '成品保护', '安装', '其他'],
+    luxuryTradeOptions: ['软装设计', '窗帘安装', '家具组装', '灯具更换', '卫浴更换', '其他'],
     merchantTradeOptions: ['瓷砖', '橱柜', '灯具', '卫浴', '门窗', '地板', '涂料', '其他'],
+    luxuryMerchantTradeOptions: ['家具', '窗帘', '灯具', '卫浴', '墙纸', '智能家居', '软装', '其他'],
     tradeIndex: -1,
     trade: '',
     phone: '',
@@ -22,6 +25,17 @@ Page({
   },
 
   onLoad: function(options) {
+    // 根据装修类型动态设置工种选项
+    var decorationType = wx.getStorageSync('decoration_type') || 'rough';
+    if (decorationType === 'partial') {
+      this.setData({ tradeOptions: this.data.partialTradeOptions });
+    } else if (decorationType === 'luxury') {
+      this.setData({
+        tradeOptions: this.data.luxuryTradeOptions,
+        merchantTradeOptions: this.data.luxuryMerchantTradeOptions
+      });
+    }
+
     if (options && options.type === 'merchant') {
       this.setData({
         type: 'merchant',
