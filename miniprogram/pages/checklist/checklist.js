@@ -22,6 +22,7 @@ Page({
     problemPhotos: {},
     problemRemarks: {},
     expandedId: '',
+    _lastDecorationType: '', // 用于检测装修类型变化
     summary: { passed: 0, problem: 0, uncertain: 0, unchecked: 0, checked: 0 },
     totalItems: 0,
     isPrepStage: false,
@@ -152,13 +153,15 @@ Page({
     this.setData({
       trades: displayTrades,
       tradeStates: tradeStates,
-      currentTrade: selectedTrade || '水电'
+      currentTrade: selectedTrade || '水电',
+      _lastDecorationType: decorationType
     });
   },
 
   /**
    * 刷新tab状态，并自动定位到当前进度对应的工种
    * 如果当前选中的工种已变为completed，自动切换到current/available的工种
+   * 如果装修类型发生变化，强制重新加载该类型的验收数据
    */
   refreshTabStatesAndTrade: function() {
     var decorationType = wx.getStorageSync('decoration_type') || 'rough';
@@ -168,6 +171,25 @@ Page({
     var tradeStates = tradeStageMap.getTradeStates(
       currentStageIndex, currentSubIndex, decorationType
     );
+
+    // 检测装修类型是否发生了变化
+    var typeChanged = (decorationType !== this.data._lastDecorationType);
+    if (typeChanged) {
+      // 装修类型变化：先保存旧数据，再清空并加载新类型数据
+      this.saveResults();
+      this.setData({
+        _lastDecorationType: decorationType,
+        results: {},
+        problemPhotos: {},
+        problemRemarks: {}
+      });
+      // 更新可用工种列表（不同类型工种不同）
+      this.initTradesAndStates(null);
+      this.loadChecklist();
+      this.restoreResults();
+      this.calcSummary();
+      return;
+    }
 
     var currentTrade = this.data.currentTrade;
     var needSwitch = false;
