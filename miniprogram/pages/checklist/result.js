@@ -147,6 +147,7 @@ Page({
       uncertain: this.data.uncertainStr,
     };
     wx.setStorageSync(typePrefix + "checkResults", allResults);
+    getApp().pushAllToCloud();
   },
 
   onTogglePassed: function () {

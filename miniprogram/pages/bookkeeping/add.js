@@ -99,6 +99,7 @@ Page({
       created_at: new Date().toISOString(),
     });
     wx.setStorageSync(typePrefix + "_bookkeepingRecords", records);
+    getApp().pushAllToCloud();
     wx.showToast({ title: "保存成功", icon: "success" });
     setTimeout(function () { wx.navigateBack(); }, 1500);
   },

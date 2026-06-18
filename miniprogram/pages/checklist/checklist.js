@@ -321,6 +321,7 @@ Page({
       problemRemarks: this.data.problemRemarks
     });
     wx.setStorageSync(prefix + 'checklist_results_' + trade, data);
+    getApp().pushAllToCloud();
   },
 
   switchMode: function(e) {
@@ -616,6 +617,7 @@ Page({
       report_date: this._formatDate(new Date())
     };
     wx.setStorageSync(prefix + 'latest_report', reportData);
+    getApp().pushAllToCloud();
 
     // 跳转到验收总结报告页
     wx.navigateTo({
@@ -689,6 +691,7 @@ Page({
       if (nextStageIdx < stages.length) {
         wx.setStorageSync('currentStageIndex', nextStageIdx);
         wx.setStorageSync('currentSubIndex', nextSubIdx);
+        getApp().pushAllToCloud();
       }
 
       // 同步到云端

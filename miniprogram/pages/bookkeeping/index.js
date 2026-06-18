@@ -70,6 +70,7 @@ Page({
         var data = { today: res.today, month: res.month, total: res.total };
         self.setData(data);
         wx.setStorageSync(typePrefix + "_bookkeepingSummary", data);
+        getApp().pushAllToCloud();
       }
     }).catch(function () {});
 

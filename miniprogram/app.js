@@ -25,6 +25,11 @@ App({
     this.login();
   },
 
+  onHide: function () {
+    // 切后台时自动推送数据到云端
+    this.pushAllToCloud();
+  },
+
   login: function () {
     var self = this;
     console.log("开始登录流程...");
@@ -80,66 +85,216 @@ App({
     });
   },
 
-  // 从云端拉取数据同步到本地（启动时调用）
+  // ========== 全量数据同步 ==========
+
+  // 从云端拉取全量数据到本地（启动时调用）
   pullCloudData: function () {
     var self = this;
     var openid = self.globalData.openid;
     if (!openid || openid === "local_dev_user") return;
 
-    self.callCloudFunction("progress", { action: "getAllData", openid: openid }).then(function (res) {
-      if (res && res.code === 200 && res.data) {
-        var cloudData = res.data;
-        // 云端数据覆盖本地（仅当云端有值时）
-        if (cloudData.decorationType !== undefined && cloudData.decorationType !== '') {
-          wx.setStorageSync('decoration_type', cloudData.decorationType);
+    // 判断本地是否有数据
+    var localHasData = !!wx.getStorageSync("decoration_type");
+
+    self.callCloudFunction("sync", { action: "pullAll" }).then(function (res) {
+      if (res.code !== 0 || !res.data) {
+        // 云端无数据，如果本地有数据则推送上去
+        if (localHasData) {
+          console.log("云端无数据，推送本地数据到云端");
+          self.pushAllToCloud();
         }
-        if (cloudData.currentStageIndex !== undefined) {
-          wx.setStorageSync('currentStageIndex', cloudData.currentStageIndex);
-        }
-        if (cloudData.currentSubIndex !== undefined) {
-          wx.setStorageSync('currentSubIndex', cloudData.currentSubIndex);
-        }
-        if (cloudData.progressStartDate) {
-          wx.setStorageSync('progress_start_date', cloudData.progressStartDate);
-        }
-        if (cloudData.prepCompletedItems) {
-          wx.setStorageSync('prep_completed_items', cloudData.prepCompletedItems);
-        }
-        if (cloudData.completedSubs) {
-          var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
-          wx.setStorageSync(typePrefix + '_completedSubs', cloudData.completedSubs);
-        }
-        console.log("云端数据已同步到本地");
+        return;
       }
+
+      var cloudDoc = res.data;
+
+      // 云端有数据：判断是否需要拉取
+      if (localHasData) {
+        // 本地和云端都有数据 → 云端优先（云端是上次同步的最新版本）
+        console.log("本地和云端都有数据，使用云端数据覆盖本地");
+      } else {
+        // 本地无数据，云端有数据 → 拉取（新设备场景）
+        console.log("本地无数据，从云端拉取");
+      }
+
+      self.applyCloudDataToLocal(cloudDoc);
     }).catch(function (err) {
       console.log("云端数据拉取失败，使用本地数据", err);
+      // 拉取失败时，如果本地有数据，尝试推送
+      if (localHasData) {
+        self.pushAllToCloud();
+      }
     });
   },
 
-  // 同步进度数据到云端（各页面调用）
-  syncProgressToCloud: function () {
+  // 将云端数据写入本地存储
+  applyCloudDataToLocal: function (cloudDoc) {
+    var globalData = cloudDoc.globalData || {};
+    var typeData = cloudDoc.typeData || {};
+
+    // 写入全局数据
+    if (globalData.decoration_type) {
+      wx.setStorageSync("decoration_type", globalData.decoration_type);
+    }
+    if (globalData.currentStageIndex !== undefined) {
+      wx.setStorageSync("currentStageIndex", globalData.currentStageIndex);
+    }
+    if (globalData.currentSubIndex !== undefined) {
+      wx.setStorageSync("currentSubIndex", globalData.currentSubIndex);
+    }
+    if (globalData.progress_start_date) {
+      wx.setStorageSync("progress_start_date", globalData.progress_start_date);
+    }
+    if (globalData.prep_completed_items) {
+      wx.setStorageSync("prep_completed_items", globalData.prep_completed_items);
+    }
+
+    // 写入各类型数据
+    var types = ["rough", "second", "partial", "luxury"];
+    for (var i = 0; i < types.length; i++) {
+      var type = types[i];
+      var td = typeData[type];
+      if (!td) continue;
+
+      if (td.completedSubs) {
+        wx.setStorageSync(type + "_completedSubs", td.completedSubs);
+      }
+      if (td.checkResults) {
+        wx.setStorageSync(type + "_checkResults", td.checkResults);
+      }
+      if (td.checklistResults) {
+        var trades = Object.keys(td.checklistResults);
+        for (var j = 0; j < trades.length; j++) {
+          wx.setStorageSync(type + "checklist_results_" + trades[j], td.checklistResults[trades[j]]);
+        }
+      }
+      if (td.latestReport) {
+        wx.setStorageSync(type + "latest_report", td.latestReport);
+      }
+      if (td.bookkeepingRecords) {
+        wx.setStorageSync(type + "_bookkeepingRecords", td.bookkeepingRecords);
+      }
+      if (td.bookkeepingSummary) {
+        wx.setStorageSync(type + "_bookkeepingSummary", td.bookkeepingSummary);
+      }
+      if (td.budgetData) {
+        wx.setStorageSync(type + "_budgetData", td.budgetData);
+      }
+      if (td.workers) {
+        wx.setStorageSync(type + "_workers", typeof td.workers === "string" ? td.workers : JSON.stringify(td.workers));
+      }
+      if (td.inspirations) {
+        wx.setStorageSync(type + "_inspirations", typeof td.inspirations === "string" ? td.inspirations : JSON.stringify(td.inspirations));
+      }
+    }
+
+    // 标记已同步
+    wx.setStorageSync("_last_cloud_sync", Date.now());
+    console.log("云端数据已同步到本地");
+  },
+
+  // 收集本地所有数据并推送到云端
+  pushAllToCloud: function () {
     var self = this;
     var openid = self.globalData.openid;
     if (!openid || openid === "local_dev_user") return;
+    if (self.globalData.cloudAvailable === false) return;
 
-    var data = {
-      decorationType: wx.getStorageSync('decoration_type') || '',
-      currentStageIndex: wx.getStorageSync('currentStageIndex') || 0,
-      currentSubIndex: wx.getStorageSync('currentSubIndex') || 0,
-      progressStartDate: wx.getStorageSync('progress_start_date') || '',
-      prepCompletedItems: wx.getStorageSync('prep_completed_items') || [],
-      completedSubs: wx.getStorageSync((wx.getStorageSync('decoration_type') || 'rough') + '_completedSubs') || []
-    };
+    var data = self.collectAllLocalData();
 
-    self.callCloudFunction("progress", {
-      action: "syncAllData",
-      openid: openid,
+    self.callCloudFunction("sync", {
+      action: "pushAll",
       data: data
     }).then(function (res) {
-      console.log("进度数据已同步到云端", res);
+      if (res.code === 0) {
+        wx.setStorageSync("_last_cloud_sync", Date.now());
+        console.log("全量数据已同步到云端");
+      }
     }).catch(function (err) {
-      console.log("进度数据同步失败", err);
+      console.log("全量数据同步失败", err);
     });
+  },
+
+  // 收集本地所有数据
+  collectAllLocalData: function () {
+    var globalData = {
+      decoration_type: wx.getStorageSync("decoration_type") || "",
+      currentStageIndex: wx.getStorageSync("currentStageIndex") || 0,
+      currentSubIndex: wx.getStorageSync("currentSubIndex") || 0,
+      progress_start_date: wx.getStorageSync("progress_start_date") || "",
+      prep_completed_items: wx.getStorageSync("prep_completed_items") || []
+    };
+
+    var typeData = {};
+    var types = ["rough", "second", "partial", "luxury"];
+
+    for (var i = 0; i < types.length; i++) {
+      var type = types[i];
+      var td = {};
+
+      var completedSubs = wx.getStorageSync(type + "_completedSubs");
+      if (completedSubs) td.completedSubs = completedSubs;
+
+      var checkResults = wx.getStorageSync(type + "_checkResults");
+      if (checkResults) td.checkResults = checkResults;
+
+      // 收集各工种的验收结果
+      var trades = ["水电", "防水", "瓦工", "木工", "油漆", "安装", "拆改", "保洁", "通风", "软装", "局部拆除", "成品保护", "原有设施评估", "墙面翻新", "灯具更换", "卫浴更换", "家具选购"];
+      var checklistResults = {};
+      var hasChecklist = false;
+      for (var j = 0; j < trades.length; j++) {
+        var cr = wx.getStorageSync(type + "checklist_results_" + trades[j]);
+        if (cr) {
+          checklistResults[trades[j]] = cr;
+          hasChecklist = true;
+        }
+      }
+      if (hasChecklist) td.checklistResults = checklistResults;
+
+      var latestReport = wx.getStorageSync(type + "latest_report");
+      if (latestReport) td.latestReport = latestReport;
+
+      var bookkeepingRecords = wx.getStorageSync(type + "_bookkeepingRecords");
+      if (bookkeepingRecords) td.bookkeepingRecords = bookkeepingRecords;
+
+      var bookkeepingSummary = wx.getStorageSync(type + "_bookkeepingSummary");
+      if (bookkeepingSummary) td.bookkeepingSummary = bookkeepingSummary;
+
+      var budgetData = wx.getStorageSync(type + "_budgetData");
+      if (budgetData) td.budgetData = budgetData;
+
+      var workers = wx.getStorageSync(type + "_workers");
+      if (workers) {
+        try {
+          td.workers = typeof workers === "string" ? JSON.parse(workers) : workers;
+        } catch (e) {
+          td.workers = workers;
+        }
+      }
+
+      var inspirations = wx.getStorageSync(type + "_inspirations");
+      if (inspirations) {
+        try {
+          td.inspirations = typeof inspirations === "string" ? JSON.parse(inspirations) : inspirations;
+        } catch (e) {
+          td.inspirations = inspirations;
+        }
+      }
+
+      if (Object.keys(td).length > 0) {
+        typeData[type] = td;
+      }
+    }
+
+    return {
+      globalData: globalData,
+      typeData: typeData
+    };
+  },
+
+  // 同步进度数据到云端（兼容旧调用，内部改为全量推送）
+  syncProgressToCloud: function () {
+    this.pushAllToCloud();
   },
 
   callCloudFunction: function (name, data) {

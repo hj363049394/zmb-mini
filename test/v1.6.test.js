@@ -531,6 +531,155 @@ test('页面JS包含节点选择和核心交互逻辑', function() {
   assert.ok(pageJs.indexOf('loadRecentDays') >= 0, '包含加载近期吉日方法');
 });
 
+// ==================== 测试组12: 全量数据云同步 ====================
+console.log('\n📦 测试组12: 全量数据云同步');
+
+test('云函数sync文件存在', function() {
+  var fs = require('fs');
+  assert.ok(fs.existsSync('./cloudfunctions/sync/index.js'), 'sync云函数JS存在');
+  assert.ok(fs.existsSync('./cloudfunctions/sync/package.json'), 'sync云函数package.json存在');
+});
+
+test('云函数sync支持pullAll/pushAll/hasData三个action', function() {
+  var syncCode = require('fs').readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  assert.ok(syncCode.indexOf('pullAll') >= 0, '支持pullAll');
+  assert.ok(syncCode.indexOf('pushAll') >= 0, '支持pushAll');
+  assert.ok(syncCode.indexOf('hasData') >= 0, '支持hasData');
+});
+
+test('云函数sync使用user_data集合', function() {
+  var syncCode = require('fs').readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  assert.ok(syncCode.indexOf('user_data') >= 0, '使用user_data集合');
+});
+
+test('云函数sync数据结构包含globalData和typeData', function() {
+  var syncCode = require('fs').readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  assert.ok(syncCode.indexOf('globalData') >= 0, '包含globalData');
+  assert.ok(syncCode.indexOf('typeData') >= 0, '包含typeData');
+});
+
+test('app.js包含onHide自动推送', function() {
+  var appCode = require('fs').readFileSync('./miniprogram/app.js', 'utf8');
+  assert.ok(appCode.indexOf('onHide') >= 0, '包含onHide');
+  assert.ok(appCode.indexOf('pushAllToCloud') >= 0, 'onHide中调用pushAllToCloud');
+});
+
+test('app.js包含pullCloudData全量拉取逻辑', function() {
+  var appCode = require('fs').readFileSync('./miniprogram/app.js', 'utf8');
+  assert.ok(appCode.indexOf('pullCloudData') >= 0, '包含pullCloudData');
+  assert.ok(appCode.indexOf('applyCloudDataToLocal') >= 0, '包含applyCloudDataToLocal');
+  assert.ok(appCode.indexOf('collectAllLocalData') >= 0, '包含collectAllLocalData');
+});
+
+test('app.js collectAllLocalData收集所有数据类型', function() {
+  var appCode = require('fs').readFileSync('./miniprogram/app.js', 'utf8');
+  // 全局数据
+  assert.ok(appCode.indexOf('decoration_type') >= 0, '收集decoration_type');
+  assert.ok(appCode.indexOf('currentStageIndex') >= 0, '收集currentStageIndex');
+  assert.ok(appCode.indexOf('currentSubIndex') >= 0, '收集currentSubIndex');
+  assert.ok(appCode.indexOf('progress_start_date') >= 0, '收集progress_start_date');
+  assert.ok(appCode.indexOf('prep_completed_items') >= 0, '收集prep_completed_items');
+  // 类型数据
+  assert.ok(appCode.indexOf('completedSubs') >= 0, '收集completedSubs');
+  assert.ok(appCode.indexOf('checkResults') >= 0, '收集checkResults');
+  assert.ok(appCode.indexOf('checklistResults') >= 0, '收集checklistResults');
+  assert.ok(appCode.indexOf('latestReport') >= 0, '收集latestReport');
+  assert.ok(appCode.indexOf('bookkeepingRecords') >= 0, '收集bookkeepingRecords');
+  assert.ok(appCode.indexOf('bookkeepingSummary') >= 0, '收集bookkeepingSummary');
+  assert.ok(appCode.indexOf('budgetData') >= 0, '收集budgetData');
+  assert.ok(appCode.indexOf('_workers') >= 0, '收集workers');
+  assert.ok(appCode.indexOf('_inspirations') >= 0, '收集inspirations');
+});
+
+test('app.js收集4种装修类型数据', function() {
+  var appCode = require('fs').readFileSync('./miniprogram/app.js', 'utf8');
+  assert.ok(appCode.indexOf('"rough"') >= 0 || appCode.indexOf("'rough'") >= 0, '包含rough类型');
+  assert.ok(appCode.indexOf('"second"') >= 0 || appCode.indexOf("'second'") >= 0, '包含second类型');
+  assert.ok(appCode.indexOf('"partial"') >= 0 || appCode.indexOf("'partial'") >= 0, '包含partial类型');
+  assert.ok(appCode.indexOf('"luxury"') >= 0 || appCode.indexOf("'luxury'") >= 0, '包含luxury类型');
+});
+
+test('app.js云端优先冲突策略', function() {
+  var appCode = require('fs').readFileSync('./miniprogram/app.js', 'utf8');
+  assert.ok(appCode.indexOf('云端优先') >= 0 || appCode.indexOf('云端数据覆盖本地') >= 0, '云端优先策略');
+  assert.ok(appCode.indexOf('localHasData') >= 0, '检测本地是否有数据');
+});
+
+test('app.js首次使用推送本地数据到云端', function() {
+  var appCode = require('fs').readFileSync('./miniprogram/app.js', 'utf8');
+  assert.ok(appCode.indexOf('云端无数据，推送本地数据到云端') >= 0, '云端无数据时推送本地');
+});
+
+test('所有数据修改页面都添加了pushAllToCloud调用', function() {
+  var fs = require('fs');
+  var pages = [
+    'miniprogram/pages/checklist/checklist.js',
+    'miniprogram/pages/checklist/result.js',
+    'miniprogram/pages/bookkeeping/add.js',
+    'miniprogram/pages/bookkeeping/index.js',
+    'miniprogram/pages/budget/index.js',
+    'miniprogram/pages/inspiration/add.js',
+    'miniprogram/pages/inspiration/index.js',
+    'miniprogram/pages/worker/add.js',
+    'miniprogram/pages/worker/detail.js',
+    'miniprogram/pages/progress/detail.js',
+    'miniprogram/pages/type-select/index.js'
+  ];
+  pages.forEach(function(page) {
+    var code = fs.readFileSync(page, 'utf8');
+    assert.ok(code.indexOf('pushAllToCloud') >= 0, page + ' 包含pushAllToCloud调用');
+  });
+});
+
+test('pushAllToCloud调用覆盖所有关键数据修改点', function() {
+  var fs = require('fs');
+  // checklist.js 应有3处调用（saveResults, generateReport, advanceProgress）
+  var checklistCode = fs.readFileSync('miniprogram/pages/checklist/checklist.js', 'utf8');
+  var checklistCount = (checklistCode.match(/pushAllToCloud/g) || []).length;
+  assert.ok(checklistCount >= 3, 'checklist.js至少3处pushAllToCloud调用，实际' + checklistCount);
+
+  // worker相关应有4处（add 2 + detail 2）
+  var workerAddCode = fs.readFileSync('miniprogram/pages/worker/add.js', 'utf8');
+  var workerDetailCode = fs.readFileSync('miniprogram/pages/worker/detail.js', 'utf8');
+  var workerCount = (workerAddCode.match(/pushAllToCloud/g) || []).length + (workerDetailCode.match(/pushAllToCloud/g) || []).length;
+  assert.ok(workerCount >= 4, 'worker页面至少4处调用，实际' + workerCount);
+
+  // inspiration相关应有4处（add 2 + index 2）
+  var inspAddCode = fs.readFileSync('miniprogram/pages/inspiration/add.js', 'utf8');
+  var inspIndexCode = fs.readFileSync('miniprogram/pages/inspiration/index.js', 'utf8');
+  var inspCount = (inspAddCode.match(/pushAllToCloud/g) || []).length + (inspIndexCode.match(/pushAllToCloud/g) || []).length;
+  assert.ok(inspCount >= 4, 'inspiration页面至少4处调用，实际' + inspCount);
+});
+
+test('syncProgressToCloud兼容旧调用', function() {
+  var appCode = require('fs').readFileSync('./miniprogram/app.js', 'utf8');
+  assert.ok(appCode.indexOf('syncProgressToCloud') >= 0, '保留syncProgressToCloud方法');
+  // 内部应调用pushAllToCloud
+  var syncIdx = appCode.indexOf('syncProgressToCloud');
+  var afterSync = appCode.substring(syncIdx, syncIdx + 200);
+  assert.ok(afterSync.indexOf('pushAllToCloud') >= 0, 'syncProgressToCloud内部调用pushAllToCloud');
+});
+
+test('applyCloudDataToLocal正确处理workers和inspirations的JSON序列化', function() {
+  var appCode = require('fs').readFileSync('./miniprogram/app.js', 'utf8');
+  // 写入时需要将数组转为JSON字符串
+  assert.ok(appCode.indexOf("JSON.stringify(td.workers)") >= 0, 'workers写入时JSON序列化');
+  assert.ok(appCode.indexOf("JSON.stringify(td.inspirations)") >= 0, 'inspirations写入时JSON序列化');
+});
+
+test('collectAllLocalData正确解析workers和inspirations', function() {
+  var appCode = require('fs').readFileSync('./miniprogram/app.js', 'utf8');
+  // 读取时需要将JSON字符串转为数组
+  assert.ok(appCode.indexOf("JSON.parse(workers)") >= 0, 'workers读取时JSON解析');
+  assert.ok(appCode.indexOf("JSON.parse(inspirations)") >= 0, 'inspirations读取时JSON解析');
+});
+
+test('云函数sync包含集合自动创建逻辑', function() {
+  var syncCode = require('fs').readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  assert.ok(syncCode.indexOf('ensureCollection') >= 0, '包含ensureCollection');
+  assert.ok(syncCode.indexOf('createCollection') >= 0, '包含createCollection');
+});
+
 // ==================== 结果汇总 ====================
 console.log('\n' + '='.repeat(50));
 console.log('测试结果: ✅ ' + passed + ' 通过, ❌ ' + failed + ' 失败');

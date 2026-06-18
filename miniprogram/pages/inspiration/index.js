@@ -48,6 +48,7 @@ Page({
           that.setData({ inspirations: list });
           that.groupByStage();
           wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(list));
+          getApp().pushAllToCloud();
         } else {
           that.loadLocalInspirations();
         }
@@ -139,6 +140,7 @@ Page({
             return item.id !== id;
           });
           wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(list));
+          getApp().pushAllToCloud();
           that.setData({ inspirations: list });
           that.groupByStage();
 

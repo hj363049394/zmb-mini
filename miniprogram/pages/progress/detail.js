@@ -210,6 +210,7 @@ Page({
         if (res.confirm) {
           wx.setStorageSync('currentStageIndex', 1);
           wx.setStorageSync('currentSubIndex', 0);
+          getApp().pushAllToCloud();
           // 同步到云端
           var app = getApp();
           app.syncProgressToCloud();

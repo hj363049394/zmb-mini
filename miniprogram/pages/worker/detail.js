@@ -99,6 +99,7 @@ Page({
             return item.id !== id;
           });
           wx.setStorageSync(typePrefix + '_workers', JSON.stringify(list));
+          getApp().pushAllToCloud();
 
           var app = getApp();
           var openid = app.globalData.openid;
@@ -148,6 +149,7 @@ Page({
       }
     }
     wx.setStorageSync(typePrefix + '_workers', JSON.stringify(list));
+    getApp().pushAllToCloud();
 
     var app = getApp();
     var openid = app.globalData.openid;

@@ -120,6 +120,7 @@ Page({
       categories: categories
     };
     wx.setStorageSync(typePrefix + '_budgetData', budgetData);
+    getApp().pushAllToCloud();
     wx.showToast({ title: '保存成功', icon: 'success' });
     setTimeout(function() { wx.navigateBack(); }, 1500);
   }

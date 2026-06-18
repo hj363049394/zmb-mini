@@ -215,6 +215,7 @@ Page({
       }
       list.unshift(newWorker);
       wx.setStorageSync(typePrefix + '_workers', JSON.stringify(list));
+      getApp().pushAllToCloud();
 
       var app = getApp();
       var openid = app.globalData.openid;
@@ -254,6 +255,7 @@ Page({
               }
             }
             wx.setStorageSync(typePrefix + '_workers', JSON.stringify(workerList));
+            getApp().pushAllToCloud();
           }
         }).catch(function(err) {
           console.log('信息同步失败', err);

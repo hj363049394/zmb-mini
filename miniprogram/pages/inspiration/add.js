@@ -161,6 +161,7 @@ Page({
       }
       list.unshift(newInsp);
       wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(list));
+      getApp().pushAllToCloud();
 
       var app = getApp();
       var openid = app.globalData.openid;
@@ -194,6 +195,7 @@ Page({
               }
             }
             wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(inspList));
+            getApp().pushAllToCloud();
           }
         }).catch(function(err) {
           console.log('灵感图同步失败', err);

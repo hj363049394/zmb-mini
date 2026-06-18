@@ -120,6 +120,7 @@ Page({
     wx.setStorageSync('currentStageIndex', stageIndex);
     wx.setStorageSync('currentSubIndex', subIndex);
     wx.setStorageSync('progress_start_date', new Date().toISOString().split('T')[0]);
+    getApp().pushAllToCloud();
 
     // 同步到云端
     var app = getApp();
