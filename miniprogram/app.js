@@ -3,8 +3,8 @@ App({
     if (!wx.cloud) {
       console.error("请使用 2.2.3 或以上的基础库以使用云能力");
       this.globalData.openid = "local_dev_user";
-      this.globalData.isNew = false;
       this.globalData.cloudAvailable = false;
+      this.globalData.isAuthed = false; // 是否已微信授权（拿到昵称头像）
       return;
     }
 
@@ -17,95 +17,125 @@ App({
     } catch (e) {
       console.error("云开发初始化失败", e);
       this.globalData.openid = "local_dev_user";
-      this.globalData.isNew = false;
       this.globalData.cloudAvailable = false;
+      this.globalData.isAuthed = false;
       return;
     }
 
-    // 检查本地是否已有登录态
-    var cachedOpenid = wx.getStorageSync("openid");
-    var cachedProfile = wx.getStorageSync("userProfile");
-    if (cachedOpenid && cachedProfile && cachedProfile.nickName) {
-      // 已有登录态，后台静默续期 openid
-      this.globalData.openid = cachedOpenid;
-      this.globalData.isNew = false;
-      this.silentLogin();
-    } else {
-      // 未登录，等用户点击登录按钮
-      this.globalData.openid = null;
-      this.globalData.isNew = false;
-    }
+    // 启动时静默登录：调用 wx.login 拿 code，云函数换 openid
+    // 注意：wx.login 不需要用户同意（不弹窗）
+    this.silentLogin();
   },
 
-  // 静默登录（用于已登录用户启动时刷新云端数据，不弹任何界面）
+  // 静默登录：启动时自动调用，不弹任何界面
   silentLogin: function () {
     var self = this;
-    wx.cloud.callFunction({
-      name: "user",
-      data: { type: "login" },
-      success: function (res) {
-        if (res.result && res.result.openid) {
-          self.globalData.openid = res.result.openid;
-          self.globalData.isNew = res.result.isNew;
-          self.pullCloudData();
-          if (typeof self.loginCallback === "function") {
-            self.loginCallback(res.result);
-          }
+
+    wx.login({
+      success: function (loginRes) {
+        if (!loginRes.code) {
+          console.error("wx.login 失败，没有 code");
+          return;
         }
+        // 用 code 调云函数，换 openid
+        self.callCloudFunction("user", {
+          type: "login",
+          code: loginRes.code
+        }).then(function (res) {
+          if (res && res.openid) {
+            self.globalData.openid = res.openid;
+            self.globalData.isNew = res.isNew;
+            // 保存到本地（仅作占位，用户点登录后会被真实微信信息覆盖）
+            wx.setStorageSync("openid", res.openid);
+
+            // 如果本地已有微信授权信息，自动同步到云端
+            var accountInfo = wx.getStorageSync("accountInfo");
+            if (accountInfo && accountInfo.nickName) {
+              self.globalData.isAuthed = true;
+              // 把已存在的微信信息同步到云端
+              self.callCloudFunction("user", {
+                type: "updateProfile",
+                openid: res.openid,
+                nickName: accountInfo.nickName || "",
+                avatarUrl: accountInfo.avatarUrl || "",
+              }).catch(function () {});
+            }
+
+            self.pullCloudData();
+            if (typeof self.loginCallback === "function") {
+              self.loginCallback(res);
+            }
+          }
+        }).catch(function (err) {
+          console.error("静默登录失败", err);
+        });
       },
       fail: function (err) {
-        console.error("静默登录失败", err);
-      },
+        console.error("wx.login 失败", err);
+      }
     });
   },
 
   // 用户点击"登录"按钮后调用：完成微信授权登录
+  // 必须在用户已选好头像、昵称后才能调用
   doLogin: function (profile) {
     var self = this;
     return new Promise(function (resolve, reject) {
-      // 第一步：调用 wx.login() 触发微信授权
+      // 第一步：调用 wx.login() 拿 code
       wx.login({
         success: function (loginRes) {
           if (!loginRes.code) {
-            reject({ errMsg: "微信授权失败，请重试" });
+            reject({ errMsg: "微信登录失败，请重试" });
             return;
           }
 
-          // 第二步：用 code 调云函数，换取 openid + session_key
+          // 第二步：用 code 调云函数，换 openid
           self.callCloudFunction("user", {
             type: "login",
             code: loginRes.code
           }).then(function (res) {
             if (res && res.openid) {
-              self.globalData.openid = res.openid;
+              var openid = res.openid;
+              self.globalData.openid = openid;
               self.globalData.isNew = res.isNew;
-              wx.setStorageSync("openid", res.openid);
+              self.globalData.isAuthed = true;
+              wx.setStorageSync("openid", openid);
 
-              // 第三步：保存账户信息到云端
-              if (profile) {
+              // 第三步：把用户授权的微信信息（昵称+头像）保存到云端
+              if (profile && profile.nickName) {
                 return self.callCloudFunction("user", {
                   type: "updateProfile",
-                  openid: res.openid,
-                  nickName: profile.nickName || "",
+                  openid: openid,
+                  nickName: profile.nickName,
                   avatarUrl: profile.avatarUrl || "",
                 }).then(function () {
+                  // 第四步：用微信真实信息覆盖本地（替换静默登录的占位数据）
+                  var accountInfo = {
+                    openid: openid,
+                    nickName: profile.nickName,
+                    avatarUrl: profile.avatarUrl || "",
+                    authedAt: Date.now()
+                  };
+                  wx.setStorageSync("accountInfo", accountInfo);
+                  wx.setStorageSync("userProfile", {
+                    nickName: profile.nickName,
+                    avatarUrl: profile.avatarUrl || ""
+                  });
+
                   self.pullCloudData();
                   if (typeof self.loginCallback === "function") {
                     self.loginCallback(res);
                   }
-                  resolve(res);
-                }).catch(function (err) {
-                  // 即使同步资料失败，登录本身已成功
-                  console.warn("资料同步失败，但登录已成功", err);
-                  self.pullCloudData();
-                  resolve(res);
+                  resolve({ openid: openid, isNew: res.isNew });
                 });
               } else {
+                // 没有提供 profile，只更新 openid
+                wx.setStorageSync("openid", openid);
                 self.pullCloudData();
                 if (typeof self.loginCallback === "function") {
                   self.loginCallback(res);
                 }
-                resolve(res);
+                resolve({ openid: openid, isNew: res.isNew });
               }
             } else {
               reject({ errMsg: (res && res.msg) || "登录返回异常" });
@@ -115,7 +145,7 @@ App({
           });
         },
         fail: function (err) {
-          reject({ errMsg: (err && err.errMsg) || "微信授权失败" });
+          reject({ errMsg: (err && err.errMsg) || "微信登录失败" });
         }
       });
     });
@@ -211,6 +241,7 @@ App({
   globalData: {
     openid: null,
     isNew: false,
+    isAuthed: false, // 是否已通过点击登录按钮完成微信授权（拿到昵称头像）
     userInfo: null,
     cloudAvailable: true,
   },

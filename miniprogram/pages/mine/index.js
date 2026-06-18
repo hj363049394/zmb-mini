@@ -2,10 +2,12 @@ var stagesData = require("../../data/stages.js");
 
 Page({
   data: {
-    isLogin: false,
+    isLogin: false,       // 是否已点击登录拿到微信真实信息
+    isSilent: false,      // 是否处于静默登录态（启动自动登录但未授权）
     openid: "",
-    nickName: "装修小白",
+    nickName: "点击登录",
     avatarUrl: "",
+    authedAt: null,
     city: "杭州",
     area: 0,
     typeName: "",
@@ -37,26 +39,31 @@ Page({
   },
 
   loadLocalProfile: function () {
-    // 优先从 accountInfo 读取账户信息（openid + nickName）
+    // 读取账户信息
     var accountInfo = wx.getStorageSync("accountInfo");
     var userProfile = wx.getStorageSync("userProfile");
-    var nickName = "装修小白";
+
+    // 读取 app 全局状态（用于判断静默登录态）
+    var app = getApp();
+    var silentOpenid = app.globalData.openid;
+    var isAuthed = app.globalData.isAuthed;
+
+    var nickName = "点击登录";
     var avatarUrl = "";
     var city = "杭州";
     var area = 0;
     var openid = "";
-    var loginAt = null;
+    var authedAt = null;
 
-    if (accountInfo) {
-      nickName = accountInfo.nickName || userProfile.nickName || "装修小白";
-      avatarUrl = accountInfo.avatarUrl || userProfile.avatarUrl || "";
-      openid = accountInfo.openid || "";
-      loginAt = accountInfo.loginAt || null;
+    // 优先用 accountInfo（用户已点击登录的微信真实信息）
+    if (accountInfo && accountInfo.openid) {
+      nickName = accountInfo.nickName || "微信用户";
+      avatarUrl = accountInfo.avatarUrl || "";
+      openid = accountInfo.openid;
+      authedAt = accountInfo.authedAt;
     } else if (userProfile) {
-      nickName = userProfile.nickName || "装修小白";
+      nickName = userProfile.nickName || "点击登录";
       avatarUrl = userProfile.avatarUrl || "";
-      city = userProfile.city || "杭州";
-      area = userProfile.area || 0;
     }
 
     // city/area 仍在 userProfile 中（这些是装修档案信息，非账户信息）
@@ -97,17 +104,23 @@ Page({
       }
     }
 
+    // 已登录（已点击登录拿到微信信息）判定：accountInfo.openid + nickName 都存在
+    var isLogin = !!(accountInfo && accountInfo.openid && accountInfo.nickName);
+    // 是否静默登录过（用于显示）
+    var isSilent = !isLogin && !!silentOpenid && silentOpenid !== "local_dev_user";
+
     this.setData({
       nickName: nickName,
       avatarUrl: avatarUrl,
       city: city,
       area: area,
       openid: openid,
+      authedAt: authedAt,
       typeName: typeName,
       currentStageName: currentStageName,
       hasProfile: !!(city && area),
-      // 已登录判定：accountInfo 存在且有 openid + nickName
-      isLogin: !!(openid && nickName && nickName !== "装修小白")
+      isLogin: isLogin,
+      isSilent: isSilent
     });
   },
 
@@ -159,15 +172,15 @@ Page({
   // 点击"登录"按钮 → 弹出微信授权登录面板
   onProfileTap: function () {
     if (this.data.isLogin) {
-      // 已登录，进入资料编辑
+      // 已登录（已拿到微信真实信息），进入资料编辑
       this.setData({
         showLoginPanel: true,
-        inputNickName: this.data.nickName !== "装修小白" ? this.data.nickName : "",
+        inputNickName: this.data.nickName,
         tempAvatarUrl: this.data.avatarUrl || "",
       });
       return;
     }
-    // 未登录，弹出授权登录面板
+    // 未登录（包括静默登录未授权的情况），弹出授权登录面板
     this.setData({
       showLoginPanel: true,
       inputNickName: "",
@@ -212,12 +225,10 @@ Page({
     nickName = nickName.trim();
     that.setData({ loginLoading: true });
 
-    // 如果有新头像（本地临时路径），上传到云存储
-    var avatarPromise = Promise.resolve(that.data.avatarUrl);
+    // 如果是新选的头像（本地临时路径），上传到云存储
+    var avatarPromise = Promise.resolve(tempAvatar);
     if (tempAvatar.indexOf("cloud://") !== 0 && tempAvatar.indexOf("http") !== 0) {
       avatarPromise = that.uploadAvatar(tempAvatar);
-    } else {
-      avatarPromise = Promise.resolve(tempAvatar);
     }
 
     avatarPromise.then(function (cloudAvatarUrl) {
@@ -227,27 +238,14 @@ Page({
         nickName: nickName,
         avatarUrl: cloudAvatarUrl
       }).then(function (loginRes) {
-        // 登录成功：以 openid + nickName 作为账户信息保存
-        var accountInfo = {
-          openid: loginRes.openid,
-          nickName: nickName,
-          avatarUrl: cloudAvatarUrl,
-          loginAt: Date.now()
-        };
-
-        // 保存账户信息到独立 storage key
-        wx.setStorageSync("accountInfo", accountInfo);
-        wx.setStorageSync("userProfile", {
-          nickName: nickName,
-          avatarUrl: cloudAvatarUrl
-        });
-
-        // 更新页面状态
+        // 登录成功：用微信真实信息更新本地
         that.setData({
           nickName: nickName,
           avatarUrl: cloudAvatarUrl,
           openid: loginRes.openid,
+          authedAt: Date.now(),
           isLogin: true,
+          isSilent: false,
           showLoginPanel: false,
           loginLoading: false,
         });

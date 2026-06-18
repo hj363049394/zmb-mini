@@ -1,8 +1,11 @@
 <view class="container">
   <view class="profile-card">
     <view class="profile-top" bindtap="onProfileTap">
-      <block wx:if="{{isLogin}}">
+      <block wx:if="{{isLogin && avatarUrl}}">
         <image class="profile-avatar-img" src="{{avatarUrl}}" mode="aspectFill"></image>
+      </block>
+      <block wx:elif="{{isLogin}}">
+        <view class="profile-avatar">👤</view>
       </block>
       <block wx:else>
         <view class="profile-avatar">😊</view>
@@ -13,10 +16,13 @@
             <text class="profile-name">{{nickName}}</text>
             <text class="profile-edit-icon">›</text>
           </view>
-          <view class="profile-hint">
-            <text wx:if="{{openid}}">微信ID: {{openid}}</text>
-            <text wx:else>装修档案已完善</text>
+          <view class="profile-hint" wx:if="{{openid}}">
+            微信ID: {{openid.substring(0, 8)}}...
           </view>
+        </block>
+        <block wx:elif="{{isSilent}}">
+          <view class="profile-name">已静默登录</view>
+          <view class="profile-hint login-hint">点击使用微信账号登录 ›</view>
         </block>
         <block wx:else>
           <view class="profile-name">点击登录</view>
@@ -49,7 +55,7 @@
         <text class="login-panel-title">微信授权登录</text>
         <view class="login-panel-close" bindtap="onHideLogin">✕</view>
       </view>
-      <view class="login-panel-desc">使用微信账号一键登录，授权后自动同步您的微信头像与昵称</view>
+      <view class="login-panel-desc">点击下方选择您的微信头像与微信昵称\n完成后将以微信账号作为您的身份标识</view>
 
       <!-- 头像预览 -->
       <view class="avatar-section">
