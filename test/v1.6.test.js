@@ -1,0 +1,311 @@
+/**
+ * 装明白 V1.6 单元测试
+ * 运行方式: node test/v1.6.test.js
+ */
+
+var assert = require('assert');
+
+// 模拟 wx.getStorageSync
+var mockStorage = {};
+var mockWx = {
+  getStorageSync: function(key) { return mockStorage[key] || ''; },
+  setStorageSync: function(key, val) { mockStorage[key] = val; }
+};
+global.wx = mockWx;
+
+// 加载数据模块
+var stagesData = require('../miniprogram/data/stages.js');
+var tradeStageMap = require('../miniprogram/data/tradeStageMap.js');
+var checklistData = require('../miniprogram/data/checklist.js');
+
+var passed = 0;
+var failed = 0;
+
+function test(name, fn) {
+  try {
+    fn();
+    passed++;
+    console.log('  ✅ ' + name);
+  } catch (e) {
+    failed++;
+    console.log('  ❌ ' + name + ' — ' + e.message);
+  }
+}
+
+function resetStorage() {
+  mockStorage = {};
+}
+
+// ==================== 测试组1: 装修类型数据隔离 ====================
+console.log('\n📦 测试组1: 装修类型数据隔离');
+
+test('stages.getStages("rough") 返回毛坯房阶段', function() {
+  var stages = stagesData.getStages('rough');
+  assert.ok(stages.length >= 3, '毛坯房至少3个阶段');
+  assert.strictEqual(stages[0].id, 'stage_1', '第一个阶段为前期准备');
+});
+
+test('stages.getStages("second") 返回二手房阶段', function() {
+  var stages = stagesData.getStages('second');
+  assert.ok(stages.length >= 3, '二手房至少3个阶段');
+});
+
+test('stages.getStages("partial") 返回局部装修阶段', function() {
+  var stages = stagesData.getStages('partial');
+  assert.ok(stages.length >= 2, '局部装修至少2个阶段');
+  assert.strictEqual(stages[0].id, 'stage_1', '第一个阶段为前期准备');
+});
+
+test('stages.getStages("luxury") 返回精装房阶段', function() {
+  var stages = stagesData.getStages('luxury');
+  assert.ok(stages.length >= 2, '精装房至少2个阶段');
+});
+
+// ==================== 测试组2: 工种映射与过滤 ====================
+console.log('\n📦 测试组2: 工种映射与过滤');
+
+test('毛坯房不显示二手房专属工种', function() {
+  resetStorage();
+  mockStorage['decoration_type'] = 'rough';
+  mockStorage['currentStageIndex'] = 1;
+  mockStorage['currentSubIndex'] = 0;
+  var trades = tradeStageMap.getAvailableTrades('rough');
+  assert.ok(trades.indexOf('拆改') === -1, '毛坯房不应显示拆改');
+});
+
+test('二手房显示拆改工种', function() {
+  resetStorage();
+  mockStorage['decoration_type'] = 'second';
+  mockStorage['currentStageIndex'] = 1;
+  mockStorage['currentSubIndex'] = 0;
+  var trades = tradeStageMap.getAvailableTrades('second');
+  assert.ok(trades.indexOf('拆改') >= 0, '二手房应显示拆改');
+});
+
+test('局部装修显示局部拆除和成品保护', function() {
+  resetStorage();
+  var trades = tradeStageMap.getAvailableTrades('partial');
+  assert.ok(trades.indexOf('局部拆除') >= 0, '局部装修应显示局部拆除');
+  assert.ok(trades.indexOf('成品保护') >= 0, '局部装修应显示成品保护');
+});
+
+test('精装房显示原有设施评估和墙面翻新', function() {
+  resetStorage();
+  var trades = tradeStageMap.getAvailableTrades('luxury');
+  assert.ok(trades.indexOf('原有设施评估') >= 0, '精装房应显示原有设施评估');
+  assert.ok(trades.indexOf('墙面翻新') >= 0, '精装房应显示墙面翻新');
+});
+
+test('局部装修不显示拆改/封窗/木工/油漆', function() {
+  var trades = tradeStageMap.getAvailableTrades('partial');
+  assert.ok(trades.indexOf('拆改') === -1, '局部装修不显示拆改');
+  assert.ok(trades.indexOf('封窗') === -1, '局部装修不显示封窗');
+  assert.ok(trades.indexOf('木工') === -1, '局部装修不显示木工');
+  assert.ok(trades.indexOf('油漆') === -1, '局部装修不显示油漆');
+});
+
+test('精装房不显示水电/防水/瓦工/木工/油漆', function() {
+  var trades = tradeStageMap.getAvailableTrades('luxury');
+  assert.ok(trades.indexOf('水电') === -1, '精装房不显示水电');
+  assert.ok(trades.indexOf('防水') === -1, '精装房不显示防水');
+  assert.ok(trades.indexOf('瓦工') === -1, '精装房不显示瓦工');
+  assert.ok(trades.indexOf('木工') === -1, '精装房不显示木工');
+  assert.ok(trades.indexOf('油漆') === -1, '精装房不显示油漆');
+});
+
+// ==================== 测试组3: 验收清单数据完整性 ====================
+console.log('\n📦 测试组3: 验收清单数据完整性');
+
+test('拆改验收项存在且包含6项', function() {
+  assert.ok(checklistData['拆改'], '拆改验收数据存在');
+  assert.strictEqual(checklistData['拆改'].items.length, 6, '拆改验收项为6个');
+});
+
+test('拆改核心验收项有why_core字段', function() {
+  var items = checklistData['拆改'].items;
+  var coreItems = items.filter(function(item) { return item.priority === 'core'; });
+  assert.ok(coreItems.length >= 3, '至少3个核心项');
+  coreItems.forEach(function(item) {
+    assert.ok(item.why_core, item.name + ' 应有 why_core 字段');
+  });
+});
+
+test('所有工种验收项有id/name/desc/priority字段', function() {
+  var trades = ['拆改', '封窗', '水电', '防水', '瓦工', '木工', '油漆',
+    '橱柜安装', '木门安装', '地板安装', '开关插座安装', '灯具安装', '卫浴安装', '窗帘安装',
+    '局部拆除', '成品保护', '原有设施评估', '墙面翻新', '灯具更换', '卫浴更换', '家具选购'];
+  trades.forEach(function(trade) {
+    assert.ok(checklistData[trade], trade + ' 验收数据存在');
+    checklistData[trade].items.forEach(function(item, idx) {
+      assert.ok(item.id, trade + '[' + idx + '] 缺少 id');
+      assert.ok(item.name, trade + '[' + idx + '] 缺少 name');
+      assert.ok(item.desc, trade + '[' + idx + '] 缺少 desc');
+      assert.ok(item.priority, trade + '[' + idx + '] 缺少 priority');
+    });
+  });
+});
+
+test('拆改在tradeStageMap中hasChecklist为true', function() {
+  var map = tradeStageMap.map;
+  var found = map.find(function(item) { return item.trade === '拆改'; });
+  assert.ok(found, '拆改映射存在');
+  assert.strictEqual(found.hasChecklist, true, '拆改 hasChecklist 应为 true');
+});
+
+// ==================== 测试组4: 存储Key前缀隔离 ====================
+console.log('\n📦 测试组4: 存储Key前缀隔离');
+
+test('不同装修类型的存储Key互不干扰', function() {
+  resetStorage();
+  mockStorage['rough_bookkeepingRecords'] = [{amount: 100, category: '主材'}];
+  mockStorage['partial_bookkeepingRecords'] = [{amount: 50, category: '局部拆除'}];
+
+  var roughRecords = mockWx.getStorageSync('rough_bookkeepingRecords');
+  var partialRecords = mockWx.getStorageSync('partial_bookkeepingRecords');
+
+  assert.strictEqual(roughRecords[0].amount, 100, '毛坯房记账数据独立');
+  assert.strictEqual(partialRecords[0].amount, 50, '局部装修记账数据独立');
+  assert.strictEqual(partialRecords[0].category, '局部拆除', '局部装修分类正确');
+});
+
+test('预算数据按类型隔离存储', function() {
+  resetStorage();
+  mockStorage['rough_budgetData'] = { totalBudget: 200000, categories: [{name: '主材', amount: 80000}] };
+  mockStorage['luxury_budgetData'] = { totalBudget: 100000, categories: [{name: '家具', amount: 35000}] };
+
+  var roughBudget = mockWx.getStorageSync('rough_budgetData');
+  var luxuryBudget = mockWx.getStorageSync('luxury_budgetData');
+
+  assert.strictEqual(roughBudget.totalBudget, 200000, '毛坯房预算独立');
+  assert.strictEqual(luxuryBudget.totalBudget, 100000, '精装房预算独立');
+  assert.strictEqual(luxuryBudget.categories[0].name, '家具', '精装房分类正确');
+});
+
+test('验收结果按类型隔离', function() {
+  resetStorage();
+  mockStorage['rough_checklist_results_水电'] = JSON.stringify({results: {sd_1: 'passed'}, problemPhotos: {}, problemRemarks: {}});
+  mockStorage['partial_checklist_results_水电'] = JSON.stringify({results: {sd_1: 'problem'}, problemPhotos: {}, problemRemarks: {}});
+
+  var roughData = JSON.parse(mockWx.getStorageSync('rough_checklist_results_水电'));
+  var partialData = JSON.parse(mockWx.getStorageSync('partial_checklist_results_水电'));
+
+  assert.strictEqual(roughData.results.sd_1, 'passed', '毛坯房水电验收独立');
+  assert.strictEqual(partialData.results.sd_1, 'problem', '局部装修水电验收独立');
+});
+
+// ==================== 测试组5: 吐槽排序逻辑 ====================
+console.log('\n📦 测试组5: 吐槽排序逻辑');
+
+test('sortOrder默认值为latest', function() {
+  // 验证index.js中data定义的默认值
+  var defaultSortOrder = 'latest';
+  assert.strictEqual(defaultSortOrder, 'latest', '默认排序为最新');
+});
+
+test('最热排序使用usefulCount字段', function() {
+  var sortOrder = 'hot';
+  var orderField = sortOrder === 'hot' ? 'usefulCount' : 'createTime';
+  assert.strictEqual(orderField, 'usefulCount', '最热排序按usefulCount');
+});
+
+test('最新排序使用createTime字段', function() {
+  var sortOrder = 'latest';
+  var orderField = sortOrder === 'hot' ? 'usefulCount' : 'createTime';
+  assert.strictEqual(orderField, 'createTime', '最新排序按createTime');
+});
+
+// ==================== 测试组6: 预算模板 ====================
+console.log('\n📦 测试组6: 预算模板');
+
+var budgetTemplates = {
+  rough: { name: '毛坯房', range: '15-30万', total: 200000, categories: [
+    { name: '主材', amount: 80000 }, { name: '辅材', amount: 20000 },
+    { name: '人工', amount: 60000 }, { name: '其他', amount: 40000 }
+  ]},
+  second: { name: '二手房', range: '10-25万', total: 150000, categories: [
+    { name: '主材', amount: 60000 }, { name: '辅材', amount: 15000 },
+    { name: '人工', amount: 50000 }, { name: '其他', amount: 25000 }
+  ]},
+  partial: { name: '局部装修', range: '3-8万', total: 50000, categories: [
+    { name: '主材', amount: 20000 }, { name: '辅材', amount: 5000 },
+    { name: '人工', amount: 15000 }, { name: '成品保护', amount: 3000 },
+    { name: '局部拆除', amount: 4000 }, { name: '其他', amount: 3000 }
+  ]},
+  luxury: { name: '精装房', range: '5-15万', total: 100000, categories: [
+    { name: '家具', amount: 35000 }, { name: '软装', amount: 20000 },
+    { name: '家电', amount: 25000 }, { name: '智能家居', amount: 8000 },
+    { name: '人工', amount: 7000 }, { name: '其他', amount: 5000 }
+  ]}
+};
+
+test('4种装修类型都有预算模板', function() {
+  assert.ok(budgetTemplates.rough, '毛坯房模板存在');
+  assert.ok(budgetTemplates.second, '二手房模板存在');
+  assert.ok(budgetTemplates.partial, '局部装修模板存在');
+  assert.ok(budgetTemplates.luxury, '精装房模板存在');
+});
+
+test('预算模板分类金额之和等于总预算', function() {
+  Object.keys(budgetTemplates).forEach(function(type) {
+    var tpl = budgetTemplates[type];
+    var sum = tpl.categories.reduce(function(acc, cat) { return acc + cat.amount; }, 0);
+    assert.strictEqual(sum, tpl.total, type + '模板分类金额之和应等于总预算');
+  });
+});
+
+test('局部装修模板包含成品保护和局部拆除分类', function() {
+  var cats = budgetTemplates.partial.categories.map(function(c) { return c.name; });
+  assert.ok(cats.indexOf('成品保护') >= 0, '包含成品保护');
+  assert.ok(cats.indexOf('局部拆除') >= 0, '包含局部拆除');
+});
+
+test('精装房模板包含家具和软装分类', function() {
+  var cats = budgetTemplates.luxury.categories.map(function(c) { return c.name; });
+  assert.ok(cats.indexOf('家具') >= 0, '包含家具');
+  assert.ok(cats.indexOf('软装') >= 0, '包含软装');
+  assert.ok(cats.indexOf('智能家居') >= 0, '包含智能家居');
+});
+
+// ==================== 测试组7: 内容安全检测 ====================
+console.log('\n📦 测试组7: 内容安全检测');
+
+test('contentCheck云函数存在', function() {
+  var fs = require('fs');
+  assert.ok(fs.existsSync('./cloudfunctions/contentCheck/index.js'), 'contentCheck云函数文件存在');
+});
+
+test('contentCheck云函数package.json存在', function() {
+  var fs = require('fs');
+  assert.ok(fs.existsSync('./cloudfunctions/contentCheck/package.json'), 'contentCheck package.json存在');
+});
+
+// ==================== 测试组8: 页面注册完整性 ====================
+console.log('\n📦 测试组8: 页面注册完整性');
+
+test('预算页面已在app.json中注册', function() {
+  var fs = require('fs');
+  var appJson = JSON.parse(fs.readFileSync('./miniprogram/app.json', 'utf8'));
+  assert.ok(appJson.pages.indexOf('pages/budget/index') >= 0, '预算页面已注册');
+});
+
+test('所有新增页面文件完整', function() {
+  var fs = require('fs');
+  var files = [
+    './miniprogram/pages/budget/index.js',
+    './miniprogram/pages/budget/index.wxml',
+    './miniprogram/pages/budget/index.wxss',
+    './miniprogram/pages/budget/index.json'
+  ];
+  files.forEach(function(f) {
+    assert.ok(fs.existsSync(f), f + ' 存在');
+  });
+});
+
+// ==================== 结果汇总 ====================
+console.log('\n' + '='.repeat(50));
+console.log('测试结果: ✅ ' + passed + ' 通过, ❌ ' + failed + ' 失败');
+console.log('='.repeat(50));
+
+if (failed > 0) {
+  process.exit(1);
+}

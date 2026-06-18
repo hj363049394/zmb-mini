@@ -53,6 +53,40 @@
   font-weight: 600;
 }
 
+/* 排序切换 */
+.sort-bar {
+  display: flex;
+  gap: 16px;
+  padding: 8px 16px 12px;
+  background: #fff;
+  border-bottom: 0.5px solid #f0f0f0;
+}
+
+.sort-item {
+  font-size: 13px;
+  color: #999;
+  font-weight: 500;
+  position: relative;
+  padding-bottom: 4px;
+}
+
+.sort-item.active {
+  color: #1a1a1a;
+  font-weight: 700;
+}
+
+.sort-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 3px;
+  border-radius: 2px;
+  background: #3B82F6;
+}
+
 /* 帖子列表 */
 .post-list {
   padding: 12px 16px;

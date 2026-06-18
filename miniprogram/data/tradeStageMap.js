@@ -36,8 +36,9 @@ module.exports = {
       subId: 'sub_cj',
       stageIndex: 1,
       subIndex: 0,
-      hasChecklist: false,
-      note: 'second_only, 暂无验收标准，V1.4待补充',
+      hasChecklist: true,
+      itemCount: 6,
+      note: 'second_only, 二手房拆改阶段验收',
       secondOnly: true
     },
     // 水电

@@ -18,6 +18,25 @@
     </view>
   </view>
 
+  <!-- 预算进度 -->
+  <view class="budget-card" wx:if="{{hasBudget}}">
+    <view class="budget-header">
+      <text class="budget-title">预算使用</text>
+      <text class="budget-link" bindtap="onBudgetSet">设置 ›</text>
+    </view>
+    <view class="budget-progress-bar">
+      <view class="budget-progress-fill {{budgetOver ? 'over' : ''}}" style="width: {{budgetPercent}}%"></view>
+    </view>
+    <view class="budget-info">
+      <text class="budget-spent {{budgetOver ? 'over' : ''}}">已花 ¥{{budgetSpent}}</text>
+      <text class="budget-total">预算 ¥{{budgetTotal}}</text>
+    </view>
+    <view class="budget-warning" wx:if="{{budgetOver}}">
+      <text class="warning-icon">⚠️</text>
+      <text class="warning-text">已超出预算 ¥{{budgetSpent - budgetTotal}}</text>
+    </view>
+  </view>
+
   <view class="section-title">最近记账</view>
   <view wx:if="{{records.length === 0}}" class="empty-state">
     <view class="empty-state-icon">💰</view>

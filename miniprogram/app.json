@@ -19,7 +19,8 @@
     "pages/bookkeeping/add",
     "pages/knowledge/index",
     "pages/knowledge/detail",
-    "pages/profile/edit"
+    "pages/profile/edit",
+    "pages/budget/index"
   ],
   "subpackages": [
     {

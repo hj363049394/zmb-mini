@@ -113,8 +113,7 @@
         <text class="menu-label">吉时查询</text>
         <text class="menu-arrow">›</text>
       </view>
-      <view class="menu-item disabled" bindtap="onComingSoon">
-        <view class="coming-soon-tag-inline">🔜V1.2</view>
+      <view class="menu-item" bindtap="onBudgetSet">
         <text class="menu-icon">💰</text>
         <text class="menu-label">预算设置</text>
         <text class="menu-arrow">›</text>

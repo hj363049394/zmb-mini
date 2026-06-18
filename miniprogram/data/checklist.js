@@ -1,4 +1,64 @@
 module.exports = {
+  "拆改": {
+    icon: "🔨",
+    summary: "拆改阶段验收，确保安全合规",
+    items: [
+      {
+        id: "cc_1",
+        name: "承重墙未破坏",
+        desc: "确认所有承重墙、剪力墙未被拆除或开洞",
+        priority: "core",
+        why_core: "承重墙拆除会严重影响结构安全，属违法行为",
+        inspect_method: "对照原始户型图确认承重墙位置，逐面检查是否有拆除或开洞",
+        common_problem: "误拆承重墙或承重墙开洞，影响整栋楼结构安全"
+      },
+      {
+        id: "cc_2",
+        name: "拆除范围准确",
+        desc: "实际拆除范围与设计图纸一致，无多拆少拆",
+        priority: "core",
+        why_core: "多拆增加修复成本，少拆影响后续施工，均会导致返工",
+        inspect_method: "对照设计图逐面墙核对，拍照留档",
+        common_problem: "施工方为图方便扩大拆除范围，或遗漏应拆部分"
+      },
+      {
+        id: "cc_3",
+        name: "管线保护完好",
+        desc: "原有保留的管线未在拆除中受损",
+        priority: "core",
+        why_core: "管线损坏会导致漏水、停电、燃气泄漏等安全隐患",
+        inspect_method: "拆除前标记保留管线位置，拆除后逐一检查",
+        common_problem: "野蛮施工导致暗管破裂，后期才发现漏水"
+      },
+      {
+        id: "cc_4",
+        name: "垃圾清运干净",
+        desc: "拆除垃圾已全部清运，现场无残留",
+        priority: "normal",
+        why_core: "",
+        inspect_method: "检查角落、阳台、楼道等容易遗漏的位置",
+        common_problem: "垃圾长期堆放影响邻里关系，物业可能罚款"
+      },
+      {
+        id: "cc_5",
+        name: "下水管道通畅",
+        desc: "拆除后下水管道无堵塞，排水顺畅",
+        priority: "normal",
+        why_core: "",
+        inspect_method: "拆除碎渣容易掉入下水管，倒水测试",
+        common_problem: "未封堵下水口，瓷砖碎渣掉入导致管道堵塞"
+      },
+      {
+        id: "cc_6",
+        name: "楼板无裂缝",
+        desc: "拆除施工未造成楼板开裂或损伤",
+        priority: "core",
+        why_core: "楼板裂缝影响结构安全，严重时危及整栋楼",
+        inspect_method: "重点检查拆除区域下方的楼板",
+        common_problem: "拆除时重锤砸击导致楼板震裂，楼下天花板出现裂缝"
+      }
+    ]
+  },
   "封窗": {
     icon: "🪟",
     summary: "水电后、防水前必须完成，窗框定位影响贴砖和防水",

@@ -1,0 +1,51 @@
+<view class="container">
+  <!-- 预算模板提示 -->
+  <view class="template-hint">
+    <text class="hint-icon">💡</text>
+    <text class="hint-text">{{templateName}}参考预算：{{templateRange}}</text>
+    <view class="apply-btn" bindtap="applyTemplate">应用模板</view>
+  </view>
+
+  <!-- 总预算 -->
+  <view class="section">
+    <view class="section-title">总预算</view>
+    <view class="total-budget-row">
+      <text class="currency">¥</text>
+      <input class="total-input" type="digit" value="{{totalBudget}}" bindinput="onTotalBudgetInput" placeholder="请输入总预算" />
+      <text class="unit">元</text>
+    </view>
+    <!-- 总预算进度条 -->
+    <view class="progress-section" wx:if="{{totalBudget > 0}}">
+      <view class="progress-bar">
+        <view class="progress-fill {{totalOverBudget ? 'over' : ''}}" style="width: {{totalPercent}}%"></view>
+      </view>
+      <view class="progress-info">
+        <text class="spent {{totalOverBudget ? 'over' : ''}}">已花 ¥{{totalSpent}}</text>
+        <text class="budget">预算 ¥{{totalBudget}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 分类预算 -->
+  <view class="section">
+    <view class="section-title">分类预算</view>
+    <view class="category-item" wx:for="{{categoryBudgets}}" wx:key="name">
+      <view class="cat-header">
+        <text class="cat-name">{{item.name}}</text>
+        <view class="cat-input-row">
+          <text class="currency-sm">¥</text>
+          <input class="cat-input" type="digit" value="{{item.amount}}" data-index="{{index}}" bindinput="onCategoryBudgetInput" />
+        </view>
+      </view>
+      <view class="cat-progress" wx:if="{{item.amount > 0}}">
+        <view class="progress-bar small">
+          <view class="progress-fill {{item.overBudget ? 'over' : ''}}" style="width: {{item.percent}}%"></view>
+        </view>
+        <text class="cat-spent {{item.overBudget ? 'over' : ''}}">¥{{item.spent}} / ¥{{item.amount}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 保存按钮 -->
+  <view class="save-btn" bindtap="saveBudget">保存预算</view>
+</view>

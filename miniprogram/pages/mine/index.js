@@ -302,6 +302,10 @@ Page({
     });
   },
 
+  onBudgetSet: function () {
+    wx.navigateTo({ url: "/pages/budget/index" });
+  },
+
   onComingSoon: function () {
     wx.showToast({ title: "该功能将在V1.2版本上线", icon: "none" });
   },

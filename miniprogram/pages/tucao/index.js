@@ -12,6 +12,7 @@ Page({
       { key: 'other', name: '其他' }
     ],
     currentCategory: '',
+    sortOrder: 'latest',
     posts: [],
     loading: true,
     hasMore: true,
@@ -56,20 +57,38 @@ Page({
     this.loadPosts()
   },
 
+  switchSort: function(e) {
+    var sort = e.currentTarget.dataset.sort
+    if (sort === this.data.sortOrder) return
+    this.setData({
+      sortOrder: sort,
+      posts: [],
+      page: 0,
+      hasMore: true
+    })
+    this.loadPosts()
+  },
+
   loadPosts: function(callback) {
     var that = this
     that.setData({ loading: true })
 
+    var orderField = that.data.sortOrder === 'hot' ? 'usefulCount' : 'createTime'
+    var orderDir = 'desc'
+
     var query = db.collection('tucao_posts')
       .where({ status: 'normal' })
-      .orderBy('createTime', 'desc')
+      .orderBy(orderField, orderDir)
       .limit(that.data.pageSize)
 
     if (that.data.currentCategory) {
-      query = query.where({
-        status: 'normal',
-        category: that.data.currentCategory
-      }).orderBy('createTime', 'desc').limit(that.data.pageSize)
+      query = db.collection('tucao_posts')
+        .where({
+          status: 'normal',
+          category: that.data.currentCategory
+        })
+        .orderBy(orderField, orderDir)
+        .limit(that.data.pageSize)
     }
 
     query.skip(that.data.page * that.data.pageSize).get().then(res => {

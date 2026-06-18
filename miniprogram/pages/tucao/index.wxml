@@ -17,6 +17,12 @@
     </view>
   </scroll-view>
 
+  <!-- 排序切换 -->
+  <view class="sort-bar">
+    <view class="sort-item {{sortOrder === 'latest' ? 'active' : ''}}" data-sort="latest" bindtap="switchSort">最新</view>
+    <view class="sort-item {{sortOrder === 'hot' ? 'active' : ''}}" data-sort="hot" bindtap="switchSort">🔥 最热</view>
+  </view>
+
   <!-- 吐槽列表 -->
   <view class="post-list">
     <view class="post-card" wx:for="{{posts}}" wx:key="_id" data-id="{{item._id}}" bindtap="goDetail">
