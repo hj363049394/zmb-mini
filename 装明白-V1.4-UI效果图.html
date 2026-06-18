@@ -1239,6 +1239,10 @@ body {
       <span class="nav-dot grey"></span>
       <span>我的（V1.5更新）</span>
     </div>
+    <div class="nav-item" onclick="switchPage(17)">
+      <span class="nav-dot orange"></span>
+      <span>吉时查询（V1.6新增）</span>
+    </div>
   </div>
 </div>
 
@@ -3109,6 +3113,20 @@ body {
         <span class="menu-text">灵感图</span>
         <svg class="menu-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
       </div>
+      <div class="menu-item" onclick="switchPage(17)">
+        <div class="menu-icon" style="background:#FFF7ED;">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#F97316" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/></svg>
+        </div>
+        <span class="menu-text">吉时查询</span>
+        <svg class="menu-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
+      </div>
+      <div class="menu-item">
+        <div class="menu-icon" style="background:#ECFDF5;">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#059669" stroke-width="2"><path d="M3 10h14M10 3v14"/><rect x="3" y="3" width="14" height="14" rx="2"/></svg>
+        </div>
+        <span class="menu-text">预算设置</span>
+        <svg class="menu-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
+      </div>
       <div class="menu-item">
         <div class="menu-icon" style="background:#EFF6FF;">
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H3a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h10a2 2 0 012 2z"/></svg>
@@ -3157,6 +3175,164 @@ body {
         <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#3B82F6" stroke-width="2"><circle cx="11" cy="7" r="4"/><path d="M3 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
       </div>
       <span>我的</span>
+    </div>
+  </div>
+</div>
+
+      <!-- ===== PAGE 17: Auspicious Day Query (V1.6) ===== -->
+<div class="page" id="page-17">
+  <div style="padding:0 20px 20px;">
+    <!-- Nav Header -->
+    <div class="nav-header" style="padding-left:0;padding-right:0;">
+      <div class="nav-back" onclick="switchPage(16)">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#1C1917" stroke-width="2"><path d="M12 3L6 9l6 6"/></svg>
+      </div>
+      <div class="nav-title">吉时查询</div>
+    </div>
+
+    <!-- Gradient Header Card -->
+    <div style="background:linear-gradient(135deg, #F97316, #FB923C); margin-bottom:16px; border-radius:14px; padding:20px; color:#fff; position:relative; overflow:hidden;">
+      <div style="position:absolute; top:-20px; right:-10px; font-size:60px; opacity:0.15; transform:rotate(15deg);">🏮</div>
+      <div style="font-size:18px; font-weight:700; margin-bottom:4px; position:relative;">装修吉日查询</div>
+      <div style="font-size:12px; opacity:0.9; line-height:1.6; position:relative;">选择关键节点，查询吉时吉日<br>为装修增添一份仪式感</div>
+    </div>
+
+    <!-- Node Selection -->
+    <div class="card">
+      <div class="section-title">🎯 选择装修节点</div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <span style="padding:8px 16px; border-radius:20px; font-size:13px; font-weight:600; background:#FFF7ED; color:#EA580C; border:1.5px solid #F97316; cursor:pointer;">开工</span>
+        <span style="padding:8px 16px; border-radius:20px; font-size:13px; font-weight:500; background:#F5F5F4; color:var(--text-secondary); border:1.5px solid transparent; cursor:pointer;">水电开工</span>
+        <span style="padding:8px 16px; border-radius:20px; font-size:13px; font-weight:500; background:#F5F5F4; color:var(--text-secondary); border:1.5px solid transparent; cursor:pointer;">安装开工</span>
+        <span style="padding:8px 16px; border-radius:20px; font-size:13px; font-weight:500; background:#F5F5F4; color:var(--text-secondary); border:1.5px solid transparent; cursor:pointer;">竣工</span>
+        <span style="padding:8px 16px; border-radius:20px; font-size:13px; font-weight:500; background:#F5F5F4; color:var(--text-secondary); border:1.5px solid transparent; cursor:pointer;">入住</span>
+      </div>
+      <div style="margin-top:10px; padding:8px 12px; background:#FFF7ED; border-radius:8px; font-size:12px; color:#EA580C; line-height:1.6;">
+        💡 当前节点"开工"关注：动土、修造、起基
+      </div>
+    </div>
+
+    <!-- Date Selection -->
+    <div class="card">
+      <div class="section-title">📅 选择日期</div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div style="flex:1; padding:10px 14px; background:#F5F5F4; border-radius:8px; display:flex; align-items:center; gap:8px;">
+          <span style="font-size:14px; color:var(--text-primary); font-weight:500;">2026年6月18日</span>
+          <span style="font-size:12px; color:var(--text-muted);">周四</span>
+        </div>
+        <button class="btn btn-orange" style="height:40px; padding:0 20px; border-radius:8px; font-size:14px;">查询</button>
+      </div>
+      <!-- Quick Date Buttons -->
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <span style="flex:1; text-align:center; padding:6px 0; font-size:12px; color:var(--text-secondary); background:#F5F5F4; border-radius:6px; cursor:pointer;">今天</span>
+        <span style="flex:1; text-align:center; padding:6px 0; font-size:12px; color:var(--text-secondary); background:#F5F5F4; border-radius:6px; cursor:pointer;">明天</span>
+        <span style="flex:1; text-align:center; padding:6px 0; font-size:12px; color:var(--text-secondary); background:#F5F5F4; border-radius:6px; cursor:pointer;">后天</span>
+        <span style="flex:1; text-align:center; padding:6px 0; font-size:12px; color:#EA580C; background:#FFF7ED; border-radius:6px; cursor:pointer; font-weight:600;">选日期</span>
+      </div>
+    </div>
+
+    <!-- Query Results -->
+    <div class="card">
+      <div class="section-title">🔮 查询结果</div>
+
+      <!-- Date Info -->
+      <div style="text-align:center; padding:12px 0 16px; border-bottom:1px dashed var(--border); margin-bottom:14px;">
+        <div style="font-size:17px; font-weight:700; color:var(--text-primary); margin-bottom:4px;">2026年6月18日</div>
+        <div style="font-size:13px; color:var(--text-secondary);">农历丙午年 五月廿三 · 甲午月 丁酉日</div>
+        <div style="display:inline-block; margin-top:8px; padding:3px 12px; border-radius:12px; font-size:12px; font-weight:600; background:#FFF7ED; color:#EA580C;">
+          ✨ 开工吉日
+        </div>
+      </div>
+
+      <!-- 宜 (Auspicious) -->
+      <div style="padding:14px; background:#ECFDF5; border-radius:10px; margin-bottom:10px; border-left:3px solid var(--success-green);">
+        <div style="font-size:13px; font-weight:600; color:var(--success-green); margin-bottom:8px;">✅ 宜</div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <span style="padding:4px 12px; background:#fff; border-radius:6px; font-size:13px; color:var(--text-primary); font-weight:500;">动土</span>
+          <span style="padding:4px 12px; background:#D1FAE5; border-radius:6px; font-size:13px; color:var(--success-green); font-weight:600; border:1px solid var(--success-green);">修造</span>
+          <span style="padding:4px 12px; background:#D1FAE5; border-radius:6px; font-size:13px; color:var(--success-green); font-weight:600; border:1px solid var(--success-green);">起基</span>
+          <span style="padding:4px 12px; background:#fff; border-radius:6px; font-size:13px; color:var(--text-primary); font-weight:500;">安床</span>
+          <span style="padding:4px 12px; background:#fff; border-radius:6px; font-size:13px; color:var(--text-primary); font-weight:500;">安机械</span>
+        </div>
+        <div style="margin-top:8px; font-size:11px; color:var(--success-green); opacity:0.8;">
+          🎯 标记项为"开工"节点重点关注
+        </div>
+      </div>
+
+      <!-- 忌 (Inauspicious) -->
+      <div style="padding:14px; background:#FEF2F2; border-radius:10px; margin-bottom:10px; border-left:3px solid #DC2626;">
+        <div style="font-size:13px; font-weight:600; color:#DC2626; margin-bottom:8px;">❌ 忌</div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <span style="padding:4px 12px; background:#fff; border-radius:6px; font-size:13px; color:var(--text-primary); font-weight:500;">掘井</span>
+          <span style="padding:4px 12px; background:#fff; border-radius:6px; font-size:13px; color:var(--text-primary); font-weight:500;">破土</span>
+          <span style="padding:4px 12px; background:#fff; border-radius:6px; font-size:13px; color:var(--text-primary); font-weight:500;">祭祀</span>
+        </div>
+      </div>
+
+      <!-- Recommended Auspicious Hours -->
+      <div style="padding:14px; background:rgba(249,115,22,0.06); border-radius:10px; border-left:3px solid var(--cta-orange);">
+        <div style="font-size:13px; font-weight:600; color:var(--cta-orange); margin-bottom:8px;">🕐 推荐吉时</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; align-items:center; gap:10px; padding:8px 12px; background:#fff; border-radius:8px;">
+            <span style="font-size:20px;">🌅</span>
+            <div style="flex:1;">
+              <div style="font-size:14px; font-weight:600; color:var(--text-primary);">辰时</div>
+              <div style="font-size:12px; color:var(--text-secondary);">7:00 - 9:00</div>
+            </div>
+            <span style="font-size:11px; padding:2px 8px; border-radius:4px; background:#FFF7ED; color:#EA580C; font-weight:600;">最佳</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; padding:8px 12px; background:#fff; border-radius:8px;">
+            <span style="font-size:20px;">☀️</span>
+            <div style="flex:1;">
+              <div style="font-size:14px; font-weight:600; color:var(--text-primary);">巳时</div>
+              <div style="font-size:12px; color:var(--text-secondary);">9:00 - 11:00</div>
+            </div>
+            <span style="font-size:11px; padding:2px 8px; border-radius:4px; background:#F5F5F4; color:var(--text-secondary); font-weight:500;">吉</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Auspicious Days -->
+    <div class="card">
+      <div class="section-title">📆 近期开工吉日</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; align-items:center; padding:10px 12px; background:#F0FDF4; border-radius:8px; border-left:3px solid var(--success-green);">
+          <div style="flex:1;">
+            <div style="font-size:14px; font-weight:600; color:var(--text-primary);">6月20日 周六</div>
+            <div style="font-size:12px; color:var(--text-secondary);">农历五月廿五</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px; color:var(--success-green); font-weight:500;">宜动土·修造</div>
+            <div style="font-size:11px; color:var(--cta-orange);">辰时最佳</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; padding:10px 12px; background:#F0FDF4; border-radius:8px; border-left:3px solid var(--success-green);">
+          <div style="flex:1;">
+            <div style="font-size:14px; font-weight:600; color:var(--text-primary);">6月22日 周一</div>
+            <div style="font-size:12px; color:var(--text-secondary);">农历五月廿七</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px; color:var(--success-green); font-weight:500;">宜动土·修造</div>
+            <div style="font-size:11px; color:var(--cta-orange);">巳时最佳</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; padding:10px 12px; background:#F0FDF4; border-radius:8px; border-left:3px solid var(--success-green);">
+          <div style="flex:1;">
+            <div style="font-size:14px; font-weight:600; color:var(--text-primary);">6月26日 周五</div>
+            <div style="font-size:12px; color:var(--text-secondary);">农历六月初二</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px; color:var(--success-green); font-weight:500;">宜修造·起基</div>
+            <div style="font-size:11px; color:var(--cta-orange);">辰时最佳</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Disclaimer -->
+    <div style="padding:8px 0 24px; text-align:center; font-size:11px; color:var(--text-muted); line-height:1.6;">
+      ⚠️ 以上信息仅供参考娱乐，请结合实际情况安排施工<br>数据来源：传统黄历
     </div>
   </div>
 </div>
