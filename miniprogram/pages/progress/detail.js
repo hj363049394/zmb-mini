@@ -143,7 +143,8 @@ Page({
     var details = subStageDetails[subId] || { what_to_do: [], how_to_check: [], next_prepare: [], trade: '' };
 
     var currentSubId = wx.getStorageSync('currentSubId') || '';
-    var completedSubs = wx.getStorageSync('completedSubs') || [];
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+    var completedSubs = wx.getStorageSync(typePrefix + '_completedSubs') || [];
     var status = 'locked';
     if (completedSubs.indexOf(subId) !== -1) {
       status = 'done';

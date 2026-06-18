@@ -203,7 +203,8 @@ Page({
         createTime: Date.now()
       };
 
-      var saved = wx.getStorageSync('workers');
+      var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+      var saved = wx.getStorageSync(typePrefix + '_workers');
       var list = [];
       if (saved) {
         try {
@@ -213,7 +214,7 @@ Page({
         }
       }
       list.unshift(newWorker);
-      wx.setStorageSync('workers', JSON.stringify(list));
+      wx.setStorageSync(typePrefix + '_workers', JSON.stringify(list));
 
       var app = getApp();
       var openid = app.globalData.openid;
@@ -237,7 +238,7 @@ Page({
         }).then(function(res) {
           console.log('信息已同步到云端', res);
           if (res && res.code === 200 && res.data && res.data._id) {
-            var savedWorkers = wx.getStorageSync('workers');
+            var savedWorkers = wx.getStorageSync(typePrefix + '_workers');
             var workerList = [];
             if (savedWorkers) {
               try {
@@ -252,7 +253,7 @@ Page({
                 break;
               }
             }
-            wx.setStorageSync('workers', JSON.stringify(workerList));
+            wx.setStorageSync(typePrefix + '_workers', JSON.stringify(workerList));
           }
         }).catch(function(err) {
           console.log('信息同步失败', err);

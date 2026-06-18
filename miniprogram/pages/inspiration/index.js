@@ -46,7 +46,7 @@ Page({
           });
           that.setData({ inspirations: list });
           that.groupByStage();
-          wx.setStorageSync('inspirations', JSON.stringify(list));
+          wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(list));
         } else {
           that.loadLocalInspirations();
         }
@@ -60,7 +60,8 @@ Page({
   },
 
   loadLocalInspirations: function() {
-    var saved = wx.getStorageSync('inspirations');
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+    var saved = wx.getStorageSync(typePrefix + '_inspirations');
     var list = [];
     if (saved) {
       try {
@@ -136,7 +137,7 @@ Page({
           var list = that.data.inspirations.filter(function(item) {
             return item.id !== id;
           });
-          wx.setStorageSync('inspirations', JSON.stringify(list));
+          wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(list));
           that.setData({ inspirations: list });
           that.groupByStage();
 

@@ -106,7 +106,8 @@ App({
           wx.setStorageSync('prep_completed_items', cloudData.prepCompletedItems);
         }
         if (cloudData.completedSubs) {
-          wx.setStorageSync('completedSubs', cloudData.completedSubs);
+          var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+          wx.setStorageSync(typePrefix + '_completedSubs', cloudData.completedSubs);
         }
         console.log("云端数据已同步到本地");
       }
@@ -127,7 +128,7 @@ App({
       currentSubIndex: wx.getStorageSync('currentSubIndex') || 0,
       progressStartDate: wx.getStorageSync('progress_start_date') || '',
       prepCompletedItems: wx.getStorageSync('prep_completed_items') || [],
-      completedSubs: wx.getStorageSync('completedSubs') || []
+      completedSubs: wx.getStorageSync((wx.getStorageSync('decoration_type') || 'rough') + '_completedSubs') || []
     };
 
     self.callCloudFunction("progress", {

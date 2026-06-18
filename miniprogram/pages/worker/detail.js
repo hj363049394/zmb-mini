@@ -11,7 +11,8 @@ Page({
   },
 
   loadWorker: function(id) {
-    var saved = wx.getStorageSync('workers');
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+    var saved = wx.getStorageSync(typePrefix + '_workers');
     var list = [];
     if (saved) {
       try {
@@ -85,7 +86,7 @@ Page({
       success: function(res) {
         if (res.confirm) {
           var id = worker.id;
-          var saved = wx.getStorageSync('workers');
+          var saved = wx.getStorageSync(typePrefix + '_workers');
           var list = [];
           if (saved) {
             try {
@@ -97,7 +98,7 @@ Page({
           list = list.filter(function(item) {
             return item.id !== id;
           });
-          wx.setStorageSync('workers', JSON.stringify(list));
+          wx.setStorageSync(typePrefix + '_workers', JSON.stringify(list));
 
           var app = getApp();
           var openid = app.globalData.openid;
@@ -131,7 +132,7 @@ Page({
 
   saveWorker: function() {
     var worker = this.data.worker;
-    var saved = wx.getStorageSync('workers');
+    var saved = wx.getStorageSync(typePrefix + '_workers');
     var list = [];
     if (saved) {
       try {
@@ -146,7 +147,7 @@ Page({
         break;
       }
     }
-    wx.setStorageSync('workers', JSON.stringify(list));
+    wx.setStorageSync(typePrefix + '_workers', JSON.stringify(list));
 
     var app = getApp();
     var openid = app.globalData.openid;

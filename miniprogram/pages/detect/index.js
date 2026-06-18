@@ -37,7 +37,8 @@ Page({
   },
 
   loadTradeStatus: function () {
-    var allResults = wx.getStorageSync("checkResults") || {};
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+    var allResults = wx.getStorageSync(typePrefix + "_checkResults") || {};
     var trades = this.data.trades;
     for (var i = 0; i < trades.length; i++) {
       var result = allResults[trades[i].name];
@@ -64,7 +65,7 @@ Page({
 
   onTradeTap: function (e) {
     var trade = e.currentTarget.dataset.trade;
-    var allResults = wx.getStorageSync("checkResults") || {};
+    var allResults = wx.getStorageSync(typePrefix + "_checkResults") || {};
     var result = allResults[trade];
     if (result && result.unchecked !== undefined && result.unchecked !== "") {
       var checkedParam = result.checked ? encodeURIComponent(result.checked) : "";

@@ -16,7 +16,8 @@ Page({
   },
 
   loadLocalData: function () {
-    var cached = wx.getStorageSync("bookkeepingSummary");
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+    var cached = wx.getStorageSync(typePrefix + "_bookkeepingSummary");
     if (cached) {
       this.setData({
         today: cached.today || 0,
@@ -25,7 +26,7 @@ Page({
       });
     }
 
-    var records = wx.getStorageSync("bookkeepingRecords") || [];
+    var records = wx.getStorageSync(typePrefix + "_bookkeepingRecords") || [];
     this.setData({ records: records.slice(0, 10) });
   },
 
@@ -40,7 +41,7 @@ Page({
       if (res.code === 0) {
         var data = { today: res.today, month: res.month, total: res.total };
         self.setData(data);
-        wx.setStorageSync("bookkeepingSummary", data);
+        wx.setStorageSync(typePrefix + "_bookkeepingSummary", data);
       }
     }).catch(function () {});
 

@@ -88,7 +88,8 @@ Page({
   },
 
   saveToLocal: function () {
-    var records = wx.getStorageSync("bookkeepingRecords") || [];
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+    var records = wx.getStorageSync(typePrefix + "_bookkeepingRecords") || [];
     records.unshift({
       amount: Number(this.data.amount),
       category: this.data.selectedCategory,
@@ -97,7 +98,7 @@ Page({
       note: this.data.note,
       created_at: new Date().toISOString(),
     });
-    wx.setStorageSync("bookkeepingRecords", records);
+    wx.setStorageSync(typePrefix + "_bookkeepingRecords", records);
     wx.showToast({ title: "保存成功", icon: "success" });
     setTimeout(function () { wx.navigateBack(); }, 1500);
   },

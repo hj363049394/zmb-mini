@@ -149,7 +149,8 @@ Page({
         createTime: Date.now()
       };
 
-      var saved = wx.getStorageSync('inspirations');
+      var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+      var saved = wx.getStorageSync(typePrefix + '_inspirations');
       var list = [];
       if (saved) {
         try {
@@ -159,7 +160,7 @@ Page({
         }
       }
       list.unshift(newInsp);
-      wx.setStorageSync('inspirations', JSON.stringify(list));
+      wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(list));
 
       var app = getApp();
       var openid = app.globalData.openid;
@@ -177,7 +178,7 @@ Page({
         }).then(function(res) {
           console.log('灵感图已同步到云端', res);
           if (res && res.code === 200 && res.data && res.data._id) {
-            var savedInsps = wx.getStorageSync('inspirations');
+            var savedInsps = wx.getStorageSync(typePrefix + '_inspirations');
             var inspList = [];
             if (savedInsps) {
               try {
@@ -192,7 +193,7 @@ Page({
                 break;
               }
             }
-            wx.setStorageSync('inspirations', JSON.stringify(inspList));
+            wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(inspList));
           }
         }).catch(function(err) {
           console.log('灵感图同步失败', err);

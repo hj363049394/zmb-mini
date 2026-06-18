@@ -570,7 +570,8 @@ Page({
       });
     }
 
-    // 保存报告数据到本地存储，供报告页读取
+    // 保存报告数据到本地存储，供报告页读取（按装修类型隔离）
+    var prefix = this.getStorageKeyPrefix();
     var reportData = {
       trade: this.data.currentTrade,
       check_mode: data.check_mode,
@@ -581,7 +582,7 @@ Page({
       items: this.data.items,
       report_date: this._formatDate(new Date())
     };
-    wx.setStorageSync('latest_report', reportData);
+    wx.setStorageSync(prefix + 'latest_report', reportData);
 
     // 跳转到验收总结报告页
     wx.navigateTo({
@@ -637,11 +638,12 @@ Page({
 
     // 只有当验收的工种是当前进度所在的子阶段时，才推进
     if (foundStageIdx === currentStageIndex && foundSubIdx === currentSubIndex) {
-      // 记录已完成的子阶段
-      var completedSubs = wx.getStorageSync('completedSubs') || [];
+      // 记录已完成的子阶段（按装修类型隔离）
+      var typePrefix = this.getStorageKeyPrefix();
+      var completedSubs = wx.getStorageSync(typePrefix + 'completedSubs') || [];
       if (completedSubs.indexOf(currentSubId) === -1) {
         completedSubs.push(currentSubId);
-        wx.setStorageSync('completedSubs', completedSubs);
+        wx.setStorageSync(typePrefix + 'completedSubs', completedSubs);
       }
 
       // 推进到下一个子阶段

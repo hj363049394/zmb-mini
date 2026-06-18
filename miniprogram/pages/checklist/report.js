@@ -22,24 +22,28 @@ Page({
     var that = this;
     var trade = options.trade || '';
 
+    // 按装修类型隔离读取报告
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+    typePrefix = typePrefix + '_';
+
     // 场景1：从验收清单跳转，使用本地最新报告数据
-    var reportData = wx.getStorageSync('latest_report');
+    var reportData = wx.getStorageSync(typePrefix + 'latest_report');
     if (reportData) {
       that._renderReport(reportData);
       if (reportData.trade) {
-        wx.setStorageSync('checklist_report_' + reportData.trade, reportData);
+        wx.setStorageSync(typePrefix + 'checklist_report_' + reportData.trade, reportData);
       }
       return;
     }
 
     // 场景2：查看历史报告，通过 trade 参数加载
     if (trade) {
-      var cachedReport = wx.getStorageSync('checklist_report_' + trade);
+      var cachedReport = wx.getStorageSync(typePrefix + 'checklist_report_' + trade);
       if (cachedReport) {
         that._renderReport(cachedReport);
         return;
       }
-      that._loadReportFromCloud(trade);
+      that._loadReportFromCloud(trade, typePrefix);
       return;
     }
 
@@ -51,7 +55,7 @@ Page({
   },
 
   // 从云端加载历史报告
-  _loadReportFromCloud: function(trade) {
+  _loadReportFromCloud: function(trade, typePrefix) {
     var that = this;
     that.setData({ loading: true });
     wx.showLoading({ title: '加载报告中...' });
@@ -87,7 +91,7 @@ Page({
           if (pi.photos) reportData.problemPhotos[pi.item_id] = pi.photos;
         }
 
-        wx.setStorageSync('checklist_report_' + trade, reportData);
+        wx.setStorageSync(typePrefix + 'checklist_report_' + trade, reportData);
         that._renderReport(reportData);
       } else {
         wx.showToast({ title: '暂无验收报告', icon: 'none' });

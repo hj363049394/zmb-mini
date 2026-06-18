@@ -360,10 +360,23 @@ Page({
         if (!res.confirm) return;
 
         if (d.resetDetect) {
+          var types = ['rough', 'second', 'partial', 'luxury'];
+          for (var t = 0; t < types.length; t++) {
+            wx.removeStorageSync(types[t] + "_checkResults");
+            wx.removeStorageSync(types[t] + "_checkResults"); // result page key
+            var trades = ["水电", "防水", "瓦工", "木工", "油漆", "安装", "局部拆除", "成品保护", "原有设施评估", "墙面翻新", "灯具更换", "卫浴更换", "家具选购"];
+            for (var i = 0; i < trades.length; i++) {
+              wx.removeStorageSync(types[t] + '_checklist_results_' + trades[i]);
+              wx.removeStorageSync(types[t] + '_checklist_report_' + trades[i]);
+            }
+            wx.removeStorageSync(types[t] + '_latest_report');
+            wx.removeStorageSync(types[t] + '_completedSubs');
+          }
+          // 兼容旧版本无前缀的key
           wx.removeStorageSync("checkResults");
-          var trades = ["水电", "防水", "瓦工", "木工", "油漆", "安装"];
-          for (var i = 0; i < trades.length; i++) {
-            wx.removeStorageSync("checklist_" + trades[i]);
+          var oldTrades = ["水电", "防水", "瓦工", "木工", "油漆", "安装"];
+          for (var k = 0; k < oldTrades.length; k++) {
+            wx.removeStorageSync("checklist_" + oldTrades[k]);
           }
           self.resetCloudData("checklist");
         }
@@ -376,6 +389,12 @@ Page({
         }
 
         if (d.resetBookkeeping) {
+          var bkTypes = ['rough', 'second', 'partial', 'luxury'];
+          for (var b = 0; b < bkTypes.length; b++) {
+            wx.removeStorageSync(bkTypes[b] + "_bookkeepingRecords");
+            wx.removeStorageSync(bkTypes[b] + "_bookkeepingSummary");
+          }
+          // 兼容旧版本
           wx.removeStorageSync("bookkeepingRecords");
           wx.removeStorageSync("bookkeepingSummary");
           wx.removeStorageSync("budgetData");

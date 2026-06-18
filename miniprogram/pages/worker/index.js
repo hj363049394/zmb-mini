@@ -38,7 +38,7 @@ Page({
           });
           that.setData({ workers: list });
           that.filterWorkers();
-          wx.setStorageSync('workers', JSON.stringify(list));
+          wx.setStorageSync(typePrefix + '_workers', JSON.stringify(list));
         } else {
           that.loadLocalWorkers();
         }
@@ -52,7 +52,8 @@ Page({
   },
 
   loadLocalWorkers: function() {
-    var saved = wx.getStorageSync('workers');
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+    var saved = wx.getStorageSync(typePrefix + '_workers');
     var list = [];
     if (saved) {
       try {

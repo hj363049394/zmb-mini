@@ -131,7 +131,9 @@ Page({
   },
 
   saveToLocal: function () {
-    var allResults = wx.getStorageSync("checkResults") || {};
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+    typePrefix = typePrefix + '_';
+    var allResults = wx.getStorageSync(typePrefix + "checkResults") || {};
     allResults[this.data.trade] = {
       trade: this.data.trade,
       uncheckedCount: this.data.totalLeak,
@@ -144,7 +146,7 @@ Page({
       unchecked: this.data.uncheckedStr,
       uncertain: this.data.uncertainStr,
     };
-    wx.setStorageSync("checkResults", allResults);
+    wx.setStorageSync(typePrefix + "checkResults", allResults);
   },
 
   onTogglePassed: function () {
@@ -197,7 +199,9 @@ Page({
   },
 
   onContinueCheck: function () {
-    var allResults = wx.getStorageSync("checkResults") || {};
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+    typePrefix = typePrefix + '_';
+    var allResults = wx.getStorageSync(typePrefix + "checkResults") || {};
     var result = allResults[this.data.trade];
     var checkedParam = "";
     var uncertainParam = "";
