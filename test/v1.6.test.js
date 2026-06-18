@@ -680,6 +680,83 @@ test('云函数sync包含集合自动创建逻辑', function() {
   assert.ok(syncCode.indexOf('createCollection') >= 0, '包含createCollection');
 });
 
+// ==================== 测试组13: 意见反馈功能 ====================
+console.log('\n📦 测试组13: 意见反馈功能');
+
+test('云函数feedback文件存在', function() {
+  var fs = require('fs');
+  assert.ok(fs.existsSync('./cloudfunctions/feedback/index.js'), 'feedback云函数JS存在');
+  assert.ok(fs.existsSync('./cloudfunctions/feedback/package.json'), 'feedback云函数package.json存在');
+});
+
+test('云函数feedback支持submit和getList两个action', function() {
+  var code = require('fs').readFileSync('./cloudfunctions/feedback/index.js', 'utf8');
+  assert.ok(code.indexOf('submit') >= 0, '支持submit');
+  assert.ok(code.indexOf('getList') >= 0, '支持getList');
+});
+
+test('云函数feedback使用feedback集合', function() {
+  var code = require('fs').readFileSync('./cloudfunctions/feedback/index.js', 'utf8');
+  assert.ok(code.indexOf('"feedback"') >= 0, '使用feedback集合');
+});
+
+test('云函数feedback包含内容校验', function() {
+  var code = require('fs').readFileSync('./cloudfunctions/feedback/index.js', 'utf8');
+  assert.ok(code.indexOf('500') >= 0, '包含500字数限制');
+  assert.ok(code.indexOf('trim') >= 0, '包含内容trim处理');
+});
+
+test('云函数feedback记录分类和状态', function() {
+  var code = require('fs').readFileSync('./cloudfunctions/feedback/index.js', 'utf8');
+  assert.ok(code.indexOf('category') >= 0, '包含category字段');
+  assert.ok(code.indexOf('status') >= 0, '包含status字段');
+  assert.ok(code.indexOf('reply') >= 0, '包含reply字段');
+  assert.ok(code.indexOf('contact') >= 0, '包含contact字段');
+});
+
+test('云函数feedback包含集合自动创建', function() {
+  var code = require('fs').readFileSync('./cloudfunctions/feedback/index.js', 'utf8');
+  assert.ok(code.indexOf('ensureCollection') >= 0, '包含ensureCollection');
+  assert.ok(code.indexOf('createCollection') >= 0, '包含createCollection');
+});
+
+test('反馈页面文件完整', function() {
+  var fs = require('fs');
+  assert.ok(fs.existsSync('./miniprogram/pages/feedback/index.js'), '页面JS存在');
+  assert.ok(fs.existsSync('./miniprogram/pages/feedback/index.wxml'), '页面WXML存在');
+  assert.ok(fs.existsSync('./miniprogram/pages/feedback/index.wxss'), '页面WXSS存在');
+  assert.ok(fs.existsSync('./miniprogram/pages/feedback/index.json'), '页面JSON存在');
+});
+
+test('app.json注册了feedback页面', function() {
+  var appJson = require('../miniprogram/app.json');
+  assert.ok(appJson.pages.indexOf('pages/feedback/index') >= 0, 'feedback页面已注册');
+});
+
+test('反馈页面包含4种分类', function() {
+  var pageJs = require('fs').readFileSync('./miniprogram/pages/feedback/index.js', 'utf8');
+  assert.ok(pageJs.indexOf('功能建议') >= 0, '包含功能建议分类');
+  assert.ok(pageJs.indexOf('问题反馈') >= 0, '包含问题反馈分类');
+  assert.ok(pageJs.indexOf('体验问题') >= 0, '包含体验问题分类');
+  assert.ok(pageJs.indexOf('其他') >= 0, '包含其他分类');
+});
+
+test('反馈页面包含提交和历史记录功能', function() {
+  var pageJs = require('fs').readFileSync('./miniprogram/pages/feedback/index.js', 'utf8');
+  assert.ok(pageJs.indexOf('onSubmit') >= 0, '包含提交方法');
+  assert.ok(pageJs.indexOf('loadHistory') >= 0, '包含加载历史方法');
+  assert.ok(pageJs.indexOf('onToggleHistory') >= 0, '包含切换历史方法');
+});
+
+test('我的页面包含意见反馈入口', function() {
+  var mineWxml = require('fs').readFileSync('./miniprogram/pages/mine/index.wxml', 'utf8');
+  var mineJs = require('fs').readFileSync('./miniprogram/pages/mine/index.js', 'utf8');
+  assert.ok(mineWxml.indexOf('意见反馈') >= 0, 'WXML包含意见反馈文本');
+  assert.ok(mineWxml.indexOf('onFeedback') >= 0, 'WXML绑定onFeedback事件');
+  assert.ok(mineJs.indexOf('onFeedback') >= 0, 'JS包含onFeedback方法');
+  assert.ok(mineJs.indexOf('/pages/feedback/index') >= 0, '跳转路径正确');
+});
+
 // ==================== 结果汇总 ====================
 console.log('\n' + '='.repeat(50));
 console.log('测试结果: ✅ ' + passed + ' 通过, ❌ ' + failed + ' 失败');

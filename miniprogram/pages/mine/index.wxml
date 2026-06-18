@@ -128,6 +128,11 @@
         <text class="menu-label">关于我们</text>
         <text class="menu-arrow">›</text>
       </view>
+      <view class="menu-item" bindtap="onFeedback">
+        <text class="menu-icon">📝</text>
+        <text class="menu-label">意见反馈</text>
+        <text class="menu-arrow">›</text>
+      </view>
       <view class="menu-item" bindtap="onResetData">
         <text class="menu-icon">🔄</text>
         <text class="menu-label">清除数据</text>

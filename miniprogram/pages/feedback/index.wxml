@@ -1,0 +1,70 @@
+<view class="container">
+  <!-- 分类选择 -->
+  <view class="card">
+    <view class="section-title">反馈类型</view>
+    <view class="chip-group">
+      <view
+        wx:for="{{categories}}"
+        wx:key="*this"
+        class="chip {{currentCategory === item ? 'active' : ''}}"
+        data-cat="{{item}}"
+        bindtap="onSelectCategory"
+      >{{item}}</view>
+    </view>
+  </view>
+
+  <!-- 反馈内容 -->
+  <view class="card">
+    <view class="section-title">反馈内容</view>
+    <textarea
+      class="feedback-textarea"
+      placeholder="请详细描述您的问题或建议，我们将认真对待每一条反馈"
+      value="{{content}}"
+      bindinput="onInputContent"
+      maxlength="500"
+      auto-height
+    />
+    <view class="char-count">{{content.length || 0}}/500</view>
+  </view>
+
+  <!-- 联系方式 -->
+  <view class="card">
+    <view class="section-title">联系方式（选填）</view>
+    <input
+      class="contact-input"
+      placeholder="手机号/微信号，方便我们联系您"
+      value="{{contact}}"
+      bindinput="onInputContact"
+      maxlength="50"
+    />
+  </view>
+
+  <!-- 提交按钮 -->
+  <button class="submit-btn" bindtap="onSubmit" loading="{{submitting}}">
+    {{submitting ? '提交中...' : '提交反馈'}}
+  </button>
+
+  <!-- 历史反馈 -->
+  <view class="history-toggle" bindtap="onToggleHistory">
+    <text>我的反馈记录</text>
+    <text class="toggle-arrow {{showHistory ? 'up' : ''}}">›</text>
+  </view>
+
+  <view wx:if="{{showHistory}}" class="history-section">
+    <view wx:if="{{loadingHistory}}" class="loading-hint">加载中...</view>
+    <view wx:elif="{{feedbackList.length === 0}}" class="empty-hint">暂无反馈记录</view>
+    <view wx:else class="feedback-list">
+      <view wx:for="{{feedbackList}}" wx:key="_id" class="feedback-item">
+        <view class="feedback-item-header">
+          <view class="feedback-category">{{item.category}}</view>
+          <view class="feedback-status {{item.status === 'replied' ? 'replied' : 'pending'}}">{{item.statusText}}</view>
+        </view>
+        <view class="feedback-content">{{item.content}}</view>
+        <view wx:if="{{item.reply}}" class="feedback-reply">
+          <text class="reply-label">回复：</text>{{item.reply}}
+        </view>
+        <view class="feedback-time">{{item.timeStr}}</view>
+      </view>
+    </view>
+  </view>
+</view>

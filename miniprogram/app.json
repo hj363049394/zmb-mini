@@ -21,7 +21,8 @@
     "pages/knowledge/detail",
     "pages/profile/edit",
     "pages/budget/index",
-    "pages/almanac/index"
+    "pages/almanac/index",
+    "pages/feedback/index"
   ],
   "subpackages": [
     {

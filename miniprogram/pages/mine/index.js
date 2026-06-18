@@ -322,6 +322,10 @@ Page({
     });
   },
 
+  onFeedback: function () {
+    wx.navigateTo({ url: "/pages/feedback/index" });
+  },
+
   onResetData: function () {
     this.setData({
       showResetPanel: true,
