@@ -180,7 +180,19 @@ Page({
   // 点击吉日条目 → 查看详情
   onTapDay: function (e) {
     var dateStr = e.currentTarget.dataset.date;
-    if (!dateStr) return;
+    console.log('[吉时查询] 点击吉日，dateStr:', dateStr, 'dataset:', e.currentTarget.dataset);
+    
+    if (!dateStr) {
+      console.error('[吉时查询] dateStr 为空，无法查询');
+      wx.showToast({ title: '日期数据异常，请下拉刷新重试', icon: 'none', duration: 2000 });
+      // 清除旧缓存并重新加载
+      var recentCacheKey = 'almanac_recent_' + this.data.currentNode;
+      wx.removeStorageSync(recentCacheKey);
+      this.loadRecentDays();
+      return;
+    }
+    
+    console.log('[吉时查询] 开始查询日期详情:', dateStr);
     this.queryDay(dateStr);
   },
 
@@ -190,10 +202,13 @@ Page({
     var node = self.data.currentNode;
     var familyMembers = self.data.familyMembers;
 
+    console.log('[吉时查询] queryDay 开始，dateStr:', dateStr, 'node:', node);
+
     // 先检查缓存
     var cacheKey = 'almanac_' + dateStr + '_' + node;
     var cached = wx.getStorageSync(cacheKey);
     if (cached && (Date.now() - cached.timestamp < self.data.cacheExpire)) {
+      console.log('[吉时查询] 使用缓存数据');
       self.setData({
         hasResult: true,
         result: cached.data,
@@ -202,6 +217,7 @@ Page({
       return;
     }
 
+    console.log('[吉时查询] 调用云函数 almanac');
     self.setData({ loading: true });
 
     app.callCloudFunction('almanac', {
@@ -210,20 +226,25 @@ Page({
       node: node,
       familyMembers: familyMembers
     }).then(function (res) {
+      console.log('[吉时查询] 云函数返回:', JSON.stringify(res));
       self.setData({ loading: false });
-      if (res.code === 0 && res.data) {
+      
+      if (res && res.code === 0 && res.data) {
         wx.setStorageSync(cacheKey, { data: res.data, timestamp: Date.now() });
         self.setData({
           hasResult: true,
           result: res.data,
           resultDate: dateStr
         });
+        console.log('[吉时查询] 弹窗显示成功，hasResult:', self.data.hasResult);
       } else {
-        wx.showToast({ title: res.msg || '查询失败', icon: 'none' });
+        console.error('[吉时查询] 云函数返回错误:', res);
+        wx.showToast({ title: (res && res.msg) || '查询失败', icon: 'none' });
       }
-    }).catch(function () {
+    }).catch(function (err) {
+      console.error('[吉时查询] 云函数调用失败:', err);
       self.setData({ loading: false });
-      wx.showToast({ title: '查询失败，请重试', icon: 'none' });
+      wx.showToast({ title: '查询失败，请检查网络后重试', icon: 'none', duration: 2000 });
     });
   },
 
@@ -233,10 +254,10 @@ Page({
     var node = self.data.currentNode;
     var familyMembers = self.data.familyMembers;
 
-    // 检查缓存
+    // 检查缓存（验证dateStr字段存在）
     var recentCacheKey = 'almanac_recent_' + node;
     var cached = wx.getStorageSync(recentCacheKey);
-    if (cached && (Date.now() - cached.timestamp < self.data.cacheExpire)) {
+    if (cached && (Date.now() - cached.timestamp < self.data.cacheExpire) && cached.data && cached.data.length > 0 && cached.data[0].dateStr) {
       self.setData({ recentDays: cached.data, recentLoading: false });
       return;
     }

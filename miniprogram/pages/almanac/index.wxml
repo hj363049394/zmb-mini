@@ -56,7 +56,7 @@
   </view>
 
   <!-- 添加成员弹窗 -->
-  <view wx:if="{{showAddMember}}" class="modal-mask" catchtouchmove="true">
+  <view wx:if="{{showAddMember}}" class="modal-mask" catchtouchmove="noop">
     <view class="modal-content" catchtap="noop">
       <view class="modal-header">
         <text class="modal-title">添加家庭成员</text>
@@ -150,7 +150,7 @@
   </view>
 
   <!-- 日期详情弹窗（点击吉日后弹出） -->
-  <view wx:if="{{hasResult && result}}" class="modal-mask" catchtouchmove="true">
+  <view wx:if="{{hasResult && result}}" class="modal-mask" catchtouchmove="noop">
     <view class="modal-content detail-modal" catchtap="noop">
       <view class="detail-header">
         <text class="section-title">🔮 {{result.solarDate}}</text>

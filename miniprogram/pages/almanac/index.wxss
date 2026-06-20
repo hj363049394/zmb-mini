@@ -557,6 +557,12 @@
   overflow: hidden;
 }
 
+/* 详情弹窗覆盖 overflow */
+.modal-content.detail-modal {
+  overflow: auto;
+  max-height: 80vh;
+}
+
 .modal-header {
   display: flex;
   align-items: center;
@@ -679,7 +685,8 @@
 /* ========== 日期详情弹窗 ========== */
 .detail-modal {
   max-height: 80vh;
-  overflow-y: auto;
+  overflow: auto !important;
+  overflow-y: auto !important;
   padding: 20px;
 }
 
@@ -700,6 +707,129 @@
   justify-content: center;
   font-size: 14px;
   color: #A8A29E;
+}
+
+/* 详情弹窗内的各区块样式 */
+.detail-modal .result-date {
+  margin-bottom: 16px;
+}
+
+.detail-modal .result-lunar {
+  font-size: 14px;
+  color: #57534E;
+  margin-bottom: 8px;
+}
+
+.detail-modal .result-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.detail-modal .result-badge.auspicious {
+  background: #F0FDF4;
+  color: #16A34A;
+}
+
+.detail-modal .result-badge.inauspicious {
+  background: #FEF2F2;
+  color: #DC2626;
+}
+
+.detail-modal .yi-section,
+.detail-modal .ji-section,
+.detail-modal .jishi-section {
+  margin-bottom: 16px;
+}
+
+.detail-modal .yi-title,
+.detail-modal .ji-title,
+.detail-modal .jishi-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1C1917;
+  margin-bottom: 10px;
+}
+
+.detail-modal .tag-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.detail-modal .tag {
+  padding: 4px 10px;
+  background: #F0FDF4;
+  color: #16A34A;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.detail-modal .tag.focus {
+  background: #FFF7ED;
+  color: #EA580C;
+  font-weight: 500;
+}
+
+.detail-modal .tag.ji-tag {
+  background: #FEF2F2;
+  color: #DC2626;
+}
+
+.detail-modal .focus-hint {
+  margin-top: 8px;
+  font-size: 11px;
+  color: #A8A29E;
+}
+
+.detail-modal .jishi-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detail-modal .jishi-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  background: #F5F5F4;
+  border-radius: 8px;
+}
+
+.detail-modal .jishi-icon {
+  font-size: 20px;
+  margin-right: 10px;
+}
+
+.detail-modal .jishi-info {
+  flex: 1;
+}
+
+.detail-modal .jishi-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: #1C1917;
+}
+
+.detail-modal .jishi-range {
+  font-size: 11px;
+  color: #A8A29E;
+}
+
+.detail-modal .jishi-label {
+  padding: 2px 8px;
+  background: #E7E5E4;
+  color: #57534E;
+  border-radius: 8px;
+  font-size: 11px;
+}
+
+.detail-modal .jishi-label.best {
+  background: #FFF7ED;
+  color: #EA580C;
+  font-weight: 500;
 }
 
 /* ========== 冲煞标记 ========== */
