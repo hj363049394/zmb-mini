@@ -225,9 +225,25 @@ Page({
     }).then(function() {
       if (!arguments.length) return // 内容检测未通过
 
-      // 更新回复数
-      db.collection('tucao_posts').doc(that.data.postId).update({
-        data: { replyCount: db.command.inc(1) }
+      // 使用云函数更新回复数（确保有权限）
+      wx.cloud.callFunction({
+        name: 'tucaoReply',
+        data: {
+          action: 'updateReplyCount',
+          postId: that.data.postId
+        }
+      }).then(function(res) {
+        console.log('[吐槽回应] 云函数更新回复数:', res.result)
+      }).catch(function(err) {
+        console.error('[吐槽回应] 云函数调用失败:', err)
+        // 降级方案：直接更新数据库
+        db.collection('tucao_posts').doc(that.data.postId).update({
+          data: { replyCount: db.command.inc(1) }
+        }).then(function(updateRes) {
+          console.log('[吐槽回应] 降级更新回复数成功:', updateRes)
+        }).catch(function(updateErr) {
+          console.error('[吐槽回应] 降级更新回复数失败:', updateErr)
+        })
       })
 
       that.setData({ replyContent: '' })
