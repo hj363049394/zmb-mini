@@ -193,6 +193,15 @@ Page({
     });
 
     this.saveFamilyMembers();
+    
+    // 清除吉日列表缓存，因为冲煞信息需要根据家庭成员重新计算
+    var node = this.data.currentNode;
+    wx.removeStorageSync('almanac_recent_' + node);
+    var selectedMonth = this.data.selectedMonth;
+    if (selectedMonth) {
+      wx.removeStorageSync('almanac_month_' + selectedMonth + '_' + node);
+    }
+    
     this.loadRecentDays(); // 重新加载吉日列表以更新冲煞信息
 
     wx.showToast({ title: '添加成功', icon: 'success' });
@@ -221,6 +230,15 @@ Page({
 
     this.setData({ familyMembers: members });
     this.saveFamilyMembers();
+    
+    // 清除吉日列表缓存，因为冲煞信息需要根据家庭成员重新计算
+    var node = this.data.currentNode;
+    wx.removeStorageSync('almanac_recent_' + node);
+    var selectedMonth = this.data.selectedMonth;
+    if (selectedMonth) {
+      wx.removeStorageSync('almanac_month_' + selectedMonth + '_' + node);
+    }
+    
     this.loadRecentDays(); // 重新加载吉日列表
 
     wx.showToast({ title: '已删除', icon: 'success' });
