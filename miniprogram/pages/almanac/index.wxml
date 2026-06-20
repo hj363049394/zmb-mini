@@ -56,8 +56,8 @@
   </view>
 
   <!-- 添加成员弹窗 -->
-  <view wx:if="{{showAddMember}}" class="modal-mask" bindtap="onHideAddMember">
-    <view class="modal-content" catchtap="">
+  <view wx:if="{{showAddMember}}" class="modal-mask" catchtouchmove="true">
+    <view class="modal-content" catchtap="noop">
       <view class="modal-header">
         <text class="modal-title">添加家庭成员</text>
         <text class="modal-close" bindtap="onHideAddMember">✕</text>
@@ -81,13 +81,18 @@
         <!-- 生肖选择 -->
         <view class="form-section">
           <view class="form-label">选择生肖</view>
-          <picker mode="selector" range="{{zodiacs}}" value="{{selectedZodiacIndex}}" bindchange="onSelectZodiac">
-            <view class="zodiac-picker">
-              <text class="zodiac-icon">{{selectedZodiacIndex === 0 ? '🐭' : selectedZodiacIndex === 1 ? '🐮' : selectedZodiacIndex === 2 ? '🐯' : selectedZodiacIndex === 3 ? '🐰' : selectedZodiacIndex === 4 ? '🐲' : selectedZodiacIndex === 5 ? '🐍' : selectedZodiacIndex === 6 ? '🐴' : selectedZodiacIndex === 7 ? '🐑' : selectedZodiacIndex === 8 ? '🐵' : selectedZodiacIndex === 9 ? '🐔' : selectedZodiacIndex === 10 ? '🐶' : '🐷'}}</text>
-              <text class="zodiac-text">{{selectedZodiac}}</text>
-              <text class="zodiac-arrow">›</text>
+          <view class="zodiac-grid">
+            <view 
+              wx:for="{{zodiacs}}" 
+              wx:key="*this"
+              class="zodiac-item {{selectedZodiacIndex === index ? 'active' : ''}}"
+              data-index="{{index}}"
+              bindtap="onSelectZodiac"
+            >
+              <text class="zodiac-item-icon">{{index === 0 ? '🐭' : index === 1 ? '🐮' : index === 2 ? '🐯' : index === 3 ? '🐰' : index === 4 ? '🐲' : index === 5 ? '🐍' : index === 6 ? '🐴' : index === 7 ? '🐑' : index === 8 ? '🐵' : index === 9 ? '🐔' : index === 10 ? '🐶' : '🐷'}}</text>
+              <text class="zodiac-item-text">{{item}}</text>
             </view>
-          </picker>
+          </view>
         </view>
       </view>
       

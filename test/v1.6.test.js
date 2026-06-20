@@ -996,7 +996,7 @@ test('页面WXML包含添加成员弹窗', function() {
   assert.ok(wxml.indexOf('modal-mask') >= 0, '包含弹窗遮罩');
   assert.ok(wxml.indexOf('modal-content') >= 0, '包含弹窗内容');
   assert.ok(wxml.indexOf('role-chips') >= 0, '包含角色选择');
-  assert.ok(wxml.indexOf('zodiac-picker') >= 0, '包含生肖选择');
+  assert.ok(wxml.indexOf('zodiac-grid') >= 0, '包含生肖网格选择');
   assert.ok(wxml.indexOf('onConfirmAddMember') >= 0, '包含确认添加事件');
 });
 
@@ -1024,7 +1024,7 @@ test('页面WXSS包含冲煞相关样式', function() {
   assert.ok(wxss.indexOf('.clash-warning-detail') >= 0, '包含冲煞警告样式');
   assert.ok(wxss.indexOf('.recent-item.clash') >= 0, '包含冲煞吉日项样式');
   assert.ok(wxss.indexOf('.role-chip') >= 0, '包含角色选择样式');
-  assert.ok(wxss.indexOf('.zodiac-picker') >= 0, '包含生肖选择样式');
+  assert.ok(wxss.indexOf('.zodiac-grid') >= 0, '包含生肖网格选择样式');
 });
 
 test('免责声明更新包含生肖冲煞提示', function() {

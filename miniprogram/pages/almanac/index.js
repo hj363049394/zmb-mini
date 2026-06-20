@@ -77,7 +77,7 @@ Page({
 
   // 选择生肖
   onSelectZodiac: function (e) {
-    var index = e.detail.value;
+    var index = e.currentTarget.dataset.index;
     this.setData({
       selectedZodiacIndex: index,
       selectedZodiac: this.data.zodiacs[index]
@@ -282,5 +282,8 @@ Page({
   // 收起详情
   onCloseDetail: function () {
     this.setData({ hasResult: false, result: null });
-  }
+  },
+
+  // 空方法，阻止事件冒泡
+  noop: function () {}
 });
