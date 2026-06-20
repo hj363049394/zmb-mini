@@ -105,8 +105,32 @@
   <!-- 近期吉日（主视图） -->
   <view class="card">
     <view class="section-title-row">
-      <text class="section-title">📆 近期{{currentNode}}吉日</text>
+      <text class="section-title">📆 {{currentNode}}吉日</text>
       <text class="section-sub">近30天</text>
+    </view>
+
+    <!-- 视图模式切换 -->
+    <view class="view-mode-switch">
+      <view 
+        class="view-mode-item {{viewMode === 'recent' ? 'active' : ''}}"
+        data-mode="recent"
+        bindtap="onViewModeChange"
+      >近30天</view>
+      <view 
+        class="view-mode-item {{viewMode === 'month' ? 'active' : ''}}"
+        data-mode="month"
+        bindtap="onViewModeChange"
+      >按月查看</view>
+    </view>
+
+    <!-- 月份选择器（仅按月查看模式显示） -->
+    <view wx:if="{{viewMode === 'month'}}" class="month-picker-row">
+      <picker mode="selector" range="{{monthList}}" range-key="label" value="{{selectedMonthIndex}}" bindchange="onMonthChange">
+        <view class="month-picker-btn">
+          <text>{{selectedMonthLabel}}</text>
+          <text class="month-picker-arrow">▼</text>
+        </view>
+      </picker>
     </view>
 
     <!-- 加载中 -->

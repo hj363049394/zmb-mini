@@ -20,6 +20,13 @@ Page({
     recentDays: [],
     recentLoading: false,
 
+    // 月份选择
+    monthList: [],
+    selectedMonth: '',
+    selectedMonthIndex: 0,
+    selectedMonthLabel: '',
+    viewMode: 'recent', // 'recent' 近30天, 'month' 按月查看
+
     // 日期详情（点击吉日或手动查询后展示）
     hasResult: false,
     loading: false,
@@ -39,6 +46,56 @@ Page({
     this.initDate();
     this.updateNodeHint();
     this.loadFamilyMembers();
+    this.initMonthList();
+    this.loadRecentDays();
+  },
+
+  // 初始化月份列表（当前月及未来5个月）
+  initMonthList: function () {
+    var now = new Date();
+    var year = now.getFullYear();
+    var month = now.getMonth();
+    var monthList = [];
+    
+    for (var i = 0; i < 6; i++) {
+      var m = month + i;
+      var y = year + Math.floor(m / 12);
+      var mm = m % 12;
+      monthList.push({
+        value: y + '-' + (mm + 1),
+        label: y + '年' + (mm + 1) + '月'
+      });
+    }
+    
+    this.setData({ 
+      monthList: monthList,
+      selectedMonth: monthList[0].value,
+      selectedMonthIndex: 0,
+      selectedMonthLabel: monthList[0].label
+    });
+  },
+
+  // 切换视图模式
+  onViewModeChange: function (e) {
+    var mode = e.currentTarget.dataset.mode;
+    this.setData({ 
+      viewMode: mode,
+      recentDays: [],
+      recentLoading: false
+    });
+    this.loadRecentDays();
+  },
+
+  // 选择月份
+  onMonthChange: function (e) {
+    var index = parseInt(e.detail.value);
+    var monthItem = this.data.monthList[index];
+    this.setData({ 
+      selectedMonth: monthItem.value,
+      selectedMonthIndex: index,
+      selectedMonthLabel: monthItem.label,
+      recentDays: []
+    });
     this.loadRecentDays();
   },
 
@@ -253,10 +310,37 @@ Page({
     var self = this;
     var node = self.data.currentNode;
     var familyMembers = self.data.familyMembers;
+    var viewMode = self.data.viewMode;
 
-    // 检查缓存（验证dateStr字段存在）
-    var recentCacheKey = 'almanac_recent_' + node;
-    var cached = wx.getStorageSync(recentCacheKey);
+    var startDate, days, cacheKey;
+
+    if (viewMode === 'month') {
+      // 按月查看模式
+      var selectedMonth = self.data.selectedMonth;
+      if (!selectedMonth) return;
+
+      var parts = selectedMonth.split('-');
+      var year = parseInt(parts[0]);
+      var month = parseInt(parts[1]);
+
+      // 从上月最后一天开始扫描，确保能覆盖整个月
+      var lastDayOfPrevMonth = new Date(year, month - 1, 0).getDate();
+      startDate = year + '-' + self.padZero(month > 1 ? month - 1 : 12) + '-' + lastDayOfPrevMonth;
+
+      // 计算本月天数
+      var daysInMonth = new Date(year, month, 0).getDate();
+      days = daysInMonth + 1; // +1 覆盖完整月
+
+      cacheKey = 'almanac_month_' + selectedMonth + '_' + node;
+    } else {
+      // 近30天模式
+      startDate = '';
+      days = 30;
+      cacheKey = 'almanac_recent_' + node;
+    }
+
+    // 检查缓存
+    var cached = wx.getStorageSync(cacheKey);
     if (cached && (Date.now() - cached.timestamp < self.data.cacheExpire) && cached.data && cached.data.length > 0 && cached.data[0].dateStr) {
       self.setData({ recentDays: cached.data, recentLoading: false });
       return;
@@ -266,14 +350,14 @@ Page({
 
     app.callCloudFunction('almanac', {
       action: 'recentAuspicious',
-      startDate: '',
-      days: 30,
+      startDate: startDate,
+      days: days,
       node: node,
       familyMembers: familyMembers
     }).then(function (res) {
       self.setData({ recentLoading: false });
       if (res.code === 0 && res.data) {
-        wx.setStorageSync(recentCacheKey, { data: res.data, timestamp: Date.now() });
+        wx.setStorageSync(cacheKey, { data: res.data, timestamp: Date.now() });
         self.setData({ recentDays: res.data });
       }
     }).catch(function () {
