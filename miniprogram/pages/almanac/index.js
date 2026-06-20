@@ -10,7 +10,8 @@ Page({
     // 家庭成员（生肖冲煞）
     familyMembers: [],
     showAddMember: false,
-    memberRoles: ['户主', '配偶', '父母', '子女', '其他'],
+    memberRoles: ['户主', '配偶', '父亲', '母亲', '子女', '其他'],
+    singleRoles: ['户主', '配偶', '父亲', '母亲'], // 只能添加一个的角色
     selectedRole: '户主',
     zodiacs: ['鼠', '牛', '虎', '兔', '龙', '蛇', '马', '羊', '猴', '鸡', '狗', '猪'],
     selectedZodiac: '鼠',
@@ -151,20 +152,37 @@ Page({
       return;
     }
 
-    // 检查是否已存在相同角色
-    var exists = members.some(function (m) {
-      return m.role === this.data.selectedRole;
-    }.bind(this));
+    // 检查是否已存在相同角色（仅对 singleRoles 中的角色进行唯一性检查）
+    var selectedRole = this.data.selectedRole;
+    var isSingleRole = this.data.singleRoles.indexOf(selectedRole) >= 0;
 
-    if (exists) {
-      wx.showToast({ title: '该角色已存在', icon: 'none' });
-      return;
+    if (isSingleRole) {
+      var exists = members.some(function (m) {
+        return m.role === selectedRole;
+      });
+
+      if (exists) {
+        wx.showToast({ title: '该角色已存在', icon: 'none' });
+        return;
+      }
+    }
+
+    // 为可重复的角色添加序号
+    var displayName = selectedRole;
+    if (!isSingleRole) {
+      var sameRoleCount = members.filter(function (m) {
+        return m.role === selectedRole;
+      }).length;
+      if (sameRoleCount > 0) {
+        displayName = selectedRole + (sameRoleCount + 1);
+      }
     }
 
     // 添加新成员
     members.push({
       id: 'm' + Date.now(),
-      role: this.data.selectedRole,
+      role: selectedRole,
+      displayName: displayName,
       zodiac: this.data.selectedZodiac,
       zodiacIndex: this.data.selectedZodiacIndex
     });
@@ -186,6 +204,20 @@ Page({
     var members = this.data.familyMembers.filter(function (m) {
       return m.id !== id;
     });
+
+    // 重新计算 displayName（处理删除后的序号）
+    var roleCount = {};
+    members.forEach(function (m) {
+      var role = m.role;
+      var isSingleRole = this.data.singleRoles.indexOf(role) >= 0;
+      
+      if (isSingleRole) {
+        m.displayName = role;
+      } else {
+        roleCount[role] = (roleCount[role] || 0) + 1;
+        m.displayName = roleCount[role] > 1 ? role + roleCount[role] : role;
+      }
+    }.bind(this));
 
     this.setData({ familyMembers: members });
     this.saveFamilyMembers();

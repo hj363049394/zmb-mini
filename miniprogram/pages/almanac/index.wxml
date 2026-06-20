@@ -33,7 +33,7 @@
         class="member-item"
       >
         <text class="member-icon">{{item.zodiacIndex === 0 ? '🐭' : item.zodiacIndex === 1 ? '🐮' : item.zodiacIndex === 2 ? '🐯' : item.zodiacIndex === 3 ? '🐰' : item.zodiacIndex === 4 ? '🐲' : item.zodiacIndex === 5 ? '🐍' : item.zodiacIndex === 6 ? '🐴' : item.zodiacIndex === 7 ? '🐑' : item.zodiacIndex === 8 ? '🐵' : item.zodiacIndex === 9 ? '🐔' : item.zodiacIndex === 10 ? '🐶' : '🐷'}}</text>
-        <text class="member-text">{{item.role}}·{{item.zodiac}}</text>
+        <text class="member-text">{{item.displayName || item.role}}·{{item.zodiac}}</text>
         <text class="member-delete" data-id="{{item.id}}" bindtap="onRemoveMember">✕</text>
       </view>
       <view class="member-add" bindtap="onShowAddMember">
