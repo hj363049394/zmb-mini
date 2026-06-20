@@ -21,6 +21,82 @@
     <view class="node-hint">💡 {{nodeHint}}</view>
   </view>
 
+  <!-- 家庭成员（生肖冲煞） -->
+  <view class="card">
+    <view class="section-title">👨‍👩‍👧‍👦 家庭成员（生肖冲煞）</view>
+    
+    <!-- 成员列表 -->
+    <view wx:if="{{familyMembers.length > 0}}" class="member-list">
+      <view 
+        wx:for="{{familyMembers}}" 
+        wx:key="id"
+        class="member-item"
+      >
+        <text class="member-icon">{{item.zodiacIndex === 0 ? '🐭' : item.zodiacIndex === 1 ? '🐮' : item.zodiacIndex === 2 ? '🐯' : item.zodiacIndex === 3 ? '🐰' : item.zodiacIndex === 4 ? '🐲' : item.zodiacIndex === 5 ? '🐍' : item.zodiacIndex === 6 ? '🐴' : item.zodiacIndex === 7 ? '🐑' : item.zodiacIndex === 8 ? '🐵' : item.zodiacIndex === 9 ? '🐔' : item.zodiacIndex === 10 ? '🐶' : '🐷'}}</text>
+        <text class="member-text">{{item.role}}·{{item.zodiac}}</text>
+        <text class="member-delete" data-id="{{item.id}}" bindtap="onRemoveMember">✕</text>
+      </view>
+      <view class="member-add" bindtap="onShowAddMember">
+        <text class="member-add-icon">+</text>
+        <text class="member-add-text">添加成员</text>
+      </view>
+    </view>
+    
+    <!-- 空状态 -->
+    <view wx:else class="member-empty">
+      <view class="member-empty-text">添加家庭成员，自动过滤相冲吉日</view>
+      <view class="member-add-btn" bindtap="onShowAddMember">+ 添加成员</view>
+    </view>
+    
+    <!-- 冲煞警告 -->
+    <view wx:if="{{familyMembers.length > 0 && recentDays.length > 0}}" class="clash-warning">
+      <text class="clash-icon">⚠️</text>
+      <text class="clash-text">部分吉日与家庭成员生肖相冲，请注意查看标记</text>
+    </view>
+  </view>
+
+  <!-- 添加成员弹窗 -->
+  <view wx:if="{{showAddMember}}" class="modal-mask" bindtap="onHideAddMember">
+    <view class="modal-content" catchtap="">
+      <view class="modal-header">
+        <text class="modal-title">添加家庭成员</text>
+        <text class="modal-close" bindtap="onHideAddMember">✕</text>
+      </view>
+      
+      <view class="modal-body">
+        <!-- 角色选择 -->
+        <view class="form-section">
+          <view class="form-label">选择角色</view>
+          <view class="role-chips">
+            <view 
+              wx:for="{{memberRoles}}" 
+              wx:key="*this"
+              class="role-chip {{selectedRole === item ? 'active' : ''}}"
+              data-role="{{item}}"
+              bindtap="onSelectRole"
+            >{{item}}</view>
+          </view>
+        </view>
+        
+        <!-- 生肖选择 -->
+        <view class="form-section">
+          <view class="form-label">选择生肖</view>
+          <picker mode="selector" range="{{zodiacs}}" value="{{selectedZodiacIndex}}" bindchange="onSelectZodiac">
+            <view class="zodiac-picker">
+              <text class="zodiac-icon">{{selectedZodiacIndex === 0 ? '🐭' : selectedZodiacIndex === 1 ? '🐮' : selectedZodiacIndex === 2 ? '🐯' : selectedZodiacIndex === 3 ? '🐰' : selectedZodiacIndex === 4 ? '🐲' : selectedZodiacIndex === 5 ? '🐍' : selectedZodiacIndex === 6 ? '🐴' : selectedZodiacIndex === 7 ? '🐑' : selectedZodiacIndex === 8 ? '🐵' : selectedZodiacIndex === 9 ? '🐔' : selectedZodiacIndex === 10 ? '🐶' : '🐷'}}</text>
+              <text class="zodiac-text">{{selectedZodiac}}</text>
+              <text class="zodiac-arrow">›</text>
+            </view>
+          </picker>
+        </view>
+      </view>
+      
+      <view class="modal-footer">
+        <view class="modal-btn confirm" bindtap="onConfirmAddMember">确认添加</view>
+      </view>
+    </view>
+  </view>
+
   <!-- 近期吉日（主视图） -->
   <view class="card">
     <view class="section-title-row">
@@ -43,13 +119,21 @@
       <view
         wx:for="{{recentDays}}"
         wx:key="date"
-        class="recent-item {{resultDate === item.dateStr ? 'active' : ''}}"
+        class="recent-item {{resultDate === item.dateStr ? 'active' : ''}} {{item.hasClash ? 'clash' : ''}}"
         data-date="{{item.dateStr}}"
         bindtap="onTapDay"
       >
         <view class="recent-left">
-          <view class="recent-date">{{item.date}}</view>
+          <view class="recent-date">
+            {{item.date}}
+            <text wx:if="{{item.hasClash}}" class="clash-badge">⚠️ 冲{{item.clashMembers[0].zodiac}}</text>
+          </view>
           <view class="recent-lunar">{{item.lunarDate}}</view>
+          <view wx:if="{{item.hasClash}}" class="clash-detail">
+            <text wx:for="{{item.clashMembers}}" wx:key="id" class="clash-member">
+              与{{item.role}}({{item.zodiac}})相冲
+            </text>
+          </view>
         </view>
         <view class="recent-right">
           <view class="recent-yi">宜{{item.matched[0]}}{{item.matched[1] ? '·' + item.matched[1] : ''}}</view>
@@ -72,6 +156,18 @@
       <view class="result-lunar">{{result.lunarDate}} · {{result.ganZhi}}</view>
       <view class="result-badge {{result.isAuspicious ? 'auspicious' : 'inauspicious'}}">
         {{result.isAuspicious ? '✨ ' + currentNode + '吉日' : '⚠️ 非吉日'}}
+      </view>
+    </view>
+
+    <!-- 冲煞警告 -->
+    <view wx:if="{{familyMembers.length > 0 && result.clashWith && result.clashWith.length > 0}}" class="clash-warning-detail">
+      <view class="clash-warning-title">⚠️ 生肖冲煞</view>
+      <view class="clash-warning-content">
+        <text>今日地支为{{result.dayZhi}}，与</text>
+        <text wx:for="{{result.clashWith}}" wx:key="zodiacIndex" class="clash-member-name">
+          {{item.role}}（{{item.zodiac}}）
+        </text>
+        <text>相冲，建议避开</text>
       </view>
     </view>
 

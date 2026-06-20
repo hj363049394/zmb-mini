@@ -757,6 +757,281 @@ test('我的页面包含意见反馈入口', function() {
   assert.ok(mineJs.indexOf('/pages/feedback/index') >= 0, '跳转路径正确');
 });
 
+// ==================== 测试组14: 生肖冲煞功能 ====================
+console.log('\n📦 测试组14: 生肖冲煞功能');
+
+// 地支六冲映射表（与云函数保持一致）
+var clashMap = {
+  0: 6,   // 子(鼠) ↔ 午(马)
+  1: 7,   // 丑(牛) ↔ 未(羊)
+  2: 8,   // 寅(虎) ↔ 申(猴)
+  3: 9,   // 卯(兔) ↔ 酉(鸡)
+  4: 10,  // 辰(龙) ↔ 戌(狗)
+  5: 11,  // 巳(蛇) ↔ 亥(猪)
+  6: 0,   // 午(马) ↔ 子(鼠)
+  7: 1,   // 未(羊) ↔ 丑(牛)
+  8: 2,   // 申(猴) ↔ 寅(虎)
+  9: 3,   // 酉(鸡) ↔ 卯(兔)
+  10: 4,  // 戌(狗) ↔ 辰(龙)
+  11: 5   // 亥(猪) ↔ 巳(蛇)
+};
+
+var zodiacNames = ['鼠', '牛', '虎', '兔', '龙', '蛇', '马', '羊', '猴', '鸡', '狗', '猪'];
+
+// 模拟checkClash函数
+function checkClash(dayZhiIdx, familyMembers) {
+  if (!familyMembers || !Array.isArray(familyMembers) || familyMembers.length === 0) {
+    return [];
+  }
+  var clashZhiIdx = clashMap[dayZhiIdx];
+  var clashList = [];
+  familyMembers.forEach(function(member) {
+    if (member && typeof member.zodiacIndex === 'number' && member.zodiacIndex === clashZhiIdx) {
+      clashList.push({
+        role: member.role || '成员',
+        zodiac: member.zodiac || zodiacNames[member.zodiacIndex],
+        zodiacIndex: member.zodiacIndex
+      });
+    }
+  });
+  return clashList;
+}
+
+test('地支六冲映射表完整（12对双向映射）', function() {
+  assert.strictEqual(Object.keys(clashMap).length, 12, '映射表应有12个条目');
+  // 验证双向性：如果A冲B，则B也冲A
+  for (var i = 0; i < 12; i++) {
+    var j = clashMap[i];
+    assert.strictEqual(clashMap[j], i, '地支' + i + '冲' + j + '，' + j + '也应冲' + i);
+  }
+});
+
+test('子午冲（鼠马冲）正确', function() {
+  assert.strictEqual(clashMap[0], 6, '子(鼠)冲午(马)');
+  assert.strictEqual(clashMap[6], 0, '午(马)冲子(鼠)');
+});
+
+test('丑未冲（牛羊冲）正确', function() {
+  assert.strictEqual(clashMap[1], 7, '丑(牛)冲未(羊)');
+  assert.strictEqual(clashMap[7], 1, '未(羊)冲丑(牛)');
+});
+
+test('寅申冲（虎猴冲）正确', function() {
+  assert.strictEqual(clashMap[2], 8, '寅(虎)冲申(猴)');
+  assert.strictEqual(clashMap[8], 2, '申(猴)冲寅(虎)');
+});
+
+test('卯酉冲（兔鸡冲）正确', function() {
+  assert.strictEqual(clashMap[3], 9, '卯(兔)冲酉(鸡)');
+  assert.strictEqual(clashMap[9], 3, '酉(鸡)冲卯(兔)');
+});
+
+test('辰戌冲（龙狗冲）正确', function() {
+  assert.strictEqual(clashMap[4], 10, '辰(龙)冲戌(狗)');
+  assert.strictEqual(clashMap[10], 4, '戌(狗)冲辰(龙)');
+});
+
+test('巳亥冲（蛇猪冲）正确', function() {
+  assert.strictEqual(clashMap[5], 11, '巳(蛇)冲亥(猪)');
+  assert.strictEqual(clashMap[11], 5, '亥(猪)冲巳(蛇)');
+});
+
+test('checkClash：无家庭成员时返回空数组', function() {
+  var result = checkClash(0, []);
+  assert.strictEqual(result.length, 0, '无成员时应返回空数组');
+  var result2 = checkClash(0, null);
+  assert.strictEqual(result2.length, 0, 'null成员时应返回空数组');
+  var result3 = checkClash(0, undefined);
+  assert.strictEqual(result3.length, 0, 'undefined成员时应返回空数组');
+});
+
+test('checkClash：子日冲马（户主属马）', function() {
+  var members = [{ role: '户主', zodiac: '马', zodiacIndex: 6 }];
+  var result = checkClash(0, members); // 子日
+  assert.strictEqual(result.length, 1, '子日应冲马');
+  assert.strictEqual(result[0].role, '户主', '冲煞角色为户主');
+  assert.strictEqual(result[0].zodiac, '马', '冲煞生肖为马');
+});
+
+test('checkClash：午日冲鼠（配偶属鼠）', function() {
+  var members = [{ role: '配偶', zodiac: '鼠', zodiacIndex: 0 }];
+  var result = checkClash(6, members); // 午日
+  assert.strictEqual(result.length, 1, '午日应冲鼠');
+  assert.strictEqual(result[0].role, '配偶', '冲煞角色为配偶');
+});
+
+test('checkClash：无冲煞时返回空数组', function() {
+  var members = [{ role: '户主', zodiac: '马', zodiacIndex: 6 }];
+  var result = checkClash(1, members); // 丑日冲羊，不冲马
+  assert.strictEqual(result.length, 0, '丑日不冲马');
+});
+
+test('checkClash：多成员多冲煞', function() {
+  var members = [
+    { role: '户主', zodiac: '马', zodiacIndex: 6 },
+    { role: '配偶', zodiac: '鼠', zodiacIndex: 0 }
+  ];
+  var result = checkClash(0, members); // 子日冲马
+  assert.strictEqual(result.length, 1, '子日只冲马，不冲鼠');
+  assert.strictEqual(result[0].role, '户主', '冲煞的是户主');
+});
+
+test('checkClash：子日同时冲户主(马)和成员(马)', function() {
+  var members = [
+    { role: '户主', zodiac: '马', zodiacIndex: 6 },
+    { role: '父母', zodiac: '马', zodiacIndex: 6 }
+  ];
+  var result = checkClash(0, members); // 子日冲马
+  assert.strictEqual(result.length, 2, '子日冲两个属马的成员');
+});
+
+test('家庭成员数据结构正确', function() {
+  var member = { id: 'm1', role: '户主', zodiac: '马', zodiacIndex: 6 };
+  assert.ok(member.id, '包含id');
+  assert.ok(member.role, '包含role');
+  assert.ok(member.zodiac, '包含zodiac');
+  assert.strictEqual(typeof member.zodiacIndex, 'number', 'zodiacIndex为数字');
+  assert.ok(member.zodiacIndex >= 0 && member.zodiacIndex <= 11, 'zodiacIndex在0-11范围内');
+});
+
+test('生肖名称数组完整（12个）', function() {
+  assert.strictEqual(zodiacNames.length, 12, '生肖数组应有12个');
+  assert.strictEqual(zodiacNames[0], '鼠', '第一个为鼠');
+  assert.strictEqual(zodiacNames[6], '马', '第七个为马');
+  assert.strictEqual(zodiacNames[11], '猪', '最后一个为猪');
+});
+
+test('云函数almanac包含地支六冲映射表', function() {
+  assert.ok(almanacCode.indexOf('clashMap') >= 0, '包含clashMap');
+  assert.ok(almanacCode.indexOf('checkClash') >= 0, '包含checkClash函数');
+});
+
+test('云函数almanac包含checkClash action', function() {
+  assert.ok(almanacCode.indexOf("case 'checkClash'") >= 0 || almanacCode.indexOf("'checkClash'") >= 0, '包含checkClash action');
+});
+
+test('云函数query返回包含dayZhi和clashWith字段', function() {
+  assert.ok(almanacCode.indexOf('dayZhi') >= 0, '返回包含dayZhi');
+  assert.ok(almanacCode.indexOf('dayZhiIndex') >= 0, '返回包含dayZhiIndex');
+  assert.ok(almanacCode.indexOf('clashWith') >= 0, '返回包含clashWith');
+});
+
+test('云函数recentAuspicious返回包含clashMembers和hasClash字段', function() {
+  assert.ok(almanacCode.indexOf('clashMembers') >= 0, '返回包含clashMembers');
+  assert.ok(almanacCode.indexOf('hasClash') >= 0, '返回包含hasClash');
+});
+
+test('云函数recentAuspicious包含冲煞排序逻辑', function() {
+  assert.ok(almanacCode.indexOf('results.sort') >= 0, '包含排序逻辑');
+  assert.ok(almanacCode.indexOf('a.hasClash') >= 0, '按hasClash排序');
+});
+
+test('页面JS包含家庭成员管理方法', function() {
+  var pageJs = require('fs').readFileSync('./miniprogram/pages/almanac/index.js', 'utf8');
+  assert.ok(pageJs.indexOf('familyMembers') >= 0, '包含familyMembers数据');
+  assert.ok(pageJs.indexOf('loadFamilyMembers') >= 0, '包含loadFamilyMembers方法');
+  assert.ok(pageJs.indexOf('saveFamilyMembers') >= 0, '包含saveFamilyMembers方法');
+  assert.ok(pageJs.indexOf('onShowAddMember') >= 0, '包含onShowAddMember方法');
+  assert.ok(pageJs.indexOf('onHideAddMember') >= 0, '包含onHideAddMember方法');
+  assert.ok(pageJs.indexOf('onSelectRole') >= 0, '包含onSelectRole方法');
+  assert.ok(pageJs.indexOf('onSelectZodiac') >= 0, '包含onSelectZodiac方法');
+  assert.ok(pageJs.indexOf('onConfirmAddMember') >= 0, '包含onConfirmAddMember方法');
+  assert.ok(pageJs.indexOf('onRemoveMember') >= 0, '包含onRemoveMember方法');
+});
+
+test('页面JS家庭成员使用almanac_family_members存储key', function() {
+  var pageJs = require('fs').readFileSync('./miniprogram/pages/almanac/index.js', 'utf8');
+  assert.ok(pageJs.indexOf('almanac_family_members') >= 0, '使用almanac_family_members存储key');
+});
+
+test('页面JS包含12生肖数据', function() {
+  var pageJs = require('fs').readFileSync('./miniprogram/pages/almanac/index.js', 'utf8');
+  assert.ok(pageJs.indexOf("zodiacs:") >= 0 || pageJs.indexOf("zodiacs :") >= 0, '包含zodiacs数组');
+  assert.ok(pageJs.indexOf("'鼠'") >= 0 || pageJs.indexOf('"鼠"') >= 0, '包含鼠');
+  assert.ok(pageJs.indexOf("'猪'") >= 0 || pageJs.indexOf('"猪"') >= 0, '包含猪');
+});
+
+test('页面JS包含5种成员角色', function() {
+  var pageJs = require('fs').readFileSync('./miniprogram/pages/almanac/index.js', 'utf8');
+  assert.ok(pageJs.indexOf('memberRoles') >= 0, '包含memberRoles');
+  assert.ok(pageJs.indexOf('户主') >= 0, '包含户主角色');
+  assert.ok(pageJs.indexOf('配偶') >= 0, '包含配偶角色');
+  assert.ok(pageJs.indexOf('父母') >= 0, '包含父母角色');
+  assert.ok(pageJs.indexOf('子女') >= 0, '包含子女角色');
+});
+
+test('页面JS添加成员时限制最多10人', function() {
+  var pageJs = require('fs').readFileSync('./miniprogram/pages/almanac/index.js', 'utf8');
+  assert.ok(pageJs.indexOf('>= 10') >= 0 || pageJs.indexOf('>=10') >= 0, '包含10人限制');
+  assert.ok(pageJs.indexOf('最多添加10位成员') >= 0, '包含10人提示');
+});
+
+test('页面JS添加/删除成员后重新加载吉日列表', function() {
+  var pageJs = require('fs').readFileSync('./miniprogram/pages/almanac/index.js', 'utf8');
+  // 在onConfirmAddMember和onRemoveMember中应调用loadRecentDays
+  var confirmIdx = pageJs.indexOf('onConfirmAddMember');
+  var removeIdx = pageJs.indexOf('onRemoveMember');
+  var confirmBlock = pageJs.substring(confirmIdx, confirmIdx + 800);
+  var removeBlock = pageJs.substring(removeIdx, removeIdx + 500);
+  assert.ok(confirmBlock.indexOf('loadRecentDays') >= 0, '添加成员后重新加载吉日');
+  assert.ok(removeBlock.indexOf('loadRecentDays') >= 0, '删除成员后重新加载吉日');
+});
+
+test('页面JS云函数调用传递familyMembers参数', function() {
+  var pageJs = require('fs').readFileSync('./miniprogram/pages/almanac/index.js', 'utf8');
+  assert.ok(pageJs.indexOf('familyMembers: familyMembers') >= 0 || pageJs.indexOf('familyMembers: self.data.familyMembers') >= 0, 'query调用传递familyMembers');
+});
+
+test('页面WXML包含家庭成员管理区域', function() {
+  var wxml = require('fs').readFileSync('./miniprogram/pages/almanac/index.wxml', 'utf8');
+  assert.ok(wxml.indexOf('家庭成员') >= 0, '包含家庭成员标题');
+  assert.ok(wxml.indexOf('member-list') >= 0, '包含成员列表');
+  assert.ok(wxml.indexOf('member-item') >= 0, '包含成员项');
+  assert.ok(wxml.indexOf('onRemoveMember') >= 0, '包含删除成员事件');
+  assert.ok(wxml.indexOf('onShowAddMember') >= 0, '包含添加成员事件');
+});
+
+test('页面WXML包含添加成员弹窗', function() {
+  var wxml = require('fs').readFileSync('./miniprogram/pages/almanac/index.wxml', 'utf8');
+  assert.ok(wxml.indexOf('modal-mask') >= 0, '包含弹窗遮罩');
+  assert.ok(wxml.indexOf('modal-content') >= 0, '包含弹窗内容');
+  assert.ok(wxml.indexOf('role-chips') >= 0, '包含角色选择');
+  assert.ok(wxml.indexOf('zodiac-picker') >= 0, '包含生肖选择');
+  assert.ok(wxml.indexOf('onConfirmAddMember') >= 0, '包含确认添加事件');
+});
+
+test('页面WXML包含冲煞标记展示', function() {
+  var wxml = require('fs').readFileSync('./miniprogram/pages/almanac/index.wxml', 'utf8');
+  assert.ok(wxml.indexOf('clash-badge') >= 0, '包含冲煞标记');
+  assert.ok(wxml.indexOf('clash-detail') >= 0, '包含冲煞详情');
+  assert.ok(wxml.indexOf('clash-warning') >= 0, '包含冲煞警告');
+  assert.ok(wxml.indexOf('hasClash') >= 0, '使用hasClash条件');
+});
+
+test('页面WXML包含查询结果冲煞提示', function() {
+  var wxml = require('fs').readFileSync('./miniprogram/pages/almanac/index.wxml', 'utf8');
+  assert.ok(wxml.indexOf('clash-warning-detail') >= 0, '包含详情冲煞警告');
+  assert.ok(wxml.indexOf('clashWith') >= 0, '使用clashWith数据');
+  assert.ok(wxml.indexOf('dayZhi') >= 0, '显示日地支');
+});
+
+test('页面WXSS包含冲煞相关样式', function() {
+  var wxss = require('fs').readFileSync('./miniprogram/pages/almanac/index.wxss', 'utf8');
+  assert.ok(wxss.indexOf('.member-list') >= 0, '包含成员列表样式');
+  assert.ok(wxss.indexOf('.member-item') >= 0, '包含成员项样式');
+  assert.ok(wxss.indexOf('.modal-mask') >= 0, '包含弹窗样式');
+  assert.ok(wxss.indexOf('.clash-badge') >= 0, '包含冲煞标记样式');
+  assert.ok(wxss.indexOf('.clash-warning-detail') >= 0, '包含冲煞警告样式');
+  assert.ok(wxss.indexOf('.recent-item.clash') >= 0, '包含冲煞吉日项样式');
+  assert.ok(wxss.indexOf('.role-chip') >= 0, '包含角色选择样式');
+  assert.ok(wxss.indexOf('.zodiac-picker') >= 0, '包含生肖选择样式');
+});
+
+test('免责声明更新包含生肖冲煞提示', function() {
+  var wxml = require('fs').readFileSync('./miniprogram/pages/almanac/index.wxml', 'utf8');
+  assert.ok(wxml.indexOf('生肖冲煞仅供参考') >= 0 || wxml.indexOf('仅供参考') >= 0, '免责声明包含冲煞提示');
+});
+
 // ==================== 结果汇总 ====================
 console.log('\n' + '='.repeat(50));
 console.log('测试结果: ✅ ' + passed + ' 通过, ❌ ' + failed + ' 失败');

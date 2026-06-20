@@ -439,3 +439,279 @@
   line-height: 1.6;
   white-space: pre-line;
 }
+
+/* ========== 家庭成员管理 ========== */
+.member-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.member-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: #FFF7ED;
+  border-radius: 20px;
+  border: 1px solid #FDBA74;
+}
+
+.member-icon {
+  font-size: 16px;
+}
+
+.member-text {
+  font-size: 13px;
+  font-weight: 500;
+  color: #EA580C;
+}
+
+.member-delete {
+  font-size: 12px;
+  color: #FDBA74;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.member-add {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  background: #F5F5F4;
+  border-radius: 20px;
+  border: 1px dashed #D6D3D1;
+}
+
+.member-add-icon {
+  font-size: 14px;
+  color: #A8A29E;
+}
+
+.member-add-text {
+  font-size: 12px;
+  color: #A8A29E;
+}
+
+.member-empty {
+  padding: 12px 0;
+  text-align: center;
+}
+
+.member-empty-text {
+  font-size: 13px;
+  color: #A8A29E;
+  margin-bottom: 10px;
+}
+
+.member-add-btn {
+  display: inline-block;
+  padding: 8px 20px;
+  background: #FFF7ED;
+  color: #EA580C;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid #FDBA74;
+}
+
+.clash-warning {
+  padding: 8px 12px;
+  background: #FEF3C7;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.clash-icon {
+  font-size: 14px;
+}
+
+.clash-text {
+  font-size: 12px;
+  color: #92400E;
+}
+
+/* ========== 添加成员弹窗 ========== */
+.modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.modal-content {
+  width: 85%;
+  max-width: 360px;
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #F5F5F4;
+}
+
+.modal-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1C1917;
+}
+
+.modal-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #F5F5F4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #A8A29E;
+}
+
+.modal-body {
+  padding: 20px;
+}
+
+.form-section {
+  margin-bottom: 20px;
+}
+
+.form-section:last-child {
+  margin-bottom: 0;
+}
+
+.form-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #57534E;
+  margin-bottom: 10px;
+}
+
+.role-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.role-chip {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  background: #F5F5F4;
+  color: #57534E;
+}
+
+.role-chip.active {
+  background: #FFF7ED;
+  color: #EA580C;
+  font-weight: 600;
+  border: 1.5px solid #F97316;
+}
+
+.zodiac-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #F5F5F4;
+  border-radius: 10px;
+}
+
+.zodiac-icon {
+  font-size: 24px;
+}
+
+.zodiac-text {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 500;
+  color: #1C1917;
+}
+
+.zodiac-arrow {
+  font-size: 16px;
+  color: #A8A29E;
+}
+
+.modal-footer {
+  padding: 16px 20px;
+  border-top: 1px solid #F5F5F4;
+}
+
+.modal-btn.confirm {
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(135deg, #F97316, #FB923C);
+  color: #fff;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ========== 冲煞标记 ========== */
+.recent-item.clash {
+  background: #FFFBEB;
+  border-left-color: #F59E0B;
+}
+
+.clash-badge {
+  display: inline-block;
+  font-size: 11px;
+  color: #DC2626;
+  font-weight: 500;
+  margin-left: 4px;
+}
+
+.clash-detail {
+  margin-top: 4px;
+}
+
+.clash-member {
+  display: block;
+  font-size: 11px;
+  color: #DC2626;
+  line-height: 1.6;
+}
+
+/* ========== 冲煞警告详情 ========== */
+.clash-warning-detail {
+  padding: 12px 14px;
+  background: #FEF3C7;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  border-left: 3px solid #F59E0B;
+}
+
+.clash-warning-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #92400E;
+  margin-bottom: 6px;
+}
+
+.clash-warning-content {
+  font-size: 12px;
+  color: #92400E;
+  line-height: 1.6;
+}
+
+.clash-member-name {
+  font-weight: 600;
+  color: #DC2626;
+}

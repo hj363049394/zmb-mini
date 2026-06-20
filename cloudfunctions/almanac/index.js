@@ -67,6 +67,48 @@ var shiChen = [
   { name: '亥时', range: '21:00-23:00', icon: '🌙' }
 ];
 
+// ========== 地支六冲映射表 ==========
+// 子午冲、丑未冲、寅申冲、卯酉冲、辰戌冲、巳亥冲
+var clashMap = {
+  0: 6,   // 子(鼠) ↔ 午(马)
+  1: 7,   // 丑(牛) ↔ 未(羊)
+  2: 8,   // 寅(虎) ↔ 申(猴)
+  3: 9,   // 卯(兔) ↔ 酉(鸡)
+  4: 10,  // 辰(龙) ↔ 戌(狗)
+  5: 11,  // 巳(蛇) ↔ 亥(猪)
+  6: 0,   // 午(马) ↔ 子(鼠)
+  7: 1,   // 未(羊) ↔ 丑(牛)
+  8: 2,   // 申(猴) ↔ 寅(虎)
+  9: 3,   // 酉(鸡) ↔ 卯(兔)
+  10: 4,  // 戌(狗) ↔ 辰(龙)
+  11: 5   // 亥(猪) ↔ 巳(蛇)
+};
+
+// 生肖名称映射
+var zodiacNames = ['鼠', '牛', '虎', '兔', '龙', '蛇', '马', '羊', '猴', '鸡', '狗', '猪'];
+
+// 检查日地支与家庭成员生肖的冲煞关系
+function checkClash(dayZhiIdx, familyMembers) {
+  if (!familyMembers || !Array.isArray(familyMembers) || familyMembers.length === 0) {
+    return [];
+  }
+  
+  var clashZhiIdx = clashMap[dayZhiIdx];
+  var clashList = [];
+  
+  familyMembers.forEach(function(member) {
+    if (member && typeof member.zodiacIndex === 'number' && member.zodiacIndex === clashZhiIdx) {
+      clashList.push({
+        role: member.role || '成员',
+        zodiac: member.zodiac || zodiacNames[member.zodiacIndex],
+        zodiacIndex: member.zodiacIndex
+      });
+    }
+  });
+  
+  return clashList;
+}
+
 // ========== 农历计算 ==========
 
 function lYearDays(y) {
@@ -341,19 +383,51 @@ function padZero(n) {
 }
 
 exports.main = async (event, context) => {
-  var { action, date, node, startDate, days } = event;
+  var { action, date, node, startDate, days, familyMembers } = event;
 
   switch (action) {
     case 'query':
-      return queryDay(date, node);
+      return queryDay(date, node, familyMembers);
     case 'recentAuspicious':
-      return findRecentAuspicious(startDate || '', days || 30, node || '开工');
+      return findRecentAuspicious(startDate || '', days || 30, node || '开工', familyMembers);
+    case 'checkClash':
+      return checkClashAction(date, familyMembers);
     default:
       return { code: 400, msg: '未知操作' };
   }
 };
 
-function queryDay(dateStr, node) {
+// 检查指定日期与家庭成员的冲煞关系
+function checkClashAction(dateStr, familyMembers) {
+  if (!dateStr) {
+    return { code: 400, msg: '请提供日期参数' };
+  }
+
+  var parts = dateStr.split('-');
+  var year = parseInt(parts[0]);
+  var month = parseInt(parts[1]);
+  var day = parseInt(parts[2]);
+
+  if (isNaN(year) || isNaN(month) || isNaN(day)) {
+    return { code: 400, msg: '日期格式错误' };
+  }
+
+  var ganZhi = getGanZhi(year, month, day);
+  var dayZhiIdx = diZhi.indexOf(ganZhi.day.charAt(1));
+  var clashList = checkClash(dayZhiIdx, familyMembers);
+
+  return {
+    code: 0,
+    data: {
+      dateStr: dateStr,
+      dayZhi: ganZhi.day.charAt(1),
+      dayZhiIndex: dayZhiIdx,
+      clashWith: clashList
+    }
+  };
+}
+
+function queryDay(dateStr, node, familyMembers) {
   if (!dateStr) {
     return { code: 400, msg: '请提供日期参数' };
   }
@@ -391,6 +465,10 @@ function queryDay(dateStr, node) {
   var weekDays = ['日', '一', '二', '三', '四', '五', '六'];
   var weekDay = '周' + weekDays[new Date(year, month - 1, day).getDay()];
 
+  // 计算冲煞关系
+  var dayZhiIdx = diZhi.indexOf(ganZhi.day.charAt(1));
+  var clashWith = checkClash(dayZhiIdx, familyMembers);
+
   return {
     code: 0,
     data: {
@@ -405,12 +483,15 @@ function queryDay(dateStr, node) {
       jiShi: jiShi,
       focusItems: focusItems,
       isAuspicious: isAuspicious,
-      nodeHint: nodeInfo ? '当前节点"' + node + '"关注：' + nodeInfo.focus.slice(0, 3).join('、') : ''
+      nodeHint: nodeInfo ? '当前节点"' + node + '"关注：' + nodeInfo.focus.slice(0, 3).join('、') : '',
+      dayZhi: ganZhi.day.charAt(1),
+      dayZhiIndex: dayZhiIdx,
+      clashWith: clashWith
     }
   };
 }
 
-function findRecentAuspicious(startDateStr, days, node) {
+function findRecentAuspicious(startDateStr, days, node, familyMembers) {
   var start;
   if (startDateStr) {
     start = new Date(startDateStr);
@@ -441,16 +522,31 @@ function findRecentAuspicious(startDateStr, days, node) {
       var jiShi = getJiShi(year, month, day);
       var bestShi = jiShi.find(function (s) { return s.isBest; }) || jiShi[0];
 
+      // 计算冲煞关系
+      var ganZhi = getGanZhi(year, month, day);
+      var dayZhiIdx = diZhi.indexOf(ganZhi.day.charAt(1));
+      var clashMembers = checkClash(dayZhiIdx, familyMembers);
+
       results.push({
         dateStr: year + '-' + padZero(month) + '-' + padZero(day),
         date: month + '月' + day + '日 周' + weekDays[d.getDay()],
         lunarDate: lunar.fullStr,
         matched: matched.slice(0, 2),
-        bestTime: bestShi ? bestShi.name : '辰时'
+        bestTime: bestShi ? bestShi.name : '辰时',
+        dayZhi: ganZhi.day.charAt(1),
+        dayZhiIndex: dayZhiIdx,
+        clashMembers: clashMembers,
+        hasClash: clashMembers.length > 0
       });
       count++;
     }
   }
+
+  // 排序：无冲煞的优先
+  results.sort(function (a, b) {
+    if (a.hasClash === b.hasClash) return 0;
+    return a.hasClash ? 1 : -1;
+  });
 
   return {
     code: 0,

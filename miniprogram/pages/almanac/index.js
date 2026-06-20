@@ -7,6 +7,15 @@ Page({
     currentNode: '开工',
     nodeHint: '',
 
+    // 家庭成员（生肖冲煞）
+    familyMembers: [],
+    showAddMember: false,
+    memberRoles: ['户主', '配偶', '父母', '子女', '其他'],
+    selectedRole: '户主',
+    zodiacs: ['鼠', '牛', '虎', '兔', '龙', '蛇', '马', '羊', '猴', '鸡', '狗', '猪'],
+    selectedZodiac: '鼠',
+    selectedZodiacIndex: 0,
+
     // 近期吉日（主视图）
     recentDays: [],
     recentLoading: false,
@@ -29,7 +38,103 @@ Page({
     this.setData({ currentNode: '开工' });
     this.initDate();
     this.updateNodeHint();
+    this.loadFamilyMembers();
     this.loadRecentDays();
+  },
+
+  // 加载家庭成员
+  loadFamilyMembers: function () {
+    var members = wx.getStorageSync('almanac_family_members');
+    if (members && Array.isArray(members)) {
+      this.setData({ familyMembers: members });
+    }
+  },
+
+  // 保存家庭成员
+  saveFamilyMembers: function () {
+    wx.setStorageSync('almanac_family_members', this.data.familyMembers);
+  },
+
+  // 显示添加成员弹窗
+  onShowAddMember: function () {
+    this.setData({
+      showAddMember: true,
+      selectedRole: '户主',
+      selectedZodiac: '鼠',
+      selectedZodiacIndex: 0
+    });
+  },
+
+  // 隐藏添加成员弹窗
+  onHideAddMember: function () {
+    this.setData({ showAddMember: false });
+  },
+
+  // 选择角色
+  onSelectRole: function (e) {
+    this.setData({ selectedRole: e.currentTarget.dataset.role });
+  },
+
+  // 选择生肖
+  onSelectZodiac: function (e) {
+    var index = e.detail.value;
+    this.setData({
+      selectedZodiacIndex: index,
+      selectedZodiac: this.data.zodiacs[index]
+    });
+  },
+
+  // 确认添加成员
+  onConfirmAddMember: function () {
+    var members = this.data.familyMembers.slice();
+    
+    // 检查是否超过10人
+    if (members.length >= 10) {
+      wx.showToast({ title: '最多添加10位成员', icon: 'none' });
+      return;
+    }
+
+    // 检查是否已存在相同角色
+    var exists = members.some(function (m) {
+      return m.role === this.data.selectedRole;
+    }.bind(this));
+
+    if (exists) {
+      wx.showToast({ title: '该角色已存在', icon: 'none' });
+      return;
+    }
+
+    // 添加新成员
+    members.push({
+      id: 'm' + Date.now(),
+      role: this.data.selectedRole,
+      zodiac: this.data.selectedZodiac,
+      zodiacIndex: this.data.selectedZodiacIndex
+    });
+
+    this.setData({
+      familyMembers: members,
+      showAddMember: false
+    });
+
+    this.saveFamilyMembers();
+    this.loadRecentDays(); // 重新加载吉日列表以更新冲煞信息
+
+    wx.showToast({ title: '添加成功', icon: 'success' });
+  },
+
+  // 删除成员
+  onRemoveMember: function (e) {
+    var id = e.currentTarget.dataset.id;
+    var members = this.data.familyMembers.filter(function (m) {
+      return m.id !== id;
+    });
+
+    this.setData({ familyMembers: members });
+    this.saveFamilyMembers();
+    this.loadRecentDays(); // 重新加载吉日列表
+
+    wx.showToast({ title: '已删除', icon: 'success' });
   },
 
   initDate: function () {
@@ -83,6 +188,7 @@ Page({
   queryDay: function (dateStr) {
     var self = this;
     var node = self.data.currentNode;
+    var familyMembers = self.data.familyMembers;
 
     // 先检查缓存
     var cacheKey = 'almanac_' + dateStr + '_' + node;
@@ -101,7 +207,8 @@ Page({
     app.callCloudFunction('almanac', {
       action: 'query',
       date: dateStr,
-      node: node
+      node: node,
+      familyMembers: familyMembers
     }).then(function (res) {
       self.setData({ loading: false });
       if (res.code === 0 && res.data) {
@@ -124,6 +231,7 @@ Page({
   loadRecentDays: function () {
     var self = this;
     var node = self.data.currentNode;
+    var familyMembers = self.data.familyMembers;
 
     // 检查缓存
     var recentCacheKey = 'almanac_recent_' + node;
@@ -139,7 +247,8 @@ Page({
       action: 'recentAuspicious',
       startDate: '',
       days: 30,
-      node: node
+      node: node,
+      familyMembers: familyMembers
     }).then(function (res) {
       self.setData({ recentLoading: false });
       if (res.code === 0 && res.data) {
