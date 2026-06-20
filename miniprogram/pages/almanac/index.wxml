@@ -149,75 +149,77 @@
     </view>
   </view>
 
-  <!-- 日期详情（点击吉日后展示） -->
-  <view class="card" wx:if="{{hasResult && result}}">
-    <view class="detail-header">
-      <text class="section-title">🔮 {{result.solarDate}}</text>
-      <view class="detail-close" bindtap="onCloseDetail">✕</view>
-    </view>
-
-    <!-- 日期信息 -->
-    <view class="result-date">
-      <view class="result-lunar">{{result.lunarDate}} · {{result.ganZhi}}</view>
-      <view class="result-badge {{result.isAuspicious ? 'auspicious' : 'inauspicious'}}">
-        {{result.isAuspicious ? '✨ ' + currentNode + '吉日' : '⚠️ 非吉日'}}
+  <!-- 日期详情弹窗（点击吉日后弹出） -->
+  <view wx:if="{{hasResult && result}}" class="modal-mask" catchtouchmove="true">
+    <view class="modal-content detail-modal" catchtap="noop">
+      <view class="detail-header">
+        <text class="section-title">🔮 {{result.solarDate}}</text>
+        <view class="detail-close" bindtap="onCloseDetail">✕</view>
       </view>
-    </view>
 
-    <!-- 冲煞警告 -->
-    <view wx:if="{{familyMembers.length > 0 && result.clashWith && result.clashWith.length > 0}}" class="clash-warning-detail">
-      <view class="clash-warning-title">⚠️ 生肖冲煞</view>
-      <view class="clash-warning-content">
-        <text>今日地支为{{result.dayZhi}}，与</text>
-        <text wx:for="{{result.clashWith}}" wx:key="zodiacIndex" class="clash-member-name">
-          {{item.role}}（{{item.zodiac}}）
-        </text>
-        <text>相冲，建议避开</text>
+      <!-- 日期信息 -->
+      <view class="result-date">
+        <view class="result-lunar">{{result.lunarDate}} · {{result.ganZhi}}</view>
+        <view class="result-badge {{result.isAuspicious ? 'auspicious' : 'inauspicious'}}">
+          {{result.isAuspicious ? '✨ ' + currentNode + '吉日' : '⚠️ 非吉日'}}
+        </view>
       </view>
-    </view>
 
-    <!-- 宜 -->
-    <view class="yi-section">
-      <view class="yi-title">✅ 宜</view>
-      <view class="tag-group">
-        <view
-          wx:for="{{result.yi}}"
-          wx:key="*this"
-          class="tag {{result.focusItems.indexOf(item) >= 0 ? 'focus' : ''}}"
-        >{{item}}</view>
+      <!-- 冲煞警告 -->
+      <view wx:if="{{familyMembers.length > 0 && result.clashWith && result.clashWith.length > 0}}" class="clash-warning-detail">
+        <view class="clash-warning-title">⚠️ 生肖冲煞</view>
+        <view class="clash-warning-content">
+          <text>今日地支为{{result.dayZhi}}，与</text>
+          <text wx:for="{{result.clashWith}}" wx:key="zodiacIndex" class="clash-member-name">
+            {{item.role}}（{{item.zodiac}}）
+          </text>
+          <text>相冲，建议避开</text>
+        </view>
       </view>
-      <view class="focus-hint" wx:if="{{result.focusItems.length > 0}}">
-        🎯 标记项为"{{currentNode}}"节点重点关注
-      </view>
-    </view>
 
-    <!-- 忌 -->
-    <view class="ji-section">
-      <view class="ji-title">❌ 忌</view>
-      <view class="tag-group">
-        <view
-          wx:for="{{result.ji}}"
-          wx:key="*this"
-          class="tag ji-tag"
-        >{{item}}</view>
+      <!-- 宜 -->
+      <view class="yi-section">
+        <view class="yi-title">✅ 宜</view>
+        <view class="tag-group">
+          <view
+            wx:for="{{result.yi}}"
+            wx:key="*this"
+            class="tag {{result.focusItems.indexOf(item) >= 0 ? 'focus' : ''}}"
+          >{{item}}</view>
+        </view>
+        <view class="focus-hint" wx:if="{{result.focusItems.length > 0}}">
+          🎯 标记项为"{{currentNode}}"节点重点关注
+        </view>
       </view>
-    </view>
 
-    <!-- 吉时 -->
-    <view class="jishi-section">
-      <view class="jishi-title">🕐 推荐吉时</view>
-      <view class="jishi-list">
-        <view
-          wx:for="{{result.jiShi}}"
-          wx:key="name"
-          class="jishi-item"
-        >
-          <text class="jishi-icon">{{item.icon}}</text>
-          <view class="jishi-info">
-            <view class="jishi-name">{{item.name}}</view>
-            <view class="jishi-range">{{item.range}}</view>
+      <!-- 忌 -->
+      <view class="ji-section">
+        <view class="ji-title">❌ 忌</view>
+        <view class="tag-group">
+          <view
+            wx:for="{{result.ji}}"
+            wx:key="*this"
+            class="tag ji-tag"
+          >{{item}}</view>
+        </view>
+      </view>
+
+      <!-- 吉时 -->
+      <view class="jishi-section">
+        <view class="jishi-title">🕐 推荐吉时</view>
+        <view class="jishi-list">
+          <view
+            wx:for="{{result.jiShi}}"
+            wx:key="name"
+            class="jishi-item"
+          >
+            <text class="jishi-icon">{{item.icon}}</text>
+            <view class="jishi-info">
+              <view class="jishi-name">{{item.name}}</view>
+              <view class="jishi-range">{{item.range}}</view>
+            </view>
+            <view class="jishi-label {{item.isBest ? 'best' : ''}}">{{item.label}}</view>
           </view>
-          <view class="jishi-label {{item.isBest ? 'best' : ''}}">{{item.label}}</view>
         </view>
       </view>
     </view>
