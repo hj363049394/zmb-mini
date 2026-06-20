@@ -98,16 +98,56 @@ Page({
         return that.formatPost(item)
       })
 
-      var posts = that.data.page === 0 ? list : that.data.posts.concat(list)
-
-      that.setData({
-        posts: posts,
-        loading: false,
-        hasMore: list.length >= that.data.pageSize,
-        page: that.data.page + 1
-      })
-
-      if (callback) callback()
+      // 使用云函数获取每个帖子的回应数量（绕过权限限制）
+      var postIds = list.map(function(item) { return item._id })
+      if (postIds.length > 0) {
+        console.log('[吐槽列表] 准备获取回应数量，帖子ID:', postIds)
+        
+        wx.cloud.callFunction({
+          name: 'getTucaoReplyCount',
+          data: {
+            postIds: postIds
+          }
+        }).then(function(replyRes) {
+          console.log('[吐槽列表] 云函数返回结果:', replyRes)
+          var replyCountMap = (replyRes.result && replyRes.result.data) || {}
+          console.log('[吐槽列表] 回应数量映射:', replyCountMap)
+          
+          // 更新帖子的回应数量
+          list.forEach(function(item) {
+            item.replyCount = replyCountMap[item._id] || 0
+          })
+          
+          var posts = that.data.page === 0 ? list : that.data.posts.concat(list)
+          that.setData({
+            posts: posts,
+            loading: false,
+            hasMore: list.length >= that.data.pageSize,
+            page: that.data.page + 1
+          })
+          if (callback) callback()
+        }).catch(function(err) {
+          console.error('[吐槽列表] 获取回应数量失败:', err)
+          // 降级：使用数据库中的 replyCount 字段
+          var posts = that.data.page === 0 ? list : that.data.posts.concat(list)
+          that.setData({
+            posts: posts,
+            loading: false,
+            hasMore: list.length >= that.data.pageSize,
+            page: that.data.page + 1
+          })
+          if (callback) callback()
+        })
+      } else {
+        var posts = that.data.page === 0 ? list : that.data.posts.concat(list)
+        that.setData({
+          posts: posts,
+          loading: false,
+          hasMore: list.length >= that.data.pageSize,
+          page: that.data.page + 1
+        })
+        if (callback) callback()
+      }
     }).catch(err => {
       console.error('加载帖子失败:', err)
       that.setData({ loading: false })
