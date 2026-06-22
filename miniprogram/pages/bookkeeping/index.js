@@ -120,13 +120,32 @@ Page({
         var data = { today: res.today, month: res.month, total: res.total };
         self.setData(data);
         wx.setStorageSync(typePrefix + "_bookkeepingSummary", data);
+        // Recalculate budget with updated total
+        var savedBudget = wx.getStorageSync('budgetData');
+        if (savedBudget && savedBudget.totalBudget > 0) {
+          var totalSpent = res.total || 0;
+          self.setData({
+            hasBudget: true,
+            budgetTotal: savedBudget.totalBudget,
+            budgetSpent: totalSpent,
+            budgetRemain: savedBudget.totalBudget - totalSpent,
+            budgetOver: totalSpent > savedBudget.totalBudget
+          });
+        }
         getApp().pushAllToCloud();
       }
     }).catch(function () {});
 
-    app.callCloudFunction("bookkeeping", { type: "list", openid, page: 1, page_size: 10 }).then(function (res) {
+    // Load ALL records for stage stats calculation (large page_size)
+    app.callCloudFunction("bookkeeping", { type: "list", openid, page: 1, page_size: 100 }).then(function (res) {
       if (res.code === 0) {
-        self.setData({ records: self.formatRecords(res.list) });
+        var cloudRecords = self.formatRecords(res.list);
+        // Recalculate stage stats with cloud records
+        self.calcStageStats(cloudRecords);
+        // Show recent 5 records (respecting any active filter)
+        if (!self.data.filterStage) {
+          self.setData({ records: cloudRecords.slice(0, 5) });
+        }
       }
     }).catch(function () {});
   },
@@ -154,6 +173,14 @@ Page({
     var savedBudget = wx.getStorageSync('budgetData');
     var stageBudgets = (savedBudget && savedBudget.stageBudgets) || {};
 
+    // Build a reverse mapping: sub-stage name -> stage name
+    var subToStage = {};
+    stages.forEach(function (s) {
+      s.sub_stages.forEach(function (sub) {
+        subToStage[sub.name] = s.name;
+      });
+    });
+
     var statsMap = {};
     // Initialize all stages
     stages.forEach(function (s) {
@@ -162,19 +189,32 @@ Page({
         statsMap[s.name].subs[sub.name] = 0;
       });
     });
-    // Add "其他" for migrated records
+    // Add "其他" for records that don't match any stage
     if (!statsMap['其他']) {
-      statsMap['其他'] = { total: 0, subs: { '其他': 0 } };
+      statsMap['其他'] = { total: 0, subs: {} };
     }
 
     // Aggregate records
     records.forEach(function (r) {
-      var stage = r.stage || '其他';
-      var cat = r.category || '其他';
       var amt = Number(r.amount) || 0;
-      if (!statsMap[stage]) {
-        statsMap[stage] = { total: 0, subs: {} };
+      var stage = r.stage || '';
+      var cat = r.category || '';
+
+      // If stage is empty or "其他", try to map category to a known stage
+      if (!stage || stage === '其他') {
+        if (cat && subToStage[cat]) {
+          stage = subToStage[cat];
+        } else {
+          stage = '其他';
+          cat = cat || '其他';
+        }
       }
+
+      // If stage is known but category doesn't belong to it, still count it
+      if (!statsMap[stage]) {
+        stage = '其他';
+      }
+
       statsMap[stage].total += amt;
       if (!statsMap[stage].subs[cat]) {
         statsMap[stage].subs[cat] = 0;
