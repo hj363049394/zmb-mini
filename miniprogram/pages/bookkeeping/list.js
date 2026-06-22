@@ -10,7 +10,9 @@ Page({
     loading: true
   },
 
-  onLoad: function () {
+  onLoad: function (options) {
+    this._filterStage = options ? (decodeURIComponent(options.stage || '')) : '';
+    this._filterCategory = options ? (decodeURIComponent(options.category || '')) : '';
     this.loadRecords();
   },
 
@@ -24,41 +26,60 @@ Page({
     var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
     var self = this;
 
-    // Load local records first
-    var localRecords = wx.getStorageSync(typePrefix + '_bookkeepingRecords') || [];
-    localRecords = this.formatRecords(localRecords);
-    this.setData({ records: localRecords, allRecords: localRecords, loading: false });
-
     // Build stage filter options
     var stages = stagesData.getStages(typePrefix);
     var stageOptions = [{ name: '全部', value: '' }];
     stages.forEach(function (s) {
       stageOptions.push({ name: s.name, value: s.name });
     });
-    this.setData({ stageOptions: stageOptions });
+
+    // Load local records first
+    var localRecords = wx.getStorageSync(typePrefix + '_bookkeepingRecords') || [];
+    localRecords = this.formatRecords(localRecords);
+    this.applyFilter(localRecords, stageOptions);
 
     // Then load cloud records
     if (openid && app.globalData.cloudAvailable !== false) {
       app.callCloudFunction('bookkeeping', { type: 'list', openid: openid, page: 1, page_size: 200 }).then(function (res) {
         if (res.code === 0) {
           var cloudRecords = self.formatRecords(res.list);
-          self.setData({ records: cloudRecords, allRecords: cloudRecords, loading: false });
+          self.applyFilter(cloudRecords, stageOptions);
         }
       }).catch(function () {});
     }
   },
 
+  applyFilter: function (records, stageOptions) {
+    var filterStage = this._filterStage || '';
+    var filterCategory = this._filterCategory || '';
+    var filtered = records;
+
+    if (filterStage) {
+      filtered = filtered.filter(function (r) {
+        return (r.stage || '其他') === filterStage;
+      });
+    }
+    if (filterCategory) {
+      filtered = filtered.filter(function (r) {
+        return (r.category || '其他') === filterCategory;
+      });
+    }
+
+    this.setData({
+      records: filtered,
+      allRecords: records,
+      filterStage: filterStage,
+      filterCategory: filterCategory,
+      stageOptions: stageOptions || this.data.stageOptions,
+      loading: false
+    });
+  },
+
   onStageFilter: function (e) {
     var stage = e.currentTarget.dataset.stage;
-    var allRecords = this.data.allRecords;
-    if (!stage) {
-      this.setData({ records: allRecords, filterStage: '', filterCategory: '' });
-    } else {
-      var filtered = allRecords.filter(function (r) {
-        return (r.stage || '其他') === stage;
-      });
-      this.setData({ records: filtered, filterStage: stage, filterCategory: '' });
-    }
+    this._filterStage = stage;
+    this._filterCategory = '';
+    this.applyFilter(this.data.allRecords);
   },
 
   onRecordTap: function (e) {

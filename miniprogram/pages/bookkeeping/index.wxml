@@ -50,8 +50,7 @@
   <!-- Recent Records (3) -->
   <view class="section-title">
     <text>最近记账</text>
-    <text class="filter-tag" wx:if="{{filterStage}}" bindtap="onClearFilter">{{filterStage}} / {{filterCategory}} ✕</text>
-    <text class="view-all-link" bindtap="onViewAll" wx:else>查看全部 ›</text>
+    <text class="view-all-link" bindtap="onViewAll">查看全部 ›</text>
   </view>
   <view wx:if="{{records.length === 0}}" class="empty-state">
     <view class="empty-state-icon">💰</view>
@@ -75,7 +74,7 @@
   <view class="section-title">阶段花费统计</view>
   <view class="stage-stats-card card">
     <view class="stage-stat-group" wx:for="{{stageStats}}" wx:key="name">
-      <view class="stage-stat-header" data-stage="{{item.name}}" bindtap="onStageToggle">
+      <view class="stage-stat-header" data-stage="{{item.name}}" bindtap="onStageStatTap">
         <view class="stage-stat-left">
           <text class="stage-stat-arrow {{expandedStage === item.name ? 'expanded' : ''}}">▼</text>
           <text class="stage-stat-icon">{{item.icon}}</text>

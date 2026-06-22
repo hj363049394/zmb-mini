@@ -6,6 +6,12 @@
     </view>
   </scroll-view>
 
+  <!-- Filter indicator -->
+  <view class="filter-indicator" wx:if="{{filterStage}}">
+    <text class="filter-indicator-text">{{filterStage}}{{filterCategory ? ' / ' + filterCategory : ''}}</text>
+    <text class="filter-indicator-count">共{{records.length}}条</text>
+  </view>
+
   <!-- Records list -->
   <view wx:if="{{records.length === 0}}" class="empty-state">
     <view class="empty-state-icon">💰</view>
