@@ -16,7 +16,9 @@ Page({
     // 阶段选项
     stageList: [],
     editStage: '',
-    editSubStages: []
+    editSubStages: [],
+    // 编辑图片
+    editImages: []
   },
 
   onLoad: function (options) {
@@ -180,7 +182,8 @@ Page({
       editSubStages: editSubStages,
       editDate: dateStr,
       editDateDisplay: this.formatDateDisplay(record.date),
-      editNote: record.note || ''
+      editNote: record.note || '',
+      editImages: record.images ? record.images.slice() : []
     });
   },
 
@@ -224,6 +227,48 @@ Page({
     this.setData({ editNote: e.detail.value });
   },
 
+  // Edit image management
+  onEditChooseImage: function () {
+    var self = this;
+    var remaining = 3 - this.data.editImages.length;
+    if (remaining <= 0) return;
+
+    wx.chooseMedia({
+      count: remaining,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      sizeType: ['compressed'],
+      success: function (res) {
+        var newPaths = res.tempFiles.map(function (f) { return f.tempFilePath; });
+        var compressed = [];
+        var done = 0;
+        newPaths.forEach(function (path, idx) {
+          wx.compressImage({
+            src: path,
+            quality: 80,
+            compressedWidth: 800,
+            success: function (cRes) { compressed[idx] = cRes.tempFilePath; },
+            fail: function () { compressed[idx] = path; },
+            complete: function () {
+              done++;
+              if (done === newPaths.length) {
+                var images = self.data.editImages.concat(compressed);
+                self.setData({ editImages: images });
+              }
+            }
+          });
+        });
+      }
+    });
+  },
+
+  onEditRemoveImage: function (e) {
+    var idx = e.currentTarget.dataset.index;
+    var images = this.data.editImages;
+    images.splice(idx, 1);
+    this.setData({ editImages: images });
+  },
+
   // 预览图片
   onPreviewImage: function (e) {
     var src = e.currentTarget.dataset.src;
@@ -238,14 +283,61 @@ Page({
       return;
     }
 
+    var self = this;
+    var editImages = this.data.editImages;
+
+    // Check if there are new local images that need upload (not cloud://)
+    var needUpload = false;
+    editImages.forEach(function (img) {
+      if (img && img.indexOf('cloud://') !== 0) needUpload = true;
+    });
+
+    if (needUpload && app.globalData.cloudAvailable !== false) {
+      this.uploadEditImages(editImages, function (finalImages) {
+        self.doSaveEdit(finalImages);
+      });
+    } else {
+      this.doSaveEdit(editImages);
+    }
+  },
+
+  uploadEditImages: function (images, callback) {
+    var fileIDs = [];
+    var count = 0;
+    var total = images.length;
+
+    images.forEach(function (path, idx) {
+      if (path && path.indexOf('cloud://') === 0) {
+        fileIDs[idx] = path;
+        count++;
+        if (count === total) callback(fileIDs.filter(function (f) { return f; }));
+        return;
+      }
+      var cloudPath = 'bookkeeping/' + Date.now() + '_' + idx + '.jpg';
+      wx.cloud.uploadFile({
+        cloudPath: cloudPath,
+        filePath: path,
+        success: function (res) { fileIDs[idx] = res.fileID; },
+        fail: function () { fileIDs[idx] = ''; },
+        complete: function () {
+          count++;
+          if (count === total) callback(fileIDs.filter(function (f) { return f; }));
+        }
+      });
+    });
+
+    if (total === 0) callback([]);
+  },
+
+  doSaveEdit: function (finalImages) {
     var updatedRecord = {
       _id: this.data.recordId,
-      amount: Number(editAmount),
+      amount: Number(this.data.editAmount),
       stage: this.data.editStage,
       category: this.data.editCategory,
       date: this.data.editDate,
       note: this.data.editNote,
-      images: this.data.record.images || []
+      images: finalImages
     };
 
     var self = this;
@@ -317,6 +409,16 @@ Page({
   onConfirmDelete: function () {
     var self = this;
     var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+
+    // 删除云存储图片
+    var images = this.data.record.images || [];
+    if (images.length > 0 && app.globalData.cloudAvailable !== false) {
+      images.forEach(function (fileID) {
+        if (fileID && fileID.indexOf('cloud://') === 0) {
+          wx.cloud.deleteFile({ fileList: [fileID] }).catch(function () {});
+        }
+      });
+    }
 
     // 删除本地数据
     var records = wx.getStorageSync(typePrefix + '_bookkeepingRecords') || [];

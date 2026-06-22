@@ -17,6 +17,9 @@ Page({
     expandedStage: '',
     // Migration notice
     showMigrationNotice: false,
+    // Filter
+    filterStage: '',
+    filterCategory: '',
   },
 
   onLoad: function () {
@@ -236,7 +239,41 @@ Page({
 
   onStageToggle: function (e) {
     var stage = e.currentTarget.dataset.stage;
-    this.setData({ expandedStage: this.data.expandedStage === stage ? '' : stage });
+    var newExpanded = this.data.expandedStage === stage ? '' : stage;
+    this.setData({ expandedStage: newExpanded });
+    // When collapsing, clear filter
+    if (!newExpanded) {
+      var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+      var records = wx.getStorageSync(typePrefix + '_bookkeepingRecords') || [];
+      records = this.formatRecords(records);
+      this.setData({ records: records.slice(0, 5), filterStage: '', filterCategory: '' });
+    }
+  },
+
+  onSubStatTap: function (e) {
+    var stage = e.currentTarget.dataset.stage;
+    var category = e.currentTarget.dataset.category;
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+    var allRecords = wx.getStorageSync(typePrefix + '_bookkeepingRecords') || [];
+    allRecords = this.formatRecords(allRecords);
+
+    // Filter records by stage and category
+    var filtered = allRecords.filter(function (r) {
+      return (r.stage || '其他') === stage && (r.category || '其他') === category;
+    });
+
+    this.setData({
+      records: filtered.slice(0, 20),
+      filterStage: stage,
+      filterCategory: category
+    });
+  },
+
+  onClearFilter: function () {
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+    var records = wx.getStorageSync(typePrefix + '_bookkeepingRecords') || [];
+    records = this.formatRecords(records);
+    this.setData({ records: records.slice(0, 5), filterStage: '', filterCategory: '' });
   },
 
   // 格式化记录日期显示

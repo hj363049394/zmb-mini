@@ -48,7 +48,10 @@
 </view>
 
   <!-- Recent Records (5) -->
-  <view class="section-title">最近记账</view>
+  <view class="section-title">
+    <text>最近记账</text>
+    <text class="filter-tag" wx:if="{{filterStage}}" bindtap="onClearFilter">{{filterStage}} / {{filterCategory}} ✕</text>
+  </view>
   <view wx:if="{{records.length === 0}}" class="empty-state">
     <view class="empty-state-icon">💰</view>
     <view class="empty-state-text">还没有记账记录</view>
@@ -84,7 +87,7 @@
       </view>
       <!-- Sub-stage details (expanded) -->
       <view class="stage-stat-subs" wx:if="{{expandedStage === item.name && item.subs.length > 0}}">
-        <view class="sub-stat-row" wx:for="{{item.subs}}" wx:for-item="sub" wx:key="name">
+        <view class="sub-stat-row" wx:for="{{item.subs}}" wx:for-item="sub" wx:key="name" data-stage="{{item.name}}" data-category="{{sub.name}}" bindtap="onSubStatTap">
           <text class="sub-stat-name">{{sub.name}}</text>
           <text class="sub-stat-spent">¥{{sub.spent}}</text>
           <text class="sub-stat-budget" wx:if="{{sub.budget > 0}}">预算 ¥{{sub.budget}}</text>

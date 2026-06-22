@@ -335,3 +335,19 @@
 .sub-stat-diff.over {
   color: #EF4444;
 }
+
+/* Filter tag */
+.filter-tag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 8px;
+  background: #EFF6FF;
+  color: #3B82F6;
+  border-radius: 4px;
+  margin-left: 8px;
+  font-weight: 500;
+}
+
+.sub-stat-row {
+  cursor: pointer;
+}

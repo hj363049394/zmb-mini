@@ -32,14 +32,14 @@ async function setBudget(openid, event) {
   try {
     await ensureCollection("budgets");
     await ensureCollection("users");
-    const { trade_budgets, total_budget } = event;
+    const { stage_budgets, total_budget } = event;
     const res = await db.collection("budgets").where({ openid }).get();
 
     if (res.data.length === 0) {
       await db.collection("budgets").add({
         data: {
           openid,
-          trade_budgets,
+          stage_budgets,
           total_budget: Number(total_budget),
           created_at: db.serverDate(),
           updated_at: db.serverDate(),
@@ -48,7 +48,7 @@ async function setBudget(openid, event) {
     } else {
       await db.collection("budgets").where({ openid }).update({
         data: {
-          trade_budgets,
+          stage_budgets,
           total_budget: Number(total_budget),
           updated_at: db.serverDate(),
         },
@@ -78,7 +78,7 @@ async function getComparison(openid) {
     }
 
     const budget = budgetRes.data[0];
-    const trade_budgets = budget.trade_budgets || {};
+    const stage_budgets = budget.stage_budgets || {};
 
     let bookkeepingData = [];
     try {
@@ -88,23 +88,29 @@ async function getComparison(openid) {
       if (e.errCode !== -502005) throw e;
     }
 
-    const spentByTrade = {};
+    // Aggregate spent by stage + category
+    const spentMap = {};
     let total_spent = 0;
     for (const record of bookkeepingData) {
-      const trade = record.trade;
-      if (!spentByTrade[trade]) spentByTrade[trade] = 0;
-      spentByTrade[trade] += record.amount || 0;
+      const stage = record.stage || '其他';
+      const cat = record.category || '其他';
+      const key = stage + ' - ' + cat;
+      if (!spentMap[key]) spentMap[key] = 0;
+      spentMap[key] += record.amount || 0;
       total_spent += record.amount || 0;
     }
 
     const trades = [];
-    for (const [trade, budgetVal] of Object.entries(trade_budgets)) {
-      const spent = spentByTrade[trade] || 0;
-      const percentage = budgetVal > 0 ? Math.round((spent / budgetVal) * 100) : 0;
-      let status = "green";
-      if (percentage >= 100) status = "red";
-      else if (percentage >= 80) status = "yellow";
-      trades.push({ trade, budget: budgetVal, spent, percentage, status });
+    for (const [stageName, subs] of Object.entries(stage_budgets)) {
+      for (const [subName, budgetVal] of Object.entries(subs)) {
+        const key = stageName + ' - ' + subName;
+        const spent = spentMap[key] || 0;
+        const percentage = budgetVal > 0 ? Math.round((spent / budgetVal) * 100) : 0;
+        let status = "green";
+        if (percentage >= 100) status = "red";
+        else if (percentage >= 80) status = "yellow";
+        trades.push({ trade: key, budget: budgetVal, spent, percentage, status });
+      }
     }
 
     return { code: 0, total_budget: budget.total_budget, total_spent, trades };

@@ -97,6 +97,21 @@
           placeholder="选填"
         />
       </view>
+
+      <!-- Edit images -->
+      <view class="form-group">
+        <view class="form-label">凭证图片（最多3张）</view>
+        <view class="image-upload-area">
+          <view class="image-item" wx:for="{{editImages}}" wx:key="*this">
+            <image src="{{item}}" mode="aspectFill" class="image-thumb" bindtap="onPreviewImage" data-src="{{item}}" />
+            <view class="image-remove" data-index="{{index}}" bindtap="onEditRemoveImage">×</view>
+          </view>
+          <view class="image-add" wx:if="{{editImages.length < 3}}" bindtap="onEditChooseImage">
+            <text class="image-add-icon">+</text>
+            <text class="image-add-text">{{editImages.length}}/3</text>
+          </view>
+        </view>
+      </view>
     </view>
 
     <view class="bottom-action">

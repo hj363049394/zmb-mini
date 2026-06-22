@@ -91,9 +91,30 @@ Page({
       sourceType: ['album', 'camera'],
       sizeType: ['compressed'],
       success: function (res) {
-        var newImages = res.tempFiles.map(function (f) { return f.tempFilePath; });
-        var images = self.data.images.concat(newImages);
-        self.setData({ images: images, imageCount: images.length });
+        var tempPaths = res.tempFiles.map(function (f) { return f.tempFilePath; });
+        // Compress each image to 800px width
+        var compressed = [];
+        var done = 0;
+        tempPaths.forEach(function (path, idx) {
+          wx.compressImage({
+            src: path,
+            quality: 80,
+            compressedWidth: 800,
+            success: function (cRes) {
+              compressed[idx] = cRes.tempFilePath;
+            },
+            fail: function () {
+              compressed[idx] = path; // fallback to original
+            },
+            complete: function () {
+              done++;
+              if (done === tempPaths.length) {
+                var images = self.data.images.concat(compressed);
+                self.setData({ images: images, imageCount: images.length });
+              }
+            }
+          });
+        });
       }
     });
   },
