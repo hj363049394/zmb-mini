@@ -22,6 +22,8 @@
     "pages/knowledge/detail",
     "pages/profile/edit",
     "pages/budget/index",
+    "pages/budget/set",
+    "pages/budget/comparison",
     "pages/almanac/index",
     "pages/feedback/index"
   ],

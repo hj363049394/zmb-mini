@@ -182,7 +182,7 @@ Page({
       statsMap[stage].subs[cat] += amt;
     });
 
-    // Build stageStats array
+    // Build stageStats array - always show all stages
     var stageStats = [];
     stages.forEach(function (s) {
       var stat = statsMap[s.name];
@@ -194,25 +194,21 @@ Page({
         var spent = stat.subs[sub.name] || 0;
         var subBudget = budget[sub.name] || 0;
         stageBudget += subBudget;
-        if (spent > 0 || subBudget > 0) {
-          subItems.push({
-            name: sub.name,
-            spent: spent,
-            budget: subBudget,
-            diff: spent - subBudget
-          });
-        }
-      });
-      if (stat.total > 0 || stageBudget > 0) {
-        stageStats.push({
-          name: s.name,
-          icon: s.icon,
-          spent: stat.total,
-          budget: stageBudget,
-          diff: stat.total - stageBudget,
-          subs: subItems
+        subItems.push({
+          name: sub.name,
+          spent: spent,
+          budget: subBudget,
+          diff: spent - subBudget
         });
-      }
+      });
+      stageStats.push({
+        name: s.name,
+        icon: s.icon,
+        spent: stat.total,
+        budget: stageBudget,
+        diff: stat.total - stageBudget,
+        subs: subItems
+      });
     });
 
     // Add "其他" if has data
