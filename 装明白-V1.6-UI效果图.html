@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>装明白 V1.6 - UI效果图</title>
+<title>装明白 V1.7 - UI效果图</title>
 <style>
 /* ========== RESET & BASE ========== */
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -1242,6 +1242,10 @@ body {
     <div class="nav-item" onclick="switchPage(17)">
       <span class="nav-dot orange"></span>
       <span>吉时查询（V1.6新增）</span>
+    </div>
+    <div class="nav-item" onclick="switchPage(18)">
+      <span class="nav-dot green"></span>
+      <span>记账详情（V1.7新增）</span>
     </div>
   </div>
 </div>
@@ -3362,6 +3366,117 @@ body {
   </div>
 </div>
 
+    </div>
+
+      <!-- ===== PAGE 18: Bookkeeping Detail (V1.7) ===== -->
+      <div class="page" id="page-18">
+        <div style="padding:0 20px 20px;">
+          <!-- Nav Header -->
+          <div class="nav-header" style="padding-left:0;padding-right:0;">
+            <div class="nav-back" onclick="switchPage(8)">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#1C1917" stroke-width="2"><path d="M12 3L6 9l6 6"/></svg>
+            </div>
+            <div class="nav-title">记账详情</div>
+            <div style="display:flex;gap:12px;">
+              <span style="font-size:14px;color:#3B82F6;font-weight:500;cursor:pointer;" id="editBtn" onclick="toggleEdit()">编辑</span>
+              <span style="font-size:14px;color:#DC2626;font-weight:500;cursor:pointer;" onclick="showDeleteConfirm()">删除</span>
+            </div>
+          </div>
+
+          <!-- Amount Display -->
+          <div style="text-align:center;padding:24px 0 20px;">
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">支出金额</div>
+            <div style="font-size:36px;font-weight:700;color:#EA580C;">¥680</div>
+          </div>
+
+          <!-- Detail Info -->
+          <div class="card" style="margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #F5F5F4;">
+              <span style="font-size:14px;color:var(--text-muted);">分类</span>
+              <span style="font-size:14px;font-weight:500;color:var(--text-primary);">主材</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #F5F5F4;">
+              <span style="font-size:14px;color:var(--text-muted);">工种</span>
+              <span style="font-size:14px;font-weight:500;color:var(--text-primary);">水电</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #F5F5F4;">
+              <span style="font-size:14px;color:var(--text-muted);">日期</span>
+              <span style="font-size:14px;font-weight:500;color:var(--text-primary);">2026-06-20</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;">
+              <span style="font-size:14px;color:var(--text-muted);">备注</span>
+              <span style="font-size:14px;font-weight:500;color:var(--text-primary);">4平方电线</span>
+            </div>
+          </div>
+
+          <!-- Edit Mode (hidden by default) -->
+          <div id="editPanel" style="display:none;">
+            <div class="card" style="margin-bottom:16px;">
+              <!-- Amount -->
+              <div style="padding:14px 0;border-bottom:1px solid #F5F5F4;">
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">金额（元）</div>
+                <div style="display:flex;align-items:center;gap:4px;">
+                  <span style="font-size:20px;font-weight:700;color:#EA580C;">¥</span>
+                  <input type="number" value="680" style="flex:1;font-size:20px;font-weight:700;border:none;outline:none;color:var(--text-primary);background:transparent;">
+                </div>
+              </div>
+              <!-- Category -->
+              <div style="padding:14px 0;border-bottom:1px solid #F5F5F4;">
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">分类</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <span style="padding:6px 16px;border-radius:20px;font-size:13px;font-weight:600;background:#EFF6FF;color:#3B82F6;border:1.5px solid #3B82F6;">主材</span>
+                  <span style="padding:6px 16px;border-radius:20px;font-size:13px;font-weight:500;background:#F5F5F4;color:var(--text-secondary);border:1.5px solid transparent;">辅材</span>
+                  <span style="padding:6px 16px;border-radius:20px;font-size:13px;font-weight:500;background:#F5F5F4;color:var(--text-secondary);border:1.5px solid transparent;">人工</span>
+                  <span style="padding:6px 16px;border-radius:20px;font-size:13px;font-weight:500;background:#F5F5F4;color:var(--text-secondary);border:1.5px solid transparent;">其他</span>
+                </div>
+              </div>
+              <!-- Trade -->
+              <div style="padding:14px 0;border-bottom:1px solid #F5F5F4;">
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">工种</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <span style="padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;background:#EFF6FF;color:#3B82F6;border:1.5px solid #3B82F6;">水电</span>
+                  <span style="padding:6px 14px;border-radius:20px;font-size:13px;font-weight:500;background:#F5F5F4;color:var(--text-secondary);border:1.5px solid transparent;">瓦工</span>
+                  <span style="padding:6px 14px;border-radius:20px;font-size:13px;font-weight:500;background:#F5F5F4;color:var(--text-secondary);border:1.5px solid transparent;">木工</span>
+                  <span style="padding:6px 14px;border-radius:20px;font-size:13px;font-weight:500;background:#F5F5F4;color:var(--text-secondary);border:1.5px solid transparent;">油漆</span>
+                  <span style="padding:6px 14px;border-radius:20px;font-size:13px;font-weight:500;background:#F5F5F4;color:var(--text-secondary);border:1.5px solid transparent;">安装</span>
+                </div>
+              </div>
+              <!-- Date -->
+              <div style="padding:14px 0;border-bottom:1px solid #F5F5F4;">
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">日期</div>
+                <div style="padding:10px 14px;background:#F5F5F4;border-radius:8px;font-size:14px;color:var(--text-primary);">2026-06-20</div>
+              </div>
+              <!-- Note -->
+              <div style="padding:14px 0;">
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">备注</div>
+                <input type="text" value="4平方电线" style="width:100%;padding:10px 14px;background:#F5F5F4;border-radius:8px;border:none;outline:none;font-size:14px;color:var(--text-primary);">
+              </div>
+            </div>
+            <!-- Save Button -->
+            <button class="btn btn-orange" style="width:100%;height:48px;border-radius:12px;font-size:16px;font-weight:600;" onclick="toggleEdit()">保存修改</button>
+          </div>
+
+          <!-- Delete Confirm Modal (hidden by default) -->
+          <div id="deleteModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:100;display:none;align-items:center;justify-content:center;">
+            <div style="background:#fff;border-radius:16px;padding:24px;width:80%;max-width:300px;text-align:center;">
+              <div style="font-size:18px;font-weight:700;margin-bottom:8px;">确认删除</div>
+              <div style="font-size:14px;color:var(--text-secondary);margin-bottom:20px;line-height:1.6;">
+                确认删除这笔 <span style="color:#EA580C;font-weight:600;">¥680</span> 的<span style="font-weight:500;">主材</span>记录？<br>删除后无法恢复
+              </div>
+              <div style="display:flex;gap:12px;">
+                <button style="flex:1;height:44px;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-size:15px;font-weight:500;color:var(--text-secondary);cursor:pointer;" onclick="hideDeleteConfirm()">取消</button>
+                <button style="flex:1;height:44px;border-radius:10px;border:none;background:#DC2626;font-size:15px;font-weight:600;color:#fff;cursor:pointer;" onclick="hideDeleteConfirm()">删除</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Created Time -->
+          <div style="text-align:center;padding:16px 0;font-size:12px;color:var(--text-muted);">
+            记录创建于 2026-06-20 14:30
+          </div>
+        </div>
+      </div>
+
     </div><!-- /page-content -->
   </div><!-- /phone-frame -->
 </div><!-- /phone-area -->
@@ -3391,6 +3506,29 @@ function selectType(el) {
 function selectStage(el) {
   document.querySelectorAll('.stage-item').forEach(s => s.classList.remove('selected'));
   el.classList.add('selected');
+}
+
+// Bookkeeping detail: toggle edit mode
+function toggleEdit() {
+  var editPanel = document.getElementById('editPanel');
+  var editBtn = document.getElementById('editBtn');
+  if (editPanel.style.display === 'none') {
+    editPanel.style.display = 'block';
+    editBtn.textContent = '取消';
+    editBtn.style.color = '#78716C';
+  } else {
+    editPanel.style.display = 'none';
+    editBtn.textContent = '编辑';
+    editBtn.style.color = '#3B82F6';
+  }
+}
+
+// Bookkeeping detail: delete confirm
+function showDeleteConfirm() {
+  document.getElementById('deleteModal').style.display = 'flex';
+}
+function hideDeleteConfirm() {
+  document.getElementById('deleteModal').style.display = 'none';
 }
 
 // Panel toggle
