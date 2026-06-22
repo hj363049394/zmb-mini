@@ -39,7 +39,7 @@ exports.main = async (event, context) => {
 async function addRecord(openid, event) {
   try {
     await ensureCollection("bookkeeping");
-    const { amount, category, trade, date, note } = event;
+    const { amount, category, trade, date, note, stage, images } = event;
     const res = await db.collection("bookkeeping").add({
       data: {
         openid,
@@ -48,6 +48,8 @@ async function addRecord(openid, event) {
         trade,
         date: new Date(date),
         note: note || "",
+        stage: stage || "",
+        images: images || [],
         brand: "",
         unit_price: 0,
         unit: "",
@@ -126,7 +128,7 @@ async function getDetail(openid, event) {
 
 async function updateRecord(openid, event) {
   try {
-    const { recordId, amount, category, trade, date, note } = event;
+    const { recordId, amount, category, trade, date, note, stage } = event;
     if (!recordId) return { code: -1, msg: "缺少recordId" };
 
     // 验证记录属于当前用户
@@ -141,6 +143,7 @@ async function updateRecord(openid, event) {
     if (trade !== undefined) updateData.trade = trade;
     if (date !== undefined) updateData.date = new Date(date);
     if (note !== undefined) updateData.note = note;
+    if (stage !== undefined) updateData.stage = stage;
 
     await db.collection("bookkeeping").doc(recordId).update({
       data: updateData

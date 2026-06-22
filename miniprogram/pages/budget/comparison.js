@@ -40,19 +40,26 @@ Page({
 
   loadLocalData: function () {
     var budgetData = wx.getStorageSync("budgetData");
-    if (budgetData) {
+    if (budgetData && budgetData.stageBudgets) {
       var trades = [];
-      var tradeBudgets = budgetData.trade_budgets || {};
-      for (var trade in tradeBudgets) {
-        if (tradeBudgets.hasOwnProperty(trade)) {
-          var budget = tradeBudgets[trade];
-          trades.push({ trade: trade, budget: budget, spent: 0, percentage: 0, status: "green" });
+      var stageBudgets = budgetData.stageBudgets || {};
+      for (var stage in stageBudgets) {
+        if (stageBudgets.hasOwnProperty(stage)) {
+          var subs = stageBudgets[stage];
+          for (var sub in subs) {
+            if (subs.hasOwnProperty(sub)) {
+              var budget = subs[sub];
+              if (budget > 0) {
+                trades.push({ trade: stage + ' - ' + sub, budget: budget, spent: 0, percentage: 0, status: "green" });
+              }
+            }
+          }
         }
       }
       this.setData({
-        totalBudget: budgetData.total_budget || 0,
+        totalBudget: budgetData.totalBudget || 0,
         totalSpent: 0,
-        remaining: budgetData.total_budget || 0,
+        remaining: budgetData.totalBudget || 0,
         trades: trades,
       });
     }

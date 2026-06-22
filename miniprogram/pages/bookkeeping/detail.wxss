@@ -159,19 +159,19 @@
 }
 
 .tag-btn {
-  padding: 6px 14px;
-  border-radius: 20px;
+  padding: 8px 16px;
+  border-radius: 8px;
   font-size: 13px;
-  border: 1.5px solid #eee;
-  background: #fff;
-  color: #666;
+  border: 1.5px solid transparent;
+  background: #F5F5F4;
+  color: #78716C;
 }
 
 .tag-btn.active {
-  background: #fff3e0;
-  border-color: #ff6b35;
-  color: #ff6b35;
-  font-weight: 500;
+  background: #FFF7ED;
+  border-color: #F97316;
+  color: #F97316;
+  font-weight: 600;
 }
 
 .bottom-action {
@@ -288,4 +288,67 @@
   background: #DC2626;
   color: #fff;
   font-weight: 600;
+}
+
+/* Stage Tabs */
+.stage-scroll {
+  white-space: nowrap;
+  width: 100%;
+}
+
+.stage-tabs {
+  display: inline-flex;
+  gap: 6px;
+  padding-bottom: 4px;
+}
+
+.stage-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  background: #F5F5F4;
+  color: #57534E;
+  flex-shrink: 0;
+}
+
+.stage-tab.active {
+  background: #3B82F6;
+  color: #fff;
+  font-weight: 600;
+}
+
+.stage-tab-icon {
+  font-size: 14px;
+}
+
+.stage-tab-text {
+  font-size: 12px;
+}
+
+/* Images */
+.images-section {
+  padding: 0 16px;
+  margin-top: 16px;
+}
+
+.images-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #57534E;
+  margin-bottom: 10px;
+}
+
+.images-grid {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.image-thumb {
+  width: 100px;
+  height: 100px;
+  border-radius: 10px;
 }

@@ -1,41 +1,70 @@
+var stagesData = require('../../data/stages.js');
+
 Page({
   data: {
-    amount: "",
-    categories: ["主材", "辅材", "人工", "其他"],
-    partialCategories: ["主材", "辅材", "人工", "成品保护", "局部拆除", "其他"],
-    luxuryCategories: ["家具", "软装", "家电", "智能家居", "人工", "其他"],
-    selectedCategory: "主材",
-    date: "",
-    note: "",
+    amount: '',
+    // Two-level categories
+    stageList: [],          // [{name, icon, subStages: [{name}]}]
+    selectedStage: '',      // current selected stage name
+    selectedCategory: '',   // current selected sub-stage name
+    subStages: [],          // sub-stages of current selected stage
+    date: '',
+    note: '',
+    // Image upload
+    images: [],
+    imageCount: 0
   },
 
   onLoad: function () {
     var today = new Date();
     var month = today.getMonth() + 1;
     var day = today.getDate();
-    var dateStr =
-      today.getFullYear() +
-      "-" +
-      (month < 10 ? "0" + month : month) +
-      "-" +
-      (day < 10 ? "0" + day : day);
+    var dateStr = today.getFullYear() + '-' + (month < 10 ? '0' + month : month) + '-' + (day < 10 ? '0' + day : day);
 
-    // 根据装修类型动态设置分类
-    var decorationType = wx.getStorageSync('decoration_type') || 'rough';
-    var categories = this.data.categories;
-    var defaultCategory = '主材';
-    if (decorationType === 'partial') {
-      categories = this.data.partialCategories;
-    } else if (decorationType === 'luxury') {
-      categories = this.data.luxuryCategories;
-      defaultCategory = '家具';
-    }
+    var type = wx.getStorageSync('decoration_type') || 'rough';
+    var stages = stagesData.getStages(type);
 
-    this.setData({ date: dateStr, categories: categories, selectedCategory: defaultCategory });
+    var stageList = stages.map(function (s) {
+      return {
+        name: s.name,
+        icon: s.icon,
+        subStages: s.sub_stages.map(function (sub) {
+          return { name: sub.name };
+        })
+      };
+    });
+
+    var firstStage = stageList[0] || { name: '', subStages: [] };
+    var firstSub = firstStage.subStages[0] || { name: '' };
+
+    this.setData({
+      date: dateStr,
+      stageList: stageList,
+      selectedStage: firstStage.name,
+      subStages: firstStage.subStages,
+      selectedCategory: firstSub.name
+    });
   },
 
   onAmountInput: function (e) {
     this.setData({ amount: e.detail.value });
+  },
+
+  onStageTap: function (e) {
+    var stageName = e.currentTarget.dataset.stage;
+    var stageList = this.data.stageList;
+    var subStages = [];
+    for (var i = 0; i < stageList.length; i++) {
+      if (stageList[i].name === stageName) {
+        subStages = stageList[i].subStages;
+        break;
+      }
+    }
+    this.setData({
+      selectedStage: stageName,
+      subStages: subStages,
+      selectedCategory: subStages.length > 0 ? subStages[0].name : ''
+    });
   },
 
   onCategoryTap: function (e) {
@@ -50,14 +79,41 @@ Page({
     this.setData({ note: e.detail.value });
   },
 
+  // Image upload
+  onChooseImage: function () {
+    var self = this;
+    var remaining = 3 - this.data.images.length;
+    if (remaining <= 0) return;
+
+    wx.chooseMedia({
+      count: remaining,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      sizeType: ['compressed'],
+      success: function (res) {
+        var newImages = res.tempFiles.map(function (f) { return f.tempFilePath; });
+        var images = self.data.images.concat(newImages);
+        self.setData({ images: images, imageCount: images.length });
+      }
+    });
+  },
+
+  onPreviewImage: function (e) {
+    var src = e.currentTarget.dataset.src;
+    wx.previewImage({ current: src, urls: this.data.images });
+  },
+
+  onRemoveImage: function (e) {
+    var idx = e.currentTarget.dataset.index;
+    var images = this.data.images;
+    images.splice(idx, 1);
+    this.setData({ images: images, imageCount: images.length });
+  },
+
   onSave: function () {
     var amount = this.data.amount;
-    var selectedCategory = this.data.selectedCategory;
-    var date = this.data.date;
-    var note = this.data.note;
-
     if (!amount || Number(amount) <= 0) {
-      wx.showToast({ title: "请输入金额", icon: "none" });
+      wx.showToast({ title: '请输入金额', icon: 'none' });
       return;
     }
 
@@ -65,43 +121,95 @@ Page({
     var openid = app.globalData.openid;
     var self = this;
 
-    if (openid && app.globalData.cloudAvailable !== false) {
-      app.callCloudFunction("bookkeeping", {
-        type: "add",
-        openid: openid,
-        amount: Number(amount),
-        category: selectedCategory,
-        trade: "",
-        date: date,
-        note: note,
-      }).then(function (res) {
-        if (res.code === 0) {
-          wx.showToast({ title: "保存成功", icon: "success" });
-          setTimeout(function () { wx.navigateBack(); }, 1500);
-        }
-      }).catch(function () {
-        self.saveToLocal();
+    var recordData = {
+      amount: Number(amount),
+      stage: this.data.selectedStage,
+      category: this.data.selectedCategory,
+      date: this.data.date,
+      note: this.data.note,
+      images: []
+    };
+
+    // Upload images first if any
+    if (this.data.images.length > 0 && app.globalData.cloudAvailable !== false) {
+      this.uploadImages(this.data.images, function (fileIDs) {
+        recordData.images = fileIDs;
+        self.doSave(recordData, openid);
       });
     } else {
-      this.saveToLocal();
+      this.doSave(recordData, openid);
     }
   },
 
-  saveToLocal: function () {
+  uploadImages: function (imagePaths, callback) {
+    var fileIDs = [];
+    var count = 0;
+    var total = imagePaths.length;
+
+    imagePaths.forEach(function (path, idx) {
+      var cloudPath = 'bookkeeping/' + Date.now() + '_' + idx + '.jpg';
+      wx.cloud.uploadFile({
+        cloudPath: cloudPath,
+        filePath: path,
+        success: function (res) {
+          fileIDs[idx] = res.fileID;
+        },
+        fail: function () {
+          fileIDs[idx] = '';
+        },
+        complete: function () {
+          count++;
+          if (count === total) {
+            callback(fileIDs.filter(function (f) { return f; }));
+          }
+        }
+      });
+    });
+
+    if (total === 0) callback([]);
+  },
+
+  doSave: function (recordData, openid) {
+    var self = this;
+    if (openid && getApp().globalData.cloudAvailable !== false) {
+      getApp().callCloudFunction('bookkeeping', {
+        type: 'add',
+        openid: openid,
+        amount: recordData.amount,
+        stage: recordData.stage,
+        category: recordData.category,
+        date: recordData.date,
+        note: recordData.note,
+        images: recordData.images
+      }).then(function (res) {
+        if (res.code === 0) {
+          wx.showToast({ title: '保存成功', icon: 'success' });
+          setTimeout(function () { wx.navigateBack(); }, 1500);
+        }
+      }).catch(function () {
+        self.saveToLocal(recordData);
+      });
+    } else {
+      this.saveToLocal(recordData);
+    }
+  },
+
+  saveToLocal: function (recordData) {
     var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
-    var records = wx.getStorageSync(typePrefix + "_bookkeepingRecords") || [];
+    var records = wx.getStorageSync(typePrefix + '_bookkeepingRecords') || [];
     records.unshift({
       id: 'book_' + Date.now(),
-      amount: Number(this.data.amount),
-      category: this.data.selectedCategory,
-      trade: "",
-      date: this.data.date,
-      note: this.data.note,
-      created_at: new Date().toISOString(),
+      amount: recordData.amount,
+      stage: recordData.stage,
+      category: recordData.category,
+      date: recordData.date,
+      note: recordData.note,
+      images: recordData.images || [],
+      created_at: new Date().toISOString()
     });
-    wx.setStorageSync(typePrefix + "_bookkeepingRecords", records);
+    wx.setStorageSync(typePrefix + '_bookkeepingRecords', records);
     getApp().pushAllToCloud();
-    wx.showToast({ title: "保存成功", icon: "success" });
+    wx.showToast({ title: '保存成功', icon: 'success' });
     setTimeout(function () { wx.navigateBack(); }, 1500);
-  },
+  }
 });

@@ -1,3 +1,4 @@
+var stagesData = require('../../data/stages.js');
 var app = getApp();
 
 Page({
@@ -12,10 +13,10 @@ Page({
     editDate: '',
     editDateDisplay: '',
     editNote: '',
-    // 选项
-    categories: ['主材', '辅材', '人工', '其他'],
-    partialCategories: ['主材', '辅材', '人工', '成品保护', '局部拆除', '其他'],
-    luxuryCategories: ['家具', '软装', '家电', '智能家居', '人工', '其他'],
+    // 阶段选项
+    stageList: [],
+    editStage: '',
+    editSubStages: []
   },
 
   onLoad: function (options) {
@@ -24,15 +25,16 @@ Page({
       this.loadRecord(options.id);
     }
 
-    // 根据装修类型动态设置分类
-    var decorationType = wx.getStorageSync('decoration_type') || 'rough';
-    var categories = this.data.categories;
-    if (decorationType === 'partial') {
-      categories = this.data.partialCategories;
-    } else if (decorationType === 'luxury') {
-      categories = this.data.luxuryCategories;
-    }
-    this.setData({ categories: categories });
+    var type = wx.getStorageSync('decoration_type') || 'rough';
+    var stages = stagesData.getStages(type);
+    var stageList = stages.map(function (s) {
+      return {
+        name: s.name,
+        icon: s.icon,
+        subStages: s.sub_stages.map(function (sub) { return { name: sub.name }; })
+      };
+    });
+    this.setData({ stageList: stageList });
   },
 
   // 加载记录数据
@@ -149,15 +151,54 @@ Page({
   // 进入编辑模式
   onEditTap: function () {
     var record = this.data.record;
-    // 从 date 中提取纯日期部分 YYYY-MM-DD
     var dateStr = this.extractDateOnly(record.date);
+    var editStage = record.stage || '其他';
+    var editCategory = record.category || '其他';
+    // Find sub-stages for the current stage
+    var editSubStages = [];
+    var stageList = this.data.stageList;
+    for (var i = 0; i < stageList.length; i++) {
+      if (stageList[i].name === editStage) {
+        editSubStages = stageList[i].subStages;
+        break;
+      }
+    }
+    if (editSubStages.length === 0) {
+      // Fallback: use "其他" stage
+      for (var j = 0; j < stageList.length; j++) {
+        if (stageList[j].name === '其他') {
+          editSubStages = stageList[j].subStages;
+          break;
+        }
+      }
+    }
     this.setData({
       isEditing: true,
       editAmount: String(record.amount || ''),
-      editCategory: record.category || '',
+      editStage: editStage,
+      editCategory: editCategory,
+      editSubStages: editSubStages,
       editDate: dateStr,
       editDateDisplay: this.formatDateDisplay(record.date),
       editNote: record.note || ''
+    });
+  },
+
+  // 选择阶段
+  onEditStageTap: function (e) {
+    var stageName = e.currentTarget.dataset.stage;
+    var stageList = this.data.stageList;
+    var subStages = [];
+    for (var i = 0; i < stageList.length; i++) {
+      if (stageList[i].name === stageName) {
+        subStages = stageList[i].subStages;
+        break;
+      }
+    }
+    this.setData({
+      editStage: stageName,
+      editSubStages: subStages,
+      editCategory: subStages.length > 0 ? subStages[0].name : ''
     });
   },
 
@@ -183,6 +224,12 @@ Page({
     this.setData({ editNote: e.detail.value });
   },
 
+  // 预览图片
+  onPreviewImage: function (e) {
+    var src = e.currentTarget.dataset.src;
+    wx.previewImage({ current: src, urls: this.data.record.images || [] });
+  },
+
   // 保存编辑
   onSaveEdit: function () {
     var editAmount = this.data.editAmount;
@@ -194,9 +241,11 @@ Page({
     var updatedRecord = {
       _id: this.data.recordId,
       amount: Number(editAmount),
+      stage: this.data.editStage,
       category: this.data.editCategory,
       date: this.data.editDate,
-      note: this.data.editNote
+      note: this.data.editNote,
+      images: this.data.record.images || []
     };
 
     var self = this;
@@ -230,6 +279,7 @@ Page({
         openid: app.globalData.openid,
         recordId: self.data.recordId,
         amount: updatedRecord.amount,
+        stage: updatedRecord.stage,
         category: updatedRecord.category,
         date: updatedRecord.date,
         note: updatedRecord.note

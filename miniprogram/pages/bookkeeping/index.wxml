@@ -3,40 +3,51 @@
     <view class="page-title">装修记账</view>
   </view>
 
+  <!-- Migration Notice -->
+  <view class="migration-notice" wx:if="{{showMigrationNotice}}">
+    <view class="migration-content">
+      <view class="migration-title">分类体系已升级</view>
+      <view class="migration-desc">记账分类已升级为"阶段+子阶段"，历史记录已归入"其他"分类，建议编辑更新</view>
+      <view class="migration-btn" bindtap="onMigrationConfirm">知道了</view>
+    </view>
+  </view>
+
   <view class="summary-card">
-    <view class="summary-title">花费汇总</view>
-    <view class="summary-total">¥{{total}}</view>
-    <view class="summary-row">
-      <view class="summary-col">
-        <view class="summary-amount">¥{{today}}</view>
-        <view class="summary-label">今日</view>
-      </view>
-      <view class="summary-col">
-        <view class="summary-amount">¥{{month}}</view>
-        <view class="summary-label">本月</view>
-      </view>
+  <view class="summary-title">花费汇总</view>
+  <view class="summary-total">¥{{total}}</view>
+  <view class="summary-budget-row" wx:if="{{hasBudget}}">
+    <view class="summary-budget-col">
+      <view class="summary-budget-amount">¥{{budgetTotal}}</view>
+      <view class="summary-budget-label">总预算</view>
+    </view>
+    <view class="summary-budget-col">
+      <view class="summary-budget-amount">¥{{budgetSpent}}</view>
+      <view class="summary-budget-label">已花费</view>
+    </view>
+    <view class="summary-budget-col">
+      <view class="summary-budget-amount {{budgetRemain < 0 ? 'over' : ''}}">¥{{budgetRemain}}</view>
+      <view class="summary-budget-label">剩余</view>
     </view>
   </view>
-
-  <!-- 预算进度 -->
-  <view class="budget-card" wx:if="{{hasBudget}}">
-    <view class="budget-header">
-      <text class="budget-title">预算使用</text>
-      <text class="budget-link" bindtap="onBudgetSet">设置 ›</text>
+  <view class="summary-no-budget" wx:else bindtap="onBudgetSet">
+    <text class="no-budget-text">未设置预算，点击设置 ›</text>
+  </view>
+  <view class="summary-row">
+    <view class="summary-col">
+      <view class="summary-amount">¥{{today}}</view>
+      <view class="summary-label">今日</view>
     </view>
-    <view class="budget-progress-bar">
-      <view class="budget-progress-fill {{budgetOver ? 'over' : ''}}" style="width: {{budgetPercent}}%"></view>
-    </view>
-    <view class="budget-info">
-      <text class="budget-spent {{budgetOver ? 'over' : ''}}">已花 ¥{{budgetSpent}}</text>
-      <text class="budget-total">预算 ¥{{budgetTotal}}</text>
-    </view>
-    <view class="budget-warning" wx:if="{{budgetOver}}">
-      <text class="warning-icon">⚠️</text>
-      <text class="warning-text">已超出预算 ¥{{budgetSpent - budgetTotal}}</text>
+    <view class="summary-col">
+      <view class="summary-amount">¥{{month}}</view>
+      <view class="summary-label">本月</view>
     </view>
   </view>
+  <view class="budget-link-row" wx:if="{{hasBudget}}">
+    <text class="budget-link" bindtap="onBudgetSet">预算设置 ›</text>
+  </view>
+</view>
 
+  <!-- Recent Records (5) -->
   <view class="section-title">最近记账</view>
   <view wx:if="{{records.length === 0}}" class="empty-state">
     <view class="empty-state-icon">💰</view>
@@ -46,12 +57,40 @@
     <view class="record-item" wx:for="{{records}}" wx:key="_id" bindtap="onRecordTap" data-id="{{item._id || item.id}}" data-index="{{index}}">
       <view class="record-left">
         <view class="record-top">
+          <text class="record-stage-tag" wx:if="{{item.stage}}">{{item.stage}}</text>
           <text class="record-cat-tag">{{item.category}}</text>
           <text class="record-note-text">{{item.note || '无备注'}}</text>
         </view>
         <view class="record-date">{{item.dateDisplay || item.date}}</view>
       </view>
       <view class="record-amount">-¥{{item.amount}}</view>
+    </view>
+  </view>
+
+  <!-- Stage Statistics -->
+  <view class="section-title" wx:if="{{stageStats.length > 0}}">阶段花费统计</view>
+  <view class="stage-stats-card card" wx:if="{{stageStats.length > 0}}">
+    <view class="stage-stat-group" wx:for="{{stageStats}}" wx:key="name">
+      <view class="stage-stat-header" data-stage="{{item.name}}" bindtap="onStageToggle">
+        <view class="stage-stat-left">
+          <text class="stage-stat-arrow {{expandedStage === item.name ? 'expanded' : ''}}">▼</text>
+          <text class="stage-stat-icon">{{item.icon}}</text>
+          <text class="stage-stat-name">{{item.name}}</text>
+        </view>
+        <view class="stage-stat-right">
+          <text class="stage-stat-spent {{item.diff > 0 ? 'over' : 'under'}}">¥{{item.spent}}</text>
+          <text class="stage-stat-budget" wx:if="{{item.budget > 0}}">预算 ¥{{item.budget}}</text>
+        </view>
+      </view>
+      <!-- Sub-stage details (expanded) -->
+      <view class="stage-stat-subs" wx:if="{{expandedStage === item.name && item.subs.length > 0}}">
+        <view class="sub-stat-row" wx:for="{{item.subs}}" wx:for-item="sub" wx:key="name">
+          <text class="sub-stat-name">{{sub.name}}</text>
+          <text class="sub-stat-spent">¥{{sub.spent}}</text>
+          <text class="sub-stat-budget" wx:if="{{sub.budget > 0}}">预算 ¥{{sub.budget}}</text>
+          <text class="sub-stat-diff {{sub.diff > 0 ? 'over' : 'under'}}">{{sub.diff > 0 ? '+' : ''}}¥{{sub.diff}}</text>
+        </view>
+      </view>
     </view>
   </view>
 

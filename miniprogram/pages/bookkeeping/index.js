@@ -1,3 +1,5 @@
+var stagesData = require('../../data/stages.js');
+
 Page({
   data: {
     today: 0,
@@ -6,18 +8,56 @@ Page({
     records: [],
     budgetTotal: 0,
     budgetSpent: 0,
+    budgetRemain: 0,
     budgetPercent: 0,
     budgetOver: false,
     hasBudget: false,
+    // Stage statistics
+    stageStats: [],
+    expandedStage: '',
+    // Migration notice
+    showMigrationNotice: false,
   },
 
   onLoad: function () {
+    this.migrateOldRecords();
     this.loadLocalData();
   },
 
   onShow: function () {
     this.loadLocalData();
     this.loadCloudData();
+  },
+
+  // Migrate old records that don't have stage field
+  migrateOldRecords: function () {
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+    var records = wx.getStorageSync(typePrefix + '_bookkeepingRecords') || [];
+    var needMigrate = false;
+
+    for (var i = 0; i < records.length; i++) {
+      if (!records[i].stage) {
+        records[i].stage = '其他';
+        needMigrate = true;
+      }
+      if (!records[i].images) {
+        records[i].images = [];
+      }
+    }
+
+    if (needMigrate) {
+      wx.setStorageSync(typePrefix + '_bookkeepingRecords', records);
+      // Show migration notice only once
+      var migrated = wx.getStorageSync('bookkeeping_migrated_v2');
+      if (!migrated) {
+        this.setData({ showMigrationNotice: true });
+        wx.setStorageSync('bookkeeping_migrated_v2', true);
+      }
+    }
+  },
+
+  onMigrationConfirm: function () {
+    this.setData({ showMigrationNotice: false });
   },
 
   loadLocalData: function () {
@@ -33,17 +73,22 @@ Page({
 
     var records = wx.getStorageSync(typePrefix + "_bookkeepingRecords") || [];
     records = this.formatRecords(records);
-    this.setData({ records: records.slice(0, 10) });
+    this.setData({ records: records.slice(0, 5) });
 
-    // 加载预算数据
-    var savedBudget = wx.getStorageSync(typePrefix + '_budgetData');
+    // Calculate stage statistics
+    this.calcStageStats(records);
+
+    // Load budget data from unified storage
+    var savedBudget = wx.getStorageSync('budgetData');
     if (savedBudget && savedBudget.totalBudget > 0) {
       var totalSpent = this.data.total;
+      var remain = savedBudget.totalBudget - totalSpent;
       var percent = savedBudget.totalBudget > 0 ? Math.min(100, Math.round(totalSpent / savedBudget.totalBudget * 100)) : 0;
       this.setData({
         hasBudget: true,
         budgetTotal: savedBudget.totalBudget,
         budgetSpent: totalSpent,
+        budgetRemain: remain,
         budgetPercent: percent,
         budgetOver: totalSpent > savedBudget.totalBudget
       });
@@ -52,6 +97,7 @@ Page({
         hasBudget: false,
         budgetTotal: 0,
         budgetSpent: 0,
+        budgetRemain: 0,
         budgetPercent: 0,
         budgetOver: false
       });
@@ -87,7 +133,7 @@ Page({
   },
 
   onBudgetSet: function () {
-    wx.navigateTo({ url: "/pages/budget/index" });
+    wx.navigateTo({ url: "/pages/budget/set" });
   },
 
   // 点击记录进入详情
@@ -96,6 +142,101 @@ Page({
     if (id) {
       wx.navigateTo({ url: "/pages/bookkeeping/detail?id=" + id });
     }
+  },
+
+  // Calculate stage statistics
+  calcStageStats: function (records) {
+    var type = wx.getStorageSync('decoration_type') || 'rough';
+    var stages = stagesData.getStages(type);
+    var savedBudget = wx.getStorageSync('budgetData');
+    var stageBudgets = (savedBudget && savedBudget.stageBudgets) || {};
+
+    var statsMap = {};
+    // Initialize all stages
+    stages.forEach(function (s) {
+      statsMap[s.name] = { total: 0, subs: {} };
+      s.sub_stages.forEach(function (sub) {
+        statsMap[s.name].subs[sub.name] = 0;
+      });
+    });
+    // Add "其他" for migrated records
+    if (!statsMap['其他']) {
+      statsMap['其他'] = { total: 0, subs: { '其他': 0 } };
+    }
+
+    // Aggregate records
+    records.forEach(function (r) {
+      var stage = r.stage || '其他';
+      var cat = r.category || '其他';
+      var amt = Number(r.amount) || 0;
+      if (!statsMap[stage]) {
+        statsMap[stage] = { total: 0, subs: {} };
+      }
+      statsMap[stage].total += amt;
+      if (!statsMap[stage].subs[cat]) {
+        statsMap[stage].subs[cat] = 0;
+      }
+      statsMap[stage].subs[cat] += amt;
+    });
+
+    // Build stageStats array
+    var stageStats = [];
+    stages.forEach(function (s) {
+      var stat = statsMap[s.name];
+      if (!stat) return;
+      var budget = stageBudgets[s.name] || {};
+      var subItems = [];
+      var stageBudget = 0;
+      s.sub_stages.forEach(function (sub) {
+        var spent = stat.subs[sub.name] || 0;
+        var subBudget = budget[sub.name] || 0;
+        stageBudget += subBudget;
+        if (spent > 0 || subBudget > 0) {
+          subItems.push({
+            name: sub.name,
+            spent: spent,
+            budget: subBudget,
+            diff: spent - subBudget
+          });
+        }
+      });
+      if (stat.total > 0 || stageBudget > 0) {
+        stageStats.push({
+          name: s.name,
+          icon: s.icon,
+          spent: stat.total,
+          budget: stageBudget,
+          diff: stat.total - stageBudget,
+          subs: subItems
+        });
+      }
+    });
+
+    // Add "其他" if has data
+    var otherStat = statsMap['其他'];
+    if (otherStat && otherStat.total > 0) {
+      var otherSubs = [];
+      for (var k in otherStat.subs) {
+        if (otherStat.subs[k] > 0) {
+          otherSubs.push({ name: k, spent: otherStat.subs[k], budget: 0, diff: otherStat.subs[k] });
+        }
+      }
+      stageStats.push({
+        name: '其他',
+        icon: '📋',
+        spent: otherStat.total,
+        budget: 0,
+        diff: otherStat.total,
+        subs: otherSubs
+      });
+    }
+
+    this.setData({ stageStats: stageStats });
+  },
+
+  onStageToggle: function (e) {
+    var stage = e.currentTarget.dataset.stage;
+    this.setData({ expandedStage: this.data.expandedStage === stage ? '' : stage });
   },
 
   // 格式化记录日期显示

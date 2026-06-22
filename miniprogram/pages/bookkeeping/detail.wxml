@@ -10,8 +10,8 @@
     <!-- 详情信息 -->
     <view class="detail-card">
       <view class="detail-row">
-        <text class="detail-label">分类</text>
-        <text class="detail-value">{{record.category}}</text>
+        <text class="detail-label">阶段</text>
+        <text class="detail-value">{{record.stage || '其他'}} / {{record.category || '其他'}}</text>
       </view>
       <view class="detail-row">
         <text class="detail-label">日期</text>
@@ -20,6 +20,14 @@
       <view class="detail-row">
         <text class="detail-label">备注</text>
         <text class="detail-value">{{record.note || '无'}}</text>
+      </view>
+    </view>
+
+    <!-- 凭证图片 -->
+    <view class="images-section" wx:if="{{record.images && record.images.length > 0}}">
+      <view class="images-title">凭证图片</view>
+      <view class="images-grid">
+        <image wx:for="{{record.images}}" wx:key="*this" src="{{item}}" mode="aspectFill" class="image-thumb" bindtap="onPreviewImage" data-src="{{item}}" />
       </view>
     </view>
 
@@ -53,15 +61,21 @@
 
     <view class="edit-form-area">
       <view class="form-group">
-        <view class="form-label">分类</view>
+        <view class="form-label">选择阶段</view>
+        <scroll-view scroll-x class="stage-scroll">
+          <view class="stage-tabs">
+            <view class="stage-tab {{editStage === item.name ? 'active' : ''}}" wx:for="{{stageList}}" wx:key="name" data-stage="{{item.name}}" bindtap="onEditStageTap">
+              <text class="stage-tab-icon">{{item.icon}}</text>
+              <text class="stage-tab-text">{{item.name}}</text>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+
+      <view class="form-group">
+        <view class="form-label">选择子阶段</view>
         <view class="tag-group">
-          <view
-            class="tag-btn {{editCategory === item ? 'active' : ''}}"
-            wx:for="{{categories}}"
-            wx:key="*this"
-            data-category="{{item}}"
-            bindtap="onEditCategoryTap"
-          >{{item}}</view>
+          <view class="tag-btn {{editCategory === item.name ? 'active' : ''}}" wx:for="{{editSubStages}}" wx:key="name" data-category="{{item.name}}" bindtap="onEditCategoryTap">{{item.name}}</view>
         </view>
       </view>
 

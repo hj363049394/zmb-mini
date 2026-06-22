@@ -116,87 +116,222 @@
   z-index: 10;
 }
 
-.budget-card {
-  margin: 0 16px 12px;
-  background: #fff;
-  border-radius: 12px;
-  padding: 16px;
-}
-
-.budget-header {
+.summary-budget-row {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 12px 0;
+  margin-bottom: 12px;
 }
 
-.budget-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: #1a1a1a;
+.summary-budget-col {
+  flex: 1;
+  text-align: center;
+}
+
+.summary-budget-col + .summary-budget-col {
+  border-left: 0.5px solid rgba(255, 255, 255, 0.15);
+}
+
+.summary-budget-amount {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.summary-budget-amount.over {
+  color: #FCA5A5;
+}
+
+.summary-budget-label {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 2px;
+}
+
+.summary-no-budget {
+  text-align: center;
+  padding: 10px 0;
+  margin-bottom: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+}
+
+.no-budget-text {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.budget-link-row {
+  text-align: right;
+  margin-top: 4px;
 }
 
 .budget-link {
   font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Stage tag in record list */
+.record-stage-tag {
+  display: inline-block;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #EFF6FF;
   color: #3B82F6;
+  flex-shrink: 0;
+}
+
+/* Migration Notice */
+.migration-notice {
+  margin: 0 16px 12px;
+  background: #FFF7ED;
+  border-radius: 12px;
+  padding: 16px;
+  border: 1px solid #FDBA74;
+}
+
+.migration-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #9A3412;
+  margin-bottom: 6px;
+}
+
+.migration-desc {
+  font-size: 12px;
+  color: #C2410C;
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+.migration-btn {
+  display: inline-block;
+  padding: 6px 16px;
+  background: #F97316;
+  color: #fff;
+  border-radius: 6px;
+  font-size: 13px;
   font-weight: 500;
 }
 
-.budget-progress-bar {
-  height: 8px;
-  background: #f0f0f0;
-  border-radius: 4px;
-  overflow: hidden;
+/* Stage Statistics */
+.stage-stats-card {
+  padding: 0;
+  margin-bottom: 80px;
 }
 
-.budget-progress-fill {
-  height: 100%;
-  background: #3B82F6;
-  border-radius: 4px;
-  transition: width 0.3s;
+.stage-stat-group {
+  border-bottom: 0.5px solid #f0f0f0;
 }
 
-.budget-progress-fill.over {
-  background: #EF4444;
+.stage-stat-group:last-child {
+  border-bottom: none;
 }
 
-.budget-info {
+.stage-stat-header {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  margin-top: 6px;
+  padding: 14px 16px;
+  cursor: pointer;
 }
 
-.budget-spent {
-  font-size: 12px;
-  color: #3B82F6;
+.stage-stat-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stage-stat-arrow {
+  font-size: 10px;
+  color: #A8A29E;
+  transition: transform 0.2s;
+  transform: rotate(-90deg);
+}
+
+.stage-stat-arrow.expanded {
+  transform: rotate(0deg);
+}
+
+.stage-stat-icon {
+  font-size: 14px;
+}
+
+.stage-stat-name {
+  font-size: 14px;
   font-weight: 600;
+  color: #1C1917;
 }
 
-.budget-spent.over {
+.stage-stat-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stage-stat-spent {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.stage-stat-spent.under {
+  color: #059669;
+}
+
+.stage-stat-spent.over {
   color: #EF4444;
 }
 
-.budget-total {
-  font-size: 12px;
-  color: #999;
+.stage-stat-budget {
+  font-size: 11px;
+  color: #A8A29E;
 }
 
-.budget-warning {
+/* Sub-stage rows */
+.stage-stat-subs {
+  padding: 0 16px 12px;
+  background: #FAFAF9;
+}
+
+.sub-stat-row {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-top: 8px;
-  padding: 6px 10px;
-  background: #FEF2F2;
-  border-radius: 6px;
-}
-
-.warning-icon {
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 0.5px solid #F5F5F4;
   font-size: 13px;
 }
 
-.warning-text {
-  font-size: 12px;
-  color: #EF4444;
+.sub-stat-row:last-child {
+  border-bottom: none;
+}
+
+.sub-stat-name {
+  padding-left: 20px;
+  color: #57534E;
+  flex: 1;
+}
+
+.sub-stat-spent {
+  font-weight: 600;
+  color: #1C1917;
+}
+
+.sub-stat-budget {
+  font-size: 11px;
+  color: #A8A29E;
+}
+
+.sub-stat-diff {
+  font-size: 11px;
   font-weight: 500;
+}
+
+.sub-stat-diff.under {
+  color: #059669;
+}
+
+.sub-stat-diff.over {
+  color: #EF4444;
 }

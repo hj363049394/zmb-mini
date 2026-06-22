@@ -3,32 +3,33 @@
     <view class="amount-label">金额（元）</view>
     <view class="amount-input-wrap">
       <text class="amount-prefix">¥</text>
-      <input
-        class="amount-input"
-        type="digit"
-        value="{{amount}}"
-        bindinput="onAmountInput"
-        adjust-position="{{true}}"
-        cursor-spacing="120"
-        placeholder="0"
-      />
+      <input class="amount-input" type="digit" value="{{amount}}" bindinput="onAmountInput" adjust-position="{{true}}" cursor-spacing="120" placeholder="0" />
     </view>
   </view>
 
   <view class="form-area">
+    <!-- Stage Tabs -->
     <view class="form-group">
-      <view class="form-label">分类</view>
+      <view class="form-label">选择阶段</view>
+      <scroll-view scroll-x class="stage-scroll">
+        <view class="stage-tabs">
+          <view class="stage-tab {{selectedStage === item.name ? 'active' : ''}}" wx:for="{{stageList}}" wx:key="name" data-stage="{{item.name}}" bindtap="onStageTap">
+            <text class="stage-tab-icon">{{item.icon}}</text>
+            <text class="stage-tab-text">{{item.name}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- Sub-stage Tags -->
+    <view class="form-group">
+      <view class="form-label">选择子阶段</view>
       <view class="tag-group">
-        <view
-          class="tag-btn {{selectedCategory === item ? 'active' : ''}}"
-          wx:for="{{categories}}"
-          wx:key="*this"
-          data-category="{{item}}"
-          bindtap="onCategoryTap"
-        >{{item}}</view>
+        <view class="tag-btn {{selectedCategory === item.name ? 'active' : ''}}" wx:for="{{subStages}}" wx:key="name" data-category="{{item.name}}" bindtap="onCategoryTap">{{item.name}}</view>
       </view>
     </view>
 
+    <!-- Date -->
     <view class="form-group">
       <view class="form-label">日期</view>
       <picker mode="date" value="{{date}}" bindchange="onDateChange">
@@ -36,20 +37,29 @@
       </picker>
     </view>
 
+    <!-- Note -->
     <view class="form-group">
       <view class="form-label">备注</view>
-      <input
-        class="form-input"
-        value="{{note}}"
-        bindinput="onNoteInput"
-        adjust-position="{{true}}"
-        cursor-spacing="80"
-        placeholder="选填，如：4平方电线"
-      />
+      <input class="form-input" value="{{note}}" bindinput="onNoteInput" adjust-position="{{true}}" cursor-spacing="80" placeholder="选填，如：4平方电线" />
+    </view>
+
+    <!-- Image Upload -->
+    <view class="form-group">
+      <view class="form-label">添加凭证（选填，最多3张）</view>
+      <view class="image-upload-area">
+        <view class="image-item" wx:for="{{images}}" wx:key="*this">
+          <image src="{{item}}" mode="aspectFill" class="image-thumb" bindtap="onPreviewImage" data-src="{{item}}" />
+          <view class="image-remove" data-index="{{index}}" bindtap="onRemoveImage">×</view>
+        </view>
+        <view class="image-add" wx:if="{{imageCount < 3}}" bindtap="onChooseImage">
+          <text class="image-add-icon">+</text>
+          <text class="image-add-text">{{imageCount}}/3</text>
+        </view>
+      </view>
     </view>
   </view>
 
   <view class="bottom-action">
-    <button class="btn-primary" bindtap="onSave">保存</button>
+    <button class="btn-primary" bindtap="onSave">保存记录</button>
   </view>
 </view>
