@@ -139,10 +139,8 @@ Page({
         var cloudRecords = self.formatRecords(res.list);
         // Recalculate stage stats with cloud records
         self.calcStageStats(cloudRecords);
-        // Show recent 5 records (respecting any active filter)
-        if (!self.data.filterStage) {
-          self.setData({ records: cloudRecords.slice(0, 5) });
-        }
+        // Show recent 3 records
+        self.setData({ records: cloudRecords.slice(0, 3) });
       }
     }).catch(function () {});
   },

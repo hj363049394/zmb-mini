@@ -74,13 +74,13 @@
   <view class="section-title">阶段花费统计</view>
   <view class="stage-stats-card card">
     <view class="stage-stat-group" wx:for="{{stageStats}}" wx:key="name">
-      <view class="stage-stat-header" data-stage="{{item.name}}" bindtap="onStageStatTap">
-        <view class="stage-stat-left">
+      <view class="stage-stat-header">
+        <view class="stage-stat-left" data-stage="{{item.name}}" bindtap="onStageToggle">
           <text class="stage-stat-arrow {{expandedStage === item.name ? 'expanded' : ''}}">▼</text>
           <text class="stage-stat-icon">{{item.icon}}</text>
           <text class="stage-stat-name">{{item.name}}</text>
         </view>
-        <view class="stage-stat-right">
+        <view class="stage-stat-right" data-stage="{{item.name}}" bindtap="onStageStatTap">
           <text class="stage-stat-spent {{item.diff > 0 ? 'over' : 'under'}}">¥{{item.spent}}</text>
           <text class="stage-stat-budget">{{item.budget > 0 ? '预算 ¥' + item.budget : ''}}</text>
         </view>
