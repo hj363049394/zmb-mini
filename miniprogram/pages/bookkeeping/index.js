@@ -32,6 +32,7 @@ Page({
     }
 
     var records = wx.getStorageSync(typePrefix + "_bookkeepingRecords") || [];
+    records = this.formatRecords(records);
     this.setData({ records: records.slice(0, 10) });
 
     // 加载预算数据
@@ -76,7 +77,7 @@ Page({
 
     app.callCloudFunction("bookkeeping", { type: "list", openid, page: 1, page_size: 10 }).then(function (res) {
       if (res.code === 0) {
-        self.setData({ records: res.list });
+        self.setData({ records: self.formatRecords(res.list) });
       }
     }).catch(function () {});
   },
@@ -96,4 +97,27 @@ Page({
       wx.navigateTo({ url: "/pages/bookkeeping/detail?id=" + id });
     }
   },
+
+  // 格式化记录日期显示
+  formatRecords: function (records) {
+    records.forEach(function (r) {
+      if (r.date) {
+        if (r.date.indexOf(':') !== -1) {
+          r.dateDisplay = r.date;
+        } else if (r.created_at) {
+          var d = new Date(typeof r.created_at === 'string' ? r.created_at.replace(/Z/g, '') : r.created_at);
+          if (!isNaN(d.getTime())) {
+            var h = d.getHours();
+            var min = d.getMinutes();
+            r.dateDisplay = r.date + ' ' + (h < 10 ? '0' + h : h) + ':' + (min < 10 ? '0' + min : min);
+          } else {
+            r.dateDisplay = r.date;
+          }
+        } else {
+          r.dateDisplay = r.date;
+        }
+      }
+    });
+    return records;
+  }
 });

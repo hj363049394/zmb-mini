@@ -9,14 +9,13 @@ Page({
     // 编辑字段
     editAmount: '',
     editCategory: '',
-    editTrade: '',
     editDate: '',
+    editTime: '',
     editNote: '',
     // 选项
     categories: ['主材', '辅材', '人工', '其他'],
     partialCategories: ['主材', '辅材', '人工', '成品保护', '局部拆除', '其他'],
     luxuryCategories: ['家具', '软装', '家电', '智能家居', '人工', '其他'],
-    trades: ['水电', '瓦工', '木工', '油漆', '安装', '拆改', '其他'],
   },
 
   onLoad: function (options) {
@@ -61,6 +60,17 @@ Page({
       if (record.created_at) {
         record.created_at_display = this.formatTime(record.created_at);
       }
+      // 格式化日期显示为 年-月-日 时:分
+      if (record.date) {
+        if (record.date.indexOf(':') !== -1) {
+          record.dateDisplay = record.date;
+        } else if (record.created_at) {
+          var timePart = this.formatTime(record.created_at).split(' ')[1] || '';
+          record.dateDisplay = record.date + ' ' + timePart;
+        } else {
+          record.dateDisplay = record.date;
+        }
+      }
       this.setData({ record: record });
     }
   },
@@ -76,9 +86,20 @@ Page({
       if (res.code === 0 && res.data) {
         var record = res.data;
         if (record.created_at) {
-          record.created_at_display = self.formatTime(record.created_at);
+        record.created_at_display = self.formatTime(record.created_at);
+      }
+      // 格式化日期显示为 年-月-日 时:分
+      if (record.date) {
+        if (record.date.indexOf(':') !== -1) {
+          record.dateDisplay = record.date;
+        } else if (record.created_at) {
+          var timePart = self.formatTime(record.created_at).split(' ')[1] || '';
+          record.dateDisplay = record.date + ' ' + timePart;
+        } else {
+          record.dateDisplay = record.date;
         }
-        self.setData({ record: record });
+      }
+      self.setData({ record: record });
       }
     }).catch(function (err) {
       console.error('加载记录失败:', err);
@@ -101,12 +122,30 @@ Page({
   // 进入编辑模式
   onEditTap: function () {
     var record = this.data.record;
+    var dateStr = record.date || '';
+    var timeStr = '';
+    // 如果date包含时间，拆分出来
+    if (dateStr.indexOf(':') !== -1) {
+      var parts = dateStr.split(' ');
+      dateStr = parts[0];
+      timeStr = parts[1] || '';
+    } else if (record.created_at) {
+      // 从created_at提取时间
+      var fullTime = this.formatTime(record.created_at);
+      timeStr = fullTime.split(' ')[1] || '';
+    }
+    if (!timeStr) {
+      var now = new Date();
+      var h = now.getHours();
+      var min = now.getMinutes();
+      timeStr = (h < 10 ? '0' + h : h) + ':' + (min < 10 ? '0' + min : min);
+    }
     this.setData({
       isEditing: true,
       editAmount: String(record.amount || ''),
       editCategory: record.category || '',
-      editTrade: record.trade || '',
-      editDate: record.date || '',
+      editDate: dateStr,
+      editTime: timeStr,
       editNote: record.note || ''
     });
   },
@@ -125,12 +164,12 @@ Page({
     this.setData({ editCategory: e.currentTarget.dataset.category });
   },
 
-  onEditTradeTap: function (e) {
-    this.setData({ editTrade: e.currentTarget.dataset.trade });
-  },
-
   onEditDateChange: function (e) {
     this.setData({ editDate: e.detail.value });
+  },
+
+  onEditTimeChange: function (e) {
+    this.setData({ editTime: e.detail.value });
   },
 
   onEditNoteInput: function (e) {
@@ -149,8 +188,7 @@ Page({
       _id: this.data.recordId,
       amount: Number(editAmount),
       category: this.data.editCategory,
-      trade: this.data.editTrade,
-      date: this.data.editDate,
+      date: this.data.editDate + ' ' + this.data.editTime,
       note: this.data.editNote
     };
 
@@ -186,7 +224,6 @@ Page({
         recordId: self.data.recordId,
         amount: updatedRecord.amount,
         category: updatedRecord.category,
-        trade: updatedRecord.trade,
         date: updatedRecord.date,
         note: updatedRecord.note
       }).then(function (res) {
@@ -200,6 +237,7 @@ Page({
     if (updatedRecord.created_at && !updatedRecord.created_at_display) {
       updatedRecord.created_at_display = this.formatTime(updatedRecord.created_at);
     }
+    updatedRecord.dateDisplay = updatedRecord.date;
     this.setData({
       record: updatedRecord,
       isEditing: false
@@ -260,8 +298,9 @@ Page({
     records.forEach(function (r) {
       var amt = Number(r.amount) || 0;
       total += amt;
-      if (r.date === todayStr) todayTotal += amt;
-      if (r.date && r.date.indexOf(monthStr) === 0) monthTotal += amt;
+      var dateOnly = r.date ? r.date.split(' ')[0] : '';
+      if (dateOnly === todayStr) todayTotal += amt;
+      if (dateOnly && dateOnly.indexOf(monthStr) === 0) monthTotal += amt;
     });
 
     var summary = { total: total, today: todayTotal, month: monthTotal };

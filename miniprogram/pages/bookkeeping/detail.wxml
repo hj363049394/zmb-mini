@@ -14,12 +14,8 @@
         <text class="detail-value">{{record.category}}</text>
       </view>
       <view class="detail-row">
-        <text class="detail-label">工种</text>
-        <text class="detail-value">{{record.trade || '未选择'}}</text>
-      </view>
-      <view class="detail-row">
         <text class="detail-label">日期</text>
-        <text class="detail-value">{{record.date}}</text>
+        <text class="detail-value">{{record.dateDisplay || record.date}}</text>
       </view>
       <view class="detail-row">
         <text class="detail-label">备注</text>
@@ -70,22 +66,16 @@
       </view>
 
       <view class="form-group">
-        <view class="form-label">工种</view>
-        <view class="tag-group">
-          <view
-            class="tag-btn {{editTrade === item ? 'active' : ''}}"
-            wx:for="{{trades}}"
-            wx:key="*this"
-            data-trade="{{item}}"
-            bindtap="onEditTradeTap"
-          >{{item}}</view>
-        </view>
-      </view>
-
-      <view class="form-group">
         <view class="form-label">日期</view>
         <picker mode="date" value="{{editDate}}" bindchange="onEditDateChange">
           <view class="form-input">{{editDate}}</view>
+        </picker>
+      </view>
+
+      <view class="form-group">
+        <view class="form-label">时间</view>
+        <picker mode="time" value="{{editTime}}" bindchange="onEditTimeChange">
+          <view class="form-input">{{editTime}}</view>
         </picker>
       </view>
 
