@@ -68,14 +68,7 @@
       <view class="form-group">
         <view class="form-label">日期</view>
         <picker mode="date" value="{{editDate}}" bindchange="onEditDateChange">
-          <view class="form-input">{{editDate}}</view>
-        </picker>
-      </view>
-
-      <view class="form-group">
-        <view class="form-label">时间</view>
-        <picker mode="time" value="{{editTime}}" bindchange="onEditTimeChange">
-          <view class="form-input">{{editTime}}</view>
+          <view class="form-input">{{editDateDisplay || editDate}}</view>
         </picker>
       </view>
 

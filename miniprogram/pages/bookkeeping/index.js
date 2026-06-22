@@ -102,18 +102,27 @@ Page({
   formatRecords: function (records) {
     records.forEach(function (r) {
       if (r.date) {
-        if (r.date.indexOf(':') !== -1) {
-          r.dateDisplay = r.date;
-        } else if (r.created_at) {
-          var d = new Date(typeof r.created_at === 'string' ? r.created_at.replace(/Z/g, '') : r.created_at);
+        // ISO 格式：2026-06-19T00:00:00.000Z
+        if (r.date.indexOf('T') !== -1) {
+          var d = new Date(r.date);
           if (!isNaN(d.getTime())) {
+            var y = d.getFullYear();
+            var m = d.getMonth() + 1;
+            var day = d.getDate();
             var h = d.getHours();
             var min = d.getMinutes();
-            r.dateDisplay = r.date + ' ' + (h < 10 ? '0' + h : h) + ':' + (min < 10 ? '0' + min : min);
+            r.dateDisplay = y + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+            if (h !== 0 || min !== 0) {
+              r.dateDisplay += ' ' + (h < 10 ? '0' + h : h) + ':' + (min < 10 ? '0' + min : min);
+            }
           } else {
-            r.dateDisplay = r.date;
+            r.dateDisplay = r.date.split('T')[0];
           }
+        } else if (r.date.indexOf(' ') !== -1 && r.date.indexOf(':') !== -1) {
+          // 已格式化：YYYY-MM-DD HH:mm
+          r.dateDisplay = r.date;
         } else {
+          // 纯日期：YYYY-MM-DD
           r.dateDisplay = r.date;
         }
       }

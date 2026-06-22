@@ -10,7 +10,7 @@ Page({
     editAmount: '',
     editCategory: '',
     editDate: '',
-    editTime: '',
+    editDateDisplay: '',
     editNote: '',
     // 选项
     categories: ['主材', '辅材', '人工', '其他'],
@@ -60,16 +60,9 @@ Page({
       if (record.created_at) {
         record.created_at_display = this.formatTime(record.created_at);
       }
-      // 格式化日期显示为 年-月-日 时:分
+      // 格式化日期显示为 年-月-日 时:分（没有时分则不显示）
       if (record.date) {
-        if (record.date.indexOf(':') !== -1) {
-          record.dateDisplay = record.date;
-        } else if (record.created_at) {
-          var timePart = this.formatTime(record.created_at).split(' ')[1] || '';
-          record.dateDisplay = record.date + ' ' + timePart;
-        } else {
-          record.dateDisplay = record.date;
-        }
+        record.dateDisplay = this.formatDateDisplay(record.date);
       }
       this.setData({ record: record });
     }
@@ -86,20 +79,13 @@ Page({
       if (res.code === 0 && res.data) {
         var record = res.data;
         if (record.created_at) {
-        record.created_at_display = self.formatTime(record.created_at);
-      }
-      // 格式化日期显示为 年-月-日 时:分
-      if (record.date) {
-        if (record.date.indexOf(':') !== -1) {
-          record.dateDisplay = record.date;
-        } else if (record.created_at) {
-          var timePart = self.formatTime(record.created_at).split(' ')[1] || '';
-          record.dateDisplay = record.date + ' ' + timePart;
-        } else {
-          record.dateDisplay = record.date;
+          record.created_at_display = self.formatTime(record.created_at);
         }
-      }
-      self.setData({ record: record });
+        // 格式化日期显示为 年-月-日 时:分（没有时分则不显示）
+        if (record.date) {
+          record.dateDisplay = self.formatDateDisplay(record.date);
+        }
+        self.setData({ record: record });
       }
     }).catch(function (err) {
       console.error('加载记录失败:', err);
@@ -119,33 +105,58 @@ Page({
     return y + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day) + ' ' + (h < 10 ? '0' + h : h) + ':' + (min < 10 ? '0' + min : min);
   },
 
+  // 格式化日期显示：年-月-日 时:分（没有时分则不显示时分）
+  formatDateDisplay: function (dateStr) {
+    if (!dateStr) return '';
+    // ISO 格式：2026-06-19T00:00:00.000Z
+    if (dateStr.indexOf('T') !== -1) {
+      var d = new Date(dateStr);
+      if (isNaN(d.getTime())) return dateStr;
+      var y = d.getFullYear();
+      var m = d.getMonth() + 1;
+      var day = d.getDate();
+      var h = d.getHours();
+      var min = d.getMinutes();
+      var result = y + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+      // 时分不为0时才显示
+      if (h !== 0 || min !== 0) {
+        result += ' ' + (h < 10 ? '0' + h : h) + ':' + (min < 10 ? '0' + min : min);
+      }
+      return result;
+    }
+    // 已格式化格式：YYYY-MM-DD HH:mm
+    if (dateStr.indexOf(' ') !== -1 && dateStr.indexOf(':') !== -1) {
+      return dateStr;
+    }
+    // 纯日期：YYYY-MM-DD
+    return dateStr;
+  },
+
+  // 从日期字符串中提取纯日期部分 YYYY-MM-DD
+  extractDateOnly: function (dateStr) {
+    if (!dateStr) return '';
+    // ISO 格式取 T 前面部分
+    if (dateStr.indexOf('T') !== -1) {
+      return dateStr.split('T')[0];
+    }
+    // 已有格式化格式取空格前面部分
+    if (dateStr.indexOf(' ') !== -1) {
+      return dateStr.split(' ')[0];
+    }
+    return dateStr;
+  },
+
   // 进入编辑模式
   onEditTap: function () {
     var record = this.data.record;
-    var dateStr = record.date || '';
-    var timeStr = '';
-    // 如果date包含时间，拆分出来
-    if (dateStr.indexOf(':') !== -1) {
-      var parts = dateStr.split(' ');
-      dateStr = parts[0];
-      timeStr = parts[1] || '';
-    } else if (record.created_at) {
-      // 从created_at提取时间
-      var fullTime = this.formatTime(record.created_at);
-      timeStr = fullTime.split(' ')[1] || '';
-    }
-    if (!timeStr) {
-      var now = new Date();
-      var h = now.getHours();
-      var min = now.getMinutes();
-      timeStr = (h < 10 ? '0' + h : h) + ':' + (min < 10 ? '0' + min : min);
-    }
+    // 从 date 中提取纯日期部分 YYYY-MM-DD
+    var dateStr = this.extractDateOnly(record.date);
     this.setData({
       isEditing: true,
       editAmount: String(record.amount || ''),
       editCategory: record.category || '',
       editDate: dateStr,
-      editTime: timeStr,
+      editDateDisplay: this.formatDateDisplay(record.date),
       editNote: record.note || ''
     });
   },
@@ -165,11 +176,7 @@ Page({
   },
 
   onEditDateChange: function (e) {
-    this.setData({ editDate: e.detail.value });
-  },
-
-  onEditTimeChange: function (e) {
-    this.setData({ editTime: e.detail.value });
+    this.setData({ editDate: e.detail.value, editDateDisplay: e.detail.value });
   },
 
   onEditNoteInput: function (e) {
@@ -188,7 +195,7 @@ Page({
       _id: this.data.recordId,
       amount: Number(editAmount),
       category: this.data.editCategory,
-      date: this.data.editDate + ' ' + this.data.editTime,
+      date: this.data.editDate,
       note: this.data.editNote
     };
 
@@ -237,7 +244,7 @@ Page({
     if (updatedRecord.created_at && !updatedRecord.created_at_display) {
       updatedRecord.created_at_display = this.formatTime(updatedRecord.created_at);
     }
-    updatedRecord.dateDisplay = updatedRecord.date;
+    updatedRecord.dateDisplay = this.formatDateDisplay(updatedRecord.date);
     this.setData({
       record: updatedRecord,
       isEditing: false
@@ -298,7 +305,7 @@ Page({
     records.forEach(function (r) {
       var amt = Number(r.amount) || 0;
       total += amt;
-      var dateOnly = r.date ? r.date.split(' ')[0] : '';
+      var dateOnly = r.date ? r.date.split('T')[0].split(' ')[0] : '';
       if (dateOnly === todayStr) todayTotal += amt;
       if (dateOnly && dateOnly.indexOf(monthStr) === 0) monthTotal += amt;
     });
