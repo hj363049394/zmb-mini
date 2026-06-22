@@ -43,7 +43,7 @@
     <view class="empty-state-text">还没有记账记录</view>
   </view>
   <view wx:else class="record-list card">
-    <view class="record-item" wx:for="{{records}}" wx:key="_id" data-index="{{index}}" bindlongpress="onRecordLongPress">
+    <view class="record-item" wx:for="{{records}}" wx:key="_id">
       <view class="record-left">
         <view class="record-top">
           <text class="record-cat-tag">{{item.category}}</text>

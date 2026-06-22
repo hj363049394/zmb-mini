@@ -7,12 +7,9 @@ Page({
     selectedCategory: "主材",
     date: "",
     note: "",
-    isEdit: false,
-    editRecordId: null,
-    editCreatedAt: null,
   },
 
-  onLoad: function (options) {
+  onLoad: function () {
     var today = new Date();
     var month = today.getMonth() + 1;
     var day = today.getDate();
@@ -35,24 +32,6 @@ Page({
     }
 
     this.setData({ date: dateStr, categories: categories, selectedCategory: defaultCategory });
-
-    // 编辑模式：回填数据
-    if (options.edit === '1' && options.record) {
-      try {
-        var record = JSON.parse(decodeURIComponent(options.record));
-        this.setData({
-          isEdit: true,
-          editRecordId: record._id || null,
-          editCreatedAt: record.created_at || null,
-          amount: String(record.amount || ''),
-          selectedCategory: record.category || defaultCategory,
-          date: record.date || dateStr,
-          note: record.note || ''
-        });
-      } catch (e) {
-        console.error('解析编辑记录失败:', e);
-      }
-    }
   },
 
   onAmountInput: function (e) {
@@ -86,12 +65,6 @@ Page({
     var openid = app.globalData.openid;
     var self = this;
 
-    if (this.data.isEdit) {
-      // 编辑模式：更新本地记录
-      this.updateLocalRecord();
-      return;
-    }
-
     if (openid && app.globalData.cloudAvailable !== false) {
       app.callCloudFunction("bookkeeping", {
         type: "add",
@@ -112,73 +85,6 @@ Page({
     } else {
       this.saveToLocal();
     }
-  },
-
-  // 更新本地记录（编辑模式）
-  updateLocalRecord: function () {
-    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
-    var records = wx.getStorageSync(typePrefix + "_bookkeepingRecords") || [];
-    var editId = this.data.editRecordId;
-    var editCreatedAt = this.data.editCreatedAt;
-
-    var found = false;
-    for (var i = 0; i < records.length; i++) {
-      var r = records[i];
-      if ((editId && r._id === editId) || (editCreatedAt && r.created_at === editCreatedAt)) {
-        records[i].amount = Number(this.data.amount);
-        records[i].category = this.data.selectedCategory;
-        records[i].date = this.data.date;
-        records[i].note = this.data.note;
-        found = true;
-        break;
-      }
-    }
-
-    if (!found) {
-      wx.showToast({ title: '记录不存在', icon: 'none' });
-      return;
-    }
-
-    wx.setStorageSync(typePrefix + "_bookkeepingRecords", records);
-
-    // 重新计算汇总
-    var today = new Date();
-    var todayStr = today.getFullYear() + '-' +
-      ('0' + (today.getMonth() + 1)).slice(-2) + '-' +
-      ('0' + today.getDate()).slice(-2);
-    var monthPrefix = todayStr.substring(0, 7);
-
-    var totalAmount = 0;
-    var todayAmount = 0;
-    var monthAmount = 0;
-    records.forEach(function (r) {
-      var amt = Number(r.amount) || 0;
-      totalAmount += amt;
-      if (r.date === todayStr) todayAmount += amt;
-      if (r.date && r.date.substring(0, 7) === monthPrefix) monthAmount += amt;
-    });
-
-    var summaryData = { today: todayAmount, month: monthAmount, total: totalAmount };
-    wx.setStorageSync(typePrefix + "_bookkeepingSummary", summaryData);
-
-    // 同步到云端
-    var app = getApp();
-    var openid = app.globalData.openid;
-    if (openid && app.globalData.cloudAvailable !== false) {
-      app.callCloudFunction("bookkeeping", {
-        type: "update",
-        openid: openid,
-        recordId: editId || '',
-        recordCreatedAt: editCreatedAt || '',
-        amount: Number(this.data.amount),
-        category: this.data.selectedCategory,
-        date: this.data.date,
-        note: this.data.note
-      }).catch(function () {});
-    }
-
-    wx.showToast({ title: "修改成功", icon: "success" });
-    setTimeout(function () { wx.navigateBack(); }, 1500);
   },
 
   saveToLocal: function () {
