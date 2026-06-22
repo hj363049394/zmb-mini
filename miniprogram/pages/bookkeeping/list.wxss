@@ -1,0 +1,116 @@
+.container {
+  padding: 12px 16px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+
+.filter-scroll {
+  white-space: nowrap;
+  margin-bottom: 12px;
+}
+
+.filter-tabs {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.filter-tab {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 16px;
+  font-size: 12px;
+  background: #F5F5F4;
+  color: #57534E;
+  flex-shrink: 0;
+}
+
+.filter-tab.active {
+  background: #3B82F6;
+  color: #fff;
+  font-weight: 600;
+}
+
+.card {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.record-list {
+  padding: 0;
+}
+
+.record-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 0.5px solid #f0f0f0;
+}
+
+.record-item:last-child {
+  border-bottom: none;
+}
+
+.record-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.record-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.record-stage-tag {
+  display: inline-block;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #EFF6FF;
+  color: #3B82F6;
+  flex-shrink: 0;
+}
+
+.record-cat-tag {
+  font-size: 12px;
+  color: #78716C;
+  flex-shrink: 0;
+}
+
+.record-note-text {
+  font-size: 14px;
+  color: #1C1917;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.record-date {
+  font-size: 12px;
+  color: #A8A29E;
+}
+
+.record-amount {
+  font-size: 16px;
+  font-weight: 700;
+  color: #EF4444;
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 0;
+}
+
+.empty-state-icon {
+  font-size: 40px;
+  margin-bottom: 12px;
+}
+
+.empty-state-text {
+  font-size: 14px;
+  color: #A8A29E;
+}

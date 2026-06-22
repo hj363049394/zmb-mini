@@ -76,7 +76,7 @@ Page({
 
     var records = wx.getStorageSync(typePrefix + "_bookkeepingRecords") || [];
     records = this.formatRecords(records);
-    this.setData({ records: records.slice(0, 5) });
+    this.setData({ records: records.slice(0, 3) });
 
     // Calculate stage statistics
     this.calcStageStats(records);
@@ -282,7 +282,7 @@ Page({
       var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
       var records = wx.getStorageSync(typePrefix + '_bookkeepingRecords') || [];
       records = this.formatRecords(records);
-      this.setData({ records: records.slice(0, 5), filterStage: '', filterCategory: '' });
+      this.setData({ records: records.slice(0, 3), filterStage: '', filterCategory: '' });
     }
   },
 
@@ -309,7 +309,11 @@ Page({
     var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
     var records = wx.getStorageSync(typePrefix + '_bookkeepingRecords') || [];
     records = this.formatRecords(records);
-    this.setData({ records: records.slice(0, 5), filterStage: '', filterCategory: '' });
+    this.setData({ records: records.slice(0, 3), filterStage: '', filterCategory: '' });
+  },
+
+  onViewAll: function () {
+    wx.navigateTo({ url: '/pages/bookkeeping/list' });
   },
 
   // 格式化记录日期显示
@@ -318,20 +322,19 @@ Page({
       if (r.date) {
         // ISO 格式：2026-06-19T00:00:00.000Z
         if (r.date.indexOf('T') !== -1) {
-          var d = new Date(r.date);
-          if (!isNaN(d.getTime())) {
-            var y = d.getFullYear();
-            var m = d.getMonth() + 1;
-            var day = d.getDate();
-            var h = d.getHours();
-            var min = d.getMinutes();
-            r.dateDisplay = y + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
-            if (h !== 0 || min !== 0) {
-              r.dateDisplay += ' ' + (h < 10 ? '0' + h : h) + ':' + (min < 10 ? '0' + min : min);
+          // 直接从字符串提取日期和时间部分，避免时区转换问题
+          var datePart = r.date.split('T')[0]; // YYYY-MM-DD
+          var timePart = r.date.split('T')[1]; // HH:mm:ss.sssZ
+          var timeStr = '';
+          if (timePart) {
+            // 提取时分：取时间部分前5个字符 HH:mm
+            var hm = timePart.substring(0, 5);
+            // 如果时分不是 00:00，则显示
+            if (hm !== '00:00') {
+              timeStr = ' ' + hm;
             }
-          } else {
-            r.dateDisplay = r.date.split('T')[0];
           }
+          r.dateDisplay = datePart + timeStr;
         } else if (r.date.indexOf(' ') !== -1 && r.date.indexOf(':') !== -1) {
           // 已格式化：YYYY-MM-DD HH:mm
           r.dateDisplay = r.date;

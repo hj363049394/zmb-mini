@@ -114,19 +114,17 @@ Page({
     if (!dateStr) return '';
     // ISO 格式：2026-06-19T00:00:00.000Z
     if (dateStr.indexOf('T') !== -1) {
-      var d = new Date(dateStr);
-      if (isNaN(d.getTime())) return dateStr;
-      var y = d.getFullYear();
-      var m = d.getMonth() + 1;
-      var day = d.getDate();
-      var h = d.getHours();
-      var min = d.getMinutes();
-      var result = y + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
-      // 时分不为0时才显示
-      if (h !== 0 || min !== 0) {
-        result += ' ' + (h < 10 ? '0' + h : h) + ':' + (min < 10 ? '0' + min : min);
+      // 直接从字符串提取，避免时区转换问题
+      var datePart = dateStr.split('T')[0]; // YYYY-MM-DD
+      var timePart = dateStr.split('T')[1]; // HH:mm:ss.sssZ
+      var timeStr = '';
+      if (timePart) {
+        var hm = timePart.substring(0, 5);
+        if (hm !== '00:00') {
+          timeStr = ' ' + hm;
+        }
       }
-      return result;
+      return datePart + timeStr;
     }
     // 已格式化格式：YYYY-MM-DD HH:mm
     if (dateStr.indexOf(' ') !== -1 && dateStr.indexOf(':') !== -1) {

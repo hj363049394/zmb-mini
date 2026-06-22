@@ -47,10 +47,11 @@
   </view>
 </view>
 
-  <!-- Recent Records (5) -->
+  <!-- Recent Records (3) -->
   <view class="section-title">
     <text>最近记账</text>
     <text class="filter-tag" wx:if="{{filterStage}}" bindtap="onClearFilter">{{filterStage}} / {{filterCategory}} ✕</text>
+    <text class="view-all-link" bindtap="onViewAll" wx:else>查看全部 ›</text>
   </view>
   <view wx:if="{{records.length === 0}}" class="empty-state">
     <view class="empty-state-icon">💰</view>

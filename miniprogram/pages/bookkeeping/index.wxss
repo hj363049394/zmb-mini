@@ -348,6 +348,12 @@
   font-weight: 500;
 }
 
+.view-all-link {
+  font-size: 12px;
+  color: #3B82F6;
+  font-weight: 500;
+}
+
 .sub-stat-row {
   cursor: pointer;
 }
