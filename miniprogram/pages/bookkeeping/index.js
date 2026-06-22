@@ -88,4 +88,12 @@ Page({
   onBudgetSet: function () {
     wx.navigateTo({ url: "/pages/budget/index" });
   },
+
+  // 点击记录进入详情
+  onRecordTap: function (e) {
+    var id = e.currentTarget.dataset.id;
+    if (id) {
+      wx.navigateTo({ url: "/pages/bookkeeping/detail?id=" + id });
+    }
+  },
 });

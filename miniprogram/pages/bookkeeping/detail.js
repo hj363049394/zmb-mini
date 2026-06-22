@@ -1,0 +1,272 @@
+var app = getApp();
+
+Page({
+  data: {
+    recordId: '',
+    record: {},
+    isEditing: false,
+    showDeleteModal: false,
+    // 编辑字段
+    editAmount: '',
+    editCategory: '',
+    editTrade: '',
+    editDate: '',
+    editNote: '',
+    // 选项
+    categories: ['主材', '辅材', '人工', '其他'],
+    partialCategories: ['主材', '辅材', '人工', '成品保护', '局部拆除', '其他'],
+    luxuryCategories: ['家具', '软装', '家电', '智能家居', '人工', '其他'],
+    trades: ['水电', '瓦工', '木工', '油漆', '安装', '拆改', '其他'],
+  },
+
+  onLoad: function (options) {
+    if (options.id) {
+      this.setData({ recordId: options.id });
+      this.loadRecord(options.id);
+    }
+
+    // 根据装修类型动态设置分类
+    var decorationType = wx.getStorageSync('decoration_type') || 'rough';
+    var categories = this.data.categories;
+    if (decorationType === 'partial') {
+      categories = this.data.partialCategories;
+    } else if (decorationType === 'luxury') {
+      categories = this.data.luxuryCategories;
+    }
+    this.setData({ categories: categories });
+  },
+
+  // 加载记录数据
+  loadRecord: function (id) {
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+    var records = wx.getStorageSync(typePrefix + '_bookkeepingRecords') || [];
+    var record = null;
+
+    // 先从本地查找
+    for (var i = 0; i < records.length; i++) {
+      if (records[i]._id === id || records[i].id === id) {
+        record = records[i];
+        break;
+      }
+    }
+
+    // 本地没找到，尝试从云函数获取
+    if (!record && app.globalData.openid && app.globalData.cloudAvailable !== false) {
+      this.loadFromCloud(id);
+      return;
+    }
+
+    if (record) {
+      // 格式化创建时间
+      if (record.created_at) {
+        record.created_at_display = this.formatTime(record.created_at);
+      }
+      this.setData({ record: record });
+    }
+  },
+
+  // 从云端加载
+  loadFromCloud: function (id) {
+    var self = this;
+    app.callCloudFunction('bookkeeping', {
+      type: 'detail',
+      openid: app.globalData.openid,
+      recordId: id
+    }).then(function (res) {
+      if (res.code === 0 && res.data) {
+        var record = res.data;
+        if (record.created_at) {
+          record.created_at_display = self.formatTime(record.created_at);
+        }
+        self.setData({ record: record });
+      }
+    }).catch(function (err) {
+      console.error('加载记录失败:', err);
+    });
+  },
+
+  // 格式化时间
+  formatTime: function (ts) {
+    if (!ts) return '';
+    var d = new Date(typeof ts === 'string' ? ts.replace(/Z/g, '') : ts);
+    if (isNaN(d.getTime())) return '';
+    var y = d.getFullYear();
+    var m = d.getMonth() + 1;
+    var day = d.getDate();
+    var h = d.getHours();
+    var min = d.getMinutes();
+    return y + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day) + ' ' + (h < 10 ? '0' + h : h) + ':' + (min < 10 ? '0' + min : min);
+  },
+
+  // 进入编辑模式
+  onEditTap: function () {
+    var record = this.data.record;
+    this.setData({
+      isEditing: true,
+      editAmount: String(record.amount || ''),
+      editCategory: record.category || '',
+      editTrade: record.trade || '',
+      editDate: record.date || '',
+      editNote: record.note || ''
+    });
+  },
+
+  // 取消编辑
+  onCancelEdit: function () {
+    this.setData({ isEditing: false });
+  },
+
+  // 编辑输入
+  onEditAmountInput: function (e) {
+    this.setData({ editAmount: e.detail.value });
+  },
+
+  onEditCategoryTap: function (e) {
+    this.setData({ editCategory: e.currentTarget.dataset.category });
+  },
+
+  onEditTradeTap: function (e) {
+    this.setData({ editTrade: e.currentTarget.dataset.trade });
+  },
+
+  onEditDateChange: function (e) {
+    this.setData({ editDate: e.detail.value });
+  },
+
+  onEditNoteInput: function (e) {
+    this.setData({ editNote: e.detail.value });
+  },
+
+  // 保存编辑
+  onSaveEdit: function () {
+    var editAmount = this.data.editAmount;
+    if (!editAmount || Number(editAmount) <= 0) {
+      wx.showToast({ title: '请输入金额', icon: 'none' });
+      return;
+    }
+
+    var updatedRecord = {
+      _id: this.data.recordId,
+      amount: Number(editAmount),
+      category: this.data.editCategory,
+      trade: this.data.editTrade,
+      date: this.data.editDate,
+      note: this.data.editNote
+    };
+
+    var self = this;
+
+    // 更新本地数据
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+    var records = wx.getStorageSync(typePrefix + '_bookkeepingRecords') || [];
+    var found = false;
+    for (var i = 0; i < records.length; i++) {
+      if (records[i]._id === self.data.recordId || records[i].id === self.data.recordId) {
+        // 保留原有字段
+        updatedRecord.created_at = records[i].created_at;
+        updatedRecord.created_at_display = records[i].created_at_display;
+        if (records[i]._id) updatedRecord._id = records[i]._id;
+        if (records[i].id) updatedRecord.id = records[i].id;
+        records[i] = updatedRecord;
+        found = true;
+        break;
+      }
+    }
+
+    if (found) {
+      wx.setStorageSync(typePrefix + '_bookkeepingRecords', records);
+      this.recalcSummary(records, typePrefix);
+    }
+
+    // 更新云端数据
+    if (app.globalData.openid && app.globalData.cloudAvailable !== false) {
+      app.callCloudFunction('bookkeeping', {
+        type: 'update',
+        openid: app.globalData.openid,
+        recordId: self.data.recordId,
+        amount: updatedRecord.amount,
+        category: updatedRecord.category,
+        trade: updatedRecord.trade,
+        date: updatedRecord.date,
+        note: updatedRecord.note
+      }).then(function (res) {
+        console.log('云端更新成功:', res);
+      }).catch(function (err) {
+        console.error('云端更新失败:', err);
+      });
+    }
+
+    // 更新页面显示
+    if (updatedRecord.created_at && !updatedRecord.created_at_display) {
+      updatedRecord.created_at_display = this.formatTime(updatedRecord.created_at);
+    }
+    this.setData({
+      record: updatedRecord,
+      isEditing: false
+    });
+
+    wx.showToast({ title: '修改成功', icon: 'success' });
+  },
+
+  // 显示删除确认弹窗
+  onShowDelete: function () {
+    this.setData({ showDeleteModal: true });
+  },
+
+  // 取消删除
+  onCancelDelete: function () {
+    this.setData({ showDeleteModal: false });
+  },
+
+  // 确认删除
+  onConfirmDelete: function () {
+    var self = this;
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+
+    // 删除本地数据
+    var records = wx.getStorageSync(typePrefix + '_bookkeepingRecords') || [];
+    var newRecords = records.filter(function (r) {
+      return r._id !== self.data.recordId && r.id !== self.data.recordId;
+    });
+    wx.setStorageSync(typePrefix + '_bookkeepingRecords', newRecords);
+    this.recalcSummary(newRecords, typePrefix);
+
+    // 删除云端数据
+    if (app.globalData.openid && app.globalData.cloudAvailable !== false) {
+      app.callCloudFunction('bookkeeping', {
+        type: 'delete',
+        openid: app.globalData.openid,
+        recordId: self.data.recordId
+      }).then(function (res) {
+        console.log('云端删除成功:', res);
+      }).catch(function (err) {
+        console.error('云端删除失败:', err);
+      });
+    }
+
+    wx.showToast({ title: '已删除', icon: 'success' });
+    setTimeout(function () {
+      wx.navigateBack();
+    }, 1500);
+  },
+
+  // 重新计算汇总
+  recalcSummary: function (records, typePrefix) {
+    var today = new Date();
+    var todayStr = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
+    var monthStr = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2);
+
+    var total = 0, todayTotal = 0, monthTotal = 0;
+    records.forEach(function (r) {
+      var amt = Number(r.amount) || 0;
+      total += amt;
+      if (r.date === todayStr) todayTotal += amt;
+      if (r.date && r.date.indexOf(monthStr) === 0) monthTotal += amt;
+    });
+
+    var summary = { total: total, today: todayTotal, month: monthTotal };
+    wx.setStorageSync(typePrefix + '_bookkeepingSummary', summary);
+  },
+
+  noop: function () {}
+});

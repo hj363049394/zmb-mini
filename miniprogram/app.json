@@ -17,6 +17,7 @@
     "pages/worker/add",
     "pages/worker/detail",
     "pages/bookkeeping/add",
+    "pages/bookkeeping/detail",
     "pages/knowledge/index",
     "pages/knowledge/detail",
     "pages/profile/edit",

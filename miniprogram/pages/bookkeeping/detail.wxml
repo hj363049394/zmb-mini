@@ -1,0 +1,124 @@
+<view class="container">
+  <!-- 查看模式 -->
+  <block wx:if="{{!isEditing}}">
+    <!-- 金额展示 -->
+    <view class="amount-display">
+      <view class="amount-label">支出金额</view>
+      <view class="amount-value">¥{{record.amount}}</view>
+    </view>
+
+    <!-- 详情信息 -->
+    <view class="detail-card">
+      <view class="detail-row">
+        <text class="detail-label">分类</text>
+        <text class="detail-value">{{record.category}}</text>
+      </view>
+      <view class="detail-row">
+        <text class="detail-label">工种</text>
+        <text class="detail-value">{{record.trade || '未选择'}}</text>
+      </view>
+      <view class="detail-row">
+        <text class="detail-label">日期</text>
+        <text class="detail-value">{{record.date}}</text>
+      </view>
+      <view class="detail-row">
+        <text class="detail-label">备注</text>
+        <text class="detail-value">{{record.note || '无'}}</text>
+      </view>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="action-bar">
+      <view class="action-btn edit-btn" bindtap="onEditTap">编辑</view>
+      <view class="action-btn delete-btn" bindtap="onShowDelete">删除</view>
+    </view>
+
+    <!-- 创建时间 -->
+    <view class="created-time">记录创建于 {{record.created_at_display || record.date}}</view>
+  </block>
+
+  <!-- 编辑模式 -->
+  <block wx:if="{{isEditing}}">
+    <view class="edit-amount-area">
+      <view class="edit-amount-label">金额（元）</view>
+      <view class="edit-amount-input-wrap">
+        <text class="edit-amount-prefix">¥</text>
+        <input
+          class="edit-amount-input"
+          type="digit"
+          value="{{editAmount}}"
+          bindinput="onEditAmountInput"
+          adjust-position="{{true}}"
+          cursor-spacing="120"
+          placeholder="0"
+        />
+      </view>
+    </view>
+
+    <view class="edit-form-area">
+      <view class="form-group">
+        <view class="form-label">分类</view>
+        <view class="tag-group">
+          <view
+            class="tag-btn {{editCategory === item ? 'active' : ''}}"
+            wx:for="{{categories}}"
+            wx:key="*this"
+            data-category="{{item}}"
+            bindtap="onEditCategoryTap"
+          >{{item}}</view>
+        </view>
+      </view>
+
+      <view class="form-group">
+        <view class="form-label">工种</view>
+        <view class="tag-group">
+          <view
+            class="tag-btn {{editTrade === item ? 'active' : ''}}"
+            wx:for="{{trades}}"
+            wx:key="*this"
+            data-trade="{{item}}"
+            bindtap="onEditTradeTap"
+          >{{item}}</view>
+        </view>
+      </view>
+
+      <view class="form-group">
+        <view class="form-label">日期</view>
+        <picker mode="date" value="{{editDate}}" bindchange="onEditDateChange">
+          <view class="form-input">{{editDate}}</view>
+        </picker>
+      </view>
+
+      <view class="form-group">
+        <view class="form-label">备注</view>
+        <input
+          class="form-input"
+          value="{{editNote}}"
+          bindinput="onEditNoteInput"
+          adjust-position="{{true}}"
+          cursor-spacing="80"
+          placeholder="选填"
+        />
+      </view>
+    </view>
+
+    <view class="bottom-action">
+      <button class="btn-cancel" bindtap="onCancelEdit">取消</button>
+      <button class="btn-primary" bindtap="onSaveEdit">保存修改</button>
+    </view>
+  </block>
+
+  <!-- 删除确认弹窗 -->
+  <view class="modal-mask" wx:if="{{showDeleteModal}}" catchtouchmove="noop">
+    <view class="modal-content" catchtap="noop">
+      <view class="modal-title">确认删除</view>
+      <view class="modal-body">
+        确认删除这笔 <text class="highlight-amount">¥{{record.amount}}</text> 的<text class="highlight-category">{{record.category}}</text>记录？删除后无法恢复
+      </view>
+      <view class="modal-actions">
+        <view class="modal-btn modal-btn-cancel" bindtap="onCancelDelete">取消</view>
+        <view class="modal-btn modal-btn-delete" bindtap="onConfirmDelete">删除</view>
+      </view>
+    </view>
+  </view>
+</view>

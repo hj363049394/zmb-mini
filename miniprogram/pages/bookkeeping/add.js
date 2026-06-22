@@ -91,6 +91,7 @@ Page({
     var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
     var records = wx.getStorageSync(typePrefix + "_bookkeepingRecords") || [];
     records.unshift({
+      id: 'book_' + Date.now(),
       amount: Number(this.data.amount),
       category: this.data.selectedCategory,
       trade: "",

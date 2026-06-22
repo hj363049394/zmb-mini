@@ -23,6 +23,12 @@ exports.main = async (event, context) => {
       return await listRecords(openid, event);
     case "summary":
       return await getSummary(openid);
+    case "detail":
+      return await getDetail(openid, event);
+    case "update":
+      return await updateRecord(openid, event);
+    case "delete":
+      return await deleteRecord(openid, event);
     case "resetData":
       return await resetBookkeepingData(openid);
     default:
@@ -101,5 +107,65 @@ async function resetBookkeepingData(openid) {
   } catch (e) {
     if (e.errCode === -502005) return { code: 0, msg: "无数据" };
     return { code: -1, msg: "重置失败", err: e };
+  }
+}
+
+async function getDetail(openid, event) {
+  try {
+    const { recordId } = event;
+    if (!recordId) return { code: -1, msg: "缺少recordId" };
+    const res = await db.collection("bookkeeping").doc(recordId).get();
+    if (res.data && res.data.openid === openid) {
+      return { code: 0, data: res.data };
+    }
+    return { code: -1, msg: "记录不存在" };
+  } catch (e) {
+    return { code: -1, msg: "查询失败", err: e };
+  }
+}
+
+async function updateRecord(openid, event) {
+  try {
+    const { recordId, amount, category, trade, date, note } = event;
+    if (!recordId) return { code: -1, msg: "缺少recordId" };
+
+    // 验证记录属于当前用户
+    const existing = await db.collection("bookkeeping").doc(recordId).get();
+    if (!existing.data || existing.data.openid !== openid) {
+      return { code: -1, msg: "无权修改" };
+    }
+
+    const updateData = {};
+    if (amount !== undefined) updateData.amount = Number(amount);
+    if (category !== undefined) updateData.category = category;
+    if (trade !== undefined) updateData.trade = trade;
+    if (date !== undefined) updateData.date = new Date(date);
+    if (note !== undefined) updateData.note = note;
+
+    await db.collection("bookkeeping").doc(recordId).update({
+      data: updateData
+    });
+
+    return { code: 0, msg: "修改成功" };
+  } catch (e) {
+    return { code: -1, msg: "修改失败", err: e };
+  }
+}
+
+async function deleteRecord(openid, event) {
+  try {
+    const { recordId } = event;
+    if (!recordId) return { code: -1, msg: "缺少recordId" };
+
+    // 验证记录属于当前用户
+    const existing = await db.collection("bookkeeping").doc(recordId).get();
+    if (!existing.data || existing.data.openid !== openid) {
+      return { code: -1, msg: "无权删除" };
+    }
+
+    await db.collection("bookkeeping").doc(recordId).remove();
+    return { code: 0, msg: "删除成功" };
+  } catch (e) {
+    return { code: -1, msg: "删除失败", err: e };
   }
 }
