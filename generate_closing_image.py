@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate a closing image for 装明白 Xiaohongshu post
-Design: Warm Construction - gratitude and community
+Using app icon + text "你们就是我的精神股东"
 """
 
 from PIL import Image, ImageDraw, ImageFont
@@ -23,98 +23,69 @@ def create_closing_image():
     img = Image.new('RGB', (WIDTH, HEIGHT), CREAM)
     draw = ImageDraw.Draw(img)
 
-    # Load fonts - use system fonts as fallback
+    # Load fonts
     try:
-        font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 72)
+        font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 56)
         font_medium = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 36)
-        font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 28)
     except:
         font_large = ImageFont.load_default()
         font_medium = ImageFont.load_default()
-        font_small = ImageFont.load_default()
+
+    # Load and paste app icon
+    app_icon_path = "/workspace/装明白-小程序头像.png"
+    if os.path.exists(app_icon_path):
+        icon = Image.open(app_icon_path).convert('RGBA')
+        # Resize icon to appropriate size (200x200)
+        icon = icon.resize((200, 200), Image.Resampling.LANCZOS)
+        
+        # Paste icon at center top
+        icon_x = (WIDTH - 200) // 2
+        icon_y = 280
+        img.paste(icon, (icon_x, icon_y), icon)
+    else:
+        print(f"App icon not found at {app_icon_path}")
+        # Draw a placeholder circle
+        draw.ellipse([(WIDTH-200)//2, 280, (WIDTH+200)//2, 480], fill=TERRACOTTA)
 
     # Draw subtle geometric background elements
     # Large circle - top right (very light)
-    draw.ellipse([700, -100, 1000, 200], fill=(244, 162, 97, 40))
-
+    draw.ellipse([750, -50, 1050, 250], fill=(244, 162, 97, 25))
     # Small circle - bottom left
-    draw.ellipse([50, 850, 200, 1000], fill=(224, 122, 95, 30))
+    draw.ellipse([30, 830, 180, 980], fill=(224, 122, 95, 20))
 
-    # Horizontal line - subtle
-    draw.line([150, 500, 930, 500], fill=LIGHT_GREY, width=1)
+    # Subtle horizontal lines
+    draw.line([120, 560, 960, 560], fill=LIGHT_GREY, width=1)
 
-    # Draw house icon (simplified, architectural)
-    center_x = WIDTH // 2
-    icon_y = 280
-
-    # House base - rectangle
-    house_color = TERRACOTTA
-    # Main body
-    draw.rectangle([center_x - 80, icon_y + 40, center_x + 80, icon_y + 140], fill=house_color)
-
-    # Roof - triangle using polygon
-    roof_points = [
-        (center_x - 110, icon_y + 50),
-        (center_x, icon_y - 30),
-        (center_x + 110, icon_y + 50)
-    ]
-    draw.polygon(roof_points, fill=CHARCOAL)
-
-    # Door
-    draw.rectangle([center_x - 20, icon_y + 70, center_x + 20, icon_y + 140], fill=CREAM)
-
-    # Window - small square
-    draw.rectangle([center_x + 40, icon_y + 60, center_x + 60, icon_y + 80], fill=CREAM)
-
-    # Checkmark overlay - representing "done/checked"
-    check_x = center_x + 90
-    check_y = icon_y + 30
-    check_size = 40
-    # Circle background
-    draw.ellipse([check_x - check_size, check_y - check_size,
-                  check_x + check_size, check_y + check_size], fill=CHARCOAL)
-    # Checkmark
-    draw.line([check_x - 15, check_y, check_x - 5, check_y + 15], fill=CREAM, width=5)
-    draw.line([check_x - 5, check_y + 15, check_x + 20, check_y - 15], fill=CREAM, width=5)
-
-    # Main text - "谢谢你们"
-    main_text = "谢谢你们"
-    # Get text bounding box for centering
+    # Main text - "你们就是我的精神股东"
+    main_text = "你们就是我的精神股东"
     bbox = draw.textbbox((0, 0), main_text, font=font_large)
     text_width = bbox[2] - bbox[0]
     text_x = (WIDTH - text_width) // 2
-    draw.text((text_x, 500), main_text, fill=CHARCOAL, font=font_large)
-
-    # Subtitle - "你们是我的精神股东"
-    subtitle = "你们是我的精神股东"
-    bbox2 = draw.textbbox((0, 0), subtitle, font=font_medium)
-    sub_width = bbox2[2] - bbox2[0]
-    sub_x = (WIDTH - sub_width) // 2
-    draw.text((sub_x, 620), subtitle, fill=TERRACOTTA, font=font_medium)
+    draw.text((text_x, 560), main_text, fill=CHARCOAL, font=font_large)
 
     # Decorative dots - representing community/connection
-    dot_y = 750
-    dot_spacing = 30
-    dot_start_x = center_x - dot_spacing * 2
+    dot_y = 700
+    dot_spacing = 25
+    dot_start_x = (WIDTH - dot_spacing * 4) // 2
     for i in range(5):
         x = dot_start_x + i * dot_spacing
-        size = 6 if i != 2 else 8
+        size = 5 if i != 2 else 7
         color = TERRACOTTA if i == 2 else LIGHT_GREY
         draw.ellipse([x - size, dot_y - size, x + size, dot_y + size], fill=color)
 
     # Bottom text - mini app name
     app_text = "装明白"
-    bbox3 = draw.textbbox((0, 0), app_text, font=font_small)
+    bbox3 = draw.textbbox((0, 0), app_text, font=font_medium)
     app_width = bbox3[2] - bbox3[0]
     app_x = (WIDTH - app_width) // 2
-    draw.text((app_x, 850), app_text, fill=CHARCOAL, font=font_small)
+    draw.text((app_x, 820), app_text, fill=CHARCOAL, font=font_medium)
 
     # Tagline
     tagline = "让装修不再糊涂"
-    bbox4 = draw.textbbox((0, 0), tagline, font=font_small)
+    bbox4 = draw.textbbox((0, 0), tagline, font=font_medium)
     tag_width = bbox4[2] - bbox4[0]
     tag_x = (WIDTH - tag_width) // 2
-    draw.text((tag_x, 900), tagline, fill=LIGHT_GREY, font=font_small)
+    draw.text((tag_x, 880), tagline, fill=LIGHT_GREY, font=font_medium)
 
     # Save
     output_path = "/workspace/小红书文案-图4-收尾图.png"
