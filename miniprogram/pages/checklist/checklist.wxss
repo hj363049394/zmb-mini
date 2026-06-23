@@ -938,8 +938,9 @@
   backdrop-filter: blur(6px);
   z-index: 1000;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
+  padding-bottom: env(safe-area-inset-bottom);
   animation: fadeIn 0.2s ease-out;
 }
 
@@ -949,15 +950,15 @@
 }
 
 @keyframes slideUp {
-  from { transform: translateY(30px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from { transform: scale(0.92); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
 }
 
 .custom-popup-card {
   width: 92%;
   max-width: 400px;
   background: #fff;
-  border-radius: 20px 20px 14px 14px;
+  border-radius: 20px;
   overflow: hidden;
   box-shadow:
     0 -4px 24px rgba(0, 0, 0, 0.08),
@@ -996,6 +997,10 @@
 /* 分区 */
 .popup-section {
   padding: 18px 24px 0;
+}
+
+.popup-input-wrap {
+  padding-bottom: 4px;
 }
 
 .popup-section-label {

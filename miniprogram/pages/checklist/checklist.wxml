@@ -291,7 +291,7 @@
 
   <!-- ========== 自定义验收项弹窗 ========== -->
   <view class="custom-popup-mask" wx:if="{{showCustomPopup}}" bindtap="closeCustomPopup">
-    <view class="custom-popup-card" catchtap="">
+    <view class="custom-popup-card" catchtap="" catchtouchmove="">
       <!-- 顶部装饰条 -->
       <view class="popup-header-bar"></view>
 
@@ -329,13 +329,13 @@
       </view>
 
       <!-- 名称输入 -->
-      <view class="popup-section">
+      <view class="popup-section popup-input-wrap" catchtap="">
         <text class="popup-section-label">验收项名称</text>
         <input class="popup-input" placeholder="例如：墙面空鼓检测、地漏坡度测试..." value="{{customPopupName}}" bindinput="onCustomPopupInput" maxlength="30" focus="{{showCustomPopup}}" confirm-type="done" bindconfirm="confirmCustomItem" />
       </view>
 
       <!-- 底部按钮 -->
-      <view class="popup-actions">
+      <view class="popup-actions" catchtap="">
         <button class="popup-btn cancel" bindtap="closeCustomPopup">取消</button>
         <button class="popup-btn confirm {{!customPopupName.trim() ? 'disabled' : ''}}" bindtap="confirmCustomItem">确认添加</button>
       </view>
