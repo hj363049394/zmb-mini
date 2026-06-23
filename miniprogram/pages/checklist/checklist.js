@@ -35,7 +35,11 @@ Page({
     // 关联吐槽
     relatedTucaos: [],
     relatedTucaoCount: 0,
-    tucaoLoaded: false
+    tucaoLoaded: false,
+    // 自定义验收项弹窗
+    showCustomPopup: false,
+    customPopupPriority: 'core',
+    customPopupName: ''
   },
 
   onLoad: function(options) {
@@ -844,38 +848,47 @@ Page({
     this.saveResults();
   },
 
-  // 添加自定义验收项
+  // 添加自定义验收项 - 打开弹窗
   onAddCustomItem: function() {
-    var that = this;
-    wx.showActionSheet({
-      itemList: ['核心必检', '重要', '可选'],
-      success: function(res) {
-        var priorities = ['core', 'important', 'normal'];
-        var priorityLabels = ['核心', '重要', '可选'];
-        var priority = priorities[res.tapIndex] || 'normal';
-        wx.showModal({
-          title: '添加自定义验收项',
-          editable: true,
-          placeholderText: '输入验收项名称',
-          confirmColor: '#07C160',
-          success: function(modalRes) {
-            if (modalRes.confirm && modalRes.content && modalRes.content.trim()) {
-              var trade = that.data.currentTrade;
-              var prefix = that.getDataOwnerPrefix();
-              var customId = 'custom_' + trade + '_' + Date.now();
-              var customItemsStr = wx.getStorageSync(prefix + 'checklist_custom_' + trade) || '[]';
-              var customList;
-              try { customList = JSON.parse(customItemsStr); } catch (e) { customList = []; }
-              customList.push({ id: customId, name: modalRes.content.trim(), priority: priority });
-              wx.setStorageSync(prefix + 'checklist_custom_' + trade, JSON.stringify(customList));
-              that.loadChecklist();
-              that.restoreResults();
-              wx.showToast({ title: '已添加', icon: 'success' });
-            }
-          }
-        });
-      }
+    this.setData({
+      showCustomPopup: true,
+      customPopupPriority: 'core',
+      customPopupName: ''
     });
+  },
+
+  // 选择优先级
+  onSelectPriority: function(e) {
+    this.setData({ customPopupPriority: e.currentTarget.dataset.priority });
+  },
+
+  // 输入名称
+  onCustomPopupInput: function(e) {
+    this.setData({ customPopupName: e.detail.value });
+  },
+
+  // 确认添加
+  confirmCustomItem: function() {
+    var name = (this.data.customPopupName || '').trim();
+    if (!name) return;
+    var priority = this.data.customPopupPriority || 'core';
+    this.closeCustomPopup();
+    var trade = this.data.currentTrade;
+    var prefix = this.getDataOwnerPrefix();
+    var customId = 'custom_' + trade + '_' + Date.now();
+    var customItemsStr = wx.getStorageSync(prefix + 'checklist_custom_' + trade) || '[]';
+    var customList;
+    try { customList = JSON.parse(customItemsStr); } catch (e) { customList = []; }
+    customList.push({ id: customId, name: name, priority: priority });
+    wx.setStorageSync(prefix + 'checklist_custom_' + trade, JSON.stringify(customList));
+    this.loadChecklist();
+    this.restoreResults();
+    wx.showToast({ title: '已添加', icon: 'success' });
+  },
+
+  // 关闭弹窗
+  closeCustomPopup: function() {
+    this.setData({ showCustomPopup: false });
   },
 
   // 删除自定义验收项

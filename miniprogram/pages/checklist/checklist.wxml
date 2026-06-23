@@ -288,5 +288,59 @@
       </view>
     </block>
   </block>
+
+  <!-- ========== 自定义验收项弹窗 ========== -->
+  <view class="custom-popup-mask" wx:if="{{showCustomPopup}}" bindtap="closeCustomPopup">
+    <view class="custom-popup-card" catchtap="">
+      <!-- 顶部装饰条 -->
+      <view class="popup-header-bar"></view>
+
+      <view class="popup-title-row">
+        <text class="popup-title">添加自定义验收项</text>
+        <text class="popup-subtitle">补充预设清单中未覆盖的检查点</text>
+      </view>
+
+      <!-- 优先级选择 -->
+      <view class="popup-section">
+        <text class="popup-section-label">选择优先级</text>
+        <view class="priority-options">
+          <view class="p-option {{customPopupPriority === 'core' ? 'active' : ''}}" data-priority="core" catchtap="onSelectPriority">
+            <view class="p-icon-wrap core">
+              <text class="p-icon">🔴</text>
+            </view>
+            <text class="p-name">核心必检</text>
+            <text class="p-desc">关键质量项</text>
+          </view>
+          <view class="p-option {{customPopupPriority === 'important' ? 'active' : ''}}" data-priority="important" catchtap="onSelectPriority">
+            <view class="p-icon-wrap important">
+              <text class="p-icon">🟡</text>
+            </view>
+            <text class="p-name">重要</text>
+            <text class="p-desc">建议检查</text>
+          </view>
+          <view class="p-option {{customPopupPriority === 'normal' ? 'active' : ''}}" data-priority="normal" catchtap="onSelectPriority">
+            <view class="p-icon-wrap normal">
+              <text class="p-icon">⚪</text>
+            </view>
+            <text class="p-name">可选</text>
+            <text class="p-desc">按需添加</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 名称输入 -->
+      <view class="popup-section">
+        <text class="popup-section-label">验收项名称</text>
+        <input class="popup-input" placeholder="例如：墙面空鼓检测、地漏坡度测试..." value="{{customPopupName}}" bindinput="onCustomPopupInput" maxlength="30" focus="{{showCustomPopup}}" confirm-type="done" bindconfirm="confirmCustomItem" />
+      </view>
+
+      <!-- 底部按钮 -->
+      <view class="popup-actions">
+        <button class="popup-btn cancel" bindtap="closeCustomPopup">取消</button>
+        <button class="popup-btn confirm {{!customPopupName.trim() ? 'disabled' : ''}}" bindtap="confirmCustomItem">确认添加</button>
+      </view>
+    </view>
+  </view>
+
   <privacy-popup />
 </view>
