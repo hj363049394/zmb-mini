@@ -156,7 +156,7 @@ Page({
           showCancel: false
         })
         that.setData({ submitting: false })
-        return
+        return Promise.reject('__CONTENT_CHECK_FAILED__')
       }
 
       // 获取用户资料
@@ -188,8 +188,6 @@ Page({
 
       return Promise.all([profilePromise, Promise.all(uploadPromises)])
     }).then(function(results) {
-      if (!results) return
-
       var profileData = results[0]
       var fileIDs = results[1]
 
@@ -222,12 +220,13 @@ Page({
 
       return db.collection('tucao_posts').add({ data: postData })
     }).then(function() {
-      if (!arguments.length) return
       wx.showToast({ title: '发布成功', icon: 'success' })
       setTimeout(function() {
         wx.navigateBack()
       }, 1500)
     }).catch(function(err) {
+      // 内容审核未通过，静默处理（已在上游显示弹窗）
+      if (err === '__CONTENT_CHECK_FAILED__') return
       console.error('发布失败:', err)
       var errMsg = '发布失败，请重试'
       if (err && err.errCode) {
