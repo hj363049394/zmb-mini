@@ -312,7 +312,7 @@
       </view>
       <view class="popup-actions" catchtap="stopPropagation">
         <button class="popup-btn cancel" bindtap="closeSfPopup">取消</button>
-        <button class="popup-btn confirm {{!sfPopupName.trim() ? 'disabled' : ''}}" bindtap="confirmSfItem">确认添加</button>
+        <button class="popup-btn confirm {{!sfPopupCanConfirm ? 'disabled' : ''}}" bindtap="confirmSfItem">确认添加</button>
       </view>
     </view>
   </view>

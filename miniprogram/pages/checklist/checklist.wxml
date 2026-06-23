@@ -337,7 +337,7 @@
       <!-- 底部按钮 -->
       <view class="popup-actions" catchtap="">
         <button class="popup-btn cancel" bindtap="closeCustomPopup">取消</button>
-        <button class="popup-btn confirm {{!customPopupName.trim() ? 'disabled' : ''}}" bindtap="confirmCustomItem">确认添加</button>
+        <button class="popup-btn confirm {{!customPopupCanConfirm ? 'disabled' : ''}}" bindtap="confirmCustomItem">确认添加</button>
       </view>
     </view>
   </view>

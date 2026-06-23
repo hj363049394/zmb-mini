@@ -39,7 +39,8 @@ Page({
     // 自定义验收项弹窗
     showCustomPopup: false,
     customPopupPriority: 'core',
-    customPopupName: ''
+    customPopupName: '',
+    customPopupCanConfirm: false
   },
 
   onLoad: function(options) {
@@ -853,7 +854,8 @@ Page({
     this.setData({
       showCustomPopup: true,
       customPopupPriority: 'core',
-      customPopupName: ''
+      customPopupName: '',
+      customPopupCanConfirm: false
     });
   },
 
@@ -864,7 +866,10 @@ Page({
 
   // 输入名称
   onCustomPopupInput: function(e) {
-    this.setData({ customPopupName: e.detail.value });
+    this.setData({
+      customPopupName: e.detail.value,
+      customPopupCanConfirm: !!(e.detail.value || '').trim()
+    });
   },
 
   // 确认添加

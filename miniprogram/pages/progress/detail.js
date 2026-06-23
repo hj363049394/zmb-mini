@@ -171,7 +171,8 @@ Page({
     showSfPopup: false,
     sfPopupPriority: 'must',
     sfPopupName: '',
-    sfPopupCatId: ''
+    sfPopupCatId: '',
+    sfPopupCanConfirm: false
   },
 
   onLoad: function(options) {
@@ -321,7 +322,8 @@ Page({
       showSfPopup: true,
       sfPopupPriority: 'must',
       sfPopupName: '',
-      sfPopupCatId: catId
+      sfPopupCatId: catId,
+      sfPopupCanConfirm: false
     });
   },
 
@@ -332,7 +334,10 @@ Page({
 
   // 软装弹窗：输入名称
   onSfPopupInput: function(e) {
-    this.setData({ sfPopupName: e.detail.value });
+    this.setData({
+      sfPopupName: e.detail.value,
+      sfPopupCanConfirm: !!(e.detail.value || '').trim()
+    });
   },
 
   // 软装弹窗：确认添加
