@@ -527,3 +527,233 @@
 .sf-item-info.completed .sf-item-reason {
   opacity: 0.5;
 }
+
+/* ========== 自定义弹窗（软装清单） ========== */
+.custom-popup-mask {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(6px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: env(safe-area-inset-bottom);
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { transform: scale(0.92); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.custom-popup-card {
+  width: 92%;
+  max-width: 400px;
+  background: #fff;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow:
+    0 -4px 24px rgba(0, 0, 0, 0.08),
+    0 8px 32px rgba(0, 0, 0, 0.1);
+  animation: slideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.popup-header-bar {
+  height: 4px;
+  background: linear-gradient(90deg, #ff6b35, #ff8f5e, #FFB088);
+}
+
+.popup-title-row {
+  padding: 22px 24px 4px;
+  text-align: center;
+}
+
+.popup-title {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: 0.5px;
+}
+
+.popup-subtitle {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  color: #9CA3AF;
+}
+
+.popup-section {
+  padding: 18px 24px 0;
+}
+
+.popup-input-wrap {
+  padding-bottom: 4px;
+}
+
+.popup-section-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 10px;
+  letter-spacing: 0.3px;
+}
+
+.priority-options {
+  display: flex;
+  gap: 10px;
+}
+
+.p-option {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 8px 10px;
+  border-radius: 14px;
+  border: 2px solid #F3F4F6;
+  background: #FAFBFC;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.p-option::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.p-option.active {
+  border-color: #ff6b35;
+  background: #FFF7ED;
+  box-shadow: 0 2px 12px rgba(255, 107, 53, 0.12);
+}
+
+.p-option.active.core {
+  border-color: #EF4444;
+  background: #FEF2F2;
+  box-shadow: 0 2px 12px rgba(239, 68, 68, 0.1);
+}
+
+.p-option.active.important {
+  border-color: #F59E0B;
+  background: #FFFBEB;
+  box-shadow: 0 2px 12px rgba(245, 158, 11, 0.1);
+}
+
+.p-icon-wrap {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+  transition: all 0.2s;
+}
+
+.p-icon-wrap.core { background: #FEE2E2; }
+.p-icon-wrap.important { background: #FEF3C7; }
+.p-icon-wrap.normal { background: #F3F4F6; }
+
+.p-option.active .p-icon-wrap.core { background: #FECACA; transform: scale(1.05); }
+.p-option.active .p-icon-wrap.important { background: #FDE68A; transform: scale(1.05); }
+.p-option.active .p-icon-wrap.normal { background: #E5E7EB; transform: scale(1.05); }
+
+.p-icon {
+  font-size: 17px;
+}
+
+.p-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  line-height: 1.3;
+}
+
+.p-desc {
+  font-size: 10px;
+  color: #9CA3AF;
+  margin-top: 2px;
+}
+
+.popup-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 16px;
+  font-size: 14px;
+  color: #1F2937;
+  background: #F9FAFB;
+  border: 1.5px solid #E5E7EB;
+  border-radius: 12px;
+  box-sizing: border-box;
+  transition: all 0.2s;
+}
+
+.popup-input:focus {
+  border-color: #ff6b35;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.08);
+}
+
+.popup-actions {
+  display: flex;
+  gap: 12px;
+  padding: 20px 24px 24px;
+}
+
+.popup-btn {
+  flex: 1;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  line-height: 44px;
+  padding: 0;
+  margin: 0;
+}
+
+.popup-btn::after {
+  border: none;
+}
+
+.popup-btn.cancel {
+  background: #F3F4F6;
+  color: #6B7280;
+}
+
+.popup-btn.cancel:active {
+  background: #E5E7EB;
+}
+
+.popup-btn.confirm {
+  background: linear-gradient(135deg, #ff6b35, #ff8f5e);
+  color: #fff;
+  box-shadow: 0 3px 12px rgba(255, 107, 53, 0.25);
+}
+
+.popup-btn.confirm:active {
+  opacity: 0.9;
+  transform: scale(0.98);
+}
+
+.popup-btn.confirm.disabled {
+  background: linear-gradient(135deg, #D1D5DB, #E5E7EB);
+  box-shadow: none;
+  color: #fff;
+}

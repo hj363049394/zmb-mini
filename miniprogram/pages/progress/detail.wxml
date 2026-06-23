@@ -271,4 +271,49 @@
       <button class="btn-check" bindtap="goToChecklist">开始验收</button>
     </view>
   </block>
+
+  <!-- ========== 软装清单自定义弹窗 ========== -->
+  <view class="custom-popup-mask" wx:if="{{showSfPopup}}" bindtap="closeSfPopup">
+    <view class="custom-popup-card" catchtap="stopPropagation" catchtouchmove="stopPropagation">
+      <view class="popup-header-bar"></view>
+      <view class="popup-title-row">
+        <text class="popup-title">添加自定义物品</text>
+        <text class="popup-subtitle">补充软装清单中未列出的物品</text>
+      </view>
+      <view class="popup-section">
+        <text class="popup-section-label">选择优先级</text>
+        <view class="priority-options">
+          <view class="p-option {{sfPopupPriority === 'must' ? 'active' : ''}}" data-priority="must" catchtap="onSelectSfPriority">
+            <view class="p-icon-wrap core">
+              <text class="p-icon">🔴</text>
+            </view>
+            <text class="p-name">入住必备</text>
+            <text class="p-desc">入住第一晚就需要</text>
+          </view>
+          <view class="p-option {{sfPopupPriority === 'recommend' ? 'active' : ''}}" data-priority="recommend" catchtap="onSelectSfPriority">
+            <view class="p-icon-wrap important">
+              <text class="p-icon">🟡</text>
+            </view>
+            <text class="p-name">强烈推荐</text>
+            <text class="p-desc">用过回不去的好物</text>
+          </view>
+          <view class="p-option {{sfPopupPriority === 'optional' ? 'active' : ''}}" data-priority="optional" catchtap="onSelectSfPriority">
+            <view class="p-icon-wrap normal">
+              <text class="p-icon">⚪</text>
+            </view>
+            <text class="p-name">可选添置</text>
+            <text class="p-desc">入住后慢慢补</text>
+          </view>
+        </view>
+      </view>
+      <view class="popup-section popup-input-wrap" catchtap="stopPropagation">
+        <text class="popup-section-label">物品名称</text>
+        <input class="popup-input" placeholder="例如：投影仪、空气炸锅、扫地机..." value="{{sfPopupName}}" bindinput="onSfPopupInput" maxlength="30" focus="{{showSfPopup}}" confirm-type="done" bindconfirm="confirmSfItem" />
+      </view>
+      <view class="popup-actions" catchtap="stopPropagation">
+        <button class="popup-btn cancel" bindtap="closeSfPopup">取消</button>
+        <button class="popup-btn confirm {{!sfPopupName.trim() ? 'disabled' : ''}}" bindtap="confirmSfItem">确认添加</button>
+      </view>
+    </view>
+  </view>
 </view>

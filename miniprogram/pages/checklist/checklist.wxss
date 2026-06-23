@@ -969,7 +969,7 @@
 /* 顶部装饰条 */
 .popup-header-bar {
   height: 4px;
-  background: linear-gradient(90deg, #07C160, #10B981, #34D399);
+  background: linear-gradient(90deg, #ff6b35, #ff8f5e, #FFB088);
   border-radius: 20px 20px 0 0;
 }
 
@@ -1042,9 +1042,9 @@
 }
 
 .p-option.active {
-  border-color: #07C160;
-  background: #F0FDF4;
-  box-shadow: 0 2px 12px rgba(7, 193, 96, 0.12);
+  border-color: #ff6b35;
+  background: #FFF7ED;
+  box-shadow: 0 2px 12px rgba(255, 107, 53, 0.12);
 }
 
 .p-option.active.core {
@@ -1110,9 +1110,9 @@
 }
 
 .popup-input:focus {
-  border-color: #07C160;
+  border-color: #ff6b35;
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(7, 193, 96, 0.08);
+  box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.08);
 }
 
 /* 底部按钮 */
@@ -1151,9 +1151,9 @@
 }
 
 .popup-btn.confirm {
-  background: linear-gradient(135deg, #07C160, #10D06A);
+  background: linear-gradient(135deg, #ff6b35, #ff8f5e);
   color: #fff;
-  box-shadow: 0 3px 12px rgba(7, 193, 96, 0.25);
+  box-shadow: 0 3px 12px rgba(255, 107, 53, 0.25);
 }
 
 .popup-btn.confirm:active {
@@ -1164,4 +1164,5 @@
 .popup-btn.confirm.disabled {
   background: linear-gradient(135deg, #D1D5DB, #E5E7EB);
   box-shadow: none;
+  color: #fff;
 }

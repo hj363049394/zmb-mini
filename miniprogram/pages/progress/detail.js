@@ -166,7 +166,12 @@ Page({
     isSoftFurnishing: false,
     sfCategories: [],
     sfCollapsed: {},
-    sfProgress: { total: 0, completed: 0 }
+    sfProgress: { total: 0, completed: 0 },
+    // 软装清单自定义弹窗
+    showSfPopup: false,
+    sfPopupPriority: 'must',
+    sfPopupName: '',
+    sfPopupCatId: ''
   },
 
   onLoad: function(options) {
@@ -309,32 +314,44 @@ Page({
     this.setData({ sfCategories: sfCategories, sfProgress: sfProgress });
   },
 
-  // 软装清单：添加自定义项
+  // 软装清单：添加自定义项 - 打开弹窗
   onAddSfItem: function(e) {
     var catId = e.currentTarget.dataset.catId;
-    var that = this;
-    wx.showActionSheet({
-      itemList: ['入住必备', '强烈推荐', '可选添置'],
-      success: function(res) {
-        var priorities = ['must', 'recommend', 'optional'];
-        var priority = priorities[res.tapIndex] || 'optional';
-        wx.showModal({
-          title: '添加自定义项',
-          editable: true,
-          placeholderText: '输入物品名称',
-          confirmColor: '#059669',
-          success: function(modalRes) {
-            if (modalRes.confirm && modalRes.content && modalRes.content.trim()) {
-              sfData.addCustomItem(catId, modalRes.content.trim(), priority);
-              var sfCategories = sfData.getCategoriesWithStatus();
-              var sfProgress = sfData.getProgress();
-              that.setData({ sfCategories: sfCategories, sfProgress: sfProgress });
-              wx.showToast({ title: '已添加', icon: 'success' });
-            }
-          }
-        });
-      }
+    this.setData({
+      showSfPopup: true,
+      sfPopupPriority: 'must',
+      sfPopupName: '',
+      sfPopupCatId: catId
     });
+  },
+
+  // 软装弹窗：选择优先级
+  onSelectSfPriority: function(e) {
+    this.setData({ sfPopupPriority: e.currentTarget.dataset.priority });
+  },
+
+  // 软装弹窗：输入名称
+  onSfPopupInput: function(e) {
+    this.setData({ sfPopupName: e.detail.value });
+  },
+
+  // 软装弹窗：确认添加
+  confirmSfItem: function() {
+    var name = (this.data.sfPopupName || '').trim();
+    if (!name) return;
+    var catId = this.data.sfPopupCatId;
+    var priority = this.data.sfPopupPriority || 'must';
+    this.closeSfPopup();
+    sfData.addCustomItem(catId, name, priority);
+    var sfCategories = sfData.getCategoriesWithStatus();
+    var sfProgress = sfData.getProgress();
+    this.setData({ sfCategories: sfCategories, sfProgress: sfProgress });
+    wx.showToast({ title: '已添加', icon: 'success' });
+  },
+
+  // 软装弹窗：关闭
+  closeSfPopup: function() {
+    this.setData({ showSfPopup: false });
   },
 
   // 软装清单：删除自定义项
