@@ -291,7 +291,7 @@
 
   <!-- ========== 自定义验收项弹窗 ========== -->
   <view class="custom-popup-mask" wx:if="{{showCustomPopup}}" bindtap="closeCustomPopup">
-    <view class="custom-popup-card" catchtap="" catchtouchmove="">
+    <view class="custom-popup-card" catchtap="stopPropagation" catchtouchmove="stopPropagation">
       <!-- 顶部装饰条 -->
       <view class="popup-header-bar"></view>
 

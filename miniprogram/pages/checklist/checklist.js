@@ -891,6 +891,9 @@ Page({
     this.setData({ showCustomPopup: false });
   },
 
+  // 阻止冒泡（弹窗内部点击不关闭）
+  stopPropagation: function() {},
+
   // 删除自定义验收项
   onRemoveCustomItem: function(e) {
     var itemId = e.currentTarget.dataset.id;
