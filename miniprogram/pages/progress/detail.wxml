@@ -127,9 +127,9 @@
         <text class="panel-arrow {{sfCollapsed[item.id] ? '' : 'expanded'}}">▶</text>
       </view>
       <view class="panel-body" wx:if="{{!sfCollapsed[item.id]}}">
-        <view class="sf-item" wx:for="{{item.items}}" wx:for-item="sfItem" wx:key="id" data-item-id="{{sfItem.id}}" bindtap="toggleSfItem">
-          <text class="sf-item-dot {{sfItem.completed ? 'done' : ''}}">{{sfItem.completed ? '✓' : '○'}}</text>
-          <view class="sf-item-info">
+        <view class="sf-item" wx:for="{{item.items}}" wx:for-item="sfItem" wx:key="id">
+          <text class="sf-item-dot {{sfItem.completed ? 'done' : ''}}" data-item-id="{{sfItem.id}}" bindtap="toggleSfItem">{{sfItem.completed ? '✓' : '○'}}</text>
+          <view class="sf-item-info {{sfItem.completed ? 'completed' : ''}}" data-item-id="{{sfItem.id}}" bindtap="toggleSfItem">
             <view class="sf-item-top">
               <text class="sf-item-name {{sfItem.completed ? 'done' : ''}}">{{sfItem.name}}</text>
               <text class="sf-priority-tag {{sfItem.priority}}">{{sfItem.priority === 'must' ? '入住必备' : sfItem.priority === 'recommend' ? '强烈推荐' : '可选添置'}}</text>
@@ -137,6 +137,13 @@
             <text class="sf-item-recommend" wx:if="{{sfItem.recommend}}">💡 {{sfItem.recommend}}</text>
             <text class="sf-item-reason" wx:if="{{sfItem.reason}}">{{sfItem.reason}}</text>
           </view>
+          <!-- 自定义项显示删除按钮 -->
+          <text class="sf-remove-btn" wx:if="{{sfItem.isCustom}}" data-cat-id="{{item.id}}" data-item-id="{{sfItem.id}}" catchtap="onRemoveSfItem">✕</text>
+        </view>
+        <!-- 添加自定义项按钮 -->
+        <view class="sf-add-btn" data-cat-id="{{item.id}}" bindtap="onAddSfItem">
+          <text class="sf-add-icon">+</text>
+          <text class="sf-add-text">添加自定义物品</text>
         </view>
       </view>
     </view>

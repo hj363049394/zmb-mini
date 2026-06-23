@@ -85,6 +85,7 @@ var softFurnishingData = {
   // 获取分类列表（带勾选状态）
   getCategoriesWithStatus: function () {
     var completedItems = wx.getStorageSync('sf_completed_items') || [];
+    var customItems = wx.getStorageSync('sf_custom_items') || {};
     var categories = this.categories;
     var result = [];
     for (var i = 0; i < categories.length; i++) {
@@ -101,7 +102,24 @@ var softFurnishingData = {
           priority: item.priority,
           recommend: item.recommend,
           reason: item.reason,
-          completed: done
+          completed: done,
+          isCustom: false
+        });
+      }
+      // 追加该分类下的自定义项
+      var catCustom = customItems[cat.id] || [];
+      for (var k = 0; k < catCustom.length; k++) {
+        var ci = catCustom[k];
+        var ciDone = completedItems.indexOf(ci.id) !== -1;
+        if (ciDone) completedCount++;
+        items.push({
+          id: ci.id,
+          name: ci.name,
+          priority: ci.priority || 'optional',
+          recommend: ci.recommend || '',
+          reason: ci.reason || '',
+          completed: ciDone,
+          isCustom: true
         });
       }
       result.push({
@@ -140,6 +158,45 @@ var softFurnishingData = {
       completed += categories[i].completedCount;
     }
     return { total: total, completed: completed };
+  },
+
+  // 添加自定义项
+  addCustomItem: function (catId, name, priority) {
+    var customItems = wx.getStorageSync('sf_custom_items') || {};
+    if (!customItems[catId]) {
+      customItems[catId] = [];
+    }
+    var customId = 'sf_custom_' + Date.now();
+    customItems[catId].push({
+      id: customId,
+      name: name,
+      priority: priority || 'optional'
+    });
+    wx.setStorageSync('sf_custom_items', customItems);
+    this.syncToCloud();
+    return customId;
+  },
+
+  // 删除自定义项
+  removeCustomItem: function (catId, itemId) {
+    var customItems = wx.getStorageSync('sf_custom_items') || {};
+    if (!customItems[catId]) return;
+    var list = customItems[catId];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === itemId) {
+        list.splice(i, 1);
+        break;
+      }
+    }
+    wx.setStorageSync('sf_custom_items', customItems);
+    // 同时清除勾选状态
+    var completedItems = wx.getStorageSync('sf_completed_items') || [];
+    var idx = completedItems.indexOf(itemId);
+    if (idx !== -1) {
+      completedItems.splice(idx, 1);
+      wx.setStorageSync('sf_completed_items', completedItems);
+    }
+    this.syncToCloud();
   },
 
   // 同步到云端

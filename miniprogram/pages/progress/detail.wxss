@@ -487,3 +487,43 @@
 .list-dot.sf-dot {
   color: #059669;
 }
+
+/* 软装清单：添加自定义项按钮 */
+.sf-add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 0;
+  margin-top: 4px;
+  border-top: 0.5px dashed #E5E7EB;
+}
+
+.sf-add-icon {
+  font-size: 16px;
+  color: #059669;
+  font-weight: 500;
+}
+
+.sf-add-text {
+  font-size: 13px;
+  color: #059669;
+}
+
+/* 软装清单：自定义项删除按钮 */
+.sf-remove-btn {
+  font-size: 14px;
+  color: #D1D5DB;
+  padding: 4px 8px;
+  flex-shrink: 0;
+}
+
+.sf-remove-btn:active {
+  color: #EF4444;
+}
+
+/* 软装清单：已勾选项整体淡化 */
+.sf-item-info.completed .sf-item-recommend,
+.sf-item-info.completed .sf-item-reason {
+  opacity: 0.5;
+}

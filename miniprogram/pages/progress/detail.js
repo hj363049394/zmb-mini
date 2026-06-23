@@ -309,6 +309,55 @@ Page({
     this.setData({ sfCategories: sfCategories, sfProgress: sfProgress });
   },
 
+  // 软装清单：添加自定义项
+  onAddSfItem: function(e) {
+    var catId = e.currentTarget.dataset.catId;
+    var that = this;
+    wx.showActionSheet({
+      itemList: ['入住必备', '强烈推荐', '可选添置'],
+      success: function(res) {
+        var priorities = ['must', 'recommend', 'optional'];
+        var priority = priorities[res.tapIndex] || 'optional';
+        wx.showModal({
+          title: '添加自定义项',
+          editable: true,
+          placeholderText: '输入物品名称',
+          confirmColor: '#059669',
+          success: function(modalRes) {
+            if (modalRes.confirm && modalRes.content && modalRes.content.trim()) {
+              sfData.addCustomItem(catId, modalRes.content.trim(), priority);
+              var sfCategories = sfData.getCategoriesWithStatus();
+              var sfProgress = sfData.getProgress();
+              that.setData({ sfCategories: sfCategories, sfProgress: sfProgress });
+              wx.showToast({ title: '已添加', icon: 'success' });
+            }
+          }
+        });
+      }
+    });
+  },
+
+  // 软装清单：删除自定义项
+  onRemoveSfItem: function(e) {
+    var catId = e.currentTarget.dataset.catId;
+    var itemId = e.currentTarget.dataset.itemId;
+    var that = this;
+    wx.showModal({
+      title: '确认删除',
+      content: '确定删除这个自定义项吗？',
+      confirmColor: '#EF4444',
+      success: function(res) {
+        if (res.confirm) {
+          sfData.removeCustomItem(catId, itemId);
+          var sfCategories = sfData.getCategoriesWithStatus();
+          var sfProgress = sfData.getProgress();
+          that.setData({ sfCategories: sfCategories, sfProgress: sfProgress });
+          wx.showToast({ title: '已删除', icon: 'success' });
+        }
+      }
+    });
+  },
+
   // 前期准备阶段：标记完成
   completePrep: function() {
     var that = this;
