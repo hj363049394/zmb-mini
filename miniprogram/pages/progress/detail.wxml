@@ -148,8 +148,8 @@
               </view>
             </view>
           </view>
-          <!-- 详细记账入口 -->
-          <text class="sf-bookkeeping-btn" data-item-id="{{sfItem.id}}" data-item-name="{{sfItem.name}}" catchtap="goToBookkeeping" wx:if="{{sfItem.completed}}">💰</text>
+          <!-- 记账入口 -->
+          <view class="sf-bookkeeping-btn" data-item-id="{{sfItem.id}}" data-item-name="{{sfItem.name}}" catchtap="goToBookkeeping">💰记一笔</view>
           <!-- 自定义项显示删除按钮 -->
           <text class="sf-remove-btn" wx:if="{{sfItem.isCustom}}" data-cat-id="{{item.id}}" data-item-id="{{sfItem.id}}" catchtap="onRemoveSfItem">✕</text>
         </view>
@@ -157,33 +157,6 @@
         <view class="sf-add-btn" data-cat-id="{{item.id}}" bindtap="onAddSfItem">
           <text class="sf-add-icon">+</text>
           <text class="sf-add-text">添加自定义物品</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 软装清单金额弹窗（V1.7：快捷记账） -->
-    <view class="sf-amount-mask" wx:if="{{showSfAmountPopup}}" catchtap="closeSfAmountPopup">
-      <view class="sf-amount-popup" catchtap="stopSfAmountPropagation">
-        <view class="sf-amount-bar"></view>
-        <text class="sf-amount-title">记录花费</text>
-        <text class="sf-amount-item-name">{{sfAmountItemName}}</text>
-        <view class="sf-amount-input-wrap">
-          <text class="sf-amount-yuan">¥</text>
-          <input
-            class="sf-amount-input"
-            type="digit"
-            placeholder="0.00"
-            value="{{sfAmountValue}}"
-            bindinput="onSfAmountInput"
-            focus
-            confirm-type="done"
-            bindconfirm="confirmSfAmount"
-          />
-        </view>
-        <text class="sf-amount-hint">将自动创建记账记录：收尾入住 ＞ 软装</text>
-        <view class="sf-amount-actions">
-          <text class="sf-amount-btn cancel" catchtap="closeSfAmountPopup">取消</text>
-          <text class="sf-amount-btn confirm {{sfAmountCanConfirm ? '' : 'disabled'}}" catchtap="confirmSfAmount">确认</text>
         </view>
       </view>
     </view>

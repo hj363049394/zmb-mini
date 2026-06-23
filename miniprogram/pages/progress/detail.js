@@ -173,12 +173,6 @@ Page({
     sfPopupName: '',
     sfPopupCatId: '',
     sfPopupCanConfirm: false,
-    // 软装清单金额弹窗（V1.7：记账关联）
-    showSfAmountPopup: false,
-    sfAmountItemId: '',
-    sfAmountItemName: '',
-    sfAmountValue: '',
-    sfAmountCanConfirm: false,
   },
 
   onLoad: function(options) {
@@ -324,83 +318,11 @@ Page({
   // 软装清单：切换勾选状态
   toggleSfItem: function(e) {
     var itemId = e.currentTarget.dataset.itemId;
-    var isCurrentlyChecked = sfData.isItemCompleted(itemId);
-
-    if (!isCurrentlyChecked) {
-      // 勾选时：弹出金额输入框
-      var itemName = e.currentTarget.dataset.itemName || '';
-      this.setData({
-        showSfAmountPopup: true,
-        sfAmountItemId: itemId,
-        sfAmountItemName: itemName,
-        sfAmountValue: '',
-        sfAmountCanConfirm: false
-      });
-      return;
-    }
-
-    // 取消勾选时：直接切换
     sfData.toggleItem(itemId);
     var sfCategories = sfData.getCategoriesWithSpending();
     var sfProgress = sfData.getProgress();
     this.setData({ sfCategories: sfCategories, sfProgress: sfProgress });
   },
-
-  // 金额弹窗：输入金额
-  onSfAmountInput: function(e) {
-    var val = e.detail.value;
-    var numVal = Number(val);
-    this.setData({
-      sfAmountValue: val,
-      sfAmountCanConfirm: !!(val && !isNaN(numVal) && numVal > 0)
-    });
-  },
-
-  // 金额弹窗：确认（快捷记账）
-  confirmSfAmount: function() {
-    var that = this;
-    var amount = Number(this.data.sfAmountValue);
-    if (!amount || amount <= 0) {
-      wx.showToast({ title: '请输入有效金额', icon: 'none' });
-      return;
-    }
-    var itemId = this.data.sfAmountItemId;
-    var itemName = this.data.sfAmountItemName || '';
-
-    // 1. 勾选物品
-    sfData.toggleItem(itemId);
-
-    // 2. 创建快捷记账记录
-    sfData.quickAddRecord(itemId, itemName, amount);
-
-    // 3. 刷新列表
-    var sfCategories = sfData.getCategoriesWithSpending();
-    var sfProgress = sfData.getProgress();
-    this.setData({
-      sfCategories: sfCategories,
-      sfProgress: sfProgress,
-      showSfAmountPopup: false,
-      sfAmountItemId: '',
-      sfAmountItemName: '',
-      sfAmountValue: '',
-      sfAmountCanConfirm: false
-    });
-    wx.showToast({ title: '已记录 ¥' + amount, icon: 'success' });
-  },
-
-  // 金额弹窗：关闭
-  closeSfAmountPopup: function() {
-    this.setData({
-      showSfAmountPopup: false,
-      sfAmountItemId: '',
-      sfAmountItemName: '',
-      sfAmountValue: '',
-      sfAmountCanConfirm: false
-    });
-  },
-
-  // 金额弹窗：阻止冒泡
-  stopSfAmountPropagation: function() {},
 
   // 软装清单：切换花费明细展开
   toggleSpendingDetail: function(e) {

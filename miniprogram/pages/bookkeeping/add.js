@@ -230,6 +230,8 @@ Page({
         sfItemId: recordData.sfItemId || ''
       }).then(function (res) {
         if (res.code === 0) {
+          // 同步保存到本地存储（用于软装清单花费聚合）
+          self.saveToLocal(recordData);
           wx.showToast({ title: '保存成功', icon: 'success' });
           setTimeout(function () { wx.navigateBack(); }, 1500);
         }
