@@ -27,7 +27,7 @@ Page({
     advice: '',
     adviceLength: 0,
     images: [],
-    isAnonymous: true,
+    isAnonymous: false,
     submitting: false
   },
 
@@ -120,7 +120,7 @@ Page({
       return
     }
     if (!that.data.selectedTag) {
-      wx.showToast({ title: '请选择坑类型', icon: 'none' })
+      wx.showToast({ title: '请选择标签', icon: 'none' })
       return
     }
     if (!that.data.content || that.data.content.trim().length < 10) {

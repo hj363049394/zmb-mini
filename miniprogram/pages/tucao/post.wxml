@@ -27,9 +27,9 @@
     </view>
   </view>
 
-  <!-- 坑类型标签选择 -->
+  <!-- 标签选择 -->
   <view class="form-section">
-    <view class="section-title">🏷️ 坑类型 <text class="required">*</text></view>
+    <view class="section-title">🏷️ 标签 <text class="required">*</text></view>
     <view class="tag-list">
       <view
         class="tag-option {{selectedTag === item.key ? 'active' : ''}}"
