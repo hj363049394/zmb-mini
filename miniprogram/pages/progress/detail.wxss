@@ -334,3 +334,156 @@
   color: #636E72;
   margin-top: 8px;
 }
+
+/* ========== 软装清单绿色主题 ========== */
+.top-card.sf-theme {
+  background: linear-gradient(135deg, #059669, #10B981);
+}
+
+/* 进度条 */
+.sf-progress-bar {
+  margin-top: 12px;
+}
+
+.sf-progress-track {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.sf-progress-fill {
+  height: 100%;
+  background: #fff;
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+
+.sf-progress-text {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+/* 优先级图例 */
+.sf-legend {
+  display: flex;
+  justify-content: space-around;
+  margin: 10px 16px;
+  padding: 10px 0;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+
+.sf-legend-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.sf-legend-desc {
+  font-size: 10px;
+  color: #999;
+}
+
+/* 优先级标签 */
+.sf-priority-tag {
+  display: inline-block;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.sf-priority-tag.must {
+  background: #FEF2F2;
+  color: #EF4444;
+}
+
+.sf-priority-tag.recommend {
+  background: #FFF7ED;
+  color: #F97316;
+}
+
+.sf-priority-tag.optional {
+  background: #F3F4F6;
+  color: #6B7280;
+}
+
+/* 分类计数标签 */
+.sf-count-tag {
+  font-size: 11px;
+  color: #059669;
+  margin-left: 6px;
+  font-weight: 500;
+}
+
+/* 软装清单项 */
+.sf-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 0.5px solid #f5f5f5;
+}
+
+.sf-item:last-child {
+  border-bottom: none;
+}
+
+.sf-item-dot {
+  font-size: 14px;
+  color: #999;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.sf-item-dot.done {
+  color: #059669;
+}
+
+.sf-item-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sf-item-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sf-item-name {
+  font-size: 14px;
+  color: #333;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.sf-item-name.done {
+  color: #999;
+  text-decoration: line-through;
+}
+
+.sf-item-recommend {
+  font-size: 12px;
+  color: #F97316;
+  line-height: 1.5;
+}
+
+.sf-item-reason {
+  font-size: 12px;
+  color: #999;
+  line-height: 1.4;
+}
+
+/* 绿色主题列表点 */
+.list-dot.sf-dot {
+  color: #059669;
+}

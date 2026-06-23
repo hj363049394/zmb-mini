@@ -1,5 +1,6 @@
 var stagesData = require('../../data/stages.js');
 var prepData = require('../../data/preparation.js');
+var sfData = require('../../data/softFurnishing.js');
 
 // 施工阶段子阶段详情数据
 var subStageDetails = {
@@ -160,7 +161,12 @@ Page({
     isPrep: false,
     prepSubStages: [],
     prepNextPreparations: [],
-    prepCollapsed: {}
+    prepCollapsed: {},
+    // 软装清单专用
+    isSoftFurnishing: false,
+    sfCategories: [],
+    sfCollapsed: {},
+    sfProgress: { total: 0, completed: 0 }
   },
 
   onLoad: function(options) {
@@ -197,6 +203,29 @@ Page({
         prepSubStages: prepSubStages,
         prepNextPreparations: prepData.nextPreparations,
         prepCollapsed: prepCollapsed,
+        status: 'current',
+        dayCount: this._calcDayCount()
+      });
+      return;
+    }
+
+    // 软装清单阶段
+    if (subId === 'sub_rz') {
+      var sfCategories = sfData.getCategoriesWithStatus();
+      var sfCollapsed = {};
+      sfCategories.forEach(function(cat) {
+        sfCollapsed[cat.id] = false; // 默认展开
+      });
+      var sfProgress = sfData.getProgress();
+      this.setData({
+        stageId: stageId,
+        subId: subId,
+        subStage: subStage || { id: 'sub_rz', name: '软装', icon: '🛋️' },
+        stageName: stageName,
+        isSoftFurnishing: true,
+        sfCategories: sfCategories,
+        sfCollapsed: sfCollapsed,
+        sfProgress: sfProgress,
         status: 'current',
         dayCount: this._calcDayCount()
       });
@@ -261,6 +290,23 @@ Page({
     prepData.toggleItem(itemId);
     var prepSubStages = prepData.getSubStagesWithStatus();
     this.setData({ prepSubStages: prepSubStages });
+  },
+
+  // 软装清单：折叠分类
+  toggleSfCollapse: function(e) {
+    var catId = e.currentTarget.dataset.catId;
+    var sfCollapsed = this.data.sfCollapsed;
+    sfCollapsed[catId] = !sfCollapsed[catId];
+    this.setData({ sfCollapsed: sfCollapsed });
+  },
+
+  // 软装清单：切换勾选状态
+  toggleSfItem: function(e) {
+    var itemId = e.currentTarget.dataset.itemId;
+    sfData.toggleItem(itemId);
+    var sfCategories = sfData.getCategoriesWithStatus();
+    var sfProgress = sfData.getProgress();
+    this.setData({ sfCategories: sfCategories, sfProgress: sfProgress });
   },
 
   // 前期准备阶段：标记完成

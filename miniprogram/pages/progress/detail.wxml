@@ -83,6 +83,89 @@
     </view>
   </block>
 
+  <!-- ========== 软装清单阶段详情 ========== -->
+  <block wx:elif="{{isSoftFurnishing}}">
+    <!-- 顶部卡片（绿色渐变） -->
+    <view class="top-card sf-theme">
+      <view class="top-icon">🛋️</view>
+      <view class="top-name">软装采购清单</view>
+      <view class="top-meta">
+        <text class="top-stage-name">收尾入住 · 软装</text>
+      </view>
+      <view class="sf-progress-bar">
+        <view class="sf-progress-track">
+          <view class="sf-progress-fill" style="width: {{sfProgress.total > 0 ? (sfProgress.completed / sfProgress.total * 100) : 0}}%"></view>
+        </view>
+        <text class="sf-progress-text">{{sfProgress.completed}}/{{sfProgress.total}} 已采购</text>
+      </view>
+    </view>
+
+    <!-- 优先级图例 -->
+    <view class="sf-legend">
+      <view class="sf-legend-item">
+        <text class="sf-priority-tag must">入住必备</text>
+        <text class="sf-legend-desc">入住第一晚就需要</text>
+      </view>
+      <view class="sf-legend-item">
+        <text class="sf-priority-tag recommend">强烈推荐</text>
+        <text class="sf-legend-desc">用过回不去的好物</text>
+      </view>
+      <view class="sf-legend-item">
+        <text class="sf-priority-tag optional">可选添置</text>
+        <text class="sf-legend-desc">入住后慢慢补</text>
+      </view>
+    </view>
+
+    <!-- 分类折叠面板 -->
+    <view class="panel" wx:for="{{sfCategories}}" wx:key="id">
+      <view class="panel-header" data-cat-id="{{item.id}}" bindtap="toggleSfCollapse">
+        <view class="panel-title-wrap">
+          <text class="panel-emoji">{{item.icon}}</text>
+          <text class="panel-title">{{item.name}}</text>
+          <text class="sf-count-tag">{{item.completedCount}}/{{item.totalCount}}</text>
+        </view>
+        <text class="panel-arrow {{sfCollapsed[item.id] ? '' : 'expanded'}}">▶</text>
+      </view>
+      <view class="panel-body" wx:if="{{!sfCollapsed[item.id]}}">
+        <view class="sf-item" wx:for="{{item.items}}" wx:for-item="sfItem" wx:key="id" data-item-id="{{sfItem.id}}" bindtap="toggleSfItem">
+          <text class="sf-item-dot {{sfItem.completed ? 'done' : ''}}">{{sfItem.completed ? '✓' : '○'}}</text>
+          <view class="sf-item-info">
+            <view class="sf-item-top">
+              <text class="sf-item-name {{sfItem.completed ? 'done' : ''}}">{{sfItem.name}}</text>
+              <text class="sf-priority-tag {{sfItem.priority}}">{{sfItem.priority === 'must' ? '入住必备' : sfItem.priority === 'recommend' ? '强烈推荐' : '可选添置'}}</text>
+            </view>
+            <text class="sf-item-recommend" wx:if="{{sfItem.recommend}}">💡 {{sfItem.recommend}}</text>
+            <text class="sf-item-reason" wx:if="{{sfItem.reason}}">{{sfItem.reason}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 下一步准备 -->
+    <view class="panel">
+      <view class="panel-header">
+        <view class="panel-title-wrap">
+          <text class="panel-emoji">📌</text>
+          <text class="panel-title">下一步准备</text>
+        </view>
+      </view>
+      <view class="panel-body">
+        <view class="list-item">
+          <text class="list-dot sf-dot">·</text>
+          <text class="list-text">做好入住前最后一次通风</text>
+        </view>
+        <view class="list-item">
+          <text class="list-dot sf-dot">·</text>
+          <text class="list-text">整理保存所有保修卡发票</text>
+        </view>
+        <view class="list-item">
+          <text class="list-dot sf-dot">·</text>
+          <text class="list-text">预约空气质量检测，达标后入住</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
   <!-- ========== 施工阶段详情 ========== -->
   <block wx:else>
     <!-- 顶部卡片 -->
