@@ -149,7 +149,7 @@
             </view>
           </view>
           <!-- 记账入口 -->
-          <view class="sf-bookkeeping-btn" data-item-id="{{sfItem.id}}" data-item-name="{{sfItem.name}}" catchtap="goToBookkeeping">💰记一笔</view>
+          <view class="sf-bookkeeping-btn" data-item-id="{{sfItem.id}}" data-item-name="{{sfItem.name}}" catchtap="goToBookkeeping">记一笔</view>
           <!-- 自定义项显示删除按钮 -->
           <text class="sf-remove-btn" wx:if="{{sfItem.isCustom}}" data-cat-id="{{item.id}}" data-item-id="{{sfItem.id}}" catchtap="onRemoveSfItem">✕</text>
         </view>

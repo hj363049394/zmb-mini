@@ -589,18 +589,26 @@
   flex-shrink: 0;
 }
 
-/* 详细记账入口按钮 */
+/* 详细记账入口按钮 - 精致胶囊标签 */
 .sf-bookkeeping-btn {
-  font-size: 16px;
-  padding: 4px 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #059669;
+  background: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  border-radius: 10px;
+  padding: 2px 8px;
   flex-shrink: 0;
-  opacity: 0.6;
-  margin-left: 4px;
+  line-height: 1.6;
+  margin-top: 1px;
+  letter-spacing: 0.3px;
+  transition: all 0.15s ease;
 }
 
 .sf-bookkeeping-btn:active {
-  opacity: 1;
-  transform: scale(1.1);
+  background: #D1FAE5;
+  border-color: #6EE7B7;
+  transform: scale(0.95);
 }
 
 /* ========== 软装清单：金额弹窗（V1.7：快捷记账） ========== */
