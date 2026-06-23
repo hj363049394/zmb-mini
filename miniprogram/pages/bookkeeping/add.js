@@ -65,6 +65,7 @@ Page({
       selectedStage: selectedStage,
       subStages: subStages,
       selectedCategory: selectedCategory,
+      note: sfItemName || '',
       sfItemId: sfItemId,
       sfItemName: sfItemName
     });
