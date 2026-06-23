@@ -264,9 +264,36 @@ Page({
       var photos = problemPhotos[item.id] || [];
       return Object.assign({}, item, {
         photos: photos,
-        canAddPhoto: photos.length < 3
+        canAddPhoto: photos.length < 3,
+        isCustom: false
       });
     });
+
+    // 追加自定义验收项
+    var prefix = this.getStorageKeyPrefix();
+    var customItemsStr = wx.getStorageSync(prefix + 'checklist_custom_' + trade);
+    if (customItemsStr) {
+      try {
+        var customList = JSON.parse(customItemsStr);
+        for (var i = 0; i < customList.length; i++) {
+          var ci = customList[i];
+          var cPhotos = problemPhotos[ci.id] || [];
+          items.push({
+            id: ci.id,
+            name: ci.name,
+            desc: '自定义添加的验收项',
+            priority: ci.priority || 'normal',
+            why_core: '',
+            inspect_method: '',
+            common_problem: '',
+            photos: cPhotos,
+            canAddPhoto: cPhotos.length < 3,
+            isCustom: true
+          });
+        }
+      } catch (e) {}
+    }
+
     var coreItems = items.filter(function(item) {
       return item.priority === 'core';
     });
@@ -815,5 +842,72 @@ Page({
     problemRemarks[id] = value;
     this.setData({ problemRemarks: problemRemarks });
     this.saveResults();
+  },
+
+  // 添加自定义验收项
+  onAddCustomItem: function() {
+    var that = this;
+    wx.showActionSheet({
+      itemList: ['核心必检', '重要', '可选'],
+      success: function(res) {
+        var priorities = ['core', 'important', 'normal'];
+        var priorityLabels = ['核心', '重要', '可选'];
+        var priority = priorities[res.tapIndex] || 'normal';
+        wx.showModal({
+          title: '添加自定义验收项',
+          editable: true,
+          placeholderText: '输入验收项名称',
+          confirmColor: '#07C160',
+          success: function(modalRes) {
+            if (modalRes.confirm && modalRes.content && modalRes.content.trim()) {
+              var trade = that.data.currentTrade;
+              var prefix = that.getDataOwnerPrefix();
+              var customId = 'custom_' + trade + '_' + Date.now();
+              var customItemsStr = wx.getStorageSync(prefix + 'checklist_custom_' + trade) || '[]';
+              var customList;
+              try { customList = JSON.parse(customItemsStr); } catch (e) { customList = []; }
+              customList.push({ id: customId, name: modalRes.content.trim(), priority: priority });
+              wx.setStorageSync(prefix + 'checklist_custom_' + trade, JSON.stringify(customList));
+              that.loadChecklist();
+              that.restoreResults();
+              wx.showToast({ title: '已添加', icon: 'success' });
+            }
+          }
+        });
+      }
+    });
+  },
+
+  // 删除自定义验收项
+  onRemoveCustomItem: function(e) {
+    var itemId = e.currentTarget.dataset.id;
+    var that = this;
+    wx.showModal({
+      title: '确认删除',
+      content: '确定删除这个自定义验收项吗？',
+      confirmColor: '#EF4444',
+      success: function(res) {
+        if (res.confirm) {
+          var trade = that.data.currentTrade;
+          var prefix = that.getDataOwnerPrefix();
+          var customItemsStr = wx.getStorageSync(prefix + 'checklist_custom_' + trade) || '[]';
+          var customList;
+          try { customList = JSON.parse(customItemsStr); } catch (e) { customList = []; }
+          var newList = customList.filter(function(item) { return item.id !== itemId; });
+          wx.setStorageSync(prefix + 'checklist_custom_' + trade, JSON.stringify(newList));
+          // 清除该自定义项的勾选状态
+          var results = that.data.results;
+          if (results[itemId]) { delete results[itemId]; }
+          var problemRemarks = that.data.problemRemarks;
+          if (problemRemarks[itemId]) { delete problemRemarks[itemId]; }
+          var problemPhotos = that.data.problemPhotos;
+          if (problemPhotos[itemId]) { delete problemPhotos[itemId]; }
+          that.setData({ results: results, problemRemarks: problemRemarks, problemPhotos: problemPhotos });
+          that.saveResults();
+          that.loadChecklist();
+          wx.showToast({ title: '已删除', icon: 'success' });
+        }
+      }
+    });
   }
 });

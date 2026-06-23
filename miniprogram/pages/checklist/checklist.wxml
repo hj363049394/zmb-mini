@@ -74,10 +74,11 @@
             <text class="section-title">{{item.trade}}验收</text>
           </view>
           <view class="check-list">
-            <view class="check-item" wx:for="{{item.items}}" wx:for-item="checkItem" wx:key="id">
+            <view class="check-item {{checkItem.isCustom ? 'custom-item' : ''}}" wx:for="{{item.items}}" wx:for-item="checkItem" wx:key="id">
               <view class="check-info">
                 <view class="check-name-row" data-id="{{checkItem.id}}" bindtap="toggleExpand">
                   <view class="priority-tag core-tag">核心</view>
+                  <view class="priority-tag custom-tag" wx:if="{{checkItem.isCustom}}">自定义</view>
                   <text class="check-name">{{checkItem.name}}</text>
                   <text class="expand-arrow">{{expandedId === checkItem.id ? '▲' : '▼'}}</text>
                 </view>
@@ -115,21 +116,29 @@
                   <textarea class="remark-input" placeholder="添加问题备注（选填）" value="{{problemRemarks[checkItem.id] || ''}}" data-id="{{checkItem.id}}" bindinput="inputRemark" maxlength="200" />
                 </view>
               </view>
-              <view class="tri-check-group">
-                <view class="tri-btn passed {{results[checkItem.id] === 'passed' ? 'active' : ''}}" data-id="{{checkItem.id}}" data-status="passed" bindtap="checkItem">
-                  <text class="tri-icon">✓</text>
-                  <text class="tri-label">通过</text>
+              <view class="check-right-group">
+                <view class="tri-check-group">
+                  <view class="tri-btn passed {{results[checkItem.id] === 'passed' ? 'active' : ''}}" data-id="{{checkItem.id}}" data-status="passed" bindtap="checkItem">
+                    <text class="tri-icon">✓</text>
+                    <text class="tri-label">通过</text>
+                  </view>
+                  <view class="tri-btn problem {{results[checkItem.id] === 'problem' ? 'active' : ''}}" data-id="{{checkItem.id}}" data-status="problem" bindtap="checkItem">
+                    <text class="tri-icon">✗</text>
+                    <text class="tri-label">有问题</text>
+                  </view>
+                  <view class="tri-btn uncertain {{results[checkItem.id] === 'uncertain' ? 'active' : ''}}" data-id="{{checkItem.id}}" data-status="uncertain" bindtap="checkItem">
+                    <text class="tri-icon">?</text>
+                    <text class="tri-label">不确定</text>
+                  </view>
                 </view>
-                <view class="tri-btn problem {{results[checkItem.id] === 'problem' ? 'active' : ''}}" data-id="{{checkItem.id}}" data-status="problem" bindtap="checkItem">
-                  <text class="tri-icon">✗</text>
-                  <text class="tri-label">有问题</text>
-                </view>
-                <view class="tri-btn uncertain {{results[checkItem.id] === 'uncertain' ? 'active' : ''}}" data-id="{{checkItem.id}}" data-status="uncertain" bindtap="checkItem">
-                  <text class="tri-icon">?</text>
-                  <text class="tri-label">不确定</text>
-                </view>
+                <text class="custom-remove-btn" wx:if="{{checkItem.isCustom}}" data-id="{{checkItem.id}}" catchtap="onRemoveCustomItem">✕</text>
               </view>
             </view>
+          </view>
+          <!-- 添加自定义验收项 -->
+          <view class="custom-add-btn" bindtap="onAddCustomItem">
+            <text class="custom-add-icon">+</text>
+            <text class="custom-add-text">添加自定义验收项</text>
           </view>
         </view>
       </view>
@@ -158,10 +167,11 @@
             <text class="section-title">{{item.trade}}验收</text>
           </view>
           <view class="check-list">
-            <view class="check-item" wx:for="{{item.items}}" wx:for-item="checkItem" wx:key="id">
+            <view class="check-item {{checkItem.isCustom ? 'custom-item' : ''}}" wx:for="{{item.items}}" wx:for-item="checkItem" wx:key="id">
               <view class="check-info">
                 <view class="check-name-row" data-id="{{checkItem.id}}" bindtap="toggleExpand">
                   <view class="priority-tag {{checkItem.priority}}-tag">{{checkItem.priority === 'core' ? '核心' : checkItem.priority === 'important' ? '重要' : '可选'}}</view>
+                  <view class="priority-tag custom-tag" wx:if="{{checkItem.isCustom}}">自定义</view>
                   <text class="check-name">{{checkItem.name}}</text>
                   <text class="expand-arrow">{{expandedId === checkItem.id ? '▲' : '▼'}}</text>
                 </view>
@@ -200,21 +210,29 @@
                   <textarea class="remark-input" placeholder="添加问题备注（选填）" value="{{problemRemarks[checkItem.id] || ''}}" data-id="{{checkItem.id}}" bindinput="inputRemark" maxlength="200" />
                 </view>
               </view>
-              <view class="tri-check-group">
-                <view class="tri-btn passed {{results[checkItem.id] === 'passed' ? 'active' : ''}}" data-id="{{checkItem.id}}" data-status="passed" bindtap="checkItem">
-                  <text class="tri-icon">✓</text>
-                  <text class="tri-label">通过</text>
+              <view class="check-right-group">
+                <view class="tri-check-group">
+                  <view class="tri-btn passed {{results[checkItem.id] === 'passed' ? 'active' : ''}}" data-id="{{checkItem.id}}" data-status="passed" bindtap="checkItem">
+                    <text class="tri-icon">✓</text>
+                    <text class="tri-label">通过</text>
+                  </view>
+                  <view class="tri-btn problem {{results[checkItem.id] === 'problem' ? 'active' : ''}}" data-id="{{checkItem.id}}" data-status="problem" bindtap="checkItem">
+                    <text class="tri-icon">✗</text>
+                    <text class="tri-label">有问题</text>
+                  </view>
+                  <view class="tri-btn uncertain {{results[checkItem.id] === 'uncertain' ? 'active' : ''}}" data-id="{{checkItem.id}}" data-status="uncertain" bindtap="checkItem">
+                    <text class="tri-icon">?</text>
+                    <text class="tri-label">不确定</text>
+                  </view>
                 </view>
-                <view class="tri-btn problem {{results[checkItem.id] === 'problem' ? 'active' : ''}}" data-id="{{checkItem.id}}" data-status="problem" bindtap="checkItem">
-                  <text class="tri-icon">✗</text>
-                  <text class="tri-label">有问题</text>
-                </view>
-                <view class="tri-btn uncertain {{results[checkItem.id] === 'uncertain' ? 'active' : ''}}" data-id="{{checkItem.id}}" data-status="uncertain" bindtap="checkItem">
-                  <text class="tri-icon">?</text>
-                  <text class="tri-label">不确定</text>
-                </view>
+                <text class="custom-remove-btn" wx:if="{{checkItem.isCustom}}" data-id="{{checkItem.id}}" catchtap="onRemoveCustomItem">✕</text>
               </view>
             </view>
+          </view>
+          <!-- 添加自定义验收项 -->
+          <view class="custom-add-btn" bindtap="onAddCustomItem">
+            <text class="custom-add-icon">+</text>
+            <text class="custom-add-text">添加自定义验收项</text>
           </view>
         </view>
       </view>

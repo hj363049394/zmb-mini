@@ -398,6 +398,51 @@
   border: 0.5px solid #e0e0e0;
 }
 
+/* 自定义验收项标签 */
+.custom-tag {
+  background: #E8F5E9;
+  color: #2E7D32;
+  border: 0.5px solid #A5D6A7;
+}
+
+/* 自定义验收项样式 */
+.custom-item {
+  background: #FAFFF9;
+}
+
+.custom-remove-btn {
+  font-size: 14px;
+  color: #D1D5DB;
+  padding: 4px 6px;
+  flex-shrink: 0;
+}
+
+.custom-remove-btn:active {
+  color: #EF4444;
+}
+
+/* 添加自定义验收项按钮 */
+.custom-add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 0;
+  margin: 0 16px;
+  border-top: 0.5px dashed #E5E7EB;
+}
+
+.custom-add-icon {
+  font-size: 16px;
+  color: #07C160;
+  font-weight: 500;
+}
+
+.custom-add-text {
+  font-size: 13px;
+  color: #07C160;
+}
+
 .check-name {
   font-size: 14px;
   font-weight: 500;
@@ -478,12 +523,18 @@
 }
 
 /* 三值勾选 */
+.check-right-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
 .tri-check-group {
   display: flex;
   flex-direction: column;
   gap: 4px;
   flex-shrink: 0;
-  margin-left: 4px;
 }
 
 .tri-btn {
