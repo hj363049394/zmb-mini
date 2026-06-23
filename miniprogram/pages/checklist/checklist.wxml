@@ -274,6 +274,7 @@
             <view class="tp-author-row">
               <text class="tp-anonymous" wx:if="{{item.isAnonymous}}">🎭 匿名用户</text>
               <text class="tp-name" wx:else>{{item.authorNickname}}</text>
+              <text class="tp-sub-tag" wx:if="{{item.subStageName}}">{{item.subStageName}}</text>
               <text class="tp-cat-tag">{{item.tagName}}</text>
             </view>
             <text class="tp-content">{{item.content}}</text>

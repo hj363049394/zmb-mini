@@ -1,5 +1,20 @@
 const db = wx.cloud.database()
 
+// subToStage反向映射表（用于旧数据兼容）
+var subToStage = {};
+var stagesData = require('../../data/stages.js');
+(function() {
+  var types = ['rough', 'second', 'partial', 'luxury'];
+  types.forEach(function(type) {
+    var stages = stagesData.getStages(type);
+    stages.forEach(function(stage) {
+      stage.sub_stages.forEach(function(sub) {
+        subToStage[sub.name] = stage.name;
+      });
+    });
+  });
+})();
+
 Page({
   data: {
     postId: '',
@@ -40,6 +55,12 @@ Page({
       // 兼容旧数据：subStage和stage
       var subStageName = post.subStage || '';
       var stageName = post.stage || '';
+
+      // 旧数据中stage字段存的是子阶段名（如"水电"），需要迁移
+      if (!subStageName && stageName && subToStage[stageName]) {
+        subStageName = stageName;
+        stageName = subToStage[stageName];
+      }
 
       var diff = Date.now() - post.createTime
       var timeAgo = diff < 60000 ? '刚刚' :

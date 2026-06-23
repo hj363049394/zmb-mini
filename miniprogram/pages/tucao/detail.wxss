@@ -67,6 +67,11 @@
   border-radius: 6px;
 }
 
+.stage-label {
+  background: #EFF6FF;
+  color: #2563EB;
+}
+
 .cat-tag {
   background: #FEF3C7;
   color: #92400E;

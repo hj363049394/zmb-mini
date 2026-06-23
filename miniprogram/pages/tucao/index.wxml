@@ -68,6 +68,7 @@
           <text class="post-time">{{item.timeAgo}}</text>
         </view>
         <view class="post-tags">
+          <text class="tag stage-label" wx:if="{{item.stageName}}">{{item.stageName}}</text>
           <text class="tag sub-stage-tag" wx:if="{{item.subStageName}}">{{item.subStageName}}</text>
           <text class="tag category-tag">{{item.tagName}}</text>
         </view>

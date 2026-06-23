@@ -223,6 +223,12 @@
   border-radius: 6px;
 }
 
+/* 阶段标签（蓝色） */
+.stage-label {
+  background: #EFF6FF;
+  color: #2563EB;
+}
+
 /* 子阶段标签（橘色） */
 .sub-stage-tag {
   background: #FFF7ED;

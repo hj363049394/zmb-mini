@@ -157,27 +157,46 @@ Page({
     var orderField = that.data.sortOrder === 'hot' ? 'usefulCount' : 'createTime'
     var orderDir = 'desc'
 
-    // 构建查询条件
-    var conditions = { status: 'normal' }
+    var db = wx.cloud.database()
+    var _ = db.command
 
-    // 阶段筛选
+    // 构建查询条件
+    var conditions = [{ status: 'normal' }]
+
+    // 阶段筛选（需兼容旧数据：旧数据stage存的是子阶段名）
     if (that.data.currentStageIndex >= 0) {
       var stageName = that.data.stages[that.data.currentStageIndex].name;
-      conditions.stage = stageName;
+      // 获取该阶段下所有子阶段名，用于兼容旧数据
+      var subStageNames = that.data.stages[that.data.currentStageIndex].subStages.map(function(sub) {
+        return sub.name;
+      });
+      // 新数据按stage匹配，旧数据按stage（存的是子阶段名）匹配
+      conditions.push(_.or([
+        { stage: stageName },
+        { stage: _.in(subStageNames) }
+      ]));
     }
 
     // 子阶段筛选
     if (that.data.currentSubStage) {
-      conditions.subStage = that.data.currentSubStage;
+      conditions.push(_.or([
+        { subStage: that.data.currentSubStage },
+        { stage: that.data.currentSubStage }  // 兼容旧数据
+      ]));
     }
 
     // 坑类型标签筛选
     if (that.data.currentTag) {
-      conditions.tag = that.data.currentTag;
+      conditions.push(_.or([
+        { tag: that.data.currentTag },
+        { category: that.data.currentTag }  // 兼容旧数据
+      ]));
     }
 
+    var whereClause = _.and(conditions)
+
     var query = db.collection('tucao_posts')
-      .where(conditions)
+      .where(whereClause)
       .orderBy(orderField, orderDir)
       .limit(that.data.pageSize)
 
