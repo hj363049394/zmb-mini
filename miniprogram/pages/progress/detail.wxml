@@ -128,15 +128,28 @@
       </view>
       <view class="panel-body" wx:if="{{!sfCollapsed[item.id]}}">
         <view class="sf-item" wx:for="{{item.items}}" wx:for-item="sfItem" wx:key="id">
-          <text class="sf-item-dot {{sfItem.completed ? 'done' : ''}}" data-item-id="{{sfItem.id}}" bindtap="toggleSfItem">{{sfItem.completed ? '✓' : '○'}}</text>
-          <view class="sf-item-info {{sfItem.completed ? 'completed' : ''}}" data-item-id="{{sfItem.id}}" bindtap="toggleSfItem">
+          <text class="sf-item-dot {{sfItem.completed ? 'done' : ''}}" data-item-id="{{sfItem.id}}" data-item-name="{{sfItem.name}}" bindtap="toggleSfItem">{{sfItem.completed ? '✓' : '○'}}</text>
+          <view class="sf-item-info {{sfItem.completed ? 'completed' : ''}}" data-item-id="{{sfItem.id}}" data-item-name="{{sfItem.name}}" bindtap="toggleSfItem">
             <view class="sf-item-top">
               <text class="sf-item-name {{sfItem.completed ? 'done' : ''}}">{{sfItem.name}}</text>
               <text class="sf-priority-tag {{sfItem.priority}}">{{sfItem.priority === 'must' ? '入住必备' : sfItem.priority === 'recommend' ? '强烈推荐' : '可选添置'}}</text>
             </view>
             <text class="sf-item-recommend" wx:if="{{sfItem.recommend}}">💡 {{sfItem.recommend}}</text>
             <text class="sf-item-reason" wx:if="{{sfItem.reason}}">{{sfItem.reason}}</text>
+            <!-- 花费显示（V1.7：记账关联） -->
+            <view class="sf-spending" wx:if="{{sfItem.spending > 0}}">
+              <text class="sf-spending-amount" data-item-id="{{sfItem.id}}" catchtap="toggleSpendingDetail">💰 ¥{{sfItem.spending}} <text class="sf-spending-arrow">{{sfItem.spendingExpanded ? '▼' : '▶'}}</text></text>
+              <view class="sf-spending-detail" wx:if="{{sfItem.spendingExpanded && sfItem.spendingRecords.length > 0}}">
+                <view class="sf-spending-record" wx:for="{{sfItem.spendingRecords}}" wx:for-item="rec" wx:key="id">
+                  <text class="sf-spending-date">{{rec.date}}</text>
+                  <text class="sf-spending-note" wx:if="{{rec.note}}">{{rec.note}}</text>
+                  <text class="sf-spending-val">¥{{rec.amount}}</text>
+                </view>
+              </view>
+            </view>
           </view>
+          <!-- 详细记账入口 -->
+          <text class="sf-bookkeeping-btn" data-item-id="{{sfItem.id}}" data-item-name="{{sfItem.name}}" catchtap="goToBookkeeping" wx:if="{{sfItem.completed}}">💰</text>
           <!-- 自定义项显示删除按钮 -->
           <text class="sf-remove-btn" wx:if="{{sfItem.isCustom}}" data-cat-id="{{item.id}}" data-item-id="{{sfItem.id}}" catchtap="onRemoveSfItem">✕</text>
         </view>
@@ -144,6 +157,33 @@
         <view class="sf-add-btn" data-cat-id="{{item.id}}" bindtap="onAddSfItem">
           <text class="sf-add-icon">+</text>
           <text class="sf-add-text">添加自定义物品</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 软装清单金额弹窗（V1.7：快捷记账） -->
+    <view class="sf-amount-mask" wx:if="{{showSfAmountPopup}}" catchtap="closeSfAmountPopup">
+      <view class="sf-amount-popup" catchtap="stopSfAmountPropagation">
+        <view class="sf-amount-bar"></view>
+        <text class="sf-amount-title">记录花费</text>
+        <text class="sf-amount-item-name">{{sfAmountItemName}}</text>
+        <view class="sf-amount-input-wrap">
+          <text class="sf-amount-yuan">¥</text>
+          <input
+            class="sf-amount-input"
+            type="digit"
+            placeholder="0.00"
+            value="{{sfAmountValue}}"
+            bindinput="onSfAmountInput"
+            focus
+            confirm-type="done"
+            bindconfirm="confirmSfAmount"
+          />
+        </view>
+        <text class="sf-amount-hint">将自动创建记账记录：收尾入住 ＞ 软装</text>
+        <view class="sf-amount-actions">
+          <text class="sf-amount-btn cancel" catchtap="closeSfAmountPopup">取消</text>
+          <text class="sf-amount-btn confirm {{sfAmountCanConfirm ? '' : 'disabled'}}" catchtap="confirmSfAmount">确认</text>
         </view>
       </view>
     </view>

@@ -3,19 +3,20 @@ var stagesData = require('../../data/stages.js');
 Page({
   data: {
     amount: '',
-    // Two-level categories
-    stageList: [],          // [{name, icon, subStages: [{name}]}]
-    selectedStage: '',      // current selected stage name
-    selectedCategory: '',   // current selected sub-stage name
-    subStages: [],          // sub-stages of current selected stage
+    stageList: [],
+    selectedStage: '',
+    selectedCategory: '',
+    subStages: [],
     date: '',
     note: '',
-    // Image upload
     images: [],
-    imageCount: 0
+    imageCount: 0,
+    // 软装物品关联（V1.7：从软装清单跳转时预填）
+    sfItemId: '',
+    sfItemName: ''
   },
 
-  onLoad: function () {
+  onLoad: function (options) {
     var today = new Date();
     var month = today.getMonth() + 1;
     var day = today.getDate();
@@ -34,15 +35,38 @@ Page({
       };
     });
 
-    var firstStage = stageList[0] || { name: '', subStages: [] };
-    var firstSub = firstStage.subStages[0] || { name: '' };
+    // 软装清单跳转：预填阶段和分类
+    var sfItemId = options.sfItemId || '';
+    var sfItemName = options.sfItemName || '';
+    var selectedStage = '';
+    var selectedCategory = '';
+    var subStages = [];
+
+    if (sfItemId) {
+      // 预填：收尾入住 > 软装
+      selectedStage = '收尾入住';
+      for (var i = 0; i < stageList.length; i++) {
+        if (stageList[i].name === selectedStage) {
+          subStages = stageList[i].subStages;
+          selectedCategory = '软装';
+          break;
+        }
+      }
+    } else {
+      var firstStage = stageList[0] || { name: '', subStages: [] };
+      selectedStage = firstStage.name;
+      subStages = firstStage.subStages;
+      selectedCategory = subStages.length > 0 ? subStages[0].name : '';
+    }
 
     this.setData({
       date: dateStr,
       stageList: stageList,
-      selectedStage: firstStage.name,
-      subStages: firstStage.subStages,
-      selectedCategory: firstSub.name
+      selectedStage: selectedStage,
+      subStages: subStages,
+      selectedCategory: selectedCategory,
+      sfItemId: sfItemId,
+      sfItemName: sfItemName
     });
   },
 
@@ -147,8 +171,9 @@ Page({
       stage: this.data.selectedStage,
       category: this.data.selectedCategory,
       date: this.data.date,
-      note: this.data.note,
-      images: []
+      note: this.data.note || this.data.sfItemName,
+      images: [],
+      sfItemId: this.data.sfItemId || ''
     };
 
     // Upload images first if any
@@ -201,7 +226,8 @@ Page({
         category: recordData.category,
         date: recordData.date,
         note: recordData.note,
-        images: recordData.images
+        images: recordData.images,
+        sfItemId: recordData.sfItemId || ''
       }).then(function (res) {
         if (res.code === 0) {
           wx.showToast({ title: '保存成功', icon: 'success' });
@@ -225,6 +251,7 @@ Page({
       category: recordData.category,
       date: recordData.date,
       note: recordData.note,
+      sfItemId: recordData.sfItemId || '',
       images: recordData.images || [],
       created_at: new Date().toISOString()
     });

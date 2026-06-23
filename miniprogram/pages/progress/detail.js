@@ -172,7 +172,13 @@ Page({
     sfPopupPriority: 'must',
     sfPopupName: '',
     sfPopupCatId: '',
-    sfPopupCanConfirm: false
+    sfPopupCanConfirm: false,
+    // 软装清单金额弹窗（V1.7：记账关联）
+    showSfAmountPopup: false,
+    sfAmountItemId: '',
+    sfAmountItemName: '',
+    sfAmountValue: '',
+    sfAmountCanConfirm: false,
   },
 
   onLoad: function(options) {
@@ -217,7 +223,7 @@ Page({
 
     // 软装清单阶段
     if (subId === 'sub_rz') {
-      var sfCategories = sfData.getCategoriesWithStatus();
+      var sfCategories = sfData.getCategoriesWithSpending();
       var sfCollapsed = {};
       sfCategories.forEach(function(cat) {
         sfCollapsed[cat.id] = false; // 默认展开
@@ -309,10 +315,108 @@ Page({
   // 软装清单：切换勾选状态
   toggleSfItem: function(e) {
     var itemId = e.currentTarget.dataset.itemId;
+    var isCurrentlyChecked = sfData.isItemCompleted(itemId);
+
+    if (!isCurrentlyChecked) {
+      // 勾选时：弹出金额输入框
+      var itemName = e.currentTarget.dataset.itemName || '';
+      this.setData({
+        showSfAmountPopup: true,
+        sfAmountItemId: itemId,
+        sfAmountItemName: itemName,
+        sfAmountValue: '',
+        sfAmountCanConfirm: false
+      });
+      return;
+    }
+
+    // 取消勾选时：直接切换
     sfData.toggleItem(itemId);
-    var sfCategories = sfData.getCategoriesWithStatus();
+    var sfCategories = sfData.getCategoriesWithSpending();
     var sfProgress = sfData.getProgress();
     this.setData({ sfCategories: sfCategories, sfProgress: sfProgress });
+  },
+
+  // 金额弹窗：输入金额
+  onSfAmountInput: function(e) {
+    var val = e.detail.value;
+    var numVal = Number(val);
+    this.setData({
+      sfAmountValue: val,
+      sfAmountCanConfirm: !!(val && !isNaN(numVal) && numVal > 0)
+    });
+  },
+
+  // 金额弹窗：确认（快捷记账）
+  confirmSfAmount: function() {
+    var that = this;
+    var amount = Number(this.data.sfAmountValue);
+    if (!amount || amount <= 0) {
+      wx.showToast({ title: '请输入有效金额', icon: 'none' });
+      return;
+    }
+    var itemId = this.data.sfAmountItemId;
+    var itemName = this.data.sfAmountItemName || '';
+
+    // 1. 勾选物品
+    sfData.toggleItem(itemId);
+
+    // 2. 创建快捷记账记录
+    sfData.quickAddRecord(itemId, itemName, amount);
+
+    // 3. 刷新列表
+    var sfCategories = sfData.getCategoriesWithSpending();
+    var sfProgress = sfData.getProgress();
+    this.setData({
+      sfCategories: sfCategories,
+      sfProgress: sfProgress,
+      showSfAmountPopup: false,
+      sfAmountItemId: '',
+      sfAmountItemName: '',
+      sfAmountValue: '',
+      sfAmountCanConfirm: false
+    });
+    wx.showToast({ title: '已记录 ¥' + amount, icon: 'success' });
+  },
+
+  // 金额弹窗：关闭
+  closeSfAmountPopup: function() {
+    this.setData({
+      showSfAmountPopup: false,
+      sfAmountItemId: '',
+      sfAmountItemName: '',
+      sfAmountValue: '',
+      sfAmountCanConfirm: false
+    });
+  },
+
+  // 金额弹窗：阻止冒泡
+  stopSfAmountPropagation: function() {},
+
+  // 软装清单：切换花费明细展开
+  toggleSpendingDetail: function(e) {
+    var itemId = e.currentTarget.dataset.itemId;
+    var sfCategories = this.data.sfCategories;
+    for (var i = 0; i < sfCategories.length; i++) {
+      var items = sfCategories[i].items;
+      for (var j = 0; j < items.length; j++) {
+        if (items[j].id === itemId) {
+          items[j].spendingExpanded = !items[j].spendingExpanded;
+          break;
+        }
+      }
+    }
+    this.setData({ sfCategories: sfCategories });
+  },
+
+  // 软装清单：跳转记账添加页（详细记账入口）
+  goToBookkeeping: function(e) {
+    var itemId = e.currentTarget.dataset.itemId;
+    var itemName = e.currentTarget.dataset.itemName || '';
+    wx.navigateTo({
+      url: '/pages/bookkeeping/add?sfItemId=' + encodeURIComponent(itemId) +
+           '&sfItemName=' + encodeURIComponent(itemName)
+    });
   },
 
   // 软装清单：添加自定义项 - 打开弹窗
@@ -348,7 +452,7 @@ Page({
     var priority = this.data.sfPopupPriority || 'must';
     this.closeSfPopup();
     sfData.addCustomItem(catId, name, priority);
-    var sfCategories = sfData.getCategoriesWithStatus();
+    var sfCategories = sfData.getCategoriesWithSpending();
     var sfProgress = sfData.getProgress();
     this.setData({ sfCategories: sfCategories, sfProgress: sfProgress });
     wx.showToast({ title: '已添加', icon: 'success' });
@@ -371,7 +475,7 @@ Page({
       success: function(res) {
         if (res.confirm) {
           sfData.removeCustomItem(catId, itemId);
-          var sfCategories = sfData.getCategoriesWithStatus();
+          var sfCategories = sfData.getCategoriesWithSpending();
           var sfProgress = sfData.getProgress();
           that.setData({ sfCategories: sfCategories, sfProgress: sfProgress });
           wx.showToast({ title: '已删除', icon: 'success' });

@@ -1275,6 +1275,10 @@ body {
       <span class="nav-dot orange"></span>
       <span>发表吐槽 V2（V1.7对齐）</span>
     </div>
+    <div class="nav-item" onclick="switchPage(26)">
+      <span class="nav-dot green"></span>
+      <span>软装清单×记账关联（V1.7新增）</span>
+    </div>
   </div>
 </div>
 
@@ -4083,6 +4087,149 @@ body {
             <!-- 提交按钮 -->
             <div style="padding:16px 0 30px;">
               <div style="width:100%;height:44px;background:linear-gradient(135deg,#FB923C,#F97316);color:#fff;font-size:15px;font-weight:600;border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(249,115,22,0.3);">发表吐槽</div>
+            </div>
+          </div>
+
+          <div style="text-align:center;font-size:12px;color:#A8A29E;position:absolute;bottom:8px;left:0;right:0;">创建时间：2026-06-23</div>
+        </div>
+      </div>
+
+      <!-- ===== PAGE 26: 软装清单×记账关联（V1.7新增） ===== -->
+      <div class="page" data-page="26">
+        <div class="page-label">PAGE 26</div>
+        <div class="page-title">软装清单 × 记账关联 — 花费聚合+快捷记账</div>
+        <div class="phone-screen">
+          <!-- 顶部 -->
+          <div style="padding:16px 16px 10px;background:#fff;">
+            <div style="font-size:20px;font-weight:700;color:#1a1a1a;">🛋️ 软装采购清单</div>
+            <div style="font-size:12px;color:#999;margin-top:2px;">记录已购物品，同步记账</div>
+          </div>
+
+          <!-- 进度条 -->
+          <div style="background:#fff;padding:0 16px 12px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <span style="font-size:12px;color:#666;">采购进度</span>
+              <span style="font-size:12px;font-weight:700;color:#10B981;">8/28</span>
+            </div>
+            <div style="height:6px;background:#E5E7EB;border-radius:3px;overflow:hidden;">
+              <div style="height:100%;width:28%;background:linear-gradient(90deg,#10B981,#34D399);border-radius:3px;"></div>
+            </div>
+          </div>
+
+          <!-- 优先级图例 -->
+          <div style="background:#fff;padding:0 16px 10px;display:flex;gap:12px;border-bottom:0.5px solid #f0f0f0;">
+            <span style="font-size:10px;color:#EF4444;background:#FEF2F2;padding:2px 8px;border-radius:4px;font-weight:600;">■ 入住必备</span>
+            <span style="font-size:10px;color:#F97316;background:#FFF7ED;padding:2px 8px;border-radius:4px;font-weight:600;">■ 强烈推荐</span>
+            <span style="font-size:10px;color:#6B7280;background:#F3F4F6;padding:2px 8px;border-radius:4px;font-weight:600;">■ 可选添置</span>
+            <span style="font-size:10px;color:#10B981;font-weight:600;margin-left:auto;">💰 已关联记账</span>
+          </div>
+
+          <!-- 分类：客厅 -->
+          <div style="padding:8px 16px;">
+            <div style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+              <div style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:0.5px solid #f5f5f4;">
+                <span style="font-size:14px;font-weight:700;color:#1a1a1a;">🛋️ 客厅</span>
+                <span style="font-size:11px;color:#10B981;font-weight:600;">2/5</span>
+              </div>
+
+              <!-- 沙发 - 已勾选，有花费 -->
+              <div style="padding:10px 14px;border-bottom:0.5px solid #f5f5f4;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div style="width:20px;height:20px;border-radius:6px;background:#10B981;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <span style="color:#fff;font-size:12px;">✓</span>
+                  </div>
+                  <span style="font-size:13px;font-weight:600;color:#1a1a1a;">沙发</span>
+                  <span style="font-size:9px;font-weight:600;color:#EF4444;background:#FEF2F2;padding:1px 6px;border-radius:3px;">入住必备</span>
+                  <span style="font-size:11px;color:#10B981;font-weight:700;margin-left:auto;">💰 ¥6,800</span>
+                  <span style="font-size:10px;color:#999;">↗</span>
+                </div>
+                <div style="margin-top:4px;margin-left:28px;font-size:11px;color:#78716C;line-height:1.4;">
+                  💡 布艺可拆洗，高回弹海绵+独立袋装弹簧
+                </div>
+                <!-- 展开明细 -->
+                <div style="margin-left:28px;margin-top:6px;background:#F0FDF4;border-radius:6px;padding:6px 10px;">
+                  <div style="display:flex;justify-content:space-between;font-size:10px;color:#78716C;">
+                    <span>06-15 沙发</span><span>¥6,800</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 茶几 - 已勾选，有花费 -->
+              <div style="padding:10px 14px;border-bottom:0.5px solid #f5f5f4;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div style="width:20px;height:20px;border-radius:6px;background:#10B981;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <span style="color:#fff;font-size:12px;">✓</span>
+                  </div>
+                  <span style="font-size:13px;font-weight:600;color:#1a1a1a;">茶几</span>
+                  <span style="font-size:9px;font-weight:600;color:#EF4444;background:#FEF2F2;padding:1px 6px;border-radius:3px;">入住必备</span>
+                  <span style="font-size:11px;color:#10B981;font-weight:700;margin-left:auto;">💰 ¥1,200</span>
+                  <span style="font-size:10px;color:#999;">↗</span>
+                </div>
+                <div style="margin-top:4px;margin-left:28px;font-size:11px;color:#78716C;line-height:1.4;">
+                  💡 带储物功能，圆角设计
+                </div>
+              </div>
+
+              <!-- 电视柜 - 未勾选，快捷金额入口 -->
+              <div style="padding:10px 14px;border-bottom:0.5px solid #f5f5f4;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div style="width:20px;height:20px;border-radius:6px;border:2px solid #ddd;flex-shrink:0;"></div>
+                  <span style="font-size:13px;font-weight:600;color:#1a1a1a;">电视柜</span>
+                  <span style="font-size:9px;font-weight:600;color:#6B7280;background:#F3F4F6;padding:1px 6px;border-radius:3px;">可选添置</span>
+                  <span style="font-size:16px;color:#ccc;margin-left:auto;" title="详细记账">💰</span>
+                </div>
+                <div style="margin-top:4px;margin-left:28px;font-size:11px;color:#78716C;line-height:1.4;">
+                  💡 悬浮式不留卫生死角
+                </div>
+              </div>
+
+              <!-- 地毯 - 未勾选 -->
+              <div style="padding:10px 14px;border-bottom:0.5px solid #f5f5f4;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div style="width:20px;height:20px;border-radius:6px;border:2px solid #ddd;flex-shrink:0;"></div>
+                  <span style="font-size:13px;font-weight:600;color:#1a1a1a;">地毯</span>
+                  <span style="font-size:9px;font-weight:600;color:#6B7280;background:#F3F4F6;padding:1px 6px;border-radius:3px;">可选添置</span>
+                  <span style="font-size:16px;color:#ccc;margin-left:auto;" title="详细记账">💰</span>
+                </div>
+                <div style="margin-top:4px;margin-left:28px;font-size:11px;color:#78716C;line-height:1.4;">
+                  💡 短绒易清洁，防滑底背
+                </div>
+              </div>
+
+              <!-- 挂画 - 未勾选 -->
+              <div style="padding:10px 14px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div style="width:20px;height:20px;border-radius:6px;border:2px solid #ddd;flex-shrink:0;"></div>
+                  <span style="font-size:13px;font-weight:600;color:#1a1a1a;">挂画/装饰画</span>
+                  <span style="font-size:9px;font-weight:600;color:#6B7280;background:#F3F4F6;padding:1px 6px;border-radius:3px;">可选添置</span>
+                  <span style="font-size:16px;color:#ccc;margin-left:auto;" title="详细记账">💰</span>
+                </div>
+                <div style="margin-top:4px;margin-left:28px;font-size:11px;color:#78716C;line-height:1.4;">
+                  💡 抽象/风景类，挂高1.5-1.8m
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 金额弹窗（快捷入口） -->
+          <div style="position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:100;">
+            <div style="background:#fff;border-radius:16px;width:280px;overflow:hidden;">
+              <div style="height:4px;background:linear-gradient(90deg,#10B981,#34D399);"></div>
+              <div style="padding:20px 20px 16px;">
+                <div style="font-size:16px;font-weight:700;color:#1a1a1a;text-align:center;margin-bottom:4px;">记录花费</div>
+                <div style="font-size:12px;color:#999;text-align:center;margin-bottom:16px;">沙发</div>
+                <div style="display:flex;align-items:center;gap:8px;background:#f5f5f4;border-radius:10px;padding:12px 14px;margin-bottom:16px;border:2px solid #10B981;">
+                  <span style="font-size:18px;font-weight:700;color:#333;">¥</span>
+                  <span style="font-size:20px;font-weight:700;color:#1a1a1a;">6,800</span>
+                </div>
+                <div style="font-size:10px;color:#999;margin-bottom:16px;text-align:center;">
+                  将自动创建记账记录：<br/>收尾入住＞软装
+                </div>
+                <div style="display:flex;gap:10px;">
+                  <div style="flex:1;height:40px;border-radius:10px;background:#f5f5f4;color:#666;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;">取消</div>
+                  <div style="flex:1;height:40px;border-radius:10px;background:linear-gradient(135deg,#10B981,#34D399);color:#fff;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;">确认</div>
+                </div>
+              </div>
             </div>
           </div>
 

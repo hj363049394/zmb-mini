@@ -148,6 +148,12 @@ var softFurnishingData = {
     return completedItems;
   },
 
+  // 判断物品是否已勾选
+  isItemCompleted: function (itemId) {
+    var completedItems = wx.getStorageSync('sf_completed_items') || [];
+    return completedItems.indexOf(itemId) !== -1;
+  },
+
   // 获取完成进度
   getProgress: function () {
     var categories = this.getCategoriesWithStatus();
@@ -207,6 +213,84 @@ var softFurnishingData = {
         app.syncProgressToCloud();
       }
     } catch (e) {}
+  },
+
+  // ========== 记账关联（V1.7新增） ==========
+
+  // 获取所有物品的花费汇总（从记账记录中按sfItemId聚合）
+  // 返回 { itemId: { total: Number, records: [{id, amount, date, note}] } }
+  getSpendingMap: function () {
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+    var records = wx.getStorageSync(typePrefix + '_bookkeepingRecords') || [];
+    var map = {};
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i];
+      if (r.sfItemId) {
+        if (!map[r.sfItemId]) {
+          map[r.sfItemId] = { total: 0, records: [] };
+        }
+        map[r.sfItemId].total += (Number(r.amount) || 0);
+        map[r.sfItemId].records.push({
+          id: r.id,
+          amount: r.amount,
+          date: r.date,
+          note: r.note || ''
+        });
+      }
+    }
+    return map;
+  },
+
+  // 获取分类列表（带花费，用于detail页面展示）
+  getCategoriesWithSpending: function () {
+    var categories = this.getCategoriesWithStatus();
+    var spendingMap = this.getSpendingMap();
+    for (var i = 0; i < categories.length; i++) {
+      var cat = categories[i];
+      var catTotal = 0;
+      for (var j = 0; j < cat.items.length; j++) {
+        var item = cat.items[j];
+        var spending = spendingMap[item.id];
+        item.spending = spending ? spending.total : 0;
+        item.spendingRecords = spending ? spending.records : [];
+        item.spendingExpanded = false;
+        catTotal += item.spending;
+      }
+      cat.totalSpending = catTotal;
+    }
+    return categories;
+  },
+
+  // 快速创建记账记录（快捷金额入口）
+  quickAddRecord: function (itemId, itemName, amount) {
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+    var records = wx.getStorageSync(typePrefix + '_bookkeepingRecords') || [];
+    var today = new Date();
+    var month = today.getMonth() + 1;
+    var day = today.getDate();
+    var dateStr = today.getFullYear() + '-' + (month < 10 ? '0' + month : month) + '-' + (day < 10 ? '0' + day : day);
+
+    var record = {
+      id: 'book_' + Date.now(),
+      amount: Number(amount),
+      stage: '收尾入住',
+      category: '软装',
+      date: dateStr,
+      note: itemName,
+      sfItemId: itemId,
+      images: [],
+      created_at: new Date().toISOString()
+    };
+    records.unshift(record);
+    wx.setStorageSync(typePrefix + '_bookkeepingRecords', records);
+
+    // 同步到云端
+    var app = getApp();
+    if (app && app.pushAllToCloud) {
+      app.pushAllToCloud();
+    }
+
+    return record;
   }
 };
 

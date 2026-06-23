@@ -528,6 +528,197 @@
   opacity: 0.5;
 }
 
+/* ========== 软装清单：花费显示（V1.7：记账关联） ========== */
+.sf-spending {
+  margin-top: 6px;
+}
+
+.sf-spending-amount {
+  font-size: 12px;
+  font-weight: 700;
+  color: #10B981;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.sf-spending-arrow {
+  font-size: 10px;
+  color: #999;
+  margin-left: 2px;
+}
+
+.sf-spending-detail {
+  margin-top: 6px;
+  background: #F0FDF4;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.sf-spending-record {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 0.5px solid #D1FAE5;
+}
+
+.sf-spending-record:last-child {
+  border-bottom: none;
+}
+
+.sf-spending-date {
+  font-size: 10px;
+  color: #78716C;
+  flex-shrink: 0;
+}
+
+.sf-spending-note {
+  font-size: 10px;
+  color: #78716C;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sf-spending-val {
+  font-size: 11px;
+  font-weight: 700;
+  color: #059669;
+  flex-shrink: 0;
+}
+
+/* 详细记账入口按钮 */
+.sf-bookkeeping-btn {
+  font-size: 16px;
+  padding: 4px 6px;
+  flex-shrink: 0;
+  opacity: 0.6;
+  margin-left: 4px;
+}
+
+.sf-bookkeeping-btn:active {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+/* ========== 软装清单：金额弹窗（V1.7：快捷记账） ========== */
+.sf-amount-mask {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(6px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sf-amount-popup {
+  background: #fff;
+  border-radius: 16px;
+  width: 300px;
+  overflow: hidden;
+  animation: sfAmountIn 0.25s ease-out;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+
+@keyframes sfAmountIn {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.sf-amount-bar {
+  height: 4px;
+  background: linear-gradient(90deg, #10B981, #34D399);
+}
+
+.sf-amount-title {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a1a1a;
+  text-align: center;
+  padding: 18px 20px 4px;
+}
+
+.sf-amount-item-name {
+  display: block;
+  font-size: 12px;
+  color: #999;
+  text-align: center;
+  padding: 0 20px 16px;
+}
+
+.sf-amount-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #F0FDF4;
+  border: 2px solid #10B981;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 0 20px 12px;
+}
+
+.sf-amount-yuan {
+  font-size: 20px;
+  font-weight: 700;
+  color: #333;
+  flex-shrink: 0;
+}
+
+.sf-amount-input {
+  flex: 1;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a1a;
+  min-height: 28px;
+}
+
+.sf-amount-hint {
+  display: block;
+  font-size: 10px;
+  color: #999;
+  text-align: center;
+  padding: 0 20px 16px;
+  line-height: 1.5;
+}
+
+.sf-amount-actions {
+  display: flex;
+  gap: 10px;
+  padding: 0 20px 20px;
+}
+
+.sf-amount-btn {
+  flex: 1;
+  height: 42px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sf-amount-btn.cancel {
+  background: #f5f5f4;
+  color: #666;
+}
+
+.sf-amount-btn.confirm {
+  background: linear-gradient(135deg, #10B981, #34D399);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(16,185,129,0.3);
+}
+
+.sf-amount-btn.confirm.disabled {
+  opacity: 0.5;
+  box-shadow: none;
+}
+
 /* ========== 自定义弹窗（软装清单） ========== */
 .custom-popup-mask {
   position: fixed;
