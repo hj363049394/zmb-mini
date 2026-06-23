@@ -29,19 +29,30 @@ Page({
       }
 
       // 格式化
-      var categoryMap = {
+      var tagMap = {
         material: '材料坑', construction: '施工坑', design: '设计坑',
         contract: '合同坑', aftercare: '售后坑', other: '其他'
       }
+      // 兼容旧数据
+      var tagKey = post.tag || post.category || 'other';
+      var tagName = tagMap[tagKey] || '其他';
+
+      // 兼容旧数据：subStage和stage
+      var subStageName = post.subStage || '';
+      var stageName = post.stage || '';
+
       var diff = Date.now() - post.createTime
-      var timeAgo = diff < 3600000 ? Math.floor(diff / 3600000) + '小时前' :
-                     diff < 86400000 ? Math.floor(diff / 86400000) + '天前' :
+      var timeAgo = diff < 60000 ? '刚刚' :
+                     diff < 3600000 ? Math.floor(diff / 60000) + '分钟前' :
+                     diff < 86400000 ? Math.floor(diff / 3600000) + '小时前' :
                      Math.floor(diff / 86400000) + '天前'
-      post.categoryName = categoryMap[post.category] || '其他'
+      post.tagName = tagName
+      post.subStageName = subStageName
+      post.stageName = stageName
       post.timeAgo = timeAgo
 
       that.setData({ post: post })
-      wx.setNavigationBarTitle({ title: post.categoryName + '吐槽' })
+      wx.setNavigationBarTitle({ title: (subStageName || stageName || '吐槽') + '吐槽' })
     }).catch(err => {
       console.error('加载帖子失败:', err)
       wx.showToast({ title: '加载失败', icon: 'none' })

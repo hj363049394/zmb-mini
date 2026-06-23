@@ -1,28 +1,42 @@
 <view class="container">
-  <!-- 分类选择 -->
+  <!-- 阶段选择 -->
   <view class="form-section">
-    <view class="section-title">🏷️ 吐槽分类 <text class="required">*</text></view>
+    <view class="section-title">🏗️ 选择阶段 <text class="required">*</text></view>
     <view class="tag-list">
       <view
-        class="form-tag {{selectedCategory === item.key ? 'active' : ''}}"
-        wx:for="{{categories}}" wx:key="key"
-        data-key="{{item.key}}" bindtap="selectCategory"
+        class="stage-tag {{currentStageIndex === index ? 'active' : ''}}"
+        wx:for="{{stages}}" wx:key="name"
+        data-index="{{index}}" bindtap="selectStage"
       >
-        {{item.name}}
+        {{item.icon}} {{item.name}}
       </view>
     </view>
   </view>
 
-  <!-- 关联阶段 -->
-  <view class="form-section">
-    <view class="section-title">🔗 关联阶段（可选）</view>
+  <!-- 子阶段选择 -->
+  <view class="form-section" wx:if="{{subStages.length > 0}}">
+    <view class="section-title">🔗 选择子阶段 <text class="required">*</text></view>
     <view class="tag-list">
       <view
-        class="stage-tag {{selectedStage === item ? 'active' : ''}}"
-        wx:for="{{stages}}" wx:key="*this"
-        data-stage="{{item}}" bindtap="selectStage"
+        class="sub-stage-tag {{selectedSubStage === item.name ? 'active' : ''}}"
+        wx:for="{{subStages}}" wx:key="name"
+        data-name="{{item.name}}" bindtap="selectSubStage"
       >
-        {{item}}
+        {{item.icon}} {{item.name}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 坑类型标签选择 -->
+  <view class="form-section">
+    <view class="section-title">🏷️ 坑类型 <text class="required">*</text></view>
+    <view class="tag-list">
+      <view
+        class="tag-option {{selectedTag === item.key ? 'active' : ''}}"
+        wx:for="{{tags}}" wx:key="key"
+        data-key="{{item.key}}" bindtap="selectTag"
+      >
+        {{item.icon}} {{item.name}}
       </view>
     </view>
   </view>

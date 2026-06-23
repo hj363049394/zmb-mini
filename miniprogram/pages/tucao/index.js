@@ -1,18 +1,55 @@
+var stagesData = require('../../data/stages.js');
 const db = wx.cloud.database()
+
+// 坑类型标签定义
+var tagOptions = [
+  { key: '', name: '全部' },
+  { key: 'material', name: '材料坑' },
+  { key: 'construction', name: '施工坑' },
+  { key: 'design', name: '设计坑' },
+  { key: 'contract', name: '合同坑' },
+  { key: 'aftercare', name: '售后坑' },
+  { key: 'other', name: '其他' }
+];
+
+// 坑类型名称映射
+var tagNameMap = {
+  material: '材料坑',
+  construction: '施工坑',
+  design: '设计坑',
+  contract: '合同坑',
+  aftercare: '售后坑',
+  other: '其他'
+};
+
+// subToStage反向映射表：子阶段名→阶段名（用于旧数据兼容）
+var subToStage = {};
+function buildSubToStageMap() {
+  var types = ['rough', 'second', 'partial', 'luxury'];
+  types.forEach(function(type) {
+    var stages = stagesData.getStages(type);
+    stages.forEach(function(stage) {
+      stage.sub_stages.forEach(function(sub) {
+        subToStage[sub.name] = stage.name;
+      });
+    });
+  });
+}
+buildSubToStageMap();
 
 Page({
   data: {
-    categories: [
-      { key: '', name: '全部' },
-      { key: 'material', name: '材料坑' },
-      { key: 'construction', name: '施工坑' },
-      { key: 'design', name: '设计坑' },
-      { key: 'contract', name: '合同坑' },
-      { key: 'aftercare', name: '售后坑' },
-      { key: 'other', name: '其他' }
-    ],
-    currentCategory: '',
+    // 阶段+子阶段筛选
+    stages: [],            // 阶段列表
+    currentStageIndex: -1, // 选中的阶段索引，-1表示全部
+    subStages: [],         // 当前阶段的子阶段列表
+    currentSubStage: '',   // 选中的子阶段名称，空表示全部
+    // 坑类型标签筛选
+    tags: tagOptions,
+    currentTag: '',
+    // 排序
     sortOrder: 'latest',
+    // 帖子列表
     posts: [],
     loading: true,
     hasMore: true,
@@ -21,11 +58,23 @@ Page({
   },
 
   onLoad: function() {
-    this.loadPosts()
+    // 根据装修类型动态获取阶段配置
+    var decorationType = wx.getStorageSync('decoration_type') || 'rough';
+    var stages = stagesData.getStages(decorationType);
+    var stageList = stages.map(function(stage) {
+      return {
+        name: stage.name,
+        icon: stage.icon,
+        subStages: stage.sub_stages.map(function(sub) {
+          return { name: sub.name, icon: sub.icon };
+        })
+      };
+    });
+    this.setData({ stages: stageList });
+    this.loadPosts();
   },
 
   onShow: function() {
-    // 每次显示时刷新列表（从发帖页返回时）
     this.setData({
       posts: [],
       page: 0,
@@ -45,11 +94,43 @@ Page({
     })
   },
 
-  switchCategory: function(e) {
-    var key = e.currentTarget.dataset.key
-    if (key === this.data.currentCategory) return
+  // 选择阶段
+  switchStage: function(e) {
+    var index = e.currentTarget.dataset.index;
+    var newIndex = this.data.currentStageIndex === index ? -1 : index;
+    var subStages = [];
+    if (newIndex >= 0) {
+      subStages = this.data.stages[newIndex].subStages;
+    }
     this.setData({
-      currentCategory: key,
+      currentStageIndex: newIndex,
+      subStages: subStages,
+      currentSubStage: '',
+      posts: [],
+      page: 0,
+      hasMore: true
+    })
+    this.loadPosts()
+  },
+
+  // 选择子阶段
+  switchSubStage: function(e) {
+    var name = e.currentTarget.dataset.name;
+    this.setData({
+      currentSubStage: this.data.currentSubStage === name ? '' : name,
+      posts: [],
+      page: 0,
+      hasMore: true
+    })
+    this.loadPosts()
+  },
+
+  // 选择坑类型标签
+  switchTag: function(e) {
+    var key = e.currentTarget.dataset.key;
+    if (key === this.data.currentTag) return;
+    this.setData({
+      currentTag: key,
       posts: [],
       page: 0,
       hasMore: true
@@ -76,20 +157,29 @@ Page({
     var orderField = that.data.sortOrder === 'hot' ? 'usefulCount' : 'createTime'
     var orderDir = 'desc'
 
+    // 构建查询条件
+    var conditions = { status: 'normal' }
+
+    // 阶段筛选
+    if (that.data.currentStageIndex >= 0) {
+      var stageName = that.data.stages[that.data.currentStageIndex].name;
+      conditions.stage = stageName;
+    }
+
+    // 子阶段筛选
+    if (that.data.currentSubStage) {
+      conditions.subStage = that.data.currentSubStage;
+    }
+
+    // 坑类型标签筛选
+    if (that.data.currentTag) {
+      conditions.tag = that.data.currentTag;
+    }
+
     var query = db.collection('tucao_posts')
-      .where({ status: 'normal' })
+      .where(conditions)
       .orderBy(orderField, orderDir)
       .limit(that.data.pageSize)
-
-    if (that.data.currentCategory) {
-      query = db.collection('tucao_posts')
-        .where({
-          status: 'normal',
-          category: that.data.currentCategory
-        })
-        .orderBy(orderField, orderDir)
-        .limit(that.data.pageSize)
-    }
 
     query.skip(that.data.page * that.data.pageSize).get().then(res => {
       var list = res.data || []
@@ -98,26 +188,17 @@ Page({
         return that.formatPost(item)
       })
 
-      // 使用云函数获取每个帖子的回应数量（绕过权限限制）
+      // 使用云函数获取每个帖子的回应数量
       var postIds = list.map(function(item) { return item._id })
       if (postIds.length > 0) {
-        console.log('[吐槽列表] 准备获取回应数量，帖子ID:', postIds)
-        
         wx.cloud.callFunction({
           name: 'getTucaoReplyCount',
-          data: {
-            postIds: postIds
-          }
+          data: { postIds: postIds }
         }).then(function(replyRes) {
-          console.log('[吐槽列表] 云函数返回结果:', replyRes)
           var replyCountMap = (replyRes.result && replyRes.result.data) || {}
-          console.log('[吐槽列表] 回应数量映射:', replyCountMap)
-          
-          // 更新帖子的回应数量
           list.forEach(function(item) {
             item.replyCount = replyCountMap[item._id] || 0
           })
-          
           var posts = that.data.page === 0 ? list : that.data.posts.concat(list)
           that.setData({
             posts: posts,
@@ -128,7 +209,6 @@ Page({
           if (callback) callback()
         }).catch(function(err) {
           console.error('[吐槽列表] 获取回应数量失败:', err)
-          // 降级：使用数据库中的 replyCount 字段
           var posts = that.data.page === 0 ? list : that.data.posts.concat(list)
           that.setData({
             posts: posts,
@@ -170,20 +250,28 @@ Page({
       timeAgo = Math.floor(diff / 86400000) + '天前'
     }
 
-    // 分类名称映射
-    var categoryMap = {
-      material: '材料坑',
-      construction: '施工坑',
-      design: '设计坑',
-      contract: '合同坑',
-      aftercare: '售后坑',
-      other: '其他'
+    // 兼容旧数据：如果没有tag字段但有category字段，用category作为tag
+    var tagKey = item.tag || item.category || 'other';
+    var tagName = tagNameMap[tagKey] || '其他';
+
+    // 兼容旧数据：如果没有subStage字段但有stage字段（旧stage存的是子阶段名）
+    var subStageName = item.subStage || '';
+    var stageName = item.stage || '';
+
+    // 如果没有subStage但有stage，尝试通过subToStage映射补全
+    if (!subStageName && stageName) {
+      // 旧数据中stage字段存的是子阶段名（如"水电"），需要迁移
+      if (subToStage[stageName]) {
+        subStageName = stageName;
+        stageName = subToStage[stageName];
+      }
     }
 
     item.timeAgo = timeAgo
-    item.categoryName = categoryMap[item.category] || '其他'
-
-    // 检查当前用户是否已投票
+    item.tagName = tagName
+    item.tagKey = tagKey
+    item.subStageName = subStageName
+    item.stageName = stageName
     item.hasVoted = false
 
     return item
@@ -197,7 +285,6 @@ Page({
   },
 
   goPost: function() {
-    // 先检查是否设置了昵称
     this.checkProfile(function(hasProfile) {
       if (hasProfile) {
         wx.navigateTo({ url: '/pages/tucao/post' })
@@ -209,14 +296,12 @@ Page({
     var that = this
     var openid = getApp().globalData.openid || ''
 
-    // 1. 先检查本地是否已设置昵称
     var localProfile = wx.getStorageSync('userProfile') || {}
     if (localProfile.nickName && localProfile.nickName !== '装修小白') {
       callback(true)
       return
     }
 
-    // 2. 本地没有，检查云端 users 集合中是否有 nickName
     if (!openid || openid === 'local_dev_user') {
       that.showProfileModal()
       callback(false)
@@ -227,7 +312,6 @@ Page({
       _openid: openid
     }).get().then(res => {
       if (res.data.length > 0 && res.data[0].nickName) {
-        // 云端有昵称，同步到本地
         var profile = res.data[0]
         var cached = wx.getStorageSync('userProfile') || {}
         cached.nickName = profile.nickName
@@ -239,7 +323,7 @@ Page({
         callback(false)
       }
     }).catch(err => {
-      callback(true) // 出错也允许继续
+      callback(true)
     })
   },
 
@@ -261,24 +345,20 @@ Page({
     var postId = e.currentTarget.dataset.id
     var openid = getApp().globalData.openid || ''
 
-    // 检查是否已投票
     db.collection('tucao_useful').where({
       _openid: openid,
       targetId: postId,
       targetType: 'post'
     }).count().then(res => {
       if (res.total > 0) {
-        // 取消投票
         db.collection('tucao_useful').where({
           _openid: openid,
           targetId: postId,
           targetType: 'post'
         }).remove().then(() => {
-          // 更新帖子有用数-1
           db.collection('tucao_posts').doc(postId).update({
             data: { usefulCount: db.command.inc(-1) }
           })
-          // 更新本地状态
           var posts = that.data.posts
           for (var i = 0; i < posts.length; i++) {
             if (posts[i]._id === postId) {
@@ -291,7 +371,6 @@ Page({
           wx.showToast({ title: '已取消', icon: 'none' })
         })
       } else {
-        // 投票
         db.collection('tucao_useful').add({
           data: {
             targetId: postId,

@@ -432,27 +432,30 @@ Page({
   // 加载关联吐槽
   loadRelatedTucao: function() {
     var that = this;
-    var stage = that.data.currentTrade;
+    var trade = that.data.currentTrade;
 
-    // 阶段名称映射（验收工种名 → 吐槽阶段名）
-    var stageMap = {
-      '封窗': '拆改', '水电': '水电', '防水': '水电',
-      '瓦工': '瓦工', '木工': '木工', '油漆': '油工', '安装': '安装'
-    };
-    var tucaoStage = stageMap[stage] || stage;
-
+    // 直接按subStage匹配（工种名=子阶段名）
+    // 兼容旧数据：同时匹配subStage和stage（旧数据stage存的是子阶段名）
     that.setData({ tucaoLoaded: false, relatedTucaos: [], relatedTucaoCount: 0 });
 
-    wx.cloud.database().collection('tucao_posts')
-      .where({ status: 'normal', stage: tucaoStage })
+    var db = wx.cloud.database();
+    var _ = db.command;
+
+    db.collection('tucao_posts')
+      .where(_.or([
+        { status: 'normal', subStage: trade },
+        { status: 'normal', stage: trade }  // 兼容旧数据
+      ]))
       .orderBy('usefulCount', 'desc')
       .limit(3)
       .get().then(function(res) {
         var list = res.data || [];
-        // 格式化分类名
-        var catMap = { material:'材料坑', construction:'施工坑', design:'设计坑', contract:'合同坑', aftercare:'售后坑', other:'其他' };
+        // 格式化标签名
+        var tagMap = { material:'材料坑', construction:'施工坑', design:'设计坑', contract:'合同坑', aftercare:'售后坑', other:'其他' };
         list = list.map(function(item) {
-          item.categoryName = catMap[item.category] || '其他';
+          var tagKey = item.tag || item.category || 'other';
+          item.tagName = tagMap[tagKey] || '其他';
+          item.subStageName = item.subStage || item.stage || '';
           return item;
         });
         that.setData({

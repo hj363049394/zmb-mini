@@ -1259,6 +1259,22 @@ body {
       <span class="nav-dot green"></span>
       <span>记账 - 详情页 V2（V1.8新增）</span>
     </div>
+    <div class="nav-item" onclick="switchPage(22)">
+      <span class="nav-dot green"></span>
+      <span>软装采购清单（V1.8新增）</span>
+    </div>
+    <div class="nav-item" onclick="switchPage(23)">
+      <span class="nav-dot orange"></span>
+      <span>自定义添加弹窗（V1.8新增）</span>
+    </div>
+    <div class="nav-item" onclick="switchPage(24)">
+      <span class="nav-dot orange"></span>
+      <span>吐槽墙列表 V2（V1.7对齐）</span>
+    </div>
+    <div class="nav-item" onclick="switchPage(25)">
+      <span class="nav-dot orange"></span>
+      <span>发表吐槽 V2（V1.7对齐）</span>
+    </div>
   </div>
 </div>
 
@@ -3884,6 +3900,193 @@ body {
             </div>
           </div>
           <div style="text-align:center;font-size:12px;color:#A8A29E;position:absolute;bottom:20px;left:0;right:0;">创建时间：2026-06-23</div>
+        </div>
+      </div>
+
+      <!-- ===== PAGE 24: 吐槽墙列表 V2（V1.7对齐） ===== -->
+      <div class="page" data-page="24">
+        <div class="page-label">PAGE 24</div>
+        <div class="page-title">吐槽墙列表 V2 — 阶段+子阶段筛选</div>
+        <div class="phone-screen">
+          <!-- 顶部标题 -->
+          <div style="padding:16px 16px 10px;background:#fff;">
+            <div style="font-size:20px;font-weight:700;color:#1a1a1a;">🔥 装修吐槽墙</div>
+            <div style="font-size:12px;color:#999;margin-top:2px;">你的血泪经验，就是别人的护身符</div>
+          </div>
+
+          <!-- 阶段tabs -->
+          <div style="background:#fff;padding:0 16px 10px;white-space:nowrap;overflow-x:auto;display:flex;gap:6px;">
+            <div style="display:inline-block;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;color:#666;background:#f5f5f4;">全部</div>
+            <div style="display:inline-block;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;color:#fff;background:#F97316;">基础工程</div>
+            <div style="display:inline-block;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;color:#666;background:#f5f5f4;">面子工程</div>
+            <div style="display:inline-block;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;color:#666;background:#f5f5f4;">安装工程</div>
+            <div style="display:inline-block;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;color:#666;background:#f5f5f4;">收尾入住</div>
+          </div>
+
+          <!-- 子阶段标签行 -->
+          <div style="background:#fff;padding:0 16px 10px;white-space:nowrap;overflow-x:auto;display:flex;gap:6px;border-bottom:0.5px solid #f0f0f0;">
+            <div style="display:inline-block;padding:5px 12px;border-radius:16px;font-size:11px;font-weight:500;color:#F97316;background:#FFF7ED;border:1px solid #FDBA74;">水电</div>
+            <div style="display:inline-block;padding:5px 12px;border-radius:16px;font-size:11px;font-weight:500;color:#666;background:#f5f5f4;">拆改</div>
+            <div style="display:inline-block;padding:5px 12px;border-radius:16px;font-size:11px;font-weight:500;color:#666;background:#f5f5f4;">封窗</div>
+            <div style="display:inline-block;padding:5px 12px;border-radius:16px;font-size:11px;font-weight:500;color:#666;background:#f5f5f4;">防水</div>
+            <div style="display:inline-block;padding:5px 12px;border-radius:16px;font-size:11px;font-weight:500;color:#666;background:#f5f5f4;">瓦工</div>
+          </div>
+
+          <!-- 坑类型标签行 -->
+          <div style="background:#fff;padding:6px 16px 8px;white-space:nowrap;overflow-x:auto;display:flex;gap:6px;align-items:center;">
+            <span style="font-size:11px;color:#999;margin-right:2px;">🏷️</span>
+            <div style="display:inline-block;padding:3px 10px;border-radius:12px;font-size:10px;font-weight:500;color:#92400E;background:#FEF3C7;">材料坑</div>
+            <div style="display:inline-block;padding:3px 10px;border-radius:12px;font-size:10px;font-weight:500;color:#92400E;background:#FEF3C7;">施工坑</div>
+            <div style="display:inline-block;padding:3px 10px;border-radius:12px;font-size:10px;font-weight:500;color:#78716C;background:#f5f5f4;">设计坑</div>
+            <div style="display:inline-block;padding:3px 10px;border-radius:12px;font-size:10px;font-weight:500;color:#78716C;background:#f5f5f4;">合同坑</div>
+            <div style="display:inline-block;padding:3px 10px;border-radius:12px;font-size:10px;font-weight:500;color:#78716C;background:#f5f5f4;">售后坑</div>
+          </div>
+
+          <!-- 排序栏 -->
+          <div style="display:flex;gap:16px;padding:6px 16px 8px;background:#fff;border-bottom:0.5px solid #f0f0f0;">
+            <div style="font-size:12px;color:#1a1a1a;font-weight:700;position:relative;padding-bottom:3px;">最新<span style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:20px;height:2px;border-radius:1px;background:#F97316;"></span></div>
+            <div style="font-size:12px;color:#999;font-weight:500;">🔥 最热</div>
+          </div>
+
+          <!-- 帖子卡片1 -->
+          <div style="padding:10px 16px;">
+            <div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <div style="width:30px;height:30px;border-radius:50%;background:#f5f5f4;display:flex;align-items:center;justify-content:center;font-size:14px;">🎭</div>
+                <span style="font-size:12px;font-weight:600;color:#666;">匿名用户</span>
+                <span style="font-size:10px;color:#bbb;">2小时前</span>
+                <div style="margin-left:auto;display:flex;gap:4px;">
+                  <span style="font-size:9px;font-weight:600;padding:2px 6px;border-radius:4px;background:#FFF7ED;color:#EA580C;">水电</span>
+                  <span style="font-size:9px;font-weight:600;padding:2px 6px;border-radius:4px;background:#FEF3C7;color:#92400E;">施工坑</span>
+                </div>
+              </div>
+              <div style="font-size:13px;color:#333;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">水电验收时发现卫生间插座没做防水盒，厨房插座数量不够，工人说按图施工不关他的事...</div>
+              <div style="background:#FFFBEB;border-radius:6px;padding:8px 10px;margin-top:8px;">
+                <div style="font-size:11px;font-weight:600;color:#92400E;margin-bottom:2px;">💡 避坑建议</div>
+                <div style="font-size:11px;color:#78350F;line-height:1.4;">水电交底时一定要逐个确认插座位置和数量，卫生间插座必须要求防水盒</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:14px;padding-top:8px;border-top:0.5px solid #f0f0f0;margin-top:8px;">
+                <span style="font-size:11px;color:#F97316;font-weight:600;">👍 12 有用</span>
+                <span style="font-size:11px;color:#999;">💬 3 回应</span>
+              </div>
+            </div>
+
+            <!-- 帖子卡片2 -->
+            <div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <div style="width:30px;height:30px;border-radius:50%;background:#E0F2FE;display:flex;align-items:center;justify-content:center;font-size:12px;color:#3B82F6;">张</div>
+                <span style="font-size:12px;font-weight:600;color:#1a1a1a;">装修老司机</span>
+                <span style="font-size:10px;color:#bbb;">5小时前</span>
+                <div style="margin-left:auto;display:flex;gap:4px;">
+                  <span style="font-size:9px;font-weight:600;padding:2px 6px;border-radius:4px;background:#FFF7ED;color:#EA580C;">防水</span>
+                  <span style="font-size:9px;font-weight:600;padding:2px 6px;border-radius:4px;background:#FEF3C7;color:#92400E;">材料坑</span>
+                </div>
+              </div>
+              <div style="font-size:13px;color:#333;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">防水涂料被偷换了品牌，合同写的是东方雨虹，实际用的是杂牌，不仔细看根本发现不了...</div>
+              <div style="display:flex;align-items:center;gap:14px;padding-top:8px;border-top:0.5px solid #f0f0f0;margin-top:8px;">
+                <span style="font-size:11px;color:#F97316;font-weight:600;">👍 28 有用</span>
+                <span style="font-size:11px;color:#999;">💬 7 回应</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAB按钮 -->
+          <div style="position:absolute;bottom:80px;right:16px;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#F97316,#FB923C);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(249,115,22,0.35);font-size:20px;">✏️</div>
+
+          <!-- TabBar -->
+          <div style="position:absolute;bottom:0;left:0;right:0;height:56px;background:#fff;border-top:0.5px solid #f0f0f0;display:flex;align-items:center;justify-content:space-around;">
+            <div style="text-align:center;"><div style="font-size:18px;">📊</div><div style="font-size:9px;color:#999;">进度</div></div>
+            <div style="text-align:center;"><div style="font-size:18px;">✅</div><div style="font-size:9px;color:#999;">验收</div></div>
+            <div style="text-align:center;"><div style="font-size:18px;">💰</div><div style="font-size:9px;color:#999;">记账</div></div>
+            <div style="text-align:center;"><div style="font-size:18px;">💬</div><div style="font-size:9px;color:#F97316;font-weight:600;">吐槽</div></div>
+            <div style="text-align:center;"><div style="font-size:18px;">👤</div><div style="font-size:9px;color:#999;">我的</div></div>
+          </div>
+          <div style="text-align:center;font-size:12px;color:#A8A29E;position:absolute;bottom:62px;left:0;right:0;">创建时间：2026-06-23</div>
+        </div>
+      </div>
+
+      <!-- ===== PAGE 25: 发表吐槽 V2（V1.7对齐） ===== -->
+      <div class="page" data-page="25">
+        <div class="page-label">PAGE 25</div>
+        <div class="page-title">发表吐槽 V2 — 阶段+子阶段+标签</div>
+        <div class="phone-screen">
+          <!-- 导航栏 -->
+          <div style="padding:12px 16px;background:#fff;display:flex;align-items:center;justify-content:space-between;border-bottom:0.5px solid #f0f0f0;">
+            <span style="font-size:14px;color:#999;">取消</span>
+            <span style="font-size:16px;font-weight:600;color:#1a1a1a;">发表吐槽</span>
+            <span style="width:28px;"></span>
+          </div>
+
+          <div style="padding:12px 16px;overflow-y:auto;max-height:calc(100% - 130px);">
+            <!-- 阶段选择 -->
+            <div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;">
+              <div style="font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:10px;">🏗️ 选择阶段 <span style="color:#DC2626;font-weight:700;">*</span></div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <div style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:500;color:#666;background:#f5f5f4;">前期准备</div>
+                <div style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;color:#fff;background:#F97316;box-shadow:0 2px 8px rgba(249,115,22,0.25);">基础工程</div>
+                <div style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:500;color:#666;background:#f5f5f4;">面子工程</div>
+                <div style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:500;color:#666;background:#f5f5f4;">安装工程</div>
+                <div style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:500;color:#666;background:#f5f5f4;">收尾入住</div>
+              </div>
+            </div>
+
+            <!-- 子阶段选择 -->
+            <div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;">
+              <div style="font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:10px;">🔗 选择子阶段 <span style="color:#DC2626;font-weight:700;">*</span></div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <div style="padding:6px 14px;border-radius:16px;font-size:12px;font-weight:500;color:#666;background:#f5f5f4;">拆改</div>
+                <div style="padding:6px 14px;border-radius:16px;font-size:12px;font-weight:600;color:#EA580C;background:#FFF7ED;border:1.5px solid #FDBA74;">水电</div>
+                <div style="padding:6px 14px;border-radius:16px;font-size:12px;font-weight:500;color:#666;background:#f5f5f4;">封窗</div>
+                <div style="padding:6px 14px;border-radius:16px;font-size:12px;font-weight:500;color:#666;background:#f5f5f4;">防水</div>
+                <div style="padding:6px 14px;border-radius:16px;font-size:12px;font-weight:500;color:#666;background:#f5f5f4;">瓦工</div>
+              </div>
+            </div>
+
+            <!-- 坑类型标签选择 -->
+            <div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;">
+              <div style="font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:10px;">🏷️ 坑类型 <span style="color:#DC2626;font-weight:700;">*</span></div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <div style="padding:6px 14px;border-radius:16px;font-size:12px;font-weight:500;color:#666;background:#f5f5f4;">🧱 材料坑</div>
+                <div style="padding:6px 14px;border-radius:16px;font-size:12px;font-weight:600;color:#92400E;background:#FEF3C7;border:1.5px solid #F59E0B;">⚙️ 施工坑</div>
+                <div style="padding:6px 14px;border-radius:16px;font-size:12px;font-weight:500;color:#666;background:#f5f5f4;">📐 设计坑</div>
+                <div style="padding:6px 14px;border-radius:16px;font-size:12px;font-weight:500;color:#666;background:#f5f5f4;">📝 合同坑</div>
+                <div style="padding:6px 14px;border-radius:16px;font-size:12px;font-weight:500;color:#666;background:#f5f5f4;">🔧 售后坑</div>
+                <div style="padding:6px 14px;border-radius:16px;font-size:12px;font-weight:500;color:#666;background:#f5f5f4;">📌 其他</div>
+              </div>
+            </div>
+
+            <!-- 吐槽内容 -->
+            <div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;">
+              <div style="font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:10px;">📝 吐槽内容 <span style="color:#DC2626;font-weight:700;">*</span></div>
+              <div style="min-height:100px;background:#f5f5f4;border-radius:10px;padding:12px;font-size:13px;color:#333;line-height:1.6;">水电验收时发现卫生间插座没做防水盒，厨房插座数量不够，工人说按图施工不关他的事。强烈建议大家水电交底时一定要逐个确认！</div>
+              <div style="text-align:right;font-size:10px;color:#bbb;margin-top:4px;">68/500</div>
+            </div>
+
+            <!-- 避坑建议 -->
+            <div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;">
+              <div style="font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:10px;">⚠️ 避坑建议 <span style="background:#FFFBEB;color:#D97706;font-size:10px;font-weight:600;padding:2px 8px;border-radius:6px;margin-left:4px;">推荐填写</span></div>
+              <div style="min-height:60px;background:#f5f5f4;border-radius:10px;padding:12px;font-size:13px;color:#78350F;line-height:1.5;">水电交底时一定要逐个确认插座位置和数量，卫生间插座必须要求防水盒</div>
+              <div style="text-align:right;font-size:10px;color:#bbb;margin-top:4px;">32/300</div>
+            </div>
+
+            <!-- 匿名开关 -->
+            <div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div style="font-size:13px;font-weight:600;color:#1a1a1a;">🔒 匿名发布</div>
+                <div style="font-size:11px;color:#999;margin-top:2px;">开启后显示"匿名用户"</div>
+              </div>
+              <div style="width:44px;height:26px;background:#3B82F6;border-radius:13px;position:relative;">
+                <div style="width:22px;height:22px;background:#fff;border-radius:50%;position:absolute;top:2px;right:2px;box-shadow:0 1px 3px rgba(0,0,0,0.1);"></div>
+              </div>
+            </div>
+
+            <!-- 提交按钮 -->
+            <div style="padding:16px 0 30px;">
+              <div style="width:100%;height:44px;background:linear-gradient(135deg,#FB923C,#F97316);color:#fff;font-size:15px;font-weight:600;border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(249,115,22,0.3);">发表吐槽</div>
+            </div>
+          </div>
+
+          <div style="text-align:center;font-size:12px;color:#A8A29E;position:absolute;bottom:8px;left:0;right:0;">创建时间：2026-06-23</div>
         </div>
       </div>
 

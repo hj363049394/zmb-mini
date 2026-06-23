@@ -1,20 +1,27 @@
+var stagesData = require('../../data/stages.js');
 const db = wx.cloud.database()
+
+// 坑类型标签定义（原6大分类降级为标签）
+var tagOptions = [
+  { key: 'material', name: '材料坑', icon: '🧱' },
+  { key: 'construction', name: '施工坑', icon: '⚙️' },
+  { key: 'design', name: '设计坑', icon: '📐' },
+  { key: 'contract', name: '合同坑', icon: '📝' },
+  { key: 'aftercare', name: '售后坑', icon: '🔧' },
+  { key: 'other', name: '其他', icon: '📌' }
+];
 
 Page({
   data: {
-    categories: [
-      { key: 'material', name: '材料坑' },
-      { key: 'construction', name: '施工坑' },
-      { key: 'design', name: '设计坑' },
-      { key: 'contract', name: '合同坑' },
-      { key: 'aftercare', name: '售后坑' },
-      { key: 'other', name: '其他' }
-    ],
-    stages: ['拆改', '水电', '瓦工', '木工', '油工', '安装'],
-    partialStages: ['局部拆除', '水电', '防水', '瓦工', '安装'],
-    luxuryStages: ['墙面翻新', '灯具更换', '卫浴更换', '软装'],
-    selectedCategory: '',
-    selectedStage: '',
+    // 阶段+子阶段
+    stages: [],           // 阶段列表（从stages.js获取）
+    currentStageIndex: -1, // 选中的阶段索引
+    subStages: [],        // 当前阶段的子阶段列表
+    selectedSubStage: '',  // 选中的子阶段名称
+    // 坑类型标签
+    tags: tagOptions,
+    selectedTag: '',      // 选中的标签key
+    // 表单
     content: '',
     contentLength: 0,
     advice: '',
@@ -25,24 +32,46 @@ Page({
   },
 
   onLoad: function() {
-    // 根据装修类型动态设置阶段选项
+    // 根据装修类型动态获取阶段配置
     var decorationType = wx.getStorageSync('decoration_type') || 'rough';
-    var stages = this.data.stages;
-    if (decorationType === 'partial') {
-      stages = this.data.partialStages;
-    } else if (decorationType === 'luxury') {
-      stages = this.data.luxuryStages;
-    }
-    this.setData({ stages: stages });
+    var stages = stagesData.getStages(decorationType);
+    // 只保留阶段名称和子阶段名称
+    var stageList = stages.map(function(stage) {
+      return {
+        name: stage.name,
+        icon: stage.icon,
+        subStages: stage.sub_stages.map(function(sub) {
+          return { name: sub.name, icon: sub.icon };
+        })
+      };
+    });
+    this.setData({ stages: stageList });
   },
 
-  selectCategory: function(e) {
-    this.setData({ selectedCategory: e.currentTarget.dataset.key })
-  },
-
+  // 选择阶段
   selectStage: function(e) {
-    var stage = e.currentTarget.dataset.stage
-    this.setData({ selectedStage: this.data.selectedStage === stage ? '' : stage })
+    var index = e.currentTarget.dataset.index;
+    if (index === this.data.currentStageIndex) return;
+    var stage = this.data.stages[index];
+    this.setData({
+      currentStageIndex: index,
+      subStages: stage.subStages,
+      selectedSubStage: ''  // 切换阶段时清空子阶段选择
+    });
+  },
+
+  // 选择子阶段
+  selectSubStage: function(e) {
+    var name = e.currentTarget.dataset.name;
+    this.setData({
+      selectedSubStage: this.data.selectedSubStage === name ? '' : name
+    });
+  },
+
+  // 选择坑类型标签
+  selectTag: function(e) {
+    var key = e.currentTarget.dataset.key;
+    this.setData({ selectedTag: this.data.selectedTag === key ? '' : key });
   },
 
   onContentInput: function(e) {
@@ -82,8 +111,16 @@ Page({
     var that = this
 
     // 校验
-    if (!that.data.selectedCategory) {
-      wx.showToast({ title: '请选择分类', icon: 'none' })
+    if (that.data.currentStageIndex < 0) {
+      wx.showToast({ title: '请选择阶段', icon: 'none' })
+      return
+    }
+    if (!that.data.selectedSubStage) {
+      wx.showToast({ title: '请选择子阶段', icon: 'none' })
+      return
+    }
+    if (!that.data.selectedTag) {
+      wx.showToast({ title: '请选择坑类型', icon: 'none' })
       return
     }
     if (!that.data.content || that.data.content.trim().length < 10) {
@@ -113,7 +150,6 @@ Page({
 
     checkPromise.then(function(checkResult) {
       if (checkResult && checkResult.code === 1) {
-        // 内容违规
         wx.showModal({
           title: '内容审核未通过',
           content: checkResult.msg || '内容包含违规信息，请修改后重新发布',
@@ -123,7 +159,7 @@ Page({
         return
       }
 
-      // 获取用户资料：优先本地，其次云端
+      // 获取用户资料
       var localProfile = wx.getStorageSync('userProfile') || {}
 
       var profilePromise
@@ -152,7 +188,7 @@ Page({
 
       return Promise.all([profilePromise, Promise.all(uploadPromises)])
     }).then(function(results) {
-      if (!results) return // 内容检测未通过时 results 为 undefined
+      if (!results) return
 
       var profileData = results[0]
       var fileIDs = results[1]
@@ -164,9 +200,14 @@ Page({
         avatarUrl = profileData.data[0].avatarUrl || ''
       }
 
+      // 获取阶段和子阶段名称
+      var stageName = that.data.stages[that.data.currentStageIndex].name
+      var subStageName = that.data.selectedSubStage
+
       var postData = {
-        category: that.data.selectedCategory,
-        stage: that.data.selectedStage,
+        stage: stageName,           // 一级分类（阶段）
+        subStage: subStageName,     // 二级分类（子阶段）
+        tag: that.data.selectedTag, // 坑类型标签
         content: that.data.content.trim(),
         advice: that.data.advice.trim(),
         images: fileIDs,
@@ -181,7 +222,7 @@ Page({
 
       return db.collection('tucao_posts').add({ data: postData })
     }).then(function() {
-      if (!arguments.length) return // 内容检测未通过
+      if (!arguments.length) return
       wx.showToast({ title: '发布成功', icon: 'success' })
       setTimeout(function() {
         wx.navigateBack()

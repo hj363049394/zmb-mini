@@ -42,7 +42,8 @@
   gap: 8px;
 }
 
-.form-tag {
+/* 阶段标签 */
+.stage-tag {
   padding: 8px 16px;
   border-radius: 20px;
   font-size: 13px;
@@ -53,27 +54,49 @@
   transition: all 0.2s;
 }
 
-.form-tag.active {
-  color: #D97706;
-  background: #FEF3C7;
-  border-color: #F59E0B;
+.stage-tag.active {
+  color: #fff;
+  background: #F97316;
+  border-color: #F97316;
   font-weight: 600;
+  box-shadow: 0 2px 8px rgba(249,115,22,0.25);
 }
 
-.stage-tag {
+/* 子阶段标签 */
+.sub-stage-tag {
   padding: 6px 14px;
-  border-radius: 20px;
+  border-radius: 16px;
   font-size: 12px;
   font-weight: 500;
   color: #666;
   background: #f5f5f4;
   border: 1.5px solid transparent;
+  transition: all 0.2s;
 }
 
-.stage-tag.active {
-  color: #3B82F6;
-  background: #EFF6FF;
-  border-color: #3B82F6;
+.sub-stage-tag.active {
+  color: #EA580C;
+  background: #FFF7ED;
+  border-color: #FDBA74;
+  font-weight: 600;
+}
+
+/* 坑类型标签 */
+.tag-option {
+  padding: 6px 14px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #666;
+  background: #f5f5f4;
+  border: 1.5px solid transparent;
+  transition: all 0.2s;
+}
+
+.tag-option.active {
+  color: #92400E;
+  background: #FEF3C7;
+  border-color: #F59E0B;
   font-weight: 600;
 }
 

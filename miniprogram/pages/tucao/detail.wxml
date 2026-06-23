@@ -13,8 +13,8 @@
         <text class="post-time">{{post.timeAgo}}</text>
       </view>
       <view class="post-tags">
-        <text class="tag cat-tag">{{post.categoryName}}</text>
-        <text class="tag stg-tag" wx:if="{{post.stage}}">{{post.stage}}</text>
+        <text class="tag stg-tag" wx:if="{{post.subStageName}}">{{post.subStageName}}</text>
+        <text class="tag cat-tag">{{post.tagName}}</text>
       </view>
     </view>
 

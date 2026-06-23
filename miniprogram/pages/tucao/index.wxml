@@ -5,13 +5,43 @@
     <text class="header-sub">你的血泪经验，就是别人的护身符</text>
   </view>
 
-  <!-- 分类筛选Tab -->
-  <scroll-view class="category-scroll" scroll-x enable-flex>
-    <view class="category-list">
+  <!-- 阶段筛选Tab -->
+  <scroll-view class="stage-scroll" scroll-x enable-flex>
+    <view class="stage-list">
       <view
-        class="category-tab {{currentCategory === item.key ? 'active' : ''}}"
-        wx:for="{{categories}}" wx:key="key"
-        data-key="{{item.key}}" bindtap="switchCategory">
+        class="stage-tab {{currentStageIndex === -1 ? 'active' : ''}}"
+        data-index="{{-1}}" bindtap="switchStage">
+        全部
+      </view>
+      <view
+        class="stage-tab {{currentStageIndex === index ? 'active' : ''}}"
+        wx:for="{{stages}}" wx:key="name"
+        data-index="{{index}}" bindtap="switchStage">
+        {{item.name}}
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 子阶段标签行 -->
+  <scroll-view class="sub-stage-scroll" scroll-x enable-flex wx:if="{{subStages.length > 0}}">
+    <view class="sub-stage-list">
+      <view
+        class="sub-stage-tab {{currentSubStage === item.name ? 'active' : ''}}"
+        wx:for="{{subStages}}" wx:key="name"
+        data-name="{{item.name}}" bindtap="switchSubStage">
+        {{item.name}}
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 坑类型标签行 -->
+  <scroll-view class="tag-scroll" scroll-x enable-flex>
+    <view class="tag-list-row">
+      <text class="tag-label">🏷️</text>
+      <view
+        class="tag-tab {{currentTag === item.key ? 'active' : ''}}"
+        wx:for="{{tags}}" wx:key="key"
+        data-key="{{item.key}}" bindtap="switchTag">
         {{item.name}}
       </view>
     </view>
@@ -38,8 +68,8 @@
           <text class="post-time">{{item.timeAgo}}</text>
         </view>
         <view class="post-tags">
-          <text class="tag category-tag">{{item.categoryName}}</text>
-          <text class="tag stage-tag" wx:if="{{item.stage}}">{{item.stage}}</text>
+          <text class="tag sub-stage-tag" wx:if="{{item.subStageName}}">{{item.subStageName}}</text>
+          <text class="tag category-tag">{{item.tagName}}</text>
         </view>
       </view>
 
