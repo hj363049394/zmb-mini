@@ -39,7 +39,7 @@ exports.main = async (event, context) => {
 async function addRecord(openid, event) {
   try {
     await ensureCollection("bookkeeping");
-    const { amount, category, trade, date, note, stage, images } = event;
+    const { amount, category, trade, date, note, stage, images, sfItemId } = event;
     const res = await db.collection("bookkeeping").add({
       data: {
         openid,
@@ -50,6 +50,7 @@ async function addRecord(openid, event) {
         note: note || "",
         stage: stage || "",
         images: images || [],
+        sfItemId: sfItemId || "",
         brand: "",
         unit_price: 0,
         unit: "",

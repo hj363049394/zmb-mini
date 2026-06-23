@@ -273,6 +273,15 @@ Page({
     });
   },
 
+  onShow: function() {
+    // 从记账页返回时刷新软装清单花费数据
+    if (this.data.isSoftFurnishing) {
+      var sfCategories = sfData.getCategoriesWithSpending();
+      var sfProgress = sfData.getProgress();
+      this.setData({ sfCategories: sfCategories, sfProgress: sfProgress });
+    }
+  },
+
   _calcDayCount: function() {
     var startDate = wx.getStorageSync('progress_start_date');
     if (startDate) {

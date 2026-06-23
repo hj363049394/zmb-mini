@@ -148,6 +148,12 @@ App({
     if (globalData.prep_completed_items) {
       wx.setStorageSync("prep_completed_items", globalData.prep_completed_items);
     }
+    if (globalData.sf_completed_items) {
+      wx.setStorageSync("sf_completed_items", globalData.sf_completed_items);
+    }
+    if (globalData.sf_custom_items) {
+      wx.setStorageSync("sf_custom_items", globalData.sf_custom_items);
+    }
 
     // 写入各类型数据
     var types = ["rough", "second", "partial", "luxury"];
@@ -222,7 +228,9 @@ App({
       currentStageIndex: wx.getStorageSync("currentStageIndex") || 0,
       currentSubIndex: wx.getStorageSync("currentSubIndex") || 0,
       progress_start_date: wx.getStorageSync("progress_start_date") || "",
-      prep_completed_items: wx.getStorageSync("prep_completed_items") || []
+      prep_completed_items: wx.getStorageSync("prep_completed_items") || [],
+      sf_completed_items: wx.getStorageSync("sf_completed_items") || [],
+      sf_custom_items: wx.getStorageSync("sf_custom_items") || {}
     };
 
     var typeData = {};
