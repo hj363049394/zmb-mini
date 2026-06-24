@@ -130,8 +130,8 @@
             </view>
           </view>
 
-          <!-- 子阶段（仅当前阶段展开） -->
-          <view class="tl-card-subs" wx:if="{{item.subStages.length > 0 && item.status !== 'pending'}}">
+          <!-- 子阶段（全部展示，用户随时可点击开始） -->
+          <view class="tl-card-subs" wx:if="{{item.subStages.length > 0}}">
             <view class="tl-sub {{sub.status}}"
                   wx:for="{{item.subStages}}" wx:for-item="sub" wx:key="id"
                   data-stage-id="{{item.id}}"
@@ -144,11 +144,6 @@
               </text>
               <text class="tl-sub-arrow">›</text>
             </view>
-          </view>
-
-          <!-- 待开始阶段：点击展开提示 -->
-          <view class="tl-card-hint" wx:elif="{{item.subStages.length > 0}}">
-            <text>{{item.subStages.length}}个子阶段待解锁</text>
           </view>
         </view>
       </view>
