@@ -120,16 +120,17 @@
 
         <!-- 阶段卡片 -->
         <view class="tl-card {{item.status}}">
-          <view class="tl-card-header">
+          <view class="tl-card-header" data-stage-id="{{item.id}}" catchtap="toggleStageExpand">
             <view class="tl-card-icon">{{item.icon}}</view>
             <view class="tl-card-info">
               <text class="tl-card-name">{{item.name}}</text>
             </view>
             <view class="tl-card-badge {{item.status}}">{{item.status === 'done' ? '已完成' : item.status === 'current' ? '进行中' : '待开始'}}</view>
+            <text class="tl-card-toggle {{expandedStages[item.id] ? 'expanded' : ''}}">›</text>
           </view>
 
-          <!-- 子阶段（全部展示，用户随时可点击开始） -->
-          <view class="tl-card-subs" wx:if="{{item.subStages.length > 0}}">
+          <!-- 子阶段（可展开收起） -->
+          <view class="tl-card-subs" wx:if="{{item.subStages.length > 0 && expandedStages[item.id]}}">
             <view class="tl-sub {{sub.status}}"
                   wx:for="{{item.subStages}}" wx:for-item="sub" wx:key="id"
                   data-stage-id="{{item.id}}"

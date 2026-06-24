@@ -24,7 +24,9 @@ Page({
     // 工期
     stageEstimatedDays: 0,
     stageElapsedDays: 0,
-    stageWarning: false
+    stageWarning: false,
+    // 阶段展开状态：{ stageId: true/false }
+    expandedStages: {}
   },
 
   onLoad: function() {
@@ -199,6 +201,14 @@ Page({
       prepPercent = Math.round(prepCompletedCount / prepTotalCount * 100);
     }
 
+    // 智能默认展开：进行中阶段展开，其他收起；仅首次初始化时设置
+    var expandedStages = this.data.expandedStages || {};
+    if (Object.keys(expandedStages).length === 0) {
+      timelineStages.forEach(function(stage) {
+        expandedStages[stage.id] = (stage.status === 'current');
+      });
+    }
+
     this.setData({
       decorationType: type,
       typeName: typeItem ? typeItem.name : '',
@@ -213,7 +223,8 @@ Page({
       prepSubStages: prepSubStages,
       prepCompletedCount: prepCompletedCount,
       prepTotalCount: prepTotalCount,
-      prepPercent: prepPercent
+      prepPercent: prepPercent,
+      expandedStages: expandedStages
     });
   },
 
@@ -259,6 +270,14 @@ Page({
     var stageId = e.currentTarget.dataset.stageId;
     var subId = e.currentTarget.dataset.subId;
     wx.navigateTo({ url: '/pages/progress/detail?stageId=' + stageId + '&subId=' + subId });
+  },
+
+  // 点击阶段头部 → 切换展开/收起
+  toggleStageExpand: function(e) {
+    var stageId = e.currentTarget.dataset.stageId;
+    var expandedStages = this.data.expandedStages || {};
+    expandedStages[stageId] = !expandedStages[stageId];
+    this.setData({ expandedStages: expandedStages });
   },
 
   // 点击阶段标题 → 跳转该阶段第一个子阶段
