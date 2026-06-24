@@ -638,6 +638,11 @@ body {
       <span class="nav-dot" style="background:#059669;"></span>
       <span>验收清单首页</span>
     </div>
+    <div class="nav-divider">交互流程</div>
+    <div class="nav-item" onclick="switchPage(5)">
+      <span class="nav-dot" style="background:#3B82F6;"></span>
+      <span>启动子阶段流程</span>
+    </div>
     <div class="nav-divider">对比</div>
     <div class="nav-item" onclick="switchPage(4)">
       <span class="nav-dot" style="background:#E11D48;"></span>
@@ -972,6 +977,204 @@ body {
                     <span style="font-size:13px;color:#D97706;flex:1;">强弱电间距≥30cm（待确认）</span>
                     <span style="font-size:10px;color:#D97706;font-weight:600;">待验收</span>
                   </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 5: 启动子阶段流程 -->
+  <div class="page" id="page5">
+    <div class="phone-panel">
+      <!-- Step 1: 进度首页 - 点击待开始子阶段 -->
+      <div class="phone-wrapper">
+        <div class="phone-wrapper-label" style="color:#3B82F6;">Step 1 · 点击"防水"</div>
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="status-bar">
+              <span>9:41</span>
+              <div class="status-icons">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 12h2V7H1v5zm4 0h2V4H5v8zm4 0h2V1H9v11zm4 0h2V5h-2v7z"/></svg>
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2C5.2 2 2.8 3.3 1.3 5.3l1.2.9C3.8 4.3 5.8 3.2 8 3.2s4.2 1.1 5.5 3l1.2-.9C13.2 3.3 10.8 2 8 2zm0 3.2c-1.8 0-3.4.8-4.5 2.1l1.2.9c.8-1 2-1.6 3.3-1.6s2.5.6 3.3 1.6l1.2-.9C11.4 6 9.8 5.2 8 5.2zm0 3.2c-1 0-1.9.5-2.5 1.2L8 12.5l2.5-2.9C9.9 8.9 9 8.4 8 8.4z"/></svg>
+                <svg viewBox="0 0 20 12" fill="currentColor"><rect x="0" y="1" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="2" y="3" width="10" height="6" rx="1" fill="currentColor"/><rect x="17" y="4" width="2" height="4" rx="1" fill="currentColor"/></svg>
+              </div>
+            </div>
+            <div class="progress-topbar">
+              <span class="progress-topbar-title">装修进度</span>
+              <span class="progress-topbar-type">毛坯房装修</span>
+            </div>
+            <div class="status-strip">
+              <div class="status-strip-day">
+                <div class="status-strip-day-num">45</div>
+                <div class="status-strip-day-label">已开工/天</div>
+              </div>
+              <div class="status-strip-divider"></div>
+              <div class="status-strip-info">
+                <div class="status-strip-row">
+                  <span class="status-strip-dot amber"></span>
+                  <span>2个阶段进行中</span>
+                  <span class="status-strip-pct" style="margin-left:auto;">52%</span>
+                </div>
+                <div class="status-strip-progress">
+                  <div class="status-strip-progress-fill" style="width:52%;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="timeline-section">
+              <div class="timeline-stage">
+                <div class="stage-header current">
+                  <div class="stage-icon">🏗️</div>
+                  <div class="stage-info">
+                    <div class="stage-name">基础工程</div>
+                    <div class="stage-meta">工期 45天 · 已用 21天</div>
+                  </div>
+                  <span class="stage-badge current">进行中</span>
+                </div>
+                <div class="sub-items">
+                  <div class="sub-item done"><div class="sub-item-dot done"></div><span class="sub-item-name">拆改</span><span class="sub-item-status done">完成</span><span class="sub-item-arrow">›</span></div>
+                  <div class="sub-item in_progress" style="background:#FFFBEB;border-radius:8px;"><div class="sub-item-dot in_progress"></div><span class="sub-item-name">水电</span><span class="sub-item-status in_progress">进行中</span><span class="sub-item-arrow">›</span></div>
+                  <div class="sub-item in_progress" style="background:#FFFBEB;border-radius:8px;"><div class="sub-item-dot in_progress"></div><span class="sub-item-name">封窗</span><span class="sub-item-status in_progress">进行中</span><span class="sub-item-arrow">›</span></div>
+                  <!-- 点击防水 -->
+                  <div class="sub-item pending" style="background:rgba(59,130,246,0.06);border-radius:8px;border:1.5px dashed #93C5FD;cursor:pointer;">
+                    <div class="sub-item-dot pending" style="background:#3B82F6;box-shadow:0 0 0 3px #DBEAFE;"></div>
+                    <span class="sub-item-name" style="color:#3B82F6;font-weight:600;">防水</span>
+                    <span class="sub-item-status" style="background:#DBEAFE;color:#3B82F6;">点击开始 →</span>
+                    <span class="sub-item-arrow" style="color:#3B82F6;">›</span>
+                  </div>
+                  <div class="sub-item pending"><div class="sub-item-dot pending"></div><span class="sub-item-name">瓦工</span><span class="sub-item-status pending">待开始</span><span class="sub-item-arrow">›</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Arrow -->
+      <div style="display:flex;align-items:center;font-size:28px;color:#3B82F6;font-weight:800;">→</div>
+
+      <!-- Step 2: 详情页 - 开始施工按钮 -->
+      <div class="phone-wrapper">
+        <div class="phone-wrapper-label" style="color:#3B82F6;">Step 2 · 详情页"开始施工"</div>
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="status-bar">
+              <span>9:41</span>
+              <div class="status-icons">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 12h2V7H1v5zm4 0h2V4H5v8zm4 0h2V1H9v11zm4 0h2V5h-2v7z"/></svg>
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2C5.2 2 2.8 3.3 1.3 5.3l1.2.9C3.8 4.3 5.8 3.2 8 3.2s4.2 1.1 5.5 3l1.2-.9C13.2 3.3 10.8 2 8 2zm0 3.2c-1.8 0-3.4.8-4.5 2.1l1.2.9c.8-1 2-1.6 3.3-1.6s2.5.6 3.3 1.6l1.2-.9C11.4 6 9.8 5.2 8 5.2zm0 3.2c-1 0-1.9.5-2.5 1.2L8 12.5l2.5-2.9C9.9 8.9 9 8.4 8 8.4z"/></svg>
+                <svg viewBox="0 0 20 12" fill="currentColor"><rect x="0" y="1" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="2" y="3" width="10" height="6" rx="1" fill="currentColor"/><rect x="17" y="4" width="2" height="4" rx="1" fill="currentColor"/></svg>
+              </div>
+            </div>
+            <div class="detail-nav">
+              <span class="detail-nav-back">←</span>
+              <span class="detail-nav-title">防水</span>
+              <span style="margin-left:auto;font-size:10px;font-weight:600;padding:3px 10px;border-radius:20px;background:#F5F3F0;color:#A8A29E;">待开始</span>
+            </div>
+            <div class="detail-content">
+              <!-- 状态提示 -->
+              <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;">
+                <span style="font-size:20px;">💡</span>
+                <div style="font-size:12px;color:#1E40AF;line-height:1.5;">该阶段尚未开始，确认施工条件就绪后点击下方按钮启动</div>
+              </div>
+
+              <!-- 前置条件检查 -->
+              <div class="detail-card">
+                <div class="detail-card-title">
+                  <span class="detail-card-title-icon">🔗</span> 前置依赖
+                </div>
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#059669;">
+                    <span>✅</span> 水电 — 已完成
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#78716C;">
+                    <span>○</span> 拆改 — 已完成（无依赖）
+                  </div>
+                </div>
+              </div>
+
+              <!-- What to do (preview) -->
+              <div class="detail-card">
+                <div class="detail-card-title">
+                  <span class="detail-card-title-icon">📋</span> 该做什么
+                </div>
+                <div class="detail-card-item">卫生间地面清理</div>
+                <div class="detail-card-item">涂刷防水涂料2-3遍</div>
+                <div class="detail-card-item">门口做挡水条</div>
+                <div class="detail-card-item">闭水试验48小时</div>
+              </div>
+
+              <!-- START BUTTON — the key action -->
+              <div style="background:linear-gradient(135deg,#D97706,#F59E0B);border-radius:14px;padding:16px;text-align:center;color:#fff;font-size:15px;font-weight:700;box-shadow:0 4px 16px rgba(217,119,6,0.25);cursor:pointer;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:8px;">
+                <span style="font-size:20px;">▶</span> 开始施工
+              </div>
+              <div style="text-align:center;font-size:10px;color:#A8A29E;margin-bottom:16px;">点击后"防水"将进入进行中状态</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Arrow -->
+      <div style="display:flex;align-items:center;font-size:28px;color:#059669;font-weight:800;">→</div>
+
+      <!-- Step 3: 回到首页 - 防水已变为进行中 -->
+      <div class="phone-wrapper">
+        <div class="phone-wrapper-label" style="color:#059669;">Step 3 · 防水变为"进行中"</div>
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="status-bar">
+              <span>9:41</span>
+              <div class="status-icons">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 12h2V7H1v5zm4 0h2V4H5v8zm4 0h2V1H9v11zm4 0h2V5h-2v7z"/></svg>
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2C5.2 2 2.8 3.3 1.3 5.3l1.2.9C3.8 4.3 5.8 3.2 8 3.2s4.2 1.1 5.5 3l1.2-.9C13.2 3.3 10.8 2 8 2zm0 3.2c-1.8 0-3.4.8-4.5 2.1l1.2.9c.8-1 2-1.6 3.3-1.6s2.5.6 3.3 1.6l1.2-.9C11.4 6 9.8 5.2 8 5.2zm0 3.2c-1 0-1.9.5-2.5 1.2L8 12.5l2.5-2.9C9.9 8.9 9 8.4 8 8.4z"/></svg>
+                <svg viewBox="0 0 20 12" fill="currentColor"><rect x="0" y="1" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="2" y="3" width="10" height="6" rx="1" fill="currentColor"/><rect x="17" y="4" width="2" height="4" rx="1" fill="currentColor"/></svg>
+              </div>
+            </div>
+            <div class="progress-topbar">
+              <span class="progress-topbar-title">装修进度</span>
+              <span class="progress-topbar-type">毛坯房装修</span>
+            </div>
+            <div class="status-strip">
+              <div class="status-strip-day">
+                <div class="status-strip-day-num">45</div>
+                <div class="status-strip-day-label">已开工/天</div>
+              </div>
+              <div class="status-strip-divider"></div>
+              <div class="status-strip-info">
+                <div class="status-strip-row">
+                  <span class="status-strip-dot amber"></span>
+                  <span>3个子阶段进行中</span>
+                  <span class="status-strip-pct" style="margin-left:auto;">55%</span>
+                </div>
+                <div class="status-strip-progress">
+                  <div class="status-strip-progress-fill" style="width:55%;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="timeline-section">
+              <div class="timeline-stage">
+                <div class="stage-header current">
+                  <div class="stage-icon">🏗️</div>
+                  <div class="stage-info">
+                    <div class="stage-name">基础工程</div>
+                    <div class="stage-meta">工期 45天 · 已用 21天</div>
+                  </div>
+                  <span class="stage-badge current">进行中</span>
+                </div>
+                <div class="sub-items">
+                  <div class="sub-item done"><div class="sub-item-dot done"></div><span class="sub-item-name">拆改</span><span class="sub-item-status done">完成</span><span class="sub-item-arrow">›</span></div>
+                  <div class="sub-item in_progress" style="background:#FFFBEB;border-radius:8px;"><div class="sub-item-dot in_progress"></div><span class="sub-item-name">水电</span><span class="sub-item-status in_progress">进行中</span><span class="sub-item-arrow">›</span></div>
+                  <div class="sub-item in_progress" style="background:#FFFBEB;border-radius:8px;"><div class="sub-item-dot in_progress"></div><span class="sub-item-name">封窗</span><span class="sub-item-status in_progress">进行中</span><span class="sub-item-arrow">›</span></div>
+                  <!-- 防水现在也是进行中 -->
+                  <div class="sub-item in_progress" style="background:#FFFBEB;border-radius:8px;">
+                    <div class="sub-item-dot in_progress"></div>
+                    <span class="sub-item-name">防水</span>
+                    <span class="sub-item-status in_progress" style="background:#D1FAE5;color:#059669;">刚启动</span>
+                    <span class="sub-item-arrow">›</span>
+                  </div>
+                  <div class="sub-item pending"><div class="sub-item-dot pending"></div><span class="sub-item-name">瓦工</span><span class="sub-item-status pending">待开始</span><span class="sub-item-arrow">›</span></div>
                 </div>
               </div>
             </div>
