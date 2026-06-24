@@ -103,14 +103,29 @@ Page({
 
   checkAdmin: function() {
     var that = this
+
+    // 先尝试从globalData获取openid
     var openid = getApp().globalData.openid || ''
-    if (!openid || openid === 'local_dev_user') return
+
+    // 如果是local_dev_user或为空，通过云函数获取真实openid
+    if (!openid || openid === 'local_dev_user') {
+      wx.cloud.callFunction({
+        name: 'productTucao',
+        data: { action: 'checkAdmin' }
+      }).then(function(res) {
+        if (res.result && res.result.code === 0) {
+          that.setData({ isAdmin: res.result.isAdmin })
+        }
+      }).catch(function(err) {
+        console.log('管理员检查失败:', err)
+      })
+      return
+    }
 
     db.collection('config').doc('admin_config').get().then(res => {
       var adminOpenids = res.data.adminOpenids || []
       that.setData({ isAdmin: adminOpenids.indexOf(openid) !== -1 })
     }).catch(err => {
-      // config记录不存在，非管理员
       console.log('非管理员或配置不存在')
     })
   },
