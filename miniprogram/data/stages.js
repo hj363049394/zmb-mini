@@ -56,7 +56,10 @@ module.exports = {
         { id: 'sub_sd', name: '水电', icon: '💡', optional: false },
         { id: 'sub_fc', name: '封窗', icon: '🪟', optional: false, desc: '阳台封闭/换窗，水电后防水前完成' },
         { id: 'sub_fs', name: '防水', icon: '🚿', optional: false },
-        { id: 'sub_wg', name: '瓦工', icon: '🧱', optional: false }
+        { id: 'sub_blg', name: '包立管', icon: '🔇', optional: false, desc: '下水管隔音包管，瓦工贴砖前完成' },
+        { id: 'sub_wg', name: '瓦工', icon: '🧱', optional: false },
+        { id: 'sub_cts', name: '窗台石门槛石', icon: '🪨', optional: false, desc: '瓦工贴砖时同步安装' },
+        { id: 'sub_mf', name: '美缝', icon: '✨', optional: false, desc: '瓦工后木工前，水泥干透后施工' }
       ]
     },
     {
@@ -77,7 +80,9 @@ module.exports = {
       order: 4,
       estimatedDays: 30,
       sub_stages: [
+        { id: 'sub_cwd', name: '厨卫吊顶', icon: '🔲', optional: false, desc: '铝扣板/集成吊顶安装' },
         { id: 'sub_cg', name: '橱柜安装', icon: '🗄️', optional: false },
+        { id: 'sub_dzg', name: '定制家具安装', icon: '🚪', optional: true, desc: '衣柜/鞋柜/电视柜等定制柜体' },
         { id: 'sub_men', name: '木门安装', icon: '🚪', optional: false },
         { id: 'sub_db', name: '地板安装', icon: '🪵', optional: false },
         { id: 'sub_kg', name: '开关插座安装', icon: '🔌', optional: false },
@@ -125,7 +130,10 @@ module.exports = {
         { id: 'sub_p_cc', name: '局部拆除', icon: '🔨', optional: true, desc: '如需拆除原有瓷砖/洁具等' },
         { id: 'sub_sd', name: '水电', icon: '💡', optional: false, desc: '局部水电改造，点位调整' },
         { id: 'sub_fs', name: '防水', icon: '🚿', optional: false, desc: '卫生间/厨房防水必做' },
-        { id: 'sub_wg', name: '瓦工', icon: '🧱', optional: false, desc: '局部贴砖' }
+        { id: 'sub_blg', name: '包立管', icon: '🔇', optional: false, desc: '下水管隔音包管' },
+        { id: 'sub_wg', name: '瓦工', icon: '🧱', optional: false, desc: '局部贴砖' },
+        { id: 'sub_cts', name: '窗台石门槛石', icon: '🪨', optional: true, desc: '如需更换窗台石/门槛石' },
+        { id: 'sub_mf', name: '美缝', icon: '✨', optional: false, desc: '贴砖后水泥干透施工' }
       ]
     },
     {
@@ -135,7 +143,9 @@ module.exports = {
       order: 3,
       estimatedDays: 10,
       sub_stages: [
+        { id: 'sub_cwd', name: '厨卫吊顶', icon: '🔲', optional: true, desc: '厨房/卫生间吊顶更换' },
         { id: 'sub_cg', name: '橱柜安装', icon: '🗄️', optional: true, desc: '厨房翻新时必选' },
+        { id: 'sub_dzg', name: '定制家具安装', icon: '🚪', optional: true, desc: '定制柜体安装' },
         { id: 'sub_wy', name: '卫浴安装', icon: '🚿', optional: true, desc: '卫生间翻新时必选' },
         { id: 'sub_dj', name: '灯具安装', icon: '💡', optional: true },
         { id: 'sub_cl', name: '窗帘安装', icon: '🪟', optional: true },

@@ -69,14 +69,41 @@ module.exports = {
       hasChecklist: true,
       itemCount: 10
     },
+    // 包立管
+    {
+      trade: '包立管',
+      subId: 'sub_blg',
+      stageIndex: 1,
+      subIndex: 4,
+      hasChecklist: false,
+      note: '下水管隔音包管，瓦工贴砖前完成'
+    },
     // 瓦工
     {
       trade: '瓦工',
       subId: 'sub_wg',
       stageIndex: 1,
-      subIndex: 4,
+      subIndex: 5,
       hasChecklist: true,
       itemCount: 12
+    },
+    // 窗台石门槛石
+    {
+      trade: '窗台石门槛石',
+      subId: 'sub_cts',
+      stageIndex: 1,
+      subIndex: 6,
+      hasChecklist: false,
+      note: '瓦工贴砖时同步安装'
+    },
+    // 美缝
+    {
+      trade: '美缝',
+      subId: 'sub_mf',
+      stageIndex: 1,
+      subIndex: 7,
+      hasChecklist: false,
+      note: '瓦工后木工前，水泥干透后施工'
     },
 
     // ===== Stage3 面子工程 (stageIndex: 2) =====
@@ -102,22 +129,40 @@ module.exports = {
     },
 
     // ===== Stage4 安装工程 (stageIndex: 3) =====
+    // 厨卫吊顶
+    {
+      trade: '厨卫吊顶',
+      subId: 'sub_cwd',
+      stageIndex: 3,
+      subIndex: 0,
+      hasChecklist: false,
+      note: '铝扣板/集成吊顶安装'
+    },
     // 橱柜安装
     {
       trade: '橱柜安装',
       subId: 'sub_cg',
       stageIndex: 3,
-      subIndex: 0,
+      subIndex: 1,
       hasChecklist: true,
       itemCount: 3,
       note: '从原聚合"安装"拆分'
+    },
+    // 定制家具安装
+    {
+      trade: '定制家具安装',
+      subId: 'sub_dzg',
+      stageIndex: 3,
+      subIndex: 2,
+      hasChecklist: false,
+      note: '衣柜/鞋柜/电视柜等定制柜体'
     },
     // 木门安装
     {
       trade: '木门安装',
       subId: 'sub_men',
       stageIndex: 3,
-      subIndex: 1,
+      subIndex: 3,
       hasChecklist: true,
       itemCount: 2,
       note: '从原聚合"安装"拆分'
@@ -127,7 +172,7 @@ module.exports = {
       trade: '地板安装',
       subId: 'sub_db',
       stageIndex: 3,
-      subIndex: 2,
+      subIndex: 4,
       hasChecklist: true,
       itemCount: 2,
       note: '从原聚合"安装"拆分'
@@ -137,7 +182,7 @@ module.exports = {
       trade: '开关插座安装',
       subId: 'sub_kg',
       stageIndex: 3,
-      subIndex: 3,
+      subIndex: 5,
       hasChecklist: true,
       itemCount: 2,
       note: '从原聚合"安装"拆分'
@@ -147,7 +192,7 @@ module.exports = {
       trade: '灯具安装',
       subId: 'sub_dj',
       stageIndex: 3,
-      subIndex: 4,
+      subIndex: 6,
       hasChecklist: true,
       itemCount: 1,
       note: '从原聚合"安装"拆分'
@@ -157,7 +202,7 @@ module.exports = {
       trade: '卫浴安装',
       subId: 'sub_wy',
       stageIndex: 3,
-      subIndex: 5,
+      subIndex: 7,
       hasChecklist: true,
       itemCount: 3,
       note: '从原聚合"安装"拆分'
@@ -167,7 +212,7 @@ module.exports = {
       trade: '窗帘安装',
       subId: 'sub_cl',
       stageIndex: 3,
-      subIndex: 6,
+      subIndex: 8,
       hasChecklist: true,
       itemCount: 1,
       note: '从原聚合"安装"拆分'
@@ -302,10 +347,10 @@ module.exports = {
 
       // 局部装修/精装房：隐藏不适用的通用工种
       if (decorationType === 'partial') {
-        var partialHidden = ['前期准备', '拆改', '封窗', '木工', '油漆', '木门安装', '地板安装', '开关插座安装', '通风', '软装'];
+        var partialHidden = ['前期准备', '拆改', '封窗', '木工', '油漆', '木门安装', '地板安装', '开关插座安装', '通风', '软装', '厨卫吊顶', '定制家具安装'];
         if (partialHidden.indexOf(trade) !== -1) { states[trade] = 'hidden'; continue; }
       } else if (decorationType === 'luxury') {
-        var luxuryHidden = ['前期准备', '拆改', '水电', '封窗', '防水', '瓦工', '木工', '油漆', '橱柜安装', '木门安装', '地板安装', '开关插座安装', '通风', '软装'];
+        var luxuryHidden = ['前期准备', '拆改', '水电', '封窗', '防水', '瓦工', '木工', '油漆', '橱柜安装', '木门安装', '地板安装', '开关插座安装', '通风', '软装', '包立管', '窗台石门槛石', '美缝', '厨卫吊顶', '定制家具安装'];
         if (luxuryHidden.indexOf(trade) !== -1) { states[trade] = 'hidden'; continue; }
       }
 
@@ -400,14 +445,14 @@ module.exports = {
       // 局部装修/精装房：隐藏不适用的通用工种
       if (decorationType === 'partial') {
         // 局部装修不显示的工种
-        var partialHidden = ['前期准备', '拆改', '封窗', '木工', '油漆', '木门安装', '地板安装', '开关插座安装', '通风', '软装'];
+        var partialHidden = ['前期准备', '拆改', '封窗', '木工', '油漆', '木门安装', '地板安装', '开关插座安装', '通风', '软装', '厨卫吊顶', '定制家具安装'];
         if (partialHidden.indexOf(trade) !== -1) {
           states[trade] = 'hidden';
           continue;
         }
       } else if (decorationType === 'luxury') {
         // 精装房不显示的工种
-        var luxuryHidden = ['前期准备', '拆改', '水电', '封窗', '防水', '瓦工', '木工', '油漆', '橱柜安装', '木门安装', '地板安装', '开关插座安装', '通风', '软装'];
+        var luxuryHidden = ['前期准备', '拆改', '水电', '封窗', '防水', '瓦工', '木工', '油漆', '橱柜安装', '木门安装', '地板安装', '开关插座安装', '通风', '软装', '包立管', '窗台石门槛石', '美缝', '厨卫吊顶', '定制家具安装'];
         if (luxuryHidden.indexOf(trade) !== -1) {
           states[trade] = 'hidden';
           continue;
@@ -475,8 +520,8 @@ module.exports = {
   getAvailableTrades: function(decorationType) {
     var result = [];
     // 局部装修/精装房模式下不适用的通用工种
-    var partialHidden = ['前期准备', '拆改', '封窗', '木工', '油漆', '木门安装', '地板安装', '开关插座安装', '通风', '软装'];
-    var luxuryHidden = ['前期准备', '拆改', '水电', '封窗', '防水', '瓦工', '木工', '油漆', '橱柜安装', '木门安装', '地板安装', '开关插座安装', '通风', '软装'];
+    var partialHidden = ['前期准备', '拆改', '封窗', '木工', '油漆', '木门安装', '地板安装', '开关插座安装', '通风', '软装', '厨卫吊顶', '定制家具安装'];
+    var luxuryHidden = ['前期准备', '拆改', '水电', '封窗', '防水', '瓦工', '木工', '油漆', '橱柜安装', '木门安装', '地板安装', '开关插座安装', '通风', '软装', '包立管', '窗台石门槛石', '美缝', '厨卫吊顶', '定制家具安装'];
 
     for (var i = 0; i < this.map.length; i++) {
       var item = this.map[i];
