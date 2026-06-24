@@ -20,7 +20,7 @@
   <!-- ========== 装修吐槽内容 ========== -->
   <block wx:if="{{activeTab === 'renovation'}}">
     <!-- 阶段筛选Tab -->
-    <scroll-view class="stage-scroll" scroll-x enable-flex>
+    <scroll-view class="stage-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
       <view class="stage-list">
         <view
           class="stage-tab {{currentStageIndex === -1 ? 'active' : ''}}"
@@ -37,7 +37,7 @@
     </scroll-view>
 
     <!-- 子阶段标签行 -->
-    <scroll-view class="sub-stage-scroll" scroll-x enable-flex wx:if="{{subStages.length > 0}}">
+    <scroll-view class="sub-stage-scroll" scroll-x enable-flex show-scrollbar="{{false}}" wx:if="{{subStages.length > 0}}">
       <view class="sub-stage-list">
         <view
           class="sub-stage-tab {{currentSubStage === item.name ? 'active' : ''}}"
@@ -49,7 +49,7 @@
     </scroll-view>
 
     <!-- 坑类型标签行 -->
-    <scroll-view class="tag-scroll" scroll-x enable-flex>
+    <scroll-view class="tag-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
       <view class="tag-list-row">
         <text class="tag-label">🏷️</text>
         <view
