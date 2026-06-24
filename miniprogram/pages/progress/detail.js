@@ -342,7 +342,24 @@ Page({
     });
   },
 
-  // 更新子阶段状态并持久化
+  // 取消开始：in_progress → pending
+  onCancelSubStage: function() {
+    var that = this;
+    wx.showModal({
+      title: '确认取消',
+      content: '确定取消"' + that.data.subStage.name + '"的进行中状态？',
+      confirmColor: '#EF4444',
+      success: function(res) {
+        if (res.confirm) {
+          that._updateSubStageStatus('pending');
+          that.setData({ status: 'pending', dayCount: 0 });
+          wx.showToast({ title: '已取消', icon: 'success' });
+        }
+      }
+    });
+  },
+
+  // 更新子阶段状态并持久化（同步云端）
   _updateSubStageStatus: function(newStatus) {
     var prefix = (wx.getStorageSync('decoration_type') || 'rough') + '_';
     var subStageStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};

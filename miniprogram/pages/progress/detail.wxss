@@ -198,13 +198,17 @@
 .btn-check {
   width: 100%;
   height: 48px;
-  line-height: 48px;
+  line-height: 1;
   background: #FF6B35;
   color: #fff;
   font-size: 16px;
   font-weight: 600;
   border-radius: 12px;
   border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
 }
 
 .btn-check::after {
@@ -215,7 +219,7 @@
 .btn-start {
   width: 100%;
   height: 48px;
-  line-height: 48px;
+  line-height: 1;
   background: linear-gradient(135deg, #D97706, #F59E0B);
   color: #fff;
   font-size: 16px;
@@ -223,6 +227,10 @@
   border-radius: 12px;
   border: none;
   box-shadow: 0 4px 12px rgba(217,119,6,0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
 }
 
 .btn-start::after {
@@ -233,7 +241,7 @@
 .btn-complete {
   width: 100%;
   height: 48px;
-  line-height: 48px;
+  line-height: 1;
   background: #059669;
   color: #fff;
   font-size: 16px;
@@ -241,6 +249,10 @@
   border-radius: 12px;
   border: none;
   margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
 }
 
 .btn-complete::after {
@@ -264,6 +276,14 @@
   font-size: 12px;
   color: #EF4444;
   text-decoration: underline;
+}
+
+.cancel-link {
+  display: block;
+  text-align: center;
+  font-size: 12px;
+  color: #A8A29E;
+  padding: 10px 0 4px;
 }
 
 /* ========== 前期准备阶段蓝色主题 ========== */
@@ -370,13 +390,17 @@
 .btn-complete-prep {
   width: 100%;
   height: 48px;
-  line-height: 48px;
+  line-height: 1;
   background: #00B894;
   color: #fff;
   font-size: 16px;
   font-weight: 600;
   border-radius: 12px;
   border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
 }
 
 .btn-complete-prep::after {

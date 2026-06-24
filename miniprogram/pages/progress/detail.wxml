@@ -283,10 +283,11 @@
     <view class="bottom-action">
       <!-- 待开始：开始施工 -->
       <button class="btn-start" wx:if="{{status === 'pending'}}" bindtap="onStartSubStage">▶ 开始施工</button>
-      <!-- 进行中：验收 + 完成 -->
+      <!-- 进行中：验收 + 完成 + 取消 -->
       <block wx:if="{{status === 'in_progress'}}">
         <button class="btn-check" wx:if="{{details.trade}}" bindtap="goToChecklist">开始验收</button>
         <button class="btn-complete" bindtap="onCompleteSubStage">✅ 标记完成</button>
+        <text class="cancel-link" bindtap="onCancelSubStage">取消开始，回到待开始</text>
       </block>
       <!-- 已完成：回退 -->
       <view class="completed-actions" wx:if="{{status === 'completed'}}">
