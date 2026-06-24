@@ -317,7 +317,7 @@ Page({
     db.collection('product_tucao').doc(that.data.postId).update({
       data: {
         status: 'replied',
-        officialReply: replyData
+        officialReply: db.command.set(replyData)
       }
     }).then(function() {
       wx.showToast({ title: '回音已提交', icon: 'success' })
@@ -347,7 +347,7 @@ Page({
           db.collection('product_tucao').doc(that.data.postId).update({
             data: {
               status: 'shipped',
-              officialReply: officialReply
+              officialReply: db.command.set(officialReply)
             }
           }).then(function() {
             wx.showToast({ title: '已标记上线', icon: 'success' })

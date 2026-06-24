@@ -43,7 +43,7 @@ exports.main = async (event, context) => {
         await db.collection('product_tucao').doc(postId).update({
           data: {
             status: 'replied',
-            officialReply: replyData
+            officialReply: _.set(replyData)
           }
         })
         return { code: 0, msg: '回音已提交' }
@@ -65,7 +65,7 @@ exports.main = async (event, context) => {
         await db.collection('product_tucao').doc(postId).update({
           data: {
             status: 'shipped',
-            officialReply: officialReply
+            officialReply: _.set(officialReply)
           }
         })
         return { code: 0, msg: '已标记上线' }
