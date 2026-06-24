@@ -12,9 +12,15 @@ exports.main = async (event, context) => {
   try {
     switch (action) {
       case 'checkAdmin': {
-        const configRes = await db.collection('config').doc('admin_config').get()
-        const adminOpenids = configRes.data.adminOpenids || []
-        return { code: 0, isAdmin: adminOpenids.indexOf(openid) !== -1 }
+        let adminOpenids = []
+        try {
+          const configRes = await db.collection('config').doc('admin_config').get()
+          adminOpenids = configRes.data.adminOpenids || []
+        } catch (e) {
+          // config集合或admin_config记录不存在
+          return { code: 0, isAdmin: false, openid: openid, error: 'config_not_found: ' + e.message }
+        }
+        return { code: 0, isAdmin: adminOpenids.indexOf(openid) !== -1, openid: openid, adminOpenids: adminOpenids }
       }
 
       case 'getAnnouncement': {

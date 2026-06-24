@@ -103,30 +103,33 @@ Page({
 
   checkAdmin: function() {
     var that = this
-
-    // 先尝试从globalData获取openid
     var openid = getApp().globalData.openid || ''
 
-    // 如果是local_dev_user或为空，通过云函数获取真实openid
-    if (!openid || openid === 'local_dev_user') {
-      wx.cloud.callFunction({
-        name: 'productTucao',
-        data: { action: 'checkAdmin' }
-      }).then(function(res) {
-        if (res.result && res.result.code === 0) {
-          that.setData({ isAdmin: res.result.isAdmin })
+    // 统一通过云函数检查管理员身份（服务端获取真实openid）
+    wx.cloud.callFunction({
+      name: 'productTucao',
+      data: { action: 'checkAdmin' }
+    }).then(function(res) {
+      console.log('checkAdmin结果:', JSON.stringify(res.result))
+      if (res.result && res.result.code === 0) {
+        that.setData({ isAdmin: res.result.isAdmin })
+        if (!res.result.isAdmin) {
+          console.log('当前openid:', res.result.openid, '不在管理员白名单中')
         }
-      }).catch(function(err) {
-        console.log('管理员检查失败:', err)
-      })
-      return
-    }
-
-    db.collection('config').doc('admin_config').get().then(res => {
-      var adminOpenids = res.data.adminOpenids || []
-      that.setData({ isAdmin: adminOpenids.indexOf(openid) !== -1 })
-    }).catch(err => {
-      console.log('非管理员或配置不存在')
+      } else {
+        console.log('checkAdmin失败:', JSON.stringify(res.result))
+      }
+    }).catch(function(err) {
+      console.error('管理员检查云函数调用失败:', err)
+      // 云函数失败时，尝试本地查询
+      if (openid && openid !== 'local_dev_user') {
+        db.collection('config').doc('admin_config').get().then(res => {
+          var adminOpenids = res.data.adminOpenids || []
+          that.setData({ isAdmin: adminOpenids.indexOf(openid) !== -1 })
+        }).catch(function(err2) {
+          console.error('config集合查询也失败:', err2)
+        })
+      }
     })
   },
 
