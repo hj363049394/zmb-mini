@@ -23,6 +23,8 @@ Page({
     shareShowBudget: true,
     shareStages: [],
     shareGenerating: false,
+    canvasWidth: 375,
+    canvasHeight: 667,
   },
 
   onLoad: function () {
@@ -307,6 +309,10 @@ Page({
     this.setData({ showSharePopup: false });
   },
 
+  onPopupContentTap: function () {
+    // 阻止冒泡到 mask，防止点击弹窗内容区域时关闭弹窗
+  },
+
   onShareModeChange: function (e) {
     this.setData({ shareMode: e.currentTarget.dataset.mode });
   },
@@ -330,15 +336,27 @@ Page({
       return;
     }
     this.setData({ showSharePopup: false, shareGenerating: true });
+
     var that = this;
-    this._drawShareImage(selectedStages, function (err, tempPath) {
-      that.setData({ shareGenerating: false });
-      if (err || !tempPath) {
-        wx.showToast({ title: '生成失败，请重试', icon: 'none' });
-        return;
-      }
-      // Navigate to preview page with temp path
-      wx.navigateTo({ url: '/pages/bookkeeping/share-preview?path=' + encodeURIComponent(tempPath) });
+    // 先计算目标尺寸并设置，等 Canvas 渲染后再绘制
+    var showBudget = this.data.shareShowBudget;
+    var budgetTotal = this.data.budgetTotal;
+    var stageItemH = showBudget ? 64 : 44;
+    var summaryH = showBudget && budgetTotal > 0 ? 78 : 50;
+    var contentH = selectedStages.length * stageItemH;
+    var targetH = 90 + 20 + contentH + 20 + summaryH + 70;
+
+    that.setData({ canvasWidth: 375, canvasHeight: targetH }, function () {
+      setTimeout(function () {
+        that._drawShareImage(selectedStages, function (err, tempPath) {
+          that.setData({ shareGenerating: false });
+          if (err || !tempPath) {
+            wx.showToast({ title: '生成失败，请重试', icon: 'none' });
+            return;
+          }
+          wx.navigateTo({ url: '/pages/bookkeeping/share-preview?path=' + encodeURIComponent(tempPath) });
+        });
+      }, 100);
     });
   },
 
@@ -352,8 +370,8 @@ Page({
 
     var width = 375;
     var headerH = 90;
-    var stageItemH = 52;
-    var summaryH = 60;
+    var stageItemH = showBudget ? 64 : 44; // 预算行多20px
+    var summaryH = showBudget && budgetTotal > 0 ? 78 : 50;
     var footerH = 70;
     var padding = 20;
     var contentH = selectedStages.length * stageItemH;

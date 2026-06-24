@@ -105,7 +105,7 @@
 
   <!-- Share Settings Popup -->
   <view class="share-mask" wx:if="{{showSharePopup}}" bindtap="onSharePopupClose">
-    <view class="share-popup" catchtap="">
+    <view class="share-popup" catchtap="onPopupContentTap">
       <view class="share-popup-header">
         <text class="share-popup-title">分享设置</text>
         <view class="share-popup-close" bindtap="onSharePopupClose">✕</view>
@@ -146,7 +146,7 @@
   </view>
 
   <!-- Hidden Canvas for share image -->
-  <canvas canvas-id="shareCanvas" style="position:fixed;left:-9999px;top:-9999px;width:375px;height:667px;"></canvas>
+  <canvas canvas-id="shareCanvas" style="position:fixed;left:-9999px;top:-9999px;width:{{canvasWidth || 375}}px;height:{{canvasHeight || 667}}px;"></canvas>
 
   <view class="fab" bindtap="onAddTap">+</view>
 </view>
