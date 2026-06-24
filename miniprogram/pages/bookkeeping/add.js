@@ -35,15 +35,22 @@ Page({
       };
     });
 
-    // 软装清单跳转：预填阶段和分类
+    // 参数解析：支持三种来源
+    // 1. 软装清单跳转：sfItemId + sfItemName
+    // 2. 子阶段详情页跳转：stage + category + note
     var sfItemId = options.sfItemId || '';
     var sfItemName = options.sfItemName || '';
+    var paramStage = options.stage ? decodeURIComponent(options.stage) : '';
+    var paramCategory = options.category ? decodeURIComponent(options.category) : '';
+    var paramNote = options.note ? decodeURIComponent(options.note) : '';
+
     var selectedStage = '';
     var selectedCategory = '';
     var subStages = [];
+    var prefillNote = '';
 
     if (sfItemId) {
-      // 预填：收尾入住 > 软装
+      // 来源1：软装清单预填 收尾入住 > 软装
       selectedStage = '收尾入住';
       for (var i = 0; i < stageList.length; i++) {
         if (stageList[i].name === selectedStage) {
@@ -52,7 +59,25 @@ Page({
           break;
         }
       }
+      prefillNote = sfItemName || '';
+    } else if (paramStage) {
+      // 来源2：子阶段详情页带入阶段和子阶段
+      selectedStage = paramStage;
+      for (var j = 0; j < stageList.length; j++) {
+        if (stageList[j].name === paramStage) {
+          subStages = stageList[j].subStages;
+          break;
+        }
+      }
+      // 匹配子阶段
+      if (paramCategory) {
+        selectedCategory = paramCategory;
+      } else if (subStages.length > 0) {
+        selectedCategory = subStages[0].name;
+      }
+      prefillNote = paramNote || '';
     } else {
+      // 默认：选中第一个阶段和第一个子阶段
       var firstStage = stageList[0] || { name: '', subStages: [] };
       selectedStage = firstStage.name;
       subStages = firstStage.subStages;
@@ -65,7 +90,7 @@ Page({
       selectedStage: selectedStage,
       subStages: subStages,
       selectedCategory: selectedCategory,
-      note: sfItemName || '',
+      note: prefillNote,
       sfItemId: sfItemId,
       sfItemName: sfItemName
     });

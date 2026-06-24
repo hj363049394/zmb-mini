@@ -208,6 +208,23 @@
         <view class="hero-status-tag {{status}}">{{status === 'completed' ? '已完成' : status === 'in_progress' ? '进行中' : '未开始'}}</view>
       </view>
       <view class="hero-day" wx:if="{{status === 'in_progress'}}">第 {{dayCount}} 天</view>
+      <!-- 内容统计 -->
+      <view class="hero-stats" wx:if="{{details.what_to_do.length > 0 || details.how_to_check.length > 0 || details.next_prepare.length > 0}}">
+        <view class="hero-stat" wx:if="{{details.what_to_do.length > 0}}">
+          <text class="hero-stat-num">{{details.what_to_do.length}}</text>
+          <text class="hero-stat-label">施工要点</text>
+        </view>
+        <view class="hero-stat-divider" wx:if="{{details.what_to_do.length > 0 && details.how_to_check.length > 0}}"></view>
+        <view class="hero-stat" wx:if="{{details.how_to_check.length > 0}}">
+          <text class="hero-stat-num">{{details.how_to_check.length}}</text>
+          <text class="hero-stat-label">验收标准</text>
+        </view>
+        <view class="hero-stat-divider" wx:if="{{details.how_to_check.length > 0 && details.next_prepare.length > 0}}"></view>
+        <view class="hero-stat" wx:if="{{details.next_prepare.length > 0}}">
+          <text class="hero-stat-num">{{details.next_prepare.length}}</text>
+          <text class="hero-stat-label">后续准备</text>
+        </view>
+      </view>
     </view>
 
     <!-- 该做什么 -->
@@ -221,12 +238,22 @@
           <view class="panel-emoji-wrap">📋</view>
           <text class="panel-title">施工要点</text>
         </view>
+        <view class="panel-tucao-badge" wx:if="{{tucaoCount > 0}}" catchtap="goToTucaoForSub">📢 {{tucaoCount}}</view>
         <text class="panel-arrow {{collapsed.what ? '' : 'expanded'}}">›</text>
       </view>
       <view class="panel-body" wx:if="{{!collapsed.what}}">
         <view class="list-item" wx:for="{{details.what_to_do}}" wx:key="index">
           <view class="list-num">{{index + 1}}</view>
           <text class="list-text">{{item}}</text>
+        </view>
+        <view class="tucao-attach" catchtap="goToTucaoForSub">
+          <view class="tucao-attach-icon">💡</view>
+          <view class="tucao-attach-info">
+            <text class="tucao-attach-title">看看大家在这步踩过什么坑</text>
+            <text class="tucao-attach-desc" wx:if="{{tucaoCount > 0}}">共 {{tucaoCount}} 条相关吐槽</text>
+            <text class="tucao-attach-desc" wx:else>暂无吐槽，去发第一条</text>
+          </view>
+          <text class="tucao-attach-arrow">→</text>
         </view>
       </view>
     </view>
@@ -242,6 +269,7 @@
           <view class="panel-emoji-wrap">✅</view>
           <text class="panel-title">验收标准</text>
         </view>
+        <view class="panel-tucao-badge" wx:if="{{tucaoCount > 0}}" catchtap="goToTucaoForSub">📢 {{tucaoCount}}</view>
         <text class="panel-arrow {{collapsed.check ? '' : 'expanded'}}">›</text>
       </view>
       <view class="panel-body" wx:if="{{!collapsed.check}}">
@@ -253,6 +281,15 @@
           <text class="ref-icon">📷</text>
           <text class="ref-text">查看标准参考图</text>
           <text class="ref-arrow">→</text>
+        </view>
+        <view class="tucao-attach" catchtap="goToTucaoForSub">
+          <view class="tucao-attach-icon">💡</view>
+          <view class="tucao-attach-info">
+            <text class="tucao-attach-title">验收时容易忽略的坑</text>
+            <text class="tucao-attach-desc" wx:if="{{tucaoCount > 0}}">共 {{tucaoCount}} 条相关吐槽</text>
+            <text class="tucao-attach-desc" wx:else>暂无吐槽，去发第一条</text>
+          </view>
+          <text class="tucao-attach-arrow">→</text>
         </view>
       </view>
     </view>
@@ -304,12 +341,14 @@
       <block wx:if="{{status === 'in_progress'}}">
         <button class="btn-primary btn-check" wx:if="{{details.trade}}" bindtap="goToChecklist">开始验收</button>
         <button class="btn-primary btn-complete" bindtap="onCompleteSubStage">✓  标记完成</button>
-        <text class="cancel-link" bindtap="onCancelSubStage">取消开始，回到待开始</text>
       </block>
       <view class="completed-actions" wx:if="{{status === 'completed'}}">
         <view class="completed-badge">✓ 已完成</view>
-        <text class="revert-link" bindtap="onRevertToPending">回退到待开始</text>
       </view>
+      <!-- 记一笔：所有状态都显示 -->
+      <button class="btn-secondary" bindtap="goToBookkeepingForSub">💰  记一笔</button>
+      <text class="cancel-link" wx:if="{{status === 'in_progress'}}" bindtap="onCancelSubStage">取消开始，回到待开始</text>
+      <text class="revert-link" wx:if="{{status === 'completed'}}" bindtap="onRevertToPending">回退到待开始</text>
     </view>
   </block>
 

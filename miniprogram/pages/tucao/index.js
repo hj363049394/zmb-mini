@@ -104,6 +104,38 @@ Page({
   },
 
   onShow: function() {
+    // 检查是否有跨页传递的筛选条件（来自子阶段详情页）
+    var app = getApp();
+    var filter = app.globalData.tucaoFilter;
+    if (filter && filter.stage) {
+      // 清空，避免下次进入重复应用
+      app.globalData.tucaoFilter = null;
+      // 查找阶段索引
+      var stageIdx = -1;
+      var subStages = [];
+      for (var i = 0; i < this.data.stages.length; i++) {
+        if (this.data.stages[i].name === filter.stage) {
+          stageIdx = i;
+          subStages = this.data.stages[i].subStages;
+          break;
+        }
+      }
+      if (stageIdx >= 0) {
+        // 确保切到装修吐槽Tab
+        this.setData({
+          activeTab: 'renovation',
+          currentStageIndex: stageIdx,
+          subStages: subStages,
+          currentSubStage: filter.subStage || '',
+          currentTag: '',  // 坑类型标签选全部
+          posts: [],
+          page: 0,
+          hasMore: true
+        });
+        this.loadPosts();
+        return;
+      }
+    }
     if (this.data.activeTab === 'renovation') {
       this.setData({ posts: [], page: 0, hasMore: true })
       this.loadPosts()

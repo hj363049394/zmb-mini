@@ -202,6 +202,8 @@ Page({
     sfPopupName: '',
     sfPopupCatId: '',
     sfPopupCanConfirm: false,
+    // 吐槽数量（该子阶段相关）
+    tucaoCount: 0
   },
 
   onLoad: function(options) {
@@ -289,6 +291,9 @@ Page({
       status: status,
       dayCount: dayCount
     });
+
+    // 查询该子阶段相关吐槽数量
+    this._loadTucaoCount(stageName, subStage ? subStage.name : '');
   },
 
   onShow: function() {
@@ -589,5 +594,56 @@ Page({
     var app = getApp();
     app.globalData.targetChecklistTrade = trade;
     wx.switchTab({ url: '/pages/checklist/checklist' });
+  },
+
+  // 跳转记账（带入当前子阶段信息）
+  goToBookkeepingForSub: function() {
+    var stageName = this.data.stageName || '';
+    var subName = this.data.subStage ? this.data.subStage.name : '';
+    var url = '/pages/bookkeeping/add?stage=' + encodeURIComponent(stageName) +
+              '&category=' + encodeURIComponent(subName) +
+              '&note=' + encodeURIComponent(subName);
+    wx.navigateTo({ url: url });
+  },
+
+  // 跳转吐槽（通过全局变量传递筛选条件）
+  goToTucaoForSub: function() {
+    var stageName = this.data.stageName || '';
+    var subName = this.data.subStage ? this.data.subStage.name : '';
+    var app = getApp();
+    app.globalData.tucaoFilter = { stage: stageName, subStage: subName };
+    wx.switchTab({ url: '/pages/tucao/index' });
+  },
+
+  // 查询该子阶段相关吐槽数量
+  _loadTucaoCount: function(stageName, subName) {
+    if (!stageName || !subName) return;
+    var app = getApp();
+    if (!wx.cloud || app.globalData.cloudAvailable === false) return;
+    try {
+      var db = wx.cloud.database();
+      var _ = db.command;
+      // 兼容新旧数据：subStage 字段匹配 或 旧数据 stage 字段存子阶段名
+      db.collection('tucao_posts').where(_.and([
+        { status: 'normal' },
+        _.or([
+          { subStage: subName },
+          { stage: subName }
+        ])
+      ])).count().then(function(res) {
+        if (res && res.total !== undefined) {
+          // 注意：这里用当前页面对象设置数据
+          var pages = getCurrentPages();
+          var cur = pages[pages.length - 1];
+          if (cur && cur.setData) {
+            cur.setData({ tucaoCount: res.total });
+          }
+        }
+      }).catch(function(err) {
+        console.log('查询吐槽数量失败', err);
+      });
+    } catch (e) {
+      console.log('云数据库查询异常', e);
+    }
   }
 });

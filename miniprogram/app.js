@@ -342,5 +342,7 @@ App({
     isNew: false,
     userInfo: null,
     cloudAvailable: true,
+    // 跨页传递吐槽筛选条件：{ stage: '阶段名', subStage: '子阶段名' }
+    tucaoFilter: null
   },
 });
