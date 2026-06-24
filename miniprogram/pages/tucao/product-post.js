@@ -142,6 +142,7 @@ Page({
         createTime: Date.now()
       }
 
+      that._retryPostData = postData
       return db.collection('product_tucao').add({ data: postData })
     }).then(function() {
       wx.showToast({ title: '提交成功', icon: 'success' })
@@ -151,6 +152,36 @@ Page({
     }).catch(function(err) {
       if (err === '__CONTENT_CHECK_FAILED__') return
       console.error('提交失败:', err)
+
+      // 集合不存在时，尝试初始化后重试
+      if (err.errCode === -502005) {
+        wx.showLoading({ title: '初始化中...' })
+        wx.cloud.callFunction({
+          name: 'initProductTucao',
+          success: function() {
+            wx.hideLoading()
+            // 重试提交
+            db.collection('product_tucao').add({ data: that._retryPostData }).then(function() {
+              wx.showToast({ title: '提交成功', icon: 'success' })
+              setTimeout(function() { wx.navigateBack() }, 1500)
+            }).catch(function() {
+              wx.showToast({ title: '提交失败，请重试', icon: 'none', duration: 3000 })
+              that.setData({ submitting: false })
+            })
+          },
+          fail: function() {
+            wx.hideLoading()
+            wx.showModal({
+              title: '需要初始化',
+              content: '请先在云开发控制台部署 initProductTucao 云函数并调用一次，或手动创建 product_tucao、announcements、config 三个集合',
+              showCancel: false
+            })
+            that.setData({ submitting: false })
+          }
+        })
+        return
+      }
+
       wx.showToast({ title: '提交失败，请重试', icon: 'none', duration: 3000 })
       that.setData({ submitting: false })
     })
