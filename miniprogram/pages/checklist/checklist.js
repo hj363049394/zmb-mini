@@ -712,6 +712,7 @@ Page({
 
     // 刷新tab状态
     this.refreshTabStatesAndTrade();
+  },
 
   onBack: function() {
     this.saveResults();
