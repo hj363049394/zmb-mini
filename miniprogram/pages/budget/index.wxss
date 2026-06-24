@@ -1,4 +1,4 @@
-.container { min-height: 100vh; background: #F5F6F8; padding-bottom: 40px; }
+.container { min-height: 100vh; background: #F9F7F4; padding-bottom: 40px; }
 
 .template-hint {
   display: flex; align-items: center; gap: 8px;

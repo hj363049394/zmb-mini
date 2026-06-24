@@ -1,6 +1,6 @@
 .container {
   padding-bottom: 120px;
-  background: #f5f6f8;
+  background: #F9F7F4;
   min-height: 100vh;
   position: relative;
   z-index: 2;

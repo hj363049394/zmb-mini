@@ -1,6 +1,6 @@
 .container {
   padding: 16px;
-  background: #F5F6F8;
+  background: #F9F7F4;
   min-height: 100vh;
 }
 
