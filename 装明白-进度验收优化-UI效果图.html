@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>装明白 · 进度验收优化 UI效果图</title>
+<style>
+/* ========== RESET & BASE ========== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #F5F3F0;
+  --card: #FFFFFF;
+  --text: #1C1917;
+  --text-secondary: #57534E;
+  --text-muted: #A8A29E;
+  --border: #E7E5E4;
+  --amber: #D97706;
+  --amber-light: #FEF3C7;
+  --amber-bg: #FFFBEB;
+  --emerald: #059669;
+  --emerald-light: #D1FAE5;
+  --emerald-bg: #ECFDF5;
+  --blue: #2563EB;
+  --blue-light: #DBEAFE;
+  --blue-bg: #EFF6FF;
+  --slate: #475569;
+  --slate-light: #E2E8F0;
+  --rose: #E11D48;
+  --font-display: "PingFang SC", "Noto Sans SC", "Heiti SC", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Cascadia Code", monospace;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+  --shadow-lg: 0 4px 16px rgba(0,0,0,0.08), 0 12px 32px rgba(0,0,0,0.06);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --transition: 200ms ease;
+}
+
+body {
+  font-family: var(--font-display);
+  background: #E8E6E3;
+  color: var(--text);
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== SIDEBAR ========== */
+.sidebar {
+  width: 240px;
+  background: #1C1917;
+  color: #FAFAF9;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow-y: auto;
+}
+.sidebar-header {
+  padding: 24px 20px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.sidebar-header h1 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.sidebar-header p {
+  font-size: 11px;
+  color: #78716C;
+  margin-top: 4px;
+}
+.sidebar-nav { padding: 12px 10px; flex: 1; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: var(--transition);
+  margin-bottom: 2px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.55);
+}
+.nav-item:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.85); }
+.nav-item.active { background: rgba(217,119,6,0.15); color: #FBBF24; }
+.nav-item.active::before {
+  content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 18px; background: #FBBF24; border-radius: 0 3px 3px 0;
+}
+.nav-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.nav-divider {
+  padding: 8px 12px 4px;
+  font-size: 10px;
+  color: rgba(255,255,255,0.25);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ========== PHONE AREA ========== */
+.phone-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.phone-frame {
+  width: 375px;
+  height: 780px;
+  background: #fff;
+  border-radius: 36px;
+  overflow: hidden;
+  box-shadow: 0 0 0 6px #1C1917, 0 0 0 8px #44403C, 0 8px 32px rgba(0,0,0,0.25);
+  position: relative;
+}
+.phone-screen {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  position: relative;
+  background: #F5F3F0;
+}
+
+/* ========== STATUS BAR ========== */
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1C1917;
+  background: #fff;
+}
+.status-icons { display: flex; gap: 4px; align-items: center; }
+.status-icons svg { width: 14px; height: 14px; }
+
+/* ========== PAGE LABEL ========== */
+.page-label {
+  position: absolute;
+  top: -28px;
+  left: 0;
+  font-size: 10px;
+  color: #78716C;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+/* ========== PROGRESS PAGE ========== */
+/* Top title bar */
+.progress-topbar {
+  background: #fff;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 0.5px solid var(--border);
+}
+.progress-topbar-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1C1917;
+  letter-spacing: -0.3px;
+}
+.progress-topbar-type {
+  font-size: 10px;
+  padding: 3px 10px;
+  background: #F5F3F0;
+  border-radius: 20px;
+  color: #78716C;
+  font-weight: 500;
+}
+
+/* Compact status strip */
+.status-strip {
+  background: #fff;
+  margin: 12px 16px;
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: var(--shadow);
+}
+.status-strip-day {
+  text-align: center;
+  min-width: 52px;
+}
+.status-strip-day-num {
+  font-size: 28px;
+  font-weight: 800;
+  color: #1C1917;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+.status-strip-day-label {
+  font-size: 10px;
+  color: #78716C;
+  margin-top: 2px;
+}
+.status-strip-divider {
+  width: 0.5px;
+  height: 36px;
+  background: #E7E5E4;
+}
+.status-strip-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.status-strip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #57534E;
+}
+.status-strip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.status-strip-dot.amber { background: #D97706; }
+.status-strip-dot.emerald { background: #059669; }
+.status-strip-pct {
+  font-weight: 700;
+  font-size: 13px;
+  color: #1C1917;
+}
+.status-strip-progress {
+  height: 4px;
+  background: #F5F3F0;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.status-strip-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #D97706, #F59E0B);
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+
+/* Timeline - main content */
+.timeline-section {
+  padding: 0 16px 16px;
+}
+.timeline-stage {
+  margin-bottom: 4px;
+}
+
+/* Stage header */
+.stage-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #fff;
+  border-radius: var(--radius-sm);
+  margin-bottom: 2px;
+  box-shadow: var(--shadow);
+}
+.stage-header.current {
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+}
+.stage-header.done {
+  background: #FAFAF9;
+}
+.stage-header.pending {
+  background: #fff;
+  opacity: 0.65;
+}
+.stage-icon {
+  font-size: 18px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F5F3F0;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+.stage-header.current .stage-icon { background: #FEF3C7; }
+.stage-header.done .stage-icon { background: #ECFDF5; }
+.stage-info { flex: 1; min-width: 0; }
+.stage-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1C1917;
+}
+.stage-header.pending .stage-name { color: #A8A29E; }
+.stage-meta {
+  font-size: 10px;
+  color: #78716C;
+  margin-top: 1px;
+}
+.stage-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+.stage-badge.done { background: #D1FAE5; color: #065F46; }
+.stage-badge.current { background: #FEF3C7; color: #92400E; }
+.stage-badge.pending { background: #F5F3F0; color: #A8A29E; }
+
+/* Sub-stage items */
+.sub-items {
+  padding-left: 28px;
+  position: relative;
+}
+.sub-items::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: #E7E5E4;
+}
+.sub-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  position: relative;
+  cursor: pointer;
+  border-radius: 8px;
+  margin-bottom: 1px;
+  transition: background 0.15s;
+}
+.sub-item:hover { background: rgba(255,255,255,0.6); }
+.sub-item-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 0 0 3px #F5F3F0;
+}
+.sub-item-dot.done { background: #059669; box-shadow: 0 0 0 3px #ECFDF5; }
+.sub-item-dot.in_progress { background: #D97706; box-shadow: 0 0 0 3px #FEF3C7; animation: pulse-dot 2s ease-in-out infinite; }
+.sub-item-dot.pending { background: #D1D5DB; box-shadow: 0 0 0 3px #F5F3F0; }
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 3px #FEF3C7; }
+  50% { box-shadow: 0 0 0 7px rgba(217,119,6,0.12); }
+}
+.sub-item-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: #1C1917;
+  flex: 1;
+}
+.sub-item.pending .sub-item-name { color: #A8A29E; }
+.sub-item-status {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.sub-item-status.done { background: #ECFDF5; color: #059669; }
+.sub-item-status.in_progress { background: #FEF3C7; color: #D97706; }
+.sub-item-status.pending { background: transparent; color: #A8A29E; }
+.sub-item-arrow {
+  font-size: 12px;
+  color: #D1D5DB;
+  flex-shrink: 0;
+}
+.sub-item.in_progress .sub-item-arrow { color: #D97706; }
+
+/* Empty state for stages with no subs */
+.no-subs {
+  padding: 10px 12px 10px 40px;
+  font-size: 11px;
+  color: #A8A29E;
+  font-style: italic;
+}
+
+/* Bottom action */
+.progress-bottom {
+  padding: 12px 16px 24px;
+  text-align: center;
+}
+.progress-type-link {
+  font-size: 12px;
+  color: #78716C;
+  text-decoration: none;
+  padding: 8px 16px;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  display: inline-block;
+  cursor: pointer;
+}
+
+/* ========== DETAIL PAGE ========== */
+.detail-nav {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  background: #fff;
+  border-bottom: 0.5px solid var(--border);
+  gap: 12px;
+}
+.detail-nav-back {
+  font-size: 18px;
+  color: #57534E;
+  cursor: pointer;
+  padding: 4px;
+}
+.detail-nav-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1C1917;
+}
+.detail-nav-status {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: #FEF3C7;
+  color: #D97706;
+}
+.detail-nav-status.done {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+.detail-content {
+  padding: 16px;
+}
+
+/* Detail info card */
+.detail-card {
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.detail-card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1C1917;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.detail-card-title-icon { font-size: 16px; }
+.detail-card-item {
+  font-size: 13px;
+  color: #57534E;
+  padding: 5px 0;
+  padding-left: 12px;
+  position: relative;
+  line-height: 1.6;
+}
+.detail-card-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #D1D5DB;
+}
+
+/* Checklist CTA - the key new element */
+.checklist-cta {
+  background: linear-gradient(135deg, #D97706, #F59E0B);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 4px 12px rgba(217,119,6,0.2);
+  cursor: pointer;
+}
+.checklist-cta-icon {
+  width: 44px;
+  height: 44px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.checklist-cta-text {
+  flex: 1;
+}
+.checklist-cta-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+}
+.checklist-cta-sub {
+  font-size: 11px;
+  color: rgba(255,255,255,0.75);
+  margin-top: 2px;
+}
+.checklist-cta-arrow {
+  font-size: 18px;
+  color: rgba(255,255,255,0.8);
+  flex-shrink: 0;
+}
+
+/* Detail action buttons */
+.detail-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+.detail-btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.detail-btn.secondary {
+  background: #fff;
+  border: 1.5px solid #E7E5E4;
+  color: #57534E;
+}
+.detail-btn.primary {
+  background: #059669;
+  color: #fff;
+  border: none;
+}
+.detail-btn.start {
+  background: #D97706;
+  color: #fff;
+  border: none;
+}
+
+/* ========== CHECKLIST PAGE (minimal change) ========== */
+.checklist-tabs {
+  display: flex;
+  padding: 8px 16px;
+  background: #fff;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 0.5px solid var(--border);
+}
+.checklist-tab {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #78716C;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.checklist-tab.active {
+  background: #D97706;
+  color: #fff;
+  font-weight: 600;
+}
+.checklist-warning {
+  margin: 12px 16px;
+  padding: 12px 14px;
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  border-radius: 10px;
+  font-size: 12px;
+  color: #92400E;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ========== PAGE SWITCHING ========== */
+.page { display: none; }
+.page.active { display: block; }
+
+/* Panel container for multiple phone frames */
+.phone-panel {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.phone-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.phone-wrapper-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #57534E;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+/* Scrollbar */
+.phone-screen::-webkit-scrollbar { width: 0; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-header">
+    <h1>装明白</h1>
+    <p>进度·验收优化方案 · V2.0</p>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-divider">进度模块</div>
+    <div class="nav-item active" onclick="switchPage(1)">
+      <span class="nav-dot" style="background:#D97706;"></span>
+      <span>进度首页（新版）</span>
+    </div>
+    <div class="nav-item" onclick="switchPage(2)">
+      <span class="nav-dot" style="background:#D97706;"></span>
+      <span>节点详情（含验收入口）</span>
+    </div>
+    <div class="nav-divider">验收模块</div>
+    <div class="nav-item" onclick="switchPage(3)">
+      <span class="nav-dot" style="background:#059669;"></span>
+      <span>验收清单首页</span>
+    </div>
+    <div class="nav-divider">对比</div>
+    <div class="nav-item" onclick="switchPage(4)">
+      <span class="nav-dot" style="background:#E11D48;"></span>
+      <span>旧版 vs 新版对比</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="phone-area" id="pageArea">
+  <!-- PAGE 1: 进度首页新版 -->
+  <div class="page active" id="page1">
+    <div class="phone-panel">
+      <div class="phone-wrapper">
+        <div class="phone-wrapper-label">进度首页 · 新版</div>
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="status-bar">
+              <span>9:41</span>
+              <div class="status-icons">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 12h2V7H1v5zm4 0h2V4H5v8zm4 0h2V1H9v11zm4 0h2V5h-2v7z"/></svg>
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2C5.2 2 2.8 3.3 1.3 5.3l1.2.9C3.8 4.3 5.8 3.2 8 3.2s4.2 1.1 5.5 3l1.2-.9C13.2 3.3 10.8 2 8 2zm0 3.2c-1.8 0-3.4.8-4.5 2.1l1.2.9c.8-1 2-1.6 3.3-1.6s2.5.6 3.3 1.6l1.2-.9C11.4 6 9.8 5.2 8 5.2zm0 3.2c-1 0-1.9.5-2.5 1.2L8 12.5l2.5-2.9C9.9 8.9 9 8.4 8 8.4z"/></svg>
+                <svg viewBox="0 0 20 12" fill="currentColor"><rect x="0" y="1" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="2" y="3" width="10" height="6" rx="1" fill="currentColor"/><rect x="17" y="4" width="2" height="4" rx="1" fill="currentColor"/></svg>
+              </div>
+            </div>
+
+            <!-- Top bar -->
+            <div class="progress-topbar">
+              <span class="progress-topbar-title">装修进度</span>
+              <span class="progress-topbar-type">毛坯房装修</span>
+            </div>
+
+            <!-- Status strip -->
+            <div class="status-strip">
+              <div class="status-strip-day">
+                <div class="status-strip-day-num">45</div>
+                <div class="status-strip-day-label">已开工/天</div>
+              </div>
+              <div class="status-strip-divider"></div>
+              <div class="status-strip-info">
+                <div class="status-strip-row">
+                  <span class="status-strip-dot amber"></span>
+                  <span>2个阶段进行中</span>
+                  <span class="status-strip-pct" style="margin-left:auto;">52%</span>
+                </div>
+                <div class="status-strip-progress">
+                  <div class="status-strip-progress-fill" style="width:52%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="timeline-section">
+              <!-- Stage 1: 前期准备 - done -->
+              <div class="timeline-stage">
+                <div class="stage-header done">
+                  <div class="stage-icon">📋</div>
+                  <div class="stage-info">
+                    <div class="stage-name">前期准备</div>
+                    <div class="stage-meta">工期 14天 · 实际 12天</div>
+                  </div>
+                  <span class="stage-badge done">已完成</span>
+                </div>
+                <div class="sub-items">
+                  <div class="sub-item done">
+                    <div class="sub-item-dot done"></div>
+                    <span class="sub-item-name">精细验房</span>
+                    <span class="sub-item-status done">完成</span>
+                    <span class="sub-item-arrow">›</span>
+                  </div>
+                  <div class="sub-item done">
+                    <div class="sub-item-dot done"></div>
+                    <span class="sub-item-name">设计方案确认</span>
+                    <span class="sub-item-status done">完成</span>
+                    <span class="sub-item-arrow">›</span>
+                  </div>
+                  <div class="sub-item done">
+                    <div class="sub-item-dot done"></div>
+                    <span class="sub-item-name">物业报备</span>
+                    <span class="sub-item-status done">完成</span>
+                    <span class="sub-item-arrow">›</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Stage 2: 基础工程 - current (parallel sub-stages!) -->
+              <div class="timeline-stage">
+                <div class="stage-header current">
+                  <div class="stage-icon">🏗️</div>
+                  <div class="stage-info">
+                    <div class="stage-name">基础工程</div>
+                    <div class="stage-meta">工期 45天 · 已用 21天</div>
+                  </div>
+                  <span class="stage-badge current">进行中</span>
+                </div>
+                <div class="sub-items">
+                  <div class="sub-item done">
+                    <div class="sub-item-dot done"></div>
+                    <span class="sub-item-name">拆改</span>
+                    <span class="sub-item-status done">完成</span>
+                    <span class="sub-item-arrow">›</span>
+                  </div>
+                  <div class="sub-item in_progress" style="background:#FFFBEB;border-radius:8px;">
+                    <div class="sub-item-dot in_progress"></div>
+                    <span class="sub-item-name">水电</span>
+                    <span class="sub-item-status in_progress">进行中</span>
+                    <span class="sub-item-arrow">›</span>
+                  </div>
+                  <div class="sub-item in_progress" style="background:#FFFBEB;border-radius:8px;">
+                    <div class="sub-item-dot in_progress"></div>
+                    <span class="sub-item-name">封窗</span>
+                    <span class="sub-item-status in_progress">进行中</span>
+                    <span class="sub-item-arrow">›</span>
+                  </div>
+                  <div class="sub-item pending">
+                    <div class="sub-item-dot pending"></div>
+                    <span class="sub-item-name">防水</span>
+                    <span class="sub-item-status pending">待开始</span>
+                    <span class="sub-item-arrow">›</span>
+                  </div>
+                  <div class="sub-item pending">
+                    <div class="sub-item-dot pending"></div>
+                    <span class="sub-item-name">瓦工</span>
+                    <span class="sub-item-status pending">待开始</span>
+                    <span class="sub-item-arrow">›</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Stage 3: 面子工程 - pending -->
+              <div class="timeline-stage">
+                <div class="stage-header pending">
+                  <div class="stage-icon">🎨</div>
+                  <div class="stage-info">
+                    <div class="stage-name">面子工程</div>
+                    <div class="stage-meta">预计工期 25天</div>
+                  </div>
+                  <span class="stage-badge pending">待开始</span>
+                </div>
+                <div class="sub-items">
+                  <div class="sub-item pending">
+                    <div class="sub-item-dot pending"></div>
+                    <span class="sub-item-name">木工</span>
+                    <span class="sub-item-status pending">待开始</span>
+                    <span class="sub-item-arrow">›</span>
+                  </div>
+                  <div class="sub-item pending">
+                    <div class="sub-item-dot pending"></div>
+                    <span class="sub-item-name">油漆</span>
+                    <span class="sub-item-status pending">待开始</span>
+                    <span class="sub-item-arrow">›</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Stage 4: 安装工程 -->
+              <div class="timeline-stage">
+                <div class="stage-header pending">
+                  <div class="stage-icon">🔧</div>
+                  <div class="stage-info">
+                    <div class="stage-name">安装工程</div>
+                    <div class="stage-meta">预计工期 30天</div>
+                  </div>
+                  <span class="stage-badge pending">待开始</span>
+                </div>
+              </div>
+
+              <!-- Stage 5: 收尾入住 -->
+              <div class="timeline-stage">
+                <div class="stage-header pending">
+                  <div class="stage-icon">🏠</div>
+                  <div class="stage-info">
+                    <div class="stage-name">收尾入住</div>
+                    <div class="stage-meta">预计工期 60天</div>
+                  </div>
+                  <span class="stage-badge pending">待开始</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom -->
+            <div class="progress-bottom">
+              <span class="progress-type-link">修改装修类型</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: 节点详情（含验收入口） -->
+  <div class="page" id="page2">
+    <div class="phone-panel">
+      <div class="phone-wrapper">
+        <div class="phone-wrapper-label">节点详情 · 水电（进行中）</div>
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="status-bar">
+              <span>9:41</span>
+              <div class="status-icons">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 12h2V7H1v5zm4 0h2V4H5v8zm4 0h2V1H9v11zm4 0h2V5h-2v7z"/></svg>
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2C5.2 2 2.8 3.3 1.3 5.3l1.2.9C3.8 4.3 5.8 3.2 8 3.2s4.2 1.1 5.5 3l1.2-.9C13.2 3.3 10.8 2 8 2zm0 3.2c-1.8 0-3.4.8-4.5 2.1l1.2.9c.8-1 2-1.6 3.3-1.6s2.5.6 3.3 1.6l1.2-.9C11.4 6 9.8 5.2 8 5.2zm0 3.2c-1 0-1.9.5-2.5 1.2L8 12.5l2.5-2.9C9.9 8.9 9 8.4 8 8.4z"/></svg>
+                <svg viewBox="0 0 20 12" fill="currentColor"><rect x="0" y="1" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="2" y="3" width="10" height="6" rx="1" fill="currentColor"/><rect x="17" y="4" width="2" height="4" rx="1" fill="currentColor"/></svg>
+              </div>
+            </div>
+
+            <div class="detail-nav">
+              <span class="detail-nav-back">←</span>
+              <span class="detail-nav-title">水电</span>
+              <span class="detail-nav-status">进行中</span>
+            </div>
+
+            <div class="detail-content">
+              <!-- Day info -->
+              <div class="detail-card" style="display:flex;align-items:center;gap:12px;">
+                <div style="font-size:28px;font-weight:800;color:#D97706;">21</div>
+                <div>
+                  <div style="font-size:12px;color:#78716C;">本阶段第21天</div>
+                  <div style="font-size:12px;color:#059669;font-weight:600;">预计工期 45天</div>
+                </div>
+                <div style="margin-left:auto;font-size:11px;color:#A8A29E;">基础工程 > 水电</div>
+              </div>
+
+              <!-- Checklist CTA — THE KEY NEW ELEMENT -->
+              <div class="checklist-cta">
+                <div class="checklist-cta-icon">🏗️</div>
+                <div class="checklist-cta-text">
+                  <div class="checklist-cta-title">水电验收</div>
+                  <div class="checklist-cta-sub">8项检查项 · 含避坑知识</div>
+                </div>
+                <span class="checklist-cta-arrow">→</span>
+              </div>
+
+              <!-- What to do -->
+              <div class="detail-card">
+                <div class="detail-card-title">
+                  <span class="detail-card-title-icon">📋</span> 该做什么
+                </div>
+                <div class="detail-card-item">确认电路走向和开关位置</div>
+                <div class="detail-card-item">水路改造打压测试</div>
+                <div class="detail-card-item">强弱电分管铺设</div>
+                <div class="detail-card-item">水电点位确认</div>
+              </div>
+
+              <!-- How to check -->
+              <div class="detail-card">
+                <div class="detail-card-title">
+                  <span class="detail-card-title-icon">🔍</span> 怎么验收
+                </div>
+                <div class="detail-card-item">冷热水管间距≥15cm</div>
+                <div class="detail-card-item">打压0.8MPa持压30分钟</div>
+                <div class="detail-card-item">强弱电间距≥30cm</div>
+              </div>
+
+              <!-- Next prepare -->
+              <div class="detail-card">
+                <div class="detail-card-title">
+                  <span class="detail-card-title-icon">📦</span> 下一步准备
+                </div>
+                <div class="detail-card-item">预约防水施工</div>
+                <div class="detail-card-item">确认瓷砖款式和数量</div>
+                <div class="detail-card-item">准备地漏和门槛石</div>
+              </div>
+
+              <!-- Action buttons -->
+              <div class="detail-actions">
+                <div class="detail-btn secondary">🖼️ 灵感图</div>
+                <div class="detail-btn secondary">👷 工人</div>
+              </div>
+              <div class="detail-actions" style="margin-top:8px;">
+                <div class="detail-btn primary">✅ 标记完成</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: 验收清单首页 -->
+  <div class="page" id="page3">
+    <div class="phone-panel">
+      <div class="phone-wrapper">
+        <div class="phone-wrapper-label">验收清单首页</div>
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="status-bar">
+              <span>9:41</span>
+              <div class="status-icons">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 12h2V7H1v5zm4 0h2V4H5v8zm4 0h2V1H9v11zm4 0h2V5h-2v7z"/></svg>
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2C5.2 2 2.8 3.3 1.3 5.3l1.2.9C3.8 4.3 5.8 3.2 8 3.2s4.2 1.1 5.5 3l1.2-.9C13.2 3.3 10.8 2 8 2zm0 3.2c-1.8 0-3.4.8-4.5 2.1l1.2.9c.8-1 2-1.6 3.3-1.6s2.5.6 3.3 1.6l1.2-.9C11.4 6 9.8 5.2 8 5.2zm0 3.2c-1 0-1.9.5-2.5 1.2L8 12.5l2.5-2.9C9.9 8.9 9 8.4 8 8.4z"/></svg>
+                <svg viewBox="0 0 20 12" fill="currentColor"><rect x="0" y="1" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="2" y="3" width="10" height="6" rx="1" fill="currentColor"/><rect x="17" y="4" width="2" height="4" rx="1" fill="currentColor"/></svg>
+              </div>
+            </div>
+
+            <div style="padding:12px 16px;background:#fff;border-bottom:0.5px solid #E7E5E4;">
+              <div style="font-size:17px;font-weight:700;color:#1C1917;">验收清单</div>
+            </div>
+
+            <div class="checklist-tabs">
+              <div class="checklist-tab active">水电</div>
+              <div class="checklist-tab">防水</div>
+              <div class="checklist-tab">瓦工</div>
+              <div class="checklist-tab">木工</div>
+              <div class="checklist-tab">油漆</div>
+              <div class="checklist-tab">安装</div>
+            </div>
+
+            <div style="padding:16px;">
+              <div style="background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+                  <span style="font-size:20px;">💡</span>
+                  <span style="font-size:15px;font-weight:700;">水电验收</span>
+                  <span style="margin-left:auto;font-size:11px;color:#059669;font-weight:600;">6/8 通过</span>
+                </div>
+                <div style="height:4px;background:#F5F3F0;border-radius:2px;margin-bottom:14px;overflow:hidden;">
+                  <div style="width:75%;height:100%;background:linear-gradient(90deg,#059669,#10B981);border-radius:2px;"></div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:0.5px solid #F5F3F0;">
+                    <span style="font-size:16px;">✅</span>
+                    <span style="font-size:13px;color:#1C1917;flex:1;">冷热水管间距≥15cm</span>
+                    <span style="font-size:10px;color:#059669;font-weight:600;">通过</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:0.5px solid #F5F3F0;">
+                    <span style="font-size:16px;">✅</span>
+                    <span style="font-size:13px;color:#1C1917;flex:1;">打压0.8MPa持压30分钟</span>
+                    <span style="font-size:10px;color:#059669;font-weight:600;">通过</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;padding:8px 0;">
+                    <span style="font-size:16px;">⚠️</span>
+                    <span style="font-size:13px;color:#D97706;flex:1;">强弱电间距≥30cm（待确认）</span>
+                    <span style="font-size:10px;color:#D97706;font-weight:600;">待验收</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 4: 旧版 vs 新版对比 -->
+  <div class="page" id="page4">
+    <div class="phone-panel">
+      <!-- 旧版 -->
+      <div class="phone-wrapper">
+        <div class="phone-wrapper-label" style="color:#E11D48;">旧版 · 进度首页</div>
+        <div class="phone-frame">
+          <div class="phone-screen" style="background:#fff;">
+            <div class="status-bar">
+              <span>9:41</span>
+              <div class="status-icons">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 12h2V7H1v5zm4 0h2V4H5v8zm4 0h2V1H9v11zm4 0h2V5h-2v7z"/></svg>
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2C5.2 2 2.8 3.3 1.3 5.3l1.2.9C3.8 4.3 5.8 3.2 8 3.2s4.2 1.1 5.5 3l1.2-.9C13.2 3.3 10.8 2 8 2zm0 3.2c-1.8 0-3.4.8-4.5 2.1l1.2.9c.8-1 2-1.6 3.3-1.6s2.5.6 3.3 1.6l1.2-.9C11.4 6 9.8 5.2 8 5.2zm0 3.2c-1 0-1.9.5-2.5 1.2L8 12.5l2.5-2.9C9.9 8.9 9 8.4 8 8.4z"/></svg>
+                <svg viewBox="0 0 20 12" fill="currentColor"><rect x="0" y="1" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="2" y="3" width="10" height="6" rx="1" fill="currentColor"/><rect x="17" y="4" width="2" height="4" rx="1" fill="currentColor"/></svg>
+              </div>
+            </div>
+            <!-- 旧版 Hero -->
+            <div style="margin:12px 16px;background:linear-gradient(135deg,#F97316,#FB923C);border-radius:16px;padding:20px;color:#fff;">
+              <div style="font-size:12px;opacity:0.8;">水电 ● 进行中</div>
+              <div style="font-size:14px;margin-top:2px;opacity:0.9;">基础工程（第2/5阶段）</div>
+              <div style="height:6px;background:rgba(255,255,255,0.2);border-radius:3px;margin-top:12px;overflow:hidden;">
+                <div style="width:52%;height:100%;background:#fff;border-radius:3px;"></div>
+              </div>
+              <div style="font-size:28px;font-weight:800;margin-top:6px;">52%</div>
+              <div style="font-size:10px;opacity:0.7;margin-top:2px;">毛坯房装修</div>
+            </div>
+            <!-- 旧版 上一步 -->
+            <div style="margin:0 16px 8px;background:#ECFDF5;border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="width:20px;height:20px;background:#059669;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;">✓</span>
+                <span style="font-size:13px;color:#065F46;">拆改 已完成</span>
+              </div>
+              <span style="font-size:11px;color:#059669;">查看详情 →</span>
+            </div>
+            <!-- 旧版 当前卡片 -->
+            <div style="margin:0 16px 8px;background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+              <div style="font-size:16px;font-weight:700;color:#1C1917;">水电</div>
+              <div style="font-size:12px;color:#78716C;margin-top:2px;">进行中（第45天）</div>
+              <div style="margin-top:10px;font-size:12px;color:#57534E;">
+                <div style="font-weight:600;margin-bottom:4px;">该做什么：</div>
+                <div>· 确认电路走向和开关位置</div>
+                <div>· 水路改造打压测试</div>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:10px;">
+                <div style="flex:1;padding:8px;background:#F5F3F0;border-radius:8px;text-align:center;font-size:11px;color:#57534E;">🖼️ 灵感图</div>
+                <div style="flex:1;padding:8px;background:#F5F3F0;border-radius:8px;text-align:center;font-size:11px;color:#57534E;">👷 工人信息</div>
+              </div>
+              <div style="margin-top:12px;padding:14px;background:linear-gradient(135deg,#F97316,#FB923C);border-radius:10px;text-align:center;color:#fff;font-size:15px;font-weight:700;">
+                开始验收
+              </div>
+            </div>
+            <!-- 旧版 下一步 -->
+            <div style="margin:0 16px 8px;background:#fff;border-radius:12px;padding:14px;display:flex;align-items:center;gap:8px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+              <span style="font-size:16px;color:#D1D5DB;">○</span>
+              <div style="flex:1;">
+                <div style="font-size:13px;color:#1C1917;">封窗</div>
+              </div>
+              <span style="font-size:11px;color:#F97316;">提前准备 →</span>
+            </div>
+            <!-- 旧版 时间线（折叠） -->
+            <div style="margin:0 16px;padding:10px;text-align:center;font-size:12px;color:#78716C;background:#fff;border-radius:10px;">
+              ▸ 点击查看完整时间线
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 箭头 -->
+      <div style="display:flex;align-items:center;font-size:32px;color:#D97706;font-weight:800;">→</div>
+
+      <!-- 新版（简化版） -->
+      <div class="phone-wrapper">
+        <div class="phone-wrapper-label" style="color:#059669;">新版 · 进度首页</div>
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="status-bar">
+              <span>9:41</span>
+              <div class="status-icons">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 12h2V7H1v5zm4 0h2V4H5v8zm4 0h2V1H9v11zm4 0h2V5h-2v7z"/></svg>
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2C5.2 2 2.8 3.3 1.3 5.3l1.2.9C3.8 4.3 5.8 3.2 8 3.2s4.2 1.1 5.5 3l1.2-.9C13.2 3.3 10.8 2 8 2zm0 3.2c-1.8 0-3.4.8-4.5 2.1l1.2.9c.8-1 2-1.6 3.3-1.6s2.5.6 3.3 1.6l1.2-.9C11.4 6 9.8 5.2 8 5.2zm0 3.2c-1 0-1.9.5-2.5 1.2L8 12.5l2.5-2.9C9.9 8.9 9 8.4 8 8.4z"/></svg>
+                <svg viewBox="0 0 20 12" fill="currentColor"><rect x="0" y="1" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="2" y="3" width="10" height="6" rx="1" fill="currentColor"/><rect x="17" y="4" width="2" height="4" rx="1" fill="currentColor"/></svg>
+              </div>
+            </div>
+            <div class="progress-topbar">
+              <span class="progress-topbar-title">装修进度</span>
+              <span class="progress-topbar-type">毛坯房装修</span>
+            </div>
+            <div class="status-strip">
+              <div class="status-strip-day">
+                <div class="status-strip-day-num">45</div>
+                <div class="status-strip-day-label">已开工/天</div>
+              </div>
+              <div class="status-strip-divider"></div>
+              <div class="status-strip-info">
+                <div class="status-strip-row">
+                  <span class="status-strip-dot amber"></span>
+                  <span>2个阶段进行中</span>
+                  <span class="status-strip-pct" style="margin-left:auto;">52%</span>
+                </div>
+                <div class="status-strip-progress">
+                  <div class="status-strip-progress-fill" style="width:52%;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="timeline-section">
+              <div class="timeline-stage">
+                <div class="stage-header done">
+                  <div class="stage-icon">📋</div>
+                  <div class="stage-info">
+                    <div class="stage-name">前期准备</div>
+                    <div class="stage-meta">工期 14天 · 实际 12天</div>
+                  </div>
+                  <span class="stage-badge done">已完成</span>
+                </div>
+              </div>
+              <div class="timeline-stage">
+                <div class="stage-header current">
+                  <div class="stage-icon">🏗️</div>
+                  <div class="stage-info">
+                    <div class="stage-name">基础工程</div>
+                    <div class="stage-meta">工期 45天 · 已用 21天</div>
+                  </div>
+                  <span class="stage-badge current">进行中</span>
+                </div>
+                <div class="sub-items">
+                  <div class="sub-item done"><div class="sub-item-dot done"></div><span class="sub-item-name">拆改</span><span class="sub-item-status done">完成</span><span class="sub-item-arrow">›</span></div>
+                  <div class="sub-item in_progress" style="background:#FFFBEB;border-radius:8px;"><div class="sub-item-dot in_progress"></div><span class="sub-item-name">水电</span><span class="sub-item-status in_progress">进行中</span><span class="sub-item-arrow">›</span></div>
+                  <div class="sub-item in_progress" style="background:#FFFBEB;border-radius:8px;"><div class="sub-item-dot in_progress"></div><span class="sub-item-name">封窗</span><span class="sub-item-status in_progress">进行中</span><span class="sub-item-arrow">›</span></div>
+                  <div class="sub-item pending"><div class="sub-item-dot pending"></div><span class="sub-item-name">防水</span><span class="sub-item-status pending">待开始</span><span class="sub-item-arrow">›</span></div>
+                  <div class="sub-item pending"><div class="sub-item-dot pending"></div><span class="sub-item-name">瓦工</span><span class="sub-item-status pending">待开始</span><span class="sub-item-arrow">›</span></div>
+                </div>
+              </div>
+              <div class="timeline-stage">
+                <div class="stage-header pending">
+                  <div class="stage-icon">🎨</div>
+                  <div class="stage-info"><div class="stage-name">面子工程</div><div class="stage-meta">预计工期 25天</div></div>
+                  <span class="stage-badge pending">待开始</span>
+                </div>
+              </div>
+              <div class="timeline-stage">
+                <div class="stage-header pending">
+                  <div class="stage-icon">🔧</div>
+                  <div class="stage-info"><div class="stage-name">安装工程</div><div class="stage-meta">预计工期 30天</div></div>
+                  <span class="stage-badge pending">待开始</span>
+                </div>
+              </div>
+              <div class="timeline-stage">
+                <div class="stage-header pending">
+                  <div class="stage-icon">🏠</div>
+                  <div class="stage-info"><div class="stage-name">收尾入住</div><div class="stage-meta">预计工期 60天</div></div>
+                  <span class="stage-badge pending">待开始</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchPage(num) {
+  document.querySelectorAll('.nav-item').forEach(function(item, i) {
+    item.classList.toggle('active', i === num - 1);
+  });
+  document.querySelectorAll('.page').forEach(function(page, i) {
+    page.classList.toggle('active', i === num - 1);
+  });
+}
+</script>
+</body>
+</html>
