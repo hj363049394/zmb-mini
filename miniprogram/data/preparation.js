@@ -28,8 +28,8 @@ module.exports = {
         { id: 'sj_05', name: '签订施工合同', desc: '确认工期、付款节点、增项条款' }
       ]
     },
-    sub_wy: {
-      id: 'sub_wy',
+    sub_wyb: {
+      id: 'sub_wyb',
       name: '物业报备',
       icon: '📝',
       items: [
@@ -52,7 +52,7 @@ module.exports = {
   getSubStagesWithStatus: function() {
     var completedItems = wx.getStorageSync('prep_completed_items') || [];
     var result = [];
-    var subKeys = ['sub_yf', 'sub_sj', 'sub_wy'];
+    var subKeys = ['sub_yf', 'sub_sj', 'sub_wyb'];
     for (var i = 0; i < subKeys.length; i++) {
       var sub = this.subStages[subKeys[i]];
       var items = sub.items.map(function(item) {

@@ -42,7 +42,7 @@ module.exports = {
       sub_stages: [
         { id: 'sub_yf', name: '精细验房', icon: '🔍', optional: false },
         { id: 'sub_sj', name: '设计方案确认', icon: '📐', optional: false },
-        { id: 'sub_wy', name: '物业报备', icon: '📝', optional: false }
+        { id: 'sub_wyb', name: '物业报备', icon: '📝', optional: false }
       ]
     },
     {
@@ -112,7 +112,7 @@ module.exports = {
         { id: 'sub_p_kj', name: '空间选择', icon: '🏠', optional: false, desc: '选择需要装修的空间（厨房/卫生间/阳台等）' },
         { id: 'sub_p_fa', name: '方案确认', icon: '📐', optional: false },
         { id: 'sub_p_bh', name: '成品保护', icon: '🛡️', optional: false, desc: '保护未施工区域的成品和地面' },
-        { id: 'sub_wy', name: '物业报备', icon: '📝', optional: false }
+        { id: 'sub_wyb', name: '物业报备', icon: '📝', optional: false }
       ]
     },
     {
