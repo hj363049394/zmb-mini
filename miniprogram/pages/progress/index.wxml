@@ -139,9 +139,9 @@
                   bindtap="goToDetail">
               <view class="tl-sub-dot {{sub.status}}"></view>
               <text class="tl-sub-name">{{sub.name}}</text>
-              <text class="tl-sub-status {{sub.status}}">
-                {{sub.status === 'completed' ? '完成' : sub.status === 'in_progress' ? '进行中' : '待开始'}}
-              </text>
+              <view class="tl-sub-status {{sub.status}}">
+                <text>{{sub.status === 'completed' ? '完成' : sub.status === 'in_progress' ? '进行中' : '待开始'}}</text>
+              </view>
               <text class="tl-sub-arrow">›</text>
             </view>
           </view>

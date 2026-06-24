@@ -165,6 +165,9 @@ App({
       if (td.completedSubs) {
         wx.setStorageSync(type + "_completedSubs", td.completedSubs);
       }
+      if (td.subStageStatus) {
+        wx.setStorageSync(type + "_subStageStatus", td.subStageStatus);
+      }
       if (td.checkResults) {
         wx.setStorageSync(type + "_checkResults", td.checkResults);
       }
@@ -242,6 +245,10 @@ App({
 
       var completedSubs = wx.getStorageSync(type + "_completedSubs");
       if (completedSubs) td.completedSubs = completedSubs;
+
+      // 收集新模型子阶段状态
+      var subStageStatus = wx.getStorageSync(type + "_subStageStatus");
+      if (subStageStatus) td.subStageStatus = subStageStatus;
 
       var checkResults = wx.getStorageSync(type + "_checkResults");
       if (checkResults) td.checkResults = checkResults;

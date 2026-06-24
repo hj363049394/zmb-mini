@@ -226,6 +226,10 @@
   color: #A8A29E;
 }
 
+.tl-node text {
+  line-height: 1;
+}
+
 .tl-line {
   width: 1.5px;
   flex: 1;
@@ -308,6 +312,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
+}
+
+.tl-card-badge text {
+  line-height: 1;
 }
 
 .tl-card-badge.done {
@@ -388,6 +397,14 @@
   padding: 2px 8px;
   border-radius: 10px;
   flex-shrink: 0;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.tl-sub-status text {
   line-height: 1;
 }
 
@@ -514,6 +531,10 @@
 .prep-check.pending {
   background: #F2EEE8;
   color: #A8A29E;
+}
+
+.prep-check text {
+  line-height: 1;
 }
 
 .prep-name {

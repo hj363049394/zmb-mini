@@ -223,15 +223,27 @@ Page({
     app.callCloudFunction('progress', { action: 'getProgress', openid: openid }).then(function(res) {
       if (res && res.code === 200 && res.data) {
         var progress = res.data;
-        // 新模型优先
+        // 保护：本地已有新模型数据时，不使用云端数据覆盖
+        var localStatus = wx.getStorageSync(self._getPrefix() + 'subStageStatus');
+        var localHasNewModel = localStatus && typeof localStatus === 'object' && Object.keys(localStatus).length > 0;
+
         if (progress.subStageStatus && Object.keys(progress.subStageStatus).length > 0) {
-          var prefix = self._getPrefix();
-          wx.setStorageSync(prefix + 'subStageStatus', progress.subStageStatus);
-          self.initProgress(self.data.decorationType);
+          // 云端有新模型数据
+          if (!localHasNewModel) {
+            // 本地没有新模型数据，使用云端数据（新设备场景）
+            var prefix = self._getPrefix();
+            wx.setStorageSync(prefix + 'subStageStatus', progress.subStageStatus);
+            self.initProgress(self.data.decorationType);
+          }
+          // 本地已有新模型数据，不覆盖
         } else if (progress.currentStageIndex !== undefined) {
-          wx.setStorageSync('currentStageIndex', progress.currentStageIndex);
-          wx.setStorageSync('currentSubIndex', progress.currentSubIndex || 0);
-          self.initProgress(self.data.decorationType);
+          // 云端只有旧模型数据
+          if (!localHasNewModel) {
+            wx.setStorageSync('currentStageIndex', progress.currentStageIndex);
+            wx.setStorageSync('currentSubIndex', progress.currentSubIndex || 0);
+            self.initProgress(self.data.decorationType);
+          }
+          // 本地已有新模型数据，不覆盖
         }
       }
     }).catch(function(err) {

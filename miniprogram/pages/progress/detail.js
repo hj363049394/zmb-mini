@@ -508,10 +508,19 @@ Page({
       confirmColor: '#00B894',
       success: function(res) {
         if (res.confirm) {
-          // 新模型：将第一个施工子阶段（精细验房）标记为进行中
-          var prefix = (wx.getStorageSync('decoration_type') || 'rough') + '_';
+          var type = wx.getStorageSync('decoration_type') || 'rough';
+          var prefix = type + '_';
           var subStageStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
-          subStageStatus['sub_yf'] = 'in_progress';
+          // 将前期准备阶段(stage_1)的所有子阶段标记为已完成
+          var stages = stagesData.getStages(type);
+          for (var i = 0; i < stages.length; i++) {
+            if (stages[i].id === 'stage_1') {
+              for (var j = 0; j < stages[i].sub_stages.length; j++) {
+                subStageStatus[stages[i].sub_stages[j].id] = 'completed';
+              }
+              break;
+            }
+          }
           wx.setStorageSync(prefix + 'subStageStatus', subStageStatus);
           // 记录开工日期
           wx.setStorageSync('progress_start_date', new Date().toISOString().split('T')[0]);
