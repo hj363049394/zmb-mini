@@ -508,12 +508,17 @@ Page({
       confirmColor: '#00B894',
       success: function(res) {
         if (res.confirm) {
-          wx.setStorageSync('currentStageIndex', 1);
-          wx.setStorageSync('currentSubIndex', 0);
+          // 新模型：将第一个施工子阶段（精细验房）标记为进行中
+          var prefix = (wx.getStorageSync('decoration_type') || 'rough') + '_';
+          var subStageStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
+          subStageStatus['sub_yf'] = 'in_progress';
+          wx.setStorageSync(prefix + 'subStageStatus', subStageStatus);
+          // 记录开工日期
+          wx.setStorageSync('progress_start_date', new Date().toISOString().split('T')[0]);
+          // 清理旧模型残留数据
+          wx.removeStorageSync('currentStageIndex');
+          wx.removeStorageSync('currentSubIndex');
           getApp().pushAllToCloud();
-          // 同步到云端
-          var app = getApp();
-          app.syncProgressToCloud();
           wx.reLaunch({
             url: '/pages/progress/index'
           });
