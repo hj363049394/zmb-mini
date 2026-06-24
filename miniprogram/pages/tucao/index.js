@@ -198,7 +198,7 @@ Page({
     var orderDir = 'desc'
 
     var db = wx.cloud.database()
-    var _ = db.command
+    var _ = wx.cloud.database().command
 
     // 构建查询条件
     var conditions = [{ status: 'normal' }]
@@ -519,7 +519,7 @@ Page({
       conditions.push({ tag: that.data.currentPTag })
     }
 
-    var _ = db.command
+    var _ = wx.cloud.database().command
     var whereClause = _.and(conditions)
 
     db.collection('product_tucao')
