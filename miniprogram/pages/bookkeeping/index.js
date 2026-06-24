@@ -523,24 +523,17 @@ Page({
     ctx.setFillStyle('#1a1a1a');
     ctx.setFontSize(12);
     ctx.setTextAlign('left');
-    ctx.fillText('装明白 · 装修记账神器', padding, footerY + 24);
+    ctx.fillText('装明白 · 装修避坑管家', padding, footerY + 24);
     ctx.setFillStyle('#A8A29E');
     ctx.setFontSize(10);
     ctx.fillText('长按识别小程序码，开始你的装修记账', padding, footerY + 42);
 
-    // QR code image
-    wx.getImageInfo({
-      src: '/images/zmb.png',
-      success: function (imgInfo) {
-        var qrSize = 50;
-        ctx.drawImage(imgInfo.path, width - padding - qrSize, footerY + 10, qrSize, qrSize);
-        that._finishCanvas(ctx, width, height, callback);
-      },
-      fail: function () {
-        // No QR image, still finish
-        that._finishCanvas(ctx, width, height, callback);
-      }
-    });
+    // QR code - 直接绘制本地图片
+    var qrSize = 50;
+    ctx.drawImage('/images/zmb.png', width - padding - qrSize, footerY + 10, qrSize, qrSize);
+
+    // 提交绘制
+    that._finishCanvas(ctx, width, height, callback);
   },
 
   _finishCanvas: function (ctx, width, height, callback) {
