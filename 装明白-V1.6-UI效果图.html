@@ -1291,6 +1291,10 @@ body {
       <span class="nav-dot" style="background:#6366F1;"></span>
       <span>产品吐槽详情+官方回音（V1.8新增）</span>
     </div>
+    <div class="nav-item" onclick="switchPage(30)">
+      <span class="nav-dot" style="background:#059669;"></span>
+      <span>分享账本（V1.8新增）</span>
+    </div>
   </div>
 </div>
 
@@ -4507,6 +4511,255 @@ body {
             <div style="width:36px;height:36px;border-radius:50%;background:#6366F1;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;">↑</div>
           </div>
           <div style="text-align:center;font-size:12px;color:#A8A29E;position:absolute;bottom:52px;left:0;right:0;">创建时间：2026-06-24</div>
+        </div>
+      </div>
+
+      <!-- ===== PAGE 30: 分享账本（V1.8新增） ===== -->
+      <div class="page" data-page="30">
+        <div class="page-label">PAGE 30</div>
+        <div class="page-title">分享账本 — 阶段花费分享</div>
+        <div class="phone-screen">
+          <!-- 导航栏 -->
+          <div style="padding:12px 16px;background:#fff;display:flex;align-items:center;justify-content:space-between;border-bottom:0.5px solid #f0f0f0;">
+            <span style="font-size:20px;color:#57534E;cursor:pointer;">←</span>
+            <span style="font-size:16px;font-weight:600;color:#1a1a1a;">记账</span>
+            <span style="width:20px;"></span>
+          </div>
+
+          <div style="padding:12px 16px;overflow-y:auto;max-height:calc(100% - 48px);">
+            <!-- 花费汇总卡片（简化） -->
+            <div style="background:linear-gradient(135deg,#1E40AF,#3B82F6);border-radius:14px;padding:16px;margin-bottom:14px;color:#fff;">
+              <div style="font-size:12px;opacity:0.8;margin-bottom:6px;">花费汇总</div>
+              <div style="font-size:28px;font-weight:800;">¥86,420</div>
+              <div style="display:flex;gap:0;background:rgba(255,255,255,0.15);border-radius:10px;padding:10px 0;margin-top:10px;">
+                <div style="flex:1;text-align:center;border-right:1px solid rgba(255,255,255,0.2);">
+                  <div style="font-size:10px;opacity:0.7;">总预算</div>
+                  <div style="font-size:14px;font-weight:700;">¥20万</div>
+                </div>
+                <div style="flex:1;text-align:center;border-right:1px solid rgba(255,255,255,0.2);">
+                  <div style="font-size:10px;opacity:0.7;">已花费</div>
+                  <div style="font-size:14px;font-weight:700;">¥8.6万</div>
+                </div>
+                <div style="flex:1;text-align:center;">
+                  <div style="font-size:10px;opacity:0.7;">剩余</div>
+                  <div style="font-size:14px;font-weight:700;">¥11.4万</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 阶段花费统计 — 带分享按钮 -->
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <span style="font-size:15px;font-weight:700;color:#1a1a1a;">阶段花费统计</span>
+              <div style="display:flex;align-items:center;gap:4px;padding:5px 12px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:14px;cursor:pointer;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                <span style="font-size:11px;font-weight:600;color:#059669;">分享</span>
+              </div>
+            </div>
+
+            <div style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+              <!-- 基础工程（展开） -->
+              <div style="border-bottom:1px solid #f0f0f0;">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#FAFAF9;">
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span style="font-size:12px;">▼</span>
+                    <span style="font-weight:600;font-size:13px;">基础工程</span>
+                  </div>
+                  <div style="text-align:right;">
+                    <span style="font-weight:700;font-size:13px;color:#059669;">¥35,000</span>
+                    <span style="font-size:10px;color:#A8A29E;margin-left:4px;">预算 ¥40,000</span>
+                  </div>
+                </div>
+                <div style="padding:0 14px 10px;">
+                  <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F5F5F4;font-size:12px;">
+                    <span style="padding-left:16px;color:#57534E;">水电</span>
+                    <span style="font-weight:600;">¥15,000</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F5F5F4;font-size:12px;">
+                    <span style="padding-left:16px;color:#57534E;">防水</span>
+                    <span style="font-weight:600;">¥8,000</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12px;">
+                    <span style="padding-left:16px;color:#57534E;">瓦工</span>
+                    <span style="font-weight:600;">¥12,000</span>
+                  </div>
+                </div>
+              </div>
+              <!-- 面子工程 -->
+              <div style="border-bottom:1px solid #f0f0f0;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span style="font-size:12px;transform:rotate(-90deg);display:inline-block;">▼</span>
+                  <span style="font-weight:600;font-size:13px;">面子工程</span>
+                </div>
+                <span style="font-weight:700;font-size:13px;">¥22,000</span>
+              </div>
+              <!-- 安装工程 -->
+              <div style="border-bottom:1px solid #f0f0f0;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span style="font-size:12px;transform:rotate(-90deg);display:inline-block;">▼</span>
+                  <span style="font-weight:600;font-size:13px;">安装工程</span>
+                </div>
+                <span style="font-weight:700;font-size:13px;">¥420</span>
+              </div>
+              <!-- 前期准备 -->
+              <div style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span style="font-size:12px;transform:rotate(-90deg);display:inline-block;">▼</span>
+                  <span style="font-weight:600;font-size:13px;">前期准备</span>
+                </div>
+                <span style="font-weight:700;font-size:13px;">¥29,000</span>
+              </div>
+            </div>
+
+            <!-- 分享设置弹窗（覆盖层） -->
+            <div style="position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.4);z-index:10;display:flex;align-items:flex-end;">
+              <div style="background:#fff;border-radius:16px 16px 0 0;width:100%;padding:20px 16px;padding-bottom:calc(20px + env(safe-area-inset-bottom));">
+                <!-- 弹窗头部 -->
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+                  <span style="font-size:16px;font-weight:700;color:#1a1a1a;">分享设置</span>
+                  <span style="font-size:20px;color:#999;cursor:pointer;">✕</span>
+                </div>
+
+                <!-- 显示方式 -->
+                <div style="margin-bottom:16px;">
+                  <div style="font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:8px;">显示方式</div>
+                  <div style="display:flex;gap:8px;">
+                    <div style="flex:1;padding:10px 12px;border-radius:10px;background:#ECFDF5;border:1.5px solid #059669;text-align:center;">
+                      <div style="font-size:12px;font-weight:600;color:#059669;">显示金额</div>
+                    </div>
+                    <div style="flex:1;padding:10px 12px;border-radius:10px;background:#F5F5F4;border:1.5px solid #E7E5E4;text-align:center;">
+                      <div style="font-size:12px;font-weight:600;color:#78716C;">仅显示比例</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 显示预算 -->
+                <div style="margin-bottom:16px;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;">
+                    <span style="font-size:13px;font-weight:600;color:#1a1a1a;">显示预算</span>
+                    <div style="width:44px;height:24px;background:#059669;border-radius:12px;position:relative;cursor:pointer;">
+                      <div style="width:20px;height:20px;background:#fff;border-radius:50%;position:absolute;top:2px;right:2px;box-shadow:0 1px 3px rgba(0,0,0,0.15);"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 选择阶段 -->
+                <div style="margin-bottom:20px;">
+                  <div style="font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:8px;">选择阶段</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    <div style="padding:6px 14px;border-radius:8px;background:#ECFDF5;border:1.5px solid #059669;font-size:12px;font-weight:600;color:#059669;">前期准备</div>
+                    <div style="padding:6px 14px;border-radius:8px;background:#ECFDF5;border:1.5px solid #059669;font-size:12px;font-weight:600;color:#059669;">基础工程</div>
+                    <div style="padding:6px 14px;border-radius:8px;background:#ECFDF5;border:1.5px solid #059669;font-size:12px;font-weight:600;color:#059669;">面子工程</div>
+                    <div style="padding:6px 14px;border-radius:8px;background:#F5F5F4;border:1.5px solid #E7E5E4;font-size:12px;font-weight:600;color:#78716C;">安装工程</div>
+                    <div style="padding:6px 14px;border-radius:8px;background:#F5F5F4;border:1.5px solid #E7E5E4;font-size:12px;font-weight:600;color:#78716C;">收尾入住</div>
+                  </div>
+                </div>
+
+                <!-- 生成按钮 -->
+                <div style="background:linear-gradient(135deg,#059669,#10B981);color:#fff;text-align:center;padding:14px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;">
+                  生成分享图
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PAGE 30-B: 分享图预览 ===== -->
+      <div class="page" data-page="30b">
+        <div class="page-label">PAGE 30-B</div>
+        <div class="page-title">分享账本 — 分享图预览</div>
+        <div class="phone-screen" style="background:#F5F5F4;">
+          <!-- 顶部操作栏 -->
+          <div style="padding:12px 16px;background:#fff;display:flex;align-items:center;justify-content:space-between;border-bottom:0.5px solid #f0f0f0;">
+            <span style="font-size:14px;color:#57534E;cursor:pointer;">← 返回</span>
+            <span style="font-size:14px;font-weight:600;color:#1a1a1a;">分享图预览</span>
+            <span style="font-size:14px;color:#059669;font-weight:600;cursor:pointer;">保存</span>
+          </div>
+
+          <div style="padding:16px;overflow-y:auto;max-height:calc(100% - 48px);display:flex;flex-direction:column;align-items:center;">
+            <!-- Canvas生成的分享图 -->
+            <div style="width:100%;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.08);">
+              <!-- 分享图头部 -->
+              <div style="background:linear-gradient(135deg,#1E40AF,#3B82F6);padding:20px 16px;color:#fff;">
+                <div style="font-size:20px;font-weight:800;margin-bottom:4px;">装明白</div>
+                <div style="font-size:11px;opacity:0.8;">我的装修花费一览</div>
+              </div>
+
+              <!-- 阶段条形图 -->
+              <div style="padding:16px;">
+                <!-- 前期准备 -->
+                <div style="margin-bottom:14px;">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                    <span style="font-size:12px;font-weight:600;color:#1a1a1a;">前期准备</span>
+                    <span style="font-size:12px;font-weight:700;color:#0EA5E9;">¥29,000</span>
+                  </div>
+                  <div style="height:8px;background:#F0F9FF;border-radius:4px;overflow:hidden;">
+                    <div style="width:33.6%;height:100%;background:linear-gradient(90deg,#0EA5E9,#38BDF8);border-radius:4px;"></div>
+                  </div>
+                  <div style="font-size:9px;color:#A8A29E;margin-top:2px;">预算 ¥30,000 · 剩余 ¥1,000</div>
+                </div>
+
+                <!-- 基础工程 -->
+                <div style="margin-bottom:14px;">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                    <span style="font-size:12px;font-weight:600;color:#1a1a1a;">基础工程</span>
+                    <span style="font-size:12px;font-weight:700;color:#3B82F6;">¥35,000</span>
+                  </div>
+                  <div style="height:8px;background:#EFF6FF;border-radius:4px;overflow:hidden;">
+                    <div style="width:40.6%;height:100%;background:linear-gradient(90deg,#3B82F6,#60A5FA);border-radius:4px;"></div>
+                  </div>
+                  <div style="font-size:9px;color:#A8A29E;margin-top:2px;">预算 ¥40,000 · 剩余 ¥5,000</div>
+                </div>
+
+                <!-- 面子工程 -->
+                <div style="margin-bottom:14px;">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                    <span style="font-size:12px;font-weight:600;color:#1a1a1a;">面子工程</span>
+                    <span style="font-size:12px;font-weight:700;color:#F97316;">¥22,000</span>
+                  </div>
+                  <div style="height:8px;background:#FFF7ED;border-radius:4px;overflow:hidden;">
+                    <div style="width:25.5%;height:100%;background:linear-gradient(90deg,#F97316,#FB923C);border-radius:4px;"></div>
+                  </div>
+                  <div style="font-size:9px;color:#A8A29E;margin-top:2px;">预算 ¥25,000 · 剩余 ¥3,000</div>
+                </div>
+
+                <!-- 合计 -->
+                <div style="border-top:1.5px dashed #E7E5E4;padding-top:12px;margin-top:4px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:14px;font-weight:700;color:#1a1a1a;">合计花费</span>
+                    <span style="font-size:18px;font-weight:800;color:#1E40AF;">¥86,420</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;margin-top:4px;">
+                    <span style="font-size:11px;color:#A8A29E;">总预算 ¥200,000</span>
+                    <span style="font-size:11px;color:#059669;font-weight:600;">剩余 ¥113,580</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 底部小程序码 -->
+              <div style="background:#FAFAF9;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #f0f0f0;">
+                <div>
+                  <div style="font-size:12px;font-weight:700;color:#1a1a1a;">装明白 · 装修记账神器</div>
+                  <div style="font-size:10px;color:#A8A29E;margin-top:2px;">长按识别小程序码，开始你的装修记账</div>
+                </div>
+                <div style="width:56px;height:56px;background:#fff;border:1px solid #E7E5E4;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                  <div style="font-size:9px;color:#bbb;text-align:center;line-height:1.2;">小程序<br>二维码</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div style="width:100%;margin-top:16px;display:flex;gap:10px;">
+              <div style="flex:1;padding:12px;border-radius:10px;background:#fff;border:1.5px solid #E7E5E4;text-align:center;font-size:13px;font-weight:600;color:#57534E;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#57534E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                保存到相册
+              </div>
+              <div style="flex:1;padding:12px;border-radius:10px;background:linear-gradient(135deg,#059669,#10B981);text-align:center;font-size:13px;font-weight:700;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                分享给好友
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
