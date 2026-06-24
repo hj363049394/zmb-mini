@@ -28,7 +28,8 @@
     "pages/almanac/index",
     "pages/feedback/index",
     "pages/tucao/product-post",
-    "pages/tucao/product-detail"
+    "pages/tucao/product-detail",
+    "pages/bookkeeping/share-preview"
   ],
   "subpackages": [
     {

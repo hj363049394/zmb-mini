@@ -17,6 +17,12 @@ Page({
     expandedStage: '',
     // Migration notice
     showMigrationNotice: false,
+    // Share
+    showSharePopup: false,
+    shareMode: 'amount', // 'amount' | 'percent'
+    shareShowBudget: true,
+    shareStages: [],
+    shareGenerating: false,
   },
 
   onLoad: function () {
@@ -286,6 +292,279 @@ Page({
 
   onViewAll: function () {
     wx.navigateTo({ url: '/pages/bookkeeping/list' });
+  },
+
+  // ===== Share Account Book =====
+  onShareTap: function () {
+    // Build shareStages from current stageStats
+    var shareStages = this.data.stageStats.map(function (s) {
+      return { name: s.name, spent: s.spent, budget: s.budget, selected: true };
+    });
+    this.setData({ showSharePopup: true, shareStages: shareStages, shareMode: 'amount', shareShowBudget: true });
+  },
+
+  onSharePopupClose: function () {
+    this.setData({ showSharePopup: false });
+  },
+
+  onShareModeChange: function (e) {
+    this.setData({ shareMode: e.currentTarget.dataset.mode });
+  },
+
+  onShareBudgetToggle: function () {
+    this.setData({ shareShowBudget: !this.data.shareShowBudget });
+  },
+
+  onShareStageToggle: function (e) {
+    var idx = e.currentTarget.dataset.index;
+    var key = 'shareStages[' + idx + '].selected';
+    var obj = {};
+    obj[key] = !this.data.shareStages[idx].selected;
+    this.setData(obj);
+  },
+
+  onGenerateShare: function () {
+    var selectedStages = this.data.shareStages.filter(function (s) { return s.selected; });
+    if (selectedStages.length === 0) {
+      wx.showToast({ title: '请至少选择一个阶段', icon: 'none' });
+      return;
+    }
+    this.setData({ showSharePopup: false, shareGenerating: true });
+    var that = this;
+    this._drawShareImage(selectedStages, function (err, tempPath) {
+      that.setData({ shareGenerating: false });
+      if (err || !tempPath) {
+        wx.showToast({ title: '生成失败，请重试', icon: 'none' });
+        return;
+      }
+      // Navigate to preview page with temp path
+      wx.navigateTo({ url: '/pages/bookkeeping/share-preview?path=' + encodeURIComponent(tempPath) });
+    });
+  },
+
+  _drawShareImage: function (selectedStages, callback) {
+    var that = this;
+    var mode = this.data.shareMode;
+    var showBudget = this.data.shareShowBudget;
+    var totalSpent = this.data.total;
+    var budgetTotal = this.data.budgetTotal;
+    var budgetRemain = this.data.budgetRemain;
+
+    var width = 375;
+    var headerH = 90;
+    var stageItemH = 52;
+    var summaryH = 60;
+    var footerH = 70;
+    var padding = 20;
+    var contentH = selectedStages.length * stageItemH;
+    var height = headerH + padding + contentH + padding + summaryH + footerH;
+
+    var ctx = wx.createCanvasContext('shareCanvas', that);
+
+    // Background
+    ctx.setFillStyle('#FFFFFF');
+    ctx.fillRect(0, 0, width, height);
+
+    // Header gradient
+    var grd = ctx.createLinearGradient(0, 0, width, headerH);
+    grd.addColorStop(0, '#1E40AF');
+    grd.addColorStop(1, '#3B82F6');
+    ctx.setFillStyle(grd);
+    ctx.fillRect(0, 0, width, headerH);
+
+    // Header text
+    ctx.setFillStyle('#FFFFFF');
+    ctx.setFontSize(22);
+    ctx.setTextAlign('left');
+    ctx.fillText('装明白', padding, 38);
+    ctx.setFontSize(12);
+    ctx.setFillStyle('rgba(255,255,255,0.8)');
+    ctx.fillText('我的装修花费一览', padding, 60);
+
+    // Date
+    var now = new Date();
+    var dateStr = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+    ctx.setFontSize(10);
+    ctx.setTextAlign('right');
+    ctx.fillText(dateStr, width - padding, 60);
+
+    // Stage bars
+    var y = headerH + padding;
+    var barMaxW = width - padding * 2 - 100;
+    var maxSpent = 0;
+    selectedStages.forEach(function (s) { if (s.spent > maxSpent) maxSpent = s.spent; });
+    if (maxSpent === 0) maxSpent = 1;
+
+    var stageColors = [
+      { bar: '#0EA5E9', bg: '#F0F9FF' },
+      { bar: '#3B82F6', bg: '#EFF6FF' },
+      { bar: '#F97316', bg: '#FFF7ED' },
+      { bar: '#8B5CF6', bg: '#F5F3FF' },
+      { bar: '#059669', bg: '#ECFDF5' },
+      { bar: '#EC4899', bg: '#FDF2F8' },
+    ];
+
+    selectedStages.forEach(function (s, i) {
+      var color = stageColors[i % stageColors.length];
+      var barW = Math.max(4, (s.spent / maxSpent) * barMaxW);
+
+      // Stage name
+      ctx.setFillStyle('#1a1a1a');
+      ctx.setFontSize(13);
+      ctx.setTextAlign('left');
+      var nameText = s.name;
+      if (nameText.length > 6) nameText = nameText.substring(0, 5) + '…';
+      ctx.fillText(nameText, padding, y + 14);
+
+      // Amount or percent
+      ctx.setTextAlign('right');
+      ctx.setFontSize(13);
+      ctx.setFillStyle(color.bar);
+      if (mode === 'percent') {
+        var pct = totalSpent > 0 ? Math.round(s.spent / totalSpent * 100) : 0;
+        ctx.fillText(pct + '%', width - padding, y + 14);
+      } else {
+        ctx.fillText('¥' + that._formatNum(s.spent), width - padding, y + 14);
+      }
+
+      // Bar background
+      ctx.setFillStyle(color.bg);
+      var barX = padding;
+      var barY = y + 22;
+      ctx.fillRect(barX, barY, barMaxW, 8);
+
+      // Bar fill
+      var barGrd = ctx.createLinearGradient(barX, barY, barX + barW, barY);
+      barGrd.addColorStop(0, color.bar);
+      barGrd.addColorStop(1, color.bar);
+      ctx.setFillStyle(barGrd);
+      // Rounded bar
+      that._fillRoundRect(ctx, barX, barY, barW, 8, 4);
+
+      // Budget line
+      if (showBudget && s.budget > 0) {
+        ctx.setFillStyle('#A8A29E');
+        ctx.setFontSize(9);
+        ctx.setTextAlign('left');
+        if (mode === 'percent') {
+          var budgetPct = totalSpent > 0 ? Math.round(s.budget / totalSpent * 100) : 0;
+          ctx.fillText('预算 ' + budgetPct + '%', padding, barY + 20);
+        } else {
+          ctx.fillText('预算 ¥' + that._formatNum(s.budget) + ' · 剩余 ¥' + that._formatNum(Math.max(0, s.budget - s.spent)), padding, barY + 20);
+        }
+      }
+
+      y += stageItemH;
+    });
+
+    // Summary section
+    y += padding - 10;
+    ctx.setStrokeStyle('#E7E5E4');
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(padding, y);
+    ctx.lineTo(width - padding, y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    y += 20;
+    ctx.setFillStyle('#1a1a1a');
+    ctx.setFontSize(15);
+    ctx.setTextAlign('left');
+    ctx.fillText('合计花费', padding, y);
+    ctx.setFillStyle('#1E40AF');
+    ctx.setFontSize(20);
+    ctx.setTextAlign('right');
+    if (mode === 'percent') {
+      ctx.fillText('100%', width - padding, y);
+    } else {
+      ctx.fillText('¥' + that._formatNum(totalSpent), width - padding, y);
+    }
+
+    if (showBudget && budgetTotal > 0) {
+      y += 18;
+      ctx.setFillStyle('#A8A29E');
+      ctx.setFontSize(11);
+      ctx.setTextAlign('left');
+      ctx.fillText('总预算 ¥' + that._formatNum(budgetTotal), padding, y);
+      ctx.setFillStyle('#059669');
+      ctx.setTextAlign('right');
+      ctx.fillText('剩余 ¥' + that._formatNum(Math.max(0, budgetRemain)), width - padding, y);
+    }
+
+    // Footer
+    var footerY = height - footerH;
+    ctx.setFillStyle('#FAFAF9');
+    ctx.fillRect(0, footerY, width, footerH);
+    ctx.setStrokeStyle('#f0f0f0');
+    ctx.beginPath();
+    ctx.moveTo(0, footerY);
+    ctx.lineTo(width, footerY);
+    ctx.stroke();
+
+    ctx.setFillStyle('#1a1a1a');
+    ctx.setFontSize(12);
+    ctx.setTextAlign('left');
+    ctx.fillText('装明白 · 装修记账神器', padding, footerY + 24);
+    ctx.setFillStyle('#A8A29E');
+    ctx.setFontSize(10);
+    ctx.fillText('长按识别小程序码，开始你的装修记账', padding, footerY + 42);
+
+    // QR code image
+    wx.getImageInfo({
+      src: '/images/zmb.png',
+      success: function (imgInfo) {
+        var qrSize = 50;
+        ctx.drawImage(imgInfo.path, width - padding - qrSize, footerY + 10, qrSize, qrSize);
+        that._finishCanvas(ctx, width, height, callback);
+      },
+      fail: function () {
+        // No QR image, still finish
+        that._finishCanvas(ctx, width, height, callback);
+      }
+    });
+  },
+
+  _finishCanvas: function (ctx, width, height, callback) {
+    var that = this;
+    ctx.draw(false, function () {
+      setTimeout(function () {
+        wx.canvasToTempFilePath({
+          canvasId: 'shareCanvas',
+          x: 0, y: 0,
+          width: width, height: height,
+          destWidth: width * 2, destHeight: height * 2,
+          success: function (res) {
+            callback(null, res.tempFilePath);
+          },
+          fail: function (err) {
+            console.error('canvasToTempFilePath fail:', err);
+            callback(err);
+          }
+        }, that);
+      }, 300);
+    });
+  },
+
+  _fillRoundRect: function (ctx, x, y, w, h, r) {
+    if (w < 2 * r) r = w / 2;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.fill();
+  },
+
+  _formatNum: function (num) {
+    num = Math.round(num);
+    if (num >= 10000) {
+      var wan = num / 10000;
+      return (wan === Math.floor(wan) ? wan.toFixed(0) : wan.toFixed(1)) + '万';
+    }
+    return num.toLocaleString ? num.toLocaleString() : num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   },
 
   // 格式化记录日期显示

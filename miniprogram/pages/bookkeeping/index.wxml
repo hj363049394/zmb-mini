@@ -71,7 +71,13 @@
   </view>
 
   <!-- Stage Statistics -->
-  <view class="section-title">阶段花费统计</view>
+  <view class="section-title">
+    <text>阶段花费统计</text>
+    <view class="share-btn" bindtap="onShareTap">
+      <view class="share-btn-icon">⬆</view>
+      <text class="share-btn-text">分享</text>
+    </view>
+  </view>
   <view class="stage-stats-card card">
     <view class="stage-stat-group" wx:for="{{stageStats}}" wx:key="name">
       <view class="stage-stat-header">
@@ -96,6 +102,51 @@
       </view>
     </view>
   </view>
+
+  <!-- Share Settings Popup -->
+  <view class="share-mask" wx:if="{{showSharePopup}}" bindtap="onSharePopupClose">
+    <view class="share-popup" catchtap="">
+      <view class="share-popup-header">
+        <text class="share-popup-title">分享设置</text>
+        <view class="share-popup-close" bindtap="onSharePopupClose">✕</view>
+      </view>
+
+      <!-- Display Mode -->
+      <view class="share-setting-group">
+        <view class="share-setting-label">显示方式</view>
+        <view class="share-mode-row">
+          <view class="share-mode-option {{shareMode === 'amount' ? 'active' : ''}}" bindtap="onShareModeChange" data-mode="amount">显示金额</view>
+          <view class="share-mode-option {{shareMode === 'percent' ? 'active' : ''}}" bindtap="onShareModeChange" data-mode="percent">仅显示比例</view>
+        </view>
+      </view>
+
+      <!-- Show Budget Toggle -->
+      <view class="share-setting-group">
+        <view class="share-setting-row">
+          <text class="share-setting-label">显示预算</text>
+          <view class="share-toggle {{shareShowBudget ? 'on' : ''}}" bindtap="onShareBudgetToggle">
+            <view class="share-toggle-dot"></view>
+          </view>
+        </view>
+      </view>
+
+      <!-- Select Stages -->
+      <view class="share-setting-group">
+        <view class="share-setting-label">选择阶段</view>
+        <view class="share-stage-tags">
+          <view class="share-stage-tag {{item.selected ? 'active' : ''}}" wx:for="{{shareStages}}" wx:key="name" bindtap="onShareStageToggle" data-index="{{index}}">
+            {{item.name}}
+          </view>
+        </view>
+      </view>
+
+      <!-- Generate Button -->
+      <view class="share-generate-btn" bindtap="onGenerateShare">生成分享图</view>
+    </view>
+  </view>
+
+  <!-- Hidden Canvas for share image -->
+  <canvas canvas-id="shareCanvas" style="position:fixed;left:-9999px;top:-9999px;width:375px;height:667px;"></canvas>
 
   <view class="fab" bindtap="onAddTap">+</view>
 </view>

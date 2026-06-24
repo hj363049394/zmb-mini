@@ -1,0 +1,25 @@
+<view class="container">
+  <!-- Top Bar -->
+  <view class="top-bar">
+    <view class="top-back" bindtap="goBack">← 返回</view>
+    <text class="top-title">分享图预览</text>
+    <view class="top-save" bindtap="onSaveToAlbum">保存</view>
+  </view>
+
+  <!-- Image Preview -->
+  <view class="preview-area">
+    <image class="share-image" src="{{imagePath}}" mode="widthFix" bindtap="onPreviewImage"></image>
+  </view>
+
+  <!-- Action Buttons -->
+  <view class="action-bar">
+    <view class="action-btn save-btn" bindtap="onSaveToAlbum">
+      <view class="action-icon">↓</view>
+      <text class="action-text">保存到相册</text>
+    </view>
+    <button class="action-btn share-btn" open-type="share">
+      <view class="action-icon">↗</view>
+      <text class="action-text">分享给好友</text>
+    </button>
+  </view>
+</view>
