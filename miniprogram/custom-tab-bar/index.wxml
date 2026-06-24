@@ -10,10 +10,12 @@
     <!-- 选中状态顶部小圆点指示器 -->
     <view class="tab-dot" wx:if="{{selected === index}}"></view>
 
-    <!-- 图标容器：通过 rich-text 渲染内联 SVG -->
-    <view class="tab-icon" style="color: {{selected === index ? selectedColor : color}};">
-      <rich-text nodes="{{selected === index ? item.iconActiveSvg : item.iconSvg}}"></rich-text>
-    </view>
+    <!-- 图标：用 image 组件渲染 SVG 文件 -->
+    <image
+      class="tab-icon"
+      src="{{selected === index ? item.iconActivePath : item.iconPath}}"
+      mode="aspectFit"
+    ></image>
 
     <!-- 文字标签 -->
     <view class="tab-text" style="color: {{selected === index ? selectedColor : color}};">

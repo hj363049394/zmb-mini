@@ -25,7 +25,6 @@
   position: relative;
   height: 56px;
   padding-top: 6px;
-  /* 禁用文字选中 */
   -webkit-user-select: none;
   user-select: none;
 }
@@ -40,25 +39,14 @@
   height: 4px;
   border-radius: 50%;
   background: #C2410C;
-  /* 微弱光晕，强化选中态 */
   box-shadow: 0 0 4px rgba(194, 65, 12, 0.4);
 }
 
-/* 图标容器：rich-text 内的 svg 继承 currentColor */
+/* 图标 */
 .tab-icon {
   width: 24px;
   height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.25s ease;
-}
-
-/* rich-text 节点铺满容器 */
-.tab-icon rich-text {
-  width: 24px;
-  height: 24px;
-  display: block;
+  transition: transform 0.25s ease;
 }
 
 /* 文字标签 */
@@ -78,5 +66,4 @@
 /* 选中态图标轻微上移，营造"浮起"感 */
 .tab-bar-item.active .tab-icon {
   transform: translateY(-1px);
-  transition: transform 0.25s ease;
 }

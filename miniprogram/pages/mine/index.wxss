@@ -2,9 +2,25 @@
   display: flex;
   flex-direction: column;
   padding: 20px 16px;
-  background: linear-gradient(135deg, #ff6b35, #ff8f65);
+  background: linear-gradient(135deg, #7C2D12 0%, #B45309 100%);
   color: #fff;
   border-radius: 0 0 20px 20px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(124, 45, 18, 0.2);
+}
+
+/* 右上角琥珀光晕装饰，与记账汇总卡呼应 */
+.profile-card::before {
+  content: '';
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 160px;
+  height: 160px;
+  background: radial-gradient(circle, rgba(252, 211, 77, 0.22) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
 }
 
 .profile-top {
@@ -178,7 +194,7 @@
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  border: 2px solid #ff6b35;
+  border: 2px solid #C2410C;
 }
 
 .avatar-placeholder {
@@ -207,7 +223,7 @@
   margin-top: 16px;
   height: 44px;
   line-height: 44px;
-  background: #ff6b35;
+  background: #C2410C;
   color: #fff;
   font-size: 16px;
   font-weight: 600;
@@ -221,7 +237,7 @@
 }
 
 .login-panel-btn:active {
-  background: #e55a2b;
+  background: #9A3412;
 }
 
 .profile-section {
@@ -242,7 +258,7 @@
 
 .profile-edit {
   font-size: 13px;
-  color: #ff6b35;
+  color: #C2410C;
   font-weight: 500;
 }
 
@@ -269,7 +285,7 @@
   border-top: 0.5px solid #f0f0f0;
   text-align: center;
   font-size: 13px;
-  color: #ff6b35;
+  color: #C2410C;
   font-weight: 500;
 }
 
@@ -389,8 +405,8 @@
 }
 
 .reset-option.active {
-  border-color: #ff6b35;
-  background: #fff8f5;
+  border-color: #C2410C;
+  background: #FFF7ED;
 }
 
 .reset-check {
@@ -441,7 +457,7 @@
   flex: 1;
   height: 40px;
   line-height: 40px;
-  background: #ff6b35;
+  background: #C2410C;
   color: #fff;
   font-size: 14px;
   font-weight: 600;
@@ -455,5 +471,5 @@
 }
 
 .reset-confirm-btn:active {
-  background: #e55a2b;
+  background: #9A3412;
 }
