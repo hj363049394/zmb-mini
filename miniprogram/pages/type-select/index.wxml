@@ -5,7 +5,7 @@
     <view class="hero">
       <view class="hero-eyebrow">
         <view class="hero-line"></view>
-        <text class="hero-eyebrow-text">装明白 · ONBOARDING</text>
+        <text class="hero-eyebrow-text">装明白 · 陪你装明白</text>
       </view>
       <text class="hero-title">你好，\n准备开始\n装修了吗</text>
       <text class="hero-sub">选择你的房屋类型，我们会为你定制专属流程</text>
