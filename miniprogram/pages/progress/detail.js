@@ -301,6 +301,10 @@ Page({
       success: function(res) {
         if (res.confirm) {
           that._updateSubStageStatus('in_progress');
+          // 首次开始施工时记录开工日期，确保不再回到前期准备视图
+          if (!wx.getStorageSync('progress_start_date')) {
+            wx.setStorageSync('progress_start_date', new Date().toISOString().split('T')[0]);
+          }
           that.setData({ status: 'in_progress', dayCount: that._calcDayCount() });
           wx.showToast({ title: '已开始', icon: 'success' });
         }

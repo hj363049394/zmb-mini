@@ -116,17 +116,20 @@ Page({
     // 迁移或加载状态数据
     var subStageStatus = this._migrateIfNeeded(type, stages);
 
-    // 判断是否为前期准备阶段（没有任何子阶段开始过）
-    var isPrepStage = true;
+    // 判断是否为前期准备阶段
+    // 一旦标记过前期准备完成（progress_start_date 已设置）或任何子阶段已开始，则不再回到前期准备视图
+    var prepMarkedDone = !!wx.getStorageSync('progress_start_date');
+    var hasStarted = false;
     var allSubIds = [];
     stages.forEach(function(stage) {
       stage.sub_stages.forEach(function(sub) {
         allSubIds.push(sub.id);
         if (subStageStatus[sub.id] === 'in_progress' || subStageStatus[sub.id] === 'completed') {
-          isPrepStage = false;
+          hasStarted = true;
         }
       });
     });
+    var isPrepStage = !prepMarkedDone && !hasStarted;
     if (allSubIds.length === 0) isPrepStage = true;
 
     // 计算统计数据
