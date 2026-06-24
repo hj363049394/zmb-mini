@@ -214,7 +214,7 @@
   </block>
 
   <!-- 发帖FAB按钮 -->
-  <view class="fab {{activeTab === 'product' ? 'indigo' : ''}}" bindtap="{{activeTab === 'renovation' ? 'goPost' : 'goProductPost'}}">
+  <view class="fab {{activeTab === 'product' ? 'indigo' : ''}}" bindtap="goPostByTab">
     <text class="fab-icon">✏️</text>
   </view>
 </view>

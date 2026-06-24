@@ -641,5 +641,14 @@ Page({
   // 跳转产品吐槽发帖
   goProductPost: function() {
     wx.navigateTo({ url: '/pages/tucao/product-post' })
+  },
+
+  // FAB按钮：根据当前Tab跳转不同发帖页
+  goPostByTab: function() {
+    if (this.data.activeTab === 'renovation') {
+      this.goPost()
+    } else {
+      this.goProductPost()
+    }
   }
 })
