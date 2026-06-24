@@ -4,14 +4,16 @@
     <!-- 顶部卡片 -->
     <view class="hero-card hero-prep">
       <view class="hero-bg-deco"></view>
-      <view class="hero-icon-wrap">
-        <text class="hero-icon">📋</text>
+      <view class="hero-head-row">
+        <view class="hero-icon-wrap">
+          <text class="hero-icon">📋</text>
+        </view>
+        <view class="hero-name">前期准备</view>
+        <view class="hero-day" wx:if="{{dayCount > 0}}">第 {{dayCount}} 天</view>
       </view>
-      <view class="hero-name">前期准备</view>
       <view class="hero-meta">
         <text class="hero-stage-name">装修前的准备工作</text>
       </view>
-      <view class="hero-day" wx:if="{{dayCount > 0}}">第 {{dayCount}} 天</view>
     </view>
 
     <!-- 子阶段折叠面板 -->
@@ -96,10 +98,12 @@
     <!-- 顶部卡片 -->
     <view class="hero-card hero-sf">
       <view class="hero-bg-deco"></view>
-      <view class="hero-icon-wrap">
-        <text class="hero-icon">🛋️</text>
+      <view class="hero-head-row">
+        <view class="hero-icon-wrap">
+          <text class="hero-icon">🛋️</text>
+        </view>
+        <view class="hero-name">软装采购清单</view>
       </view>
-      <view class="hero-name">软装采购清单</view>
       <view class="hero-meta">
         <text class="hero-stage-name">收尾入住 · 软装</text>
       </view>
@@ -198,16 +202,18 @@
     <!-- 顶部卡片 -->
     <view class="hero-card hero-build">
       <view class="hero-bg-deco"></view>
-      <view class="hero-icon-wrap">
-        <text class="hero-icon">{{subStage.icon}}</text>
+      <view class="hero-head-row">
+        <view class="hero-icon-wrap">
+          <text class="hero-icon">{{subStage.icon}}</text>
+        </view>
+        <view class="hero-name">{{subStage.name}}</view>
+        <view class="hero-day" wx:if="{{status === 'in_progress'}}">第 {{dayCount}} 天</view>
       </view>
-      <view class="hero-name">{{subStage.name}}</view>
       <view class="hero-meta">
         <text class="hero-stage-name">{{stageName}}</text>
         <view class="hero-dot"></view>
         <view class="hero-status-tag {{status}}">{{status === 'completed' ? '已完成' : status === 'in_progress' ? '进行中' : '未开始'}}</view>
       </view>
-      <view class="hero-day" wx:if="{{status === 'in_progress'}}">第 {{dayCount}} 天</view>
       <!-- 内容统计 -->
       <view class="hero-stats" wx:if="{{details.what_to_do.length > 0 || details.how_to_check.length > 0 || details.next_prepare.length > 0}}">
         <view class="hero-stat" wx:if="{{details.what_to_do.length > 0}}">
