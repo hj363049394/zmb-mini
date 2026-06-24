@@ -1,0 +1,158 @@
+const db = wx.cloud.database()
+
+// 反馈类型标签定义
+var tagOptions = [
+  { key: 'suggestion', name: '功能建议', icon: '💡' },
+  { key: 'experience', name: '体验问题', icon: '⚠️' },
+  { key: 'bug', name: 'Bug反馈', icon: '🐛' },
+  { key: 'other', name: '其他', icon: '📌' }
+];
+
+Page({
+  data: {
+    tags: tagOptions,
+    selectedTag: '',
+    content: '',
+    contentLength: 0,
+    images: [],
+    submitting: false
+  },
+
+  selectTag: function(e) {
+    var key = e.currentTarget.dataset.key;
+    this.setData({ selectedTag: this.data.selectedTag === key ? '' : key });
+  },
+
+  onContentInput: function(e) {
+    this.setData({ content: e.detail.value, contentLength: e.detail.value.length })
+  },
+
+  chooseImage: function() {
+    var that = this
+    wx.chooseMedia({
+      count: 3 - that.data.images.length,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      success: function(res) {
+        var tempFiles = res.tempFiles.map(function(f) { return f.tempFilePath })
+        var images = that.data.images.concat(tempFiles)
+        that.setData({ images: images })
+      }
+    })
+  },
+
+  deleteImage: function(e) {
+    var index = e.currentTarget.dataset.index
+    var images = this.data.images
+    images.splice(index, 1)
+    this.setData({ images: images })
+  },
+
+  submitPost: function() {
+    var that = this
+
+    // 校验
+    if (!that.data.selectedTag) {
+      wx.showToast({ title: '请选择反馈类型', icon: 'none' })
+      return
+    }
+    if (!that.data.content || that.data.content.trim().length < 10) {
+      wx.showToast({ title: '吐槽内容至少10个字', icon: 'none' })
+      return
+    }
+
+    that.setData({ submitting: true })
+
+    // 内容安全检测
+    var openid = getApp().globalData.openid || ''
+    var checkContent = that.data.content.trim()
+
+    var checkPromise
+    if (openid && openid !== 'local_dev_user') {
+      checkPromise = getApp().callCloudFunction('contentCheck', {
+        content: checkContent,
+        scene: 2,
+        openid: openid
+      })
+    } else {
+      checkPromise = Promise.resolve({ code: 0 })
+    }
+
+    checkPromise.then(function(checkResult) {
+      if (checkResult && checkResult.code === 1) {
+        wx.showModal({
+          title: '内容审核未通过',
+          content: checkResult.msg || '内容包含违规信息，请修改后重新发布',
+          showCancel: false
+        })
+        that.setData({ submitting: false })
+        return Promise.reject('__CONTENT_CHECK_FAILED__')
+      }
+
+      // 获取用户资料
+      var localProfile = wx.getStorageSync('userProfile') || {}
+      var profilePromise
+      if (localProfile.nickName && localProfile.nickName !== '装修小白') {
+        profilePromise = Promise.resolve({
+          data: [{ nickName: localProfile.nickName, avatarUrl: localProfile.avatarUrl || '' }]
+        })
+      } else if (openid && openid !== 'local_dev_user') {
+        profilePromise = db.collection('users').where({ _openid: openid }).get()
+      } else {
+        profilePromise = Promise.resolve({ data: [] })
+      }
+
+      // 上传图片
+      var uploadPromises = []
+      if (that.data.images.length > 0) {
+        that.data.images.forEach(function(imgPath) {
+          uploadPromises.push(
+            wx.cloud.uploadFile({
+              cloudPath: 'product_tucao/' + Date.now() + '_' + Math.random().toString(36).substr(2, 9) + '.jpg',
+              filePath: imgPath
+            }).then(res => res.fileID)
+          )
+        })
+      }
+
+      return Promise.all([profilePromise, Promise.all(uploadPromises)])
+    }).then(function(results) {
+      var profileData = results[0]
+      var fileIDs = results[1]
+
+      var nickname = '匿名用户'
+      var avatarUrl = ''
+      if (profileData.data && profileData.data.length > 0) {
+        nickname = profileData.data[0].nickName || '匿名用户'
+        avatarUrl = profileData.data[0].avatarUrl || ''
+      }
+
+      var postData = {
+        tag: that.data.selectedTag,
+        content: that.data.content.trim(),
+        images: fileIDs,
+        status: 'pending',
+        likes: 0,
+        likeUsers: [],
+        officialReply: null,
+        authorNickname: nickname,
+        authorAvatar: avatarUrl,
+        replyCount: 0,
+        postStatus: 'normal',
+        createTime: Date.now()
+      }
+
+      return db.collection('product_tucao').add({ data: postData })
+    }).then(function() {
+      wx.showToast({ title: '提交成功', icon: 'success' })
+      setTimeout(function() {
+        wx.navigateBack()
+      }, 1500)
+    }).catch(function(err) {
+      if (err === '__CONTENT_CHECK_FAILED__') return
+      console.error('提交失败:', err)
+      wx.showToast({ title: '提交失败，请重试', icon: 'none', duration: 3000 })
+      that.setData({ submitting: false })
+    })
+  }
+})

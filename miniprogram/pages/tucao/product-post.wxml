@@ -1,0 +1,54 @@
+<view class="container">
+  <!-- 反馈类型选择 -->
+  <view class="form-section">
+    <view class="section-title">🏷️ 反馈类型 <text class="required">*</text></view>
+    <view class="tag-list">
+      <view
+        class="ptag-option {{selectedTag === item.key ? 'active' : ''}}"
+        wx:for="{{tags}}" wx:key="key"
+        data-key="{{item.key}}" bindtap="selectTag"
+      >
+        {{item.icon}} {{item.name}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 吐槽内容 -->
+  <view class="form-section">
+    <view class="section-title">📝 吐槽内容 <text class="required">*</text></view>
+    <textarea
+      class="content-input"
+      placeholder="说说你遇到的问题或期望的功能..."
+      maxlength="500"
+      value="{{content}}"
+      bindinput="onContentInput"
+      auto-height
+    />
+    <view class="char-count">{{contentLength}}/500</view>
+  </view>
+
+  <!-- 截图上传 -->
+  <view class="form-section">
+    <view class="section-title">
+      📷 截图
+      <text class="optional-tag">可选</text>
+    </view>
+    <view class="image-list">
+      <view class="image-item" wx:for="{{images}}" wx:key="*this">
+        <image class="uploaded-img" src="{{item}}" mode="aspectFill" />
+        <view class="image-delete" data-index="{{index}}" catchtap="deleteImage">×</view>
+      </view>
+      <view class="image-add" wx:if="{{images.length < 3}}" bindtap="chooseImage">
+        <text class="add-icon">+</text>
+      </view>
+    </view>
+    <view class="image-hint">最多3张，方便复现问题</view>
+  </view>
+
+  <!-- 提交按钮 -->
+  <view class="submit-area">
+    <button class="ptag-submit-btn {{submitting ? 'disabled' : ''}}" bindtap="submitPost" disabled="{{submitting}}">
+      {{submitting ? '提交中...' : '提交吐槽'}}
+    </button>
+  </view>
+</view>

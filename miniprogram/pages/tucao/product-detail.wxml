@@ -1,0 +1,135 @@
+<view class="container" wx:if="{{post}}">
+  <!-- 帖子内容卡片 -->
+  <view class="post-card">
+    <!-- 作者信息 -->
+    <view class="post-header">
+      <image
+        class="author-avatar"
+        src="{{post.authorAvatar || '/images/icons/avatar.png'}}"
+        mode="aspectFill"
+      />
+      <view class="author-info">
+        <text class="author-name">{{post.authorNickname}}</text>
+        <text class="post-time">{{post.timeAgo}}</text>
+      </view>
+      <text class="ptag-tag">{{post.tagName}}</text>
+    </view>
+
+    <!-- 正文 -->
+    <text class="post-body">{{post.content}}</text>
+
+    <!-- 图片 -->
+    <view class="post-images" wx:if="{{post.images && post.images.length > 0}}">
+      <image
+        class="body-img"
+        wx:for="{{post.images}}" wx:for-item="img" wx:key="*this"
+        src="{{img}}" mode="aspectFill"
+        bindtap="previewImage" data-url="{{img}}"
+      />
+    </view>
+
+    <!-- 互动栏 -->
+    <view class="action-bar">
+      <view class="action-btn like-btn {{hasLiked ? 'liked' : ''}}" bindtap="toggleLike">
+        {{hasLiked ? '👍' : '👍🏻'}} {{post.likes || 0}}
+      </view>
+      <view class="action-btn">
+        💬 {{post.replyCount || 0}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 官方回音卡片 -->
+  <view class="official-reply-card" wx:if="{{post.officialReply}}">
+    <view class="official-header">
+      <text class="official-icon">🔔</text>
+      <text class="official-title">官方回音</text>
+      <text class="status-badge {{post.status}}">{{post.statusText}}</text>
+    </view>
+    <text class="official-content">{{post.officialReply.content}}</text>
+    <view class="official-detail" wx:if="{{post.officialReply.plan || post.officialReply.planVersion || post.officialReply.planDate}}">
+      <text class="detail-item" wx:if="{{post.officialReply.plan}}">📋 优化方案：{{post.officialReply.plan}}</text>
+      <text class="detail-item" wx:if="{{post.officialReply.planVersion}}">📅 预计上线：{{post.officialReply.planVersion}}（{{post.officialReply.planDate}}）</text>
+      <text class="detail-item shipped-item" wx:if="{{post.officialReply.shippedVersion}}">✅ 实际上线：{{post.officialReply.shippedVersion}}</text>
+    </view>
+    <text class="reply-date">回音于 {{post.officialReply.replyDate}}</text>
+  </view>
+
+  <!-- 回应区域 -->
+  <view class="reply-section">
+    <text class="reply-title">💬 回应 ({{post.replyCount || 0}})</text>
+
+    <view class="reply-list" wx:if="{{replies.length > 0}}">
+      <view class="reply-item" wx:for="{{replies}}" wx:key="_id">
+        <view class="reply-header">
+          <image class="reply-avatar" src="{{item.authorAvatar || '/images/icons/avatar.png'}}" mode="aspectFill" />
+          <text class="reply-name">{{item.authorNickname}}</text>
+          <text class="reply-time">{{item.timeAgo}}</text>
+        </view>
+        <text class="reply-content">{{item.content}}</text>
+      </view>
+    </view>
+
+    <view class="no-reply" wx:if="{{replies.length === 0 && !loadingReplies}}">
+      <text class="no-reply-text">还没有回应，来说两句吧~</text>
+    </view>
+  </view>
+
+  <!-- 底部输入栏 -->
+  <view class="bottom-bar">
+    <input
+      class="reply-input"
+      placeholder="说点什么..."
+      value="{{replyContent}}"
+      bindinput="onReplyInput"
+      confirm-type="send"
+      bindconfirm="submitReply"
+    />
+    <view class="send-btn" bindtap="submitReply">
+      <text class="send-icon">↑</text>
+    </view>
+  </view>
+
+  <!-- 管理员回音按钮（仅管理员可见） -->
+  <view class="admin-bar" wx:if="{{isAdmin}}">
+    <view class="admin-reply-btn" bindtap="showOfficialReplyForm" wx:if="{{post.status === 'pending'}}">
+      🔔 官方回音
+    </view>
+    <view class="admin-ship-btn" bindtap="markShipped" wx:if="{{post.status === 'replied'}}">
+      🚀 标记已上线
+    </view>
+  </view>
+
+  <!-- 管理员回音表单弹窗 -->
+  <view class="reply-form-mask" wx:if="{{showReplyForm}}" bindtap="hideOfficialReplyForm">
+    <view class="reply-form-card" catchtap="stopPropagation">
+      <view class="form-card-title">🔔 官方回音</view>
+
+      <view class="form-field">
+        <text class="field-label">回音内容 <text class="required">*</text></text>
+        <textarea class="field-input" placeholder="感谢反馈！我们已..." maxlength="500" data-field="content" bindinput="onReplyFormInput" auto-height />
+      </view>
+
+      <view class="form-field">
+        <text class="field-label">优化方案</text>
+        <textarea class="field-input" placeholder="描述优化方案..." maxlength="300" data-field="plan" bindinput="onReplyFormInput" auto-height />
+      </view>
+
+      <view class="form-field-row">
+        <view class="form-field half">
+          <text class="field-label">预计上线版本</text>
+          <input class="field-input-sm" placeholder="V1.8" data-field="planVersion" bindinput="onReplyFormInput" />
+        </view>
+        <view class="form-field half">
+          <text class="field-label">预计上线时间</text>
+          <input class="field-input-sm" placeholder="7月中旬" data-field="planDate" bindinput="onReplyFormInput" />
+        </view>
+      </view>
+
+      <view class="form-actions">
+        <view class="form-cancel" bindtap="hideOfficialReplyForm">取消</view>
+        <view class="form-confirm" bindtap="submitOfficialReply">提交回音</view>
+      </view>
+    </view>
+  </view>
+</view>

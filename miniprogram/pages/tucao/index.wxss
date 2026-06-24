@@ -363,6 +363,179 @@
   z-index: 99;
 }
 
+.fab.indigo {
+  background: linear-gradient(135deg, #6366F1, #818CF8);
+  box-shadow: 0 4px 12px rgba(99,102,241,0.35);
+}
+
 .fab-icon {
   font-size: 22px;
+}
+
+/* ===== 双Tab切换 ===== */
+.top-tab-bar {
+  display: flex;
+  background: #fff;
+  border-bottom: 2px solid #f0f0f0;
+  padding: 0 16px;
+}
+
+.top-tab {
+  flex: 1;
+  text-align: center;
+  padding-bottom: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #999;
+  position: relative;
+}
+
+.top-tab.active {
+  font-weight: 700;
+}
+
+.top-tab.active.orange {
+  color: #F97316;
+}
+
+.top-tab.active.indigo {
+  color: #6366F1;
+}
+
+.top-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.top-tab.active.orange::after {
+  background: #F97316;
+}
+
+.top-tab.active.indigo::after {
+  background: #6366F1;
+}
+
+/* ===== 下期规划公告 ===== */
+.announcement-card {
+  margin: 12px 16px 0;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #EEF2FF, #F5F3FF);
+  border-radius: 12px;
+  border-left: 3px solid #6366F1;
+}
+
+.announcement-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.announcement-icon {
+  font-size: 14px;
+}
+
+.announcement-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #4338CA;
+}
+
+.announcement-new {
+  font-size: 9px;
+  font-weight: 600;
+  color: #6366F1;
+  background: #E0E7FF;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-left: auto;
+}
+
+.announcement-items {
+  padding-left: 4px;
+}
+
+.announcement-item {
+  font-size: 12px;
+  color: #4338CA;
+  line-height: 1.8;
+  display: block;
+}
+
+.announcement-date {
+  font-size: 11px;
+  color: #818CF8;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 0.5px solid #C7D2FE;
+  display: block;
+}
+
+/* ===== 产品吐槽标签筛选 ===== */
+.ptag-scroll {
+  background: #fff;
+  padding: 10px 16px 8px;
+  white-space: nowrap;
+  border-bottom: 0.5px solid #f0f0f0;
+}
+
+.ptag-list-row {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.ptag-tab {
+  flex-shrink: 0;
+  padding: 5px 14px;
+  border-radius: 16px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #6366F1;
+  background: #EEF2FF;
+  border: 1px solid #C7D2FE;
+  transition: all 0.2s;
+}
+
+.ptag-tab.active {
+  color: #fff;
+  background: #6366F1;
+  border-color: #6366F1;
+  font-weight: 600;
+}
+
+/* ===== 产品吐槽帖子标签 ===== */
+.tag.ptag-label {
+  background: #EEF2FF;
+  color: #6366F1;
+}
+
+.tag.pstatus-tag {
+  font-size: 9px;
+}
+
+.tag.pstatus-tag.pending {
+  background: #FFFBEB;
+  color: #D97706;
+}
+
+.tag.pstatus-tag.replied {
+  background: #ECFDF5;
+  color: #059669;
+}
+
+.tag.pstatus-tag.shipped {
+  background: #EEF2FF;
+  color: #4338CA;
+}
+
+/* 产品吐槽点赞按钮 */
+.plike-btn text {
+  color: #6366F1;
+  font-weight: 600;
 }

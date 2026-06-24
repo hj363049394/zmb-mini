@@ -1,0 +1,430 @@
+.container {
+  min-height: 100vh;
+  background: #F5F6F8;
+  padding-bottom: 70px;
+}
+
+/* 帖子卡片 */
+.post-card {
+  background: #fff;
+  margin: 12px 16px;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.post-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.author-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #E0E7FF;
+  flex-shrink: 0;
+}
+
+.author-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.author-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.post-time {
+  font-size: 11px;
+  color: #bbb;
+}
+
+.ptag-tag {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #EEF2FF;
+  color: #6366F1;
+  flex-shrink: 0;
+}
+
+.post-body {
+  font-size: 15px;
+  color: #333;
+  line-height: 1.8;
+  display: block;
+  margin-bottom: 14px;
+}
+
+.post-images {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.body-img {
+  width: calc(50% - 4px);
+  height: 140px;
+  border-radius: 10px;
+}
+
+/* 互动栏 */
+.action-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 12px;
+  border-top: 0.5px solid #f0f0f0;
+}
+
+.action-btn {
+  font-size: 13px;
+  color: #999;
+  font-weight: 500;
+}
+
+.like-btn.liked {
+  color: #6366F1;
+  font-weight: 600;
+}
+
+/* 官方回音卡片 */
+.official-reply-card {
+  background: linear-gradient(135deg, #EEF2FF, #F5F3FF);
+  margin: 0 16px 12px;
+  border-radius: 12px;
+  padding: 16px;
+  border-left: 3px solid #6366F1;
+}
+
+.official-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.official-icon {
+  font-size: 15px;
+}
+
+.official-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #4338CA;
+}
+
+.status-badge {
+  margin-left: auto;
+  font-size: 9px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.status-badge.pending {
+  background: #FFFBEB;
+  color: #D97706;
+}
+
+.status-badge.replied {
+  background: #ECFDF5;
+  color: #059669;
+}
+
+.status-badge.shipped {
+  background: #EEF2FF;
+  color: #4338CA;
+}
+
+.official-content {
+  font-size: 13px;
+  color: #4338CA;
+  line-height: 1.7;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.official-detail {
+  background: rgba(255,255,255,0.6);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.detail-item {
+  font-size: 12px;
+  color: #4338CA;
+  line-height: 1.8;
+  display: block;
+}
+
+.shipped-item {
+  color: #059669;
+  font-weight: 600;
+}
+
+.reply-date {
+  font-size: 10px;
+  color: #818CF8;
+  display: block;
+  margin-top: 8px;
+  text-align: right;
+}
+
+/* 回应区域 */
+.reply-section {
+  margin: 0 16px;
+}
+
+.reply-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a1a1a;
+  display: block;
+  margin: 16px 0 12px;
+}
+
+.reply-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.reply-item {
+  background: #fff;
+  border-radius: 10px;
+  padding: 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.reply-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.reply-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f0f0f0;
+  flex-shrink: 0;
+}
+
+.reply-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.reply-time {
+  font-size: 11px;
+  color: #bbb;
+  margin-left: auto;
+}
+
+.reply-content {
+  font-size: 13px;
+  color: #333;
+  line-height: 1.6;
+  display: block;
+}
+
+.no-reply {
+  text-align: center;
+  padding: 40px 0;
+}
+
+.no-reply-text {
+  font-size: 14px;
+  color: #999;
+}
+
+/* 底部输入框 */
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  padding: 10px 16px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-top: 0.5px solid #eee;
+  z-index: 100;
+}
+
+.reply-input {
+  flex: 1;
+  background: #f5f5f4;
+  border-radius: 20px;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: #333;
+}
+
+.send-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #6366F1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.send-icon {
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* 管理员操作栏 */
+.admin-bar {
+  position: fixed;
+  bottom: 56px;
+  left: 16px;
+  right: 16px;
+  z-index: 101;
+}
+
+.admin-reply-btn, .admin-ship-btn {
+  background: linear-gradient(135deg, #6366F1, #818CF8);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  padding: 12px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+}
+
+.admin-ship-btn {
+  background: linear-gradient(135deg, #059669, #10B981);
+  box-shadow: 0 4px 12px rgba(5,150,105,0.3);
+}
+
+/* 管理员回音表单弹窗 */
+.reply-form-mask {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(6px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reply-form-card {
+  width: 90%;
+  max-width: 380px;
+  background: #fff;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+
+.form-card-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a1a1a;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.form-field {
+  margin-bottom: 14px;
+}
+
+.field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.required {
+  color: #DC2626;
+  font-weight: 700;
+}
+
+.field-input {
+  width: 100%;
+  min-height: 60px;
+  background: #F9FAFB;
+  border: 1.5px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 14px;
+  color: #1F2937;
+  box-sizing: border-box;
+  line-height: 1.5;
+}
+
+.field-input:focus {
+  border-color: #6366F1;
+  background: #fff;
+}
+
+.form-field-row {
+  display: flex;
+  gap: 12px;
+}
+
+.form-field.half {
+  flex: 1;
+}
+
+.field-input-sm {
+  width: 100%;
+  height: 40px;
+  background: #F9FAFB;
+  border: 1.5px solid #E5E7EB;
+  border-radius: 10px;
+  padding: 0 12px;
+  font-size: 14px;
+  color: #1F2937;
+  box-sizing: border-box;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.form-cancel, .form-confirm {
+  flex: 1;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.form-cancel {
+  background: #F3F4F6;
+  color: #6B7280;
+}
+
+.form-confirm {
+  background: linear-gradient(135deg, #6366F1, #818CF8);
+  color: #fff;
+  box-shadow: 0 3px 12px rgba(99,102,241,0.25);
+}

@@ -22,6 +22,23 @@ var tagNameMap = {
   other: '其他'
 };
 
+// 产品吐槽反馈类型标签
+var ptagOptions = [
+  { key: '', name: '全部' },
+  { key: 'suggestion', name: '功能建议' },
+  { key: 'experience', name: '体验问题' },
+  { key: 'bug', name: 'Bug反馈' },
+  { key: 'other', name: '其他' }
+];
+
+// 产品吐槽反馈类型名称映射
+var ptagNameMap = {
+  suggestion: '功能建议',
+  experience: '体验问题',
+  bug: 'Bug反馈',
+  other: '其他'
+};
+
 // subToStage反向映射表：子阶段名→阶段名（用于旧数据兼容）
 var subToStage = {};
 function buildSubToStageMap() {
@@ -39,6 +56,8 @@ buildSubToStageMap();
 
 Page({
   data: {
+    // 顶部Tab
+    activeTab: 'renovation',  // renovation=装修吐槽, product=产品吐槽
     // 阶段+子阶段筛选
     stages: [],            // 阶段列表
     currentStageIndex: -1, // 选中的阶段索引，-1表示全部
@@ -49,12 +68,21 @@ Page({
     currentTag: '',
     // 排序
     sortOrder: 'latest',
-    // 帖子列表
+    // 装修吐槽帖子列表
     posts: [],
     loading: true,
     hasMore: true,
     pageSize: 10,
-    page: 0
+    page: 0,
+    // 产品吐槽相关
+    ptags: ptagOptions,
+    currentPTag: '',
+    pPosts: [],
+    pLoading: true,
+    pHasMore: true,
+    pPage: 0,
+    // 下期规划公告
+    announcement: null
   },
 
   onLoad: function() {
@@ -72,15 +100,27 @@ Page({
     });
     this.setData({ stages: stageList });
     this.loadPosts();
+    this.loadAnnouncement();
   },
 
   onShow: function() {
-    this.setData({
-      posts: [],
-      page: 0,
-      hasMore: true
-    })
-    this.loadPosts()
+    if (this.data.activeTab === 'renovation') {
+      this.setData({ posts: [], page: 0, hasMore: true })
+      this.loadPosts()
+    } else {
+      this.setData({ pPosts: [], pPage: 0, pHasMore: true })
+      this.loadProductPosts()
+    }
+  },
+
+  // 切换顶部Tab
+  switchTopTab: function(e) {
+    var tab = e.currentTarget.dataset.tab
+    if (tab === this.data.activeTab) return
+    this.setData({ activeTab: tab })
+    if (tab === 'product' && this.data.pPosts.length === 0) {
+      this.loadProductPosts()
+    }
   },
 
   onPullDownRefresh: function() {
@@ -424,8 +464,176 @@ Page({
   },
 
   onReachBottom: function() {
-    if (!this.data.loading && this.data.hasMore) {
-      this.loadPosts()
+    if (this.data.activeTab === 'renovation') {
+      if (!this.data.loading && this.data.hasMore) {
+        this.loadPosts()
+      }
+    } else {
+      if (!this.data.pLoading && this.data.pHasMore) {
+        this.loadProductPosts()
+      }
     }
+  },
+
+  // ===== 产品吐槽相关方法 =====
+
+  // 加载下期规划公告
+  loadAnnouncement: function() {
+    var that = this
+    db.collection('announcements')
+      .orderBy('updatedAt', 'desc')
+      .limit(1)
+      .get()
+      .then(function(res) {
+        if (res.data && res.data.length > 0) {
+          that.setData({ announcement: res.data[0] })
+        }
+      })
+      .catch(function(err) {
+        console.error('加载公告失败:', err)
+      })
+  },
+
+  // 选择产品吐槽反馈类型标签
+  switchPTag: function(e) {
+    var key = e.currentTarget.dataset.key
+    if (key === this.data.currentPTag) return
+    this.setData({
+      currentPTag: key,
+      pPosts: [],
+      pPage: 0,
+      pHasMore: true
+    })
+    this.loadProductPosts()
+  },
+
+  // 加载产品吐槽列表
+  loadProductPosts: function(callback) {
+    var that = this
+    that.setData({ pLoading: true })
+
+    var conditions = [{ postStatus: 'normal' }]
+
+    if (that.data.currentPTag) {
+      conditions.push({ tag: that.data.currentPTag })
+    }
+
+    var _ = db.command
+    var whereClause = _.and(conditions)
+
+    db.collection('product_tucao')
+      .where(whereClause)
+      .orderBy('createTime', 'desc')
+      .limit(that.data.pageSize)
+      .skip(that.data.pPage * that.data.pageSize)
+      .get()
+      .then(function(res) {
+        var list = (res.data || []).map(function(item) {
+          return that.formatProductPost(item)
+        })
+        var pPosts = that.data.pPage === 0 ? list : that.data.pPosts.concat(list)
+        that.setData({
+          pPosts: pPosts,
+          pLoading: false,
+          pHasMore: list.length >= that.data.pageSize,
+          pPage: that.data.pPage + 1
+        })
+        if (callback) callback()
+      })
+      .catch(function(err) {
+        console.error('加载产品吐槽失败:', err)
+        that.setData({ pLoading: false })
+        if (callback) callback()
+      })
+  },
+
+  // 格式化产品吐槽帖子
+  formatProductPost: function(item) {
+    var now = Date.now()
+    var diff = now - item.createTime
+    var timeAgo = ''
+    if (diff < 60000) {
+      timeAgo = '刚刚'
+    } else if (diff < 3600000) {
+      timeAgo = Math.floor(diff / 60000) + '分钟前'
+    } else if (diff < 86400000) {
+      timeAgo = Math.floor(diff / 3600000) + '小时前'
+    } else {
+      timeAgo = Math.floor(diff / 86400000) + '天前'
+    }
+
+    item.timeAgo = timeAgo
+    item.tagName = ptagNameMap[item.tag] || '其他'
+
+    // 状态标签
+    if (item.status === 'shipped' && item.officialReply && item.officialReply.shippedVersion) {
+      item.statusText = '🚀 ' + item.officialReply.shippedVersion
+      item.statusClass = 'shipped'
+    } else if (item.status === 'replied') {
+      item.statusText = '✓ 已回音'
+      item.statusClass = 'replied'
+    } else {
+      item.statusText = '⏳ 待回音'
+      item.statusClass = 'pending'
+    }
+
+    return item
+  },
+
+  // 产品吐槽点赞
+  toggleProductLike: function(e) {
+    var that = this
+    var postId = e.currentTarget.dataset.id
+    var openid = getApp().globalData.openid || ''
+    if (!openid) return
+
+    var post = null
+    var postIndex = -1
+    for (var i = 0; i < that.data.pPosts.length; i++) {
+      if (that.data.pPosts[i]._id === postId) {
+        post = that.data.pPosts[i]
+        postIndex = i
+        break
+      }
+    }
+    if (!post) return
+
+    var likeUsers = post.likeUsers || []
+    var hasLiked = likeUsers.indexOf(openid) !== -1
+
+    if (hasLiked) {
+      var newLikeUsers = likeUsers.filter(function(id) { return id !== openid })
+      db.collection('product_tucao').doc(postId).update({
+        data: { likes: db.command.inc(-1), likeUsers: newLikeUsers }
+      })
+      var pPosts = that.data.pPosts
+      pPosts[postIndex].likes = (pPosts[postIndex].likes || 1) - 1
+      pPosts[postIndex].likeUsers = newLikeUsers
+      that.setData({ pPosts: pPosts })
+      wx.showToast({ title: '已取消', icon: 'none' })
+    } else {
+      likeUsers.push(openid)
+      db.collection('product_tucao').doc(postId).update({
+        data: { likes: db.command.inc(1), likeUsers: likeUsers }
+      })
+      var pPosts = that.data.pPosts
+      pPosts[postIndex].likes = (pPosts[postIndex].likes || 0) + 1
+      pPosts[postIndex].likeUsers = likeUsers
+      that.setData({ pPosts: pPosts })
+      wx.showToast({ title: '已点赞', icon: 'none' })
+    }
+  },
+
+  // 跳转产品吐槽详情
+  goProductDetail: function(e) {
+    var id = e.currentTarget.dataset.id
+    wx.navigateTo({
+      url: '/pages/tucao/product-detail?id=' + id
+    })
+  },
+
+  // 跳转产品吐槽发帖
+  goProductPost: function() {
+    wx.navigateTo({ url: '/pages/tucao/product-post' })
   }
 })
