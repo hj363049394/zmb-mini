@@ -1,4 +1,5 @@
-<view class="container" wx:if="{{post}}">
+<view class="container">
+  <block wx:if="{{post}}">
   <!-- 帖子内容卡片 -->
   <view class="post-card">
     <!-- 作者信息 -->
@@ -133,4 +134,5 @@
       </view>
     </view>
   </view>
+  </block>
 </view>
