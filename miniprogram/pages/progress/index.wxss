@@ -305,18 +305,15 @@
 .tl-card-badge {
   font-size: 10px;
   font-weight: 600;
-  padding: 3px 10px;
+  height: 20px;
+  padding: 0 10px;
   border-radius: 20px;
   flex-shrink: 0;
-  line-height: 1;
+  line-height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-}
-
-.tl-card-badge text {
-  line-height: 1;
 }
 
 .tl-card-badge.done {
@@ -394,18 +391,15 @@
 .tl-sub-status {
   font-size: 10px;
   font-weight: 600;
-  padding: 2px 8px;
+  height: 18px;
+  padding: 0 8px;
   border-radius: 10px;
   flex-shrink: 0;
-  line-height: 1;
+  line-height: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-}
-
-.tl-sub-status text {
-  line-height: 1;
 }
 
 .tl-sub-status.completed {

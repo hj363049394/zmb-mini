@@ -125,9 +125,7 @@
             <view class="tl-card-info">
               <text class="tl-card-name">{{item.name}}</text>
             </view>
-            <view class="tl-card-badge {{item.status}}">
-              <text>{{item.status === 'done' ? '已完成' : item.status === 'current' ? '进行中' : '待开始'}}</text>
-            </view>
+            <view class="tl-card-badge {{item.status}}">{{item.status === 'done' ? '已完成' : item.status === 'current' ? '进行中' : '待开始'}}</view>
           </view>
 
           <!-- 子阶段（全部展示，用户随时可点击开始） -->
@@ -139,9 +137,7 @@
                   bindtap="goToDetail">
               <view class="tl-sub-dot {{sub.status}}"></view>
               <text class="tl-sub-name">{{sub.name}}</text>
-              <view class="tl-sub-status {{sub.status}}">
-                <text>{{sub.status === 'completed' ? '完成' : sub.status === 'in_progress' ? '进行中' : '待开始'}}</text>
-              </view>
+              <view class="tl-sub-status {{sub.status}}">{{sub.status === 'completed' ? '完成' : sub.status === 'in_progress' ? '进行中' : '待开始'}}</view>
               <text class="tl-sub-arrow">›</text>
             </view>
           </view>
