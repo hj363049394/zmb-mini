@@ -1,26 +1,62 @@
 .summary-card {
   margin: 0 16px 12px;
-  background: linear-gradient(135deg, #2d3436, #636e72);
-  border-radius: 12px;
-  padding: 20px;
+  background: linear-gradient(135deg, #7C2D12 0%, #B45309 100%);
+  border-radius: 14px;
+  padding: 22px 20px 20px;
   color: #fff;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(124, 45, 18, 0.25);
+}
+
+/* 右上角琥珀光晕装饰 */
+.summary-card::before {
+  content: '';
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 160px;
+  height: 160px;
+  background: radial-gradient(circle, rgba(252, 211, 77, 0.25) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* 右下角¥水印装饰 */
+.summary-card::after {
+  content: '¥';
+  position: absolute;
+  bottom: -16px;
+  right: 16px;
+  font-size: 90px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.06);
+  line-height: 1;
+  pointer-events: none;
 }
 
 .summary-title {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.7);
   margin-bottom: 4px;
+  position: relative;
+  z-index: 1;
 }
 
 .summary-total {
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 700;
   margin-bottom: 12px;
+  letter-spacing: -0.5px;
+  position: relative;
+  z-index: 1;
 }
 
 .summary-row {
   display: flex;
   text-align: center;
+  position: relative;
+  z-index: 1;
 }
 
 .summary-col {
@@ -118,10 +154,12 @@
 
 .summary-budget-row {
   display: flex;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.15);
   border-radius: 10px;
   padding: 12px 0;
   margin-bottom: 12px;
+  position: relative;
+  z-index: 1;
 }
 
 .summary-budget-col {
@@ -136,6 +174,7 @@
 .summary-budget-amount {
   font-size: 16px;
   font-weight: 700;
+  color: #FDE68A;
 }
 
 .summary-budget-amount.over {
@@ -152,7 +191,7 @@
   text-align: center;
   padding: 10px 0;
   margin-bottom: 12px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.12);
   border-radius: 8px;
 }
 
@@ -164,6 +203,8 @@
 .budget-link-row {
   text-align: right;
   margin-top: 4px;
+  position: relative;
+  z-index: 1;
 }
 
 .budget-link {
