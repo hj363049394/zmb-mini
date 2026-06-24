@@ -519,7 +519,7 @@ Page({
           wx.removeStorageSync('currentStageIndex');
           wx.removeStorageSync('currentSubIndex');
           getApp().pushAllToCloud();
-          wx.reLaunch({
+          wx.switchTab({
             url: '/pages/progress/index'
           });
         }
