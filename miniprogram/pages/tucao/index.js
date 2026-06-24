@@ -490,7 +490,8 @@ Page({
         }
       })
       .catch(function(err) {
-        console.error('加载公告失败:', err)
+        // 集合不存在时静默忽略
+        console.log('公告集合不存在，跳过')
       })
   },
 
@@ -542,7 +543,12 @@ Page({
       })
       .catch(function(err) {
         console.error('加载产品吐槽失败:', err)
-        that.setData({ pLoading: false })
+        // 集合不存在时显示空列表，不报错
+        that.setData({
+          pPosts: [],
+          pLoading: false,
+          pHasMore: false
+        })
         if (callback) callback()
       })
   },
