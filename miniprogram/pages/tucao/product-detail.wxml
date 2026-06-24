@@ -25,6 +25,7 @@
         wx:for="{{post.images}}" wx:for-item="img" wx:key="*this"
         src="{{img}}" mode="aspectFill"
         bindtap="previewImage" data-url="{{img}}"
+        binderror="onImageError"
       />
     </view>
 

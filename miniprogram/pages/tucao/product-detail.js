@@ -348,5 +348,9 @@ Page({
     })
   },
 
+  onImageError: function(e) {
+    console.warn('图片加载失败:', e.detail)
+  },
+
   stopPropagation: function() {}
 })
