@@ -241,18 +241,13 @@ Page({
     // 施工阶段
     var details = subStageDetails[subId] || { what_to_do: [], how_to_check: [], next_prepare: [], trade: '' };
 
-    var currentSubId = wx.getStorageSync('currentSubId') || '';
-    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
-    var completedSubs = wx.getStorageSync(typePrefix + '_completedSubs') || [];
-    var status = 'locked';
-    if (completedSubs.indexOf(subId) !== -1) {
-      status = 'done';
-    } else if (subId === currentSubId) {
-      status = 'current';
-    }
+    // 从新模型读取状态
+    var prefix = (wx.getStorageSync('decoration_type') || 'rough') + '_';
+    var subStageStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
+    var status = subStageStatus[subId] || 'pending';
 
     var dayCount = 0;
-    if (status === 'current') {
+    if (status === 'in_progress') {
       dayCount = this._calcDayCount();
     }
 
@@ -268,11 +263,21 @@ Page({
   },
 
   onShow: function() {
-    // 从记账页返回时刷新软装清单花费数据
+    // 刷新软装清单花费数据
     if (this.data.isSoftFurnishing) {
       var sfCategories = sfData.getCategoriesWithSpending();
       var sfProgress = sfData.getProgress();
       this.setData({ sfCategories: sfCategories, sfProgress: sfProgress });
+    }
+    // 刷新子阶段状态（可能从其他页面回退后状态已变化）
+    if (!this.data.isPrep && !this.data.isSoftFurnishing && this.data.subId) {
+      var prefix = (wx.getStorageSync('decoration_type') || 'rough') + '_';
+      var subStageStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
+      var status = subStageStatus[this.data.subId] || 'pending';
+      var dayCount = status === 'in_progress' ? this._calcDayCount() : 0;
+      if (status !== this.data.status) {
+        this.setData({ status: status, dayCount: dayCount });
+      }
     }
   },
 
@@ -282,6 +287,68 @@ Page({
       return Math.max(1, Math.ceil((Date.now() - new Date(startDate).getTime()) / 86400000));
     }
     return 1;
+  },
+
+  // ===== 子阶段状态操作 =====
+
+  // 开始施工：pending → in_progress
+  onStartSubStage: function() {
+    var that = this;
+    wx.showModal({
+      title: '确认开始',
+      content: '确定开始"' + that.data.subStage.name + '"施工吗？',
+      confirmColor: '#D97706',
+      success: function(res) {
+        if (res.confirm) {
+          that._updateSubStageStatus('in_progress');
+          that.setData({ status: 'in_progress', dayCount: that._calcDayCount() });
+          wx.showToast({ title: '已开始', icon: 'success' });
+        }
+      }
+    });
+  },
+
+  // 标记完成：in_progress → completed
+  onCompleteSubStage: function() {
+    var that = this;
+    wx.showModal({
+      title: '确认完成',
+      content: '确定"' + that.data.subStage.name + '"已完成？',
+      confirmColor: '#059669',
+      success: function(res) {
+        if (res.confirm) {
+          that._updateSubStageStatus('completed');
+          that.setData({ status: 'completed' });
+          wx.showToast({ title: '已完成', icon: 'success' });
+        }
+      }
+    });
+  },
+
+  // 回退到待开始：completed/in_progress → pending
+  onRevertToPending: function() {
+    var that = this;
+    wx.showModal({
+      title: '确认回退',
+      content: '确定将"' + that.data.subStage.name + '"回退到待开始状态？',
+      confirmColor: '#EF4444',
+      success: function(res) {
+        if (res.confirm) {
+          that._updateSubStageStatus('pending');
+          that.setData({ status: 'pending', dayCount: 0 });
+          wx.showToast({ title: '已回退', icon: 'success' });
+        }
+      }
+    });
+  },
+
+  // 更新子阶段状态并持久化
+  _updateSubStageStatus: function(newStatus) {
+    var prefix = (wx.getStorageSync('decoration_type') || 'rough') + '_';
+    var subStageStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
+    subStageStatus[this.data.subId] = newStatus;
+    wx.setStorageSync(prefix + 'subStageStatus', subStageStatus);
+    getApp().pushAllToCloud();
   },
 
   toggleCollapse: function(e) {
@@ -454,6 +521,9 @@ Page({
   },
 
   goToChecklist: function() {
+    var trade = this.data.details ? this.data.details.trade : null;
+    var app = getApp();
+    app.globalData.targetChecklistTrade = trade;
     wx.switchTab({ url: '/pages/checklist/checklist' });
   }
 });

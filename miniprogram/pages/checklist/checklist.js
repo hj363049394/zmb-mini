@@ -44,9 +44,10 @@ Page({
   },
 
   onLoad: function(options) {
-    var currentStageIndex = wx.getStorageSync('currentStageIndex') || 0;
-    var isPrepStage = currentStageIndex === 0;
     var decorationType = wx.getStorageSync('decoration_type') || 'rough';
+    var prefix = decorationType + '_';
+    var subStageStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
+    var isPrepStage = this._isPrepStageFromStatus(subStageStatus);
 
     if (isPrepStage) {
       this.setData({ isPrepStage: true, _lastDecorationType: decorationType });
@@ -70,9 +71,10 @@ Page({
 
   onShow: function() {
     // 每次显示时重新计算tab状态（进度可能已变化）
-    var currentStageIndex = wx.getStorageSync('currentStageIndex') || 0;
-    var isPrepStage = currentStageIndex === 0;
     var decorationType = wx.getStorageSync('decoration_type') || 'rough';
+    var prefix = decorationType + '_';
+    var subStageStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
+    var isPrepStage = this._isPrepStageFromStatus(subStageStatus);
     var typeChanged = (decorationType !== this.data._lastDecorationType);
 
     if (isPrepStage !== this.data.isPrepStage) {
@@ -135,16 +137,14 @@ Page({
    */
   initTradesAndStates: function(targetTrade) {
     var decorationType = wx.getStorageSync('decoration_type') || 'rough';
-    var currentStageIndex = wx.getStorageSync('currentStageIndex') || 1;
-    var currentSubIndex = wx.getStorageSync('currentSubIndex') || 0;
 
     // 从映射表获取有验收数据的工种列表（按阶段顺序排列）
     var availableTrades = tradeStageMap.getAvailableTrades(decorationType);
 
-    // 计算每个tab的状态
-    var tradeStates = tradeStageMap.getTradeStates(
-      currentStageIndex, currentSubIndex, decorationType
-    );
+    // 计算每个tab的状态（新模型：基于subStageStatus）
+    var prefix = decorationType + '_';
+    var subStageStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
+    var tradeStates = tradeStageMap.getTradeStatesByStatus(subStageStatus, decorationType);
 
     // 过滤出实际显示的trades（仅含 hasChecklist 的）
     var displayTrades = [];
@@ -193,12 +193,10 @@ Page({
    */
   refreshTabStatesAndTrade: function() {
     var decorationType = wx.getStorageSync('decoration_type') || 'rough';
-    var currentStageIndex = wx.getStorageSync('currentStageIndex') || 1;
-    var currentSubIndex = wx.getStorageSync('currentSubIndex') || 0;
+    var prefix = decorationType + '_';
+    var subStageStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
 
-    var tradeStates = tradeStageMap.getTradeStates(
-      currentStageIndex, currentSubIndex, decorationType
-    );
+    var tradeStates = tradeStageMap.getTradeStatesByStatus(subStageStatus, decorationType);
 
     // 检测装修类型是否发生了变化
     var typeChanged = (decorationType !== this.data._lastDecorationType);
@@ -320,6 +318,25 @@ Page({
   getDataOwnerPrefix: function() {
     var type = this.data._lastDecorationType || wx.getStorageSync('decoration_type') || 'rough';
     return type + '_';
+  },
+
+  // 判断是否为前期准备阶段（新模型：没有任何子阶段被标记为进行中或完成）
+  _isPrepStageFromStatus: function(subStageStatus) {
+    var stagesData = require('../../data/stages.js');
+    var type = wx.getStorageSync('decoration_type') || 'rough';
+    var stages = stagesData.getStages(type);
+    var allSubIds = [];
+    stages.forEach(function(stage) {
+      stage.sub_stages.forEach(function(sub) {
+        allSubIds.push(sub.id);
+      });
+    });
+    if (allSubIds.length === 0) return true;
+    for (var i = 0; i < allSubIds.length; i++) {
+      var s = subStageStatus[allSubIds[i]];
+      if (s === 'in_progress' || s === 'completed') return false;
+    }
+    return true;
   },
 
   restoreResults: function() {
@@ -680,60 +697,21 @@ Page({
     var tradeInfo = tradeStageMap.getTradeInfo(trade);
     if (!tradeInfo) return;
 
-    // 安装是聚合的，特殊处理：取聚合的第一个子阶段作为锚点
-    var currentSubId = tradeInfo.subId;
-    if (!currentSubId && tradeInfo.isAggregated && tradeInfo.aggregatedFrom.length > 0) {
-      currentSubId = tradeInfo.aggregatedFrom[0];
-    }
-    if (!currentSubId) return;
+    var subId = tradeInfo.subId;
+    if (!subId) return;
 
-    // 找到当前子阶段在整体进度中的位置
-    var currentStageIndex = wx.getStorageSync('currentStageIndex') || 0;
-    var currentSubIndex = wx.getStorageSync('currentSubIndex') || 0;
+    // 新模型：将该子阶段标记为已完成
+    var typePrefix = this.getDataOwnerPrefix();
+    var subStageStatus = wx.getStorageSync(typePrefix + 'subStageStatus') || {};
+    subStageStatus[subId] = 'completed';
+    wx.setStorageSync(typePrefix + 'subStageStatus', subStageStatus);
 
-    var foundStageIdx = -1;
-    var foundSubIdx = -1;
-    for (var si = 0; si < stages.length; si++) {
-      for (var subi = 0; subi < stages[si].sub_stages.length; subi++) {
-        if (stages[si].sub_stages[subi].id === currentSubId) {
-          foundStageIdx = si;
-          foundSubIdx = subi;
-          break;
-        }
-      }
-      if (foundStageIdx >= 0) break;
-    }
+    // 同步到云端
+    var app = getApp();
+    app.pushAllToCloud();
 
-    if (foundStageIdx < 0) return;
-
-    // 只有当验收的工种是当前进度所在的子阶段时，才推进
-    if (foundStageIdx === currentStageIndex && foundSubIdx === currentSubIndex) {
-      // 记录已完成的子阶段（按装修类型隔离）
-      var typePrefix = this.getDataOwnerPrefix();
-      var completedSubs = wx.getStorageSync(typePrefix + 'completedSubs') || [];
-      if (completedSubs.indexOf(currentSubId) === -1) {
-        completedSubs.push(currentSubId);
-        wx.setStorageSync(typePrefix + 'completedSubs', completedSubs);
-      }
-
-      // 推进到下一个子阶段
-      var nextStageIdx = currentStageIndex;
-      var nextSubIdx = currentSubIndex + 1;
-      if (nextSubIdx >= stages[currentStageIndex].sub_stages.length) {
-        nextStageIdx = currentStageIndex + 1;
-        nextSubIdx = 0;
-      }
-      if (nextStageIdx < stages.length) {
-        wx.setStorageSync('currentStageIndex', nextStageIdx);
-        wx.setStorageSync('currentSubIndex', nextSubIdx);
-        getApp().pushAllToCloud();
-      }
-
-      // 同步到云端
-      var app = getApp();
-      app.syncProgressToCloud();
-    }
-  },
+    // 刷新tab状态
+    this.refreshTabStatesAndTrade();
 
   onBack: function() {
     this.saveResults();

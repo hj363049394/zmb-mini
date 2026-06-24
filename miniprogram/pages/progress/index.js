@@ -1,28 +1,27 @@
 var stagesData = require('../../data/stages.js');
 var prepData = require('../../data/preparation.js');
-var tradeStageMap = require('../../data/tradeStageMap');
 
 Page({
   data: {
     decorationType: '',
     typeName: '',
-    currentStageIndex: 0,
-    currentSubIndex: 0,
-    currentStage: null,
-    currentSub: null,
-    prevSub: null,
-    nextSub: null,
-    nextStageInfo: null,
+    // 新数据模型：每个子阶段独立状态
+    subStageStatus: {},
+    // 展示用
+    timelineStages: [],
+    // 状态统计
     progressPercent: 0,
+    totalSubCount: 0,
+    completedSubCount: 0,
+    inProgressSubCount: 0,
     currentDay: 1,
-    showFullTimeline: false,
-    stages: [],
-    // 前期准备阶段专用
+    // 前期准备阶段
     isPrepStage: false,
     prepSubStages: [],
     prepCompletedCount: 0,
     prepTotalCount: 3,
     prepPercent: 0,
+    // 工期
     stageEstimatedDays: 0,
     stageElapsedDays: 0,
     stageWarning: false
@@ -48,106 +47,142 @@ Page({
     }, 1000);
   },
 
+  /**
+   * 获取存储key前缀（按装修类型隔离）
+   */
+  _getPrefix: function(type) {
+    return (type || wx.getStorageSync('decoration_type') || 'rough') + '_';
+  },
+
+  /**
+   * 数据迁移：旧模型(single pointer) → 新模型(subStageStatus map)
+   */
+  _migrateIfNeeded: function(type, stages) {
+    var prefix = this._getPrefix(type);
+    var existingStatus = wx.getStorageSync(prefix + 'subStageStatus');
+
+    if (existingStatus && typeof existingStatus === 'object' && Object.keys(existingStatus).length > 0) {
+      // 已有新模型数据，直接返回
+      return existingStatus;
+    }
+
+    // 旧模型数据
+    var oldStageIdx = wx.getStorageSync('currentStageIndex');
+    var oldSubIdx = wx.getStorageSync('currentSubIndex');
+    var oldCompletedSubs = wx.getStorageSync(prefix + 'completedSubs') || [];
+
+    if (oldStageIdx === undefined || oldStageIdx === null || oldStageIdx === '') {
+      // 没有任何进度数据，初始化为前期准备
+      return {};
+    }
+
+    // 构建新模型
+    var statusMap = {};
+    for (var si = 0; si < stages.length; si++) {
+      var stage = stages[si];
+      for (var subi = 0; subi < stage.sub_stages.length; subi++) {
+        var subId = stage.sub_stages[subi].id;
+        if (si < oldStageIdx) {
+          statusMap[subId] = 'completed';
+        } else if (si === oldStageIdx) {
+          if (subi < oldSubIdx) {
+            statusMap[subId] = 'completed';
+          } else if (subi === oldSubIdx) {
+            statusMap[subId] = 'in_progress';
+          } else {
+            statusMap[subId] = 'pending';
+          }
+        } else {
+          // 如果在旧completedSubs中，标记为completed
+          if (oldCompletedSubs.indexOf(subId) !== -1) {
+            statusMap[subId] = 'completed';
+          } else {
+            statusMap[subId] = 'pending';
+          }
+        }
+      }
+    }
+
+    // 保存新模型
+    wx.setStorageSync(prefix + 'subStageStatus', statusMap);
+    getApp().pushAllToCloud();
+    return statusMap;
+  },
+
   initProgress: function(type) {
     var stages = stagesData.getStages(type);
     var typeItem = stagesData.types.find(function(t) { return t.id === type; });
 
-    var savedStageIdx = wx.getStorageSync('currentStageIndex') || 0;
-    var savedSubIdx = wx.getStorageSync('currentSubIndex') || 0;
+    // 迁移或加载状态数据
+    var subStageStatus = this._migrateIfNeeded(type, stages);
 
-    var currentStageIndex = savedStageIdx;
-    var currentSubIndex = savedSubIdx;
-
-    if (currentStageIndex >= stages.length) {
-      currentStageIndex = stages.length - 1;
-    }
-    var currentStage = stages[currentStageIndex];
-    if (currentSubIndex >= currentStage.sub_stages.length) {
-      currentSubIndex = currentStage.sub_stages.length - 1;
-    }
-
-    var currentSub = currentStage.sub_stages[currentSubIndex];
-
-    // 判断是否为前期准备阶段
-    var isPrepStage = currentStageIndex === 0;
-
-    var prevSub = null;
-    if (currentSubIndex > 0) {
-      prevSub = currentStage.sub_stages[currentSubIndex - 1];
-    } else if (currentStageIndex > 0) {
-      var prevStage = stages[currentStageIndex - 1];
-      prevSub = prevStage.sub_stages[prevStage.sub_stages.length - 1];
-    }
-
-    var nextSub = null;
-    var nextStageInfo = currentStage;
-    if (currentSubIndex < currentStage.sub_stages.length - 1) {
-      nextSub = currentStage.sub_stages[currentSubIndex + 1];
-      nextStageInfo = currentStage;
-    } else if (currentStageIndex < stages.length - 1) {
-      nextStageInfo = stages[currentStageIndex + 1];
-      nextSub = nextStageInfo.sub_stages[0];
-    }
-
-    var totalSubs = 0;
-    var completedSubs = 0;
-    stages.forEach(function(s) {
-      totalSubs += s.sub_stages.length;
-    });
-    for (var i = 0; i < currentStageIndex; i++) {
-      completedSubs += stages[i].sub_stages.length;
-    }
-    completedSubs += currentSubIndex;
-    var percent = Math.round(completedSubs / totalSubs * 100);
-
-    var timelineStages = stages.map(function(stage, si) {
-      var stageStatus = 'locked';
-      if (si < currentStageIndex) stageStatus = 'done';
-      else if (si === currentStageIndex) stageStatus = 'current';
-
-      var subStages = stage.sub_stages.map(function(sub, subi) {
-        var subStatus = 'locked';
-        var isCurrent = false;
-        if (si < currentStageIndex) {
-          subStatus = 'done';
-        } else if (si === currentStageIndex) {
-          if (subi < currentSubIndex) subStatus = 'done';
-          else if (subi === currentSubIndex) {
-            subStatus = 'current';
-            isCurrent = true;
-          }
+    // 判断是否为前期准备阶段（没有任何子阶段开始过）
+    var isPrepStage = true;
+    var allSubIds = [];
+    stages.forEach(function(stage) {
+      stage.sub_stages.forEach(function(sub) {
+        allSubIds.push(sub.id);
+        if (subStageStatus[sub.id] === 'in_progress' || subStageStatus[sub.id] === 'completed') {
+          isPrepStage = false;
         }
-        return Object.assign({}, sub, { _status: subStatus, _isCurrent: isCurrent });
+      });
+    });
+    if (allSubIds.length === 0) isPrepStage = true;
+
+    // 计算统计数据
+    var totalSubCount = 0;
+    var completedSubCount = 0;
+    var inProgressSubCount = 0;
+    allSubIds.forEach(function(id) {
+      totalSubCount++;
+      if (subStageStatus[id] === 'completed') completedSubCount++;
+      if (subStageStatus[id] === 'in_progress') inProgressSubCount++;
+    });
+    var progressPercent = totalSubCount > 0 ? Math.round(completedSubCount / totalSubCount * 100) : 0;
+
+    // 构建时间线展示数据
+    var timelineStages = stages.map(function(stage) {
+      var stageStatus = 'pending';
+      var hasCompleted = false;
+      var hasInProgress = false;
+      var stageSubs = stage.sub_stages.map(function(sub) {
+        var s = subStageStatus[sub.id] || 'pending';
+        if (s === 'completed') hasCompleted = true;
+        if (s === 'in_progress') hasInProgress = true;
+        return {
+          id: sub.id,
+          name: sub.name,
+          icon: sub.icon || '',
+          status: s,
+          isOptional: sub.isOptional || false
+        };
       });
 
-      return Object.assign({}, stage, { _status: stageStatus, sub_stages: subStages });
+      if (stageSubs.length > 0 && stageSubs.every(function(s) { return s.status === 'completed'; })) {
+        stageStatus = 'done';
+      } else if (hasInProgress || hasCompleted) {
+        stageStatus = 'current';
+      } else {
+        stageStatus = 'pending';
+      }
+
+      return {
+        id: stage.id,
+        name: stage.name,
+        icon: stage.icon || '',
+        status: stageStatus,
+        subStages: stageSubs,
+        estimatedDays: stage.estimatedDays || 0
+      };
     });
 
+    // 天数计算
     var startDate = wx.getStorageSync('progress_start_date');
     var currentDay = 1;
     if (startDate) {
       var start = new Date(startDate);
       var now = new Date();
       currentDay = Math.max(1, Math.ceil((now - start) / (1000 * 60 * 60 * 24)));
-    }
-
-    // 计算工期信息
-    var stageEstimatedDays = 0;
-    var stageElapsedDays = 0;
-    var stageWarning = false;
-
-    if (startDate && currentStageIndex > 0) {
-      var rawStages = stagesData.getStages(type);
-      if (currentStageIndex < rawStages.length) {
-        stageEstimatedDays = rawStages[currentStageIndex].estimatedDays || 0;
-      }
-      // 计算当前阶段已用天数：总天数减去前面阶段的工期之和
-      var prevDays = 0;
-      for (var pi = 0; pi < currentStageIndex; pi++) {
-        prevDays += (rawStages[pi].estimatedDays || 0);
-      }
-      stageElapsedDays = Math.max(0, currentDay - prevDays);
-      stageWarning = stageEstimatedDays > 0 && stageElapsedDays > stageEstimatedDays;
     }
 
     // 前期准备阶段数据
@@ -164,24 +199,18 @@ Page({
     this.setData({
       decorationType: type,
       typeName: typeItem ? typeItem.name : '',
-      stages: timelineStages,
-      currentStageIndex: currentStageIndex,
-      currentSubIndex: currentSubIndex,
-      currentStage: currentStage,
-      currentSub: currentSub,
-      prevSub: prevSub,
-      nextSub: nextSub,
-      nextStageInfo: nextStageInfo,
-      progressPercent: percent,
+      subStageStatus: subStageStatus,
+      timelineStages: timelineStages,
+      progressPercent: progressPercent,
+      totalSubCount: totalSubCount,
+      completedSubCount: completedSubCount,
+      inProgressSubCount: inProgressSubCount,
       currentDay: currentDay,
       isPrepStage: isPrepStage,
       prepSubStages: prepSubStages,
       prepCompletedCount: prepCompletedCount,
       prepTotalCount: prepTotalCount,
-      prepPercent: prepPercent,
-      stageEstimatedDays: stageEstimatedDays,
-      stageElapsedDays: stageElapsedDays,
-      stageWarning: stageWarning
+      prepPercent: prepPercent
     });
   },
 
@@ -194,7 +223,12 @@ Page({
     app.callCloudFunction('progress', { action: 'getProgress', openid: openid }).then(function(res) {
       if (res && res.code === 200 && res.data) {
         var progress = res.data;
-        if (progress.currentStageIndex !== undefined) {
+        // 新模型优先
+        if (progress.subStageStatus && Object.keys(progress.subStageStatus).length > 0) {
+          var prefix = self._getPrefix();
+          wx.setStorageSync(prefix + 'subStageStatus', progress.subStageStatus);
+          self.initProgress(self.data.decorationType);
+        } else if (progress.currentStageIndex !== undefined) {
           wx.setStorageSync('currentStageIndex', progress.currentStageIndex);
           wx.setStorageSync('currentSubIndex', progress.currentSubIndex || 0);
           self.initProgress(self.data.decorationType);
@@ -205,32 +239,23 @@ Page({
     });
   },
 
-  toggleTimeline: function() {
-    this.setData({ showFullTimeline: !this.data.showFullTimeline });
-  },
-
+  // 点击子阶段 → 跳转详情
   goToDetail: function(e) {
     var stageId = e.currentTarget.dataset.stageId;
-    var subId = e.currentTarget.dataset.subId || '';
+    var subId = e.currentTarget.dataset.subId;
+    wx.navigateTo({ url: '/pages/progress/detail?stageId=' + stageId + '&subId=' + subId });
+  },
+
+  // 点击阶段标题 → 跳转该阶段第一个子阶段
+  goToStageDetail: function(e) {
+    var stageId = e.currentTarget.dataset.stageId;
+    var subId = e.currentTarget.dataset.subId;
     wx.navigateTo({ url: '/pages/progress/detail?stageId=' + stageId + '&subId=' + subId });
   },
 
   // 前期准备阶段：查看准备清单
   goToPrepDetail: function() {
     wx.navigateTo({ url: '/pages/progress/detail?stageId=stage_1&subId=sub_yf&isPrep=1' });
-  },
-
-  // 跳转到验收清单，通过 globalData 中转当前工种
-  goToChecklist: function() {
-    var currentSubId = this.data.currentSub ? this.data.currentSub.id : null;
-    var targetTrade = null;
-    if (currentSubId) {
-      targetTrade = tradeStageMap.getTradeBySubId(currentSubId);
-    }
-    // 通过 globalData 中转（switchTab 不支持 query 参数）
-    var app = getApp();
-    app.globalData.targetChecklistTrade = targetTrade;
-    wx.switchTab({ url: '/pages/checklist/checklist' });
   },
 
   goToInspiration: function() {

@@ -195,9 +195,9 @@
       <view class="top-meta">
         <text class="top-stage-name">{{stageName}}</text>
         <text class="top-dot">·</text>
-        <text class="top-status {{status}}">{{status === 'done' ? '已完成' : status === 'current' ? '进行中' : '未开始'}}</text>
+        <text class="top-status {{status}}">{{status === 'completed' ? '已完成' : status === 'in_progress' ? '进行中' : '未开始'}}</text>
       </view>
-      <view class="top-day" wx:if="{{status === 'current'}}">第{{dayCount}}天</view>
+      <view class="top-day" wx:if="{{status === 'in_progress'}}">第{{dayCount}}天</view>
     </view>
 
     <!-- 该做什么 折叠面板 -->
@@ -279,9 +279,20 @@
       <text class="entry-arrow">查看/添加工人 →</text>
     </view>
 
-    <!-- 底部按钮 -->
-    <view class="bottom-action" wx:if="{{status === 'current'}}">
-      <button class="btn-check" bindtap="goToChecklist">开始验收</button>
+    <!-- 底部按钮：根据状态显示不同操作 -->
+    <view class="bottom-action">
+      <!-- 待开始：开始施工 -->
+      <button class="btn-start" wx:if="{{status === 'pending'}}" bindtap="onStartSubStage">▶ 开始施工</button>
+      <!-- 进行中：验收 + 完成 -->
+      <block wx:if="{{status === 'in_progress'}}">
+        <button class="btn-check" wx:if="{{details.trade}}" bindtap="goToChecklist">开始验收</button>
+        <button class="btn-complete" bindtap="onCompleteSubStage">✅ 标记完成</button>
+      </block>
+      <!-- 已完成：回退 -->
+      <view class="completed-actions" wx:if="{{status === 'completed'}}">
+        <view class="completed-badge">✅ 已完成</view>
+        <text class="revert-link" bindtap="onRevertToPending">回退到待开始</text>
+      </view>
     </view>
   </block>
 

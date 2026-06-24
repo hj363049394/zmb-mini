@@ -281,7 +281,83 @@ module.exports = {
   ],
 
   /**
-   * 根据当前进度位置，计算每个工种的状态
+   * 根据子阶段状态映射（新模型），计算每个工种的状态
+   *
+   * @param {Object} subStageStatus - { subId: 'pending'|'in_progress'|'completed' }
+   * @param {string} decorationType  - 装修类型
+   * @returns {Object} 以trade为key的状态对象
+   */
+  getTradeStatesByStatus: function(subStageStatus, decorationType) {
+    var self = this;
+    var states = {};
+    var statusMap = subStageStatus || {};
+
+    for (var i = 0; i < self.map.length; i++) {
+      var item = self.map[i];
+      var trade = item.trade;
+
+      if (item.secondOnly && decorationType !== 'second') { states[trade] = 'hidden'; continue; }
+      if (item.partialOnly && decorationType !== 'partial') { states[trade] = 'hidden'; continue; }
+      if (item.luxuryOnly && decorationType !== 'luxury') { states[trade] = 'hidden'; continue; }
+
+      // 局部装修/精装房：隐藏不适用的通用工种
+      if (decorationType === 'partial') {
+        var partialHidden = ['前期准备', '拆改', '封窗', '木工', '油漆', '木门安装', '地板安装', '开关插座安装', '通风', '软装'];
+        if (partialHidden.indexOf(trade) !== -1) { states[trade] = 'hidden'; continue; }
+      } else if (decorationType === 'luxury') {
+        var luxuryHidden = ['前期准备', '拆改', '水电', '封窗', '防水', '瓦工', '木工', '油漆', '橱柜安装', '木门安装', '地板安装', '开关插座安装', '通风', '软装'];
+        if (luxuryHidden.indexOf(trade) !== -1) { states[trade] = 'hidden'; continue; }
+      }
+
+      var subStatus = statusMap[item.subId] || 'pending';
+
+      if (!item.hasChecklist) {
+        if (subStatus === 'completed') {
+          states[trade] = 'completed_no_data';
+        } else if (subStatus === 'in_progress') {
+          states[trade] = 'available_no_data';
+        } else {
+          states[trade] = 'locked_no_data';
+        }
+        continue;
+      }
+
+      if (subStatus === 'completed') {
+        states[trade] = 'completed';
+      } else if (subStatus === 'in_progress') {
+        states[trade] = 'current';
+      } else {
+        // pending: 检查是否同阶段有已完成的子阶段，有则解锁
+        states[trade] = 'locked';
+        // 遍历所有映射，找到同阶段且已完成的子阶段
+        for (var j = 0; j < self.map.length; j++) {
+          var other = self.map[j];
+          if (other.stageIndex === item.stageIndex && statusMap[other.subId] === 'completed') {
+            states[trade] = 'available';
+            break;
+          }
+          if (other.stageIndex === item.stageIndex && statusMap[other.subId] === 'in_progress') {
+            states[trade] = 'available';
+            break;
+          }
+        }
+        // 如果同阶段前面有进行中的，也解锁
+        if (states[trade] === 'locked') {
+          for (var k = 0; k < self.map.length; k++) {
+            var prev = self.map[k];
+            if (prev.stageIndex < item.stageIndex && statusMap[prev.subId] === 'completed') {
+              states[trade] = 'available';
+            }
+          }
+        }
+      }
+    }
+
+    return states;
+  },
+
+  /**
+   * 根据当前进度位置，计算每个工种的状态（旧模型兼容）
    *
    * @param {number} currentStageIndex - 当前所在的大阶段索引
    * @param {number} currentSubIndex   - 当前所在的子阶段索引（在当前阶段内的位置）
