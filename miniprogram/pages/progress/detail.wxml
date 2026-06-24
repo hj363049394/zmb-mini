@@ -1,96 +1,107 @@
-<view class="container">
+<view class="page">
   <!-- ========== 前期准备阶段详情 ========== -->
   <block wx:if="{{isPrep}}">
-    <!-- 顶部卡片（蓝色渐变） -->
-    <view class="top-card prep-theme">
-      <view class="top-icon">📋</view>
-      <view class="top-name">前期准备</view>
-      <view class="top-meta">
-        <text class="top-stage-name">装修前的准备工作</text>
+    <!-- 顶部卡片 -->
+    <view class="hero-card hero-prep">
+      <view class="hero-bg-deco"></view>
+      <view class="hero-icon-wrap">
+        <text class="hero-icon">📋</text>
       </view>
-      <view class="top-day">第{{dayCount}}天</view>
+      <view class="hero-name">前期准备</view>
+      <view class="hero-meta">
+        <text class="hero-stage-name">装修前的准备工作</text>
+      </view>
+      <view class="hero-day" wx:if="{{dayCount > 0}}">第 {{dayCount}} 天</view>
     </view>
 
     <!-- 子阶段折叠面板 -->
+    <view class="section-label">
+      <text class="section-label-text">准备清单</text>
+      <view class="section-label-line"></view>
+    </view>
+
     <view class="panel" wx:for="{{prepSubStages}}" wx:key="id">
       <view class="panel-header" data-sub-id="{{item.id}}" bindtap="togglePrepCollapse">
         <view class="panel-title-wrap">
-          <text class="panel-emoji">{{item.icon}}</text>
-          <text class="panel-title">{{item.name}}</text>
-          <text class="prep-status-tag {{item.status}}">{{item.status === 'completed' ? '✅ 已完成' : item.status === 'in_progress' ? '● 进行中' : '○ 待做'}}</text>
+          <view class="panel-emoji-wrap">{{item.icon}}</view>
+          <view class="panel-title-info">
+            <text class="panel-title">{{item.name}}</text>
+            <view class="prep-status-tag {{item.status}}">{{item.status === 'completed' ? '已完成' : item.status === 'in_progress' ? '进行中' : '待做'}}</view>
+          </view>
         </view>
-        <text class="panel-arrow {{prepCollapsed[item.id] ? '' : 'expanded'}}">▶</text>
+        <text class="panel-arrow {{prepCollapsed[item.id] ? '' : 'expanded'}}">›</text>
       </view>
       <view class="panel-body" wx:if="{{!prepCollapsed[item.id]}}">
-        <view class="prep-item" wx:for="{{item.items}}" wx:for-item="prepItem" wx:key="id" data-item-id="{{prepItem.id}}" bindtap="togglePrepItem">
-          <text class="prep-item-dot {{prepItem.completed ? 'done' : ''}}">{{prepItem.completed ? '✓' : '○'}}</text>
-          <view class="prep-item-info">
-            <text class="prep-item-name {{prepItem.completed ? 'done' : ''}}">{{prepItem.name}}</text>
-            <text class="prep-item-desc">{{prepItem.desc}}</text>
+        <view class="check-item" wx:for="{{item.items}}" wx:for-item="prepItem" wx:key="id" data-item-id="{{prepItem.id}}" bindtap="togglePrepItem">
+          <view class="check-dot {{prepItem.completed ? 'done' : ''}}">
+            <text wx:if="{{prepItem.completed}}">✓</text>
+          </view>
+          <view class="check-info">
+            <text class="check-name {{prepItem.completed ? 'done' : ''}}">{{prepItem.name}}</text>
+            <text class="check-desc">{{prepItem.desc}}</text>
           </view>
         </view>
       </view>
     </view>
 
     <!-- 下一步准备 -->
+    <view class="section-label">
+      <text class="section-label-text">下一步准备</text>
+      <view class="section-label-line"></view>
+    </view>
+
     <view class="panel">
-      <view class="panel-header">
-        <view class="panel-title-wrap">
-          <text class="panel-emoji">📌</text>
-          <text class="panel-title">下一步准备</text>
-        </view>
-      </view>
-      <view class="panel-body">
+      <view class="panel-body flat">
         <view class="list-item" wx:for="{{prepNextPreparations}}" wx:key="index">
-          <text class="list-dot prep-dot">·</text>
+          <view class="list-bullet"></view>
           <text class="list-text">{{item}}</text>
         </view>
-        <view class="reference-btn prep-ref-btn" bindtap="goToChecklist">
-          <text class="reference-icon">💡</text>
-          <text class="reference-text prep-ref-text">查看水电验收要点 →</text>
+        <view class="ref-btn ref-prep" bindtap="goToChecklist">
+          <text class="ref-icon">💡</text>
+          <text class="ref-text">查看水电验收要点</text>
+          <text class="ref-arrow">→</text>
         </view>
       </view>
     </view>
 
-    <!-- 收集设计灵感 -->
-    <view class="entry-card prep-entry" bindtap="goToInspiration">
-      <view class="entry-left">
-        <text class="entry-emoji">🖼️</text>
+    <!-- 入口卡片 -->
+    <view class="entry-grid">
+      <view class="entry-card entry-prep" bindtap="goToInspiration">
+        <view class="entry-icon-wrap">🖼️</view>
         <view class="entry-info">
           <text class="entry-title">收集设计灵感</text>
           <text class="entry-desc">收集喜欢的设计，拿给设计师看</text>
         </view>
+        <text class="entry-arrow">→</text>
       </view>
-      <text class="entry-arrow prep-arrow">查看/上传灵感图 →</text>
-    </view>
-
-    <!-- 收集工人信息 -->
-    <view class="entry-card prep-entry" bindtap="goToWorker">
-      <view class="entry-left">
-        <text class="entry-emoji">👷</text>
+      <view class="entry-card entry-prep" bindtap="goToWorker">
+        <view class="entry-icon-wrap">👷</view>
         <view class="entry-info">
           <text class="entry-title">提前收集工人信息</text>
           <text class="entry-desc">提前收集候选人，开工不慌张</text>
         </view>
+        <text class="entry-arrow">→</text>
       </view>
-      <text class="entry-arrow prep-arrow">查看/添加工人 →</text>
     </view>
 
     <!-- 标记前期准备完成 -->
     <view class="bottom-action">
-      <button class="btn-complete-prep" bindtap="completePrep">标记前期准备完成</button>
-      <view class="complete-hint">完成后进入基础工程阶段</view>
+      <button class="btn-primary btn-prep" bindtap="completePrep">标记前期准备完成</button>
+      <view class="bottom-hint">完成后进入基础工程阶段</view>
     </view>
   </block>
 
   <!-- ========== 软装清单阶段详情 ========== -->
   <block wx:elif="{{isSoftFurnishing}}">
-    <!-- 顶部卡片（绿色渐变） -->
-    <view class="top-card sf-theme">
-      <view class="top-icon">🛋️</view>
-      <view class="top-name">软装采购清单</view>
-      <view class="top-meta">
-        <text class="top-stage-name">收尾入住 · 软装</text>
+    <!-- 顶部卡片 -->
+    <view class="hero-card hero-sf">
+      <view class="hero-bg-deco"></view>
+      <view class="hero-icon-wrap">
+        <text class="hero-icon">🛋️</text>
+      </view>
+      <view class="hero-name">软装采购清单</view>
+      <view class="hero-meta">
+        <text class="hero-stage-name">收尾入住 · 软装</text>
       </view>
       <view class="sf-progress-bar">
         <view class="sf-progress-track">
@@ -103,15 +114,15 @@
     <!-- 优先级图例 -->
     <view class="sf-legend">
       <view class="sf-legend-item">
-        <text class="sf-priority-tag must">入住必备</text>
+        <view class="sf-priority-tag must">入住必备</view>
         <text class="sf-legend-desc">入住第一晚就需要</text>
       </view>
       <view class="sf-legend-item">
-        <text class="sf-priority-tag recommend">强烈推荐</text>
+        <view class="sf-priority-tag recommend">强烈推荐</view>
         <text class="sf-legend-desc">用过回不去的好物</text>
       </view>
       <view class="sf-legend-item">
-        <text class="sf-priority-tag optional">可选添置</text>
+        <view class="sf-priority-tag optional">可选添置</view>
         <text class="sf-legend-desc">入住后慢慢补</text>
       </view>
     </view>
@@ -120,11 +131,13 @@
     <view class="panel" wx:for="{{sfCategories}}" wx:key="id">
       <view class="panel-header" data-cat-id="{{item.id}}" bindtap="toggleSfCollapse">
         <view class="panel-title-wrap">
-          <text class="panel-emoji">{{item.icon}}</text>
-          <text class="panel-title">{{item.name}}</text>
-          <text class="sf-count-tag">{{item.completedCount}}/{{item.totalCount}}</text>
+          <view class="panel-emoji-wrap">{{item.icon}}</view>
+          <view class="panel-title-info">
+            <text class="panel-title">{{item.name}}</text>
+            <view class="sf-count-pill">{{item.completedCount}}/{{item.totalCount}}</view>
+          </view>
         </view>
-        <text class="panel-arrow {{sfCollapsed[item.id] ? '' : 'expanded'}}">▶</text>
+        <text class="panel-arrow {{sfCollapsed[item.id] ? '' : 'expanded'}}">›</text>
       </view>
       <view class="panel-body" wx:if="{{!sfCollapsed[item.id]}}">
         <view class="sf-item" wx:for="{{item.items}}" wx:for-item="sfItem" wx:key="id">
@@ -132,11 +145,10 @@
           <view class="sf-item-info {{sfItem.completed ? 'completed' : ''}}" data-item-id="{{sfItem.id}}" data-item-name="{{sfItem.name}}" bindtap="toggleSfItem">
             <view class="sf-item-top">
               <text class="sf-item-name {{sfItem.completed ? 'done' : ''}}">{{sfItem.name}}</text>
-              <text class="sf-priority-tag {{sfItem.priority}}">{{sfItem.priority === 'must' ? '入住必备' : sfItem.priority === 'recommend' ? '强烈推荐' : '可选添置'}}</text>
+              <view class="sf-priority-tag {{sfItem.priority}}">{{sfItem.priority === 'must' ? '入住必备' : sfItem.priority === 'recommend' ? '强烈推荐' : '可选添置'}}</view>
             </view>
             <text class="sf-item-recommend" wx:if="{{sfItem.recommend}}">💡 {{sfItem.recommend}}</text>
             <text class="sf-item-reason" wx:if="{{sfItem.reason}}">{{sfItem.reason}}</text>
-            <!-- 花费显示（V1.7：记账关联） -->
             <view class="sf-spending" wx:if="{{sfItem.spending > 0}}">
               <text class="sf-spending-amount" data-item-id="{{sfItem.id}}" catchtap="toggleSpendingDetail">💰 ¥{{sfItem.spending}} <text class="sf-spending-arrow">{{sfItem.spendingExpanded ? '▼' : '▶'}}</text></text>
               <view class="sf-spending-detail" wx:if="{{sfItem.spendingExpanded && sfItem.spendingRecords.length > 0}}">
@@ -148,12 +160,9 @@
               </view>
             </view>
           </view>
-          <!-- 记账入口 -->
           <view class="sf-bookkeeping-btn" data-item-id="{{sfItem.id}}" data-item-name="{{sfItem.name}}" catchtap="goToBookkeeping">记一笔</view>
-          <!-- 自定义项显示删除按钮 -->
           <text class="sf-remove-btn" wx:if="{{sfItem.isCustom}}" data-cat-id="{{item.id}}" data-item-id="{{sfItem.id}}" catchtap="onRemoveSfItem">✕</text>
         </view>
-        <!-- 添加自定义项按钮 -->
         <view class="sf-add-btn" data-cat-id="{{item.id}}" bindtap="onAddSfItem">
           <text class="sf-add-icon">+</text>
           <text class="sf-add-text">添加自定义物品</text>
@@ -162,24 +171,22 @@
     </view>
 
     <!-- 下一步准备 -->
+    <view class="section-label">
+      <text class="section-label-text">下一步准备</text>
+      <view class="section-label-line"></view>
+    </view>
     <view class="panel">
-      <view class="panel-header">
-        <view class="panel-title-wrap">
-          <text class="panel-emoji">📌</text>
-          <text class="panel-title">下一步准备</text>
-        </view>
-      </view>
-      <view class="panel-body">
+      <view class="panel-body flat">
         <view class="list-item">
-          <text class="list-dot sf-dot">·</text>
+          <view class="list-bullet"></view>
           <text class="list-text">做好入住前最后一次通风</text>
         </view>
         <view class="list-item">
-          <text class="list-dot sf-dot">·</text>
+          <view class="list-bullet"></view>
           <text class="list-text">整理保存所有保修卡发票</text>
         </view>
         <view class="list-item">
-          <text class="list-dot sf-dot">·</text>
+          <view class="list-bullet"></view>
           <text class="list-text">预约空气质量检测，达标后入住</text>
         </view>
       </view>
@@ -189,109 +196,118 @@
   <!-- ========== 施工阶段详情 ========== -->
   <block wx:else>
     <!-- 顶部卡片 -->
-    <view class="top-card">
-      <view class="top-icon">{{subStage.icon}}</view>
-      <view class="top-name">{{subStage.name}}</view>
-      <view class="top-meta">
-        <text class="top-stage-name">{{stageName}}</text>
-        <text class="top-dot">·</text>
-        <text class="top-status {{status}}">{{status === 'completed' ? '已完成' : status === 'in_progress' ? '进行中' : '未开始'}}</text>
+    <view class="hero-card hero-build">
+      <view class="hero-bg-deco"></view>
+      <view class="hero-icon-wrap">
+        <text class="hero-icon">{{subStage.icon}}</text>
       </view>
-      <view class="top-day" wx:if="{{status === 'in_progress'}}">第{{dayCount}}天</view>
+      <view class="hero-name">{{subStage.name}}</view>
+      <view class="hero-meta">
+        <text class="hero-stage-name">{{stageName}}</text>
+        <view class="hero-dot"></view>
+        <view class="hero-status-tag {{status}}">{{status === 'completed' ? '已完成' : status === 'in_progress' ? '进行中' : '未开始'}}</view>
+      </view>
+      <view class="hero-day" wx:if="{{status === 'in_progress'}}">第 {{dayCount}} 天</view>
     </view>
 
-    <!-- 该做什么 折叠面板 -->
+    <!-- 该做什么 -->
+    <view class="section-label" wx:if="{{details.what_to_do.length > 0}}">
+      <text class="section-label-text">该做什么</text>
+      <view class="section-label-line"></view>
+    </view>
     <view class="panel" wx:if="{{details.what_to_do.length > 0}}">
       <view class="panel-header" data-key="what" bindtap="toggleCollapse">
         <view class="panel-title-wrap">
-          <text class="panel-emoji">📋</text>
-          <text class="panel-title">该做什么</text>
+          <view class="panel-emoji-wrap">📋</view>
+          <text class="panel-title">施工要点</text>
         </view>
-        <text class="panel-arrow {{collapsed.what ? '' : 'expanded'}}">▶</text>
+        <text class="panel-arrow {{collapsed.what ? '' : 'expanded'}}">›</text>
       </view>
       <view class="panel-body" wx:if="{{!collapsed.what}}">
         <view class="list-item" wx:for="{{details.what_to_do}}" wx:key="index">
-          <text class="list-dot">·</text>
+          <view class="list-num">{{index + 1}}</view>
           <text class="list-text">{{item}}</text>
         </view>
       </view>
     </view>
 
-    <!-- 怎么验收 折叠面板 -->
+    <!-- 怎么验收 -->
+    <view class="section-label" wx:if="{{details.how_to_check.length > 0}}">
+      <text class="section-label-text">怎么验收</text>
+      <view class="section-label-line"></view>
+    </view>
     <view class="panel" wx:if="{{details.how_to_check.length > 0}}">
       <view class="panel-header" data-key="check" bindtap="toggleCollapse">
         <view class="panel-title-wrap">
-          <text class="panel-emoji">✅</text>
-          <text class="panel-title">怎么验收</text>
+          <view class="panel-emoji-wrap">✅</view>
+          <text class="panel-title">验收标准</text>
         </view>
-        <text class="panel-arrow {{collapsed.check ? '' : 'expanded'}}">▶</text>
+        <text class="panel-arrow {{collapsed.check ? '' : 'expanded'}}">›</text>
       </view>
       <view class="panel-body" wx:if="{{!collapsed.check}}">
-        <view class="list-item" wx:for="{{details.how_to_check}}" wx:key="index">
-          <text class="list-dot">·</text>
-          <text class="list-text">{{item}}</text>
+        <view class="check-row" wx:for="{{details.how_to_check}}" wx:key="index">
+          <view class="check-row-icon">✓</view>
+          <text class="check-row-text">{{item}}</text>
         </view>
-        <view class="reference-btn" bindtap="goToReference" wx:if="{{details.trade}}">
-          <text class="reference-icon">📷</text>
-          <text class="reference-text">查看标准参考图</text>
+        <view class="ref-btn" bindtap="goToReference" wx:if="{{details.trade}}">
+          <text class="ref-icon">📷</text>
+          <text class="ref-text">查看标准参考图</text>
+          <text class="ref-arrow">→</text>
         </view>
       </view>
     </view>
 
-    <!-- 下一步准备 折叠面板 -->
+    <!-- 下一步准备 -->
+    <view class="section-label" wx:if="{{details.next_prepare.length > 0}}">
+      <text class="section-label-text">下一步准备</text>
+      <view class="section-label-line"></view>
+    </view>
     <view class="panel" wx:if="{{details.next_prepare.length > 0}}">
       <view class="panel-header" data-key="next" bindtap="toggleCollapse">
         <view class="panel-title-wrap">
-          <text class="panel-emoji">📌</text>
-          <text class="panel-title">下一步准备</text>
+          <view class="panel-emoji-wrap">📌</view>
+          <text class="panel-title">后续准备</text>
         </view>
-        <text class="panel-arrow {{collapsed.next ? '' : 'expanded'}}">▶</text>
+        <text class="panel-arrow {{collapsed.next ? '' : 'expanded'}}">›</text>
       </view>
       <view class="panel-body" wx:if="{{!collapsed.next}}">
         <view class="list-item" wx:for="{{details.next_prepare}}" wx:key="index">
-          <text class="list-dot">·</text>
+          <view class="list-bullet"></view>
           <text class="list-text">{{item}}</text>
         </view>
       </view>
     </view>
 
-    <!-- 我的灵感图 -->
-    <view class="entry-card" bindtap="goToInspiration">
-      <view class="entry-left">
-        <text class="entry-emoji">🖼️</text>
+    <!-- 入口卡片 -->
+    <view class="entry-grid">
+      <view class="entry-card" bindtap="goToInspiration">
+        <view class="entry-icon-wrap">🖼️</view>
         <view class="entry-info">
           <text class="entry-title">我的灵感图</text>
           <text class="entry-desc">拿给工人看，表达你想要的效果</text>
         </view>
+        <text class="entry-arrow">→</text>
       </view>
-      <text class="entry-arrow">查看/上传灵感图 →</text>
-    </view>
-
-    <!-- 工人信息 -->
-    <view class="entry-card" bindtap="goToWorker">
-      <view class="entry-left">
-        <text class="entry-emoji">👷</text>
+      <view class="entry-card" bindtap="goToWorker">
+        <view class="entry-icon-wrap">👷</view>
         <view class="entry-info">
           <text class="entry-title">工人信息</text>
           <text class="entry-desc">记录候选人，方便对比选择</text>
         </view>
+        <text class="entry-arrow">→</text>
       </view>
-      <text class="entry-arrow">查看/添加工人 →</text>
     </view>
 
-    <!-- 底部按钮：根据状态显示不同操作 -->
+    <!-- 底部按钮 -->
     <view class="bottom-action">
-      <!-- 待开始：开始施工 -->
-      <button class="btn-start" wx:if="{{status === 'pending'}}" bindtap="onStartSubStage">▶ 开始施工</button>
-      <!-- 进行中：验收 + 完成 + 取消 -->
+      <button class="btn-primary btn-start" wx:if="{{status === 'pending'}}" bindtap="onStartSubStage">▶  开始施工</button>
       <block wx:if="{{status === 'in_progress'}}">
-        <button class="btn-check" wx:if="{{details.trade}}" bindtap="goToChecklist">开始验收</button>
-        <button class="btn-complete" bindtap="onCompleteSubStage">✅ 标记完成</button>
+        <button class="btn-primary btn-check" wx:if="{{details.trade}}" bindtap="goToChecklist">开始验收</button>
+        <button class="btn-primary btn-complete" bindtap="onCompleteSubStage">✓  标记完成</button>
         <text class="cancel-link" bindtap="onCancelSubStage">取消开始，回到待开始</text>
       </block>
-      <!-- 已完成：回退 -->
       <view class="completed-actions" wx:if="{{status === 'completed'}}">
-        <view class="completed-badge">✅ 已完成</view>
+        <view class="completed-badge">✓ 已完成</view>
         <text class="revert-link" bindtap="onRevertToPending">回退到待开始</text>
       </view>
     </view>

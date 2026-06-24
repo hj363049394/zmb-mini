@@ -1,4 +1,6 @@
 {
   "navigationBarTitleText": "节点详情",
+  "navigationBarBackgroundColor": "#F9F7F4",
+  "navigationBarTextStyle": "black",
   "enablePullDownRefresh": false
 }
