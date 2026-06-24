@@ -104,6 +104,10 @@ Page({
   },
 
   onShow: function() {
+    // 同步自定义 TabBar 选中态
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 3 });
+    }
     // 检查是否有跨页传递的筛选条件（来自子阶段详情页）
     var app = getApp();
     var filter = app.globalData.tucaoFilter;

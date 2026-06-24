@@ -39,6 +39,10 @@ Page({
   },
 
   onShow: function() {
+    // 同步自定义 TabBar 选中态
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 0 });
+    }
     var type = wx.getStorageSync('decoration_type');
     if (type) {
       this.initProgress(type);
