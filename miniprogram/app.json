@@ -7,8 +7,6 @@
     "pages/tucao/index",
     "pages/tucao/post",
     "pages/tucao/detail",
-    "pages/tucao/product-post",
-    "pages/tucao/product-detail",
     "pages/mine/index",
     "pages/type-select/index",
     "pages/progress/detail",
@@ -28,7 +26,9 @@
     "pages/budget/set",
     "pages/budget/comparison",
     "pages/almanac/index",
-    "pages/feedback/index"
+    "pages/feedback/index",
+    "pages/tucao/product-post",
+    "pages/tucao/product-detail"
   ],
   "subpackages": [
     {
