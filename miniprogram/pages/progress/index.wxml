@@ -1,104 +1,159 @@
-<view class="container">
+<view class="page">
   <!-- ========== 前期准备阶段 ========== -->
   <block wx:if="{{isPrepStage}}">
-    <view class="topbar">
-      <text class="topbar-title">装修进度</text>
-      <text class="topbar-type">{{typeName}}</text>
+    <view class="navbar">
+      <text class="navbar-title">装修进度</text>
+      <view class="navbar-badge">{{typeName}}</view>
     </view>
 
-    <view class="status-strip">
-      <view class="strip-day">
-        <text class="strip-day-num">{{currentDay}}</text>
-        <text class="strip-day-label">准备中/天</text>
+    <view class="hero-ring">
+      <view class="ring-outer">
+        <view class="ring-track"></view>
+        <view class="ring-fill" style="--pct:{{prepPercent}};"></view>
+        <view class="ring-inner">
+          <text class="ring-num">{{prepPercent}}</text>
+          <text class="ring-unit">%</text>
+        </view>
       </view>
-      <view class="strip-divider"></view>
-      <view class="strip-info">
-        <view class="strip-row">
-          <text class="strip-label">前期准备</text>
-          <text class="strip-pct">{{prepPercent}}%</text>
-        </view>
-        <view class="strip-bar">
-          <view class="strip-fill" style="width:{{prepPercent}}%"></view>
-        </view>
+      <view class="ring-label">准备进度</view>
+    </view>
+
+    <view class="stats-row">
+      <view class="stat-item">
+        <text class="stat-val">{{currentDay}}</text>
+        <text class="stat-lbl">准备中/天</text>
+      </view>
+      <view class="stat-div"></view>
+      <view class="stat-item">
+        <text class="stat-val">{{prepCompletedCount}}/{{prepTotalCount}}</text>
+        <text class="stat-lbl">已完成项</text>
       </view>
     </view>
 
     <view class="prep-card" bindtap="goToPrepDetail">
-      <view class="prep-card-icon">📋</view>
-      <view class="prep-card-info">
-        <text class="prep-card-title">前期准备清单</text>
-        <text class="prep-card-meta">{{prepCompletedCount}}/{{prepTotalCount}} 项已完成</text>
+      <view class="prep-card-left">
+        <view class="prep-card-icon-wrap">
+          <text class="prep-card-icon">📋</text>
+        </view>
+        <view class="prep-card-body">
+          <text class="prep-card-title">前期准备清单</text>
+          <text class="prep-card-desc">完成准备工作，开始施工之旅</text>
+        </view>
       </view>
       <text class="prep-card-arrow">→</text>
     </view>
 
-    <view class="prep-subs">
-      <view class="prep-sub" wx:for="{{prepSubStages}}" wx:key="id">
-        <text class="prep-sub-dot {{item.status}}">{{item.status === 'completed' ? '✓' : item.status === 'in_progress' ? '●' : '○'}}</text>
-        <text class="prep-sub-name {{item.status === 'completed' ? 'done' : ''}}">{{item.name}}</text>
+    <view class="section-header">
+      <text class="section-title">准备事项</text>
+    </view>
+
+    <view class="prep-list">
+      <view class="prep-item" wx:for="{{prepSubStages}}" wx:key="id">
+        <view class="prep-check {{item.status}}">
+          <text wx:if="{{item.status === 'completed'}}">✓</text>
+          <text wx:elif="{{item.status === 'in_progress'}}">●</text>
+          <text wx:else>○</text>
+        </view>
+        <text class="prep-name {{item.status}}">{{item.name}}</text>
       </view>
     </view>
 
-    <view class="bottom-link" bindtap="changeType">修改装修类型</view>
+    <view class="footer-link" bindtap="changeType">修改装修类型</view>
   </block>
 
   <!-- ========== 施工阶段 ========== -->
   <block wx:else>
-    <view class="topbar">
-      <text class="topbar-title">装修进度</text>
-      <text class="topbar-type">{{typeName}}</text>
+    <view class="navbar">
+      <text class="navbar-title">装修进度</text>
+      <view class="navbar-badge">{{typeName}}</view>
     </view>
 
-    <!-- 精简状态条 -->
-    <view class="status-strip">
-      <view class="strip-day">
-        <text class="strip-day-num">{{currentDay}}</text>
-        <text class="strip-day-label">已开工/天</text>
+    <!-- 进度环 -->
+    <view class="hero-ring">
+      <view class="ring-outer">
+        <view class="ring-track"></view>
+        <view class="ring-fill" style="--pct:{{progressPercent}};"></view>
+        <view class="ring-inner">
+          <text class="ring-num">{{progressPercent}}</text>
+          <text class="ring-unit">%</text>
+        </view>
       </view>
-      <view class="strip-divider"></view>
-      <view class="strip-info">
-        <view class="strip-row">
-          <text class="strip-dot amber"></text>
-          <text class="strip-label">{{inProgressSubCount}}个子阶段进行中</text>
-          <text class="strip-pct">{{progressPercent}}%</text>
-        </view>
-        <view class="strip-bar">
-          <view class="strip-fill" style="width:{{progressPercent}}%"></view>
-        </view>
+      <view class="ring-label">总进度</view>
+    </view>
+
+    <!-- 统计行 -->
+    <view class="stats-row">
+      <view class="stat-item">
+        <text class="stat-val">{{currentDay}}</text>
+        <text class="stat-lbl">已开工/天</text>
+      </view>
+      <view class="stat-div"></view>
+      <view class="stat-item">
+        <text class="stat-val">{{inProgressSubCount}}</text>
+        <text class="stat-lbl">进行中</text>
+      </view>
+      <view class="stat-div"></view>
+      <view class="stat-item">
+        <text class="stat-val">{{completedSubCount}}/{{totalSubCount}}</text>
+        <text class="stat-lbl">已完成</text>
       </view>
     </view>
 
-    <!-- 时间线主体 -->
+    <!-- 分段标题 -->
+    <view class="section-header">
+      <text class="section-title">施工时间线</text>
+      <text class="section-subtitle">点击任一阶段查看详情</text>
+    </view>
+
+    <!-- 时间线 -->
     <view class="timeline">
-      <view class="tl-stage" wx:for="{{timelineStages}}" wx:key="id">
-        <!-- 阶段头部 -->
-        <view class="tl-stage-header {{item.status}}">
-          <view class="tl-stage-icon">{{item.icon}}</view>
-          <view class="tl-stage-info">
-            <text class="tl-stage-name">{{item.name}}</text>
+      <view class="tl-stage {{item.status}}" wx:for="{{timelineStages}}" wx:key="id">
+        <!-- 阶段节点 + 连接线 -->
+        <view class="tl-node-col">
+          <view class="tl-node {{item.status}}">
+            <text wx:if="{{item.status === 'done'}}">✓</text>
+            <text wx:elif="{{item.status === 'current'}}">●</text>
+            <text wx:else>○</text>
           </view>
-          <text class="tl-stage-badge {{item.status}}">{{item.status === 'done' ? '已完成' : item.status === 'current' ? '进行中' : '待开始'}}</text>
+          <view class="tl-line {{item.status}}" wx:if="{{index < timelineStages.length - 1}}"></view>
         </view>
 
-        <!-- 子阶段列表 -->
-        <view class="tl-subs" wx:if="{{item.subStages.length > 0}}">
-          <view class="tl-sub {{sub.status}}"
-                wx:for="{{item.subStages}}" wx:for-item="sub" wx:key="id"
-                data-stage-id="{{item.id}}"
-                data-sub-id="{{sub.id}}"
-                bindtap="goToDetail">
-            <view class="tl-sub-dot {{sub.status}}"></view>
-            <text class="tl-sub-name">{{sub.name}}</text>
-            <text class="tl-sub-status {{sub.status}}">{{sub.status === 'completed' ? '完成' : sub.status === 'in_progress' ? '进行中' : '待开始'}}</text>
-            <text class="tl-sub-arrow">›</text>
+        <!-- 阶段卡片 -->
+        <view class="tl-card {{item.status}}">
+          <view class="tl-card-header">
+            <view class="tl-card-icon">{{item.icon}}</view>
+            <view class="tl-card-info">
+              <text class="tl-card-name">{{item.name}}</text>
+            </view>
+            <view class="tl-card-badge {{item.status}}">
+              <text>{{item.status === 'done' ? '已完成' : item.status === 'current' ? '进行中' : '待开始'}}</text>
+            </view>
           </view>
-        </view>
-        <view class="tl-subs-empty" wx:else>
-          <text class="tl-sub-name muted">暂无子阶段</text>
+
+          <!-- 子阶段（仅当前阶段展开） -->
+          <view class="tl-card-subs" wx:if="{{item.subStages.length > 0 && item.status !== 'pending'}}">
+            <view class="tl-sub {{sub.status}}"
+                  wx:for="{{item.subStages}}" wx:for-item="sub" wx:key="id"
+                  data-stage-id="{{item.id}}"
+                  data-sub-id="{{sub.id}}"
+                  bindtap="goToDetail">
+              <view class="tl-sub-dot {{sub.status}}"></view>
+              <text class="tl-sub-name">{{sub.name}}</text>
+              <text class="tl-sub-status {{sub.status}}">
+                {{sub.status === 'completed' ? '完成' : sub.status === 'in_progress' ? '进行中' : '待开始'}}
+              </text>
+              <text class="tl-sub-arrow">›</text>
+            </view>
+          </view>
+
+          <!-- 待开始阶段：点击展开提示 -->
+          <view class="tl-card-hint" wx:elif="{{item.subStages.length > 0}}">
+            <text>{{item.subStages.length}}个子阶段待解锁</text>
+          </view>
         </view>
       </view>
     </view>
 
-    <view class="bottom-link" bindtap="changeType">修改装修类型</view>
+    <view class="footer-link" bindtap="changeType">修改装修类型</view>
   </block>
 </view>
