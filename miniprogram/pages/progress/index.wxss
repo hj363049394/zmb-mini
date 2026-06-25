@@ -647,3 +647,218 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* === 快速设置入口（半路接入用户） === */
+.quick-entry {
+  display: flex;
+  align-items: center;
+  margin: 12px 20px 0;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #FFF7ED, #FFEDD5);
+  border: 1px dashed #FDBA74;
+  border-radius: 14px;
+  gap: 12px;
+}
+
+.quick-entry-icon {
+  font-size: 22px;
+  width: 40px;
+  height: 40px;
+  background: #FFFFFF;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(194,65,12,0.12);
+}
+
+.quick-entry-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.quick-entry-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #9A3412;
+}
+
+.quick-entry-desc {
+  font-size: 11px;
+  color: #C2410C;
+}
+
+.quick-entry-arrow {
+  font-size: 16px;
+  color: #C2410C;
+  font-weight: 600;
+}
+
+/* === 快速设置弹窗 === */
+.quick-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quick-popup {
+  width: 320px;
+  background: #FFFFFF;
+  border-radius: 16px;
+  padding: 22px 20px 18px;
+  max-height: 82vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.quick-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #292524;
+  text-align: center;
+}
+
+.quick-desc {
+  font-size: 12px;
+  color: #78716C;
+  text-align: center;
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.quick-section {
+  margin-top: 18px;
+}
+
+.quick-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #44403C;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.quick-chips-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.quick-chips {
+  display: inline-flex;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.quick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px;
+  background: #F5F5F4;
+  border: 1px solid #E7E5E4;
+  border-radius: 20px;
+  font-size: 12px;
+  color: #57534E;
+  flex-shrink: 0;
+}
+
+.quick-chip.active {
+  background: #7C2D12;
+  border-color: #7C2D12;
+  color: #FFFFFF;
+}
+
+.quick-chip-icon {
+  font-size: 14px;
+}
+
+.quick-chip-name {
+  font-size: 12px;
+}
+
+.quick-date-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #F9F7F4;
+  border: 1px solid #E7E5E4;
+  border-radius: 10px;
+}
+
+.quick-date-icon {
+  font-size: 16px;
+}
+
+.quick-date-text {
+  flex: 1;
+  font-size: 13px;
+  color: #292524;
+  font-weight: 500;
+}
+
+.quick-date-hint {
+  font-size: 11px;
+  color: #A8A29E;
+}
+
+.quick-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: #FEFAF5;
+  border-radius: 10px;
+}
+
+.quick-tip-icon {
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.quick-tip-text {
+  font-size: 11px;
+  color: #9A3412;
+  line-height: 1.5;
+  flex: 1;
+}
+
+.quick-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.quick-btn {
+  flex: 1;
+  text-align: center;
+  padding: 11px 0;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.quick-btn-cancel {
+  background: #F5F5F4;
+  color: #57534E;
+}
+
+.quick-btn-confirm {
+  background: #C2410C;
+  color: #FFFFFF;
+}
+
+.quick-btn-confirm.disabled {
+  background: #FED7AA;
+  color: #FFFFFF;
+}

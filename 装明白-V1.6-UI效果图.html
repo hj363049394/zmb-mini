@@ -1678,6 +1678,16 @@ body {
             <button class="btn-primary btn-blue" style="height:48px;">查看准备清单</button>
           </div>
 
+          <!-- V1.9 半路接入入口 -->
+          <div style="margin-top:12px;padding:14px 16px;background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border:1px dashed #FDBA74;border-radius:14px;display:flex;align-items:center;gap:12px;">
+            <div style="width:40px;height:40px;background:#FFFFFF;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 2px 6px rgba(194,65,12,0.12);">⚡</div>
+            <div style="flex:1;">
+              <div style="font-size:14px;font-weight:700;color:#9A3412;">我已开工，快速设置进度</div>
+              <div style="font-size:11px;color:#C2410C;margin-top:2px;">已经在施工中？选择当前阶段，一键同步进度</div>
+            </div>
+            <div style="font-size:16px;color:#C2410C;font-weight:600;">→</div>
+          </div>
+
           <!-- Timeline -->
           <div class="card" style="margin-top:8px;">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
@@ -4786,6 +4796,92 @@ body {
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                 分享给好友
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ V1.9 快速设置进度弹窗 ============ -->
+      <div class="page" id="page-22">
+        <div class="page-label">V1.9 · 进度页 - 快速设置进度弹窗（半路接入用户）</div>
+        <div style="padding:0;">
+          <!-- 模拟遮罩背景 -->
+          <div style="background:#F9F7F4;padding:20px;min-height:200px;">
+            <!-- 模糊的前期准备页背景 -->
+            <div style="opacity:0.3;">
+              <div style="background:linear-gradient(135deg,#7C2D12,#C2410C);padding:20px 16px;border-radius:0 0 16px 16px;color:#fff;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div style="font-size:17px;font-weight:700;">装修进度</div>
+                  <div style="background:rgba(255,255,255,0.2);padding:3px 10px;border-radius:12px;font-size:11px;">毛坯房装修</div>
+                </div>
+              </div>
+              <div style="padding:16px 20px;">
+                <div style="font-size:13px;color:#78716C;">准备进度</div>
+                <div style="height:8px;background:#F5F5F4;border-radius:4px;margin-top:8px;"></div>
+              </div>
+            </div>
+
+            <!-- 居中弹窗 -->
+            <div style="background:rgba(0,0,0,0);position:relative;margin-top:-40px;">
+              <div style="width:320px;margin:0 auto;background:#FFFFFF;border-radius:16px;padding:22px 20px 18px;box-shadow:0 10px 40px rgba(0,0,0,0.15);">
+                <!-- 标题 -->
+                <div style="font-size:17px;font-weight:700;color:#292524;text-align:center;">快速设置进度</div>
+                <div style="font-size:12px;color:#78716C;text-align:center;margin-top:6px;line-height:1.5;">选择你当前进行到的子阶段，系统会自动标记之前的工作为已完成</div>
+
+                <!-- 1. 选择阶段 -->
+                <div style="margin-top:18px;">
+                  <div style="font-size:13px;font-weight:600;color:#44403C;margin-bottom:8px;">1. 选择阶段</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <div style="padding:7px 12px;background:#F5F5F4;border:1px solid #E7E5E4;border-radius:20px;font-size:12px;color:#57534E;">🏗️ 基础工程</div>
+                    <div style="padding:7px 12px;background:#7C2D12;border:1px solid #7C2D12;border-radius:20px;font-size:12px;color:#fff;">🎨 面子工程</div>
+                    <div style="padding:7px 12px;background:#F5F5F4;border:1px solid #E7E5E4;border-radius:20px;font-size:12px;color:#57534E;">🔧 安装工程</div>
+                    <div style="padding:7px 12px;background:#F5F5F4;border:1px solid #E7E5E4;border-radius:20px;font-size:12px;color:#57534E;">📦 收尾入住</div>
+                  </div>
+                </div>
+
+                <!-- 2. 选择子阶段 -->
+                <div style="margin-top:18px;">
+                  <div style="font-size:13px;font-weight:600;color:#44403C;margin-bottom:8px;">2. 选择当前子阶段</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <div style="padding:7px 12px;background:#F5F5F4;border:1px solid #E7E5E4;border-radius:20px;font-size:12px;color:#57534E;">🪵 木工</div>
+                    <div style="padding:7px 12px;background:#7C2D12;border:1px solid #7C2D12;border-radius:20px;font-size:12px;color:#fff;">🎨 油漆</div>
+                  </div>
+                </div>
+
+                <!-- 3. 开工日期 -->
+                <div style="margin-top:18px;">
+                  <div style="font-size:13px;font-weight:600;color:#44403C;margin-bottom:8px;">3. 开工日期（可选）</div>
+                  <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:#F9F7F4;border:1px solid #E7E5E4;border-radius:10px;">
+                    <span style="font-size:16px;">📅</span>
+                    <span style="flex:1;font-size:13px;color:#292524;font-weight:500;">2026-05-15</span>
+                    <span style="font-size:11px;color:#A8A29E;">点击修改</span>
+                  </div>
+                </div>
+
+                <!-- 提示 -->
+                <div style="display:flex;align-items:flex-start;gap:6px;margin-top:14px;padding:10px 12px;background:#FEFAF5;border-radius:10px;">
+                  <span style="font-size:13px;flex-shrink:0;">💡</span>
+                  <span style="font-size:11px;color:#9A3412;line-height:1.5;flex:1;">前期准备工作将自动标记为已完成，开工日期用于计算施工天数</span>
+                </div>
+
+                <!-- 操作按钮 -->
+                <div style="display:flex;gap:10px;margin-top:18px;">
+                  <div style="flex:1;text-align:center;padding:11px 0;border-radius:10px;background:#F5F5F4;color:#57534E;font-size:14px;font-weight:600;">取消</div>
+                  <div style="flex:1;text-align:center;padding:11px 0;border-radius:10px;background:#C2410C;color:#fff;font-size:14px;font-weight:600;">确认设置</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 说明 -->
+          <div style="padding:16px 20px;background:#FFFDF9;">
+            <div style="font-size:12px;color:#9A3412;line-height:1.7;">
+              <strong>V1.9 半路接入快速设置进度</strong><br/>
+              • 触发位置：前期准备页"前期准备清单"卡片下方<br/>
+              • 目标用户：已开工才首次使用小程序的半路接入用户<br/>
+              • 设置效果：选中子阶段前→completed，选中→in_progress，之后→pending<br/>
+              • 前期准备 3 项自动标记为已完成，progress_start_date 自动设置<br/>
+              • 设置完成后进度页从前期准备视图切换到施工阶段视图
             </div>
           </div>
         </div>

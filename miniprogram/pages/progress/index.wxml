@@ -41,6 +41,16 @@
       <text class="prep-card-arrow">→</text>
     </view>
 
+    <!-- 半路接入入口：已开工用户快速设置进度 -->
+    <view class="quick-entry" bindtap="onShowQuickSetup">
+      <view class="quick-entry-icon">⚡</view>
+      <view class="quick-entry-body">
+        <text class="quick-entry-title">我已开工，快速设置进度</text>
+        <text class="quick-entry-desc">已经在施工中？选择当前阶段，一键同步进度</text>
+      </view>
+      <text class="quick-entry-arrow">→</text>
+    </view>
+
     <view class="section-header">
       <text class="section-title">准备事项</text>
     </view>
@@ -159,4 +169,61 @@
 
     <view class="footer-link" bindtap="changeType">修改装修类型</view>
   </block>
+</view>
+
+<!-- ========== 快速设置进度弹窗（半路接入用户） ========== -->
+<view class="quick-mask" wx:if="{{showQuickSetup}}" catchtap="onHideQuickSetup">
+  <view class="quick-popup" catchtap="onNoop">
+    <view class="quick-title">快速设置进度</view>
+    <view class="quick-desc">选择你当前进行到的子阶段，系统会自动标记之前的工作为已完成</view>
+
+    <view class="quick-section">
+      <text class="quick-label">1. 选择阶段</text>
+      <scroll-view scroll-x class="quick-chips-scroll">
+        <view class="quick-chips">
+          <view class="quick-chip {{currentQuickStage === index ? 'active' : ''}}"
+                wx:for="{{quickStages}}" wx:key="id"
+                data-index="{{index}}" bindtap="onSelectQuickStage">
+            <text class="quick-chip-icon">{{item.icon}}</text>
+            <text class="quick-chip-name">{{item.name}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <view class="quick-section" wx:if="{{quickSubStages.length > 0}}">
+      <text class="quick-label">2. 选择当前子阶段</text>
+      <scroll-view scroll-x class="quick-chips-scroll">
+        <view class="quick-chips">
+          <view class="quick-chip {{currentQuickSub === index ? 'active' : ''}}"
+                wx:for="{{quickSubStages}}" wx:key="id"
+                data-index="{{index}}" bindtap="onSelectQuickSub">
+            <text class="quick-chip-icon">{{item.icon}}</text>
+            <text class="quick-chip-name">{{item.name}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <view class="quick-section">
+      <text class="quick-label">3. 开工日期（可选）</text>
+      <picker mode="date" value="{{quickStartDate}}" end="{{quickToday}}" bindchange="onQuickDateChange">
+        <view class="quick-date-row">
+          <text class="quick-date-icon">📅</text>
+          <text class="quick-date-text">{{quickStartDate || '今天'}}</text>
+          <text class="quick-date-hint">点击修改</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="quick-tip">
+      <text class="quick-tip-icon">💡</text>
+      <text class="quick-tip-text">前期准备工作将自动标记为已完成，开工日期用于计算施工天数</text>
+    </view>
+
+    <view class="quick-actions">
+      <view class="quick-btn quick-btn-cancel" bindtap="onHideQuickSetup">取消</view>
+      <view class="quick-btn quick-btn-confirm {{(currentQuickStage === -1 || currentQuickSub === -1) ? 'disabled' : ''}}" bindtap="onConfirmQuickSetup">确认设置</view>
+    </view>
+  </view>
 </view>
