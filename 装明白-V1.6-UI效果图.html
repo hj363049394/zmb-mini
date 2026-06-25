@@ -1678,16 +1678,6 @@ body {
             <button class="btn-primary btn-blue" style="height:48px;">查看准备清单</button>
           </div>
 
-          <!-- V1.9 半路接入入口 -->
-          <div style="margin-top:12px;padding:14px 16px;background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border:1px dashed #FDBA74;border-radius:14px;display:flex;align-items:center;gap:12px;">
-            <div style="width:40px;height:40px;background:#FFFFFF;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 2px 6px rgba(194,65,12,0.12);">⚡</div>
-            <div style="flex:1;">
-              <div style="font-size:14px;font-weight:700;color:#9A3412;">我已开工，快速设置进度</div>
-              <div style="font-size:11px;color:#C2410C;margin-top:2px;">已经在施工中？选择当前阶段，一键同步进度</div>
-            </div>
-            <div style="font-size:16px;color:#C2410C;font-weight:600;">→</div>
-          </div>
-
           <!-- Timeline -->
           <div class="card" style="margin-top:8px;">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
@@ -4801,87 +4791,192 @@ body {
         </div>
       </div>
 
-      <!-- ============ V1.9 快速设置进度弹窗 ============ -->
+      <!-- ============ V1.9 统一时间线视图 ============ -->
       <div class="page" id="page-22">
-        <div class="page-label">V1.9 · 进度页 - 快速设置进度弹窗（半路接入用户）</div>
+        <div class="page-label">V1.9 · 进度页 - 统一时间线视图（方案C：移除前期准备独立页+"我已开工"快速设置）</div>
         <div style="padding:0;">
-          <!-- 模拟遮罩背景 -->
-          <div style="background:#F9F7F4;padding:20px;min-height:200px;">
-            <!-- 模糊的前期准备页背景 -->
-            <div style="opacity:0.3;">
-              <div style="background:linear-gradient(135deg,#7C2D12,#C2410C);padding:20px 16px;border-radius:0 0 16px 16px;color:#fff;">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <div style="font-size:17px;font-weight:700;">装修进度</div>
-                  <div style="background:rgba(255,255,255,0.2);padding:3px 10px;border-radius:12px;font-size:11px;">毛坯房装修</div>
-                </div>
+          <div style="background:#F9F7F4;padding:0;min-height:200px;">
+            <!-- 导航栏 -->
+            <div style="background:#FFFDF9;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:0.5px solid #EDE8E2;">
+              <div style="font-size:18px;font-weight:700;color:#292524;letter-spacing:-0.3px;">装修进度</div>
+              <div style="font-size:10px;padding:4px 12px;background:#F2EEE8;border-radius:20px;color:#78716C;font-weight:600;">毛坯房装修</div>
+            </div>
+
+            <!-- 条形进度条 Hero -->
+            <div style="padding:16px 20px 12px;">
+              <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;">
+                <span style="font-size:12px;font-weight:600;color:#78716C;letter-spacing:0.5px;">总进度</span>
+                <span style="font-size:22px;font-weight:800;color:#C2410C;line-height:1;letter-spacing:-0.5px;">25%</span>
               </div>
-              <div style="padding:16px 20px;">
-                <div style="font-size:13px;color:#78716C;">准备进度</div>
-                <div style="height:8px;background:#F5F5F4;border-radius:4px;margin-top:8px;"></div>
+              <div style="position:relative;width:100%;height:10px;background:#EDE8E2;border-radius:6px;">
+                <div style="position:absolute;left:0;top:0;height:100%;width:25%;background:linear-gradient(90deg,#C2410C,#EA580C);border-radius:6px;"></div>
+                <!-- 阶段节点 -->
+                <div style="position:absolute;top:50%;left:0%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#4D7C0F;border:2px solid #4D7C0F;box-sizing:border-box;"></div>
+                <div style="position:absolute;top:50%;left:20%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#C2410C;border:2px solid #C2410C;box-sizing:border-box;box-shadow:0 0 0 3px rgba(194,65,12,0.15);"></div>
+                <div style="position:absolute;top:50%;left:55%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#FFFDF9;border:2px solid #A8A29E;box-sizing:border-box;"></div>
+                <div style="position:absolute;top:50%;left:80%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#FFFDF9;border:2px solid #A8A29E;box-sizing:border-box;"></div>
+                <div style="position:absolute;top:50%;left:100%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#FFFDF9;border:2px solid #A8A29E;box-sizing:border-box;"></div>
+              </div>
+              <div style="position:relative;height:16px;margin-top:8px;padding:0 4px;">
+                <span style="position:absolute;left:0;font-size:9px;color:#4D7C0F;font-weight:600;">前期准备</span>
+                <span style="position:absolute;left:20%;transform:translateX(-50%);font-size:9px;color:#C2410C;font-weight:700;">基础工程</span>
+                <span style="position:absolute;left:55%;transform:translateX(-50%);font-size:9px;color:#A8A29E;">面子工程</span>
+                <span style="position:absolute;left:80%;transform:translateX(-50%);font-size:9px;color:#A8A29E;">安装工程</span>
+                <span style="position:absolute;left:100%;transform:translateX(-100%);font-size:9px;color:#A8A29E;">收尾入住</span>
               </div>
             </div>
 
-            <!-- 居中弹窗 -->
-            <div style="background:rgba(0,0,0,0);position:relative;margin-top:-40px;">
-              <div style="width:320px;margin:0 auto;background:#FFFFFF;border-radius:16px;padding:22px 20px 18px;box-shadow:0 10px 40px rgba(0,0,0,0.15);">
-                <!-- 标题 -->
-                <div style="font-size:17px;font-weight:700;color:#292524;text-align:center;">快速设置进度</div>
-                <div style="font-size:12px;color:#78716C;text-align:center;margin-top:6px;line-height:1.5;">选择你当前进行到的子阶段，系统会自动标记之前的工作为已完成</div>
+            <!-- 统计行 -->
+            <div style="display:flex;align-items:center;justify-content:center;margin:0 20px;padding:12px 0;background:#FFFDF9;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,0.03),0 4px 12px rgba(0,0,0,0.02);">
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;">
+                <span style="font-size:18px;font-weight:700;color:#292524;letter-spacing:-0.3px;">18</span>
+                <span style="font-size:10px;color:#A8A29E;font-weight:500;">已开工/天</span>
+              </div>
+              <div style="width:0.5px;height:30px;background:#EDE8E2;"></div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;">
+                <span style="font-size:18px;font-weight:700;color:#292524;letter-spacing:-0.3px;">2</span>
+                <span style="font-size:10px;color:#A8A29E;font-weight:500;">进行中</span>
+              </div>
+              <div style="width:0.5px;height:30px;background:#EDE8E2;"></div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;">
+                <span style="font-size:18px;font-weight:700;color:#292524;letter-spacing:-0.3px;">3/12</span>
+                <span style="font-size:10px;color:#A8A29E;font-weight:500;">已完成</span>
+              </div>
+            </div>
 
-                <!-- 1. 选择阶段 -->
-                <div style="margin-top:18px;">
-                  <div style="font-size:13px;font-weight:600;color:#44403C;margin-bottom:8px;">1. 选择阶段</div>
-                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <div style="padding:7px 12px;background:#F5F5F4;border:1px solid #E7E5E4;border-radius:20px;font-size:12px;color:#57534E;">🏗️ 基础工程</div>
-                    <div style="padding:7px 12px;background:#7C2D12;border:1px solid #7C2D12;border-radius:20px;font-size:12px;color:#fff;">🎨 面子工程</div>
-                    <div style="padding:7px 12px;background:#F5F5F4;border:1px solid #E7E5E4;border-radius:20px;font-size:12px;color:#57534E;">🔧 安装工程</div>
-                    <div style="padding:7px 12px;background:#F5F5F4;border:1px solid #E7E5E4;border-radius:20px;font-size:12px;color:#57534E;">📦 收尾入住</div>
+            <!-- 分段标题 -->
+            <div style="display:flex;align-items:baseline;justify-content:space-between;padding:16px 20px 10px;">
+              <span style="font-size:15px;font-weight:700;color:#292524;letter-spacing:-0.2px;">施工时间线</span>
+              <span style="font-size:11px;color:#A8A29E;font-weight:500;">点击阶段展开/收起</span>
+            </div>
+
+            <!-- 时间线（含 in_progress 的展开，其他收起） -->
+            <div style="padding:0 20px;">
+              <!-- 前期准备（已完成，收起） -->
+              <div style="display:flex;gap:12px;margin-bottom:2px;">
+                <div style="display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0;">
+                  <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#4D7C0F;color:#fff;box-shadow:0 0 0 4px #ECFCCB;flex-shrink:0;line-height:1;">✓</div>
+                  <div style="width:1.5px;flex:1;min-height:24px;background:#4D7C0F;"></div>
+                </div>
+                <div style="flex:1;background:#FFFDF9;border-radius:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.03);overflow:hidden;">
+                  <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;">
+                    <div style="font-size:20px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:#ECFCCB;border-radius:10px;flex-shrink:0;">📋</div>
+                    <div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;color:#292524;">前期准备</div></div>
+                    <div style="font-size:10px;font-weight:600;height:20px;padding:0 10px;border-radius:20px;background:#ECFCCB;color:#3F6212;line-height:20px;">已完成</div>
+                    <span style="font-size:18px;color:#A8A29E;flex-shrink:0;line-height:1;transform:rotate(0deg);">›</span>
                   </div>
                 </div>
+              </div>
 
-                <!-- 2. 选择子阶段 -->
-                <div style="margin-top:18px;">
-                  <div style="font-size:13px;font-weight:600;color:#44403C;margin-bottom:8px;">2. 选择当前子阶段</div>
-                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <div style="padding:7px 12px;background:#F5F5F4;border:1px solid #E7E5E4;border-radius:20px;font-size:12px;color:#57534E;">🪵 木工</div>
-                    <div style="padding:7px 12px;background:#7C2D12;border:1px solid #7C2D12;border-radius:20px;font-size:12px;color:#fff;">🎨 油漆</div>
+              <!-- 基础工程（进行中，展开） -->
+              <div style="display:flex;gap:12px;margin-bottom:2px;">
+                <div style="display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0;">
+                  <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#C2410C;color:#fff;box-shadow:0 0 0 4px #FED7AA;flex-shrink:0;line-height:1;">●</div>
+                  <div style="width:1.5px;flex:1;min-height:24px;background:linear-gradient(180deg,#C2410C,#EDE8E2);"></div>
+                </div>
+                <div style="flex:1;background:#FFFDF9;border-radius:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.03);overflow:hidden;">
+                  <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;">
+                    <div style="font-size:20px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:#FED7AA;border-radius:10px;flex-shrink:0;">🏗️</div>
+                    <div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;color:#292524;">基础工程</div></div>
+                    <div style="font-size:10px;font-weight:600;height:20px;padding:0 10px;border-radius:20px;background:#FED7AA;color:#9A3412;line-height:20px;">进行中</div>
+                    <span style="font-size:18px;color:#A8A29E;flex-shrink:0;line-height:1;transform:rotate(90deg);">›</span>
+                  </div>
+                  <!-- 子阶段列表（展开） -->
+                  <div style="border-top:0.5px solid #F2EEE8;">
+                    <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:0.5px solid #F9F7F4;background:#FFF7ED;">
+                      <div style="width:7px;height:7px;border-radius:50%;background:#4D7C0F;flex-shrink:0;"></div>
+                      <span style="font-size:13px;color:#44403C;flex:1;">拆改工程</span>
+                      <div style="font-size:10px;font-weight:600;height:18px;padding:0 8px;border-radius:10px;background:#ECFCCB;color:#3F6212;line-height:18px;">完成</div>
+                      <span style="font-size:14px;color:#D1D5DB;flex-shrink:0;">›</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:0.5px solid #F9F7F4;background:#FFF7ED;">
+                      <div style="width:7px;height:7px;border-radius:50%;background:#C2410C;flex-shrink:0;"></div>
+                      <span style="font-size:13px;color:#44403C;flex:1;">水电工程</span>
+                      <div style="font-size:10px;font-weight:600;height:18px;padding:0 8px;border-radius:10px;background:#FED7AA;color:#9A3412;line-height:18px;">进行中</div>
+                      <span style="font-size:14px;color:#D1D5DB;flex-shrink:0;">›</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:0.5px solid #F9F7F4;background:#FFF7ED;">
+                      <div style="width:7px;height:7px;border-radius:50%;background:#C2410C;flex-shrink:0;"></div>
+                      <span style="font-size:13px;color:#44403C;flex:1;">防水工程</span>
+                      <div style="font-size:10px;font-weight:600;height:18px;padding:0 8px;border-radius:10px;background:#FED7AA;color:#9A3412;line-height:18px;">进行中</div>
+                      <span style="font-size:14px;color:#D1D5DB;flex-shrink:0;">›</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:0.5px solid #F9F7F4;background:#FFF7ED;">
+                      <div style="width:7px;height:7px;border-radius:50%;background:#D1D5DB;flex-shrink:0;"></div>
+                      <span style="font-size:13px;color:#A8A29E;flex:1;">瓦工工程</span>
+                      <div style="font-size:10px;font-weight:600;height:18px;padding:0 8px;border-radius:10px;color:#A8A29E;line-height:18px;">待开始</div>
+                      <span style="font-size:14px;color:#D1D5DB;flex-shrink:0;">›</span>
+                    </div>
+                    <!-- 添加子阶段入口 -->
+                    <div style="display:flex;align-items:center;padding:10px 0 4px;margin-top:4px;border-top:0.5px dashed #E7E5E4;">
+                      <span style="font-size:16px;color:#C2410C;font-weight:300;margin-right:8px;margin-left:2px;">+</span>
+                      <span style="font-size:13px;color:#C2410C;font-weight:500;">添加子阶段</span>
+                    </div>
                   </div>
                 </div>
+              </div>
 
-                <!-- 3. 开工日期 -->
-                <div style="margin-top:18px;">
-                  <div style="font-size:13px;font-weight:600;color:#44403C;margin-bottom:8px;">3. 开工日期（可选）</div>
-                  <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:#F9F7F4;border:1px solid #E7E5E4;border-radius:10px;">
-                    <span style="font-size:16px;">📅</span>
-                    <span style="flex:1;font-size:13px;color:#292524;font-weight:500;">2026-05-15</span>
-                    <span style="font-size:11px;color:#A8A29E;">点击修改</span>
+              <!-- 面子工程（待开始，收起） -->
+              <div style="display:flex;gap:12px;margin-bottom:2px;">
+                <div style="display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0;">
+                  <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#EDE8E2;color:#A8A29E;flex-shrink:0;line-height:1;">○</div>
+                  <div style="width:1.5px;flex:1;min-height:24px;background:#EDE8E2;"></div>
+                </div>
+                <div style="flex:1;background:#FFFDF9;border-radius:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.03);overflow:hidden;opacity:0.5;">
+                  <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;">
+                    <div style="font-size:20px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:#F2EEE8;border-radius:10px;flex-shrink:0;">🎨</div>
+                    <div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;color:#A8A29E;">面子工程</div></div>
+                    <div style="font-size:10px;font-weight:600;height:20px;padding:0 10px;border-radius:20px;background:#F2EEE8;color:#A8A29E;line-height:20px;">待开始</div>
+                    <span style="font-size:18px;color:#A8A29E;flex-shrink:0;line-height:1;transform:rotate(0deg);">›</span>
                   </div>
                 </div>
+              </div>
 
-                <!-- 提示 -->
-                <div style="display:flex;align-items:flex-start;gap:6px;margin-top:14px;padding:10px 12px;background:#FEFAF5;border-radius:10px;">
-                  <span style="font-size:13px;flex-shrink:0;">💡</span>
-                  <span style="font-size:11px;color:#9A3412;line-height:1.5;flex:1;">前期准备工作将自动标记为已完成，开工日期用于计算施工天数</span>
+              <!-- 安装工程（待开始，收起） -->
+              <div style="display:flex;gap:12px;margin-bottom:2px;">
+                <div style="display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0;">
+                  <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#EDE8E2;color:#A8A29E;flex-shrink:0;line-height:1;">○</div>
+                  <div style="width:1.5px;flex:1;min-height:24px;background:#EDE8E2;"></div>
                 </div>
+                <div style="flex:1;background:#FFFDF9;border-radius:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.03);overflow:hidden;opacity:0.5;">
+                  <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;">
+                    <div style="font-size:20px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:#F2EEE8;border-radius:10px;flex-shrink:0;">🔧</div>
+                    <div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;color:#A8A29E;">安装工程</div></div>
+                    <div style="font-size:10px;font-weight:600;height:20px;padding:0 10px;border-radius:20px;background:#F2EEE8;color:#A8A29E;line-height:20px;">待开始</div>
+                    <span style="font-size:18px;color:#A8A29E;flex-shrink:0;line-height:1;transform:rotate(0deg);">›</span>
+                  </div>
+                </div>
+              </div>
 
-                <!-- 操作按钮 -->
-                <div style="display:flex;gap:10px;margin-top:18px;">
-                  <div style="flex:1;text-align:center;padding:11px 0;border-radius:10px;background:#F5F5F4;color:#57534E;font-size:14px;font-weight:600;">取消</div>
-                  <div style="flex:1;text-align:center;padding:11px 0;border-radius:10px;background:#C2410C;color:#fff;font-size:14px;font-weight:600;">确认设置</div>
+              <!-- 收尾入住（待开始，收起） -->
+              <div style="display:flex;gap:12px;margin-bottom:2px;">
+                <div style="display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0;">
+                  <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#EDE8E2;color:#A8A29E;flex-shrink:0;line-height:1;">○</div>
+                </div>
+                <div style="flex:1;background:#FFFDF9;border-radius:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.03);overflow:hidden;opacity:0.5;">
+                  <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;">
+                    <div style="font-size:20px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:#F2EEE8;border-radius:10px;flex-shrink:0;">📦</div>
+                    <div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;color:#A8A29E;">收尾入住</div></div>
+                    <div style="font-size:10px;font-weight:600;height:20px;padding:0 10px;border-radius:20px;background:#F2EEE8;color:#A8A29E;line-height:20px;">待开始</div>
+                    <span style="font-size:18px;color:#A8A29E;flex-shrink:0;line-height:1;transform:rotate(0deg);">›</span>
+                  </div>
                 </div>
               </div>
             </div>
+
+            <!-- 底部链接 -->
+            <div style="text-align:center;padding:20px 0 8px;font-size:12px;color:#A8A29E;text-decoration:underline;text-underline-offset:3px;">修改装修类型</div>
           </div>
 
           <!-- 说明 -->
           <div style="padding:16px 20px;background:#FFFDF9;">
             <div style="font-size:12px;color:#9A3412;line-height:1.7;">
-              <strong>V1.9 半路接入快速设置进度</strong><br/>
-              • 触发位置：前期准备页"前期准备清单"卡片下方<br/>
-              • 目标用户：已开工才首次使用小程序的半路接入用户<br/>
-              • 设置效果：选中子阶段前→completed，选中→in_progress，之后→pending<br/>
-              • 前期准备 3 项自动标记为已完成，progress_start_date 自动设置<br/>
-              • 设置完成后进度页从前期准备视图切换到施工阶段视图
+              <strong>V1.9 统一时间线视图（方案C）</strong><br/>
+              • 移除前期准备独立页与"我已开工"快速设置弹窗，进度首页一套时间线展示全部阶段<br/>
+              • 折叠规则：含 in_progress 子阶段的阶段默认展开（如基础工程），其他收起<br/>
+              • 用户自主点击子阶段启动/完成，支持多子阶段并行执行<br/>
+              • 统计行标签按 hasStarted 切换：未开工显示"未开工"，已开工显示"已开工/天"<br/>
+              • type-select 简化为单步选类型即进入进度页
             </div>
           </div>
         </div>
