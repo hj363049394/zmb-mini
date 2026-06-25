@@ -607,8 +607,39 @@ Page({
   // 执行开始施工（更新状态+UI）
   _applyStartSubStage: function() {
     this._updateSubStageStatus('in_progress');
+    // 若开始的子阶段不属于前期准备（stage_1），则自动把前期准备的所有 pending 子阶段标记为已完成
+    // （开工后前期准备必然完成，避免半路接入用户漏标导致前期准备仍显示"待开始"）
+    if (this.data.stageId !== 'stage_1') {
+      this._autoCompletePrepIfPending();
+    }
     this.setData({ status: 'in_progress', dayCount: this._calcDayCount() });
     wx.showToast({ title: '已开始', icon: 'success' });
+  },
+
+  // 自动把前期准备（stage_1）的所有 pending 子阶段标记为已完成
+  _autoCompletePrepIfPending: function() {
+    var type = wx.getStorageSync('decoration_type') || 'rough';
+    var prefix = type + '_';
+    var subStageStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
+    var stages = stagesData.getStages(type);
+    var changed = false;
+    for (var i = 0; i < stages.length; i++) {
+      if (stages[i].id === 'stage_1') {
+        var subs = stages[i].sub_stages || [];
+        for (var j = 0; j < subs.length; j++) {
+          var sid = subs[j].id;
+          if (!subStageStatus[sid] || subStageStatus[sid] === 'pending') {
+            subStageStatus[sid] = 'completed';
+            changed = true;
+          }
+        }
+        break;
+      }
+    }
+    if (changed) {
+      wx.setStorageSync(prefix + 'subStageStatus', subStageStatus);
+      getApp().pushAllToCloud();
+    }
   },
 
   // 标记完成：in_progress → completed
