@@ -144,6 +144,7 @@ Page({
   },
 
   onUnload: function() {
+    this._isUnloaded = true;
     if (!this.data.isPrepStage) {
       this.saveResults();
     }
@@ -490,6 +491,7 @@ Page({
       .orderBy('usefulCount', 'desc')
       .limit(3)
       .get().then(function(res) {
+        if (that._isUnloaded) return;
         var list = res.data || [];
         // 格式化标签名
         var tagMap = { material:'材料坑', construction:'施工坑', design:'设计坑', contract:'合同坑', aftercare:'售后坑', other:'其他' };

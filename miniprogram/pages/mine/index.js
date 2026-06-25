@@ -39,6 +39,10 @@ Page({
     this.loadTucaoStats();
   },
 
+  onUnload: function() {
+    this._isUnloaded = true;
+  },
+
   loadLocalProfile: function () {
     var cached = wx.getStorageSync("userProfile");
     var typeName = "";
@@ -97,6 +101,7 @@ Page({
 
     var self = this;
     app.callCloudFunction("user", { type: "getProfile", openid: openid }).then(function (res) {
+      if (self._isUnloaded) return;
       if (res.code === 0 && res.data) {
         var profile = res.data;
         var localProfile = wx.getStorageSync("userProfile") || {};
@@ -273,14 +278,17 @@ Page({
     wx.cloud.database().collection("tucao_posts").where({
       _openid: openid
     }).count().then(function (res1) {
+      if (that._isUnloaded) return;
       // 统计我的回应数
       return wx.cloud.database().collection("tucao_replies").where({
         _openid: openid
       }).count().then(function (res2) {
+        if (that._isUnloaded) return;
         // 统计被认同数：我发的帖子和回应被别人标记有用的总数
         return wx.cloud.database().collection("tucao_posts").where({
           _openid: openid
         }).field({ _id: true }).get().then(function (postRes) {
+          if (that._isUnloaded) return;
           var postIds = (postRes.data || []).map(function (p) { return p._id })
           if (postIds.length === 0) {
             that.setData({

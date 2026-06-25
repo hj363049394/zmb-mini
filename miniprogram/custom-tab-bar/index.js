@@ -40,9 +40,21 @@ Component({
     switchTab: function (e) {
       var data = e.currentTarget.dataset;
       var url = data.path;
-      wx.switchTab({ url: url });
-      this.setData({
-        selected: data.index
+      // 防抖：避免快速连续点击导致路由冲突(routeDone with webviewId not found)
+      if (this._switching) return;
+      // 已在当前页则不重复跳转
+      if (this.data.selected === data.index) return;
+      this._switching = true;
+      var self = this;
+      wx.switchTab({
+        url: url,
+        success: function () {
+          self.setData({ selected: data.index });
+        },
+        complete: function () {
+          // 短延时后释放锁，防止误锁
+          setTimeout(function () { self._switching = false; }, 300);
+        }
       });
     }
   }

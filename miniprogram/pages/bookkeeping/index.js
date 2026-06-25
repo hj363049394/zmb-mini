@@ -41,6 +41,10 @@ Page({
     this.loadCloudData();
   },
 
+  onUnload: function() {
+    this._isUnloaded = true;
+  },
+
   // Migrate old records that don't have stage field
   migrateOldRecords: function () {
     var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
@@ -125,6 +129,7 @@ Page({
     var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
 
     app.callCloudFunction("bookkeeping", { type: "summary", openid }).then(function (res) {
+      if (self._isUnloaded) return;
       if (res.code === 0) {
         var data = { today: res.today, month: res.month, total: res.total };
         self.setData(data);
@@ -147,6 +152,7 @@ Page({
 
     // Load ALL records for stage stats calculation (large page_size)
     app.callCloudFunction("bookkeeping", { type: "list", openid, page: 1, page_size: 100 }).then(function (res) {
+      if (self._isUnloaded) return;
       if (res.code === 0) {
         var cloudRecords = self.formatRecords(res.list);
         // Recalculate stage stats with cloud records

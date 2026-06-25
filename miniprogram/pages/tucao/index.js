@@ -149,6 +149,10 @@ Page({
     }
   },
 
+  onUnload: function() {
+    this._isUnloaded = true;
+  },
+
   // 切换顶部Tab
   switchTopTab: function(e) {
     var tab = e.currentTarget.dataset.tab
@@ -277,6 +281,7 @@ Page({
       .limit(that.data.pageSize)
 
     query.skip(that.data.page * that.data.pageSize).get().then(res => {
+      if (that._isUnloaded) return
       var list = res.data || []
       // 格式化数据
       list = list.map(function(item) {
@@ -290,6 +295,7 @@ Page({
           name: 'getTucaoReplyCount',
           data: { postIds: postIds }
         }).then(function(replyRes) {
+          if (that._isUnloaded) return
           var replyCountMap = (replyRes.result && replyRes.result.data) || {}
           list.forEach(function(item) {
             item.replyCount = replyCountMap[item._id] || 0
@@ -521,6 +527,7 @@ Page({
       .limit(1)
       .get()
       .then(function(res) {
+        if (that._isUnloaded) return
         if (res.data && res.data.length > 0) {
           that.setData({ announcement: res.data[0] })
         }
@@ -565,6 +572,7 @@ Page({
       .skip(that.data.pPage * that.data.pageSize)
       .get()
       .then(function(res) {
+        if (that._isUnloaded) return
         var list = (res.data || []).map(function(item) {
           return that.formatProductPost(item)
         })

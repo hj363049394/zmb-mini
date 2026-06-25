@@ -49,9 +49,24 @@ Page({
       this.initProgress(type);
     }
     var that = this;
-    setTimeout(function() {
-      that.loadCloudProgress();
+    // 清理上一次未执行的延时，避免页面切换后回调到已销毁的 webview
+    if (this._cloudLoadTimer) {
+      clearTimeout(this._cloudLoadTimer);
+    }
+    this._cloudLoadTimer = setTimeout(function() {
+      that._cloudLoadTimer = null;
+      if (!that._isUnloaded) {
+        that.loadCloudProgress();
+      }
     }, 1000);
+  },
+
+  onUnload: function() {
+    this._isUnloaded = true;
+    if (this._cloudLoadTimer) {
+      clearTimeout(this._cloudLoadTimer);
+      this._cloudLoadTimer = null;
+    }
   },
 
   /**
@@ -270,6 +285,7 @@ Page({
 
     var self = this;
     app.callCloudFunction('progress', { action: 'getProgress', openid: openid }).then(function(res) {
+      if (self._isUnloaded) return;
       if (res && res.code === 200 && res.data) {
         var progress = res.data;
         // 保护：本地已有新模型数据时，不使用云端数据覆盖
