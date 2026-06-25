@@ -14,6 +14,10 @@ Page({
     this.loadData();
   },
 
+  onUnload: function () {
+    this._isUnloaded = true;
+  },
+
   loadData: function () {
     var app = getApp();
     var openid = app.globalData.openid;
@@ -25,6 +29,7 @@ Page({
     }
 
     app.callCloudFunction("budget", { type: "getComparison", openid: openid }).then(function (res) {
+      if (self._isUnloaded) return;
       if (res.code === 0) {
         self.setData({
           totalBudget: res.total_budget,
@@ -34,6 +39,7 @@ Page({
         });
       }
     }).catch(function () {
+      if (self._isUnloaded) return;
       self.loadLocalData();
     });
   },

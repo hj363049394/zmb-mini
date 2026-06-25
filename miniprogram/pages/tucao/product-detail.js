@@ -37,9 +37,14 @@ Page({
     }
   },
 
+  onUnload: function () {
+    this._isUnloaded = true;
+  },
+
   loadPost: function() {
     var that = this
     db.collection('product_tucao').doc(that.data.postId).get().then(res => {
+      if (that._isUnloaded) return
       var post = res.data
       if (!post) {
         wx.showToast({ title: '帖子不存在', icon: 'none' })
@@ -67,6 +72,7 @@ Page({
 
       that.setData({ post: post })
     }).catch(err => {
+      if (that._isUnloaded) return
       console.error('加载帖子失败:', err)
       wx.showToast({ title: '加载失败', icon: 'none' })
     })
@@ -78,6 +84,7 @@ Page({
       .where({ postId: that.data.postId, postType: 'product', status: 'normal' })
       .orderBy('createTime', 'asc')
       .get().then(res => {
+        if (that._isUnloaded) return
         var replies = (res.data || []).map(function(item) {
           var d = Date.now() - item.createTime
           item.timeAgo = d < 3600000 ? Math.floor(d / 60000) + '分钟前' :
@@ -87,6 +94,7 @@ Page({
         })
         that.setData({ replies: replies, loadingReplies: false })
       }).catch(err => {
+        if (that._isUnloaded) return
         that.setData({ loadingReplies: false })
       })
   },
@@ -110,6 +118,7 @@ Page({
       name: 'productTucao',
       data: { action: 'checkAdmin' }
     }).then(function(res) {
+      if (that._isUnloaded) return
       console.log('checkAdmin结果:', JSON.stringify(res.result))
       if (res.result && res.result.code === 0) {
         that.setData({ isAdmin: res.result.isAdmin })
@@ -120,10 +129,12 @@ Page({
         console.log('checkAdmin失败:', JSON.stringify(res.result))
       }
     }).catch(function(err) {
+      if (that._isUnloaded) return
       console.error('管理员检查云函数调用失败:', err)
       // 云函数失败时，尝试本地查询
       if (openid && openid !== 'local_dev_user') {
         db.collection('config').doc('admin_config').get().then(res => {
+          if (that._isUnloaded) return
           var adminOpenids = res.data.adminOpenids || []
           that.setData({ isAdmin: adminOpenids.indexOf(openid) !== -1 })
         }).catch(function(err2) {
@@ -204,6 +215,7 @@ Page({
     }
 
     db.collection('users').where({ _openid: openid }).get().then(function(res) {
+      if (that._isUnloaded) return
       if (res.data.length > 0 && res.data[0].nickName) {
         var profile = res.data[0]
         var cached = wx.getStorageSync('userProfile') || {}
@@ -238,6 +250,7 @@ Page({
     }
 
     checkPromise.then(function(checkResult) {
+      if (that._isUnloaded) return
       if (checkResult && checkResult.code === 1) {
         wx.showModal({
           title: '内容审核未通过',
@@ -260,6 +273,7 @@ Page({
         }
       })
     }).then(function() {
+      if (that._isUnloaded) return
       if (!arguments.length) return
 
       // 更新帖子回应数
@@ -275,6 +289,7 @@ Page({
       post.replyCount = (post.replyCount || 0) + 1
       that.setData({ post: post })
     }).catch(function(err) {
+      if (that._isUnloaded) return
       console.error('回应失败:', err)
       wx.showToast({ title: '发送失败', icon: 'none' })
     })
@@ -320,10 +335,12 @@ Page({
         officialReply: db.command.set(replyData)
       }
     }).then(function() {
+      if (that._isUnloaded) return
       wx.showToast({ title: '回音已提交', icon: 'success' })
       that.setData({ showReplyForm: false })
       that.loadPost()
     }).catch(function(err) {
+      if (that._isUnloaded) return
       console.error('提交回音失败:', err)
       wx.showToast({ title: '提交失败', icon: 'none' })
     })
@@ -350,6 +367,7 @@ Page({
               officialReply: db.command.set(officialReply)
             }
           }).then(function() {
+            if (that._isUnloaded) return
             wx.showToast({ title: '已标记上线', icon: 'success' })
             that.loadPost()
           })

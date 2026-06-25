@@ -13,6 +13,10 @@ Page({
     loadingHistory: false
   },
 
+  onUnload: function () {
+    this._isUnloaded = true;
+  },
+
   onSelectCategory: function (e) {
     this.setData({ currentCategory: e.currentTarget.dataset.cat });
   },
@@ -45,6 +49,7 @@ Page({
       contact: self.data.contact.trim(),
       category: self.data.currentCategory
     }).then(function (res) {
+      if (self._isUnloaded) return;
       self.setData({ submitting: false });
       if (res.code === 0) {
         wx.showToast({ title: '感谢您的反馈！', icon: 'success' });
@@ -57,6 +62,7 @@ Page({
         wx.showToast({ title: res.msg || '提交失败', icon: 'none' });
       }
     }).catch(function () {
+      if (self._isUnloaded) return;
       self.setData({ submitting: false });
       wx.showToast({ title: '提交失败，请重试', icon: 'none' });
     });
@@ -79,6 +85,7 @@ Page({
       page: 1,
       pageSize: 20
     }).then(function (res) {
+      if (self._isUnloaded) return;
       self.setData({ loadingHistory: false });
       if (res.code === 0 && res.data) {
         var list = res.data.list || [];
@@ -89,6 +96,7 @@ Page({
         self.setData({ feedbackList: list });
       }
     }).catch(function () {
+      if (self._isUnloaded) return;
       self.setData({ loadingHistory: false });
     });
   },

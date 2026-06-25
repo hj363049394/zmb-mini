@@ -34,9 +34,14 @@ Page({
     }
   },
 
+  onUnload: function () {
+    this._isUnloaded = true;
+  },
+
   loadPost: function() {
     var that = this
     db.collection('tucao_posts').doc(that.data.postId).get().then(res => {
+      if (that._isUnloaded) return
       var post = res.data
       if (!post) {
         wx.showToast({ title: '帖子不存在', icon: 'none' })
@@ -75,6 +80,7 @@ Page({
       that.setData({ post: post })
       wx.setNavigationBarTitle({ title: (subStageName || stageName || '吐槽') + '吐槽' })
     }).catch(err => {
+      if (that._isUnloaded) return
       console.error('加载帖子失败:', err)
       wx.showToast({ title: '加载失败', icon: 'none' })
     })
@@ -86,6 +92,7 @@ Page({
       .where({ postId: that.data.postId, status: 'normal' })
       .orderBy('createTime', 'asc')
       .get().then(res => {
+        if (that._isUnloaded) return
         var replies = (res.data || []).map(function(item) {
           var d = Date.now() - item.createTime
           item.timeAgo = d < 3600000 ? Math.floor(d / 3600000) + '小时前' :
@@ -96,6 +103,7 @@ Page({
         })
         that.setData({ replies: replies, loadingReplies: false })
       }).catch(err => {
+        if (that._isUnloaded) return
         that.setData({ loadingReplies: false })
       })
   },
@@ -109,6 +117,7 @@ Page({
       targetId: that.data.postId,
       targetType: 'post'
     }).count().then(res => {
+      if (that._isUnloaded) return
       that.setData({ hasVoted: res.total > 0 })
     })
   },
@@ -122,12 +131,14 @@ Page({
       targetId: that.data.postId,
       targetType: 'post'
     }).count().then(res => {
+      if (that._isUnloaded) return
       if (res.total > 0) {
         db.collection('tucao_useful').where({
           _openid: openid,
           targetId: that.data.postId,
           targetType: 'post'
         }).remove().then(() => {
+          if (that._isUnloaded) return
           db.collection('tucao_posts').doc(that.data.postId).update({
             data: { usefulCount: db.command.inc(-1) }
           })
@@ -140,6 +151,7 @@ Page({
         db.collection('tucao_useful').add({
           data: { targetId: that.data.postId, targetType: 'post', createTime: Date.now() }
         }).then(() => {
+          if (that._isUnloaded) return
           db.collection('tucao_posts').doc(that.data.postId).update({
             data: { usefulCount: db.command.inc(1) }
           })
@@ -191,6 +203,7 @@ Page({
     }
 
     db.collection('users').where({ _openid: openid }).get().then(function(res) {
+      if (that._isUnloaded) return
       if (res.data.length > 0 && res.data[0].nickName) {
         var profile = res.data[0]
         // 同步到本地
@@ -212,6 +225,7 @@ Page({
         })
       }
     }).catch(function(err) {
+      if (that._isUnloaded) return
       console.error('检查身份失败:', err)
       wx.showToast({ title: '发送失败', icon: 'none' })
     })
@@ -234,6 +248,7 @@ Page({
     }
 
     checkPromise.then(function(checkResult) {
+      if (that._isUnloaded) return
       if (checkResult && checkResult.code === 1) {
         wx.showModal({
           title: '内容审核未通过',
@@ -255,6 +270,7 @@ Page({
         }
       })
     }).then(function() {
+      if (that._isUnloaded) return
       if (!arguments.length) return // 内容检测未通过
 
       // 使用云函数更新回复数（确保有权限）
@@ -289,6 +305,7 @@ Page({
       post.replyCount = (post.replyCount || 0) + 1
       that.setData({ post: post })
     }).catch(function(err) {
+      if (that._isUnloaded) return
       console.error('回应失败:', err)
       wx.showToast({ title: '发送失败', icon: 'none' })
     })
@@ -304,10 +321,12 @@ Page({
       targetId: replyId,
       targetType: 'reply'
     }).count().then(res => {
+      if (that._isUnloaded) return
       if (res.total > 0) {
         db.collection('tucao_useful').where({
           _openid: openid, targetId: replyId, targetType: 'reply'
         }).remove().then(() => {
+          if (that._isUnloaded) return
           db.collection('tucao_replies').doc(replyId).update({
             data: { usefulCount: db.command.inc(-1) }
           })
@@ -325,6 +344,7 @@ Page({
         db.collection('tucao_useful').add({
           data: { targetId: replyId, targetType: 'reply', createTime: Date.now() }
         }).then(() => {
+          if (that._isUnloaded) return
           db.collection('tucao_replies').doc(replyId).update({
             data: { usefulCount: db.command.inc(1) }
           })

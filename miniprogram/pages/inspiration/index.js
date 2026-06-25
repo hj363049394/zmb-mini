@@ -17,6 +17,10 @@ Page({
     this.loadInspirations();
   },
 
+  onUnload: function () {
+    this._isUnloaded = true;
+  },
+
   initStageOptions: function() {
     var stages = stagesData.stages;
     var options = [{ id: 'all', name: '全部阶段' }];
@@ -40,6 +44,7 @@ Page({
         action: 'list',
         openid: openid
       }).then(function(res) {
+        if (that._isUnloaded) return;
         if (res && res.code === 200 && res.data) {
           var list = res.data.map(function(item) {
             item.id = item._id;
@@ -53,6 +58,7 @@ Page({
           that.loadLocalInspirations();
         }
       }).catch(function(err) {
+        if (that._isUnloaded) return;
         console.log('云端加载灵感图失败，使用本地数据', err);
         that.loadLocalInspirations();
       });

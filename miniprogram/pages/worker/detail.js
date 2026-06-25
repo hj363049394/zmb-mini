@@ -10,6 +10,10 @@ Page({
     }
   },
 
+  onUnload: function () {
+    this._isUnloaded = true;
+  },
+
   loadWorker: function(id) {
     var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
     var saved = wx.getStorageSync(typePrefix + '_workers');

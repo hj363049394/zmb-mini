@@ -53,6 +53,10 @@ Page({
     this.setData(data);
   },
 
+  onUnload: function () {
+    this._isUnloaded = true;
+  },
+
   // 选择阶段
   onSelectStage: function(e) {
     this.setData({ selectedStageId: e.currentTarget.dataset.id });

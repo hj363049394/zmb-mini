@@ -47,6 +47,10 @@ Page({
     }
   },
 
+  onUnload: function () {
+    this._isUnloaded = true;
+  },
+
   bindTypeChange: function(e) {
     var idx = e.detail.value;
     var isMerchant = idx === 1;
@@ -186,6 +190,7 @@ Page({
     that.setData({ saving: true });
 
     that.uploadImages().then(function(cloudImages) {
+      if (that._isUnloaded) return;
       var isMerchant = that.data.type === 'merchant';
       var newWorker = {
         id: (isMerchant ? 'merchant_' : 'worker_') + Date.now(),
@@ -268,6 +273,7 @@ Page({
         wx.navigateBack();
       }, 1000);
     }).catch(function(err) {
+      if (that._isUnloaded) return;
       console.error('图片上传失败', err);
       that.setData({ saving: false });
       wx.showToast({ title: '保存失败，请重试', icon: 'none' });

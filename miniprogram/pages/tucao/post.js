@@ -48,6 +48,10 @@ Page({
     this.setData({ stages: stageList });
   },
 
+  onUnload: function () {
+    this._isUnloaded = true;
+  },
+
   // 选择阶段
   selectStage: function(e) {
     var index = e.currentTarget.dataset.index;
@@ -89,6 +93,7 @@ Page({
       mediaType: ['image'],
       sourceType: ['album', 'camera'],
       success: function(res) {
+        if (that._isUnloaded) return
         var tempFiles = res.tempFiles.map(function(f) { return f.tempFilePath })
         var images = that.data.images.concat(tempFiles)
         that.setData({ images: images })
@@ -149,6 +154,7 @@ Page({
     }
 
     checkPromise.then(function(checkResult) {
+      if (that._isUnloaded) return
       if (checkResult && checkResult.code === 1) {
         wx.showModal({
           title: '内容审核未通过',
@@ -220,11 +226,13 @@ Page({
 
       return db.collection('tucao_posts').add({ data: postData })
     }).then(function() {
+      if (that._isUnloaded) return
       wx.showToast({ title: '发布成功', icon: 'success' })
       setTimeout(function() {
         wx.navigateBack()
       }, 1500)
     }).catch(function(err) {
+      if (that._isUnloaded) return
       // 内容审核未通过，静默处理（已在上游显示弹窗）
       if (err === '__CONTENT_CHECK_FAILED__') return
       console.error('发布失败:', err)

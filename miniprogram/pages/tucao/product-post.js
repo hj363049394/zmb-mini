@@ -18,6 +18,10 @@ Page({
     submitting: false
   },
 
+  onUnload: function () {
+    this._isUnloaded = true;
+  },
+
   selectTag: function(e) {
     var key = e.currentTarget.dataset.key;
     this.setData({ selectedTag: this.data.selectedTag === key ? '' : key });
@@ -34,6 +38,7 @@ Page({
       mediaType: ['image'],
       sourceType: ['album', 'camera'],
       success: function(res) {
+        if (that._isUnloaded) return
         var tempFiles = res.tempFiles.map(function(f) { return f.tempFilePath })
         var images = that.data.images.concat(tempFiles)
         that.setData({ images: images })
@@ -79,6 +84,7 @@ Page({
     }
 
     checkPromise.then(function(checkResult) {
+      if (that._isUnloaded) return
       if (checkResult && checkResult.code === 1) {
         wx.showModal({
           title: '内容审核未通过',
@@ -145,11 +151,13 @@ Page({
       that._retryPostData = postData
       return db.collection('product_tucao').add({ data: postData })
     }).then(function() {
+      if (that._isUnloaded) return
       wx.showToast({ title: '提交成功', icon: 'success' })
       setTimeout(function() {
         wx.navigateBack()
       }, 1500)
     }).catch(function(err) {
+      if (that._isUnloaded) return
       if (err === '__CONTENT_CHECK_FAILED__') return
       console.error('提交失败:', err)
 
@@ -159,17 +167,21 @@ Page({
         wx.cloud.callFunction({
           name: 'initProductTucao',
           success: function() {
+            if (that._isUnloaded) return
             wx.hideLoading()
             // 重试提交
             db.collection('product_tucao').add({ data: that._retryPostData }).then(function() {
+              if (that._isUnloaded) return
               wx.showToast({ title: '提交成功', icon: 'success' })
               setTimeout(function() { wx.navigateBack() }, 1500)
             }).catch(function() {
+              if (that._isUnloaded) return
               wx.showToast({ title: '提交失败，请重试', icon: 'none', duration: 3000 })
               that.setData({ submitting: false })
             })
           },
           fail: function() {
+            if (that._isUnloaded) return
             wx.hideLoading()
             wx.showModal({
               title: '需要初始化',

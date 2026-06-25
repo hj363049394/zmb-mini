@@ -21,6 +21,10 @@ Page({
     this.loadWorkers();
   },
 
+  onUnload: function () {
+    this._isUnloaded = true;
+  },
+
   loadWorkers: function() {
     var that = this;
     var app = getApp();
@@ -32,6 +36,7 @@ Page({
         action: 'list',
         openid: openid
       }).then(function(res) {
+        if (that._isUnloaded) return;
         if (res && res.code === 200 && res.data) {
           var list = res.data.map(function(item) {
             item.id = item._id;
@@ -44,6 +49,7 @@ Page({
           that.loadLocalWorkers();
         }
       }).catch(function(err) {
+        if (that._isUnloaded) return;
         console.log('云端加载工人失败，使用本地数据', err);
         that.loadLocalWorkers();
       });

@@ -18,6 +18,10 @@ Page({
     this.initStageOptions();
   },
 
+  onUnload: function () {
+    this._isUnloaded = true;
+  },
+
   initStageOptions: function() {
     var type = wx.getStorageSync('decoration_type') || 'rough';
     var stages = stagesData.getStages(type);
@@ -139,6 +143,7 @@ Page({
     that.setData({ saving: true });
 
     that.uploadImages().then(function(cloudImages) {
+      if (that._isUnloaded) return;
       var newInsp = {
         id: 'insp_' + Date.now(),
         stage: that.data.stage,
@@ -208,6 +213,7 @@ Page({
         wx.navigateBack();
       }, 1000);
     }).catch(function(err) {
+      if (that._isUnloaded) return;
       console.error('图片上传失败', err);
       that.setData({ saving: false });
       wx.showToast({ title: '保存失败，请重试', icon: 'none' });

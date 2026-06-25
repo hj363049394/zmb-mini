@@ -13,6 +13,10 @@ Page({
     this.loadLocalProfile();
   },
 
+  onUnload: function () {
+    this._isUnloaded = true;
+  },
+
   loadLocalProfile: function () {
     var cached = wx.getStorageSync("userProfile");
     if (cached) {
@@ -43,6 +47,7 @@ Page({
   },
 
   onSave: function () {
+    var that = this;
     var data = this.data;
     if (!data.area || Number(data.area) <= 0) {
       wx.showToast({ title: "请输入房屋面积", icon: "none" });
@@ -77,11 +82,13 @@ Page({
         house_age: profileData.house_age,
         tier: profileData.tier,
       }).then(function (res) {
+        if (that._isUnloaded) return;
         if (res.code === 0) {
           wx.showToast({ title: "保存成功", icon: "success" });
           setTimeout(function () { wx.navigateBack(); }, 1500);
         }
       }).catch(function () {
+        if (that._isUnloaded) return;
         wx.showToast({ title: "已保存到本地", icon: "none" });
         setTimeout(function () { wx.navigateBack(); }, 1500);
       });

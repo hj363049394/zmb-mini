@@ -49,6 +49,10 @@ Page({
     this.calcTotal();
   },
 
+  onUnload: function () {
+    this._isUnloaded = true;
+  },
+
   onTotalBudgetInput: function (e) {
     this.setData({ totalBudget: e.detail.value });
   },
@@ -145,12 +149,14 @@ Page({
         total_budget: Number(totalBudget),
         stage_budgets: stageBudgets
       }).then(function (res) {
+        if (self._isUnloaded) return;
         if (res.code === 0) {
           wx.setStorageSync("budgetData", budgetData);
           wx.showToast({ title: '保存成功', icon: 'success' });
           setTimeout(function () { wx.navigateBack(); }, 1500);
         }
       }).catch(function () {
+        if (self._isUnloaded) return;
         wx.setStorageSync("budgetData", budgetData);
         wx.showToast({ title: '已保存到本地', icon: 'none' });
         setTimeout(function () { wx.navigateBack(); }, 1500);

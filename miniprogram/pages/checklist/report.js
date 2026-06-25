@@ -54,6 +54,10 @@ Page({
     }, 1500);
   },
 
+  onUnload: function () {
+    this._isUnloaded = true;
+  },
+
   // 从云端加载历史报告
   _loadReportFromCloud: function(trade, typePrefix) {
     var that = this;
@@ -65,6 +69,7 @@ Page({
       type: 'getReport',
       trade: trade
     }).then(function(res) {
+      if (that._isUnloaded) return;
       wx.hideLoading();
       that.setData({ loading: false });
 
@@ -98,6 +103,7 @@ Page({
         setTimeout(function() { wx.navigateBack(); }, 1500);
       }
     }).catch(function(err) {
+      if (that._isUnloaded) return;
       wx.hideLoading();
       that.setData({ loading: false });
       wx.showToast({ title: '加载失败', icon: 'none' });
@@ -337,6 +343,7 @@ Page({
               width: width, height: height,
               destWidth: width * 2, destHeight: height * 2,
               success: function(res) {
+                if (that._isUnloaded) return;
                 callback(null, res.tempFilePath);
               },
               fail: function(err) {
@@ -364,7 +371,7 @@ Page({
               canvasId: 'posterCanvas',
               x: 0, y: 0, width: width, height: height,
               destWidth: width * 2, destHeight: height * 2,
-              success: function(res) { callback(null, res.tempFilePath); },
+              success: function(res) { if (that._isUnloaded) return; callback(null, res.tempFilePath); },
               fail: function(e) { callback(e); }
             }, that);
           }, 300);

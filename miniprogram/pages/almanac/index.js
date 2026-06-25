@@ -51,6 +51,10 @@ Page({
     this.loadRecentDays();
   },
 
+  onUnload: function () {
+    this._isUnloaded = true;
+  },
+
   // 初始化月份列表（当前月及未来5个月）
   initMonthList: function () {
     var now = new Date();
@@ -333,6 +337,7 @@ Page({
       node: node,
       familyMembers: familyMembers
     }).then(function (res) {
+      if (self._isUnloaded) return;
       console.log('[吉时查询] 云函数返回:', JSON.stringify(res));
       self.setData({ loading: false });
       
@@ -349,6 +354,7 @@ Page({
         wx.showToast({ title: (res && res.msg) || '查询失败', icon: 'none' });
       }
     }).catch(function (err) {
+      if (self._isUnloaded) return;
       console.error('[吉时查询] 云函数调用失败:', err);
       self.setData({ loading: false });
       wx.showToast({ title: '查询失败，请检查网络后重试', icon: 'none', duration: 2000 });
@@ -405,12 +411,14 @@ Page({
       node: node,
       familyMembers: familyMembers
     }).then(function (res) {
+      if (self._isUnloaded) return;
       self.setData({ recentLoading: false });
       if (res.code === 0 && res.data) {
         wx.setStorageSync(cacheKey, { data: res.data, timestamp: Date.now() });
         self.setData({ recentDays: res.data });
       }
     }).catch(function () {
+      if (self._isUnloaded) return;
       self.setData({ recentLoading: false });
     });
   },

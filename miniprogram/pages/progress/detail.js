@@ -498,6 +498,10 @@ Page({
     }
   },
 
+  onUnload: function () {
+    this._isUnloaded = true;
+  },
+
   _calcDayCount: function() {
     var startDate = wx.getStorageSync('progress_start_date');
     if (startDate) {
@@ -810,6 +814,7 @@ Page({
     if (!stageName || !subName) return;
     var app = getApp();
     if (!wx.cloud || app.globalData.cloudAvailable === false) return;
+    var that = this;
     try {
       var db = wx.cloud.database();
       var _ = db.command;
@@ -821,6 +826,7 @@ Page({
           { stage: subName }
         ])
       ])).count().then(function(res) {
+        if (that._isUnloaded) return;
         if (res && res.total !== undefined) {
           // 注意：这里用当前页面对象设置数据
           var pages = getCurrentPages();
