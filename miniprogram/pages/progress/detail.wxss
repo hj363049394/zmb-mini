@@ -1288,6 +1288,62 @@ page {
   color: #fff;
 }
 
+/* ===== 开工日期录入弹窗 ===== */
+.start-popup-card {
+  width: 320px;
+}
+
+.start-date-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  background: #F9F7F4;
+  border: 1px solid #E7E5E4;
+  border-radius: 10px;
+}
+
+.start-date-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.start-date-text {
+  flex: 1;
+  font-size: 14px;
+  color: #292524;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.start-date-hint {
+  font-size: 11px;
+  color: #A8A29E;
+}
+
+.start-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: #FEFAF5;
+  border-radius: 10px;
+}
+
+.start-tip-icon {
+  font-size: 13px;
+  flex-shrink: 0;
+  line-height: 1.5;
+}
+
+.start-tip-text {
+  font-size: 11px;
+  color: #9A3412;
+  line-height: 1.5;
+  flex: 1;
+}
+
 /* ===== 自定义子阶段操作按钮 ===== */
 .custom-sub-actions {
   display: flex;

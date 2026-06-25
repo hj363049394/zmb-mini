@@ -360,7 +360,13 @@ Page({
     editWhatToDo: '',
     editHowToCheck: '',
     editNextPrepare: '',
-    editTrade: ''
+    editTrade: '',
+    // 开工日期录入弹窗（首次开始施工 / 前期准备标记完成时触发）
+    showStartPopup: false,
+    startPopupDate: '',      // 用户选择的开工日期（YYYY-MM-DD）
+    startPopupToday: '',     // 今天日期，用于picker的end
+    startPopupDefault: '',   // 默认日期（今天）
+    startPopupAction: ''     // 待执行动作：'startSub' 或 'completePrep'
   },
 
   onLoad: function(options) {
@@ -515,22 +521,94 @@ Page({
   // 开始施工：pending → in_progress
   onStartSubStage: function() {
     var that = this;
-    wx.showModal({
-      title: '确认开始',
-      content: '确定开始"' + that.data.subStage.name + '"施工吗？',
-      confirmColor: '#D97706',
-      success: function(res) {
-        if (res.confirm) {
-          that._updateSubStageStatus('in_progress');
-          // 首次开始施工时记录开工日期，确保不再回到前期准备视图
-          if (!wx.getStorageSync('progress_start_date')) {
-            wx.setStorageSync('progress_start_date', new Date().toISOString().split('T')[0]);
+    var subName = that.data.subStage.name;
+    // 首次开始施工（progress_start_date 未设置）→ 弹窗录入开工日期
+    // 已有开工日期 → 简单确认
+    if (!wx.getStorageSync('progress_start_date')) {
+      that._openStartPopup('startSub');
+    } else {
+      wx.showModal({
+        title: '确认开始',
+        content: '确定开始"' + subName + '"施工吗？',
+        confirmColor: '#D97706',
+        success: function(res) {
+          if (res.confirm) {
+            that._applyStartSubStage();
           }
-          that.setData({ status: 'in_progress', dayCount: that._calcDayCount() });
-          wx.showToast({ title: '已开始', icon: 'success' });
         }
-      }
+      });
+    }
+  },
+
+  // 打开开工日期录入弹窗
+  // action: 'startSub'（开始施工）或 'completePrep'（前期准备标记完成）
+  _openStartPopup: function(action) {
+    var now = new Date();
+    var todayStr = now.getFullYear() + '-' +
+      String(now.getMonth() + 1).padStart(2, '0') + '-' +
+      String(now.getDate()).padStart(2, '0');
+    this.setData({
+      showStartPopup: true,
+      startPopupAction: action,
+      startPopupDate: todayStr,
+      startPopupDefault: todayStr,
+      startPopupToday: todayStr
     });
+  },
+
+  // 开工日期picker变化
+  onStartPopupDateChange: function(e) {
+    this.setData({ startPopupDate: e.detail.value });
+  },
+
+  // 取消开工日期录入 → 关闭弹窗
+  onCancelStartPopup: function() {
+    this.setData({ showStartPopup: false, startPopupAction: '' });
+  },
+
+  // 阻止冒泡
+  stopStartPopup: function() {},
+
+  // 确认开工日期 → 按action分发
+  onConfirmStartPopup: function() {
+    var that = this;
+    var action = that.data.startPopupAction;
+    var startDate = that.data.startPopupDate;
+    if (action === 'startSub') {
+      var subName = that.data.subStage.name;
+      wx.showModal({
+        title: '确认开始',
+        content: '开工日期：' + startDate + '\n确定开始"' + subName + '"施工吗？',
+        confirmColor: '#D97706',
+        success: function(res) {
+          if (res.confirm) {
+            wx.setStorageSync('progress_start_date', startDate);
+            that.setData({ showStartPopup: false, startPopupAction: '' });
+            that._applyStartSubStage();
+          }
+        }
+      });
+    } else if (action === 'completePrep') {
+      wx.showModal({
+        title: '确认完成',
+        content: '开工日期：' + startDate + '\n确认前期准备已完成？完成后将进入基础工程阶段',
+        confirmColor: '#00B894',
+        success: function(res) {
+          if (res.confirm) {
+            wx.setStorageSync('progress_start_date', startDate);
+            that.setData({ showStartPopup: false, startPopupAction: '' });
+            that._applyCompletePrep();
+          }
+        }
+      });
+    }
+  },
+
+  // 执行开始施工（更新状态+UI）
+  _applyStartSubStage: function() {
+    this._updateSubStageStatus('in_progress');
+    this.setData({ status: 'in_progress', dayCount: this._calcDayCount() });
+    wx.showToast({ title: '已开始', icon: 'success' });
   },
 
   // 标记完成：in_progress → completed
@@ -727,37 +805,46 @@ Page({
   // 前期准备阶段：标记完成
   completePrep: function() {
     var that = this;
-    wx.showModal({
-      title: '确认完成',
-      content: '确认前期准备已完成？完成后将进入基础工程阶段',
-      confirmColor: '#00B894',
-      success: function(res) {
-        if (res.confirm) {
-          var type = wx.getStorageSync('decoration_type') || 'rough';
-          var prefix = type + '_';
-          var subStageStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
-          // 将前期准备阶段(stage_1)的所有子阶段标记为已完成
-          var stages = stagesData.getStages(type);
-          for (var i = 0; i < stages.length; i++) {
-            if (stages[i].id === 'stage_1') {
-              for (var j = 0; j < stages[i].sub_stages.length; j++) {
-                subStageStatus[stages[i].sub_stages[j].id] = 'completed';
-              }
-              break;
-            }
+    // 首次标记前期准备完成（progress_start_date 未设置）→ 弹窗录入开工日期
+    // 已有开工日期 → 简单确认
+    if (!wx.getStorageSync('progress_start_date')) {
+      that._openStartPopup('completePrep');
+    } else {
+      wx.showModal({
+        title: '确认完成',
+        content: '确认前期准备已完成？完成后将进入基础工程阶段',
+        confirmColor: '#00B894',
+        success: function(res) {
+          if (res.confirm) {
+            that._applyCompletePrep();
           }
-          wx.setStorageSync(prefix + 'subStageStatus', subStageStatus);
-          // 记录开工日期
-          wx.setStorageSync('progress_start_date', new Date().toISOString().split('T')[0]);
-          // 清理旧模型残留数据
-          wx.removeStorageSync('currentStageIndex');
-          wx.removeStorageSync('currentSubIndex');
-          getApp().pushAllToCloud();
-          wx.switchTab({
-            url: '/pages/progress/index'
-          });
         }
+      });
+    }
+  },
+
+  // 执行前期准备标记完成
+  _applyCompletePrep: function() {
+    var type = wx.getStorageSync('decoration_type') || 'rough';
+    var prefix = type + '_';
+    var subStageStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
+    // 将前期准备阶段(stage_1)的所有子阶段标记为已完成
+    var stages = stagesData.getStages(type);
+    for (var i = 0; i < stages.length; i++) {
+      if (stages[i].id === 'stage_1') {
+        for (var j = 0; j < stages[i].sub_stages.length; j++) {
+          subStageStatus[stages[i].sub_stages[j].id] = 'completed';
+        }
+        break;
       }
+    }
+    wx.setStorageSync(prefix + 'subStageStatus', subStageStatus);
+    // 清理旧模型残留数据
+    wx.removeStorageSync('currentStageIndex');
+    wx.removeStorageSync('currentSubIndex');
+    getApp().pushAllToCloud();
+    wx.switchTab({
+      url: '/pages/progress/index'
     });
   },
 

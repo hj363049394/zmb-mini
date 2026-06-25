@@ -195,6 +195,24 @@
   background: #EDE8E2;
 }
 
+/* 可编辑的统计项（已开工天数） */
+.stat-editable {
+  cursor: pointer;
+}
+
+.stat-edit-wrap {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.stat-edit-icon {
+  font-size: 10px;
+  color: #C2410C;
+  font-weight: 600;
+  opacity: 0.7;
+}
+
 /* === 分段标题 === */
 .section-header {
   display: flex;

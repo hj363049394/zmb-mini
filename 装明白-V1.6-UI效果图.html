@@ -1267,10 +1267,6 @@ body {
       <span class="nav-dot orange"></span>
       <span>自定义添加弹窗（V1.8新增）</span>
     </div>
-    <div class="nav-item" onclick="switchPage(24)">
-      <span class="nav-dot orange"></span>
-      <span>吐槽墙列表 V2（V1.7对齐）</span>
-    </div>
     <div class="nav-item" onclick="switchPage(25)">
       <span class="nav-dot orange"></span>
       <span>发表吐槽 V2（V1.7对齐）</span>
@@ -1294,6 +1290,14 @@ body {
     <div class="nav-item" onclick="switchPage(30)">
       <span class="nav-dot" style="background:#059669;"></span>
       <span>分享账本（V1.8新增）</span>
+    </div>
+    <div class="nav-item" onclick="switchPage(31)">
+      <span class="nav-dot" style="background:#059669;"></span>
+      <span>V1.9 统一时间线视图</span>
+    </div>
+    <div class="nav-item" onclick="switchPage(32)">
+      <span class="nav-dot" style="background:#059669;"></span>
+      <span>V1.9 开工日期录入弹窗</span>
     </div>
   </div>
 </div>
@@ -4828,8 +4832,11 @@ body {
 
             <!-- 统计行 -->
             <div style="display:flex;align-items:center;justify-content:center;margin:0 20px;padding:12px 0;background:#FFFDF9;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,0.03),0 4px 12px rgba(0,0,0,0.02);">
-              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;">
-                <span style="font-size:18px;font-weight:700;color:#292524;letter-spacing:-0.3px;">18</span>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;">
+                <div style="display:flex;align-items:center;gap:3px;">
+                  <span style="font-size:18px;font-weight:700;color:#292524;letter-spacing:-0.3px;">18</span>
+                  <span style="font-size:10px;color:#C2410C;font-weight:600;opacity:0.7;">✎</span>
+                </div>
                 <span style="font-size:10px;color:#A8A29E;font-weight:500;">已开工/天</span>
               </div>
               <div style="width:0.5px;height:30px;background:#EDE8E2;"></div>
@@ -4975,8 +4982,68 @@ body {
               • 移除前期准备独立页与"我已开工"快速设置弹窗，进度首页一套时间线展示全部阶段<br/>
               • 折叠规则：含 in_progress 子阶段的阶段默认展开（如基础工程），其他收起<br/>
               • 用户自主点击子阶段启动/完成，支持多子阶段并行执行<br/>
-              • 统计行标签按 hasStarted 切换：未开工显示"未开工"，已开工显示"已开工/天"<br/>
+              • 统计行标签按 hasStarted 切换：未开工显示"未开工"（数字"—"），已开工显示"已开工/天"<br/>
+              • 统计行"已开工/天"项可点击（✎图标）→ 弹出 picker 修正开工日期（方案B）<br/>
               • type-select 简化为单步选类型即进入进度页
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ V1.9 开工日期录入弹窗（方案A） ============ -->
+      <div class="page" id="page-23">
+        <div class="page-label">V1.9 · 详情页 - 开工日期录入弹窗（方案A：首次开始施工触发）</div>
+        <div style="padding:0;">
+          <div style="background:#F9F7F4;padding:20px;min-height:200px;">
+            <!-- 模糊的详情页背景 -->
+            <div style="opacity:0.25;">
+              <div style="background:#FFFDF9;padding:16px;border-radius:12px;">
+                <div style="font-size:16px;font-weight:700;color:#292524;">水电工程</div>
+                <div style="font-size:12px;color:#A8A29E;margin-top:4px;">基础工程 · 进行中</div>
+              </div>
+            </div>
+
+            <!-- 居中弹窗 -->
+            <div style="position:relative;margin-top:-20px;">
+              <div style="width:320px;margin:0 auto;background:#FFFFFF;border-radius:16px;padding:22px 20px 18px;box-shadow:0 10px 40px rgba(0,0,0,0.15);">
+                <!-- 标题 -->
+                <div style="font-size:17px;font-weight:700;color:#292524;text-align:center;">设置开工日期</div>
+                <div style="font-size:12px;color:#78716C;text-align:center;margin-top:6px;line-height:1.5;">首次开始施工，请确认开工日期（用于计算施工天数）</div>
+
+                <!-- 日期picker -->
+                <div style="margin-top:18px;">
+                  <div style="display:flex;align-items:center;gap:8px;padding:12px 14px;background:#F9F7F4;border:1px solid #E7E5E4;border-radius:10px;">
+                    <span style="font-size:16px;">📅</span>
+                    <span style="flex:1;font-size:14px;color:#292524;font-weight:600;letter-spacing:0.3px;">2026-06-08</span>
+                    <span style="font-size:11px;color:#A8A29E;">点击修改</span>
+                  </div>
+                </div>
+
+                <!-- 提示 -->
+                <div style="display:flex;align-items:flex-start;gap:6px;margin-top:14px;padding:10px 12px;background:#FEFAF5;border-radius:10px;">
+                  <span style="font-size:13px;flex-shrink:0;line-height:1.5;">💡</span>
+                  <span style="font-size:11px;color:#9A3412;line-height:1.5;flex:1;">如果是半路接入（已施工一段时间），请选择实际开工日；今天才开工则保持默认。</span>
+                </div>
+
+                <!-- 操作按钮 -->
+                <div style="display:flex;gap:10px;margin-top:18px;">
+                  <div style="flex:1;text-align:center;padding:11px 0;border-radius:10px;background:#F5F5F4;color:#57534E;font-size:14px;font-weight:600;">取消</div>
+                  <div style="flex:1;text-align:center;padding:11px 0;border-radius:10px;background:#C2410C;color:#fff;font-size:14px;font-weight:600;">确认开始</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 说明 -->
+          <div style="padding:16px 20px;background:#FFFDF9;">
+            <div style="font-size:12px;color:#9A3412;line-height:1.7;">
+              <strong>V1.9 开工日期录入弹窗（方案A）</strong><br/>
+              • 触发时机：首次点击子阶段"开始施工"或前期准备"标记完成"时（progress_start_date 未设置）<br/>
+              • 默认日期为今天，picker 的 end 限制不超过今天<br/>
+              • 目标用户：半路接入用户（已施工一段时间才首次使用小程序）<br/>
+              • 确认后设置 progress_start_date 并执行对应动作（开始施工 / 标记前期准备完成）<br/>
+              • 已有开工日期时走简单 showModal 确认，不再弹此窗<br/>
+              • 配合方案B（统计行可点击编辑）覆盖事后修正场景
             </div>
           </div>
         </div>

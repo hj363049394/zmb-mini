@@ -17,6 +17,9 @@ Page({
     currentDay: 1,
     // 是否已开工（用于显示统计行标签）
     hasStarted: false,
+    // 开工日期与今天（用于统计行点击编辑）
+    startDate: '',
+    todayStr: '',
     // 阶段展开状态：{ stageId: true/false }
     expandedStages: {}
   },
@@ -230,6 +233,11 @@ Page({
       var now = new Date();
       currentDay = Math.max(1, Math.ceil((now - start) / (1000 * 60 * 60 * 24)));
     }
+    // 今天日期（YYYY-MM-DD），用于picker的end
+    var nowDate = new Date();
+    var todayStr = nowDate.getFullYear() + '-' +
+      String(nowDate.getMonth() + 1).padStart(2, '0') + '-' +
+      String(nowDate.getDate()).padStart(2, '0');
 
     // 智能默认展开：含 in_progress 子阶段的阶段展开，其他收起；仅首次初始化时设置
     var expandedStages = this.data.expandedStages || {};
@@ -251,6 +259,8 @@ Page({
       inProgressSubCount: inProgressSubCount,
       currentDay: currentDay,
       hasStarted: hasStarted,
+      startDate: startDate || '',
+      todayStr: todayStr,
       expandedStages: expandedStages
     });
   },
@@ -306,6 +316,17 @@ Page({
     var expandedStages = this.data.expandedStages || {};
     expandedStages[stageId] = !expandedStages[stageId];
     this.setData({ expandedStages: expandedStages });
+  },
+
+  // 点击统计行天数 → 修改开工日期
+  onEditStartDate: function(e) {
+    var newDate = e.detail.value;
+    var oldDate = wx.getStorageSync('progress_start_date');
+    if (newDate === oldDate) return;  // 未变化
+    wx.setStorageSync('progress_start_date', newDate);
+    getApp().pushAllToCloud();
+    this.initProgress(this.data.decorationType);
+    wx.showToast({ title: '开工日期已更新', icon: 'success' });
   },
 
   // 点击阶段标题 → 跳转该阶段第一个子阶段

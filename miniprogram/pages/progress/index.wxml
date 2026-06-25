@@ -27,8 +27,16 @@
 
   <!-- 统计行 -->
   <view class="stats-row">
-    <view class="stat-item">
-      <text class="stat-val">{{currentDay}}</text>
+    <view class="stat-item {{hasStarted ? 'stat-editable' : ''}}">
+      <picker wx:if="{{hasStarted}}" mode="date" value="{{startDate}}" end="{{todayStr}}" bindchange="onEditStartDate">
+        <view class="stat-edit-wrap">
+          <text class="stat-val">{{currentDay}}</text>
+          <text class="stat-edit-icon">✎</text>
+        </view>
+      </picker>
+      <block wx:else>
+        <text class="stat-val">—</text>
+      </block>
       <text class="stat-lbl">{{hasStarted ? '已开工/天' : '未开工'}}</text>
     </view>
     <view class="stat-div"></view>

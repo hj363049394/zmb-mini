@@ -442,4 +442,32 @@
       </view>
     </view>
   </view>
+
+  <!-- ========== 开工日期录入弹窗（首次开始施工） ========== -->
+  <view class="custom-popup-mask" wx:if="{{showStartPopup}}" bindtap="onCancelStartPopup">
+    <view class="custom-popup-card start-popup-card" catchtap="stopStartPopup">
+      <view class="popup-header-bar"></view>
+      <view class="popup-title-row">
+        <text class="popup-title">设置开工日期</text>
+        <text class="popup-subtitle">首次开始施工，请确认开工日期（用于计算施工天数）</text>
+      </view>
+      <view class="popup-section">
+        <picker mode="date" value="{{startPopupDate}}" end="{{startPopupToday}}" bindchange="onStartPopupDateChange">
+          <view class="start-date-row">
+            <text class="start-date-icon">📅</text>
+            <text class="start-date-text">{{startPopupDate || startPopupDefault}}</text>
+            <text class="start-date-hint">点击修改</text>
+          </view>
+        </picker>
+      </view>
+      <view class="start-tip">
+        <text class="start-tip-icon">💡</text>
+        <text class="start-tip-text">如果是半路接入（已施工一段时间），请选择实际开工日；今天才开工则保持默认。</text>
+      </view>
+      <view class="popup-actions">
+        <button class="popup-btn cancel" bindtap="onCancelStartPopup">取消</button>
+        <button class="popup-btn confirm" bindtap="onConfirmStartPopup">确认开始</button>
+      </view>
+    </view>
+  </view>
 </view>
