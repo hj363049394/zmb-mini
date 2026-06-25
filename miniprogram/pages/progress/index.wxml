@@ -6,16 +6,14 @@
       <view class="navbar-badge">{{typeName}}</view>
     </view>
 
-    <view class="hero-ring">
-      <view class="ring-outer">
-        <view class="ring-track"></view>
-        <view class="ring-fill" style="--pct:{{prepPercent}};"></view>
-        <view class="ring-inner">
-          <text class="ring-num">{{prepPercent}}</text>
-          <text class="ring-unit">%</text>
-        </view>
+    <view class="hero-bar">
+      <view class="bar-header">
+        <text class="bar-title">准备进度</text>
+        <text class="bar-percent">{{prepPercent}}%</text>
       </view>
-      <view class="ring-label">准备进度</view>
+      <view class="bar-track">
+        <view class="bar-fill" style="width: {{prepPercent}}%;"></view>
+      </view>
     </view>
 
     <view class="stats-row">
@@ -68,17 +66,24 @@
       <view class="navbar-badge">{{typeName}}</view>
     </view>
 
-    <!-- 进度环 -->
-    <view class="hero-ring">
-      <view class="ring-outer">
-        <view class="ring-track"></view>
-        <view class="ring-fill" style="--pct:{{progressPercent}};"></view>
-        <view class="ring-inner">
-          <text class="ring-num">{{progressPercent}}</text>
-          <text class="ring-unit">%</text>
+    <!-- 条形进度条 -->
+    <view class="hero-bar">
+      <view class="bar-header">
+        <text class="bar-title">总进度</text>
+        <text class="bar-percent">{{progressPercent}}%</text>
+      </view>
+      <view class="bar-track">
+        <view class="bar-fill" style="width: {{progressPercent}}%;"></view>
+        <!-- 阶段节点 -->
+        <view class="bar-node {{node.status}}" wx:for="{{progressNodes}}" wx:key="id"
+              style="left: {{node.position}}%;">
+          <view class="bar-node-dot"></view>
         </view>
       </view>
-      <view class="ring-label">总进度</view>
+      <view class="bar-labels">
+        <text class="bar-label {{node.status}}" wx:for="{{progressNodes}}" wx:key="id"
+              style="left: {{node.position}}%;">{{node.name}}</text>
+      </view>
     </view>
 
     <!-- 统计行 -->

@@ -40,72 +40,120 @@
   letter-spacing: 0.3px;
 }
 
-/* === 进度环 Hero === */
-.hero-ring {
+/* === 条形进度条 Hero === */
+.hero-bar {
+  padding: 16px 20px 12px;
+}
+
+.bar-header {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 16px 0 14px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
 }
 
-.ring-outer {
-  position: relative;
-  width: 112px;
-  height: 112px;
-}
-
-.ring-track {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 7px solid #EDE8E2;
-}
-
-.ring-fill {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(
-    #C2410C calc(var(--pct) * 1%),
-    transparent calc(var(--pct) * 1%)
-  );
-  -webkit-mask: radial-gradient(transparent 57%, #000 58%);
-  mask: radial-gradient(transparent 57%, #000 58%);
-}
-
-.ring-inner {
-  position: absolute;
-  inset: 12px;
-  border-radius: 50%;
-  background: #FFFDF9;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-}
-
-.ring-num {
-  font-size: 26px;
-  font-weight: 800;
-  color: #C2410C;
-  line-height: 1;
-  letter-spacing: -1px;
-}
-
-.ring-unit {
-  font-size: 13px;
-  font-weight: 600;
-  color: #9A3412;
-}
-
-.ring-label {
-  margin-top: 8px;
+.bar-title {
   font-size: 12px;
   font-weight: 600;
   color: #78716C;
   letter-spacing: 0.5px;
+}
+
+.bar-percent {
+  font-size: 22px;
+  font-weight: 800;
+  color: #C2410C;
+  line-height: 1;
+  letter-spacing: -0.5px;
+}
+
+.bar-track {
+  position: relative;
+  width: 100%;
+  height: 10px;
+  background: #EDE8E2;
+  border-radius: 6px;
+  overflow: visible;
+}
+
+.bar-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #C2410C, #EA580C);
+  border-radius: 6px;
+  transition: width 0.4s ease;
+}
+
+/* 阶段节点（叠加在进度条上） */
+.bar-node {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 14px;
+  height: 14px;
+  z-index: 2;
+}
+
+.bar-node-dot {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #FFFDF9;
+  border: 2px solid #A8A29E;
+  box-sizing: border-box;
+}
+
+.bar-node.done .bar-node-dot {
+  background: #4D7C0F;
+  border-color: #4D7C0F;
+}
+
+.bar-node.current .bar-node-dot {
+  background: #C2410C;
+  border-color: #C2410C;
+  box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.15);
+}
+
+/* 阶段名称标签行 */
+.bar-labels {
+  position: relative;
+  height: 16px;
+  margin-top: 8px;
+  padding: 0 4px;
+}
+
+.bar-label {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 9px;
+  color: #A8A29E;
+  font-weight: 500;
+  white-space: nowrap;
+  letter-spacing: 0.2px;
+}
+
+/* 首尾节点标签不超出容器 */
+.bar-label:first-child {
+  transform: translateX(0);
+  left: 0 !important;
+}
+
+.bar-label:last-child {
+  transform: translateX(-100%);
+  left: 100% !important;
+}
+
+.bar-label.done {
+  color: #4D7C0F;
+  font-weight: 600;
+}
+
+.bar-label.current {
+  color: #C2410C;
+  font-weight: 700;
 }
 
 /* === 统计行 === */

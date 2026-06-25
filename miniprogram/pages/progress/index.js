@@ -11,6 +11,7 @@ Page({
     timelineStages: [],
     // 状态统计
     progressPercent: 0,
+    progressNodes: [],
     totalSubCount: 0,
     completedSubCount: 0,
     inProgressSubCount: 0,
@@ -149,6 +150,34 @@ Page({
     });
     var progressPercent = totalSubCount > 0 ? Math.round(completedSubCount / totalSubCount * 100) : 0;
 
+    // 构建进度条阶段节点数据（用于条形进度条上的阶段标记）
+    var progressNodes = [];
+    var accumulatedSubs = 0;
+    for (var si = 0; si < stages.length; si++) {
+      var stageSubCount = stages[si].sub_stages.length;
+      var nodePosition = totalSubCount > 0 ? Math.round(accumulatedSubs / totalSubCount * 100) : 0;
+      // 判断节点状态：done=已完成、current=进行中、pending=待开始
+      var nodeStatus = 'pending';
+      var stageHasCompleted = false;
+      var stageHasInProgress = false;
+      var stageAllCompleted = stageSubCount > 0;
+      for (var sj = 0; sj < stages[si].sub_stages.length; sj++) {
+        var ss = subStageStatus[stages[si].sub_stages[sj].id] || 'pending';
+        if (ss === 'completed') stageHasCompleted = true;
+        else stageAllCompleted = false;
+        if (ss === 'in_progress') stageHasInProgress = true;
+      }
+      if (stageAllCompleted && stageSubCount > 0) nodeStatus = 'done';
+      else if (stageHasInProgress || stageHasCompleted) nodeStatus = 'current';
+      progressNodes.push({
+        id: stages[si].id,
+        name: stages[si].name,
+        position: nodePosition,
+        status: nodeStatus
+      });
+      accumulatedSubs += stageSubCount;
+    }
+
     // 构建时间线展示数据
     var timelineStages = stages.map(function(stage) {
       var stageStatus = 'pending';
@@ -220,6 +249,7 @@ Page({
       subStageStatus: subStageStatus,
       timelineStages: timelineStages,
       progressPercent: progressPercent,
+      progressNodes: progressNodes,
       totalSubCount: totalSubCount,
       completedSubCount: completedSubCount,
       inProgressSubCount: inProgressSubCount,
