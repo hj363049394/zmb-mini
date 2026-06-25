@@ -68,6 +68,17 @@
       </view>
 
       <view class="checklist-content">
+        <!-- 空状态：无系统验收项（hasChecklist:false 的工种） -->
+        <view class="empty-checklist" wx:if="{{items.length === 0}}">
+          <view class="empty-checklist-icon">{{tradeIcons[currentTrade]}}</view>
+          <view class="empty-checklist-title">{{currentTrade}}暂无标准验收项</view>
+          <view class="empty-checklist-desc">该工种未内置验收清单，你可以添加自定义验收项，记录自己的验收要点</view>
+          <view class="empty-checklist-btn" bindtap="onAddCustomItem">
+            <text class="empty-checklist-btn-icon">+</text>
+            <text>添加自定义验收项</text>
+          </view>
+        </view>
+
         <view class="trade-section" wx:for="{{groupedCoreItems}}" wx:key="trade">
           <view class="section-header">
             <text class="section-icon">{{tradeIcons[item.trade]}}</text>
@@ -161,6 +172,17 @@
       </view>
 
       <view class="checklist-content">
+        <!-- 空状态：无系统验收项（hasChecklist:false 的工种） -->
+        <view class="empty-checklist" wx:if="{{items.length === 0}}">
+          <view class="empty-checklist-icon">{{tradeIcons[currentTrade]}}</view>
+          <view class="empty-checklist-title">{{currentTrade}}暂无标准验收项</view>
+          <view class="empty-checklist-desc">该工种未内置验收清单，你可以添加自定义验收项，记录自己的验收要点</view>
+          <view class="empty-checklist-btn" bindtap="onAddCustomItem">
+            <text class="empty-checklist-btn-icon">+</text>
+            <text>添加自定义验收项</text>
+          </view>
+        </view>
+
         <view class="trade-section" wx:for="{{groupedFilteredItems}}" wx:key="trade">
           <view class="section-header">
             <text class="section-icon">{{tradeIcons[item.trade]}}</text>

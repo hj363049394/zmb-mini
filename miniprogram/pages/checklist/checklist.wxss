@@ -443,6 +443,61 @@
   color: #07C160;
 }
 
+/* 空状态：无系统验收项（hasChecklist:false 工种） */
+.empty-checklist {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 56px 32px 40px;
+  text-align: center;
+}
+
+.empty-checklist-icon {
+  font-size: 56px;
+  line-height: 1;
+  margin-bottom: 18px;
+  opacity: 0.9;
+}
+
+.empty-checklist-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 10px;
+}
+
+.empty-checklist-desc {
+  font-size: 13px;
+  color: #A8A29E;
+  line-height: 1.6;
+  margin-bottom: 28px;
+  max-width: 260px;
+}
+
+.empty-checklist-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 22px;
+  background: #fff;
+  border: 1px solid #B45309;
+  border-radius: 20px;
+  color: #B45309;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.empty-checklist-btn:active {
+  background: #FEF3C7;
+}
+
+.empty-checklist-btn-icon {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+}
+
 .check-name {
   font-size: 14px;
   font-weight: 500;

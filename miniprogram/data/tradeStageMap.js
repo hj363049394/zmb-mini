@@ -24,6 +24,7 @@ module.exports = {
       subId: 'sub_yf',
       stageIndex: 0,
       subIndex: 0,
+      icon: '🔍',
       hasChecklist: false,
       note: '使用 preparation.js 独立数据，不在主验收清单中',
       checkDataFile: 'preparation.js'
@@ -36,6 +37,7 @@ module.exports = {
       subId: 'sub_cj',
       stageIndex: 1,
       subIndex: 0,
+      icon: '🔨',
       hasChecklist: true,
       itemCount: 6,
       note: 'second_only, 二手房拆改阶段验收',
@@ -47,6 +49,7 @@ module.exports = {
       subId: 'sub_sd',
       stageIndex: 1,
       subIndex: 1,
+      icon: '💡',
       hasChecklist: true,
       itemCount: 15
     },
@@ -56,6 +59,7 @@ module.exports = {
       subId: 'sub_fc',
       stageIndex: 1,
       subIndex: 2,
+      icon: '🪟',
       hasChecklist: true,
       itemCount: 10,
       note: '阳台封闭/换窗，水电后防水前完成'
@@ -66,6 +70,7 @@ module.exports = {
       subId: 'sub_fs',
       stageIndex: 1,
       subIndex: 3,
+      icon: '🚿',
       hasChecklist: true,
       itemCount: 10
     },
@@ -75,6 +80,7 @@ module.exports = {
       subId: 'sub_blg',
       stageIndex: 1,
       subIndex: 4,
+      icon: '🔇',
       hasChecklist: false,
       note: '下水管隔音包管，瓦工贴砖前完成'
     },
@@ -84,6 +90,7 @@ module.exports = {
       subId: 'sub_wg',
       stageIndex: 1,
       subIndex: 5,
+      icon: '🧱',
       hasChecklist: true,
       itemCount: 12
     },
@@ -93,6 +100,7 @@ module.exports = {
       subId: 'sub_cts',
       stageIndex: 1,
       subIndex: 6,
+      icon: '🪨',
       hasChecklist: false,
       note: '瓦工贴砖时同步安装'
     },
@@ -102,6 +110,7 @@ module.exports = {
       subId: 'sub_mf',
       stageIndex: 1,
       subIndex: 7,
+      icon: '✨',
       hasChecklist: false,
       note: '瓦工后木工前，水泥干透后施工'
     },
@@ -113,6 +122,7 @@ module.exports = {
       subId: 'sub_mg',
       stageIndex: 2,
       subIndex: 0,
+      icon: '🪚',
       hasChecklist: true,
       itemCount: 10,
       optional: true,
@@ -124,6 +134,7 @@ module.exports = {
       subId: 'sub_yq',
       stageIndex: 2,
       subIndex: 1,
+      icon: '🖌️',
       hasChecklist: true,
       itemCount: 10
     },
@@ -135,6 +146,7 @@ module.exports = {
       subId: 'sub_cwd',
       stageIndex: 3,
       subIndex: 0,
+      icon: '🔲',
       hasChecklist: false,
       note: '铝扣板/集成吊顶安装'
     },
@@ -144,6 +156,7 @@ module.exports = {
       subId: 'sub_cg',
       stageIndex: 3,
       subIndex: 1,
+      icon: '🗄️',
       hasChecklist: true,
       itemCount: 3,
       note: '从原聚合"安装"拆分'
@@ -154,6 +167,7 @@ module.exports = {
       subId: 'sub_dzg',
       stageIndex: 3,
       subIndex: 2,
+      icon: '🚪',
       hasChecklist: false,
       note: '衣柜/鞋柜/电视柜等定制柜体'
     },
@@ -163,6 +177,7 @@ module.exports = {
       subId: 'sub_men',
       stageIndex: 3,
       subIndex: 3,
+      icon: '🚪',
       hasChecklist: true,
       itemCount: 2,
       note: '从原聚合"安装"拆分'
@@ -173,6 +188,7 @@ module.exports = {
       subId: 'sub_db',
       stageIndex: 3,
       subIndex: 4,
+      icon: '🪵',
       hasChecklist: true,
       itemCount: 2,
       note: '从原聚合"安装"拆分'
@@ -183,6 +199,7 @@ module.exports = {
       subId: 'sub_kg',
       stageIndex: 3,
       subIndex: 5,
+      icon: '🔌',
       hasChecklist: true,
       itemCount: 2,
       note: '从原聚合"安装"拆分'
@@ -193,6 +210,7 @@ module.exports = {
       subId: 'sub_dj',
       stageIndex: 3,
       subIndex: 6,
+      icon: '💡',
       hasChecklist: true,
       itemCount: 1,
       note: '从原聚合"安装"拆分'
@@ -203,6 +221,7 @@ module.exports = {
       subId: 'sub_wy',
       stageIndex: 3,
       subIndex: 7,
+      icon: '🚿',
       hasChecklist: true,
       itemCount: 3,
       note: '从原聚合"安装"拆分'
@@ -213,6 +232,7 @@ module.exports = {
       subId: 'sub_cl',
       stageIndex: 3,
       subIndex: 8,
+      icon: '🪟',
       hasChecklist: true,
       itemCount: 1,
       note: '从原聚合"安装"拆分'
@@ -225,6 +245,7 @@ module.exports = {
       subId: 'sub_bj',
       stageIndex: 4,
       subIndex: 0,
+      icon: '🧹',
       hasChecklist: true,
       itemCount: 5,
       note: '开荒保洁验收，确保入住前全屋清洁到位'
@@ -235,6 +256,7 @@ module.exports = {
       subId: 'sub_tf',
       stageIndex: 4,
       subIndex: 1,
+      icon: '🌬️',
       hasChecklist: true,
       itemCount: 4,
       note: '通风阶段验收，确保室内空气质量达标'
@@ -245,6 +267,7 @@ module.exports = {
       subId: 'sub_rz',
       stageIndex: 4,
       subIndex: 2,
+      icon: '🛋️',
       hasChecklist: true,
       itemCount: 4,
       note: '软装布置验收，确保风格统一和品质达标'
@@ -256,6 +279,7 @@ module.exports = {
       subId: 'sub_p_cc',
       stageIndex: 1,
       subIndex: 0,
+      icon: '🔨',
       hasChecklist: true,
       itemCount: 5,
       partialOnly: true,
@@ -266,6 +290,7 @@ module.exports = {
       subId: 'sub_p_bh',
       stageIndex: 0,
       subIndex: 2,
+      icon: '🛡️',
       hasChecklist: true,
       itemCount: 4,
       partialOnly: true,
@@ -278,6 +303,7 @@ module.exports = {
       subId: 'sub_l_pg',
       stageIndex: 0,
       subIndex: 0,
+      icon: '🔍',
       hasChecklist: true,
       itemCount: 6,
       luxuryOnly: true,
@@ -288,6 +314,7 @@ module.exports = {
       subId: 'sub_l_qm',
       stageIndex: 1,
       subIndex: 0,
+      icon: '🖌️',
       hasChecklist: true,
       itemCount: 5,
       luxuryOnly: true,
@@ -298,6 +325,7 @@ module.exports = {
       subId: 'sub_dj',
       stageIndex: 1,
       subIndex: 1,
+      icon: '💡',
       hasChecklist: true,
       itemCount: 3,
       luxuryOnly: true,
@@ -308,6 +336,7 @@ module.exports = {
       subId: 'sub_wy',
       stageIndex: 1,
       subIndex: 2,
+      icon: '🚿',
       hasChecklist: true,
       itemCount: 4,
       luxuryOnly: true,
@@ -318,6 +347,7 @@ module.exports = {
       subId: 'sub_l_jj',
       stageIndex: 2,
       subIndex: 0,
+      icon: '🪑',
       hasChecklist: true,
       itemCount: 4,
       luxuryOnly: true,
@@ -356,17 +386,7 @@ module.exports = {
 
       var subStatus = statusMap[item.subId] || 'pending';
 
-      if (!item.hasChecklist) {
-        if (subStatus === 'completed') {
-          states[trade] = 'completed_no_data';
-        } else if (subStatus === 'in_progress') {
-          states[trade] = 'available_no_data';
-        } else {
-          states[trade] = 'locked_no_data';
-        }
-        continue;
-      }
-
+      // hasChecklist:false 的工种也参与正常状态计算，用户可添加自定义验收项
       if (subStatus === 'completed') {
         states[trade] = 'completed';
       } else if (subStatus === 'in_progress') {
@@ -459,19 +479,7 @@ module.exports = {
         }
       }
 
-      // 没有验收数据的工种标记为 no_data（显示但不可操作）
-      if (!item.hasChecklist) {
-        if (item.stageIndex < currentStageIndex) {
-          states[trade] = 'completed_no_data';
-        } else if (item.stageIndex === currentStageIndex) {
-          states[trade] = 'available_no_data';
-        } else {
-          states[trade] = 'locked_no_data';
-        }
-        continue;
-      }
-
-      // 有验收数据的工种
+      // 所有工种统一状态计算（hasChecklist:false 的工种也参与，用户可添加自定义验收项）
       if (item.stageIndex < currentStageIndex) {
         states[trade] = 'completed';
       } else if (item.stageIndex === currentStageIndex) {
@@ -531,7 +539,7 @@ module.exports = {
       if (item.luxuryOnly && decorationType !== 'luxury') continue;
       if (decorationType === 'partial' && partialHidden.indexOf(item.trade) !== -1) continue;
       if (decorationType === 'luxury' && luxuryHidden.indexOf(item.trade) !== -1) continue;
-      if (!item.hasChecklist) continue;
+      // hasChecklist:false 的工种也保留（用户可添加自定义验收项）
       result.push(item.trade);
     }
     return result;
@@ -547,5 +555,13 @@ module.exports = {
     var stageNames = ['前期准备', '基础工程', '面子工程', '安装工程', '收尾入住'];
     var stageName = stageNames[info.stageIndex] || '后续阶段';
     return '预计在「' + stageName + '」阶段到达后解锁';
+  },
+
+  /**
+   * 获取某个工种的图标
+   */
+  getTradeIcon: function(trade) {
+    var info = this.getTradeInfo(trade);
+    return info ? info.icon : '🔧';
   }
 };

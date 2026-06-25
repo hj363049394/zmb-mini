@@ -9,10 +9,7 @@ Page({
     trades: [],
     // 每个tab的状态: 'current' | 'available' | 'completed' | 'locked'
     tradeStates: {},
-    tradeIcons: {
-      '封窗': '🪟', '水电': '💡', '防水': '🚿', '瓦工': '🧱',
-      '木工': '🪚', '油漆': '🎨', '安装': '🔧'
-    },
+    tradeIcons: {}, // 从 tradeStageMap 动态生成
     items: [],
     coreItems: [],
     filteredItems: [],
@@ -26,12 +23,7 @@ Page({
     summary: { passed: 0, problem: 0, uncertain: 0, unchecked: 0, checked: 0 },
     totalItems: 0,
     isPrepStage: false,
-    coreSummary: [
-      { trade: '封窗', count: 6 }, { trade: '水电', count: 7 },
-      { trade: '防水', count: 5 }, { trade: '瓦工', count: 6 },
-      { trade: '木工', count: 5 }, { trade: '油漆', count: 5 },
-      { trade: '安装', count: 4 }
-    ],
+    coreSummary: [], // 从 tradeStageMap 动态生成
     // 关联吐槽
     relatedTucaos: [],
     relatedTucaoCount: 0,
@@ -49,8 +41,11 @@ Page({
     var subStageStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
     var isPrepStage = this._isPrepStageFromStatus(subStageStatus);
 
+    // 动态生成 coreSummary（用于前期准备阶段预览）
+    var coreSummary = this._buildCoreSummary(decorationType);
+
     if (isPrepStage) {
-      this.setData({ isPrepStage: true, _lastDecorationType: decorationType });
+      this.setData({ isPrepStage: true, _lastDecorationType: decorationType, coreSummary: coreSummary });
       return;
     }
 
@@ -59,7 +54,7 @@ Page({
     var targetTrade = app.globalData.targetChecklistTrade || options.trade || null;
 
     this.initTradesAndStates(targetTrade);
-    this.setData({ isPrepStage: false });
+    this.setData({ isPrepStage: false, coreSummary: coreSummary });
     this.loadChecklist();
     this.restoreResults();
 
@@ -67,6 +62,25 @@ Page({
     if (app.globalData.targetChecklistTrade) {
       app.globalData.targetChecklistTrade = null;
     }
+  },
+
+  // 动态生成 coreSummary（从 tradeStageMap 读取，移除硬编码）
+  _buildCoreSummary: function(decorationType) {
+    var result = [];
+    var availableTrades = tradeStageMap.getAvailableTrades(decorationType);
+    for (var i = 0; i < availableTrades.length; i++) {
+      var trade = availableTrades[i];
+      var info = tradeStageMap.getTradeInfo(trade);
+      if (info && info.hasChecklist) {
+        result.push({ trade: trade, count: info.itemCount || 0 });
+      }
+    }
+    return result;
+  },
+
+  // 获取工种图标（从 tradeStageMap 读取，移除硬编码 tradeIcons）
+  _getTradeIcon: function(trade) {
+    return tradeStageMap.getTradeIcon(trade);
   },
 
   onShow: function() {
@@ -150,14 +164,16 @@ Page({
     var subStageStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
     var tradeStates = tradeStageMap.getTradeStatesByStatus(subStageStatus, decorationType);
 
-    // 过滤出实际显示的trades（仅含 hasChecklist 的）
+    // 过滤出实际显示的trades（包含 hasChecklist:false 的工种，用户可添加自定义验收项）
     var displayTrades = [];
+    var tradeIcons = {};
     for (var i = 0; i < availableTrades.length; i++) {
       var t = availableTrades[i];
       var state = tradeStates[t];
-      // 显示所有有验收标准的tab（包括locked和completed）
-      if (state && state !== 'hidden' && state.indexOf('no_data') === -1) {
+      // 显示所有非 hidden 的tab（包括locked和completed）
+      if (state && state !== 'hidden') {
         displayTrades.push(t);
+        tradeIcons[t] = tradeStageMap.getTradeIcon(t);
       }
     }
 
@@ -185,6 +201,7 @@ Page({
     this.setData({
       trades: displayTrades,
       tradeStates: tradeStates,
+      tradeIcons: tradeIcons,
       currentTrade: selectedTrade || '水电',
       _lastDecorationType: decorationType
     });
@@ -264,19 +281,22 @@ Page({
   loadChecklist: function() {
     var trade = this.data.currentTrade;
     var data = checklistData[trade];
-    if (!data) return;
-
     var problemPhotos = this.data.problemPhotos;
-    var items = data.items.map(function(item) {
-      var photos = problemPhotos[item.id] || [];
-      return Object.assign({}, item, {
-        photos: photos,
-        canAddPhoto: photos.length < 3,
-        isCustom: false
-      });
-    });
 
-    // 追加自定义验收项
+    // 系统预设验收项（hasChecklist:false 的工种 data 为 undefined，items 为空数组）
+    var items = [];
+    if (data && data.items) {
+      items = data.items.map(function(item) {
+        var photos = problemPhotos[item.id] || [];
+        return Object.assign({}, item, {
+          photos: photos,
+          canAddPhoto: photos.length < 3,
+          isCustom: false
+        });
+      });
+    }
+
+    // 追加自定义验收项（hasChecklist:false 工种也支持）
     var prefix = this.getStorageKeyPrefix();
     var customItemsStr = wx.getStorageSync(prefix + 'checklist_custom_' + trade);
     if (customItemsStr) {
@@ -390,7 +410,7 @@ Page({
 
     // 锁定的tab不允许切换
     var state = this.data.tradeStates[trade];
-    if (state === 'locked' || state === 'locked_no_data') {
+    if (state === 'locked') {
       var hint = tradeStageMap.getLockedHint(trade);
       wx.showToast({ title: hint, icon: 'none', duration: 2000 });
       return;
