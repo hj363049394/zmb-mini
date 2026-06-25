@@ -449,6 +449,9 @@
   border-radius: 16px 16px 0 0;
   padding: 20px 16px;
   padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  max-height: 80vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .share-popup-header {
