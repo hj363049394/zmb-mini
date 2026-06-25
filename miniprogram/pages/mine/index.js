@@ -158,6 +158,21 @@ Page({
     this.setData({ tempAvatarUrl: e.detail.avatarUrl });
   },
 
+  // 从相册/拍照上传头像
+  onChooseAvatarFromAlbum: function () {
+    var that = this;
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      sizeType: ['compressed'],
+      success: function (res) {
+        var tempFilePath = res.tempFiles[0].tempFilePath;
+        that.setData({ tempAvatarUrl: tempFilePath });
+      }
+    });
+  },
+
   onConfirmLogin: function () {
     var that = this;
     var nickName = that.data.inputNickName;

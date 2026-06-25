@@ -42,26 +42,30 @@
 
   <view class="login-mask" wx:if="{{showLoginPanel}}" bindtap="onHideLogin">
     <view class="login-panel" catchtap="onNoop">
-      <view class="login-panel-title">微信授权登录</view>
-      <view class="login-panel-desc">点击下方按钮使用微信头像和昵称</view>
+      <view class="login-panel-title">修改用户信息</view>
+      <view class="login-panel-desc">设置你的头像和昵称</view>
 
-      <!-- 微信官方头像选择组件 -->
+      <!-- 头像设置：支持微信头像或从相册上传 -->
       <view class="avatar-section">
-        <button class="avatar-choose-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+        <view class="avatar-preview-wrap" bindtap="onChooseAvatarFromAlbum">
           <image wx:if="{{tempAvatarUrl}}" class="avatar-preview" src="{{tempAvatarUrl}}" mode="aspectFill"></image>
           <view wx:else class="avatar-placeholder">
             <text class="avatar-placeholder-icon">📷</text>
-            <text class="avatar-placeholder-text">点击使用微信头像</text>
+            <text class="avatar-placeholder-text">点击设置头像</text>
           </view>
-        </button>
+        </view>
+        <view class="avatar-actions">
+          <button class="avatar-action-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">使用微信头像</button>
+          <view class="avatar-action-btn" bindtap="onChooseAvatarFromAlbum">从相册上传</view>
+        </view>
       </view>
 
-      <!-- 微信官方昵称输入组件 -->
+      <!-- 昵称输入 -->
       <view class="nickname-section">
         <input
           class="login-panel-input"
           type="nickname"
-          placeholder="点击使用微信昵称"
+          placeholder="请输入昵称"
           value="{{inputNickName}}"
           bindinput="onInputNickName"
           confirm-type="done"
@@ -69,7 +73,7 @@
         />
       </view>
 
-      <button class="login-panel-btn" bindtap="onConfirmLogin" loading="{{loginLoading}}">{{loginLoading ? '保存中...' : '确认登录'}}</button>
+      <button class="login-panel-btn" bindtap="onConfirmLogin" loading="{{loginLoading}}">{{loginLoading ? '保存中...' : '确认保存'}}</button>
     </view>
   </view>
 
