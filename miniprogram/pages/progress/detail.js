@@ -796,15 +796,25 @@ Page({
     wx.navigateTo({ url: url });
   },
 
-  // 跳转吐槽（暂未开放,友好提示）
+  // 跳转吐槽（通过全局变量传递筛选条件）
+  // tucaoEnabled=false 时显示友好提示，=true 时恢复跳转
   goToTucaoForSub: function() {
-    wx.showModal({
-      title: '装修避坑社区即将上线',
-      content: '「踩坑交流」功能正在升级中，我们正在筹备一个更有温度的装修人互助社区，敬请期待后续版本上线~',
-      showCancel: false,
-      confirmText: '期待中',
-      confirmColor: '#C2410C'
-    });
+    var app = getApp();
+    if (app.globalData.tucaoEnabled) {
+      var stageName = this.data.stageName || '';
+      var subName = this.data.subStage ? this.data.subStage.name : '';
+      // 自定义子阶段不传 subStage，仅按阶段筛选
+      app.globalData.tucaoFilter = {
+        stage: stageName,
+        subStage: this.data.isCustom ? '' : subName
+      };
+      wx.switchTab({ url: '/pages/tucao/index' });
+    } else {
+      app.showFeatureComingSoon(
+        '装修避坑社区即将上线',
+        '「踩坑交流」功能正在升级中，我们正在筹备一个更有温度的装修人互助社区，敬请期待后续版本上线~'
+      );
+    }
   },
 
   // 查询该子阶段相关吐槽数量

@@ -265,14 +265,17 @@ Page({
     wx.navigateTo({ url: "/pages/inspiration/index" });
   },
 
+  // 我的吐槽：tucaoEnabled=false 时显示友好提示，=true 时恢复跳转
   onMyTucao: function () {
-    wx.showModal({
-      title: '装修避坑社区即将上线',
-      content: '「踩坑交流」功能正在升级中，我们正在筹备一个更有温度的装修人互助社区，敬请期待后续版本上线~',
-      showCancel: false,
-      confirmText: '期待中',
-      confirmColor: '#C2410C'
-    });
+    var app = getApp();
+    if (app.globalData.tucaoEnabled) {
+      wx.switchTab({ url: "/pages/tucao/index" });
+    } else {
+      app.showFeatureComingSoon(
+        '装修避坑社区即将上线',
+        '「踩坑交流」功能正在升级中，我们正在筹备一个更有温度的装修人互助社区，敬请期待后续版本上线~'
+      );
+    }
   },
 
   loadTucaoStats: function () {

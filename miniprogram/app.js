@@ -344,12 +344,26 @@ App({
     });
   },
 
+  // 功能未上线统一提示（用于审核期间隐藏的功能入口）
+  showFeatureComingSoon: function (title, content) {
+    wx.showModal({
+      title: title || '功能即将上线',
+      content: content || '该功能正在升级中，敬请期待后续版本上线~',
+      showCancel: false,
+      confirmText: '期待中',
+      confirmColor: '#C2410C'
+    });
+  },
+
   globalData: {
     openid: null,
     isNew: false,
     userInfo: null,
     cloudAvailable: true,
     // 跨页传递吐槽筛选条件：{ stage: '阶段名', subStage: '子阶段名' }
-    tucaoFilter: null
+    tucaoFilter: null,
+    // 吐槽功能开关：审核通过后改为 true 即可恢复所有吐槽入口
+    // 恢复时还需同步修改：app.json 的 tabBar.list、custom-tab-bar/index.js 的 list、mine/index.js 的 selected 索引
+    tucaoEnabled: false
   },
 });

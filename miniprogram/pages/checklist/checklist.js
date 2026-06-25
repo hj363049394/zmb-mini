@@ -513,8 +513,17 @@ Page({
   },
 
   // 跳转到吐槽墙（带阶段筛选）
+  // tucaoEnabled=false 时显示友好提示，=true 时恢复跳转
   goTucaoList: function() {
-    wx.switchTab({ url: '/pages/tucao/index' });
+    var app = getApp();
+    if (app.globalData.tucaoEnabled) {
+      wx.switchTab({ url: '/pages/tucao/index' });
+    } else {
+      app.showFeatureComingSoon(
+        '装修避坑社区即将上线',
+        '「踩坑交流」功能正在升级中，我们正在筹备一个更有温度的装修人互助社区，敬请期待后续版本上线~'
+      );
+    }
   },
 
   checkItem: function(e) {
