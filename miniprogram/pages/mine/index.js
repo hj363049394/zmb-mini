@@ -32,7 +32,7 @@ Page({
   onShow: function () {
     // 同步自定义 TabBar 选中态
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 4 });
+      this.getTabBar().setData({ selected: 3 });
     }
     this.loadLocalProfile();
     this.loadCloudProfile();
@@ -266,7 +266,13 @@ Page({
   },
 
   onMyTucao: function () {
-    wx.switchTab({ url: "/pages/tucao/index" });
+    wx.showModal({
+      title: '装修避坑社区即将上线',
+      content: '「踩坑交流」功能正在升级中，我们正在筹备一个更有温度的装修人互助社区，敬请期待后续版本上线~',
+      showCancel: false,
+      confirmText: '期待中',
+      confirmColor: '#C2410C'
+    });
   },
 
   loadTucaoStats: function () {

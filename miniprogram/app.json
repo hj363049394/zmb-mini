@@ -81,12 +81,6 @@
         "selectedIconPath": "images/icons/bookkeeping-active.png"
       },
       {
-        "pagePath": "pages/tucao/index",
-        "text": "吐槽",
-        "iconPath": "images/icons/tucao.png",
-        "selectedIconPath": "images/icons/tucao-active.png"
-      },
-      {
         "pagePath": "pages/mine/index",
         "text": "我的",
         "iconPath": "images/icons/mine.png",

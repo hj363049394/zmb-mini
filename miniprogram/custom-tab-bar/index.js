@@ -23,12 +23,6 @@ Component({
         iconActivePath: '/images/tabbar/bookkeeping-active.svg'
       },
       {
-        pagePath: '/pages/tucao/index',
-        text: '吐槽',
-        iconPath: '/images/tabbar/tucao.svg',
-        iconActivePath: '/images/tabbar/tucao-active.svg'
-      },
-      {
         pagePath: '/pages/mine/index',
         text: '我的',
         iconPath: '/images/tabbar/mine.svg',
