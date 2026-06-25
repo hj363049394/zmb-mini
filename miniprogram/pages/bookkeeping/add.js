@@ -96,6 +96,10 @@ Page({
     });
   },
 
+  onUnload: function () {
+    this._isUnloaded = true;
+  },
+
   onAmountInput: function (e) {
     this.setData({ amount: e.detail.value });
   },
@@ -255,6 +259,7 @@ Page({
         images: recordData.images,
         sfItemId: recordData.sfItemId || ''
       }).then(function (res) {
+        if (self._isUnloaded) return;
         if (res.code === 0) {
           // 同步保存到本地存储（用于软装清单花费聚合）
           self.saveToLocal(recordData);
@@ -262,6 +267,7 @@ Page({
           setTimeout(function () { wx.navigateBack(); }, 1500);
         }
       }).catch(function () {
+        if (self._isUnloaded) return;
         self.saveToLocal(recordData);
       });
     } else {

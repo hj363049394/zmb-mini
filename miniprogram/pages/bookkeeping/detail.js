@@ -39,6 +39,10 @@ Page({
     this.setData({ stageList: stageList });
   },
 
+  onUnload: function () {
+    this._isUnloaded = true;
+  },
+
   // 加载记录数据
   loadRecord: function (id) {
     var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
@@ -80,6 +84,7 @@ Page({
       openid: app.globalData.openid,
       recordId: id
     }).then(function (res) {
+      if (self._isUnloaded) return;
       if (res.code === 0 && res.data) {
         var record = res.data;
         if (record.created_at) {

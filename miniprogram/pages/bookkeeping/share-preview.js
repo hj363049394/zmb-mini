@@ -13,6 +13,10 @@ Page({
     }
   },
 
+  onUnload: function () {
+    this._isUnloaded = true;
+  },
+
   goBack: function () {
     wx.navigateBack();
   },

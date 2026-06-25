@@ -20,6 +20,10 @@ Page({
     this.loadRecords();
   },
 
+  onUnload: function () {
+    this._isUnloaded = true;
+  },
+
   loadRecords: function () {
     var app = getApp();
     var openid = app.globalData.openid;
@@ -41,6 +45,7 @@ Page({
     // Then load cloud records
     if (openid && app.globalData.cloudAvailable !== false) {
       app.callCloudFunction('bookkeeping', { type: 'list', openid: openid, page: 1, page_size: 200 }).then(function (res) {
+        if (self._isUnloaded) return;
         if (res.code === 0) {
           var cloudRecords = self.formatRecords(res.list);
           self.applyFilter(cloudRecords, stageOptions);
