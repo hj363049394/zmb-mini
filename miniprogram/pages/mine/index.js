@@ -153,11 +153,6 @@ Page({
     this.setData({ inputNickName: e.detail.value });
   },
 
-  // 微信官方头像选择回调
-  onChooseAvatar: function (e) {
-    this.setData({ tempAvatarUrl: e.detail.avatarUrl });
-  },
-
   // 从相册/拍照上传头像
   onChooseAvatarFromAlbum: function () {
     var that = this;

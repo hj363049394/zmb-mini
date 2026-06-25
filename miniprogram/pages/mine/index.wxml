@@ -45,7 +45,7 @@
       <view class="login-panel-title">修改用户信息</view>
       <view class="login-panel-desc">设置你的头像和昵称</view>
 
-      <!-- 头像设置：支持微信头像或从相册上传 -->
+      <!-- 头像设置：支持从相册/拍照上传 -->
       <view class="avatar-section">
         <view class="avatar-preview-wrap" bindtap="onChooseAvatarFromAlbum">
           <image wx:if="{{tempAvatarUrl}}" class="avatar-preview" src="{{tempAvatarUrl}}" mode="aspectFill"></image>
@@ -53,10 +53,6 @@
             <text class="avatar-placeholder-icon">📷</text>
             <text class="avatar-placeholder-text">点击设置头像</text>
           </view>
-        </view>
-        <view class="avatar-actions">
-          <button class="avatar-action-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">使用微信头像</button>
-          <view class="avatar-action-btn" bindtap="onChooseAvatarFromAlbum">从相册上传</view>
         </view>
       </view>
 

@@ -185,30 +185,6 @@
   overflow: hidden;
 }
 
-.avatar-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.avatar-action-btn {
-  font-size: 12px;
-  color: #C2410C;
-  background: #FFF7ED;
-  border: 1px solid #FED7AA;
-  border-radius: 14px;
-  padding: 5px 12px;
-  line-height: 1.5;
-  margin: 0;
-}
-
-.avatar-action-btn::after {
-  border: none;
-}
-
-.avatar-action-btn:active {
-  background: #FFEDD5;
-}
-
 .avatar-preview {
   width: 80px;
   height: 80px;
