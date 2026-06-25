@@ -40,20 +40,19 @@ Component({
     switchTab: function (e) {
       var data = e.currentTarget.dataset;
       var url = data.path;
-      // 防抖：避免快速连续点击导致路由冲突(routeDone with webviewId not found)
+      // 防抖：避免快速连续点击导致路由冲突(routeDone with webviewId not found / adapter page not exists)
       if (this._switching) return;
       // 已在当前页则不重复跳转
       if (this.data.selected === data.index) return;
       this._switching = true;
       var self = this;
+      // 立即更新选中态，避免视觉延迟
+      self.setData({ selected: data.index });
       wx.switchTab({
         url: url,
-        success: function () {
-          self.setData({ selected: data.index });
-        },
         complete: function () {
-          // 短延时后释放锁，防止误锁
-          setTimeout(function () { self._switching = false; }, 300);
+          // 延长锁释放时间到 600ms，确保目标页面完成 onLoad/onShow 创建流程
+          setTimeout(function () { self._switching = false; }, 600);
         }
       });
     }

@@ -33,7 +33,10 @@ Page({
   onLoad: function() {
     var type = wx.getStorageSync('decoration_type');
     if (!type) {
-      wx.redirectTo({ url: '/pages/type-select/index' });
+      // 延迟重定向，避免在页面创建过程中同步发起路由导致 adapter page not exists 错误
+      setTimeout(function() {
+        wx.redirectTo({ url: '/pages/type-select/index' });
+      }, 0);
       return;
     }
     this.initProgress(type);
