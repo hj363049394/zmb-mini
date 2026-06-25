@@ -1411,6 +1411,30 @@ body {
       <!-- ===== PAGE 2: Progress - Construction ===== -->
       <div class="page" id="page-2">
         <div style="padding:20px;">
+          <!-- 总进度条（V1.8：条形进度条+阶段节点，替换原圆形进度环） -->
+          <div style="margin-bottom:16px;">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;">
+              <span style="font-size:12px;font-weight:600;color:#78716C;letter-spacing:0.5px;">总进度</span>
+              <span style="font-size:22px;font-weight:800;color:#C2410C;line-height:1;letter-spacing:-0.5px;">45%</span>
+            </div>
+            <div style="position:relative;width:100%;height:10px;background:#EDE8E2;border-radius:6px;">
+              <div style="position:absolute;left:0;top:0;height:100%;width:45%;background:linear-gradient(90deg,#C2410C,#EA580C);border-radius:6px;"></div>
+              <!-- 阶段节点 -->
+              <div style="position:absolute;top:50%;left:0%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#4D7C0F;border:2px solid #4D7C0F;box-sizing:border-box;"></div>
+              <div style="position:absolute;top:50%;left:22%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#C2410C;border:2px solid #C2410C;box-shadow:0 0 0 3px rgba(194,65,12,0.15);box-sizing:border-box;"></div>
+              <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#FFFDF9;border:2px solid #A8A29E;box-sizing:border-box;"></div>
+              <div style="position:absolute;top:50%;left:75%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#FFFDF9;border:2px solid #A8A29E;box-sizing:border-box;"></div>
+              <div style="position:absolute;top:50%;left:100%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#FFFDF9;border:2px solid #A8A29E;box-sizing:border-box;"></div>
+            </div>
+            <div style="position:relative;height:16px;margin-top:8px;padding:0 4px;">
+              <span style="position:absolute;left:0;top:0;font-size:9px;color:#4D7C0F;font-weight:600;white-space:nowrap;">前期准备</span>
+              <span style="position:absolute;left:22%;top:0;transform:translateX(-50%);font-size:9px;color:#C2410C;font-weight:700;white-space:nowrap;">基础工程</span>
+              <span style="position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:9px;color:#A8A29E;font-weight:500;white-space:nowrap;">面子工程</span>
+              <span style="position:absolute;left:75%;top:0;transform:translateX(-50%);font-size:9px;color:#A8A29E;font-weight:500;white-space:nowrap;">安装工程</span>
+              <span style="position:absolute;left:100%;top:0;transform:translateX(-100%);font-size:9px;color:#A8A29E;font-weight:500;white-space:nowrap;">收尾入住</span>
+            </div>
+          </div>
+
           <!-- Hero Card -->
           <div class="hero-card orange-grad" style="margin-bottom:16px;">
             <div class="stage-tag">
@@ -2267,25 +2291,27 @@ body {
         <div style="padding:20px;position:relative;min-height:100%;">
           <h2 style="font-size:22px;font-weight:700;margin-bottom:16px;">记账</h2>
 
-          <!-- Budget Summary Card -->
-          <div class="card" style="margin-bottom:20px;background:linear-gradient(135deg,#1E40AF,#3B82F6);color:white;">
-            <div style="font-size:13px;opacity:0.8;margin-bottom:8px;">花费汇总</div>
-            <div style="font-size:32px;font-weight:800;margin-bottom:12px;">¥86,420</div>
-            <div style="display:flex;gap:0;background:rgba(255,255,255,0.15);border-radius:10px;padding:12px 0;">
+          <!-- Budget Summary Card（压缩版 ~150px） -->
+          <div class="card" style="margin-bottom:20px;background:linear-gradient(135deg,#1E40AF,#3B82F6);color:white;padding:14px 18px;">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px;">
+              <span style="font-size:12px;opacity:0.8;">花费汇总</span>
+              <span style="font-size:24px;font-weight:800;letter-spacing:-0.5px;">¥86,420</span>
+            </div>
+            <div style="display:flex;gap:0;background:rgba(255,255,255,0.15);border-radius:8px;padding:8px 0;">
               <div style="flex:1;text-align:center;border-right:1px solid rgba(255,255,255,0.2);">
-                <div style="font-size:11px;opacity:0.7;">总预算</div>
-                <div style="font-size:16px;font-weight:700;">¥20万</div>
+                <div style="font-size:10px;opacity:0.7;">总预算</div>
+                <div style="font-size:14px;font-weight:700;">¥20万</div>
               </div>
               <div style="flex:1;text-align:center;border-right:1px solid rgba(255,255,255,0.2);">
-                <div style="font-size:11px;opacity:0.7;">已花费</div>
-                <div style="font-size:16px;font-weight:700;">¥8.6万</div>
+                <div style="font-size:10px;opacity:0.7;">已花费</div>
+                <div style="font-size:14px;font-weight:700;">¥8.6万</div>
               </div>
               <div style="flex:1;text-align:center;">
-                <div style="font-size:11px;opacity:0.7;">剩余</div>
-                <div style="font-size:16px;font-weight:700;">¥11.4万</div>
+                <div style="font-size:10px;opacity:0.7;">剩余</div>
+                <div style="font-size:14px;font-weight:700;">¥11.4万</div>
               </div>
             </div>
-            <div style="display:flex;gap:24px;margin-top:10px;font-size:12px;opacity:0.8;">
+            <div style="display:flex;gap:20px;margin-top:6px;font-size:11px;opacity:0.8;">
               <span>今日 ¥1,280</span>
               <span>本月 ¥12,650</span>
             </div>
