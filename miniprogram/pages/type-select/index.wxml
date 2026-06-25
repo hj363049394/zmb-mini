@@ -1,6 +1,6 @@
 <view class="container">
-  <!-- 步骤1：选择装修类型 -->
-  <view wx:if="{{step === 1}}" class="step1">
+  <!-- 选择装修类型（单步流程，选完直接进入进度页前期准备阶段） -->
+  <view class="step1">
     <!-- 顶部留白 + 杂志式标题区 -->
     <view class="hero">
       <view class="hero-eyebrow">
@@ -39,78 +39,11 @@
       </view>
     </view>
 
-    <!-- 底部下一步按钮 -->
+    <!-- 底部开始按钮 -->
     <view class="footer" wx:if="{{selectedType}}">
-      <view class="btn-next" bindtap="goToStep2">
-        <text class="btn-next-text">下一步</text>
+      <view class="btn-next" bindtap="confirmAndStart">
+        <text class="btn-next-text">开始使用</text>
         <text class="btn-next-arrow">→</text>
-      </view>
-    </view>
-  </view>
-
-  <!-- 步骤2：选择当前阶段 -->
-  <view wx:if="{{step === 2}}" class="step2">
-    <!-- 顶部导航 -->
-    <view class="step2-header">
-      <view class="back-btn" bindtap="goToStep1">
-        <text class="back-arrow">←</text>
-      </view>
-      <view class="selected-type-pill">
-        <text class="selected-type-text">{{selectedTypeName}}</text>
-      </view>
-    </view>
-
-    <!-- 标题 -->
-    <view class="step2-title">
-      <text class="step2-title-text">进行到\n哪一步了？</text>
-      <text class="step2-title-sub">选一个最接近你当前进度的阶段</text>
-    </view>
-
-    <!-- 阶段卡片列表 -->
-    <view class="stage-list">
-      <view
-        class="stage-card {{selectedStageIndex === index ? 'stage-selected' : ''}}"
-        wx:for="{{stages}}"
-        wx:key="id"
-        data-index="{{index}}"
-        bindtap="selectStage"
-        style="animation-delay: {{index * 0.06}}s;"
-      >
-        <!-- 阶段主信息 -->
-        <view class="stage-main">
-          <view class="stage-num">{{index < 9 ? '0' : ''}}{{index + 1}}</view>
-          <view class="stage-info">
-            <text class="stage-name">{{item.name}}</text>
-            <text class="stage-desc">{{item.sub_stages_summary}}</text>
-          </view>
-          <text class="stage-arrow {{expandedStageIndex === index ? 'expanded' : ''}}">›</text>
-        </view>
-
-        <!-- 子阶段列表（展开时显示） -->
-        <view class="sub-stage-list" wx:if="{{expandedStageIndex === index}}">
-          <view
-            class="sub-stage-item {{selectedSubIndex === subIdx ? 'sub-selected' : ''}} {{sub.optional ? 'sub-optional' : ''}}"
-            wx:for="{{item.sub_stages}}"
-            wx:for-item="sub"
-            wx:for-index="subIdx"
-            wx:key="id"
-            data-sub-index="{{subIdx}}"
-            catchtap="selectSubStage"
-          >
-            <view class="sub-dot {{selectedSubIndex === subIdx ? 'sub-dot-active' : ''}}"></view>
-            <text class="sub-name">{{sub.name}}</text>
-            <text class="sub-optional-tag" wx:if="{{sub.optional}}">可选</text>
-          </view>
-        </view>
-      </view>
-    </view>
-
-    <!-- 底部提示和按钮 -->
-    <view class="step2-footer">
-      <text class="step2-hint">还没开始？选「前期准备」就行</text>
-      <view class="btn-start" bindtap="confirmAndStart">
-        <text class="btn-start-text">开始使用</text>
-        <text class="btn-start-arrow">→</text>
       </view>
     </view>
   </view>

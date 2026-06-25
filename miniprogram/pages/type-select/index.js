@@ -2,15 +2,10 @@ var stagesData = require('../../data/stages.js');
 
 Page({
   data: {
-    step: 1, // 1=选择类型, 2=选择阶段
     types: [],
     selectedType: '',
     selectedTypeName: '',
-    selectedTypeIcon: '',
-    stages: [],
-    selectedStageIndex: -1,
-    selectedSubIndex: -1,
-    expandedStageIndex: -1
+    selectedTypeIcon: ''
   },
 
   onLoad: function () {
@@ -31,7 +26,7 @@ Page({
     });
   },
 
-  // 步骤1：选择类型
+  // 选择类型
   selectType: function (e) {
     var type = e.currentTarget.dataset.type;
     var typeItem = stagesData.types.find(function (t) { return t.id === type; });
@@ -42,8 +37,10 @@ Page({
     });
   },
 
-  // 进入步骤2
-  goToStep2: function () {
+  // 确认选择，进入进度首页
+  // V1.9：移除原步骤2（选阶段），选完类型直接进入进度页前期准备阶段
+  // 新用户不设置 progress_start_date，由前期准备页的"开始施工"或"我已开工，快速设置进度"触发
+  confirmAndStart: function () {
     if (!this.data.selectedType) {
       wx.showToast({
         title: '请先选择装修类型',
@@ -51,82 +48,14 @@ Page({
       });
       return;
     }
-    var stages = stagesData.getStages(this.data.selectedType);
-    // 为每个阶段生成子阶段摘要
-    stages = stages.map(function (stage) {
-      var names = stage.sub_stages.map(function (sub) { return sub.name; });
-      return Object.assign({}, stage, {
-        sub_stages_summary: names.join('/')
-      });
-    });
-    this.setData({
-      step: 2,
-      stages: stages,
-      selectedStageIndex: -1,
-      selectedSubIndex: -1,
-      expandedStageIndex: -1
-    });
-  },
-
-  // 返回步骤1
-  goToStep1: function () {
-    this.setData({ step: 1 });
-  },
-
-  // 选择阶段
-  selectStage: function (e) {
-    var index = e.currentTarget.dataset.index;
-    var stages = this.data.stages;
-    var stage = stages[index];
-
-    // 找到第一个非可选的子阶段作为默认选中
-    var defaultSubIndex = 0;
-    for (var i = 0; i < stage.sub_stages.length; i++) {
-      if (!stage.sub_stages[i].optional) {
-        defaultSubIndex = i;
-        break;
-      }
-    }
-
-    this.setData({
-      selectedStageIndex: index,
-      expandedStageIndex: index,
-      selectedSubIndex: defaultSubIndex
-    });
-  },
-
-  // 选择子阶段
-  selectSubStage: function (e) {
-    var subIndex = e.currentTarget.dataset.subIndex;
-    this.setData({ selectedSubIndex: subIndex });
-  },
-
-  // 确认选择，进入进度首页
-  confirmAndStart: function () {
-    if (this.data.selectedStageIndex < 0) {
-      wx.showToast({
-        title: '请选择当前阶段',
-        icon: 'none'
-      });
-      return;
-    }
 
     var type = this.data.selectedType;
-    var stageIndex = this.data.selectedStageIndex;
-    var subIndex = this.data.selectedSubIndex;
 
-    // 保存到本地存储
+    // 只保存装修类型，不设置 currentStageIndex/currentSubIndex/progress_start_date
     wx.setStorageSync('decoration_type', type);
-    wx.setStorageSync('currentStageIndex', stageIndex);
-    wx.setStorageSync('currentSubIndex', subIndex);
-    wx.setStorageSync('progress_start_date', new Date().toISOString().split('T')[0]);
     getApp().pushAllToCloud();
 
-    // 同步到云端
-    var app = getApp();
-    app.syncProgressToCloud();
-
-    // 跳转进度首页
+    // 跳转进度首页（新用户进入前期准备阶段，可看到"我已开工，快速设置进度"入口）
     wx.reLaunch({
       url: '/pages/progress/index'
     });
