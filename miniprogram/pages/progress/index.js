@@ -495,6 +495,15 @@ Page({
       }
     }
 
+    // 前期准备阶段的子阶段全部标记为已完成（用户已开工说明前期准备已做完）
+    // 这样进度页施工阶段视图的时间线中，前期准备阶段会显示为"已完成"而非"待开始"
+    var prepStage = stages.find(function(s) { return s.id === 'stage_1'; });
+    if (prepStage) {
+      for (var pi = 0; pi < prepStage.sub_stages.length; pi++) {
+        statusMap[prepStage.sub_stages[pi].id] = 'completed';
+      }
+    }
+
     // 保存子阶段状态
     var prefix = this._getPrefix(type);
     wx.setStorageSync(prefix + 'subStageStatus', statusMap);
@@ -503,7 +512,7 @@ Page({
     var startDate = d.quickStartDate || new Date().toISOString().split('T')[0];
     wx.setStorageSync('progress_start_date', startDate);
 
-    // 前期准备 3 项全部标记为已完成（用户已开工说明准备已做完）
+    // 前期准备详情页的勾选项也全部标记为已完成（与子阶段状态保持一致）
     var prepItemIds = [];
     var prepSubKeys = ['sub_yf', 'sub_sj', 'sub_wyb'];
     for (var p = 0; p < prepSubKeys.length; p++) {
