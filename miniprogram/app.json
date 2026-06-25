@@ -10,6 +10,7 @@
     "pages/mine/index",
     "pages/type-select/index",
     "pages/progress/detail",
+    "pages/progress/add-sub",
     "pages/checklist/result",
     "pages/inspiration/index",
     "pages/inspiration/add",

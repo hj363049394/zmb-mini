@@ -116,7 +116,7 @@ Page({
   },
 
   initProgress: function(type) {
-    var stages = stagesData.getStages(type);
+    var stages = stagesData.getStages(type, true);  // 包含自定义子阶段
     var typeItem = stagesData.types.find(function(t) { return t.id === type; });
 
     // 迁移或加载状态数据
@@ -163,7 +163,8 @@ Page({
           name: sub.name,
           icon: sub.icon || '',
           status: s,
-          isOptional: sub.isOptional || false
+          isOptional: sub.isOptional || false,
+          isCustom: sub.custom === true
         };
       });
 
@@ -306,5 +307,11 @@ Page({
 
   changeType: function() {
     wx.navigateTo({ url: '/pages/type-select/index' });
+  },
+
+  // 添加自定义子阶段
+  goToAddSub: function(e) {
+    var stageId = e.currentTarget.dataset.stageId;
+    wx.navigateTo({ url: '/pages/progress/add-sub?stageId=' + stageId });
   }
 });

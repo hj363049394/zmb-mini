@@ -207,6 +207,7 @@
           <text class="hero-icon">{{subStage.icon}}</text>
         </view>
         <view class="hero-name">{{subStage.name}}</view>
+        <text class="hero-custom-badge" wx:if="{{isCustom}}">自定义</text>
         <view class="hero-day" wx:if="{{status === 'in_progress'}}">第 {{dayCount}} 天</view>
       </view>
       <view class="hero-meta">
@@ -355,6 +356,13 @@
       <button class="btn-secondary" bindtap="goToBookkeepingForSub">💰  记一笔</button>
       <text class="cancel-link" wx:if="{{status === 'in_progress'}}" bindtap="onCancelSubStage">取消开始，回到待开始</text>
       <text class="revert-link" wx:if="{{status === 'completed'}}" bindtap="onRevertToPending">回退到待开始</text>
+
+      <!-- 自定义子阶段：编辑内容 / 编辑信息 / 删除 -->
+      <view class="custom-sub-actions" wx:if="{{isCustom}}">
+        <view class="custom-sub-btn" bindtap="openContentEditor">编辑内容</view>
+        <view class="custom-sub-btn" bindtap="editSubInfo">编辑信息</view>
+        <view class="custom-sub-btn custom-sub-delete" bindtap="deleteCustomSub">删除</view>
+      </view>
     </view>
   </block>
 
@@ -399,6 +407,38 @@
       <view class="popup-actions" catchtap="stopPropagation">
         <button class="popup-btn cancel" bindtap="closeSfPopup">取消</button>
         <button class="popup-btn confirm {{!sfPopupCanConfirm ? 'disabled' : ''}}" bindtap="confirmSfItem">确认添加</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- ========== 自定义子阶段内容编辑弹窗 ========== -->
+  <view class="content-editor-mask" wx:if="{{showContentEditor}}" bindtap="closeContentEditor">
+    <view class="content-editor-card" catchtap="stopPropagation">
+      <view class="content-editor-header">
+        <text class="content-editor-title">编辑内容</text>
+        <text class="content-editor-close" bindtap="closeContentEditor">✕</text>
+      </view>
+      <scroll-view scroll-y class="content-editor-body">
+        <view class="content-editor-section">
+          <text class="content-editor-label">该做什么（每行一条）</text>
+          <textarea class="content-editor-textarea" placeholder="输入施工要点，每行一条" value="{{editWhatToDo}}" bindinput="onEditWhatToDo" maxlength="-1" auto-height></textarea>
+        </view>
+        <view class="content-editor-section">
+          <text class="content-editor-label">怎么验收（每行一条）</text>
+          <textarea class="content-editor-textarea" placeholder="输入验收标准，每行一条" value="{{editHowToCheck}}" bindinput="onEditHowToCheck" maxlength="-1" auto-height></textarea>
+        </view>
+        <view class="content-editor-section">
+          <text class="content-editor-label">下一步准备（每行一条）</text>
+          <textarea class="content-editor-textarea" placeholder="输入后续准备事项，每行一条" value="{{editNextPrepare}}" bindinput="onEditNextPrepare" maxlength="-1" auto-height></textarea>
+        </view>
+        <view class="content-editor-section">
+          <text class="content-editor-label">工种名称</text>
+          <input class="content-editor-input" placeholder="如：水电、瓦工、木工" value="{{editTrade}}" bindinput="onEditTrade" maxlength="10" />
+        </view>
+      </scroll-view>
+      <view class="content-editor-actions">
+        <button class="content-editor-btn cancel" bindtap="closeContentEditor">取消</button>
+        <button class="content-editor-btn confirm" bindtap="saveContent">保存</button>
       </view>
     </view>
   </view>

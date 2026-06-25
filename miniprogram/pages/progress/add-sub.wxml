@@ -1,0 +1,68 @@
+<view class="page">
+  <!-- 阶段选择 -->
+  <view class="section">
+    <view class="section-title">归属阶段</view>
+    <view class="stage-options">
+      <view
+        class="stage-option {{selectedStageId === item.id ? 'active' : ''}}"
+        wx:for="{{stages}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onSelectStage"
+      >
+        <text class="stage-option-icon">{{item.icon}}</text>
+        <text class="stage-option-name">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 名称输入 -->
+  <view class="section">
+    <view class="section-title">子阶段名称</view>
+    <input
+      class="name-input"
+      placeholder="如：地暖、新风、智能家居布线"
+      placeholder-class="name-placeholder"
+      value="{{name}}"
+      bindinput="onNameInput"
+      maxlength="12"
+    />
+  </view>
+
+  <!-- 图标选择 -->
+  <view class="section">
+    <view class="section-title">选择图标</view>
+    <view class="icon-grid">
+      <view
+        class="icon-item {{selectedIcon === item ? 'active' : ''}}"
+        wx:for="{{presetIcons}}"
+        wx:key="*this"
+        data-icon="{{item}}"
+        bindtap="onSelectIcon"
+      >
+        <text class="icon-emoji">{{item}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 是否可选 -->
+  <view class="section">
+    <view class="optional-row" bindtap="onToggleOptional">
+      <view class="optional-left">
+        <text class="optional-label">标记为可选</text>
+        <text class="optional-desc">非必做项目，不影响整体进度推进</text>
+      </view>
+      <view class="toggle {{optional ? 'on' : ''}}">
+        <view class="toggle-dot"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部操作 -->
+  <view class="footer">
+    <view class="btn-delete" wx:if="{{mode === 'edit'}}" bindtap="onDelete">删除此子阶段</view>
+    <view class="btn-save {{canSave ? '' : 'disabled'}}" bindtap="onSave">
+      {{mode === 'edit' ? '保存修改' : '添加子阶段'}}
+    </view>
+  </view>
+</view>

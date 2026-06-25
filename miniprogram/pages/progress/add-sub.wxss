@@ -1,0 +1,215 @@
+.page {
+  min-height: 100vh;
+  background: #F9F7F4;
+  padding: 24rpx 32rpx calc(140rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.section {
+  margin-bottom: 40rpx;
+}
+
+.section-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #78716C;
+  margin-bottom: 20rpx;
+  letter-spacing: 1rpx;
+}
+
+/* 阶段选择 */
+.stage-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.stage-option {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 28rpx;
+  background: #FFFDF9;
+  border: 2rpx solid #E7E5E4;
+  border-radius: 14rpx;
+  transition: all 0.2s ease;
+}
+
+.stage-option.active {
+  border-color: #C2410C;
+  background: #FFF7ED;
+}
+
+.stage-option-icon {
+  font-size: 32rpx;
+  margin-right: 10rpx;
+}
+
+.stage-option-name {
+  font-size: 28rpx;
+  color: #1C1917;
+  font-weight: 500;
+}
+
+.stage-option.active .stage-option-name {
+  color: #C2410C;
+}
+
+/* 名称输入 */
+.name-input {
+  width: 100%;
+  height: 88rpx;
+  background: #FFFDF9;
+  border: 2rpx solid #E7E5E4;
+  border-radius: 14rpx;
+  padding: 0 28rpx;
+  font-size: 30rpx;
+  color: #1C1917;
+  box-sizing: border-box;
+}
+
+.name-input:focus {
+  border-color: #C2410C;
+}
+
+.name-placeholder {
+  color: #A8A29E;
+  font-size: 28rpx;
+}
+
+/* 图标网格 */
+.icon-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.icon-item {
+  width: 80rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFFDF9;
+  border: 2rpx solid #E7E5E4;
+  border-radius: 14rpx;
+  transition: all 0.15s ease;
+}
+
+.icon-item.active {
+  border-color: #C2410C;
+  background: #FFF7ED;
+  transform: scale(1.08);
+}
+
+.icon-emoji {
+  font-size: 40rpx;
+}
+
+/* 可选开关 */
+.optional-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #FFFDF9;
+  border: 2rpx solid #E7E5E4;
+  border-radius: 14rpx;
+  padding: 24rpx 28rpx;
+}
+
+.optional-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.optional-label {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #1C1917;
+  margin-bottom: 4rpx;
+}
+
+.optional-desc {
+  font-size: 22rpx;
+  color: #A8A29E;
+}
+
+.toggle {
+  width: 80rpx;
+  height: 44rpx;
+  background: #D6D3D1;
+  border-radius: 22rpx;
+  position: relative;
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+
+.toggle.on {
+  background: #C2410C;
+}
+
+.toggle-dot {
+  width: 36rpx;
+  height: 36rpx;
+  background: #fff;
+  border-radius: 50%;
+  position: absolute;
+  top: 4rpx;
+  left: 4rpx;
+  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.15);
+  transition: left 0.2s ease;
+}
+
+.toggle.on .toggle-dot {
+  left: 40rpx;
+}
+
+/* 底部操作 */
+.footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom));
+  background: rgba(249, 247, 244, 0.95);
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.btn-save {
+  height: 88rpx;
+  line-height: 88rpx;
+  text-align: center;
+  background: #C2410C;
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: 600;
+  border-radius: 16rpx;
+  letter-spacing: 1rpx;
+}
+
+.btn-save.disabled {
+  background: #D6D3D1;
+  color: #A8A29E;
+}
+
+.btn-save:active {
+  background: #9A3412;
+}
+
+.btn-delete {
+  height: 72rpx;
+  line-height: 72rpx;
+  text-align: center;
+  background: #FEF2F2;
+  color: #EF4444;
+  font-size: 28rpx;
+  font-weight: 500;
+  border-radius: 14rpx;
+  border: 1rpx solid #FECACA;
+}
+
+.btn-delete:active {
+  background: #FEE2E2;
+}

@@ -115,6 +115,17 @@ page {
   min-width: 0;
 }
 
+.hero-custom-badge {
+  font-size: 10px;
+  color: #FDE68A;
+  background: rgba(255, 255, 255, 0.2);
+  border: 0.5px solid rgba(253, 230, 138, 0.4);
+  border-radius: 4px;
+  padding: 2px 6px;
+  flex-shrink: 0;
+  margin-right: 4px;
+}
+
 .hero-meta {
   display: flex;
   align-items: center;
@@ -1275,4 +1286,157 @@ page {
   background: linear-gradient(135deg, #D1D5DB, #E5E7EB);
   box-shadow: none;
   color: #fff;
+}
+
+/* ===== 自定义子阶段操作按钮 ===== */
+.custom-sub-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 0.5px dashed #E7E5E4;
+}
+
+.custom-sub-btn {
+  flex: 1;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: #C2410C;
+  background: #FFF7ED;
+  border: 1px solid #FDBA74;
+  border-radius: 8px;
+  padding: 8px 0;
+}
+
+.custom-sub-btn:active {
+  opacity: 0.7;
+}
+
+.custom-sub-delete {
+  color: #EF4444;
+  background: #FEF2F2;
+  border-color: #FECACA;
+}
+
+/* ===== 内容编辑弹窗 ===== */
+.content-editor-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+}
+
+.content-editor-card {
+  width: 100%;
+  background: #F9F7F4;
+  border-radius: 20px 20px 0 0;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.content-editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 20px 12px;
+  border-bottom: 0.5px solid #E7E5E4;
+}
+
+.content-editor-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1C1917;
+}
+
+.content-editor-close {
+  font-size: 18px;
+  color: #A8A29E;
+  padding: 4px 8px;
+}
+
+.content-editor-body {
+  flex: 1;
+  padding: 16px 20px;
+  max-height: 55vh;
+}
+
+.content-editor-section {
+  margin-bottom: 18px;
+}
+
+.content-editor-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #57534E;
+  margin-bottom: 8px;
+}
+
+.content-editor-textarea {
+  width: 100%;
+  min-height: 80px;
+  background: #FFFDF9;
+  border: 1px solid #E7E5E4;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: #1C1917;
+  line-height: 1.6;
+  box-sizing: border-box;
+}
+
+.content-editor-input {
+  width: 100%;
+  height: 44px;
+  background: #FFFDF9;
+  border: 1px solid #E7E5E4;
+  border-radius: 10px;
+  padding: 0 14px;
+  font-size: 14px;
+  color: #1C1917;
+  box-sizing: border-box;
+}
+
+.content-editor-actions {
+  display: flex;
+  gap: 12px;
+  padding: 12px 20px calc(16px + env(safe-area-inset-bottom));
+  border-top: 0.5px solid #E7E5E4;
+}
+
+.content-editor-btn {
+  flex: 1;
+  height: 44px;
+  line-height: 44px;
+  text-align: center;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  padding: 0;
+}
+
+.content-editor-btn::after {
+  border: none;
+}
+
+.content-editor-btn.cancel {
+  background: #F5F5F4;
+  color: #78716C;
+}
+
+.content-editor-btn.confirm {
+  background: #C2410C;
+  color: #fff;
+}
+
+.content-editor-btn.confirm:active {
+  background: #9A3412;
 }

@@ -195,10 +195,12 @@ module.exports = {
   ],
 
   // 获取指定装修类型的阶段配置
-  getStages: function(type) {
+  // includeCustom: 是否包含用户自定义子阶段（仅进度页传 true，记账/吐槽等不传）
+  getStages: function(type, includeCustom) {
+    var result;
     if (type === 'rough') {
       // 毛坯房：移除second_only的子阶段
-      return this.stages.map(function(stage) {
+      result = this.stages.map(function(stage) {
         return Object.assign({}, stage, {
           sub_stages: stage.sub_stages.filter(function(sub) {
             return !sub.second_only;
@@ -207,7 +209,7 @@ module.exports = {
       });
     } else if (type === 'second') {
       // 二手房：全部子阶段保留，second_only的变为必选或可选
-      return this.stages.map(function(stage) {
+      result = this.stages.map(function(stage) {
         return Object.assign({}, stage, {
           sub_stages: stage.sub_stages.map(function(sub) {
             if (sub.second_only && sub.second_required) {
@@ -219,11 +221,111 @@ module.exports = {
       });
     } else if (type === 'partial') {
       // 局部装修：使用独立的3阶段流程
-      return this.partialStages;
+      result = this.partialStages;
     } else if (type === 'luxury') {
       // 精装房改造：使用独立的3阶段流程
-      return this.luxuryStages;
+      result = this.luxuryStages;
+    } else {
+      result = this.stages;
     }
-    return this.stages;
+
+    // 注入自定义子阶段（仅进度页需要）
+    if (includeCustom) {
+      var customSubs = this.getCustomSubStages(type);
+      if (customSubs.length > 0) {
+        result = result.map(function(stage) {
+          var stageCustomSubs = customSubs.filter(function(cs) {
+            return cs.parentId === stage.id;
+          });
+          if (stageCustomSubs.length === 0) return stage;
+          var newSubs = stage.sub_stages.concat(stageCustomSubs.map(function(cs) {
+            return {
+              id: cs.id,
+              name: cs.name,
+              icon: cs.icon,
+              optional: cs.optional,
+              custom: true
+            };
+          }));
+          return Object.assign({}, stage, { sub_stages: newSubs });
+        });
+      }
+    }
+
+    return result;
+  },
+
+  // ===== 自定义子阶段管理 =====
+
+  // 获取自定义子阶段列表
+  getCustomSubStages: function(type) {
+    var key = (type || wx.getStorageSync('decoration_type') || 'rough') + '_custom_subs';
+    return wx.getStorageSync(key) || [];
+  },
+
+  // 添加自定义子阶段
+  addCustomSubStage: function(type, parentId, name, icon, optional) {
+    var customSubs = this.getCustomSubStages(type);
+    var newSub = {
+      id: 'custom_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      parentId: parentId,
+      name: name,
+      icon: icon || '🔧',
+      optional: optional !== false,
+      custom: true,
+      content: {
+        what_to_do: [],
+        how_to_check: [],
+        next_prepare: [],
+        trade: name || ''
+      },
+      createTime: Date.now()
+    };
+    customSubs.push(newSub);
+    var key = (type || wx.getStorageSync('decoration_type') || 'rough') + '_custom_subs';
+    wx.setStorageSync(key, customSubs);
+    return newSub;
+  },
+
+  // 更新自定义子阶段基本信息
+  updateCustomSubStage: function(type, id, updates) {
+    var customSubs = this.getCustomSubStages(type);
+    for (var i = 0; i < customSubs.length; i++) {
+      if (customSubs[i].id === id) {
+        if (updates.name !== undefined) customSubs[i].name = updates.name;
+        if (updates.icon !== undefined) customSubs[i].icon = updates.icon;
+        if (updates.optional !== undefined) customSubs[i].optional = updates.optional;
+        if (updates.parentId !== undefined) customSubs[i].parentId = updates.parentId;
+        if (updates.content !== undefined) customSubs[i].content = updates.content;
+        break;
+      }
+    }
+    var key = (type || wx.getStorageSync('decoration_type') || 'rough') + '_custom_subs';
+    wx.setStorageSync(key, customSubs);
+  },
+
+  // 删除自定义子阶段
+  deleteCustomSubStage: function(type, id) {
+    var customSubs = this.getCustomSubStages(type);
+    customSubs = customSubs.filter(function(cs) { return cs.id !== id; });
+    var key = (type || wx.getStorageSync('decoration_type') || 'rough') + '_custom_subs';
+    wx.setStorageSync(key, customSubs);
+
+    // 同时清理该子阶段的状态记录
+    var prefix = (type || wx.getStorageSync('decoration_type') || 'rough') + '_';
+    var subStageStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
+    if (subStageStatus[id]) {
+      delete subStageStatus[id];
+      wx.setStorageSync(prefix + 'subStageStatus', subStageStatus);
+    }
+  },
+
+  // 获取单个自定义子阶段（含内容）
+  getCustomSubStage: function(type, id) {
+    var customSubs = this.getCustomSubStages(type);
+    for (var i = 0; i < customSubs.length; i++) {
+      if (customSubs[i].id === id) return customSubs[i];
+    }
+    return null;
   }
 };

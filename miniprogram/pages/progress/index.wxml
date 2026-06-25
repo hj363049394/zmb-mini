@@ -138,8 +138,14 @@
                   bindtap="goToDetail">
               <view class="tl-sub-dot {{sub.status}}"></view>
               <text class="tl-sub-name">{{sub.name}}</text>
+              <text class="tl-sub-custom-tag" wx:if="{{sub.isCustom}}">自定义</text>
               <view class="tl-sub-status {{sub.status}}">{{sub.status === 'completed' ? '完成' : sub.status === 'in_progress' ? '进行中' : '待开始'}}</view>
               <text class="tl-sub-arrow">›</text>
+            </view>
+            <!-- 添加自定义子阶段入口 -->
+            <view class="tl-sub-add" data-stage-id="{{item.id}}" catchtap="goToAddSub">
+              <text class="tl-sub-add-icon">+</text>
+              <text class="tl-sub-add-text">添加子阶段</text>
             </view>
           </view>
         </view>

@@ -352,7 +352,15 @@ Page({
     sfPopupCatId: '',
     sfPopupCanConfirm: false,
     // 吐槽数量（该子阶段相关）
-    tucaoCount: 0
+    tucaoCount: 0,
+    // 自定义子阶段
+    isCustom: false,
+    // 内容编辑弹窗
+    showContentEditor: false,
+    editWhatToDo: '',
+    editHowToCheck: '',
+    editNextPrepare: '',
+    editTrade: ''
   },
 
   onLoad: function(options) {
@@ -360,7 +368,7 @@ Page({
     var subId = options.subId || '';
     var isPrep = options.isPrep === '1';
     var type = wx.getStorageSync('decoration_type') || 'rough';
-    var stages = stagesData.getStages(type);
+    var stages = stagesData.getStages(type, true);  // 包含自定义子阶段
 
     var subStage = null;
     var stageName = '';
@@ -372,6 +380,16 @@ Page({
         }
       });
     });
+
+    // 自定义子阶段：加载用户编辑的内容
+    var isCustom = subStage && subStage.custom === true;
+    var customContent = null;
+    if (isCustom) {
+      var customSub = stagesData.getCustomSubStage(type, subId);
+      if (customSub && customSub.content) {
+        customContent = customSub.content;
+      }
+    }
 
     // 前期准备阶段
     if (isPrep || stageId === 'stage_1') {
@@ -419,7 +437,22 @@ Page({
     }
 
     // 施工阶段
-    var details = subStageDetails[subId] || { what_to_do: [], how_to_check: [], next_prepare: [], trade: '' };
+    var details;
+    if (isCustom && customContent) {
+      // 自定义子阶段：使用用户编辑的内容
+      details = {
+        what_to_do: customContent.what_to_do || [],
+        how_to_check: customContent.how_to_check || [],
+        next_prepare: customContent.next_prepare || [],
+        trade: customContent.trade || subStage.name
+      };
+    } else if (isCustom) {
+      // 自定义子阶段但无内容
+      details = { what_to_do: [], how_to_check: [], next_prepare: [], trade: subStage.name };
+    } else {
+      // 系统子阶段：使用预设详情
+      details = subStageDetails[subId] || { what_to_do: [], how_to_check: [], next_prepare: [], trade: '' };
+    }
 
     // 从新模型读取状态
     var prefix = (wx.getStorageSync('decoration_type') || 'rough') + '_';
@@ -438,7 +471,8 @@ Page({
       stageName: stageName,
       details: details,
       status: status,
-      dayCount: dayCount
+      dayCount: dayCount,
+      isCustom: isCustom
     });
 
     // 查询该子阶段相关吐槽数量
@@ -749,9 +783,12 @@ Page({
   goToBookkeepingForSub: function() {
     var stageName = this.data.stageName || '';
     var subName = this.data.subStage ? this.data.subStage.name : '';
+    // 自定义子阶段在记账中统归"其他"分类，仅保留阶段
+    var category = this.data.isCustom ? '其他' : subName;
+    var note = subName;
     var url = '/pages/bookkeeping/add?stage=' + encodeURIComponent(stageName) +
-              '&category=' + encodeURIComponent(subName) +
-              '&note=' + encodeURIComponent(subName);
+              '&category=' + encodeURIComponent(category) +
+              '&note=' + encodeURIComponent(note);
     wx.navigateTo({ url: url });
   },
 
@@ -760,7 +797,11 @@ Page({
     var stageName = this.data.stageName || '';
     var subName = this.data.subStage ? this.data.subStage.name : '';
     var app = getApp();
-    app.globalData.tucaoFilter = { stage: stageName, subStage: subName };
+    // 自定义子阶段不传 subStage，仅按阶段筛选
+    app.globalData.tucaoFilter = {
+      stage: stageName,
+      subStage: this.data.isCustom ? '' : subName
+    };
     wx.switchTab({ url: '/pages/tucao/index' });
   },
 
@@ -794,5 +835,88 @@ Page({
     } catch (e) {
       console.log('云数据库查询异常', e);
     }
+  },
+
+  // ===== 自定义子阶段：编辑内容 =====
+
+  // 打开内容编辑弹窗
+  openContentEditor: function() {
+    var d = this.data.details || {};
+    this.setData({
+      showContentEditor: true,
+      editWhatToDo: (d.what_to_do || []).join('\n'),
+      editHowToCheck: (d.how_to_check || []).join('\n'),
+      editNextPrepare: (d.next_prepare || []).join('\n'),
+      editTrade: d.trade || (this.data.subStage ? this.data.subStage.name : '')
+    });
+  },
+
+  // 关闭内容编辑弹窗
+  closeContentEditor: function() {
+    this.setData({ showContentEditor: false });
+  },
+
+  // 输入回调
+  onEditWhatToDo: function(e) { this.setData({ editWhatToDo: e.detail.value }); },
+  onEditHowToCheck: function(e) { this.setData({ editHowToCheck: e.detail.value }); },
+  onEditNextPrepare: function(e) { this.setData({ editNextPrepare: e.detail.value }); },
+  onEditTrade: function(e) { this.setData({ editTrade: e.detail.value }); },
+
+  // 保存编辑内容
+  saveContent: function() {
+    var type = wx.getStorageSync('decoration_type') || 'rough';
+    var parseLines = function(text) {
+      return text.split('\n').map(function(l) { return l.trim(); }).filter(function(l) { return l.length > 0; });
+    };
+    var content = {
+      what_to_do: parseLines(this.data.editWhatToDo),
+      how_to_check: parseLines(this.data.editHowToCheck),
+      next_prepare: parseLines(this.data.editNextPrepare),
+      trade: this.data.editTrade.trim() || (this.data.subStage ? this.data.subStage.name : '')
+    };
+    stagesData.updateCustomSubStage(type, this.data.subId, { content: content });
+    if (typeof getApp().pushAllToCloud === 'function') {
+      getApp().pushAllToCloud();
+    }
+    this.setData({
+      showContentEditor: false,
+      details: {
+        what_to_do: content.what_to_do,
+        how_to_check: content.how_to_check,
+        next_prepare: content.next_prepare,
+        trade: content.trade
+      }
+    });
+    wx.showToast({ title: '已保存', icon: 'success' });
+  },
+
+  // 编辑子阶段基本信息（跳转 add-sub 页面）
+  editSubInfo: function() {
+    wx.navigateTo({
+      url: '/pages/progress/add-sub?id=' + this.data.subId + '&stageId=' + this.data.stageId
+    });
+  },
+
+  // 删除自定义子阶段
+  deleteCustomSub: function() {
+    var that = this;
+    wx.showModal({
+      title: '删除子阶段',
+      content: '确定删除"' + (that.data.subStage ? that.data.subStage.name : '') + '"？相关进度数据将一并清除。',
+      confirmColor: '#EF4444',
+      success: function(res) {
+        if (res.confirm) {
+          var type = wx.getStorageSync('decoration_type') || 'rough';
+          stagesData.deleteCustomSubStage(type, that.data.subId);
+          if (typeof getApp().pushAllToCloud === 'function') {
+            getApp().pushAllToCloud();
+          }
+          wx.showToast({ title: '已删除', icon: 'success' });
+          setTimeout(function() {
+            wx.navigateBack();
+          }, 800);
+        }
+      }
+    });
   }
 });
