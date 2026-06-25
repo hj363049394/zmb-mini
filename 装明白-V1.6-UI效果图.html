@@ -1452,7 +1452,7 @@ body {
             </div>
           </div>
 
-          <!-- Current Stage Card -->
+          <!-- Current Stage Card（V1.8：验收入口已移除，验收作为独立TabBar tab） -->
           <div class="current-section">
             <div class="current-section-title">当前阶段</div>
             <div class="action-row">
@@ -1468,19 +1468,21 @@ body {
               </div>
             </div>
             <div class="action-row">
-              <div class="action-icon orange">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#F97316" stroke-width="2"><path d="M4 10l4 4 8-8"/><rect x="2" y="2" width="16" height="16" rx="3"/></svg>
+              <div class="action-icon green">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#059669" stroke-width="2"><path d="M3 10l4 4 10-10"/><circle cx="10" cy="10" r="8"/></svg>
               </div>
               <div class="action-text">
-                <h4>怎么验收</h4>
-                <p>水电验收的关键检查项</p>
+                <h4>下一步准备</h4>
+                <p>水电完成后需准备防水材料</p>
               </div>
               <div class="action-arrow">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
               </div>
             </div>
-            <div style="padding-top:12px;">
-              <button class="btn-primary btn-orange" style="height:44px;font-size:14px;">开始验收</button>
+            <!-- 子阶段状态操作（V1.8并行模型：开始施工/标记完成/回退） -->
+            <div style="display:flex;gap:8px;padding-top:12px;">
+              <button style="flex:1;height:40px;font-size:13px;border-radius:10px;background:linear-gradient(135deg,#FB923C,#F97316);color:#fff;font-weight:600;border:none;">开始施工</button>
+              <button style="flex:1;height:40px;font-size:13px;border-radius:10px;background:#fff;color:#059669;font-weight:600;border:1px solid #059669;">标记完成</button>
             </div>
           </div>
 

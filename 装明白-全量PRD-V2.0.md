@@ -173,6 +173,12 @@
 | REQ-3.2-12 | 自定义子阶段隔离：记账/吐槽模块筛选不包含自定义子阶段，记账统一归入"其他"分类，吐槽不传subStage，仅进度页注入自定义子阶段（getStages第二参数includeCustom=true） | P1 | ✅ |
 | REQ-3.2-13 | 验收模块与进度同步：验收工种列表、状态、图标均从tradeStageMap动态生成，移除硬编码coreSummary/tradeIcons；验收工种状态(当前/已完成/锁定)与进度subStageStatus联动 | P0 | ✅ |
 | REQ-3.2-14 | hasChecklist:false工种支持：包立管/窗台石门槛石/美缝/厨卫吊顶/定制家具安装等无内置验收清单的工种，显示为Tab并支持自定义验收项；移除_no_data状态后缀，参与正常状态计算；空状态显示友好提示+添加自定义验收项入口 | P1 | ✅ |
+| REQ-3.2-15 | 并行进度模型：废弃旧的单指针串行模型（currentStageIndex/currentSubIndex），改为subStageStatus map（{ subId: 'pending'\|'in_progress'\|'completed' }），每个子阶段状态独立，支持多子阶段并行施工（同时存在多个in_progress）；内置数据迁移_migrateIfNeeded自动将旧模型数据转换为新模型，平滑过渡 | P0 | ✅ |
+| REQ-3.2-16 | 子阶段状态流转：pending→in_progress（用户确认"开始施工"）→completed（用户确认"标记完成"），支持回退（completed/in_progress→pending）；状态变更需二次确认弹窗 | P0 | ✅ |
+| REQ-3.2-17 | 验收入口从进度页移除：验收作为独立TabBar tab存在，进度页不再包含"开始验收"大入口；验收页通过tradeStageMap.getTradeStatesByStatus与进度subStageStatus联动，自动定位到当前施工工种 | P0 | ✅ |
+| REQ-3.2-18 | progress_start_date持久标记：用户首次点击子阶段"开始施工"时自动记录开工日期（ISO日期），作为前期准备→施工阶段切换的持久标记；一旦设置则不再回到前期准备视图，即使所有子阶段回退为pending | P0 | ✅ |
+| REQ-3.2-19 | 装修类型选择时阶段初始化：用户在装修类型选择页选择非"前期准备"作为当前阶段时，自动设置progress_start_date，直接进入施工阶段视图 | P1 | ✅ |
+| REQ-3.2-20 | 新增阶段内容补充：安装工程7个子阶段详情（橱柜/木门/地板/开关插座/灯具/卫浴/窗帘安装，含做什么/怎么验收/下一步准备/避坑建议）+收尾入住3个子阶段详情（保洁/通风/软装，含做什么/怎么验收/下一步准备/避坑建议） | P1 | ✅ |
 
 #### 3.2.3 验收标准
 
@@ -193,6 +199,16 @@
 | AC-3.2-13 | 验收工种Tab列表与进度阶段动态一致，新增/调整阶段后验收页自动同步 |
 | AC-3.2-14 | hasChecklist:false工种（如包立管）显示为可点击Tab，进入后显示空状态提示+添加自定义验收项入口 |
 | AC-3.2-15 | hasChecklist:false工种添加的自定义验收项可勾选/拍照/备注，与预设项功能一致 |
+| AC-3.2-16 | 并行进度模型：多个子阶段可同时处于in_progress状态，互不影响 |
+| AC-3.2-17 | 旧版本单指针数据（currentStageIndex/currentSubIndex）首次进入新版本时自动迁移为subStageStatus map，迁移后进度展示正确 |
+| AC-3.2-18 | 子阶段"开始施工"和"标记完成"均弹出二次确认弹窗，确认后状态正确流转 |
+| AC-3.2-19 | 已完成/进行中的子阶段可回退为待开始（pending），回退后进度百分比和阶段节点状态正确更新 |
+| AC-3.2-20 | 进度页无"开始验收"大入口，验收通过底部TabBar独立tab进入 |
+| AC-3.2-21 | 首次点击子阶段"开始施工"后，progress_start_date正确记录当日ISO日期 |
+| AC-3.2-22 | progress_start_date设置后，即使所有子阶段回退为pending，进度页仍保持施工阶段视图，不回到前期准备视图 |
+| AC-3.2-23 | 装修类型选择页选择非"前期准备"阶段时，progress_start_date自动设置，进入进度页直接显示施工阶段 |
+| AC-3.2-24 | 安装工程7个子阶段详情页正确展示做什么/怎么验收/下一步准备/避坑建议内容 |
+| AC-3.2-25 | 收尾入住3个子阶段详情页正确展示内容，软装子阶段显示采购清单入口 |
 
 ---
 
@@ -864,7 +880,8 @@ var clashMap = {
 |-----|------|------|
 | decoration_type | 装修类型 | 装修类型选择 |
 | current_stage | 当前阶段 | 装修进度 |
-| sub_stage_status | 子阶段状态 | 装修进度 |
+| progress_start_date | 施工开始日期（ISO格式，用户首次开始施工时持久记录，作为前期准备→施工阶段切换标记） | 装修进度 |
+| sub_stage_status | 子阶段状态（subStageStatus map，每子阶段独立pending/in_progress/completed，支持并行施工） | 装修进度 |
 | {type}_custom_subs | 自定义子阶段（按用户隔离，{type}为装修类型前缀） | 装修进度（V1.8） |
 | bookkeeping_records | 记账记录 | 记账 |
 | budget_data | 预算数据（统一工种预算模式） | 预算 |
