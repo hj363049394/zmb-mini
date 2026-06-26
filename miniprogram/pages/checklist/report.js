@@ -461,73 +461,51 @@ Page({
       }
     }
 
-    // 小程序码图片区域
-    y += 20;
-    var qrSize = 60;
-    var qrX = (width - qrSize) / 2;
+    // 底部区域（纯文字，避免图片加载失败导致卡住）
+    y += 24;
+    // 分隔线
+    ctx.setStrokeStyle('#f0f0f0');
+    ctx.setLineWidth(1);
+    ctx.beginPath();
+    ctx.moveTo(18, y);
+    ctx.lineTo(width - 18, y);
+    ctx.stroke();
+
+    y += 24;
+    // 提示文字
+    ctx.setFillStyle('#666666');
+    ctx.setFontSize(11);
+    ctx.setTextAlign('center');
+    ctx.fillText('完整验收详情及问题照片', width / 2, y);
+    y += 18;
+    ctx.setFillStyle('#999999');
+    ctx.setFontSize(10);
+    ctx.fillText('请在「装明白」小程序中查看', width / 2, y);
+
     // 底部品牌固定在海报最底部
     var brandY = height - 18;
+    ctx.setFillStyle('#cccccc');
+    ctx.setFontSize(10);
+    ctx.fillText('装明白 \u2014\u2014 你的装修陪伴者', width / 2, brandY);
 
-    // 获取小程序码图片信息后绘制
-    wx.getImageInfo({
-      src: '/images/zmb.png',
-      success: function(imgInfo) {
-        ctx.drawImage(imgInfo.path, qrX, y, qrSize, qrSize);
-
-        // 扫码提示
-        ctx.setFillStyle('#666666');
-        ctx.setFontSize(10);
-        ctx.setTextAlign('center');
-        ctx.fillText('扫码查看完整验收详情及问题照片', width / 2, y + qrSize + 14);
-
-        // 底部品牌
-        ctx.setFillStyle('#cccccc');
-        ctx.setFontSize(10);
-        ctx.fillText('装明白 \u2014\u2014 你的装修陪伴者', width / 2, brandY);
-
-        // 绘制完成，截图生成临时文件（使用动态高度）
-        ctx.draw(false, function() {
-          setTimeout(function() {
-            wx.canvasToTempFilePath({
-              canvasId: 'posterCanvas',
-              x: 0, y: 0,
-              width: width, height: height,
-              destWidth: width * 2, destHeight: height * 2,
-              success: function(res) {
-                if (that._isUnloaded) return;
-                callback(null, res.tempFilePath);
-              },
-              fail: function(err) {
-                console.error('canvasToTempFilePath fail:', err);
-                callback(err);
-              }
-            }, that);
-          }, 300);
-        });
-      },
-      fail: function(err) {
-        console.error('getImageInfo zmb.png fail:', err);
-        // 没有二维码图片也继续绘制其余部分
-        ctx.setFillStyle('#666666');
-        ctx.setFontSize(10);
-        ctx.setTextAlign('center');
-        ctx.fillText('扫码查看完整验收详情及问题照片', width / 2, y + qrSize + 14);
-        ctx.setFillStyle('#cccccc');
-        ctx.setFontSize(10);
-        ctx.fillText('装明白 \u2014\u2014 你的装修陪伴者', width / 2, brandY);
-
-        ctx.draw(false, function() {
-          setTimeout(function() {
-            wx.canvasToTempFilePath({
-              canvasId: 'posterCanvas',
-              x: 0, y: 0, width: width, height: height,
-              destWidth: width * 2, destHeight: height * 2,
-              success: function(res) { if (that._isUnloaded) return; callback(null, res.tempFilePath); },
-              fail: function(e) { callback(e); }
-            }, that);
-          }, 300);
-        });
-      }
+    // 绘制完成，截图生成临时文件（使用动态高度）
+    ctx.draw(false, function() {
+      setTimeout(function() {
+        wx.canvasToTempFilePath({
+          canvasId: 'posterCanvas',
+          x: 0, y: 0,
+          width: width, height: height,
+          destWidth: width * 2, destHeight: height * 2,
+          success: function(res) {
+            if (that._isUnloaded) return;
+            callback(null, res.tempFilePath);
+          },
+          fail: function(err) {
+            console.error('canvasToTempFilePath fail:', err);
+            callback(err);
+          }
+        }, that);
+      }, 300);
     });
   },
 
