@@ -510,7 +510,7 @@ Page({
     });
   },
 
-  // 保存到相册（每次重新生成海报，避免临时文件失效）
+  // 保存到相册（每次重新生成海报，临时文件先 saveFile 为本地文件再保存相册，避免 wxfile:// 临时路径失效）
   savePosterToAlbum: function() {
     var that = this;
     if (that.data.posterSaving) return;
@@ -518,8 +518,8 @@ Page({
     wx.showLoading({ title: '生成中...' });
 
     that._drawPoster(function(err, tempPath) {
-      wx.hideLoading();
       if (err || !tempPath) {
+        wx.hideLoading();
         that.setData({ posterSaving: false });
         wx.showToast({ title: '生成失败，请重试', icon: 'none' });
         return;
@@ -527,28 +527,57 @@ Page({
       // 同步更新预览图（若有弹窗）
       that.setData({ posterTempPath: tempPath });
 
-      wx.saveImageToPhotosAlbum({
-        filePath: tempPath,
+      // 先把临时文件保存为本地持久文件，避免 wxfile:// 临时路径在保存相册时失效
+      var fs = wx.getFileSystemManager();
+      var savedPath = wx.env.USER_DATA_PATH + '/report_' + Date.now() + '.png';
+      fs.saveFile({
+        tempFilePath: tempPath,
+        filePath: savedPath,
         success: function() {
-          that.setData({ posterSaving: false });
-          wx.showToast({ title: '已保存到相册', icon: 'success' });
+          wx.hideLoading();
+          wx.saveImageToPhotosAlbum({
+            filePath: savedPath,
+            success: function() {
+              that.setData({ posterSaving: false });
+              wx.showToast({ title: '已保存到相册', icon: 'success' });
+              // 清理本地文件
+              fs.unlink({ filePath: savedPath, fail: function() {} });
+            },
+            fail: function(err) {
+              that.setData({ posterSaving: false });
+              console.error('saveImageToPhotosAlbum:', err);
+              fs.unlink({ filePath: savedPath, fail: function() {} });
+              if (err.errMsg && (err.errMsg.indexOf('auth') !== -1 || err.errMsg.indexOf('deny') !== -1)) {
+                wx.showModal({
+                  title: '需要授权',
+                  content: '保存到相册需要"保存到相册"权限',
+                  confirmText: '去设置',
+                  success: function(r) {
+                    if (r.confirm) wx.openSetting();
+                  }
+                });
+              } else {
+                wx.showToast({ title: '保存失败', icon: 'none' });
+              }
+            }
+          });
         },
         fail: function(err) {
-          that.setData({ posterSaving: false });
-          console.error('saveImageToPhotosAlbum:', err);
-          // 权限被拒绝
-          if (err.errMsg && (err.errMsg.indexOf('auth') !== -1 || err.errMsg.indexOf('deny') !== -1)) {
-            wx.showModal({
-              title: '需要授权',
-              content: '保存到相册需要"保存到相册"权限',
-              confirmText: '去设置',
-              success: function(r) {
-                if (r.confirm) wx.openSetting();
-              }
-            });
-          } else {
-            wx.showToast({ title: '保存失败', icon: 'none' });
-          }
+          console.error('saveFile fail:', err);
+          // saveFile 失败则降级用临时文件直接保存
+          wx.hideLoading();
+          wx.saveImageToPhotosAlbum({
+            filePath: tempPath,
+            success: function() {
+              that.setData({ posterSaving: false });
+              wx.showToast({ title: '已保存到相册', icon: 'success' });
+            },
+            fail: function(err) {
+              that.setData({ posterSaving: false });
+              console.error('saveImageToPhotosAlbum(fallback):', err);
+              wx.showToast({ title: '保存失败', icon: 'none' });
+            }
+          });
         }
       });
     });
