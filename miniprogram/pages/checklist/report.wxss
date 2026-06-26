@@ -404,8 +404,9 @@
   position: fixed;
   left: 0;
   top: 0;
+  width: 280px;
+  height: 500px;
   z-index: 0;
-  /* width/height 由 inline style 动态控制 */
 }
 
 /* 海报弹窗（view + image 直接显示） */
@@ -431,23 +432,6 @@
   position: relative;
   overflow-y: auto;
   box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-/* 海报预览图（canvas 生成的图片） */
-.poster-preview-img {
-  width: 100%;
-  border-radius: 8px;
-  display: block;
-}
-
-.poster-preview-tip {
-  font-size: 11px;
-  color: #999;
-  text-align: center;
-  margin: 8px 0 10px;
 }
 
 .poster-title {
@@ -569,6 +553,16 @@
   white-space: nowrap;
 }
 
+/* 海报弹窗内不确定项的橙色变体（覆盖问题项的红色） */
+.problem-item .uncertain-index-poster {
+  background: #D97706;
+}
+
+.uncertain-count-poster {
+  color: #D97706;
+  background: #fff3e0;
+}
+
 .poster-qr-img {
   width: 110px;
   height: 110px;
@@ -613,7 +607,6 @@
 }
 
 .poster-actions {
-  width: 100%;
   display: flex;
   gap: 10px;
   padding-top: 10px;

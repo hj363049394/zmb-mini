@@ -15,7 +15,6 @@ Page({
     showPosterModal: false,
     posterTempPath: '',
     qrCodePath: '',
-    canvasHeight: 500,
     loading: false,
     posterSaving: false
   },
@@ -258,60 +257,30 @@ Page({
     wx.previewImage({ current: src, urls: urls });
   },
 
-  // 分享验收报告（生成海报 → 打开弹窗预览）
+  // 打开海报预览弹窗
   shareReport: function() {
-    var that = this;
-    if (that.data.showPosterModal || that.data.posterGenerating) return;
-    that.setData({ posterGenerating: true });
-    wx.showLoading({ title: '生成报告中...' });
-
-    that._drawPoster(function(err, tempPath) {
-      if (that._isUnloaded) return;
-      wx.hideLoading();
-      that.setData({ posterGenerating: false });
-      if (err || !tempPath) {
-        wx.showToast({ title: '生成失败，请重试', icon: 'none' });
-        return;
-      }
-      that.setData({
-        posterTempPath: tempPath,
-        showPosterModal: true
-      });
-    });
+    this.setData({ showPosterModal: true });
   },
 
   closePosterModal: function() {
     this.setData({ showPosterModal: false });
   },
 
-  // 在 canvas 上绘制完整海报（标题+统计+问题项+不确定项+小程序码+品牌）
-  // 动态高度：根据问题项/不确定项数量自动计算，全量展示所有项
-  _drawPoster: function(callback) {
-    var that = this;
-    var width = 280;
-    var problemItems = that.data.problemItems || [];
-    var uncertainItems = that.data.uncertainItems || [];
-
-    // 动态计算海报高度：基础区(180) + 统计(80) + 通过率(50) + 问题区(40+问题数×18) + 不确定区(40+不确定数×18) + 底部(120)
-    var problemAreaHeight = problemItems.length > 0 ? (40 + problemItems.length * 18) : 0;
-    var uncertainAreaHeight = uncertainItems.length > 0 ? (40 + uncertainItems.length * 18) : 0;
-    var height = 180 + 80 + 50 + problemAreaHeight + uncertainAreaHeight + 120;
-    if (height < 500) height = 500; // 最小高度
-
-    // 先更新 canvas 元素高度，等 DOM 渲染后再绘制（否则 canvas 尺寸不匹配会导致 canvasToTempFilePath 失败卡住）
-    that.setData({ canvasHeight: height }, function() {
-      setTimeout(function() {
-        that._doDrawPoster(width, height, callback);
-      }, 100);
-    });
+  // 分享给好友：关闭弹窗，引导用户通过右上角菜单转发
+  sharePosterToFriend: function() {
+    this.setData({ showPosterModal: false });
+    wx.showToast({ title: '请点击右上角 ··· 转发', icon: 'none' });
   },
 
-  // 实际绘制逻辑（_drawPoster 设置好 canvas 尺寸后调用）
-  _doDrawPoster: function(width, height, callback) {
+  // 在 canvas 上绘制海报（固定 500px 高度，问题/不确定项最多展示 8 项）
+  _drawPoster: function(callback) {
     var that = this;
     var ctx = wx.createCanvasContext('posterCanvas', that);
+    var width = 280;
+    var height = 500;
     var problemItems = that.data.problemItems || [];
     var uncertainItems = that.data.uncertainItems || [];
+    var maxShow = 8;
 
     // 白色背景
     ctx.setFillStyle('#FFFFFF');
@@ -372,7 +341,7 @@ Page({
     ctx.setFillStyle('#00B894');
     ctx.fillRect(18, y, barWidth * s.passRate / 100, 6);
 
-    // 问题项详情（全量展示，不再截断）
+    // 问题项详情（最多展示 maxShow 项，超出截断）
     if (problemItems.length > 0) {
       y += 24;
       ctx.setFillStyle('#1a1a1a');
@@ -394,9 +363,9 @@ Page({
       ctx.stroke();
 
       y += 16;
-      for (var i = 0; i < problemItems.length; i++) {
+      var showProblemCount = Math.min(problemItems.length, maxShow);
+      for (var i = 0; i < showProblemCount; i++) {
         var item = problemItems[i];
-        // 红色序号圆点
         ctx.setFillStyle('#D63031');
         ctx.beginPath();
         ctx.arc(26, y - 3, 6, 0, 2 * Math.PI);
@@ -406,7 +375,6 @@ Page({
         ctx.setTextAlign('center');
         ctx.fillText(String(i + 1), 26, y - 1);
 
-        // 名称（超长截断）
         var name = item.name || '';
         ctx.setFillStyle('#1a1a1a');
         ctx.setFontSize(11);
@@ -415,9 +383,16 @@ Page({
         ctx.fillText(name, 38, y);
         y += 18;
       }
+      if (problemItems.length > maxShow) {
+        ctx.setFillStyle('#999');
+        ctx.setFontSize(10);
+        ctx.setTextAlign('center');
+        ctx.fillText('还有 ' + (problemItems.length - maxShow) + ' 项未显示', width / 2, y);
+        y += 16;
+      }
     }
 
-    // 不确定项详情（全量展示）
+    // 不确定项详情（最多展示 maxShow 项，超出截断）
     if (uncertainItems.length > 0) {
       y += 24;
       ctx.setFillStyle('#1a1a1a');
@@ -439,9 +414,9 @@ Page({
       ctx.stroke();
 
       y += 16;
-      for (var k = 0; k < uncertainItems.length; k++) {
+      var showUncertainCount = Math.min(uncertainItems.length, maxShow);
+      for (var k = 0; k < showUncertainCount; k++) {
         var itemU = uncertainItems[k];
-        // 橙色序号圆点
         ctx.setFillStyle('#D97706');
         ctx.beginPath();
         ctx.arc(26, y - 3, 6, 0, 2 * Math.PI);
@@ -459,11 +434,17 @@ Page({
         ctx.fillText(nameU, 38, y);
         y += 18;
       }
+      if (uncertainItems.length > maxShow) {
+        ctx.setFillStyle('#999');
+        ctx.setFontSize(10);
+        ctx.setTextAlign('center');
+        ctx.fillText('还有 ' + (uncertainItems.length - maxShow) + ' 项未显示', width / 2, y);
+        y += 16;
+      }
     }
 
-    // 底部区域（复用记账分享的成熟模式：drawImage 直接用本地路径）
+    // 底部分隔线
     y += 24;
-    // 分隔线
     ctx.setStrokeStyle('#f0f0f0');
     ctx.setLineWidth(1);
     ctx.beginPath();
@@ -472,24 +453,36 @@ Page({
     ctx.stroke();
 
     y += 16;
-    // 小程序码（直接 drawImage 本地路径，不经过 getImageInfo）
     var qrSize = 50;
     var qrX = (width - qrSize) / 2;
-    ctx.drawImage('/images/zmb.png', qrX, y, qrSize, qrSize);
 
-    // 扫码提示
+    // 使用 wx.getImageInfo 加载小程序码图片，再 drawImage
+    wx.getImageInfo({
+      src: '/images/zmb.png',
+      success: function(res) {
+        ctx.drawImage(res.path, qrX, y, qrSize, qrSize);
+        that._finishPoster(ctx, width, height, y, qrSize, callback);
+      },
+      fail: function(err) {
+        console.error('getImageInfo fail:', err);
+        that._finishPoster(ctx, width, height, y, qrSize, callback);
+      }
+    });
+  },
+
+  // 完成海报绘制并截图
+  _finishPoster: function(ctx, width, height, y, qrSize, callback) {
+    var that = this;
     ctx.setFillStyle('#666666');
     ctx.setFontSize(10);
     ctx.setTextAlign('center');
     ctx.fillText('扫码查看完整验收详情及问题照片', width / 2, y + qrSize + 14);
 
-    // 底部品牌固定在海报最底部
     var brandY = height - 18;
     ctx.setFillStyle('#cccccc');
     ctx.setFontSize(10);
     ctx.fillText('装明白 \u2014\u2014 你的装修陪伴者', width / 2, brandY);
 
-    // 绘制完成，截图生成临时文件（使用动态高度）
     ctx.draw(false, function() {
       setTimeout(function() {
         wx.canvasToTempFilePath({
@@ -510,7 +503,7 @@ Page({
     });
   },
 
-  // 保存到相册（每次重新生成海报，临时文件先 saveFile 为本地文件再保存相册，避免 wxfile:// 临时路径失效）
+  // 保存到相册（生成海报 → 保存相册）
   savePosterToAlbum: function() {
     var that = this;
     if (that.data.posterSaving) return;
@@ -518,66 +511,33 @@ Page({
     wx.showLoading({ title: '生成中...' });
 
     that._drawPoster(function(err, tempPath) {
+      if (that._isUnloaded) return;
+      wx.hideLoading();
+      that.setData({ posterSaving: false });
       if (err || !tempPath) {
-        wx.hideLoading();
-        that.setData({ posterSaving: false });
         wx.showToast({ title: '生成失败，请重试', icon: 'none' });
         return;
       }
-      // 同步更新预览图（若有弹窗）
       that.setData({ posterTempPath: tempPath });
-
-      // 先把临时文件保存为本地持久文件，避免 wxfile:// 临时路径在保存相册时失效
-      var fs = wx.getFileSystemManager();
-      var savedPath = wx.env.USER_DATA_PATH + '/report_' + Date.now() + '.png';
-      fs.saveFile({
-        tempFilePath: tempPath,
-        filePath: savedPath,
+      wx.saveImageToPhotosAlbum({
+        filePath: tempPath,
         success: function() {
-          wx.hideLoading();
-          wx.saveImageToPhotosAlbum({
-            filePath: savedPath,
-            success: function() {
-              that.setData({ posterSaving: false });
-              wx.showToast({ title: '已保存到相册', icon: 'success' });
-              // 清理本地文件
-              fs.unlink({ filePath: savedPath, fail: function() {} });
-            },
-            fail: function(err) {
-              that.setData({ posterSaving: false });
-              console.error('saveImageToPhotosAlbum:', err);
-              fs.unlink({ filePath: savedPath, fail: function() {} });
-              if (err.errMsg && (err.errMsg.indexOf('auth') !== -1 || err.errMsg.indexOf('deny') !== -1)) {
-                wx.showModal({
-                  title: '需要授权',
-                  content: '保存到相册需要"保存到相册"权限',
-                  confirmText: '去设置',
-                  success: function(r) {
-                    if (r.confirm) wx.openSetting();
-                  }
-                });
-              } else {
-                wx.showToast({ title: '保存失败', icon: 'none' });
-              }
-            }
-          });
+          wx.showToast({ title: '已保存到相册', icon: 'success' });
         },
         fail: function(err) {
-          console.error('saveFile fail:', err);
-          // saveFile 失败则降级用临时文件直接保存
-          wx.hideLoading();
-          wx.saveImageToPhotosAlbum({
-            filePath: tempPath,
-            success: function() {
-              that.setData({ posterSaving: false });
-              wx.showToast({ title: '已保存到相册', icon: 'success' });
-            },
-            fail: function(err) {
-              that.setData({ posterSaving: false });
-              console.error('saveImageToPhotosAlbum(fallback):', err);
-              wx.showToast({ title: '保存失败', icon: 'none' });
-            }
-          });
+          console.error('saveImageToPhotosAlbum:', err);
+          if (err.errMsg && (err.errMsg.indexOf('auth') !== -1 || err.errMsg.indexOf('deny') !== -1)) {
+            wx.showModal({
+              title: '需要授权',
+              content: '保存到相册需要"保存到相册"权限',
+              confirmText: '去设置',
+              success: function(r) {
+                if (r.confirm) wx.openSetting();
+              }
+            });
+          } else {
+            wx.showToast({ title: '保存失败', icon: 'none' });
+          }
         }
       });
     });
@@ -585,15 +545,10 @@ Page({
 
   onShareAppMessage: function() {
     var s = this.data.summary;
-    var shareData = {
+    return {
       title: this.data.trade + '验收报告 - 通过' + s.passed + '项/共' + s.total + '项',
       path: '/pages/checklist/checklist'
     };
-    // 若已生成海报图，分享时带上
-    if (this.data.posterTempPath) {
-      shareData.imageUrl = this.data.posterTempPath;
-    }
-    return shareData;
   },
 
   backToProgress: function() {
