@@ -197,6 +197,24 @@ Page({
       var profileData = results[0]
       var fileIDs = results[1]
 
+      // 图片内容安全检测（公开场景必接）
+      return getApp().checkImagesContent(fileIDs).then(function(passed) {
+        if (that._isUnloaded) return
+        if (!passed) {
+          wx.showModal({
+            title: '内容审核未通过',
+            content: '图片包含违规信息，请更换后重新发布',
+            showCancel: false
+          })
+          that.setData({ submitting: false })
+          return Promise.reject('__CONTENT_CHECK_FAILED__')
+        }
+        return [profileData, fileIDs]
+      })
+    }).then(function(results) {
+      var profileData = results[0]
+      var fileIDs = results[1]
+
       var nickname = '匿名用户'
       var avatarUrl = ''
       if (profileData.data && profileData.data.length > 0) {

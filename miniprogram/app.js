@@ -355,6 +355,56 @@ App({
     });
   },
 
+  // 批量检测云存储图片内容安全（公开场景必接）
+  // fileIDs: 已上传到云存储的图片fileID数组
+  // 返回 Promise: 全部通过 resolve(true)；任一不通过 resolve(false) 并自动清理已上传文件
+  checkImagesContent: function (fileIDs) {
+    var self = this;
+    if (!fileIDs || fileIDs.length === 0) {
+      return Promise.resolve(true);
+    }
+    var openid = self.globalData.openid;
+    // 无openid或开发环境直接放行
+    if (!openid || openid === 'local_dev_user' || self.globalData.cloudAvailable === false) {
+      return Promise.resolve(true);
+    }
+    var checkPromises = fileIDs.map(function (fileID) {
+      if (!fileID || fileID.indexOf('cloud://') !== 0) return Promise.resolve({ code: 0 });
+      return self.callCloudFunction('contentCheck', {
+        action: 'checkImage',
+        fileID: fileID
+      });
+    });
+    return Promise.all(checkPromises).then(function (results) {
+      var hasViolation = false;
+      for (var i = 0; i < results.length; i++) {
+        if (results[i] && results[i].code === 1) {
+          hasViolation = true;
+          break;
+        }
+      }
+      if (hasViolation) {
+        // 检测未通过，清理所有已上传图片
+        self.deleteCloudFiles(fileIDs);
+        return false;
+      }
+      return true;
+    }).catch(function () {
+      // 检测服务异常时放行，避免阻塞用户
+      return true;
+    });
+  },
+
+  // 批量删除云存储文件（内容安全未通过或异常时清理）
+  deleteCloudFiles: function (fileIDs) {
+    if (!fileIDs || fileIDs.length === 0) return;
+    var cloudList = fileIDs.filter(function (id) {
+      return id && id.indexOf('cloud://') === 0;
+    });
+    if (cloudList.length === 0) return;
+    wx.cloud.deleteFile({ fileList: cloudList }).catch(function () {});
+  },
+
   globalData: {
     openid: null,
     isNew: false,

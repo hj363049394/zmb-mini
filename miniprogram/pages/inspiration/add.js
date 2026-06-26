@@ -144,6 +144,22 @@ Page({
 
     that.uploadImages().then(function(cloudImages) {
       if (that._isUnloaded) return;
+      // 图片内容安全检测（公开场景必接）
+      return getApp().checkImagesContent(cloudImages).then(function(passed) {
+        if (that._isUnloaded) return;
+        if (!passed) {
+          that.setData({ saving: false });
+          wx.showModal({
+            title: '内容审核未通过',
+            content: '图片包含违规信息，请更换后重新上传',
+            showCancel: false
+          });
+          return Promise.reject('__CONTENT_CHECK_FAILED__');
+        }
+        return cloudImages;
+      });
+    }).then(function(cloudImages) {
+      if (that._isUnloaded) return;
       var newInsp = {
         id: 'insp_' + Date.now(),
         stage: that.data.stage,
@@ -214,6 +230,7 @@ Page({
       }, 1000);
     }).catch(function(err) {
       if (that._isUnloaded) return;
+      if (err === '__CONTENT_CHECK_FAILED__') return;
       console.error('图片上传失败', err);
       that.setData({ saving: false });
       wx.showToast({ title: '保存失败，请重试', icon: 'none' });
