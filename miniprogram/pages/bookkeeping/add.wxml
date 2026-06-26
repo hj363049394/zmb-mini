@@ -1,4 +1,5 @@
 <view class="container">
+  <privacy-popup />
   <view class="amount-area">
     <view class="amount-label">金额（元）</view>
     <view class="amount-input-wrap">

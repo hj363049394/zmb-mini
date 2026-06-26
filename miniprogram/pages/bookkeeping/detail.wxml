@@ -1,4 +1,5 @@
 <view class="container">
+  <privacy-popup />
   <!-- 查看模式 -->
   <block wx:if="{{!isEditing}}">
     <!-- 金额展示 -->

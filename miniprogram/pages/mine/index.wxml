@@ -1,4 +1,5 @@
 <view class="container">
+  <privacy-popup />
   <view class="profile-card">
     <view class="profile-top" bindtap="onProfileTap">
       <block wx:if="{{isLogin}}">
