@@ -48,26 +48,27 @@ exports.main = async (event, context) => {
       // 从云存储下载图片
       const fileRes = await cloud.downloadFile({ fileID: fileID });
       const mediaBuffer = fileRes.fileContent;
-      // 调用 imgSecCheck（同步，要求图片 < 1MB，建议 750x1334 以内）
-      const result = await cloud.openapi.security.imgSecCheck({
+      // 调用 imgSecCheck（同步，要求图片 < 1MB）
+      // 注意：图片含违规内容时该接口会抛出异常(errCode=87014)，而非在返回值中标识
+      await cloud.openapi.security.imgSecCheck({
         media: {
           contentType: 'image/jpeg',
           value: mediaBuffer
         }
       });
-      // result.errcode: 0 正常，87014 含违规内容
-      if (result.errCode === 0) {
-        return { code: 0, msg: '图片安全' };
-      } else {
+      // 未抛异常即表示图片安全
+      return { code: 0, msg: '图片安全' };
+    } catch (err) {
+      // errCode=87014 表示图片含违规内容
+      if (err && err.errCode === 87014) {
         return {
           code: 1,
           msg: '图片包含违规信息，请更换后重新上传',
-          errCode: result.errCode
+          errCode: 87014
         };
       }
-    } catch (err) {
+      // 其他异常（下载失败/服务异常等）放行，避免阻塞用户操作
       console.error('图片内容安全检测失败:', err);
-      // 检测失败时放行，避免阻塞用户操作
       return { code: 0, msg: '检测服务异常，已放行', err: err.message };
     }
   }
