@@ -148,6 +148,7 @@
 <canvas
   canvas-id="posterCanvas"
   class="poster-canvas-hidden"
+  style="width: 280px; height: {{canvasHeight}}px;"
 ></canvas>
 
 <!-- 海报弹窗（显示 canvas 生成的海报图片） -->

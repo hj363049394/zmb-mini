@@ -15,6 +15,7 @@ Page({
     showPosterModal: false,
     posterTempPath: '',
     qrCodePath: '',
+    canvasHeight: 500,
     loading: false,
     posterSaving: false
   },
@@ -297,6 +298,17 @@ Page({
     var height = 180 + 80 + 50 + problemAreaHeight + uncertainAreaHeight + 120;
     if (height < 500) height = 500; // 最小高度
 
+    // 先更新 canvas 元素高度，等 DOM 渲染后再绘制（否则 canvas 尺寸不匹配会导致 canvasToTempFilePath 失败卡住）
+    that.setData({ canvasHeight: height }, function() {
+      setTimeout(function() {
+        that._doDrawPoster(width, height, callback);
+      }, 100);
+    });
+  },
+
+  // 实际绘制逻辑（_drawPoster 设置好 canvas 尺寸后调用）
+  _doDrawPoster: function(width, height, callback) {
+    var that = this;
     var ctx = wx.createCanvasContext('posterCanvas', that);
 
     // 白色背景

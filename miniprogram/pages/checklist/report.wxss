@@ -404,9 +404,8 @@
   position: fixed;
   left: 0;
   top: 0;
-  width: 280px;
-  height: 500px;
   z-index: 0;
+  /* width/height 由 inline style 动态控制 */
 }
 
 /* 海报弹窗（view + image 直接显示） */
