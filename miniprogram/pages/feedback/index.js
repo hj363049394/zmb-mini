@@ -5,7 +5,6 @@ Page({
     categories: ['功能建议', '问题反馈', '体验问题', '其他'],
     currentCategory: '功能建议',
     content: '',
-    contact: '',
     submitting: false,
     // 历史反馈
     showHistory: false,
@@ -25,10 +24,6 @@ Page({
     this.setData({ content: e.detail.value });
   },
 
-  onInputContact: function (e) {
-    this.setData({ contact: e.detail.value });
-  },
-
   onSubmit: function () {
     var self = this;
     var content = self.data.content.trim();
@@ -46,14 +41,13 @@ Page({
     app.callCloudFunction('feedback', {
       action: 'submit',
       content: content,
-      contact: self.data.contact.trim(),
       category: self.data.currentCategory
     }).then(function (res) {
       if (self._isUnloaded) return;
       self.setData({ submitting: false });
       if (res.code === 0) {
         wx.showToast({ title: '感谢您的反馈！', icon: 'success' });
-        self.setData({ content: '', contact: '' });
+        self.setData({ content: '' });
         // 刷新历史
         if (self.data.showHistory) {
           self.loadHistory();

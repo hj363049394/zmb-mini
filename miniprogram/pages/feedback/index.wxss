@@ -62,15 +62,6 @@
   margin-top: 6px;
 }
 
-/* 联系方式 */
-.contact-input {
-  padding: 10px 14px;
-  background: #F5F5F4;
-  border-radius: 8px;
-  font-size: 14px;
-  color: #1C1917;
-}
-
 /* 提交按钮 */
 .submit-btn {
   width: 100%;

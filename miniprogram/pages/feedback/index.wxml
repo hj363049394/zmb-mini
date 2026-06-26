@@ -27,18 +27,6 @@
     <view class="char-count">{{content.length || 0}}/500</view>
   </view>
 
-  <!-- 联系方式 -->
-  <view class="card">
-    <view class="section-title">联系方式（选填）</view>
-    <input
-      class="contact-input"
-      placeholder="手机号/微信号，方便我们联系您"
-      value="{{contact}}"
-      bindinput="onInputContact"
-      maxlength="50"
-    />
-  </view>
-
   <!-- 提交按钮 -->
   <button class="submit-btn" bindtap="onSubmit" loading="{{submitting}}">
     {{submitting ? '提交中...' : '提交反馈'}}
