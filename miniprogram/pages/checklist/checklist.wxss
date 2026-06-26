@@ -300,7 +300,8 @@
 
 /* 验收内容区 */
 .checklist-content {
-  padding-bottom: 160px;
+  /* 预留底部固定操作区 + 自定义 tabBar 高度，避免内容被遮挡 */
+  padding-bottom: calc(160px + 56px + env(safe-area-inset-bottom));
 }
 
 .trade-section {
@@ -715,7 +716,8 @@
   left: 0;
   right: 0;
   padding: 12px 16px;
-  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  /* 预留自定义 tabBar 高度（56px + safe-area），避免底部按钮被遮挡 */
+  padding-bottom: calc(12px + 56px + env(safe-area-inset-bottom));
   background: #fff;
   box-shadow: 0 -1px 6px rgba(0, 0, 0, 0.06);
   display: flex;
@@ -770,7 +772,8 @@
   left: 0;
   right: 0;
   padding: 14px 16px;
-  padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  /* 预留自定义 tabBar 高度（56px + safe-area），避免底部按钮被遮挡 */
+  padding-bottom: calc(14px + 56px + env(safe-area-inset-bottom));
   background: #fff;
   box-shadow: 0 -1px 6px rgba(0, 0, 0, 0.06);
 }
