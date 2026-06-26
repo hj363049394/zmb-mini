@@ -125,48 +125,14 @@
     </view>
   </view>
 
-  <!-- AI建议区域 -->
-  <view class="ai-section" wx:if="{{aiAvailable}}">
-    <view class="ai-header">
-      <text class="ai-icon">🤖</text>
-      <text class="ai-title">AI验收建议</text>
+  <!-- 下一步施工提示（替代原 AI 建议模块） -->
+  <view class="next-step-section next-step-{{nextStep.type}}" wx:if="{{nextStep}}">
+    <view class="next-step-header">
+      <text class="next-step-icon">{{nextStep.icon}}</text>
+      <text class="next-step-title">{{nextStep.title}}</text>
     </view>
-    <view class="ai-content">
-      <view class="ai-risk" wx:if="{{aiAnalysis.risk_level}}">
-        <text class="ai-risk-label">风险等级：</text>
-        <text class="ai-risk-value {{aiAnalysis.risk_level === 'high' ? 'risk-high' : aiAnalysis.risk_level === 'medium' ? 'risk-medium' : 'risk-low'}}">{{aiAnalysis.risk_text || aiAnalysis.risk_level}}</text>
-      </view>
-      <view class="ai-priority" wx:if="{{aiAnalysis.priority_items && aiAnalysis.priority_items.length > 0}}">
-        <text class="ai-sub-title">建议优先处理：</text>
-        <view class="ai-priority-item" wx:for="{{aiAnalysis.priority_items}}" wx:key="*this">
-          <text class="ai-priority-dot">·</text>
-          <text>{{item}}</text>
-        </view>
-      </view>
-      <view class="ai-suggestions" wx:if="{{aiAnalysis.suggestions && aiAnalysis.suggestions.length > 0}}">
-        <text class="ai-sub-title">整改建议：</text>
-        <view class="ai-suggestion-item" wx:for="{{aiAnalysis.suggestions}}" wx:key="*this">
-          <text class="ai-suggestion-dot">·</text>
-          <text>{{item}}</text>
-        </view>
-      </view>
-      <view class="ai-next-steps" wx:if="{{aiAnalysis.next_steps && aiAnalysis.next_steps.length > 0}}">
-        <text class="ai-sub-title">下一步行动：</text>
-        <view class="ai-step-item" wx:for="{{aiAnalysis.next_steps}}" wx:key="*this">
-          <text class="ai-step-num">{{index + 1}}.</text>
-          <text>{{item}}</text>
-        </view>
-      </view>
-    </view>
-  </view>
-
-  <!-- AI暂不可用提示（P2功能预留） -->
-  <view class="ai-section ai-unavailable" wx:if="{{!aiAvailable && !posterGenerating}}">
-    <view class="ai-header">
-      <text class="ai-icon">🤖</text>
-      <text class="ai-title">AI验收建议</text>
-    </view>
-    <view class="ai-unavailable-text">AI分析功能即将上线，敬请期待</view>
+    <view class="next-step-desc">{{nextStep.desc}}</view>
+    <button class="next-step-action" wx:if="{{nextStep.showAction}}" bindtap="goProgress">{{nextStep.actionText}}</button>
   </view>
 
   <!-- 底部操作按钮 -->

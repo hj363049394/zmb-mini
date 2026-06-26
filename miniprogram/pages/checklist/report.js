@@ -10,8 +10,7 @@ Page({
     hasProblem: false,
     hasUncertain: false,
     allPassed: false,
-    aiAnalysis: null,
-    aiAvailable: false,
+    nextStep: null,
     posterGenerating: false,
     showPosterModal: false,
     posterTempPath: '',
@@ -85,8 +84,7 @@ Page({
           items: [],
           results: {},
           problemPhotos: {},
-          problemRemarks: {},
-          ai_analysis: cloudData.ai_analysis || null
+          problemRemarks: {}
         };
 
         var problemItems = cloudData.problem_items || [];
@@ -173,9 +171,36 @@ Page({
       hasProblem: problemItems.length > 0,
       hasUncertain: uncertainItems.length > 0,
       allPassed: problemItems.length === 0 && uncertainItems.length === 0 && reportData.summary.problem === 0,
-      aiAnalysis: reportData.ai_analysis || null,
-      aiAvailable: !!reportData.ai_analysis
+      nextStep: this._buildNextStep(problemItems, uncertainItems)
     });
+  },
+
+  // 构建下一步提示：全部通过给跳转入口；有问题/不确定给整改建议，不给跳转
+  _buildNextStep: function(problemItems, uncertainItems) {
+    var hasProblem = problemItems.length > 0;
+    var hasUncertain = uncertainItems.length > 0;
+    if (!hasProblem && !hasUncertain) {
+      return {
+        type: 'pass',
+        icon: '✅',
+        title: '验收通过，可进入下一工种',
+        desc: '本工种验收全部通过，可以放心推进施工进度',
+        actionText: '查看进度',
+        showAction: true
+      };
+    }
+    // 有问题或不确定：建议先处理，不提供跳转
+    var parts = [];
+    if (hasProblem) parts.push('整改 ' + problemItems.length + ' 个问题项');
+    if (hasUncertain) parts.push('复验 ' + uncertainItems.length + ' 个不确定项');
+    return {
+      type: 'warn',
+      icon: '⚠️',
+      title: '建议先处理后推进',
+      desc: '请先' + parts.join(' 并 ') + '，确认无问题后再进入下一工种',
+      actionText: '',
+      showAction: false
+    };
   },
 
   _formatDate: function(date) {
@@ -532,6 +557,10 @@ Page({
   },
 
   backToProgress: function() {
+    wx.switchTab({ url: '/pages/progress/index' });
+  },
+
+  goProgress: function() {
     wx.switchTab({ url: '/pages/progress/index' });
   }
 });

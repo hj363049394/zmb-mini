@@ -283,108 +283,65 @@
   border-radius: 8px;
 }
 
-/* AI建议区域 */
-.ai-section {
+/* 下一步施工提示（替代原 AI 建议模块） */
+.next-step-section {
   margin: 0 16px 12px;
   background: #fff;
   border-radius: 12px;
   padding: 16px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  border-left: 3px solid #00B894;
 }
 
-.ai-header {
+.next-step-pass {
+  border-left-color: #00B894;
+  background: linear-gradient(135deg, #f0fdf4 0%, #fff 60%);
+}
+
+.next-step-warn {
+  border-left-color: #D97706;
+  background: linear-gradient(135deg, #fffbeb 0%, #fff 60%);
+}
+
+.next-step-header {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 12px;
-  padding-bottom: 10px;
-  border-bottom: 0.5px solid #f0f0f0;
+  margin-bottom: 8px;
 }
 
-.ai-icon {
+.next-step-icon {
   font-size: 18px;
 }
 
-.ai-title {
+.next-step-title {
   font-size: 15px;
   font-weight: 700;
   color: #1a1a1a;
 }
 
-.ai-content {
+.next-step-desc {
   font-size: 13px;
   line-height: 1.6;
-}
-
-.ai-risk {
-  margin-bottom: 10px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.ai-risk-label {
-  color: #666;
-  font-weight: 600;
-}
-
-.ai-risk-value {
-  font-weight: 700;
-}
-
-.risk-high { color: #D63031; }
-.risk-medium { color: #F39C12; }
-.risk-low { color: #00B894; }
-
-.ai-sub-title {
-  display: block;
-  font-weight: 600;
-  color: #1a1a1a;
-  margin-top: 10px;
-  margin-bottom: 4px;
-}
-
-.ai-priority-item,
-.ai-suggestion-item {
-  display: flex;
-  gap: 4px;
-  padding: 2px 0;
   color: #555;
+  margin-bottom: 12px;
 }
 
-.ai-priority-dot {
-  color: #F39C12;
-  flex-shrink: 0;
+.next-step-action {
+  width: 100%;
+  height: 40px;
+  line-height: 40px;
+  background: #00B894;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: none;
+  padding: 0;
 }
 
-.ai-suggestion-dot {
-  color: #ff6b35;
-  flex-shrink: 0;
-}
-
-.ai-step-item {
-  display: flex;
-  gap: 4px;
-  padding: 2px 0;
-  color: #555;
-}
-
-.ai-step-num {
-  color: #ff6b35;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-
-/* AI不可用 */
-.ai-unavailable {
-  opacity: 0.7;
-}
-
-.ai-unavailable-text {
-  font-size: 13px;
-  color: #999;
-  text-align: center;
-  padding: 10px 0;
+.next-step-action::after {
+  border: none;
 }
 
 /* 底部操作按钮 */
