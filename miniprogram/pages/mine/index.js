@@ -184,37 +184,118 @@ Page({
     nickName = nickName.trim();
     that.setData({ loginLoading: true });
 
+    var app = getApp();
+    var openid = app.globalData.openid;
     var tempAvatar = that.data.tempAvatarUrl;
 
-    // 如果有新头像（本地临时路径），上传到云存储
+    // 第一步：上传新头像到云存储（若有本地临时图）
     var avatarPromise = Promise.resolve(that.data.avatarUrl);
+    var uploadedNewAvatar = false;
     if (tempAvatar && tempAvatar.indexOf("cloud://") !== 0 && tempAvatar.indexOf("http") !== 0) {
       avatarPromise = that.uploadAvatar(tempAvatar);
+      uploadedNewAvatar = true;
     } else if (tempAvatar) {
       avatarPromise = Promise.resolve(tempAvatar);
     }
 
     avatarPromise.then(function (cloudAvatarUrl) {
-      that.setData({
-        nickName: nickName,
-        avatarUrl: cloudAvatarUrl,
-        isLogin: true,
-        showLoginPanel: false,
-        loginLoading: false,
+      // 第二步：内容安全检测（昵称文本 + 头像图片）
+      var checkPromises = [];
+
+      // 昵称文本检测
+      if (openid && openid !== "local_dev_user") {
+        checkPromises.push(
+          app.callCloudFunction("contentCheck", {
+            action: "checkText",
+            content: nickName,
+            scene: 2,
+            openid: openid
+          })
+        );
+      } else {
+        checkPromises.push(Promise.resolve({ code: 0 }));
+      }
+
+      // 头像图片检测（仅新上传的头像需检测）
+      if (uploadedNewAvatar && cloudAvatarUrl && cloudAvatarUrl.indexOf("cloud://") === 0 && openid && openid !== "local_dev_user") {
+        checkPromises.push(
+          app.callCloudFunction("contentCheck", {
+            action: "checkImage",
+            fileID: cloudAvatarUrl
+          })
+        );
+      } else {
+        checkPromises.push(Promise.resolve({ code: 0 }));
+      }
+
+      return Promise.all(checkPromises).then(function (results) {
+        var textResult = results[0];
+        var imgResult = results[1];
+
+        // 文本不合规
+        if (textResult && textResult.code === 1) {
+          // 清理刚上传的头像
+          if (uploadedNewAvatar && cloudAvatarUrl) {
+            that.deleteAvatar(cloudAvatarUrl);
+          }
+          that.setData({ loginLoading: false });
+          wx.showModal({
+            title: "提示",
+            content: "昵称包含违规信息，请修改后重新提交",
+            showCancel: false
+          });
+          return Promise.reject(new Error("text_check_fail"));
+        }
+
+        // 图片不合规
+        if (imgResult && imgResult.code === 1) {
+          // 清理刚上传的头像
+          if (uploadedNewAvatar && cloudAvatarUrl) {
+            that.deleteAvatar(cloudAvatarUrl);
+          }
+          that.setData({ loginLoading: false });
+          wx.showModal({
+            title: "提示",
+            content: "头像图片包含违规信息，请更换后重新上传",
+            showCancel: false
+          });
+          return Promise.reject(new Error("img_check_fail"));
+        }
+
+        // 检测通过，保存资料
+        that.setData({
+          nickName: nickName,
+          avatarUrl: cloudAvatarUrl,
+          isLogin: true,
+          showLoginPanel: false,
+          loginLoading: false,
+        });
+
+        var localProfile = wx.getStorageSync("userProfile") || {};
+        localProfile.nickName = nickName;
+        localProfile.avatarUrl = cloudAvatarUrl;
+        wx.setStorageSync("userProfile", localProfile);
+
+        that.syncToCloud(localProfile);
+        wx.showToast({ title: "保存成功", icon: "success" });
       });
-
-      var localProfile = wx.getStorageSync("userProfile") || {};
-      localProfile.nickName = nickName;
-      localProfile.avatarUrl = cloudAvatarUrl;
-      wx.setStorageSync("userProfile", localProfile);
-
-      that.syncToCloud(localProfile);
-      wx.showToast({ title: "保存成功", icon: "success" });
     }).catch(function (err) {
       console.error("登录失败:", err);
-      that.setData({ loginLoading: false });
-      wx.showToast({ title: "保存失败，请重试", icon: "none" });
+      if (that.data.loginLoading) {
+        that.setData({ loginLoading: false });
+        // 内容安全校验失败已单独提示，其他错误才显示通用提示
+        if (err && (err.message === "text_check_fail" || err.message === "img_check_fail")) {
+          return;
+        }
+        wx.showToast({ title: "保存失败，请重试", icon: "none" });
+      }
     });
+  },
+
+  // 删除云存储头像文件（内容安全未通过时清理）
+  deleteAvatar: function (fileID) {
+    if (!fileID || fileID.indexOf("cloud://") !== 0) return;
+    wx.cloud.deleteFile({ fileList: [fileID] }).catch(function () {});
   },
 
   // 上传头像到云存储
