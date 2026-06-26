@@ -35,8 +35,9 @@ module.exports = {
   stages: [
     {
       id: 'stage_1',
-      name: '前期准备',
+      name: '开工准备',
       icon: '📋',
+      desc: '动工前的验房、设计与报批',
       order: 1,
       estimatedDays: 14,
       sub_stages: [
@@ -47,8 +48,9 @@ module.exports = {
     },
     {
       id: 'stage_2',
-      name: '基础工程',
+      name: '水电瓦工',
       icon: '🏗️',
+      desc: '水电路改造与泥瓦贴砖',
       order: 2,
       estimatedDays: 45,
       sub_stages: [
@@ -64,8 +66,9 @@ module.exports = {
     },
     {
       id: 'stage_3',
-      name: '面子工程',
+      name: '木工油漆',
       icon: '🎨',
+      desc: '吊顶造型与墙面涂装',
       order: 3,
       estimatedDays: 25,
       sub_stages: [
@@ -75,8 +78,9 @@ module.exports = {
     },
     {
       id: 'stage_4',
-      name: '安装工程',
+      name: '主材安装',
       icon: '🔧',
+      desc: '橱柜门窗地板等成品进场',
       order: 4,
       estimatedDays: 30,
       sub_stages: [
@@ -93,8 +97,9 @@ module.exports = {
     },
     {
       id: 'stage_5',
-      name: '收尾入住',
+      name: '软装入住',
       icon: '🏠',
+      desc: '保洁通风后布置软装',
       order: 5,
       estimatedDays: 60,
       sub_stages: [
@@ -109,8 +114,9 @@ module.exports = {
   partialStages: [
     {
       id: 'stage_1',
-      name: '前期准备',
+      name: '开工准备',
       icon: '📋',
+      desc: '空间选定与方案确认',
       order: 1,
       estimatedDays: 7,
       sub_stages: [
@@ -124,6 +130,7 @@ module.exports = {
       id: 'stage_2',
       name: '局部施工',
       icon: '🏗️',
+      desc: '水电防水与瓦工贴砖',
       order: 2,
       estimatedDays: 20,
       sub_stages: [
@@ -140,6 +147,7 @@ module.exports = {
       id: 'stage_3',
       name: '安装收尾',
       icon: '🔧',
+      desc: '洁具橱柜安装与保洁',
       order: 3,
       estimatedDays: 10,
       sub_stages: [
@@ -160,6 +168,7 @@ module.exports = {
       id: 'stage_1',
       name: '前期准备',
       icon: '📋',
+      desc: '原有设施评估与方案确认',
       order: 1,
       estimatedDays: 7,
       sub_stages: [
@@ -171,6 +180,7 @@ module.exports = {
       id: 'stage_2',
       name: '局部改造',
       icon: '🔧',
+      desc: '墙面灯具卫浴局部翻新',
       order: 2,
       estimatedDays: 15,
       sub_stages: [
@@ -183,6 +193,7 @@ module.exports = {
       id: 'stage_3',
       name: '软装搭配',
       icon: '🛋️',
+      desc: '家具窗帘与软装布置',
       order: 3,
       estimatedDays: 20,
       sub_stages: [

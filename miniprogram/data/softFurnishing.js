@@ -273,7 +273,7 @@ var softFurnishingData = {
     var record = {
       id: 'book_' + Date.now(),
       amount: Number(amount),
-      stage: '收尾入住',
+      stage: '软装入住',
       category: '软装',
       date: dateStr,
       note: itemName,

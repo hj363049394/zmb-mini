@@ -50,8 +50,8 @@ Page({
     var prefillNote = '';
 
     if (sfItemId) {
-      // 来源1：软装清单预填 收尾入住 > 软装
-      selectedStage = '收尾入住';
+      // 来源1：软装清单预填 软装入住 > 软装
+      selectedStage = '软装入住';
       for (var i = 0; i < stageList.length; i++) {
         if (stageList[i].name === selectedStage) {
           subStages = stageList[i].subStages;

@@ -283,13 +283,13 @@ var subStageDetails = {
     what_to_do: ['确定需要翻新的空间', '测量空间尺寸', '确认改造范围', '列出保留和更换清单'],
     how_to_check: ['改造范围已明确', '尺寸数据已记录', '保留项目已标注'],
     next_prepare: ['联系施工方报价', '确认材料清单', '预约成品保护'],
-    trade: '前期准备'
+    trade: '开工准备'
   },
   'sub_p_fa': {
     what_to_do: ['确认局部改造方案', '选定材料和颜色', '确认水电点位调整', '确认工期和预算'],
     how_to_check: ['方案已确认签字', '材料已选定', '预算已确认'],
     next_prepare: ['购买材料', '预约施工', '准备成品保护材料'],
-    trade: '前期准备'
+    trade: '开工准备'
   },
   'sub_p_bh': {
     what_to_do: ['保护未施工区域地面', '保护门窗和家具', '保护管线和开关', '保护下水口'],
@@ -407,8 +407,8 @@ Page({
       this.setData({
         stageId: stageId,
         subId: subId,
-        subStage: subStage || { id: 'sub_yf', name: '前期准备', icon: '📋' },
-        stageName: '前期准备',
+        subStage: subStage || { id: 'sub_yf', name: '开工准备', icon: '📋' },
+        stageName: '开工准备',
         isPrep: true,
         prepSubStages: prepSubStages,
         prepNextPreparations: prepData.nextPreparations,
@@ -591,7 +591,7 @@ Page({
     } else if (action === 'completePrep') {
       wx.showModal({
         title: '确认完成',
-        content: '开工日期：' + startDate + '\n确认前期准备已完成？完成后将进入基础工程阶段',
+        content: '开工日期：' + startDate + '\n确认开工准备已完成？完成后将进入水电瓦工阶段',
         confirmColor: '#00B894',
         success: function(res) {
           if (res.confirm) {
@@ -843,7 +843,7 @@ Page({
     } else {
       wx.showModal({
         title: '确认完成',
-        content: '确认前期准备已完成？完成后将进入基础工程阶段',
+        content: '确认开工准备已完成？完成后将进入水电瓦工阶段',
         confirmColor: '#00B894',
         success: function(res) {
           if (res.confirm) {

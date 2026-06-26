@@ -4,7 +4,7 @@
     <view class="guide-page">
       <view class="guide-icon">🔧</view>
       <view class="guide-title">验收功能将在施工阶段开启</view>
-      <view class="guide-desc">您当前在前期准备阶段，等基础工程开始后，就可以逐项验收啦！</view>
+      <view class="guide-desc">您当前在开工准备阶段，等水电瓦工开始后，就可以逐项验收啦！</view>
 
       <view class="guide-preview-card">
         <view class="guide-preview-title">💡 提前了解验收要点</view>

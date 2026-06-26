@@ -8,7 +8,7 @@
         <view class="hero-icon-wrap">
           <text class="hero-icon">📋</text>
         </view>
-        <view class="hero-name">前期准备</view>
+        <view class="hero-name">开工准备</view>
         <view class="hero-day" wx:if="{{dayCount > 0}}">第 {{dayCount}} 天</view>
       </view>
       <view class="hero-meta">
@@ -86,10 +86,10 @@
       </view>
     </view>
 
-    <!-- 标记前期准备完成 -->
+    <!-- 标记开工准备完成 -->
     <view class="bottom-action">
-      <button class="btn-primary btn-prep" bindtap="completePrep">标记前期准备完成</button>
-      <view class="bottom-hint">完成后进入基础工程阶段</view>
+      <button class="btn-primary btn-prep" bindtap="completePrep">标记开工准备完成</button>
+      <view class="bottom-hint">完成后进入水电瓦工阶段</view>
     </view>
   </block>
 
@@ -105,7 +105,7 @@
         <view class="hero-name">软装采购清单</view>
       </view>
       <view class="hero-meta">
-        <text class="hero-stage-name">收尾入住 · 软装</text>
+        <text class="hero-stage-name">软装入住 · 软装</text>
       </view>
       <view class="sf-progress-bar">
         <view class="sf-progress-track">

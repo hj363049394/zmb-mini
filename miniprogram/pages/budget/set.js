@@ -3,7 +3,7 @@ var stagesData = require('../../data/stages.js');
 Page({
   data: {
     totalBudget: '',
-    stageGroups: [],   // [{name: '基础工程', icon: '🏗️', subStages: [{name: '拆改', budget: 0}, ...]}]
+    stageGroups: [],   // [{name: '水电瓦工', icon: '🏗️', subStages: [{name: '拆改', budget: 0}, ...]}]
     totalSubBudget: 0,
     decorationType: 'rough'
   },

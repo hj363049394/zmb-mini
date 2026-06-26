@@ -218,6 +218,7 @@ Page({
         id: stage.id,
         name: stage.name,
         icon: stage.icon || '',
+        desc: stage.desc || '',
         status: stageStatus,
         hasInProgress: hasInProgress,
         subStages: stageSubs,

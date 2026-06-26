@@ -76,6 +76,7 @@
           <view class="tl-card-icon">{{item.icon}}</view>
           <view class="tl-card-info">
             <text class="tl-card-name">{{item.name}}</text>
+            <text class="tl-card-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
           </view>
           <view class="tl-card-badge {{item.status}}">{{item.status === 'done' ? '已完成' : item.status === 'current' ? '进行中' : '待开始'}}</view>
           <text class="tl-card-toggle {{expandedStages[item.id] ? 'expanded' : ''}}">›</text>
