@@ -137,8 +137,8 @@
 
   <!-- 底部操作按钮 -->
   <view class="bottom-actions">
-    <button class="btn-share" bindtap="shareReport" loading="{{posterGenerating}}" wx:if="{{false}}">
-      {{posterGenerating ? '生成中...' : '分享验收报告'}}
+    <button class="btn-share" bindtap="shareReport" loading="{{posterGenerating}}">
+      {{posterGenerating ? '生成中...' : '↗ 分享验收报告'}}
     </button>
     <button class="btn-back" bindtap="backToProgress">返回进度页</button>
   </view>
@@ -150,51 +150,21 @@
   class="poster-canvas-hidden"
 ></canvas>
 
-<!-- 海报弹窗 -->
+<!-- 海报弹窗（显示 canvas 生成的海报图片） -->
 <view class="poster-modal" wx:if="{{showPosterModal}}" catchtap="closePosterModal">
   <view class="poster-modal-content" catchtap="">
-    <view class="poster-title">{{trade}}验收报告</view>
-    <view class="poster-date">{{reportDate}} · {{checkModeText}}</view>
-    <view class="poster-divider"></view>
-
-    <view class="poster-result-row">
-      <view class="poster-result-item">
-        <text class="result-num passed-color">{{summary.passed}}</text>
-        <text class="result-label">通过</text>
-      </view>
-      <view class="poster-result-item">
-        <text class="result-num problem-color">{{summary.problem}}</text>
-        <text class="result-label">有问题</text>
-      </view>
-      <view class="poster-result-item">
-        <text class="result-num uncertain-color">{{summary.uncertain}}</text>
-        <text class="result-label">不确定</text>
-      </view>
-    </view>
-    <view class="poster-rate">通过率 {{summary.passRate}}%</view>
-
-    <view class="poster-problems" wx:if="{{problemItems.length > 0}}">
-      <view class="problem-title-row">
-        <text class="problem-title">问题项详情</text>
-        <text class="problem-count">{{problemItems.length}}项</text>
-      </view>
-      <view class="problem-item" wx:for="{{problemItems}}" wx:key="id">
-        <text class="problem-index">{{index + 1}}</text>
-        <text class="problem-name">{{item.name}}</text>
-      </view>
-    </view>
-
     <image
-      class="poster-qr-img"
-      src="/images/zmb.png"
-      mode="aspectFit"
+      class="poster-preview-img"
+      src="{{posterTempPath}}"
+      mode="widthFix"
+      wx:if="{{posterTempPath}}"
+      show-menu-by-longpress
     ></image>
-    <view class="poster-tip">扫码查看详细验收结果</view>
-    <view class="poster-brand">装明白 —— 你的装修陪伴者</view>
+    <view class="poster-preview-tip" wx:if="{{posterTempPath}}">长按图片可保存或转发</view>
 
     <view class="poster-actions">
       <button class="poster-action-btn save-btn" bindtap="savePosterToAlbum" loading="{{posterSaving}}">{{posterSaving ? '保存中...' : '保存到相册'}}</button>
-      <button class="poster-action-btn share-btn" bindtap="sharePosterToFriend">分享给好友</button>
+      <button class="poster-action-btn share-btn" open-type="share">分享给好友</button>
     </view>
     <view class="poster-close-btn" bindtap="closePosterModal">✕</view>
   </view>

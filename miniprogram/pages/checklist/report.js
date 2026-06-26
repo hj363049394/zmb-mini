@@ -257,22 +257,46 @@ Page({
     wx.previewImage({ current: src, urls: urls });
   },
 
-  // 分享验收报告（打开海报弹窗）
+  // 分享验收报告（生成海报 → 打开弹窗预览）
   shareReport: function() {
     var that = this;
-    if (that.data.showPosterModal) return;
-    that.setData({ showPosterModal: true });
+    if (that.data.showPosterModal || that.data.posterGenerating) return;
+    that.setData({ posterGenerating: true });
+    wx.showLoading({ title: '生成报告中...' });
+
+    that._drawPoster(function(err, tempPath) {
+      if (that._isUnloaded) return;
+      wx.hideLoading();
+      that.setData({ posterGenerating: false });
+      if (err || !tempPath) {
+        wx.showToast({ title: '生成失败，请重试', icon: 'none' });
+        return;
+      }
+      that.setData({
+        posterTempPath: tempPath,
+        showPosterModal: true
+      });
+    });
   },
 
   closePosterModal: function() {
     this.setData({ showPosterModal: false });
   },
 
-  // 在 canvas 上绘制完整海报（标题+统计+问题项+小程序码+品牌）
+  // 在 canvas 上绘制完整海报（标题+统计+问题项+不确定项+小程序码+品牌）
+  // 动态高度：根据问题项/不确定项数量自动计算，全量展示所有项
   _drawPoster: function(callback) {
     var that = this;
     var width = 280;
-    var height = 500;
+    var problemItems = that.data.problemItems || [];
+    var uncertainItems = that.data.uncertainItems || [];
+
+    // 动态计算海报高度：基础区(180) + 统计(80) + 通过率(50) + 问题区(40+问题数×18) + 不确定区(40+不确定数×18) + 底部(120)
+    var problemAreaHeight = problemItems.length > 0 ? (40 + problemItems.length * 18) : 0;
+    var uncertainAreaHeight = uncertainItems.length > 0 ? (40 + uncertainItems.length * 18) : 0;
+    var height = 180 + 80 + 50 + problemAreaHeight + uncertainAreaHeight + 120;
+    if (height < 500) height = 500; // 最小高度
+
     var ctx = wx.createCanvasContext('posterCanvas', that);
 
     // 白色背景
@@ -334,8 +358,7 @@ Page({
     ctx.setFillStyle('#00B894');
     ctx.fillRect(18, y, barWidth * s.passRate / 100, 6);
 
-    // 问题项详情
-    var problemItems = that.data.problemItems || [];
+    // 问题项详情（全量展示，不再截断）
     if (problemItems.length > 0) {
       y += 24;
       ctx.setFillStyle('#1a1a1a');
@@ -356,11 +379,9 @@ Page({
       ctx.lineTo(width - 18, y);
       ctx.stroke();
 
-      var maxShow = 8;
-      var showItems = problemItems.slice(0, maxShow);
       y += 16;
-      for (var i = 0; i < showItems.length; i++) {
-        var item = showItems[i];
+      for (var i = 0; i < problemItems.length; i++) {
+        var item = problemItems[i];
         // 红色序号圆点
         ctx.setFillStyle('#D63031');
         ctx.beginPath();
@@ -380,17 +401,9 @@ Page({
         ctx.fillText(name, 38, y);
         y += 18;
       }
-      if (problemItems.length > maxShow) {
-        ctx.setFillStyle('#999999');
-        ctx.setFontSize(10);
-        ctx.setTextAlign('left');
-        ctx.fillText('\u2026等共 ' + problemItems.length + ' 项', 18, y);
-        y += 14;
-      }
     }
 
-    // 不确定项详情
-    var uncertainItems = that.data.uncertainItems || [];
+    // 不确定项详情（全量展示）
     if (uncertainItems.length > 0) {
       y += 24;
       ctx.setFillStyle('#1a1a1a');
@@ -411,11 +424,9 @@ Page({
       ctx.lineTo(width - 18, y);
       ctx.stroke();
 
-      var maxShowUnc = 8;
-      var showItemsUnc = uncertainItems.slice(0, maxShowUnc);
       y += 16;
-      for (var k = 0; k < showItemsUnc.length; k++) {
-        var itemU = showItemsUnc[k];
+      for (var k = 0; k < uncertainItems.length; k++) {
+        var itemU = uncertainItems[k];
         // 橙色序号圆点
         ctx.setFillStyle('#D97706');
         ctx.beginPath();
@@ -434,19 +445,14 @@ Page({
         ctx.fillText(nameU, 38, y);
         y += 18;
       }
-      if (uncertainItems.length > maxShowUnc) {
-        ctx.setFillStyle('#999999');
-        ctx.setFontSize(10);
-        ctx.setTextAlign('left');
-        ctx.fillText('\u2026等共 ' + uncertainItems.length + ' 项', 18, y);
-        y += 14;
-      }
     }
 
     // 小程序码图片区域
     y += 20;
     var qrSize = 60;
     var qrX = (width - qrSize) / 2;
+    // 底部品牌固定在海报最底部
+    var brandY = height - 18;
 
     // 获取小程序码图片信息后绘制
     wx.getImageInfo({
@@ -458,14 +464,14 @@ Page({
         ctx.setFillStyle('#666666');
         ctx.setFontSize(10);
         ctx.setTextAlign('center');
-        ctx.fillText('扫码查看详细验收结果', width / 2, y + qrSize + 14);
+        ctx.fillText('扫码查看完整验收详情及问题照片', width / 2, y + qrSize + 14);
 
         // 底部品牌
         ctx.setFillStyle('#cccccc');
         ctx.setFontSize(10);
-        ctx.fillText('装明白 \u2014\u2014 你的装修陪伴者', width / 2, height - 18);
+        ctx.fillText('装明白 \u2014\u2014 你的装修陪伴者', width / 2, brandY);
 
-        // 绘制完成，截图生成临时文件
+        // 绘制完成，截图生成临时文件（使用动态高度）
         ctx.draw(false, function() {
           setTimeout(function() {
             wx.canvasToTempFilePath({
@@ -491,10 +497,10 @@ Page({
         ctx.setFillStyle('#666666');
         ctx.setFontSize(10);
         ctx.setTextAlign('center');
-        ctx.fillText('扫码查看详细验收结果', width / 2, y + qrSize + 14);
+        ctx.fillText('扫码查看完整验收详情及问题照片', width / 2, y + qrSize + 14);
         ctx.setFillStyle('#cccccc');
         ctx.setFontSize(10);
-        ctx.fillText('装明白 \u2014\u2014 你的装修陪伴者', width / 2, height - 18);
+        ctx.fillText('装明白 \u2014\u2014 你的装修陪伴者', width / 2, brandY);
 
         ctx.draw(false, function() {
           setTimeout(function() {
@@ -511,19 +517,13 @@ Page({
     });
   },
 
-  // 保存到相册（绘制海报 → 截图 → 写入相册）
+  // 保存到相册（复用已生成的海报图，无则重新绘制）
   savePosterToAlbum: function() {
     var that = this;
     if (that.data.posterSaving) return;
     that.setData({ posterSaving: true });
 
-    that._drawPoster(function(err, tempPath) {
-      if (err || !tempPath) {
-        that.setData({ posterSaving: false });
-        wx.showToast({ title: '生成失败，请重试', icon: 'none' });
-        return;
-      }
-
+    var doSave = function(tempPath) {
       wx.saveImageToPhotosAlbum({
         filePath: tempPath,
         success: function() {
@@ -548,30 +548,34 @@ Page({
           }
         }
       });
-    });
-  },
+    };
 
-  // 分享给好友（生成海报 → 预览 → 长按分享）
-  sharePosterToFriend: function() {
-    var that = this;
-    wx.showLoading({ title: '生成中...' });
-
-    that._drawPoster(function(err, tempPath) {
-      wx.hideLoading();
-      if (err || !tempPath) {
-        wx.showToast({ title: '生成失败', icon: 'none' });
-        return;
-      }
-      wx.previewImage({ urls: [tempPath], current: tempPath });
-    });
+    // 复用已生成的海报图
+    if (that.data.posterTempPath) {
+      doSave(that.data.posterTempPath);
+    } else {
+      that._drawPoster(function(err, tempPath) {
+        if (err || !tempPath) {
+          that.setData({ posterSaving: false });
+          wx.showToast({ title: '生成失败，请重试', icon: 'none' });
+          return;
+        }
+        doSave(tempPath);
+      });
+    }
   },
 
   onShareAppMessage: function() {
     var s = this.data.summary;
-    return {
+    var shareData = {
       title: this.data.trade + '验收报告 - 通过' + s.passed + '项/共' + s.total + '项',
       path: '/pages/checklist/checklist'
     };
+    // 若已生成海报图，分享时带上
+    if (this.data.posterTempPath) {
+      shareData.imageUrl = this.data.posterTempPath;
+    }
+    return shareData;
   },
 
   backToProgress: function() {

@@ -1299,6 +1299,12 @@ body {
       <span class="nav-dot" style="background:#059669;"></span>
       <span>V1.9 开工日期录入弹窗</span>
     </div>
+    <!-- V1.9 验收报告分享功能 -->
+    <div class="nav-item" id="nav-v19-share" onclick="showV19Share()">
+      <span class="nav-dot orange"></span>
+      <span>验收报告分享设计（V1.9新增）</span>
+    </div>
+    <!-- /V1.9 验收报告分享功能 -->
   </div>
 </div>
 
@@ -5049,6 +5055,223 @@ body {
         </div>
       </div>
 
+      <!-- V1.9 验收报告分享功能 -->
+      <div class="page" id="page-v19-share">
+        <div class="page-label">V1.9 · 验收报告分享功能 - UI 设计说明</div>
+        <div style="padding:20px;">
+
+          <!-- 标题 -->
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+            <span style="font-size:22px;">📤</span>
+            <div>
+              <div style="font-size:18px;font-weight:700;color:var(--text-primary);">V1.9 验收报告分享功能</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">工程质检单风格 · 3 页设计稿说明</div>
+            </div>
+          </div>
+
+          <!-- 设计方向 -->
+          <div class="hero-card orange-grad" style="margin-bottom:14px;">
+            <div style="position:relative;z-index:1;">
+              <div style="font-size:13px;opacity:0.9;margin-bottom:6px;">设计方向</div>
+              <div style="font-size:18px;font-weight:700;margin-bottom:8px;">工程质检单风格</div>
+              <div style="font-size:12px;opacity:0.92;line-height:1.7;">
+                采用建筑蓝图 + 工程质检单的视觉语言，赤陶橙为主色（与小程序一致），配合工程蓝灰辅色。海报设计强调结构感和权威性。
+              </div>
+              <!-- 色板 -->
+              <div style="display:flex;gap:10px;margin-top:14px;">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                  <div style="width:38px;height:38px;border-radius:8px;background:#F97316;box-shadow:0 2px 6px rgba(0,0,0,0.15);"></div>
+                  <span style="font-size:9px;opacity:0.9;">赤陶橙</span>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                  <div style="width:38px;height:38px;border-radius:8px;background:#C2410C;box-shadow:0 2px 6px rgba(0,0,0,0.15);"></div>
+                  <span style="font-size:9px;opacity:0.9;">赤陶深</span>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                  <div style="width:38px;height:38px;border-radius:8px;background:#475569;box-shadow:0 2px 6px rgba(0,0,0,0.15);"></div>
+                  <span style="font-size:9px;opacity:0.9;">工程蓝灰</span>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                  <div style="width:38px;height:38px;border-radius:8px;background:#1E293B;box-shadow:0 2px 6px rgba(0,0,0,0.15);"></div>
+                  <span style="font-size:9px;opacity:0.9;">蓝图深</span>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                  <div style="width:38px;height:38px;border-radius:8px;background:#2a2a2a;box-shadow:0 2px 6px rgba(0,0,0,0.15);"></div>
+                  <span style="font-size:9px;opacity:0.9;">海报背景</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 页面1 -->
+          <div class="card" style="border-left:3px solid #F97316;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+              <span style="background:#FFEDD5;color:#C2410C;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;">页面 1</span>
+              <span style="font-size:15px;font-weight:700;">验收报告页（分享按钮激活）</span>
+            </div>
+            <div style="font-size:13px;color:var(--text-secondary);line-height:1.75;">
+              <div style="margin-bottom:6px;"><strong style="color:var(--text-primary);">底部操作栏：</strong>左侧"分享验收报告"按钮（赤陶橙主色，flex:1），右侧"返回进度页"按钮（白底灰字，width:100px）。</div>
+              <div style="margin-bottom:6px;"><strong style="color:var(--text-primary);">替代逻辑：</strong>替代原被 <code style="background:#F5F5F4;padding:1px 5px;border-radius:4px;font-size:12px;">wx:if="{{false}}"</code> 隐藏的分享按钮。</div>
+              <div><strong style="color:var(--text-primary);">报告内容区：</strong>标题 + 统计卡片（通过/有问题/不确定三栏 + 通过率进度条）+ 问题项详情（红色序号）+ 不确定项详情（橙色序号）+ 下一步施工提示卡片。</div>
+            </div>
+            <!-- 操作栏示意 -->
+            <div style="display:flex;gap:8px;margin-top:14px;">
+              <div style="flex:1;text-align:center;padding:11px 0;border-radius:10px;background:#F97316;color:#fff;font-size:13px;font-weight:600;box-shadow:0 2px 6px rgba(249,115,22,0.3);">📤 分享验收报告</div>
+              <div style="width:88px;text-align:center;padding:11px 0;border-radius:10px;background:#fff;border:1px solid var(--border);color:var(--text-secondary);font-size:13px;font-weight:600;">返回进度页</div>
+            </div>
+          </div>
+
+          <!-- 页面2 -->
+          <div class="card" style="border-left:3px solid #F97316;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+              <span style="background:#FFEDD5;color:#C2410C;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;">页面 2</span>
+              <span style="font-size:15px;font-weight:700;">分享面板（底部弹出）</span>
+            </div>
+            <div style="font-size:13px;color:var(--text-secondary);line-height:1.75;">
+              <div style="margin-bottom:6px;"><strong style="color:var(--text-primary);">容器：</strong>半透明遮罩 + 底部白色面板（圆角 20px 上边）。</div>
+              <div style="margin-bottom:6px;"><strong style="color:var(--text-primary);">头部：</strong>顶部小拖拽条 + 标题"分享验收报告" + 副标题"生成报告图片，发给工长或施工方沟通整改"。</div>
+              <div><strong style="color:var(--text-primary);">两个分享选项卡片：</strong>保存到相册（赤陶橙图标方块）、分享给好友（绿色图标方块）。底部"取消"按钮。</div>
+            </div>
+            <!-- 面板示意 -->
+            <div style="margin-top:14px;background:linear-gradient(180deg,#E7E5E4,#F5F5F4);border-radius:14px;padding:14px;">
+              <div style="width:36px;height:4px;background:#D6D3D1;border-radius:2px;margin:0 auto 12px;"></div>
+              <div style="background:#fff;border-radius:16px 16px 0 0;padding:14px;margin:0 -14px -14px;">
+                <div style="font-size:14px;font-weight:700;text-align:center;margin-bottom:2px;">分享验收报告</div>
+                <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-bottom:14px;">生成报告图片，发给工长或施工方沟通整改</div>
+                <div style="display:flex;gap:10px;margin-bottom:10px;">
+                  <div style="flex:1;background:#FAFAF9;border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px;">
+                    <div style="width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#FB923C,#F97316);display:flex;align-items:center;justify-content:center;font-size:16px;">⬇</div>
+                    <span style="font-size:12px;font-weight:600;">保存到相册</span>
+                  </div>
+                  <div style="flex:1;background:#FAFAF9;border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px;">
+                    <div style="width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#34D399,#059669);display:flex;align-items:center;justify-content:center;font-size:16px;">💬</div>
+                    <span style="font-size:12px;font-weight:600;">分享给好友</span>
+                  </div>
+                </div>
+                <div style="text-align:center;padding:11px 0;font-size:13px;color:var(--text-secondary);">取消</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 页面3 -->
+          <div class="card" style="border-left:3px solid #F97316;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+              <span style="background:#FFEDD5;color:#C2410C;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;">页面 3</span>
+              <span style="font-size:15px;font-weight:700;">海报预览（问题多时动态高度）</span>
+            </div>
+            <div style="font-size:13px;color:var(--text-secondary);line-height:1.75;">
+              <div style="margin-bottom:8px;"><strong style="color:var(--text-primary);">容器：</strong>深色背景（#2a2a2a）+ 白色海报卡片居中。</div>
+              <div style="margin-bottom:6px;"><strong style="color:var(--text-primary);">海报结构（从上到下）：</strong></div>
+              <ol style="margin:0 0 4px 18px;font-size:12.5px;line-height:1.85;color:var(--text-secondary);">
+                <li><strong style="color:var(--text-primary);">顶部装饰条：</strong>赤陶橙渐变（6px 高）</li>
+                <li><strong style="color:var(--text-primary);">标题区：</strong>工种 + "验收报告"（赤陶深色，20px，letter-spacing:2px）+ 日期模式副标题，左右装饰圆点，底部赤陶色分割线</li>
+                <li><strong style="color:var(--text-primary);">统计区：</strong>三栏数字（通过绿/有问题红/不确定橙）+ 标签</li>
+                <li><strong style="color:var(--text-primary);">通过率：</strong>文字 + 进度条（绿色渐变填充）</li>
+                <li><strong style="color:var(--text-primary);">问题项详情：</strong>虚线分隔的标题 + 红色 badge 数量，红色序号圆点 + 名称列表（全量展示）</li>
+                <li><strong style="color:var(--text-primary);">不确定项详情：</strong>橙色 badge 数量，橙色序号圆点 + 名称列表（全量展示）</li>
+                <li><strong style="color:var(--text-primary);">底部：</strong>小程序码占位 + "扫码查看完整验收详情及问题照片" + "装明白 —— 你的装修陪伴者"</li>
+              </ol>
+            </div>
+            <!-- 海报缩略示意 -->
+            <div style="margin-top:14px;background:#2a2a2a;border-radius:14px;padding:16px;display:flex;justify-content:center;">
+              <div style="width:210px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,0.35);">
+                <div style="height:6px;background:linear-gradient(90deg,#FB923C,#F97316,#EA580C);"></div>
+                <div style="padding:12px 14px;">
+                  <div style="display:flex;align-items:center;gap:6px;color:#C2410C;margin-bottom:8px;">
+                    <span style="width:4px;height:4px;border-radius:50%;background:#F97316;"></span>
+                    <div style="flex:1;text-align:center;">
+                      <div style="font-size:14px;font-weight:700;color:#C2410C;letter-spacing:2px;">水电 验收报告</div>
+                      <div style="font-size:9px;color:var(--text-muted);margin-top:2px;letter-spacing:0.5px;">2026-06-12 · 快速验收</div>
+                    </div>
+                    <span style="width:4px;height:4px;border-radius:50%;background:#F97316;"></span>
+                  </div>
+                  <div style="height:1px;background:#F97316;margin-bottom:10px;"></div>
+                  <div style="display:flex;justify-content:space-around;margin-bottom:8px;">
+                    <div style="text-align:center;"><div style="font-size:15px;font-weight:700;color:#059669;">5</div><div style="font-size:8px;color:var(--text-muted);">通过</div></div>
+                    <div style="text-align:center;"><div style="font-size:15px;font-weight:700;color:#DC2626;">1</div><div style="font-size:8px;color:var(--text-muted);">有问题</div></div>
+                    <div style="text-align:center;"><div style="font-size:15px;font-weight:700;color:#D97706;">1</div><div style="font-size:8px;color:var(--text-muted);">不确定</div></div>
+                  </div>
+                  <div style="background:#F5F5F4;border-radius:4px;height:6px;overflow:hidden;margin-bottom:10px;"><div style="width:71%;height:100%;background:linear-gradient(90deg,#059669,#34D399);"></div></div>
+                  <div style="font-size:8px;color:var(--text-muted);text-align:center;margin-bottom:8px;">通过率 71%</div>
+                  <div style="border-top:1px dashed #E7E5E4;padding-top:8px;margin-bottom:8px;">
+                    <div style="font-size:9px;font-weight:700;color:#DC2626;margin-bottom:5px;">问题项 <span style="background:#FEE2E2;color:#DC2626;padding:0 5px;border-radius:4px;font-size:8px;">1</span></div>
+                    <div style="display:flex;align-items:center;gap:5px;font-size:9px;color:var(--text-primary);margin-bottom:3px;"><span style="width:11px;height:11px;border-radius:50%;background:#DC2626;color:#fff;font-size:7px;text-align:center;line-height:11px;flex-shrink:0;">1</span>打压测试0.8MPa持压30分钟</div>
+                  </div>
+                  <div style="border-top:1px dashed #E7E5E4;padding-top:8px;">
+                    <div style="font-size:9px;font-weight:700;color:#D97706;margin-bottom:5px;">不确定项 <span style="background:#FFEDD5;color:#D97706;padding:0 5px;border-radius:4px;font-size:8px;">1</span></div>
+                    <div style="display:flex;align-items:center;gap:5px;font-size:9px;color:var(--text-primary);"><span style="width:11px;height:11px;border-radius:50%;background:#D97706;color:#fff;font-size:7px;text-align:center;line-height:11px;flex-shrink:0;">1</span>线管排布间距</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid #F5F5F4;">
+                    <div style="width:30px;height:30px;background:#F5F5F4;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;">▣</div>
+                    <div>
+                      <div style="font-size:8px;color:var(--text-primary);line-height:1.4;">扫码查看完整验收详情及问题照片</div>
+                      <div style="font-size:8px;color:#F97316;font-weight:600;margin-top:1px;">装明白 —— 你的装修陪伴者</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- 海报底部操作栏 -->
+            <div style="display:flex;gap:8px;margin-top:12px;">
+              <div style="flex:1;text-align:center;padding:11px 0;border-radius:10px;background:#F97316;color:#fff;font-size:13px;font-weight:600;box-shadow:0 2px 6px rgba(249,115,22,0.3);">保存到相册</div>
+              <div style="flex:1;text-align:center;padding:11px 0;border-radius:10px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);color:#fff;font-size:13px;font-weight:600;">发给好友</div>
+            </div>
+          </div>
+
+          <!-- 问题多时的处理策略 -->
+          <div class="card" style="background:linear-gradient(135deg,#F8FAFC,#F1F5F9);border:1px solid #E2E8F0;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+              <div style="width:28px;height:28px;background:#475569;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;">📐</div>
+              <span style="font-size:15px;font-weight:700;color:#1E293B;">问题多时的处理策略</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;">
+              <div style="background:#fff;border-radius:10px;padding:11px 12px;"><div style="font-weight:700;color:#475569;margin-bottom:3px;">动态高度</div><div style="color:var(--text-secondary);line-height:1.55;">海报高度根据问题项数量自动计算，不固定 500px</div></div>
+              <div style="background:#fff;border-radius:10px;padding:11px 12px;"><div style="font-weight:700;color:#475569;margin-bottom:3px;">全量展示</div><div style="color:var(--text-secondary);line-height:1.55;">所有问题项都显示（工长需要完整清单才能整改）</div></div>
+              <div style="background:#fff;border-radius:10px;padding:11px 12px;"><div style="font-weight:700;color:#475569;margin-bottom:3px;">分组配色</div><div style="color:var(--text-secondary);line-height:1.55;">问题项红色序号 + 不确定项橙色序号</div></div>
+              <div style="background:#fff;border-radius:10px;padding:11px 12px;"><div style="font-weight:700;color:#475569;margin-bottom:3px;">超长截断</div><div style="color:var(--text-secondary);line-height:1.55;">单项名称超 16 字截断</div></div>
+              <div style="background:#fff;border-radius:10px;padding:11px 12px;grid-column:span 2;"><div style="font-weight:700;color:#475569;margin-bottom:3px;">扫码补全</div><div style="color:var(--text-secondary);line-height:1.55;">底部小程序码提示扫码查看完整详情 + 照片</div></div>
+            </div>
+          </div>
+
+          <!-- 下一步施工提示卡片设计 -->
+          <div class="card">
+            <div style="font-size:15px;font-weight:700;margin-bottom:12px;">下一步施工提示卡片设计</div>
+            <!-- pass 类型 -->
+            <div style="border-left:3px solid #00B894;background:linear-gradient(135deg,#f0fdf4,#fff);border-radius:0 12px 12px 0;padding:12px 14px;margin-bottom:10px;">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
+                <span style="font-size:15px;">✅</span>
+                <span style="font-size:13px;font-weight:700;color:#065F46;">pass 类型</span>
+                <span style="background:#D1FAE5;color:#065F46;font-size:10px;padding:1px 7px;border-radius:4px;margin-left:auto;">左边框 #00B894</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-secondary);line-height:1.65;margin-bottom:8px;">浅绿渐变背景（#f0fdf4 → #fff），✅ 图标，含"返回进度页"按钮。</div>
+              <div style="font-size:10.5px;color:var(--text-primary);"><span style="color:var(--text-muted);">卡片结构：</span>图标+标题（顶部）→ 描述文字 → 可选按钮</div>
+            </div>
+            <!-- warn 类型 -->
+            <div style="border-left:3px solid #D97706;background:linear-gradient(135deg,#fffbeb,#fff);border-radius:0 12px 12px 0;padding:12px 14px;">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
+                <span style="font-size:15px;">⚠️</span>
+                <span style="font-size:13px;font-weight:700;color:#92400E;">warn 类型</span>
+                <span style="background:#FEF3C7;color:#92400E;font-size:10px;padding:1px 7px;border-radius:4px;margin-left:auto;">左边框 #D97706</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-secondary);line-height:1.65;margin-bottom:8px;">浅橙渐变背景（#fffbeb → #fff），⚠️ 图标，无按钮。</div>
+              <div style="font-size:10.5px;color:var(--text-primary);"><span style="color:var(--text-muted);">卡片结构：</span>图标+标题（顶部）→ 描述文字 → 可选按钮</div>
+            </div>
+          </div>
+
+          <!-- 参考说明 -->
+          <div style="margin-top:4px;padding:12px 14px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px;">
+            <div style="font-size:12px;color:#9A3412;line-height:1.75;">
+              <strong>📌 说明</strong><br/>
+              • 本页为 V1.9 验收报告分享功能的 UI 设计稿文字说明，完整页面设计稿见独立文件：<code style="background:#fff;padding:1px 5px;border-radius:4px;">/workspace/design/checklist-share-design.html</code><br/>
+              • 视觉语言与小程序赤陶橙主色保持一致，海报采用工程质检单风格强调结构感与权威性<br/>
+              • 替代原验收报告页中被 <code style="background:#fff;padding:1px 5px;border-radius:4px;">wx:if="{{false}}"</code> 隐藏的分享按钮
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <!-- /V1.9 验收报告分享功能 -->
+
     </div><!-- /page-content -->
   </div><!-- /phone-frame -->
 </div><!-- /phone-area -->
@@ -5065,6 +5288,17 @@ function switchPage(num) {
     page.classList.toggle('active', i === num - 1);
   });
   // Scroll to top
+  document.querySelector('.page-content').scrollTop = 0;
+}
+
+// V1.9 验收报告分享功能 - 独立入口（按 ID 切换，避开索引对齐问题）
+function showV19Share() {
+  document.querySelectorAll('.nav-item').forEach(function(i){ i.classList.remove('active'); });
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  var nav = document.getElementById('nav-v19-share');
+  var page = document.getElementById('page-v19-share');
+  if (nav) nav.classList.add('active');
+  if (page) page.classList.add('active');
   document.querySelector('.page-content').scrollTop = 0;
 }
 
