@@ -597,35 +597,40 @@ Page({
 
   saveResult: function(mode) {
     var that = this;
-    var data = {
+    // 完整快照当前验收数据（含 items）。
+    // 注意：advanceProgress 会切换到下一工种并重新加载 checklist，导致 this.data 变化，
+    // 因此后续构建报告必须使用快照，不能再用 this.data。
+    var snapshot = {
       trade: this.data.currentTrade,
       check_mode: mode || this.data.checkMode,
       results: this.data.results,
       summary: this.data.summary,
       problemPhotos: this.data.problemPhotos,
-      problemRemarks: this.data.problemRemarks
+      problemRemarks: this.data.problemRemarks,
+      items: this.data.items,
+      totalItems: this.data.totalItems || this.data.items.length
     };
-    console.log('saveResult', data);
+    console.log('saveResult', snapshot);
 
-    // 同步到云端
+    // 同步到云端（使用快照）
     var app = getApp();
     var openid = app.globalData.openid;
     if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
-      var results = this.data.results;
       var checkedIds = [];
       var uncheckedIds = [];
       var uncertainIds = [];
-      var items = this.data.items;
-      for (var i = 0; i < items.length; i++) {
-        var id = items[i].id;
-        var status = results[id];
+      var snapItems = snapshot.items;
+      var snapResults = snapshot.results;
+      for (var i = 0; i < snapItems.length; i++) {
+        var id = snapItems[i].id;
+        var status = snapResults[id];
         if (status === 'passed') checkedIds.push(id);
         else if (status === 'problem') uncheckedIds.push(id);
         else if (status === 'uncertain') uncertainIds.push(id);
       }
       app.callCloudFunction('checklist', {
         type: 'saveResult',
-        trade: this.data.currentTrade,
+        trade: snapshot.trade,
         checked_ids: checkedIds,
         unchecked_ids: uncheckedIds,
         uncertain_ids: uncertainIds
@@ -638,22 +643,12 @@ Page({
 
     this.saveResults();
 
-    // 只有当所有项都已勾选且全部通过时才推进进度
-    // 有问题项或不确定项说明验收未通过，不推进到下一阶段
-    var totalItems = this.data.totalItems || this.data.items.length;
-    var checkedCount = this.data.summary.checked || 0;
-    var problemCount = this.data.summary.problem || 0;
-    var uncertainCount = this.data.summary.uncertain || 0;
-    if (checkedCount >= totalItems && problemCount === 0 && uncertainCount === 0) {
-      this.advanceProgress(this.data.currentTrade);
-    }
-
-    // 构建问题项列表
+    // 构建问题项列表（使用快照，避免被 advanceProgress 切换工种影响）
     var problemItemsList = [];
-    var items = this.data.items;
-    var results = this.data.results;
-    var problemPhotos = this.data.problemPhotos;
-    var problemRemarks = this.data.problemRemarks;
+    var items = snapshot.items;
+    var results = snapshot.results;
+    var problemPhotos = snapshot.problemPhotos;
+    var problemRemarks = snapshot.problemRemarks;
     for (var i = 0; i < items.length; i++) {
       var item = items[i];
       if (results[item.id] === 'problem') {
@@ -666,20 +661,20 @@ Page({
       }
     }
 
-    // 云端生成报告
-    var app = getApp();
-    var openid = app.globalData.openid;
-    if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
-      var total = this.data.summary.passed + this.data.summary.problem + this.data.summary.uncertain;
-      var passRate = total > 0 ? Math.round((this.data.summary.passed / total) * 1000) / 10 : 0;
-      app.callCloudFunction('checklist', {
+    // 云端生成报告（使用快照）
+    var app2 = getApp();
+    var openid2 = app2.globalData.openid;
+    if (openid2 && openid2 !== 'local_dev_user' && app2.globalData.cloudAvailable !== false) {
+      var total = snapshot.summary.passed + snapshot.summary.problem + snapshot.summary.uncertain;
+      var passRate = total > 0 ? Math.round((snapshot.summary.passed / total) * 1000) / 10 : 0;
+      app2.callCloudFunction('checklist', {
         type: 'generateReport',
-        trade: this.data.currentTrade,
-        check_mode: data.check_mode,
+        trade: snapshot.trade,
+        check_mode: snapshot.check_mode,
         summary: {
-          passed: this.data.summary.passed,
-          problem: this.data.summary.problem,
-          uncertain: this.data.summary.uncertain,
+          passed: snapshot.summary.passed,
+          problem: snapshot.summary.problem,
+          uncertain: snapshot.summary.uncertain,
           total: total,
           pass_rate: passRate
         },
@@ -691,20 +686,29 @@ Page({
       });
     }
 
-    // 保存报告数据到本地存储，供报告页读取（按装修类型隔离）
+    // 保存报告数据到本地存储，供报告页读取（按装修类型隔离，使用快照）
     var prefix = this.getDataOwnerPrefix();
     var reportData = {
-      trade: this.data.currentTrade,
-      check_mode: data.check_mode,
-      summary: this.data.summary,
-      results: this.data.results,
-      problemPhotos: this.data.problemPhotos,
-      problemRemarks: this.data.problemRemarks,
-      items: this.data.items,
+      trade: snapshot.trade,
+      check_mode: snapshot.check_mode,
+      summary: snapshot.summary,
+      results: snapshot.results,
+      problemPhotos: snapshot.problemPhotos,
+      problemRemarks: snapshot.problemRemarks,
+      items: snapshot.items,
       report_date: this._formatDate(new Date())
     };
     wx.setStorageSync(prefix + 'latest_report', reportData);
     getApp().pushAllToCloud();
+
+    // 推进进度（会切换到下一工种，但报告数据已用快照保存完毕，不受影响）
+    // 有问题项或不确定项说明验收未通过，不推进到下一阶段
+    var checkedCount = snapshot.summary.checked || 0;
+    var problemCount = snapshot.summary.problem || 0;
+    var uncertainCount = snapshot.summary.uncertain || 0;
+    if (checkedCount >= snapshot.totalItems && problemCount === 0 && uncertainCount === 0) {
+      this.advanceProgress(snapshot.trade);
+    }
 
     // 跳转到验收总结报告页
     wx.navigateTo({
