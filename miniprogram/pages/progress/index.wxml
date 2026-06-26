@@ -1,14 +1,5 @@
 <view class="page">
-  <!-- ========== 新用户引导卡片（未选择装修类型时显示） ========== -->
-  <view class="empty-state" wx:if="{{needSelectType}}">
-    <view class="empty-icon">🏗️</view>
-    <view class="empty-title">欢迎来到装明白</view>
-    <view class="empty-desc">你的装修陪伴者，从头到尾不糊涂。\n请先选择装修类型，开始记录你的装修进度。</view>
-    <view class="empty-btn" bindtap="goToTypeSelect">选择装修类型</view>
-  </view>
-
   <!-- ========== 统一进度视图（V1.9：移除前期准备独立页，一套时间线走到底） ========== -->
-  <block wx:else>
   <view class="navbar">
     <text class="navbar-title">装修进度</text>
     <view class="navbar-badge">{{typeName}}</view>
@@ -114,5 +105,4 @@
   </view>
 
   <view class="footer-link" bindtap="changeType">修改装修类型</view>
-  </block>
 </view>

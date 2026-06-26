@@ -10,49 +10,6 @@
   padding-bottom: calc(32px + env(safe-area-inset-bottom));
 }
 
-/* === 新用户引导卡片（未选择装修类型） === */
-.empty-state {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 32px;
-  box-sizing: border-box;
-}
-
-.empty-icon {
-  font-size: 64px;
-  margin-bottom: 20px;
-}
-
-.empty-title {
-  font-size: 22px;
-  font-weight: 700;
-  color: #292524;
-  margin-bottom: 12px;
-  letter-spacing: -0.3px;
-}
-
-.empty-desc {
-  font-size: 14px;
-  color: #78716C;
-  line-height: 1.7;
-  text-align: center;
-  margin-bottom: 32px;
-  white-space: pre-line;
-}
-
-.empty-btn {
-  padding: 14px 48px;
-  background: #C2410C;
-  color: #fff;
-  font-size: 15px;
-  font-weight: 600;
-  border-radius: 24px;
-  letter-spacing: 0.5px;
-}
-
 /* === 导航栏 === */
 .navbar {
   padding: 14px 20px;

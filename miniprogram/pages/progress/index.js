@@ -21,25 +21,19 @@ Page({
     startDate: '',
     todayStr: '',
     // 阶段展开状态：{ stageId: true/false }
-    expandedStages: {},
-    // 新用户未选择装修类型时显示引导卡片（避免启动页早期路由跳转破坏真机调试通道）
-    needSelectType: false
+    expandedStages: {}
   },
 
   onLoad: function() {
     var type = wx.getStorageSync('decoration_type');
     if (!type) {
-      // 不在启动页 onLoad 中发起路由跳转，改为显示空状态卡片引导用户主动点击
-      // 否则会触发 "adapter page not exists" / "getCurrentRoutePath undefined" 等框架内部错误
-      this.setData({ needSelectType: true });
+      // 延迟重定向，避免在页面创建过程中同步发起路由导致 adapter page not exists 错误
+      setTimeout(function() {
+        wx.redirectTo({ url: '/pages/type-select/index' });
+      }, 0);
       return;
     }
     this.initProgress(type);
-  },
-
-  // 新用户引导卡片：点击进入装修类型选择
-  goToTypeSelect: function() {
-    wx.navigateTo({ url: '/pages/type-select/index' });
   },
 
   onShow: function() {
@@ -49,10 +43,6 @@ Page({
     }
     var type = wx.getStorageSync('decoration_type');
     if (type) {
-      // 用户从 type-select 选完类型返回时，需隐藏引导卡片
-      if (this.data.needSelectType) {
-        this.setData({ needSelectType: false });
-      }
       this.initProgress(type);
     }
     var that = this;
