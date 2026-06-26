@@ -6,7 +6,9 @@ Page({
     checkModeText: '',
     summary: { passed: 0, problem: 0, uncertain: 0, total: 0, passRate: 0 },
     problemItems: [],
+    uncertainItems: [],
     hasProblem: false,
+    hasUncertain: false,
     allPassed: false,
     aiAnalysis: null,
     aiAvailable: false,
@@ -96,6 +98,16 @@ Page({
           if (pi.photos) reportData.problemPhotos[pi.item_id] = pi.photos;
         }
 
+        // 还原不确定项（云端历史报告兼容：uncertain_items 可能不存在）
+        var uncertainItems = cloudData.uncertain_items || [];
+        for (var j = 0; j < uncertainItems.length; j++) {
+          var ui = uncertainItems[j];
+          reportData.items.push({ id: ui.item_id, name: ui.name });
+          reportData.results[ui.item_id] = 'uncertain';
+          if (ui.note) reportData.problemRemarks[ui.item_id] = ui.note;
+          if (ui.photos) reportData.problemPhotos[ui.item_id] = ui.photos;
+        }
+
         wx.setStorageSync(typePrefix + 'checklist_report_' + trade, reportData);
         that._renderReport(reportData);
       } else {
@@ -118,6 +130,7 @@ Page({
     var passRate = total > 0 ? Math.round((reportData.summary.passed / total) * 1000) / 10 : 0;
 
     var problemItems = [];
+    var uncertainItems = [];
     var items = reportData.items || [];
     var results = reportData.results || {};
     var problemPhotos = reportData.problemPhotos || {};
@@ -125,8 +138,16 @@ Page({
 
     for (var i = 0; i < items.length; i++) {
       var item = items[i];
-      if (results[item.id] === 'problem') {
+      var status = results[item.id];
+      if (status === 'problem') {
         problemItems.push({
+          id: item.id,
+          name: item.name,
+          note: problemRemarks[item.id] || '',
+          photos: problemPhotos[item.id] || []
+        });
+      } else if (status === 'uncertain') {
+        uncertainItems.push({
           id: item.id,
           name: item.name,
           note: problemRemarks[item.id] || '',
@@ -148,8 +169,10 @@ Page({
         passRate: passRate
       },
       problemItems: problemItems,
+      uncertainItems: uncertainItems,
       hasProblem: problemItems.length > 0,
-      allPassed: problemItems.length === 0 && reportData.summary.problem === 0,
+      hasUncertain: uncertainItems.length > 0,
+      allPassed: problemItems.length === 0 && uncertainItems.length === 0 && reportData.summary.problem === 0,
       aiAnalysis: reportData.ai_analysis || null,
       aiAvailable: !!reportData.ai_analysis
     });
@@ -165,13 +188,24 @@ Page({
   toggleProblemItem: function(e) {
     var id = e.currentTarget.dataset.id;
     var problemItems = this.data.problemItems;
+    var uncertainItems = this.data.uncertainItems;
+    var found = false;
     for (var i = 0; i < problemItems.length; i++) {
       if (problemItems[i].id === id) {
         problemItems[i].expanded = !problemItems[i].expanded;
+        found = true;
         break;
       }
     }
-    this.setData({ problemItems: problemItems });
+    if (!found) {
+      for (var j = 0; j < uncertainItems.length; j++) {
+        if (uncertainItems[j].id === id) {
+          uncertainItems[j].expanded = !uncertainItems[j].expanded;
+          break;
+        }
+      }
+    }
+    this.setData({ problemItems: problemItems, uncertainItems: uncertainItems });
   },
 
   previewProblemPhoto: function(e) {
@@ -308,6 +342,60 @@ Page({
         ctx.setFontSize(10);
         ctx.setTextAlign('left');
         ctx.fillText('\u2026等共 ' + problemItems.length + ' 项', 18, y);
+        y += 14;
+      }
+    }
+
+    // 不确定项详情
+    var uncertainItems = that.data.uncertainItems || [];
+    if (uncertainItems.length > 0) {
+      y += 24;
+      ctx.setFillStyle('#1a1a1a');
+      ctx.setFontSize(13);
+      ctx.setTextAlign('left');
+      ctx.fillText('不确定项详情', 18, y);
+
+      ctx.setFillStyle('#D97706');
+      ctx.setFontSize(10);
+      ctx.setTextAlign('right');
+      ctx.fillText(uncertainItems.length + '项', width - 18, y);
+
+      y += 4;
+      ctx.setStrokeStyle('#f5f5f5');
+      ctx.setLineWidth(1);
+      ctx.beginPath();
+      ctx.moveTo(18, y);
+      ctx.lineTo(width - 18, y);
+      ctx.stroke();
+
+      var maxShowUnc = 8;
+      var showItemsUnc = uncertainItems.slice(0, maxShowUnc);
+      y += 16;
+      for (var k = 0; k < showItemsUnc.length; k++) {
+        var itemU = showItemsUnc[k];
+        // 橙色序号圆点
+        ctx.setFillStyle('#D97706');
+        ctx.beginPath();
+        ctx.arc(26, y - 3, 6, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.setFillStyle('#ffffff');
+        ctx.setFontSize(9);
+        ctx.setTextAlign('center');
+        ctx.fillText(String(k + 1), 26, y - 1);
+
+        var nameU = itemU.name || '';
+        ctx.setFillStyle('#1a1a1a');
+        ctx.setFontSize(11);
+        ctx.setTextAlign('left');
+        if (nameU.length > 16) nameU = nameU.substring(0, 15) + '\u2026';
+        ctx.fillText(nameU, 38, y);
+        y += 18;
+      }
+      if (uncertainItems.length > maxShowUnc) {
+        ctx.setFillStyle('#999999');
+        ctx.setFontSize(10);
+        ctx.setTextAlign('left');
+        ctx.fillText('\u2026等共 ' + uncertainItems.length + ' 项', 18, y);
         y += 14;
       }
     }

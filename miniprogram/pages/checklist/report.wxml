@@ -45,13 +45,13 @@
   <view class="problem-section" wx:if="{{hasProblem}}">
     <view class="section-title-row">
       <text class="section-title">问题项详情</text>
-      <text class="section-count">{{problemItems.length}}项</text>
+      <text class="section-count count-problem">{{problemItems.length}}项</text>
     </view>
 
     <view class="problem-list">
       <view class="problem-card" wx:for="{{problemItems}}" wx:key="id">
         <view class="problem-card-header" bindtap="toggleProblemItem" data-id="{{item.id}}">
-          <view class="problem-index">{{index + 1}}</view>
+          <view class="problem-index index-problem">{{index + 1}}</view>
           <view class="problem-name">{{item.name}}</view>
           <text class="problem-expand-icon">{{item.expanded ? '▲' : '▼'}}</text>
         </view>
@@ -64,6 +64,48 @@
           </view>
           <view class="problem-photos" wx:if="{{item.photos.length > 0}}">
             <text class="problem-photos-label">问题照片：</text>
+            <view class="problem-photo-grid">
+              <image
+                class="problem-photo-img"
+                wx:for="{{item.photos}}"
+                wx:for-item="photo"
+                wx:key="*this"
+                src="{{photo}}"
+                mode="aspectFill"
+                bindtap="previewProblemPhoto"
+                data-src="{{photo}}"
+                data-urls="{{item.photos}}"
+              ></image>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 不确定项详情列表 -->
+  <view class="problem-section" wx:if="{{hasUncertain}}">
+    <view class="section-title-row">
+      <text class="section-title">不确定项详情</text>
+      <text class="section-count count-uncertain">{{uncertainItems.length}}项</text>
+    </view>
+
+    <view class="problem-list">
+      <view class="problem-card" wx:for="{{uncertainItems}}" wx:key="id">
+        <view class="problem-card-header" bindtap="toggleProblemItem" data-id="{{item.id}}">
+          <view class="problem-index index-uncertain">{{index + 1}}</view>
+          <view class="problem-name">{{item.name}}</view>
+          <text class="problem-expand-icon">{{item.expanded ? '▲' : '▼'}}</text>
+        </view>
+
+        <!-- 展开详情 -->
+        <view class="problem-card-body" wx:if="{{item.expanded}}">
+          <view class="problem-note" wx:if="{{item.note}}">
+            <text class="problem-note-label">备注：</text>
+            <text class="problem-note-value">{{item.note}}</text>
+          </view>
+          <view class="problem-photos" wx:if="{{item.photos.length > 0}}">
+            <text class="problem-photos-label">参考照片：</text>
             <view class="problem-photo-grid">
               <image
                 class="problem-photo-img"

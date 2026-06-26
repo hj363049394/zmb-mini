@@ -643,8 +643,9 @@ Page({
 
     this.saveResults();
 
-    // 构建问题项列表（使用快照，避免被 advanceProgress 切换工种影响）
+    // 构建问题项 + 不确定项列表（使用快照，避免被 advanceProgress 切换工种影响）
     var problemItemsList = [];
+    var uncertainItemsList = [];
     var items = snapshot.items;
     var results = snapshot.results;
     var problemPhotos = snapshot.problemPhotos;
@@ -653,6 +654,13 @@ Page({
       var item = items[i];
       if (results[item.id] === 'problem') {
         problemItemsList.push({
+          item_id: item.id,
+          name: item.name,
+          note: problemRemarks[item.id] || '',
+          photos: problemPhotos[item.id] || []
+        });
+      } else if (results[item.id] === 'uncertain') {
+        uncertainItemsList.push({
           item_id: item.id,
           name: item.name,
           note: problemRemarks[item.id] || '',
@@ -678,7 +686,8 @@ Page({
           total: total,
           pass_rate: passRate
         },
-        problem_items: problemItemsList
+        problem_items: problemItemsList,
+        uncertain_items: uncertainItemsList
       }).then(function(res) {
         console.log('验收报告已生成到云端', res);
       }).catch(function(err) {
