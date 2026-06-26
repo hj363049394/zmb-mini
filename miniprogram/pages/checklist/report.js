@@ -461,7 +461,7 @@ Page({
       }
     }
 
-    // 底部区域（纯文字，避免图片加载失败导致卡住）
+    // 底部区域（复用记账分享的成熟模式：drawImage 直接用本地路径）
     y += 24;
     // 分隔线
     ctx.setStrokeStyle('#f0f0f0');
@@ -471,16 +471,17 @@ Page({
     ctx.lineTo(width - 18, y);
     ctx.stroke();
 
-    y += 24;
-    // 提示文字
+    y += 16;
+    // 小程序码（直接 drawImage 本地路径，不经过 getImageInfo）
+    var qrSize = 50;
+    var qrX = (width - qrSize) / 2;
+    ctx.drawImage('/images/zmb.png', qrX, y, qrSize, qrSize);
+
+    // 扫码提示
     ctx.setFillStyle('#666666');
-    ctx.setFontSize(11);
-    ctx.setTextAlign('center');
-    ctx.fillText('完整验收详情及问题照片', width / 2, y);
-    y += 18;
-    ctx.setFillStyle('#999999');
     ctx.setFontSize(10);
-    ctx.fillText('请在「装明白」小程序中查看', width / 2, y);
+    ctx.setTextAlign('center');
+    ctx.fillText('扫码查看完整验收详情及问题照片', width / 2, y + qrSize + 14);
 
     // 底部品牌固定在海报最底部
     var brandY = height - 18;
