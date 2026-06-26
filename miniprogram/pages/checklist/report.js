@@ -183,21 +183,39 @@ Page({
       return {
         type: 'pass',
         icon: '✅',
-        title: '验收通过，可进入下一工种',
-        desc: '本工种验收全部通过，可以放心推进施工进度',
-        actionText: '查看进度',
+        title: '验收通过，可开始下一阶段',
+        desc: '本工种验收已全部通过。返回进度页后，点击下一阶段的子节点，即可开始施工并记录工期。',
+        actionText: '返回进度页',
         showAction: true
       };
     }
     // 有问题或不确定：建议先处理，不提供跳转
-    var parts = [];
-    if (hasProblem) parts.push('整改 ' + problemItems.length + ' 个问题项');
-    if (hasUncertain) parts.push('复验 ' + uncertainItems.length + ' 个不确定项');
+    if (hasProblem && hasUncertain) {
+      return {
+        type: 'warn',
+        icon: '⚠️',
+        title: '请先处理后推进',
+        desc: '本次验收有 ' + problemItems.length + ' 个问题项需整改、' + uncertainItems.length + ' 个不确定项需复验。建议全部确认无误后，再进入下一工种。',
+        actionText: '',
+        showAction: false
+      };
+    }
+    if (hasProblem) {
+      return {
+        type: 'warn',
+        icon: '⚠️',
+        title: '请先整改问题项',
+        desc: '本次验收有 ' + problemItems.length + ' 个问题项未通过。建议联系施工方整改后，重新验收确认无误，再进入下一工种。',
+        actionText: '',
+        showAction: false
+      };
+    }
+    // 仅不确定项
     return {
       type: 'warn',
       icon: '⚠️',
-      title: '建议先处理后推进',
-      desc: '请先' + parts.join(' 并 ') + '，确认无问题后再进入下一工种',
+      title: '请先复验不确定项',
+      desc: '本次验收有 ' + uncertainItems.length + ' 个不确定项需要复核。建议现场复查或请专业人士确认后，再进入下一工种。',
       actionText: '',
       showAction: false
     };
