@@ -390,14 +390,6 @@
   letter-spacing: 0.1px;
 }
 
-.tl-card.pending .tl-card-name {
-  color: #A8A29E;
-}
-
-.tl-card.pending .tl-card-desc {
-  color: #C4BFB9;
-}
-
 .tl-card.current .tl-card-desc {
   color: #78716C;
 }
