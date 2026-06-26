@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>装明白 - 验收报告分享设计稿</title>
+<style>
+  /* ========== 设计系统：工业质检风格 ==========
+     灵感来源：建筑蓝图 + 工程质检单 + 现代极简
+     主色：赤陶橙系（与小程序一致）
+     辅色：工程蓝灰（蓝图感）
+     字体：等宽标题 + 系统正文（小程序环境兼容）
+  */
+  :root {
+    --terracotta: #C2410C;
+    --terracotta-dark: #7C2D12;
+    --terracotta-light: #FF6B35;
+    --amber: #D97706;
+    --red: #DC2626;
+    --green: #059669;
+    --blueprint: #1E3A5F;
+    --blueprint-light: #E8EEF4;
+    --ink: #1a1a1a;
+    --ink-soft: #555;
+    --ink-muted: #999;
+    --paper: #FAFAF7;
+    --line: #E5E5E0;
+    --card: #FFFFFF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { background: #f0f0f0; font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif; color: var(--ink); }
+
+  /* 手机外壳模拟 */
+  .phone-frame {
+    width: 375px;
+    margin: 20px auto;
+    background: var(--paper);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+    position: relative;
+  }
+
+  .phone-label {
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin: 30px 0 8px;
+    font-weight: 600;
+  }
+
+  /* ========== 页面1：验收报告页（分享按钮激活） ========== */
+  .report-page { min-height: 720px; padding-bottom: 90px; position: relative; }
+
+  /* 顶部条 */
+  .report-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; background: var(--card);
+    border-bottom: 0.5px solid var(--line);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .topbar-back { font-size: 24px; color: var(--ink); line-height: 1; }
+  .topbar-title { font-size: 16px; font-weight: 700; letter-spacing: 1px; }
+  .topbar-share {
+    display: flex; align-items: center; gap: 3px;
+    background: var(--terracotta); color: #fff;
+    padding: 6px 14px; border-radius: 20px;
+    font-size: 13px; font-weight: 600;
+  }
+  .topbar-share-icon { font-size: 14px; }
+
+  /* 报告头部 */
+  .report-header {
+    padding: 20px 16px 16px;
+    background: var(--card);
+    border-bottom: 0.5px solid var(--line);
+  }
+  .report-title {
+    font-size: 20px; font-weight: 800; color: var(--terracotta-dark);
+    letter-spacing: -0.5px;
+  }
+  .report-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .report-date { font-size: 12px; color: var(--ink-muted); }
+  .report-mode-tag {
+    font-size: 10px; padding: 2px 8px; border-radius: 4px;
+    background: var(--blueprint-light); color: var(--blueprint);
+    font-weight: 600;
+  }
+
+  /* 结果卡片 */
+  .result-card { margin: 12px 16px; background: var(--card); border-radius: 12px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+  .result-numbers { display: flex; justify-content: space-around; margin-bottom: 16px; }
+  .result-num-item { text-align: center; }
+  .result-num { display: block; font-size: 32px; font-weight: 800; line-height: 1; }
+  .passed-num { color: var(--green); }
+  .problem-num { color: var(--red); }
+  .uncertain-num { color: var(--amber); }
+  .result-label { font-size: 11px; color: var(--ink-muted); margin-top: 4px; display: block; }
+
+  .pass-rate-section { }
+  .pass-rate-text { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .pass-rate-label { font-size: 12px; color: var(--ink-soft); }
+  .pass-rate-value { font-size: 16px; font-weight: 700; color: var(--ink); }
+  .pass-rate-bar { height: 6px; background: #f0f0f0; border-radius: 3px; overflow: hidden; }
+  .pass-rate-fill { height: 100%; background: var(--green); border-radius: 3px; }
+
+  /* 问题项区域 */
+  .problem-section { margin: 0 16px 12px; }
+  .section-title-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; }
+  .section-title { font-size: 15px; font-weight: 700; }
+  .section-count { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+  .count-problem { color: var(--red); background: #fef2f2; }
+  .count-uncertain { color: var(--amber); background: #fffbeb; }
+
+  .problem-list { display: flex; flex-direction: column; gap: 8px; }
+  .problem-card { background: var(--card); border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .problem-card-header { display: flex; align-items: center; padding: 12px 14px; gap: 10px; }
+  .problem-index { width: 22px; height: 22px; color: #fff; font-size: 11px; font-weight: 700; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .index-problem { background: var(--red); }
+  .index-uncertain { background: var(--amber); }
+  .problem-name { flex: 1; font-size: 14px; font-weight: 500; }
+
+  /* 下一步提示 */
+  .next-step-section { margin: 0 16px 12px; background: var(--card); border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); border-left: 3px solid var(--amber); }
+  .next-step-warn { border-left-color: var(--amber); background: linear-gradient(135deg, #fffbeb 0%, #fff 60%); }
+  .next-step-header { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .next-step-icon { font-size: 18px; }
+  .next-step-title { font-size: 15px; font-weight: 700; }
+  .next-step-desc { font-size: 13px; line-height: 1.6; color: var(--ink-soft); }
+
+  /* 底部操作栏（新增分享按钮） */
+  .bottom-actions {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 12px 16px; padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
+    border-top: 0.5px solid var(--line);
+    display: flex; gap: 10px;
+  }
+  .btn-share {
+    flex: 1; height: 44px; line-height: 44px;
+    background: var(--terracotta); color: #fff;
+    font-size: 15px; font-weight: 600;
+    border: none; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+  }
+  .btn-back {
+    width: 100px; height: 44px; line-height: 44px;
+    background: var(--card); color: var(--ink-soft);
+    font-size: 14px; font-weight: 500;
+    border: 0.5px solid var(--line); border-radius: 10px;
+  }
+
+  /* ========== 页面2：分享面板（底部弹出） ========== */
+  .share-sheet-mask {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.4);
+    z-index: 100; display: flex; align-items: flex-end;
+  }
+  .share-sheet {
+    width: 100%; background: var(--card); border-radius: 20px 20px 0 0;
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+  .share-sheet-handle { width: 36px; height: 4px; background: #ddd; border-radius: 2px; margin: 0 auto 16px; }
+  .share-sheet-title { text-align: center; font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .share-sheet-sub { text-align: center; font-size: 12px; color: var(--ink-muted); margin-bottom: 20px; }
+
+  .share-options { display: flex; gap: 12px; margin-bottom: 16px; }
+  .share-option {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 16px 8px; border-radius: 12px; background: var(--paper);
+  }
+  .share-option-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: #fff;
+  }
+  .share-option-icon.save { background: var(--terracotta); }
+  .share-option-icon.friend { background: var(--green); }
+  .share-option-text { font-size: 12px; color: var(--ink-soft); font-weight: 500; }
+
+  .share-cancel {
+    width: 100%; height: 44px; background: var(--paper);
+    border: none; border-radius: 10px; font-size: 15px; color: var(--ink-soft);
+  }
+
+  /* ========== 页面3：海报预览（问题多场景） ========== */
+  .poster-preview-page { background: #2a2a2a; min-height: 720px; padding: 0 0 90px; }
+  .poster-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; background: rgba(0,0,0,0.3); position: relative; z-index: 5;
+  }
+  .poster-topbar .topbar-back { color: #fff; }
+  .poster-topbar .topbar-title { color: #fff; }
+  .poster-topbar .topbar-save { color: var(--terracotta-light); font-size: 14px; font-weight: 600; }
+
+  /* 海报主体（模拟 canvas 绘制效果） */
+  .poster-canvas {
+    width: 315px; margin: 16px auto; background: #fff;
+    border-radius: 4px; overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    position: relative;
+  }
+
+  /* 海报顶部装饰条 */
+  .poster-top-bar { height: 6px; background: linear-gradient(90deg, var(--terracotta-dark), var(--terracotta-light)); }
+
+  /* 海报标题区 */
+  .poster-head { padding: 20px 20px 14px; text-align: center; border-bottom: 2px solid var(--terracotta-dark); position: relative; }
+  .poster-head::before {
+    content: ''; position: absolute; left: 20px; top: 14px; width: 8px; height: 8px;
+    background: var(--terracotta); border-radius: 50%;
+  }
+  .poster-head::after {
+    content: ''; position: absolute; right: 20px; top: 14px; width: 8px; height: 8px;
+    background: var(--terracotta); border-radius: 50%;
+  }
+  .poster-title { font-size: 20px; font-weight: 800; color: var(--terracotta-dark); letter-spacing: 2px; }
+  .poster-sub { font-size: 11px; color: var(--ink-muted); margin-top: 4px; letter-spacing: 1px; }
+
+  /* 海报统计区 */
+  .poster-stats { padding: 16px 20px; display: flex; justify-content: space-around; }
+  .poster-stat { text-align: center; }
+  .poster-stat-num { font-size: 28px; font-weight: 800; line-height: 1; }
+  .poster-stat-label { font-size: 10px; color: var(--ink-muted); margin-top: 4px; letter-spacing: 1px; }
+
+  /* 通过率条 */
+  .poster-rate { padding: 0 20px 16px; }
+  .poster-rate-row { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 6px; }
+  .poster-rate-bar { height: 8px; background: #f0f0f0; border-radius: 4px; overflow: hidden; position: relative; }
+  .poster-rate-fill { height: 100%; background: linear-gradient(90deg, var(--green), #34d399); border-radius: 4px; }
+
+  /* 问题项区域（核心：问题多时的展示） */
+  .poster-problems { padding: 0 20px; }
+  .poster-section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0; margin-top: 8px;
+    border-top: 1px dashed var(--line);
+  }
+  .poster-section-title { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .poster-section-badge { font-size: 11px; font-weight: 700; color: #fff; padding: 2px 8px; border-radius: 8px; }
+  .badge-problem { background: var(--red); }
+  .badge-uncertain { background: var(--amber); }
+
+  /* 问题项列表 */
+  .poster-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 6px 0; font-size: 12px; line-height: 1.4;
+  }
+  .poster-item-dot {
+    width: 16px; height: 16px; border-radius: 50%;
+    color: #fff; font-size: 9px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .poster-item-name { flex: 1; color: var(--ink); }
+
+  /* 问题多时的"查看更多"提示 */
+  .poster-more-hint {
+    text-align: center; padding: 8px 0; font-size: 11px; color: var(--ink-muted);
+    border-top: 0.5px dashed var(--line); margin-top: 4px;
+  }
+
+  /* 海报底部 */
+  .poster-footer { padding: 16px 20px 20px; text-align: center; margin-top: 12px; border-top: 1px solid var(--line); }
+  .poster-qr { width: 64px; height: 64px; margin: 0 auto 8px; background: var(--paper); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .poster-qr-tip { font-size: 10px; color: var(--ink-muted); margin-bottom: 6px; }
+  .poster-brand { font-size: 10px; color: #ccc; letter-spacing: 1px; }
+
+  /* 海报底部操作 */
+  .poster-actions {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 12px 16px; padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    background: rgba(0,0,0,0.85); backdrop-filter: blur(10px);
+    display: flex; gap: 10px;
+  }
+  .poster-btn-save {
+    flex: 1; height: 44px; background: var(--terracotta); color: #fff;
+    border: none; border-radius: 10px; font-size: 15px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+  }
+  .poster-btn-share {
+    width: 120px; height: 44px; background: rgba(255,255,255,0.15); color: #fff;
+    border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+  }
+
+  /* ========== 设计标注 ========== */
+  .design-notes {
+    max-width: 700px; margin: 40px auto; padding: 0 20px;
+  }
+  .notes-title { font-size: 18px; font-weight: 800; color: var(--ink); margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--terracotta); }
+  .notes-section { margin-bottom: 24px; }
+  .notes-section h3 { font-size: 15px; font-weight: 700; color: var(--terracotta-dark); margin-bottom: 10px; }
+  .notes-section p { font-size: 13px; line-height: 1.7; color: var(--ink-soft); margin-bottom: 8px; }
+  .notes-section ul { padding-left: 20px; }
+  .notes-section li { font-size: 13px; line-height: 1.8; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+
+<!-- ============ 设计标注 ============ -->
+<div class="design-notes">
+  <div class="notes-title">验收报告分享功能 · UI设计稿</div>
+
+  <div class="notes-section">
+    <h3>设计方向：工程质检单风格</h3>
+    <p>采用建筑蓝图 + 工程质检单的视觉语言，赤陶橙为主色（与小程序一致），配合工程蓝灰辅色。海报设计强调结构感和权威性，让工长一看就知道是正式验收文档。</p>
+  </div>
+
+  <div class="notes-section">
+    <h3>三个页面状态</h3>
+    <ul>
+      <li><b>页面1</b>：验收报告页 — 底部激活分享按钮（替代原隐藏按钮）</li>
+      <li><b>页面2</b>：分享面板 — 底部弹出，提供"保存到相册"和"分享给好友"</li>
+      <li><b>页面3</b>：海报预览 — 问题多时的动态高度展示方案</li>
+    </ul>
+  </div>
+
+  <div class="notes-section">
+    <h3>问题多时的核心处理策略</h3>
+    <ul>
+      <li><b>动态高度</b>：海报高度根据问题项数量自动计算，不再固定 500px</li>
+      <li><b>全量展示</b>：所有问题项都显示在海报上（工长需要看到完整清单）</li>
+      <li><b>分组清晰</b>：问题项（红色）和不确定项（橙色）分区显示，序号圆点配色区分</li>
+      <li><b>超长截断</b>：单个问题名称超 16 字截断，避免海报过宽</li>
+      <li><b>底部扫码</b>：问题太多时海报变长，底部小程序码提示"扫码查看完整详情+照片"</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============ 页面1：验收报告页（底部激活分享按钮） ============ -->
+<div class="phone-label">页面 1 / 3 · 验收报告页 · 分享按钮激活</div>
+<div class="phone-frame">
+  <div class="report-page">
+    <!-- 顶部 -->
+    <div class="report-topbar">
+      <text class="topbar-back">‹</text>
+      <text class="topbar-title">验收报告</text>
+      <view class="topbar-share">
+        <text class="topbar-share-icon">↗</text>
+        <text>分享</text>
+      </view>
+    </div>
+
+    <!-- 报告头部 -->
+    <div class="report-header">
+      <div class="report-title">水电验收报告</div>
+      <div class="report-meta">
+        <text class="report-date">2026-06-26</text>
+        <text class="report-mode-tag">详细验收</text>
+      </div>
+    </div>
+
+    <!-- 结果卡片 -->
+    <div class="result-card">
+      <div class="result-numbers">
+        <div class="result-num-item">
+          <text class="result-num passed-num">8</text>
+          <text class="result-label">通过</text>
+        </div>
+        <div class="result-num-item">
+          <text class="result-num problem-num">5</text>
+          <text class="result-label">有问题</text>
+        </div>
+        <div class="result-num-item">
+          <text class="result-num uncertain-num">2</text>
+          <text class="result-label">不确定</text>
+        </div>
+      </div>
+      <div class="pass-rate-section">
+        <div class="pass-rate-text">
+          <text class="pass-rate-label">通过率</text>
+          <text class="pass-rate-value">53.3%</text>
+        </div>
+        <div class="pass-rate-bar">
+          <div class="pass-rate-fill" style="width: 53.3%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 问题项详情 -->
+    <div class="problem-section">
+      <div class="section-title-row">
+        <text class="section-title">问题项详情</text>
+        <text class="section-count count-problem">5项</text>
+      </div>
+      <div class="problem-list">
+        <div class="problem-card"><div class="problem-card-header"><div class="problem-index index-problem">1</div><div class="problem-name">插座位置偏差超过允许范围</div></div></div>
+        <div class="problem-card"><div class="problem-card-header"><div class="problem-index index-problem">2</div><div class="problem-name">水管打压测试未达标</div></div></div>
+        <div class="problem-card"><div class="problem-card-header"><div class="problem-index index-problem">3</div><div class="problem-name">线管固定间距不符合规范</div></div></div>
+      </div>
+    </div>
+
+    <!-- 不确定项详情 -->
+    <div class="problem-section">
+      <div class="section-title-row">
+        <text class="section-title">不确定项详情</text>
+        <text class="section-count count-uncertain">2项</text>
+      </div>
+      <div class="problem-list">
+        <div class="problem-card"><div class="problem-card-header"><div class="problem-index index-uncertain">1</div><div class="problem-name">弱电箱位置是否合理</div></div></div>
+        <div class="problem-card"><div class="problem-card-header"><div class="problem-index index-uncertain">2</div><div class="problem-name">地暖管间距是否达标</div></div></div>
+      </div>
+    </div>
+
+    <!-- 下一步提示 -->
+    <div class="next-step-section next-step-warn">
+      <div class="next-step-header">
+        <text class="next-step-icon">⚠️</text>
+        <text class="next-step-title">请先处理后推进</text>
+      </div>
+      <div class="next-step-desc">本次验收有 5 个问题项需整改、2 个不确定项需复验。建议全部确认无误后，再进入下一工种。</div>
+    </div>
+
+    <!-- 底部操作栏：分享按钮激活 -->
+    <div class="bottom-actions">
+      <button class="btn-share">
+        <text>↗</text>
+        <text>分享验收报告</text>
+      </button>
+      <button class="btn-back">返回进度页</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 页面2：分享面板（底部弹出） ============ -->
+<div class="phone-label">页面 2 / 3 · 分享面板 · 底部弹出</div>
+<div class="phone-frame">
+  <div class="report-page" style="filter: brightness(0.6);">
+    <div class="report-topbar">
+      <text class="topbar-back">‹</text>
+      <text class="topbar-title">验收报告</text>
+      <view class="topbar-share"><text>分享</text></view>
+    </div>
+    <div class="report-header">
+      <div class="report-title">水电验收报告</div>
+      <div class="report-meta"><text class="report-date">2026-06-26</text></div>
+    </div>
+    <div class="result-card">
+      <div class="result-numbers">
+        <div class="result-num-item"><text class="result-num passed-num">8</text><text class="result-label">通过</text></div>
+        <div class="result-num-item"><text class="result-num problem-num">5</text><text class="result-label">有问题</text></div>
+        <div class="result-num-item"><text class="result-num uncertain-num">2</text><text class="result-label">不确定</text></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分享面板 -->
+  <div class="share-sheet-mask">
+    <div class="share-sheet">
+      <div class="share-sheet-handle"></div>
+      <div class="share-sheet-title">分享验收报告</div>
+      <div class="share-sheet-sub">生成报告图片，发给工长或施工方沟通整改</div>
+
+      <div class="share-options">
+        <div class="share-option">
+          <div class="share-option-icon save">↓</div>
+          <text class="share-option-text">保存到相册</text>
+        </div>
+        <div class="share-option">
+          <div class="share-option-icon friend">↗</div>
+          <text class="share-option-text">分享给好友</text>
+        </div>
+      </div>
+
+      <button class="share-cancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 页面3：海报预览（问题多时动态高度） ============ -->
+<div class="phone-label">页面 3 / 3 · 海报预览 · 问题多时动态高度展示</div>
+<div class="phone-frame">
+  <div class="poster-preview-page">
+    <div class="poster-topbar">
+      <text class="topbar-back">‹</text>
+      <text class="topbar-title">报告预览</text>
+      <text class="topbar-save">保存</text>
+    </div>
+
+    <!-- 海报 Canvas 模拟 -->
+    <div class="poster-canvas">
+      <!-- 顶部装饰条 -->
+      <div class="poster-top-bar"></div>
+
+      <!-- 标题区 -->
+      <div class="poster-head">
+        <div class="poster-title">水电验收报告</div>
+        <div class="poster-sub">2026-06-26 · 详细验收</div>
+      </div>
+
+      <!-- 统计区 -->
+      <div class="poster-stats">
+        <div class="poster-stat">
+          <div class="poster-stat-num" style="color: var(--green);">8</div>
+          <div class="poster-stat-label">通过</div>
+        </div>
+        <div class="poster-stat">
+          <div class="poster-stat-num" style="color: var(--red);">5</div>
+          <div class="poster-stat-label">有问题</div>
+        </div>
+        <div class="poster-stat">
+          <div class="poster-stat-num" style="color: var(--amber);">2</div>
+          <div class="poster-stat-label">不确定</div>
+        </div>
+      </div>
+
+      <!-- 通过率 -->
+      <div class="poster-rate">
+        <div class="poster-rate-row">
+          <span style="color: var(--ink);">通过率</span>
+          <span style="font-weight: 700; color: var(--ink);">53.3%</span>
+        </div>
+        <div class="poster-rate-bar">
+          <div class="poster-rate-fill" style="width: 53.3%;"></div>
+        </div>
+      </div>
+
+      <!-- 问题项详情（全量展示，动态高度） -->
+      <div class="poster-problems">
+        <div class="poster-section-header">
+          <text class="poster-section-title">问题项详情</text>
+          <text class="poster-section-badge badge-problem">5项</text>
+        </div>
+
+        <div class="poster-item">
+          <div class="poster-item-dot" style="background: var(--red);">1</div>
+          <div class="poster-item-name">插座位置偏差超过允许范围</div>
+        </div>
+        <div class="poster-item">
+          <div class="poster-item-dot" style="background: var(--red);">2</div>
+          <div class="poster-item-name">水管打压测试未达标</div>
+        </div>
+        <div class="poster-item">
+          <div class="poster-item-dot" style="background: var(--red);">3</div>
+          <div class="poster-item-name">线管固定间距不符合规范</div>
+        </div>
+        <div class="poster-item">
+          <div class="poster-item-dot" style="background: var(--red);">4</div>
+          <div class="poster-item-name">开关高度不符合人体工程学</div>
+        </div>
+        <div class="poster-item">
+          <div class="poster-item-dot" style="background: var(--red);">5</div>
+          <div class="poster-item-name">弱电强电管线交叉未做屏蔽</div>
+        </div>
+
+        <!-- 不确定项 -->
+        <div class="poster-section-header">
+          <text class="poster-section-title">不确定项详情</text>
+          <text class="poster-section-badge badge-uncertain">2项</text>
+        </div>
+        <div class="poster-item">
+          <div class="poster-item-dot" style="background: var(--amber);">1</div>
+          <div class="poster-item-name">弱电箱位置是否合理</div>
+        </div>
+        <div class="poster-item">
+          <div class="poster-item-dot" style="background: var(--amber);">2</div>
+          <div class="poster-item-name">地暖管间距是否达标</div>
+        </div>
+      </div>
+
+      <!-- 底部 -->
+      <div class="poster-footer">
+        <div class="poster-qr">📋</div>
+        <div class="poster-qr-tip">扫码查看完整验收详情及问题照片</div>
+        <div class="poster-brand">装明白 —— 你的装修陪伴者</div>
+      </div>
+    </div>
+
+    <!-- 底部操作 -->
+    <div class="poster-actions">
+      <button class="poster-btn-save">
+        <text>↓</text>
+        <text>保存到相册</text>
+      </button>
+      <button class="poster-btn-share">
+        <text>↗</text>
+        <text>发给好友</text>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 实现说明 ============ -->
+<div class="design-notes" style="margin-top: 40px;">
+  <div class="notes-title">实现方案说明</div>
+
+  <div class="notes-section">
+    <h3>改动范围（基于现有代码）</h3>
+    <ul>
+      <li><b>report.wxml</b>：底部操作栏，将 <code>wx:if="{{false}}"</code> 改为显示，文案改为"分享验收报告"</li>
+      <li><b>report.js _drawPoster</b>：海报高度从固定 500px 改为动态计算（基础高度 + 问题项数×18px + 不确定项数×18px）</li>
+      <li><b>report.js</b>：shareReport 方法触发底部弹窗（ActionSheet），提供"保存到相册"和"分享给好友"</li>
+      <li><b>report.js onShareAppMessage</b>：配置分享路径和海报图片</li>
+    </ul>
+  </div>
+
+  <div class="notes-section">
+    <h3>问题多时的高度计算公式</h3>
+    <p>海报总高度 = 基础区域(180px) + 统计区(80px) + 通过率(50px) + 问题项区(40px + 问题数×18px) + 不确定项区(40px + 不确定数×18px) + 底部(120px)</p>
+    <p>例如 5 问题 + 2 不确定 = 180+80+50+(40+90)+(40+36)+120 = 636px，海报自动变长，所有问题完整展示。</p>
+  </div>
+
+  <div class="notes-section">
+    <h3>与记账分享的差异</h3>
+    <ul>
+      <li>记账分享：跳转独立 share-preview 页面预览</li>
+      <li>验收报告：直接在 report 页内用 ActionSheet + canvas 绘制（已有 _drawPoster 基础），无需新页面</li>
+      <li>原因：验收报告已有 canvas 海报逻辑，复用更轻量；记账是表格类数据需独立页面排版</li>
+    </ul>
+  </div>
+</div>
+
+</body>
+</html>
