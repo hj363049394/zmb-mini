@@ -1159,6 +1159,26 @@ body {
 
 .page.active { animation: fadeIn 300ms ease; }
 
+/* ========== V1.9.2 时间线阶段卡片（进度页） ========== */
+.tl-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.tl-card-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #292524;
+  line-height: 1.2;
+}
+.tl-card-desc {
+  font-size: 11px;
+  font-weight: 400;
+  color: #A8A29E;
+  line-height: 1.4;
+  letter-spacing: 0.1px;
+}
+
 /* ========== Responsive ========== */
 @media (max-width: 700px) {
   .sidebar { display: none; }
@@ -1185,7 +1205,7 @@ body {
     </div>
     <div class="nav-item" onclick="switchPage(3)">
       <span class="nav-dot sky"></span>
-      <span>进度首页 - 前期准备</span>
+      <span>进度首页 - 开工准备</span>
     </div>
     <div class="nav-item" onclick="switchPage(4)">
       <span class="nav-dot orange"></span>
@@ -1193,7 +1213,7 @@ body {
     </div>
     <div class="nav-item" onclick="switchPage(5)">
       <span class="nav-dot sky"></span>
-      <span>阶段详情 - 前期准备</span>
+      <span>阶段详情 - 开工准备</span>
     </div>
     <div class="nav-item" onclick="switchPage(6)">
       <span class="nav-dot blue"></span>
@@ -1370,7 +1390,7 @@ body {
             <div class="stage-item selected" onclick="selectStage(this)">
               <div class="stage-radio"><div class="stage-radio-inner"></div></div>
               <div class="stage-info">
-                <h4>前期准备</h4>
+                <h4>开工准备</h4>
                 <p>验房、设计、报备等准备工作</p>
               </div>
             </div>
@@ -1437,11 +1457,11 @@ body {
               <div style="position:absolute;top:50%;left:100%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#FFFDF9;border:2px solid #A8A29E;box-sizing:border-box;"></div>
             </div>
             <div style="position:relative;height:16px;margin-top:8px;padding:0 4px;">
-              <span style="position:absolute;left:0;top:0;font-size:9px;color:#4D7C0F;font-weight:600;white-space:nowrap;">前期准备</span>
-              <span style="position:absolute;left:22%;top:0;transform:translateX(-50%);font-size:9px;color:#C2410C;font-weight:700;white-space:nowrap;">基础工程</span>
-              <span style="position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:9px;color:#A8A29E;font-weight:500;white-space:nowrap;">面子工程</span>
-              <span style="position:absolute;left:75%;top:0;transform:translateX(-50%);font-size:9px;color:#A8A29E;font-weight:500;white-space:nowrap;">安装工程</span>
-              <span style="position:absolute;left:100%;top:0;transform:translateX(-100%);font-size:9px;color:#A8A29E;font-weight:500;white-space:nowrap;">收尾入住</span>
+              <span style="position:absolute;left:0;top:0;font-size:9px;color:#4D7C0F;font-weight:600;white-space:nowrap;">开工准备</span>
+              <span style="position:absolute;left:22%;top:0;transform:translateX(-50%);font-size:9px;color:#C2410C;font-weight:700;white-space:nowrap;">水电瓦工</span>
+              <span style="position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:9px;color:#A8A29E;font-weight:500;white-space:nowrap;">木工油漆</span>
+              <span style="position:absolute;left:75%;top:0;transform:translateX(-50%);font-size:9px;color:#A8A29E;font-weight:500;white-space:nowrap;">主材安装</span>
+              <span style="position:absolute;left:100%;top:0;transform:translateX(-100%);font-size:9px;color:#A8A29E;font-weight:500;white-space:nowrap;">软装入住</span>
             </div>
           </div>
 
@@ -1518,7 +1538,7 @@ body {
                 <div class="timeline-line completed"></div>
               </div>
               <div class="timeline-content">
-                <h4>前期准备</h4>
+                <h4>开工准备</h4>
                 <p>已完成</p>
               </div>
             </div>
@@ -1623,9 +1643,9 @@ body {
           <div class="hero-card blue-grad" style="margin-bottom:16px;">
             <div class="stage-tag" style="background:rgba(255,255,255,0.15);">
               <svg width="12" height="12" viewBox="0 0 12 12" fill="white"><path d="M6 1v4l3 2" stroke="white" stroke-width="1.5" fill="none"/></svg>
-              前期准备
+              开工准备
             </div>
-            <div class="hero-title" style="margin-top:12px;">前期准备阶段</div>
+            <div class="hero-title" style="margin-top:12px;">开工准备阶段</div>
             <div class="hero-sub">已进行 18 天</div>
             <div class="progress-bar">
               <div class="progress-fill" style="width:33%;"></div>
@@ -1700,7 +1720,7 @@ body {
                 <div class="timeline-line"></div>
               </div>
               <div class="timeline-content">
-                <h4 style="color:var(--prep-blue);">前期准备</h4>
+                <h4 style="color:var(--prep-blue);">开工准备</h4>
                 <p style="color:var(--prep-blue);">进行中 - 第18天</p>
               </div>
             </div>
@@ -1942,13 +1962,13 @@ body {
             <div class="nav-back">
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#1C1917" stroke-width="2"><path d="M12 3L6 9l6 6"/></svg>
             </div>
-            <div class="nav-title">前期准备</div>
+            <div class="nav-title">开工准备</div>
           </div>
 
           <!-- Top Card -->
           <div class="hero-card blue-grad" style="margin-bottom:16px;padding:20px;">
             <div class="hero-label">准备阶段</div>
-            <div class="hero-title" style="font-size:20px;">前期准备</div>
+            <div class="hero-title" style="font-size:20px;">开工准备</div>
             <div class="hero-sub">第 18 天 / 预计 48 天</div>
             <div class="progress-bar" style="margin-top:12px;">
               <div class="progress-fill" style="width:33%;"></div>
@@ -2041,7 +2061,7 @@ body {
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A8A29E" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
             </div>
             <h4 style="font-size:16px;font-weight:700;margin-bottom:4px;">水电阶段</h4>
-            <p style="font-size:13px;color:var(--text-secondary);">前期准备完成后，正式进入施工阶段</p>
+            <p style="font-size:13px;color:var(--text-secondary);">开工准备完成后，正式进入施工阶段</p>
           </div>
 
           <!-- Entry Cards -->
@@ -2074,7 +2094,7 @@ body {
 
           <!-- Bottom Action -->
           <div class="bottom-action">
-            <button class="btn-primary btn-green">标记前期准备完成</button>
+            <button class="btn-primary btn-green">标记开工准备完成</button>
           </div>
         </div>
       </div>
@@ -2260,7 +2280,7 @@ body {
               <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#3B82F6" stroke-width="2"><rect x="6" y="4" width="28" height="32" rx="4"/><path d="M14 14h12M14 20h12M14 26h8"/><circle cx="12" cy="14" r="1" fill="#3B82F6"/><circle cx="12" cy="20" r="1" fill="#3B82F6"/><circle cx="12" cy="26" r="1" fill="#3B82F6"/></svg>
             </div>
             <div class="guide-title">验收功能将在施工阶段开启</div>
-            <div class="guide-desc">前期准备阶段无需验收，进入施工阶段后即可使用完整的验收清单功能</div>
+            <div class="guide-desc">开工准备阶段无需验收，进入施工阶段后即可使用完整的验收清单功能</div>
 
             <!-- Preview Card -->
             <div class="card" style="width:100%;text-align:left;margin-bottom:16px;">
@@ -2337,7 +2357,7 @@ body {
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 14l4-4 3 3 7-8"/></svg>
               </div>
               <div class="entry-info">
-                <h4>水电材料费 <span style="font-size:10px;color:#3B82F6;background:#EFF6FF;padding:1px 6px;border-radius:4px;margin-left:6px;">基础工程</span></h4>
+                <h4>水电材料费 <span style="font-size:10px;color:#3B82F6;background:#EFF6FF;padding:1px 6px;border-radius:4px;margin-left:6px;">水电瓦工</span></h4>
                 <p>今天 14:30</p>
               </div>
               <div class="entry-amount">-680</div>
@@ -2347,7 +2367,7 @@ body {
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M2 17c0-4 3-6 7-6s7 2 7 6"/></svg>
               </div>
               <div class="entry-info">
-                <h4>水电工人工费 <span style="font-size:10px;color:#3B82F6;background:#EFF6FF;padding:1px 6px;border-radius:4px;margin-left:6px;">基础工程</span></h4>
+                <h4>水电工人工费 <span style="font-size:10px;color:#3B82F6;background:#EFF6FF;padding:1px 6px;border-radius:4px;margin-left:6px;">水电瓦工</span></h4>
                 <p>今天 10:00</p>
               </div>
               <div class="entry-amount">-600</div>
@@ -2357,7 +2377,7 @@ body {
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="12" height="12" rx="2"/><path d="M7 9h4"/></svg>
               </div>
               <div class="entry-info">
-                <h4>设计费尾款 <span style="font-size:10px;color:#0EA5E9;background:#F0F9FF;padding:1px 6px;border-radius:4px;margin-left:6px;">前期准备</span></h4>
+                <h4>设计费尾款 <span style="font-size:10px;color:#0EA5E9;background:#F0F9FF;padding:1px 6px;border-radius:4px;margin-left:6px;">开工准备</span></h4>
                 <p>昨天 16:20</p>
               </div>
               <div class="entry-amount">-3,000</div>
@@ -2367,7 +2387,7 @@ body {
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="12" height="9" rx="2"/><path d="M6 6V4a3 3 0 016 0v2"/></svg>
               </div>
               <div class="entry-info">
-                <h4>开关插座采购 <span style="font-size:10px;color:#F97316;background:#FFF7ED;padding:1px 6px;border-radius:4px;margin-left:6px;">安装工程</span></h4>
+                <h4>开关插座采购 <span style="font-size:10px;color:#F97316;background:#FFF7ED;padding:1px 6px;border-radius:4px;margin-left:6px;">主材安装</span></h4>
                 <p>昨天 09:15</p>
               </div>
               <div class="entry-amount">-420</div>
@@ -2377,7 +2397,7 @@ body {
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="7"/><path d="M9 6v6M6 9h6"/></svg>
               </div>
               <div class="entry-info">
-                <h4>水管管材采购 <span style="font-size:10px;color:#3B82F6;background:#EFF6FF;padding:1px 6px;border-radius:4px;margin-left:6px;">基础工程</span></h4>
+                <h4>水管管材采购 <span style="font-size:10px;color:#3B82F6;background:#EFF6FF;padding:1px 6px;border-radius:4px;margin-left:6px;">水电瓦工</span></h4>
                 <p>06-05 11:30</p>
               </div>
               <div class="entry-amount">-1,250</div>
@@ -2387,12 +2407,12 @@ body {
           <!-- Stage Statistics -->
           <div class="section-title">阶段花费统计</div>
           <div class="card" style="padding:0;">
-            <!-- Stage 1: 基础工程 (expanded) -->
+            <!-- Stage 1: 水电瓦工 (expanded) -->
             <div style="border-bottom:1px solid var(--border);">
               <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;background:#FAFAF9;">
                 <div style="display:flex;align-items:center;gap:8px;">
                   <span style="font-size:14px;">▼</span>
-                  <span style="font-weight:600;font-size:14px;">基础工程</span>
+                  <span style="font-weight:600;font-size:14px;">水电瓦工</span>
                 </div>
                 <div style="text-align:right;">
                   <span style="font-weight:700;font-size:14px;color:#059669;">¥35,000</span>
@@ -2420,12 +2440,12 @@ body {
                 </div>
               </div>
             </div>
-            <!-- Stage 2: 面子工程 (collapsed) -->
+            <!-- Stage 2: 木工油漆 (collapsed) -->
             <div style="border-bottom:1px solid var(--border);">
               <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;">
                 <div style="display:flex;align-items:center;gap:8px;">
                   <span style="font-size:14px;transform:rotate(-90deg);">▼</span>
-                  <span style="font-weight:600;font-size:14px;">面子工程</span>
+                  <span style="font-weight:600;font-size:14px;">木工油漆</span>
                 </div>
                 <div style="text-align:right;">
                   <span style="font-weight:700;font-size:14px;">¥22,000</span>
@@ -2433,12 +2453,12 @@ body {
                 </div>
               </div>
             </div>
-            <!-- Stage 3: 安装工程 (collapsed) -->
+            <!-- Stage 3: 主材安装 (collapsed) -->
             <div style="border-bottom:1px solid var(--border);">
               <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;">
                 <div style="display:flex;align-items:center;gap:8px;">
                   <span style="font-size:14px;transform:rotate(-90deg);">▼</span>
-                  <span style="font-weight:600;font-size:14px;">安装工程</span>
+                  <span style="font-weight:600;font-size:14px;">主材安装</span>
                 </div>
                 <div style="text-align:right;">
                   <span style="font-weight:700;font-size:14px;">¥420</span>
@@ -2446,12 +2466,12 @@ body {
                 </div>
               </div>
             </div>
-            <!-- Stage 4: 收尾入住 (collapsed) -->
+            <!-- Stage 4: 软装入住 (collapsed) -->
             <div style="border-bottom:1px solid var(--border);">
               <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;">
                 <div style="display:flex;align-items:center;gap:8px;">
                   <span style="font-size:14px;transform:rotate(-90deg);">▼</span>
-                  <span style="font-weight:600;font-size:14px;">收尾入住</span>
+                  <span style="font-weight:600;font-size:14px;">软装入住</span>
                 </div>
                 <div style="text-align:right;">
                   <span style="font-weight:700;font-size:14px;color:#A8A29E;">¥0</span>
@@ -2459,12 +2479,12 @@ body {
                 </div>
               </div>
             </div>
-            <!-- Stage 5: 前期准备 (collapsed) -->
+            <!-- Stage 5: 开工准备 (collapsed) -->
             <div>
               <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;">
                 <div style="display:flex;align-items:center;gap:8px;">
                   <span style="font-size:14px;transform:rotate(-90deg);">▼</span>
-                  <span style="font-weight:600;font-size:14px;">前期准备</span>
+                  <span style="font-weight:600;font-size:14px;">开工准备</span>
                 </div>
                 <div style="text-align:right;">
                   <span style="font-weight:700;font-size:14px;">¥3,000</span>
@@ -3672,11 +3692,11 @@ body {
           <!-- Stage Tabs (一级分类) -->
           <div style="font-size:13px;font-weight:600;color:#57534E;margin-bottom:8px;">选择阶段</div>
           <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:16px;">
-            <span style="flex-shrink:0;padding:8px 14px;background:#3B82F6;color:#fff;border-radius:20px;font-size:12px;font-weight:600;">基础工程</span>
-            <span style="flex-shrink:0;padding:8px 14px;background:#F5F5F4;color:#57534E;border-radius:20px;font-size:12px;">面子工程</span>
-            <span style="flex-shrink:0;padding:8px 14px;background:#F5F5F4;color:#57534E;border-radius:20px;font-size:12px;">安装工程</span>
-            <span style="flex-shrink:0;padding:8px 14px;background:#F5F5F4;color:#57534E;border-radius:20px;font-size:12px;">收尾入住</span>
-            <span style="flex-shrink:0;padding:8px 14px;background:#F5F5F4;color:#57534E;border-radius:20px;font-size:12px;">前期准备</span>
+            <span style="flex-shrink:0;padding:8px 14px;background:#3B82F6;color:#fff;border-radius:20px;font-size:12px;font-weight:600;">水电瓦工</span>
+            <span style="flex-shrink:0;padding:8px 14px;background:#F5F5F4;color:#57534E;border-radius:20px;font-size:12px;">木工油漆</span>
+            <span style="flex-shrink:0;padding:8px 14px;background:#F5F5F4;color:#57534E;border-radius:20px;font-size:12px;">主材安装</span>
+            <span style="flex-shrink:0;padding:8px 14px;background:#F5F5F4;color:#57534E;border-radius:20px;font-size:12px;">软装入住</span>
+            <span style="flex-shrink:0;padding:8px 14px;background:#F5F5F4;color:#57534E;border-radius:20px;font-size:12px;">开工准备</span>
           </div>
 
           <!-- Sub-stage Tags (二级分类) -->
@@ -3732,9 +3752,9 @@ body {
             <input type="number" placeholder="200,000" value="200000" style="flex:1;background:none;border:none;font-size:20px;font-weight:700;outline:none;color:#1C1917;">
           </div>
 
-          <!-- Stage: 基础工程 -->
+          <!-- Stage: 水电瓦工 -->
           <div style="margin-bottom:20px;">
-            <div style="background:#FFF7ED;border-radius:12px 12px 0 0;padding:12px 16px;font-weight:700;font-size:14px;color:#F97316;">基础工程</div>
+            <div style="background:#FFF7ED;border-radius:12px 12px 0 0;padding:12px 16px;font-weight:700;font-size:14px;color:#F97316;">水电瓦工</div>
             <div style="background:white;border:1px solid #F5F5F4;border-top:none;border-radius:0 0 12px 12px;padding:4px 0;">
               <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid #F5F5F4;"><span style="font-size:13px;color:#57534E;">拆改</span><div style="display:flex;align-items:center;gap:4px;"><span style="color:#A8A29E;">¥</span><input type="number" placeholder="0" value="5000" style="width:80px;text-align:right;background:none;border:none;font-size:14px;font-weight:600;outline:none;color:#1C1917;"></div></div>
               <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid #F5F5F4;"><span style="font-size:13px;color:#57534E;">水电</span><div style="display:flex;align-items:center;gap:4px;"><span style="color:#A8A29E;">¥</span><input type="number" placeholder="0" value="25000" style="width:80px;text-align:right;background:none;border:none;font-size:14px;font-weight:600;outline:none;color:#1C1917;"></div></div>
@@ -3744,18 +3764,18 @@ body {
             </div>
           </div>
 
-          <!-- Stage: 面子工程 -->
+          <!-- Stage: 木工油漆 -->
           <div style="margin-bottom:20px;">
-            <div style="background:#FEF3C7;border-radius:12px 12px 0 0;padding:12px 16px;font-weight:700;font-size:14px;color:#D97706;">面子工程</div>
+            <div style="background:#FEF3C7;border-radius:12px 12px 0 0;padding:12px 16px;font-weight:700;font-size:14px;color:#D97706;">木工油漆</div>
             <div style="background:white;border:1px solid #F5F5F4;border-top:none;border-radius:0 0 12px 12px;padding:4px 0;">
               <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid #F5F5F4;"><span style="font-size:13px;color:#57534E;">木工</span><div style="display:flex;align-items:center;gap:4px;"><span style="color:#A8A29E;">¥</span><input type="number" placeholder="0" value="20000" style="width:80px;text-align:right;background:none;border:none;font-size:14px;font-weight:600;outline:none;color:#1C1917;"></div></div>
               <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;"><span style="font-size:13px;color:#57534E;">油漆</span><div style="display:flex;align-items:center;gap:4px;"><span style="color:#A8A29E;">¥</span><input type="number" placeholder="0" value="15000" style="width:80px;text-align:right;background:none;border:none;font-size:14px;font-weight:600;outline:none;color:#1C1917;"></div></div>
             </div>
           </div>
 
-          <!-- Stage: 安装工程 -->
+          <!-- Stage: 主材安装 -->
           <div style="margin-bottom:20px;">
-            <div style="background:#EFF6FF;border-radius:12px 12px 0 0;padding:12px 16px;font-weight:700;font-size:14px;color:#3B82F6;">安装工程</div>
+            <div style="background:#EFF6FF;border-radius:12px 12px 0 0;padding:12px 16px;font-weight:700;font-size:14px;color:#3B82F6;">主材安装</div>
             <div style="background:white;border:1px solid #F5F5F4;border-top:none;border-radius:0 0 12px 12px;padding:4px 0;">
               <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid #F5F5F4;"><span style="font-size:13px;color:#57534E;">橱柜安装</span><div style="display:flex;align-items:center;gap:4px;"><span style="color:#A8A29E;">¥</span><input type="number" placeholder="0" value="20000" style="width:80px;text-align:right;background:none;border:none;font-size:14px;font-weight:600;outline:none;color:#1C1917;"></div></div>
               <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid #F5F5F4;"><span style="font-size:13px;color:#57534E;">地板安装</span><div style="display:flex;align-items:center;gap:4px;"><span style="color:#A8A29E;">¥</span><input type="number" placeholder="0" value="15000" style="width:80px;text-align:right;background:none;border:none;font-size:14px;font-weight:600;outline:none;color:#1C1917;"></div></div>
@@ -3764,9 +3784,9 @@ body {
             </div>
           </div>
 
-          <!-- Stage: 收尾入住 -->
+          <!-- Stage: 软装入住 -->
           <div style="margin-bottom:20px;">
-            <div style="background:#ECFDF5;border-radius:12px 12px 0 0;padding:12px 16px;font-weight:700;font-size:14px;color:#059669;">收尾入住</div>
+            <div style="background:#ECFDF5;border-radius:12px 12px 0 0;padding:12px 16px;font-weight:700;font-size:14px;color:#059669;">软装入住</div>
             <div style="background:white;border:1px solid #F5F5F4;border-top:none;border-radius:0 0 12px 12px;padding:4px 0;">
               <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid #F5F5F4;"><span style="font-size:13px;color:#57534E;">保洁</span><div style="display:flex;align-items:center;gap:4px;"><span style="color:#A8A29E;">¥</span><input type="number" placeholder="0" value="3000" style="width:80px;text-align:right;background:none;border:none;font-size:14px;font-weight:600;outline:none;color:#1C1917;"></div></div>
               <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;"><span style="font-size:13px;color:#57534E;">软装</span><div style="display:flex;align-items:center;gap:4px;"><span style="color:#A8A29E;">¥</span><input type="number" placeholder="0" value="30000" style="width:80px;text-align:right;background:none;border:none;font-size:14px;font-weight:600;outline:none;color:#1C1917;"></div></div>
@@ -3790,7 +3810,7 @@ body {
 
           <!-- Stage & Category Badges -->
           <div style="display:flex;gap:8px;margin-bottom:20px;">
-            <span style="padding:6px 12px;background:#EFF6FF;color:#3B82F6;border-radius:6px;font-size:12px;font-weight:600;">基础工程</span>
+            <span style="padding:6px 12px;background:#EFF6FF;color:#3B82F6;border-radius:6px;font-size:12px;font-weight:600;">水电瓦工</span>
             <span style="padding:6px 12px;background:#FFF7ED;color:#F97316;border-radius:6px;font-size:12px;font-weight:600;">水电</span>
           </div>
 
@@ -3808,7 +3828,7 @@ body {
             </div>
             <div style="display:flex;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #F5F5F4;">
               <span style="color:#A8A29E;font-size:14px;">阶段</span>
-              <span style="font-size:14px;font-weight:500;">基础工程 / 水电</span>
+              <span style="font-size:14px;font-weight:500;">水电瓦工 / 水电</span>
             </div>
             <div style="display:flex;justify-content:space-between;padding:14px 20px;">
               <span style="color:#A8A29E;font-size:14px;">备注</span>
@@ -3840,7 +3860,7 @@ body {
           <div style="background:linear-gradient(135deg,#059669,#10B981);padding:20px 16px;border-radius:0 0 16px 16px;color:#fff;">
             <div style="font-size:22px;">🛋️</div>
             <div style="font-size:16px;font-weight:700;margin-top:6px;">软装采购清单</div>
-            <div style="font-size:11px;opacity:0.8;margin-top:2px;">收尾入住 · 软装</div>
+            <div style="font-size:11px;opacity:0.8;margin-top:2px;">软装入住 · 软装</div>
             <div style="margin-top:12px;">
               <div style="height:6px;background:rgba(255,255,255,0.25);border-radius:3px;overflow:hidden;">
                 <div style="width:35%;height:100%;background:#fff;border-radius:3px;"></div>
@@ -3975,10 +3995,10 @@ body {
           <!-- 阶段tabs -->
           <div style="background:#fff;padding:0 16px 10px;white-space:nowrap;overflow-x:auto;display:flex;gap:6px;">
             <div style="display:inline-block;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;color:#666;background:#f5f5f4;">全部</div>
-            <div style="display:inline-block;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;color:#fff;background:#F97316;">基础工程</div>
-            <div style="display:inline-block;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;color:#666;background:#f5f5f4;">面子工程</div>
-            <div style="display:inline-block;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;color:#666;background:#f5f5f4;">安装工程</div>
-            <div style="display:inline-block;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;color:#666;background:#f5f5f4;">收尾入住</div>
+            <div style="display:inline-block;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;color:#fff;background:#F97316;">水电瓦工</div>
+            <div style="display:inline-block;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;color:#666;background:#f5f5f4;">木工油漆</div>
+            <div style="display:inline-block;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;color:#666;background:#f5f5f4;">主材安装</div>
+            <div style="display:inline-block;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;color:#666;background:#f5f5f4;">软装入住</div>
           </div>
 
           <!-- 子阶段标签行 -->
@@ -4080,11 +4100,11 @@ body {
             <div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;">
               <div style="font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:10px;">🏗️ 选择阶段 <span style="color:#DC2626;font-weight:700;">*</span></div>
               <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                <div style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:500;color:#666;background:#f5f5f4;">前期准备</div>
-                <div style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;color:#fff;background:#F97316;box-shadow:0 2px 8px rgba(249,115,22,0.25);">基础工程</div>
-                <div style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:500;color:#666;background:#f5f5f4;">面子工程</div>
-                <div style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:500;color:#666;background:#f5f5f4;">安装工程</div>
-                <div style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:500;color:#666;background:#f5f5f4;">收尾入住</div>
+                <div style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:500;color:#666;background:#f5f5f4;">开工准备</div>
+                <div style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;color:#fff;background:#F97316;box-shadow:0 2px 8px rgba(249,115,22,0.25);">水电瓦工</div>
+                <div style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:500;color:#666;background:#f5f5f4;">木工油漆</div>
+                <div style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:500;color:#666;background:#f5f5f4;">主材安装</div>
+                <div style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:500;color:#666;background:#f5f5f4;">软装入住</div>
               </div>
             </div>
 
@@ -4281,7 +4301,7 @@ body {
                 <div style="font-size:16px;font-weight:700;color:#1a1a1a;text-align:center;margin-bottom:12px;">记账添加页</div>
                 <div style="background:#f5f5f4;border-radius:10px;padding:14px;margin-bottom:12px;">
                   <div style="font-size:12px;color:#666;margin-bottom:6px;">已自动预填：</div>
-                  <div style="font-size:13px;color:#1a1a1a;"><span style="color:#999;">阶段：</span>收尾入住</div>
+                  <div style="font-size:13px;color:#1a1a1a;"><span style="color:#999;">阶段：</span>软装入住</div>
                   <div style="font-size:13px;color:#1a1a1a;"><span style="color:#999;">子阶段：</span>软装</div>
                   <div style="font-size:13px;color:#1a1a1a;"><span style="color:#999;">备注：</span><span style="color:#ff6b35;font-weight:600;">沙发</span></div>
                 </div>
@@ -4595,12 +4615,12 @@ body {
             </div>
 
             <div style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
-              <!-- 基础工程（展开） -->
+              <!-- 水电瓦工（展开） -->
               <div style="border-bottom:1px solid #f0f0f0;">
                 <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#FAFAF9;">
                   <div style="display:flex;align-items:center;gap:6px;">
                     <span style="font-size:12px;">▼</span>
-                    <span style="font-weight:600;font-size:13px;">基础工程</span>
+                    <span style="font-weight:600;font-size:13px;">水电瓦工</span>
                   </div>
                   <div style="text-align:right;">
                     <span style="font-weight:700;font-size:13px;color:#059669;">¥35,000</span>
@@ -4622,27 +4642,27 @@ body {
                   </div>
                 </div>
               </div>
-              <!-- 面子工程 -->
+              <!-- 木工油漆 -->
               <div style="border-bottom:1px solid #f0f0f0;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;">
                 <div style="display:flex;align-items:center;gap:6px;">
                   <span style="font-size:12px;transform:rotate(-90deg);display:inline-block;">▼</span>
-                  <span style="font-weight:600;font-size:13px;">面子工程</span>
+                  <span style="font-weight:600;font-size:13px;">木工油漆</span>
                 </div>
                 <span style="font-weight:700;font-size:13px;">¥22,000</span>
               </div>
-              <!-- 安装工程 -->
+              <!-- 主材安装 -->
               <div style="border-bottom:1px solid #f0f0f0;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;">
                 <div style="display:flex;align-items:center;gap:6px;">
                   <span style="font-size:12px;transform:rotate(-90deg);display:inline-block;">▼</span>
-                  <span style="font-weight:600;font-size:13px;">安装工程</span>
+                  <span style="font-weight:600;font-size:13px;">主材安装</span>
                 </div>
                 <span style="font-weight:700;font-size:13px;">¥420</span>
               </div>
-              <!-- 前期准备 -->
+              <!-- 开工准备 -->
               <div style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;">
                 <div style="display:flex;align-items:center;gap:6px;">
                   <span style="font-size:12px;transform:rotate(-90deg);display:inline-block;">▼</span>
-                  <span style="font-weight:600;font-size:13px;">前期准备</span>
+                  <span style="font-weight:600;font-size:13px;">开工准备</span>
                 </div>
                 <span style="font-weight:700;font-size:13px;">¥29,000</span>
               </div>
@@ -4684,11 +4704,11 @@ body {
                 <div style="margin-bottom:20px;">
                   <div style="font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:8px;">选择阶段</div>
                   <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                    <div style="padding:6px 14px;border-radius:8px;background:#ECFDF5;border:1.5px solid #059669;font-size:12px;font-weight:600;color:#059669;">前期准备</div>
-                    <div style="padding:6px 14px;border-radius:8px;background:#ECFDF5;border:1.5px solid #059669;font-size:12px;font-weight:600;color:#059669;">基础工程</div>
-                    <div style="padding:6px 14px;border-radius:8px;background:#ECFDF5;border:1.5px solid #059669;font-size:12px;font-weight:600;color:#059669;">面子工程</div>
-                    <div style="padding:6px 14px;border-radius:8px;background:#F5F5F4;border:1.5px solid #E7E5E4;font-size:12px;font-weight:600;color:#78716C;">安装工程</div>
-                    <div style="padding:6px 14px;border-radius:8px;background:#F5F5F4;border:1.5px solid #E7E5E4;font-size:12px;font-weight:600;color:#78716C;">收尾入住</div>
+                    <div style="padding:6px 14px;border-radius:8px;background:#ECFDF5;border:1.5px solid #059669;font-size:12px;font-weight:600;color:#059669;">开工准备</div>
+                    <div style="padding:6px 14px;border-radius:8px;background:#ECFDF5;border:1.5px solid #059669;font-size:12px;font-weight:600;color:#059669;">水电瓦工</div>
+                    <div style="padding:6px 14px;border-radius:8px;background:#ECFDF5;border:1.5px solid #059669;font-size:12px;font-weight:600;color:#059669;">木工油漆</div>
+                    <div style="padding:6px 14px;border-radius:8px;background:#F5F5F4;border:1.5px solid #E7E5E4;font-size:12px;font-weight:600;color:#78716C;">主材安装</div>
+                    <div style="padding:6px 14px;border-radius:8px;background:#F5F5F4;border:1.5px solid #E7E5E4;font-size:12px;font-weight:600;color:#78716C;">软装入住</div>
                   </div>
                 </div>
 
@@ -4725,10 +4745,10 @@ body {
 
               <!-- 阶段条形图 -->
               <div style="padding:16px;">
-                <!-- 前期准备 -->
+                <!-- 开工准备 -->
                 <div style="margin-bottom:14px;">
                   <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-                    <span style="font-size:12px;font-weight:600;color:#1a1a1a;">前期准备</span>
+                    <span style="font-size:12px;font-weight:600;color:#1a1a1a;">开工准备</span>
                     <span style="font-size:12px;font-weight:700;color:#0EA5E9;">¥29,000</span>
                   </div>
                   <div style="height:8px;background:#F0F9FF;border-radius:4px;overflow:hidden;">
@@ -4737,10 +4757,10 @@ body {
                   <div style="font-size:9px;color:#A8A29E;margin-top:2px;">预算 ¥30,000 · 剩余 ¥1,000</div>
                 </div>
 
-                <!-- 基础工程 -->
+                <!-- 水电瓦工 -->
                 <div style="margin-bottom:14px;">
                   <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-                    <span style="font-size:12px;font-weight:600;color:#1a1a1a;">基础工程</span>
+                    <span style="font-size:12px;font-weight:600;color:#1a1a1a;">水电瓦工</span>
                     <span style="font-size:12px;font-weight:700;color:#3B82F6;">¥35,000</span>
                   </div>
                   <div style="height:8px;background:#EFF6FF;border-radius:4px;overflow:hidden;">
@@ -4749,10 +4769,10 @@ body {
                   <div style="font-size:9px;color:#A8A29E;margin-top:2px;">预算 ¥40,000 · 剩余 ¥5,000</div>
                 </div>
 
-                <!-- 面子工程 -->
+                <!-- 木工油漆 -->
                 <div style="margin-bottom:14px;">
                   <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-                    <span style="font-size:12px;font-weight:600;color:#1a1a1a;">面子工程</span>
+                    <span style="font-size:12px;font-weight:600;color:#1a1a1a;">木工油漆</span>
                     <span style="font-size:12px;font-weight:700;color:#F97316;">¥22,000</span>
                   </div>
                   <div style="height:8px;background:#FFF7ED;border-radius:4px;overflow:hidden;">
@@ -4803,7 +4823,7 @@ body {
 
       <!-- ============ V1.9 统一时间线视图 ============ -->
       <div class="page" id="page-22">
-        <div class="page-label">V1.9 · 进度页 - 统一时间线视图（方案C：移除前期准备独立页+"我已开工"快速设置）</div>
+        <div class="page-label">V1.9 · 进度页 - 统一时间线视图（方案C：移除开工准备独立页+"我已开工"快速设置）</div>
         <div style="padding:0;">
           <div style="background:#F9F7F4;padding:0;min-height:200px;">
             <!-- 导航栏 -->
@@ -4828,11 +4848,11 @@ body {
                 <div style="position:absolute;top:50%;left:100%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#FFFDF9;border:2px solid #A8A29E;box-sizing:border-box;"></div>
               </div>
               <div style="position:relative;height:16px;margin-top:8px;padding:0 4px;">
-                <span style="position:absolute;left:0;font-size:9px;color:#4D7C0F;font-weight:600;">前期准备</span>
-                <span style="position:absolute;left:20%;transform:translateX(-50%);font-size:9px;color:#C2410C;font-weight:700;">基础工程</span>
-                <span style="position:absolute;left:55%;transform:translateX(-50%);font-size:9px;color:#A8A29E;">面子工程</span>
-                <span style="position:absolute;left:80%;transform:translateX(-50%);font-size:9px;color:#A8A29E;">安装工程</span>
-                <span style="position:absolute;left:100%;transform:translateX(-100%);font-size:9px;color:#A8A29E;">收尾入住</span>
+                <span style="position:absolute;left:0;font-size:9px;color:#4D7C0F;font-weight:600;">开工准备</span>
+                <span style="position:absolute;left:20%;transform:translateX(-50%);font-size:9px;color:#C2410C;font-weight:700;">水电瓦工</span>
+                <span style="position:absolute;left:55%;transform:translateX(-50%);font-size:9px;color:#A8A29E;">木工油漆</span>
+                <span style="position:absolute;left:80%;transform:translateX(-50%);font-size:9px;color:#A8A29E;">主材安装</span>
+                <span style="position:absolute;left:100%;transform:translateX(-100%);font-size:9px;color:#A8A29E;">软装入住</span>
               </div>
             </div>
 
@@ -4865,7 +4885,7 @@ body {
 
             <!-- 时间线（含 in_progress 的展开，其他收起） -->
             <div style="padding:0 20px;">
-              <!-- 前期准备（已完成，收起） -->
+              <!-- 开工准备（已完成，收起） -->
               <div style="display:flex;gap:12px;margin-bottom:2px;">
                 <div style="display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0;">
                   <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#4D7C0F;color:#fff;box-shadow:0 0 0 4px #ECFCCB;flex-shrink:0;line-height:1;">✓</div>
@@ -4874,14 +4894,14 @@ body {
                 <div style="flex:1;background:#FFFDF9;border-radius:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.03);overflow:hidden;">
                   <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;">
                     <div style="font-size:20px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:#ECFCCB;border-radius:10px;flex-shrink:0;">📋</div>
-                    <div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;color:#292524;">前期准备</div></div>
+                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;"><div style="font-size:14px;font-weight:700;color:#292524;line-height:1.2;">开工准备</div><div style="font-size:11px;font-weight:400;color:#A8A29E;line-height:1.4;letter-spacing:0.1px;">动工前的验房、设计与报批</div></div>
                     <div style="font-size:10px;font-weight:600;height:20px;padding:0 10px;border-radius:20px;background:#ECFCCB;color:#3F6212;line-height:20px;">已完成</div>
                     <span style="font-size:18px;color:#A8A29E;flex-shrink:0;line-height:1;transform:rotate(0deg);">›</span>
                   </div>
                 </div>
               </div>
 
-              <!-- 基础工程（进行中，展开） -->
+              <!-- 水电瓦工（进行中，展开） -->
               <div style="display:flex;gap:12px;margin-bottom:2px;">
                 <div style="display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0;">
                   <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#C2410C;color:#fff;box-shadow:0 0 0 4px #FED7AA;flex-shrink:0;line-height:1;">●</div>
@@ -4890,7 +4910,7 @@ body {
                 <div style="flex:1;background:#FFFDF9;border-radius:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.03);overflow:hidden;">
                   <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;">
                     <div style="font-size:20px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:#FED7AA;border-radius:10px;flex-shrink:0;">🏗️</div>
-                    <div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;color:#292524;">基础工程</div></div>
+                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;"><div style="font-size:14px;font-weight:700;color:#292524;line-height:1.2;">水电瓦工</div><div style="font-size:11px;font-weight:400;color:#A8A29E;line-height:1.4;letter-spacing:0.1px;">水电路改造与泥瓦贴砖</div></div>
                     <div style="font-size:10px;font-weight:600;height:20px;padding:0 10px;border-radius:20px;background:#FED7AA;color:#9A3412;line-height:20px;">进行中</div>
                     <span style="font-size:18px;color:#A8A29E;flex-shrink:0;line-height:1;transform:rotate(90deg);">›</span>
                   </div>
@@ -4929,7 +4949,7 @@ body {
                 </div>
               </div>
 
-              <!-- 面子工程（待开始，收起） -->
+              <!-- 木工油漆（待开始，收起） -->
               <div style="display:flex;gap:12px;margin-bottom:2px;">
                 <div style="display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0;">
                   <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#EDE8E2;color:#A8A29E;flex-shrink:0;line-height:1;">○</div>
@@ -4938,14 +4958,14 @@ body {
                 <div style="flex:1;background:#FFFDF9;border-radius:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.03);overflow:hidden;opacity:0.5;">
                   <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;">
                     <div style="font-size:20px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:#F2EEE8;border-radius:10px;flex-shrink:0;">🎨</div>
-                    <div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;color:#A8A29E;">面子工程</div></div>
+                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;"><div style="font-size:14px;font-weight:700;color:#A8A29E;line-height:1.2;">木工油漆</div><div style="font-size:11px;font-weight:400;color:#A8A29E;line-height:1.4;letter-spacing:0.1px;">吊顶造型与墙面涂装</div></div>
                     <div style="font-size:10px;font-weight:600;height:20px;padding:0 10px;border-radius:20px;background:#F2EEE8;color:#A8A29E;line-height:20px;">待开始</div>
                     <span style="font-size:18px;color:#A8A29E;flex-shrink:0;line-height:1;transform:rotate(0deg);">›</span>
                   </div>
                 </div>
               </div>
 
-              <!-- 安装工程（待开始，收起） -->
+              <!-- 主材安装（待开始，收起） -->
               <div style="display:flex;gap:12px;margin-bottom:2px;">
                 <div style="display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0;">
                   <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#EDE8E2;color:#A8A29E;flex-shrink:0;line-height:1;">○</div>
@@ -4954,14 +4974,14 @@ body {
                 <div style="flex:1;background:#FFFDF9;border-radius:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.03);overflow:hidden;opacity:0.5;">
                   <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;">
                     <div style="font-size:20px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:#F2EEE8;border-radius:10px;flex-shrink:0;">🔧</div>
-                    <div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;color:#A8A29E;">安装工程</div></div>
+                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;"><div style="font-size:14px;font-weight:700;color:#A8A29E;line-height:1.2;">主材安装</div><div style="font-size:11px;font-weight:400;color:#A8A29E;line-height:1.4;letter-spacing:0.1px;">橱柜门窗地板等成品进场</div></div>
                     <div style="font-size:10px;font-weight:600;height:20px;padding:0 10px;border-radius:20px;background:#F2EEE8;color:#A8A29E;line-height:20px;">待开始</div>
                     <span style="font-size:18px;color:#A8A29E;flex-shrink:0;line-height:1;transform:rotate(0deg);">›</span>
                   </div>
                 </div>
               </div>
 
-              <!-- 收尾入住（待开始，收起） -->
+              <!-- 软装入住（待开始，收起） -->
               <div style="display:flex;gap:12px;margin-bottom:2px;">
                 <div style="display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0;">
                   <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#EDE8E2;color:#A8A29E;flex-shrink:0;line-height:1;">○</div>
@@ -4969,7 +4989,7 @@ body {
                 <div style="flex:1;background:#FFFDF9;border-radius:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.03);overflow:hidden;opacity:0.5;">
                   <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;">
                     <div style="font-size:20px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:#F2EEE8;border-radius:10px;flex-shrink:0;">📦</div>
-                    <div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;color:#A8A29E;">收尾入住</div></div>
+                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;"><div style="font-size:14px;font-weight:700;color:#A8A29E;line-height:1.2;">软装入住</div><div style="font-size:11px;font-weight:400;color:#A8A29E;line-height:1.4;letter-spacing:0.1px;">保洁通风后布置软装</div></div>
                     <div style="font-size:10px;font-weight:600;height:20px;padding:0 10px;border-radius:20px;background:#F2EEE8;color:#A8A29E;line-height:20px;">待开始</div>
                     <span style="font-size:18px;color:#A8A29E;flex-shrink:0;line-height:1;transform:rotate(0deg);">›</span>
                   </div>
@@ -4985,8 +5005,8 @@ body {
           <div style="padding:16px 20px;background:#FFFDF9;">
             <div style="font-size:12px;color:#9A3412;line-height:1.7;">
               <strong>V1.9 统一时间线视图（方案C）</strong><br/>
-              • 移除前期准备独立页与"我已开工"快速设置弹窗，进度首页一套时间线展示全部阶段<br/>
-              • 折叠规则：含 in_progress 子阶段的阶段默认展开（如基础工程），其他收起<br/>
+              • 移除开工准备独立页与"我已开工"快速设置弹窗，进度首页一套时间线展示全部阶段<br/>
+              • 折叠规则：含 in_progress 子阶段的阶段默认展开（如水电瓦工），其他收起<br/>
               • 用户自主点击子阶段启动/完成，支持多子阶段并行执行<br/>
               • 统计行标签按 hasStarted 切换：未开工显示"未开工"（数字"—"），已开工显示"已开工/天"<br/>
               • 统计行"已开工/天"项可点击（✎图标）→ 弹出 picker 修正开工日期（方案B）<br/>
@@ -5005,7 +5025,7 @@ body {
             <div style="opacity:0.25;">
               <div style="background:#FFFDF9;padding:16px;border-radius:12px;">
                 <div style="font-size:16px;font-weight:700;color:#292524;">水电工程</div>
-                <div style="font-size:12px;color:#A8A29E;margin-top:4px;">基础工程 · 进行中</div>
+                <div style="font-size:12px;color:#A8A29E;margin-top:4px;">水电瓦工 · 进行中</div>
               </div>
             </div>
 
@@ -5044,10 +5064,10 @@ body {
           <div style="padding:16px 20px;background:#FFFDF9;">
             <div style="font-size:12px;color:#9A3412;line-height:1.7;">
               <strong>V1.9 开工日期录入弹窗（方案A）</strong><br/>
-              • 触发时机：首次点击子阶段"开始施工"或前期准备"标记完成"时（progress_start_date 未设置）<br/>
+              • 触发时机：首次点击子阶段"开始施工"或开工准备"标记完成"时（progress_start_date 未设置）<br/>
               • 默认日期为今天，picker 的 end 限制不超过今天<br/>
               • 目标用户：半路接入用户（已施工一段时间才首次使用小程序）<br/>
-              • 确认后设置 progress_start_date 并执行对应动作（开始施工 / 标记前期准备完成）<br/>
+              • 确认后设置 progress_start_date 并执行对应动作（开始施工 / 标记开工准备完成）<br/>
               • 已有开工日期时走简单 showModal 确认，不再弹此窗<br/>
               • 配合方案B（统计行可点击编辑）覆盖事后修正场景
             </div>
@@ -5275,6 +5295,14 @@ body {
     </div><!-- /page-content -->
   </div><!-- /phone-frame -->
 </div><!-- /phone-area -->
+
+<!-- ========== 版本更新说明 ========== -->
+<div style="max-width:1100px;margin:24px auto;padding:14px 20px;background:#FFFDF9;border:1px solid #EDE8E2;border-radius:12px;">
+  <div style="font-size:13px;color:#9A3412;line-height:1.7;">
+    <strong>📌 版本更新说明</strong><br/>
+    V1.9.2（2026-06-27）：5大阶段重命名（开工准备/水电瓦工/木工油漆/主材安装/软装入住）+ 时间线阶段卡片新增描述行
+  </div>
+</div>
 
 <script>
 // Page switching
