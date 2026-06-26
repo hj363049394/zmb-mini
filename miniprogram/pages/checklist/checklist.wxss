@@ -715,6 +715,7 @@
   bottom: 0;
   left: 0;
   right: 0;
+  z-index: 100;
   padding: 12px 16px;
   /* 预留自定义 tabBar 高度（56px + safe-area），避免底部按钮被遮挡 */
   padding-bottom: calc(12px + 56px + env(safe-area-inset-bottom));
@@ -771,6 +772,7 @@
   bottom: 0;
   left: 0;
   right: 0;
+  z-index: 100;
   padding: 14px 16px;
   /* 预留自定义 tabBar 高度（56px + safe-area），避免底部按钮被遮挡 */
   padding-bottom: calc(14px + 56px + env(safe-area-inset-bottom));
