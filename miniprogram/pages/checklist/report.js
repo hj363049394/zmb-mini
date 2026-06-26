@@ -510,13 +510,23 @@ Page({
     });
   },
 
-  // 保存到相册（复用已生成的海报图，无则重新绘制）
+  // 保存到相册（每次重新生成海报，避免临时文件失效）
   savePosterToAlbum: function() {
     var that = this;
     if (that.data.posterSaving) return;
     that.setData({ posterSaving: true });
+    wx.showLoading({ title: '生成中...' });
 
-    var doSave = function(tempPath) {
+    that._drawPoster(function(err, tempPath) {
+      wx.hideLoading();
+      if (err || !tempPath) {
+        that.setData({ posterSaving: false });
+        wx.showToast({ title: '生成失败，请重试', icon: 'none' });
+        return;
+      }
+      // 同步更新预览图（若有弹窗）
+      that.setData({ posterTempPath: tempPath });
+
       wx.saveImageToPhotosAlbum({
         filePath: tempPath,
         success: function() {
@@ -541,21 +551,7 @@ Page({
           }
         }
       });
-    };
-
-    // 复用已生成的海报图
-    if (that.data.posterTempPath) {
-      doSave(that.data.posterTempPath);
-    } else {
-      that._drawPoster(function(err, tempPath) {
-        if (err || !tempPath) {
-          that.setData({ posterSaving: false });
-          wx.showToast({ title: '生成失败，请重试', icon: 'none' });
-          return;
-        }
-        doSave(tempPath);
-      });
-    }
+    });
   },
 
   onShareAppMessage: function() {
