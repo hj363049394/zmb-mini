@@ -310,6 +310,8 @@ Page({
   _doDrawPoster: function(width, height, callback) {
     var that = this;
     var ctx = wx.createCanvasContext('posterCanvas', that);
+    var problemItems = that.data.problemItems || [];
+    var uncertainItems = that.data.uncertainItems || [];
 
     // 白色背景
     ctx.setFillStyle('#FFFFFF');
