@@ -144,6 +144,7 @@ Page({
 
     that.uploadImages().then(function(cloudImages) {
       if (that._isUnloaded) return;
+      console.log('灵感图上传完成，图片数：', cloudImages.length, cloudImages);
       // 图片内容安全检测（公开场景必接）
       return getApp().checkImagesContent(cloudImages).then(function(passed) {
         if (that._isUnloaded) return;

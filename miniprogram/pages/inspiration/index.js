@@ -181,22 +181,31 @@ Page({
     });
   },
 
-  shareToWorker: function(e) {
-    var item = e.currentTarget.dataset.item;
-    wx.showActionSheet({
-      itemList: ['转发给微信好友', '复制链接'],
-      success: function(res) {
-        if (res.tapIndex === 0) {
-          wx.showToast({ title: '请使用右上角转发', icon: 'none' });
-        } else if (res.tapIndex === 1) {
-          wx.setClipboardData({
-            data: item.note || '灵感图分享',
-            success: function() {
-              wx.showToast({ title: '已复制', icon: 'success' });
-            }
-          });
-        }
+  // 分享：由 button open-type="share" 触发，分享具体灵感图
+  onShareAppMessage: function(e) {
+    var id = e.target && e.target.dataset ? e.target.dataset.id : '';
+    var target = null;
+    for (var i = 0; i < this.data.inspirations.length; i++) {
+      if (this.data.inspirations[i].id === id) {
+        target = this.data.inspirations[i];
+        break;
       }
-    });
+    }
+    if (!target) {
+      // 兜底：分享灵感图列表页
+      return {
+        title: '我在用「装明白」收集装修灵感图，一起装个家',
+        path: '/pages/inspiration/index'
+      };
+    }
+    var title = target.note
+      ? ('装修灵感：' + target.note)
+      : ('装修灵感图 · ' + (target.stageName || ''));
+    if (title.length > 30) title = title.substring(0, 29) + '…';
+    return {
+      title: title,
+      path: '/pages/inspiration/index',
+      imageUrl: target.images && target.images.length > 0 ? target.images[0] : ''
+    };
   }
 });

@@ -17,12 +17,15 @@
         <view class="waterfall-col">
           <view class="insp-card" wx:for="{{item.items}}" wx:for-item="insp" wx:key="id" wx:if="{{index % 2 === 0}}"
             data-id="{{insp.id}}" bindlongpress="deleteInspiration">
-            <image class="insp-img" src="{{insp.images[0]}}" mode="widthFix" data-url="{{insp.images[0]}}" data-urls="{{insp.images}}" bindtap="previewImage"></image>
+            <view class="insp-img-wrap">
+              <image class="insp-img" src="{{insp.images[0]}}" mode="widthFix" data-url="{{insp.images[0]}}" data-urls="{{insp.images}}" bindtap="previewImage"></image>
+              <view class="insp-img-count" wx:if="{{insp.images.length > 1}}">{{insp.images.length}}张</view>
+            </view>
             <view class="insp-info">
               <text class="insp-note" wx:if="{{insp.note}}">{{insp.note}}</text>
               <view class="insp-bottom">
                 <view class="source-tag" wx:if="{{insp.source}}">{{insp.source}}</view>
-                <view class="insp-share" data-item="{{insp}}" bindtap="shareToWorker">分享</view>
+                <button class="insp-share" data-id="{{insp.id}}" open-type="share" hover-class="none">分享</button>
               </view>
             </view>
           </view>
@@ -30,12 +33,15 @@
         <view class="waterfall-col">
           <view class="insp-card" wx:for="{{item.items}}" wx:for-item="insp" wx:key="id" wx:if="{{index % 2 === 1}}"
             data-id="{{insp.id}}" bindlongpress="deleteInspiration">
-            <image class="insp-img" src="{{insp.images[0]}}" mode="widthFix" data-url="{{insp.images[0]}}" data-urls="{{insp.images}}" bindtap="previewImage"></image>
+            <view class="insp-img-wrap">
+              <image class="insp-img" src="{{insp.images[0]}}" mode="widthFix" data-url="{{insp.images[0]}}" data-urls="{{insp.images}}" bindtap="previewImage"></image>
+              <view class="insp-img-count" wx:if="{{insp.images.length > 1}}">{{insp.images.length}}张</view>
+            </view>
             <view class="insp-info">
               <text class="insp-note" wx:if="{{insp.note}}">{{insp.note}}</text>
               <view class="insp-bottom">
                 <view class="source-tag" wx:if="{{insp.source}}">{{insp.source}}</view>
-                <view class="insp-share" data-item="{{insp}}" bindtap="shareToWorker">分享</view>
+                <button class="insp-share" data-id="{{insp.id}}" open-type="share" hover-class="none">分享</button>
               </view>
             </view>
           </view>
