@@ -204,13 +204,14 @@ Page({
             wx.showToast({ title: '保存成功', icon: 'success' });
             setTimeout(function() { wx.navigateBack(); }, 1000);
           } else {
-            wx.showToast({ title: '保存失败，请重试', icon: 'none' });
+            console.error('灵感图云函数返回异常', res);
+            wx.showToast({ title: '保存失败：' + (res && res.message ? res.message : '云端异常'), icon: 'none' });
           }
         }).catch(function(err) {
           if (that._isUnloaded) return;
           console.error('灵感图保存失败', err);
           that.setData({ saving: false });
-          wx.showToast({ title: '保存失败，请重试', icon: 'none' });
+          wx.showToast({ title: '保存失败：' + (err && err.errMsg ? err.errMsg.substring(0, 20) : '网络异常'), icon: 'none' });
         });
       } else {
         // 本地用户：直接写本地
@@ -238,9 +239,17 @@ Page({
     }).catch(function(err) {
       if (that._isUnloaded) return;
       if (err === '__CONTENT_CHECK_FAILED__') return;
-      console.error('图片上传失败', err);
+      console.error('图片上传/审核失败', err);
       that.setData({ saving: false });
-      wx.showToast({ title: '保存失败，请重试', icon: 'none' });
+      var msg = '保存失败';
+      if (err && err.errMsg) {
+        if (err.errMsg.indexOf('cloudPath') >= 0 || err.errMsg.indexOf('upload') >= 0) {
+          msg = '图片上传失败，请重试';
+        } else if (err.errMsg.indexOf('content') >= 0 || err.errMsg.indexOf('check') >= 0) {
+          msg = '内容审核异常，请重试';
+        }
+      }
+      wx.showToast({ title: msg, icon: 'none' });
     });
   }
 });
