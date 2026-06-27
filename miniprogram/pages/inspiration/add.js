@@ -160,74 +160,81 @@ Page({
       });
     }).then(function(cloudImages) {
       if (that._isUnloaded) return;
-      var newInsp = {
-        id: 'insp_' + Date.now(),
-        stage: that.data.stage,
-        stageName: that.data.stageName,
-        images: cloudImages,
-        note: that.data.note,
-        source: that.data.source,
-        createTime: Date.now()
-      };
 
       var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
-      var saved = wx.getStorageSync(typePrefix + '_inspirations');
-      var list = [];
-      if (saved) {
-        try {
-          list = JSON.parse(saved);
-        } catch (e) {
-          list = [];
-        }
-      }
-      list.unshift(newInsp);
-      wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(list));
-      getApp().pushAllToCloud();
-
       var app = getApp();
       var openid = app.globalData.openid;
-      if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
+      var isCloudUser = openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false;
+
+      // 云端用户：先写云端，成功后再写本地（避免双写导致重复）
+      if (isCloudUser) {
         app.callCloudFunction('inspiration', {
           action: 'add',
           openid: openid,
           data: {
-            stage: newInsp.stage,
-            stageName: newInsp.stageName,
-            images: newInsp.images,
-            note: newInsp.note,
-            source: newInsp.source
+            stage: that.data.stage,
+            stageName: that.data.stageName,
+            images: cloudImages,
+            note: that.data.note,
+            source: that.data.source
           }
         }).then(function(res) {
-          console.log('灵感图已同步到云端', res);
+          if (that._isUnloaded) return;
+          that.setData({ saving: false });
           if (res && res.code === 200 && res.data && res.data._id) {
-            var savedInsps = wx.getStorageSync(typePrefix + '_inspirations');
-            var inspList = [];
-            if (savedInsps) {
-              try {
-                inspList = JSON.parse(savedInsps);
-              } catch (e) {
-                inspList = [];
-              }
+            // 用云端 _id 作为本地 id，保证删除时能匹配云端记录
+            var newInsp = {
+              id: res.data._id,
+              _id: res.data._id,
+              stage: that.data.stage,
+              stageName: that.data.stageName,
+              images: cloudImages,
+              note: that.data.note,
+              source: that.data.source,
+              createTime: Date.now()
+            };
+            var saved = wx.getStorageSync(typePrefix + '_inspirations');
+            var list = [];
+            if (saved) {
+              try { list = JSON.parse(saved); } catch (e) { list = []; }
             }
-            for (var i = 0; i < inspList.length; i++) {
-              if (inspList[i].id === newInsp.id) {
-                inspList[i]._id = res.data._id;
-                break;
-              }
-            }
-            wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(inspList));
+            list.unshift(newInsp);
+            wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(list));
             getApp().pushAllToCloud();
+            wx.showToast({ title: '保存成功', icon: 'success' });
+            setTimeout(function() { wx.navigateBack(); }, 1000);
+          } else {
+            wx.showToast({ title: '保存失败，请重试', icon: 'none' });
           }
         }).catch(function(err) {
-          console.log('灵感图同步失败', err);
+          if (that._isUnloaded) return;
+          console.error('灵感图保存失败', err);
+          that.setData({ saving: false });
+          wx.showToast({ title: '保存失败，请重试', icon: 'none' });
         });
+      } else {
+        // 本地用户：直接写本地
+        var localInsp = {
+          id: 'insp_' + Date.now(),
+          stage: that.data.stage,
+          stageName: that.data.stageName,
+          images: cloudImages,
+          note: that.data.note,
+          source: that.data.source,
+          createTime: Date.now()
+        };
+        var localSaved = wx.getStorageSync(typePrefix + '_inspirations');
+        var localList = [];
+        if (localSaved) {
+          try { localList = JSON.parse(localSaved); } catch (e) { localList = []; }
+        }
+        localList.unshift(localInsp);
+        wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(localList));
+        getApp().pushAllToCloud();
+        that.setData({ saving: false });
+        wx.showToast({ title: '保存成功', icon: 'success' });
+        setTimeout(function() { wx.navigateBack(); }, 1000);
       }
-
-      that.setData({ saving: false });
-      wx.showToast({ title: '保存成功', icon: 'success' });
-      setTimeout(function() {
-        wx.navigateBack();
-      }, 1000);
     }).catch(function(err) {
       if (that._isUnloaded) return;
       if (err === '__CONTENT_CHECK_FAILED__') return;

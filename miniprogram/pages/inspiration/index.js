@@ -134,36 +134,41 @@ Page({
       confirmColor: '#D63031',
       success: function(res) {
         if (res.confirm) {
-          var itemToDelete = null;
-          for (var i = 0; i < that.data.inspirations.length; i++) {
-            if (that.data.inspirations[i].id === id) {
-              itemToDelete = that.data.inspirations[i];
-              break;
-            }
-          }
+          var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+          var app = getApp();
+          var openid = app.globalData.openid;
+          var isCloudUser = openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false;
 
+          // 1. 本地立即更新（乐观删除）
           var list = that.data.inspirations.filter(function(item) {
             return item.id !== id;
           });
           wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(list));
-          getApp().pushAllToCloud();
           that.setData({ inspirations: list });
           that.groupByStage();
+          wx.showToast({ title: '已删除', icon: 'success' });
 
-          var app = getApp();
-          var openid = app.globalData.openid;
-          if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false && itemToDelete) {
+          // 2. 云端删除（失败时回滚本地，避免下次拉取又出现）
+          if (isCloudUser) {
             app.callCloudFunction('inspiration', {
               action: 'delete',
               id: id
-            }).then(function(res) {
-              console.log('灵感图已从云端删除', res);
+            }).then(function(r) {
+              if (r && r.code === 200) {
+                getApp().pushAllToCloud();
+              } else {
+                // 云端返回失败 → 重新从云端拉取，恢复被误删的项
+                that.loadInspirations();
+                wx.showToast({ title: '云端删除失败，已恢复', icon: 'none' });
+              }
             }).catch(function(err) {
               console.log('云端删除失败', err);
+              that.loadInspirations();
+              wx.showToast({ title: '云端删除失败，已恢复', icon: 'none' });
             });
+          } else {
+            getApp().pushAllToCloud();
           }
-
-          wx.showToast({ title: '已删除', icon: 'success' });
         }
       }
     });
