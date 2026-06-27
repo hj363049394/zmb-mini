@@ -162,94 +162,72 @@ Page({
       if (that._isUnloaded) return;
 
       var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+      var newInsp = {
+        id: 'insp_' + Date.now(),
+        stage: that.data.stage,
+        stageName: that.data.stageName,
+        images: cloudImages,
+        note: that.data.note,
+        source: that.data.source,
+        createTime: Date.now()
+      };
+
+      // 先写本地（乐观保存，保证用户立即看到结果）
+      var saved = wx.getStorageSync(typePrefix + '_inspirations');
+      var list = [];
+      if (saved) {
+        try { list = JSON.parse(saved); } catch (e) { list = []; }
+      }
+      list.unshift(newInsp);
+      wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(list));
+      getApp().pushAllToCloud();
+
+      that.setData({ saving: false });
+      wx.showToast({ title: '保存成功', icon: 'success' });
+      setTimeout(function() { wx.navigateBack(); }, 1000);
+
+      // 异步同步到云端（失败不影响本地保存结果，仅打日志）
       var app = getApp();
       var openid = app.globalData.openid;
-      var isCloudUser = openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false;
-
-      // 云端用户：先写云端，成功后再写本地（避免双写导致重复）
-      if (isCloudUser) {
+      if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
         app.callCloudFunction('inspiration', {
           action: 'add',
           openid: openid,
           data: {
-            stage: that.data.stage,
-            stageName: that.data.stageName,
-            images: cloudImages,
-            note: that.data.note,
-            source: that.data.source
+            stage: newInsp.stage,
+            stageName: newInsp.stageName,
+            images: newInsp.images,
+            note: newInsp.note,
+            source: newInsp.source
           }
         }).then(function(res) {
-          if (that._isUnloaded) return;
-          that.setData({ saving: false });
+          console.log('灵感图已同步到云端', res);
+          // 用云端 _id 回填本地记录，保证删除时能匹配云端记录（防重复 + 防删不掉）
           if (res && res.code === 200 && res.data && res.data._id) {
-            // 用云端 _id 作为本地 id，保证删除时能匹配云端记录
-            var newInsp = {
-              id: res.data._id,
-              _id: res.data._id,
-              stage: that.data.stage,
-              stageName: that.data.stageName,
-              images: cloudImages,
-              note: that.data.note,
-              source: that.data.source,
-              createTime: Date.now()
-            };
-            var saved = wx.getStorageSync(typePrefix + '_inspirations');
-            var list = [];
-            if (saved) {
-              try { list = JSON.parse(saved); } catch (e) { list = []; }
+            var savedInsps = wx.getStorageSync(typePrefix + '_inspirations');
+            var inspList = [];
+            if (savedInsps) {
+              try { inspList = JSON.parse(savedInsps); } catch (e) { inspList = []; }
             }
-            list.unshift(newInsp);
-            wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(list));
+            for (var i = 0; i < inspList.length; i++) {
+              if (inspList[i].id === newInsp.id) {
+                inspList[i]._id = res.data._id;
+                break;
+              }
+            }
+            wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(inspList));
             getApp().pushAllToCloud();
-            wx.showToast({ title: '保存成功', icon: 'success' });
-            setTimeout(function() { wx.navigateBack(); }, 1000);
-          } else {
-            console.error('灵感图云函数返回异常', res);
-            wx.showToast({ title: '保存失败：' + (res && res.message ? res.message : '云端异常'), icon: 'none' });
           }
         }).catch(function(err) {
-          if (that._isUnloaded) return;
-          console.error('灵感图保存失败', err);
-          that.setData({ saving: false });
-          wx.showToast({ title: '保存失败：' + (err && err.errMsg ? err.errMsg.substring(0, 20) : '网络异常'), icon: 'none' });
+          console.log('灵感图同步失败', err);
         });
-      } else {
-        // 本地用户：直接写本地
-        var localInsp = {
-          id: 'insp_' + Date.now(),
-          stage: that.data.stage,
-          stageName: that.data.stageName,
-          images: cloudImages,
-          note: that.data.note,
-          source: that.data.source,
-          createTime: Date.now()
-        };
-        var localSaved = wx.getStorageSync(typePrefix + '_inspirations');
-        var localList = [];
-        if (localSaved) {
-          try { localList = JSON.parse(localSaved); } catch (e) { localList = []; }
-        }
-        localList.unshift(localInsp);
-        wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(localList));
-        getApp().pushAllToCloud();
-        that.setData({ saving: false });
-        wx.showToast({ title: '保存成功', icon: 'success' });
-        setTimeout(function() { wx.navigateBack(); }, 1000);
       }
     }).catch(function(err) {
       if (that._isUnloaded) return;
       if (err === '__CONTENT_CHECK_FAILED__') return;
       console.error('图片上传/审核失败', err);
       that.setData({ saving: false });
-      var msg = '保存失败';
-      if (err && err.errMsg) {
-        if (err.errMsg.indexOf('cloudPath') >= 0 || err.errMsg.indexOf('upload') >= 0) {
-          msg = '图片上传失败，请重试';
-        } else if (err.errMsg.indexOf('content') >= 0 || err.errMsg.indexOf('check') >= 0) {
-          msg = '内容审核异常，请重试';
-        }
-      }
-      wx.showToast({ title: msg, icon: 'none' });
+      wx.showToast({ title: '保存失败，请重试', icon: 'none' });
     });
   }
 });
