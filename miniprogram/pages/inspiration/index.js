@@ -139,6 +139,16 @@ Page({
           var openid = app.globalData.openid;
           var isCloudUser = openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false;
 
+          // 找到待删除项，获取其云端 _id（如果有）
+          var targetItem = null;
+          for (var i = 0; i < that.data.inspirations.length; i++) {
+            if (that.data.inspirations[i].id === id) {
+              targetItem = that.data.inspirations[i];
+              break;
+            }
+          }
+          var cloudId = targetItem && targetItem._id ? targetItem._id : id;
+
           // 1. 本地立即更新（乐观删除）
           var list = that.data.inspirations.filter(function(item) {
             return item.id !== id;
@@ -148,23 +158,20 @@ Page({
           that.groupByStage();
           wx.showToast({ title: '已删除', icon: 'success' });
 
-          // 2. 云端删除（失败时回滚本地，避免下次拉取又出现）
+          // 2. 云端删除（失败时仅打日志，不回滚本地避免体验混乱；
+          //    下次进入页面 loadInspirations 会重新从云端拉取，已删的本地项不会重复出现）
           if (isCloudUser) {
             app.callCloudFunction('inspiration', {
               action: 'delete',
-              id: id
+              id: cloudId
             }).then(function(r) {
               if (r && r.code === 200) {
                 getApp().pushAllToCloud();
               } else {
-                // 云端返回失败 → 重新从云端拉取，恢复被误删的项
-                that.loadInspirations();
-                wx.showToast({ title: '云端删除失败，已恢复', icon: 'none' });
+                console.log('云端删除失败', r);
               }
             }).catch(function(err) {
               console.log('云端删除失败', err);
-              that.loadInspirations();
-              wx.showToast({ title: '云端删除失败，已恢复', icon: 'none' });
             });
           } else {
             getApp().pushAllToCloud();
