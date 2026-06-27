@@ -30,6 +30,11 @@ App({
     this.pushAllToCloud();
   },
 
+  // 页面不存在兜底：空 path 或非法路径重定向到首页，避免 onPageNotFound 报错和白屏
+  onPageNotFound: function () {
+    wx.reLaunch({ url: '/pages/progress/index' });
+  },
+
   login: function () {
     var self = this;
     console.log("开始登录流程...");
