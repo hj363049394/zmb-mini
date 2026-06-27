@@ -181,31 +181,11 @@ Page({
     });
   },
 
-  // 分享：由 button open-type="share" 触发，分享具体灵感图
-  onShareAppMessage: function(e) {
-    var id = e.target && e.target.dataset ? e.target.dataset.id : '';
-    var target = null;
-    for (var i = 0; i < this.data.inspirations.length; i++) {
-      if (this.data.inspirations[i].id === id) {
-        target = this.data.inspirations[i];
-        break;
-      }
-    }
-    if (!target) {
-      // 兜底：分享灵感图列表页
-      return {
-        title: '我在用「装明白」收集装修灵感图，一起装个家',
-        path: '/pages/inspiration/index'
-      };
-    }
-    var title = target.note
-      ? ('装修灵感：' + target.note)
-      : ('装修灵感图 · ' + (target.stageName || ''));
-    if (title.length > 30) title = title.substring(0, 29) + '…';
+  // 分享功能已暂时关闭
+  onShareAppMessage: function() {
     return {
-      title: title,
-      path: '/pages/inspiration/index',
-      imageUrl: target.images && target.images.length > 0 ? target.images[0] : ''
+      title: '我在用「装明白」收集装修灵感图，一起装个家',
+      path: '/pages/inspiration/index'
     };
   }
 });

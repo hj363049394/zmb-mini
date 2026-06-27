@@ -23,9 +23,8 @@
             </view>
             <view class="insp-info">
               <text class="insp-note" wx:if="{{insp.note}}">{{insp.note}}</text>
-              <view class="insp-bottom">
-                <view class="source-tag" wx:if="{{insp.source}}">{{insp.source}}</view>
-                <button class="insp-share" data-id="{{insp.id}}" open-type="share" hover-class="none">分享</button>
+              <view class="insp-bottom" wx:if="{{insp.source}}">
+                <view class="source-tag">{{insp.source}}</view>
               </view>
             </view>
           </view>
@@ -39,9 +38,8 @@
             </view>
             <view class="insp-info">
               <text class="insp-note" wx:if="{{insp.note}}">{{insp.note}}</text>
-              <view class="insp-bottom">
-                <view class="source-tag" wx:if="{{insp.source}}">{{insp.source}}</view>
-                <button class="insp-share" data-id="{{insp.id}}" open-type="share" hover-class="none">分享</button>
+              <view class="insp-bottom" wx:if="{{insp.source}}">
+                <view class="source-tag">{{insp.source}}</view>
               </view>
             </view>
           </view>
