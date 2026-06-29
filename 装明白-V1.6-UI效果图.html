@@ -1159,6 +1159,16 @@ body {
 
 .page.active { animation: fadeIn 300ms ease; }
 
+/* ========== V1.10 动画 ========== */
+@keyframes v110pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+@keyframes v110nodePulse {
+  0%, 100% { box-shadow: 0 0 0 3px #FED7AA; }
+  50% { box-shadow: 0 0 0 7px rgba(194,65,12,0.08); }
+}
+
 /* ========== V1.9.2 时间线阶段卡片（进度页） ========== */
 .tl-card-info {
   display: flex;
@@ -1325,6 +1335,16 @@ body {
       <span>验收报告分享设计（V1.9新增）</span>
     </div>
     <!-- /V1.9 验收报告分享功能 -->
+    <!-- V1.10 进度页改造 + 待办系统 -->
+    <div class="nav-item" id="nav-v110-progress" onclick="showV110Progress()">
+      <span class="nav-dot" style="background:#C2410C;"></span>
+      <span>进度页改造V2（V1.10新增）</span>
+    </div>
+    <div class="nav-item" id="nav-v110-todo" onclick="showV110Todo()">
+      <span class="nav-dot" style="background:#4D7C0F;"></span>
+      <span>待办清单详情页（V1.10新增）</span>
+    </div>
+    <!-- /V1.10 -->
   </div>
 </div>
 
@@ -5292,6 +5312,422 @@ body {
       </div>
       <!-- /V1.9 验收报告分享功能 -->
 
+      <!-- ========== V1.10 进度页改造 V2 ========== -->
+      <div class="page" id="page-v110-progress">
+        <div class="page-header" style="background:linear-gradient(135deg,#C2410C,#EA580C);color:#fff;padding:18px 20px 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="font-size:18px;font-weight:700;letter-spacing:-0.3px;">装修进度</div>
+            <div style="font-size:11px;padding:4px 12px;background:rgba(255,255,255,0.18);border-radius:20px;font-weight:600;">毛坯房</div>
+          </div>
+        </div>
+
+        <div style="padding:12px 16px 0;">
+          <!-- 压缩进度条 -->
+          <div style="background:#FFFDF9;border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,0.03);">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span style="font-size:10px;font-weight:600;color:#78716C;white-space:nowrap;">总进度</span>
+              <div style="flex:1;position:relative;height:8px;background:#EDE8E2;border-radius:5px;">
+                <div style="height:100%;background:linear-gradient(135deg,#C2410C,#EA580C);border-radius:5px;width:38%;position:relative;">
+                  <div style="position:absolute;right:0;top:50%;transform:translate(50%,-50%);width:12px;height:12px;border-radius:50%;background:#C2410C;border:2px solid #FFFDF9;box-shadow:0 0 0 2px rgba(194,65,12,0.2);"></div>
+                </div>
+                <div style="position:absolute;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%;background:#4D7C0F;left:18%;"></div>
+                <div style="position:absolute;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%;background:#4D7C0F;left:38%;"></div>
+                <div style="position:absolute;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%;background:#FFFDF9;border:1.5px solid #A8A29E;left:56%;"></div>
+                <div style="position:absolute;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%;background:#FFFDF9;border:1.5px solid #A8A29E;left:74%;"></div>
+                <div style="position:absolute;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%;background:#FFFDF9;border:1.5px solid #A8A29E;left:92%;"></div>
+              </div>
+              <span style="font-size:18px;font-weight:800;color:#C2410C;letter-spacing:-0.5px;">38%</span>
+            </div>
+          </div>
+
+          <!-- 压缩统计行 -->
+          <div style="display:flex;align-items:center;margin-top:8px;padding:8px 16px;background:#FFFDF9;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,0.03);">
+            <div style="flex:1;display:flex;align-items:center;gap:6px;justify-content:center;">
+              <span style="width:5px;height:5px;border-radius:50%;background:#C2410C;"></span>
+              <span style="font-size:15px;font-weight:700;color:#292524;">45</span>
+              <span style="font-size:10px;color:#A8A29E;font-weight:500;">已开工/天</span>
+            </div>
+            <div style="flex:1;display:flex;align-items:center;gap:6px;justify-content:center;">
+              <span style="width:5px;height:5px;border-radius:50%;background:#C2410C;"></span>
+              <span style="font-size:15px;font-weight:700;color:#292524;">2</span>
+              <span style="font-size:10px;color:#A8A29E;font-weight:500;">进行中</span>
+            </div>
+            <div style="flex:1;display:flex;align-items:center;gap:6px;justify-content:center;">
+              <span style="width:5px;height:5px;border-radius:50%;background:#4D7C0F;"></span>
+              <span style="font-size:15px;font-weight:700;color:#292524;">8/25</span>
+              <span style="font-size:10px;color:#A8A29E;font-weight:500;">已完成</span>
+            </div>
+          </div>
+
+          <!-- 计划中 标题 -->
+          <div style="display:flex;align-items:center;gap:8px;padding:14px 4px 8px;">
+            <span style="font-size:14px;">📋</span>
+            <span style="font-size:13px;font-weight:700;color:#292524;">计划中</span>
+            <span style="font-size:10px;font-weight:600;color:#C2410C;background:#FFF7ED;padding:2px 8px;border-radius:20px;margin-left:auto;">2个进行中</span>
+          </div>
+
+          <!-- 计划中：进行中子阶段卡片 -->
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="background:#FFFDF9;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,0.04);padding:12px 14px;display:flex;align-items:center;gap:12px;border:0.5px solid #EDE8E2;">
+              <div style="width:40px;height:40px;border-radius:50%;background:conic-gradient(#C2410C 0% 60%, #EDE8E2 60% 100%);display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;">
+                <div style="position:absolute;width:32px;height:32px;border-radius:50%;background:#FFFDF9;"></div>
+                <span style="position:relative;z-index:1;font-size:16px;">🔧</span>
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:10px;color:#A8A29E;font-weight:500;margin-bottom:2px;">水电瓦工 · 第2/8</div>
+                <div style="font-size:14px;font-weight:700;color:#292524;line-height:1.2;margin-bottom:3px;">水电改造</div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:10px;color:#78716C;">
+                  <span style="width:5px;height:5px;border-radius:50%;background:#C2410C;animation:v110pulse 2s ease-in-out infinite;"></span>
+                  <span>施工中 · 已完成 60%</span>
+                </div>
+              </div>
+              <span style="font-size:14px;color:#A8A29E;flex-shrink:0;">›</span>
+            </div>
+
+            <div style="background:#FFFDF9;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,0.04);padding:12px 14px;display:flex;align-items:center;gap:12px;border:0.5px solid #EDE8E2;">
+              <div style="width:40px;height:40px;border-radius:50%;background:conic-gradient(#C2410C 0% 30%, #EDE8E2 30% 100%);display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;">
+                <div style="position:absolute;width:32px;height:32px;border-radius:50%;background:#FFFDF9;"></div>
+                <span style="position:relative;z-index:1;font-size:16px;">🪟</span>
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:10px;color:#A8A29E;font-weight:500;margin-bottom:2px;">水电瓦工 · 第3/8</div>
+                <div style="font-size:14px;font-weight:700;color:#292524;line-height:1.2;margin-bottom:3px;">封窗</div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:10px;color:#78716C;">
+                  <span style="width:5px;height:5px;border-radius:50%;background:#C2410C;animation:v110pulse 2s ease-in-out infinite;"></span>
+                  <span>施工中 · 已完成 30%</span>
+                </div>
+              </div>
+              <span style="font-size:14px;color:#A8A29E;flex-shrink:0;">›</span>
+            </div>
+          </div>
+
+          <!-- 待办清单 标题 -->
+          <div style="display:flex;align-items:center;gap:8px;padding:14px 4px 8px;">
+            <span style="font-size:14px;">✅</span>
+            <span style="font-size:13px;font-weight:700;color:#292524;">待办清单</span>
+            <span style="font-size:10px;font-weight:600;color:#3F6212;background:#ECFCCB;padding:2px 8px;border-radius:20px;margin-left:auto;">3/8</span>
+          </div>
+
+          <!-- 待办清单 mini -->
+          <div style="background:#FFFDF9;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,0.04);overflow:hidden;border:0.5px solid #EDE8E2;">
+            <div class="v110-todo-item pinned" style="display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:0.5px solid #F9F7F4;">
+              <span style="font-size:10px;color:#C2410C;flex-shrink:0;">📌</span>
+              <div class="v110-check" style="width:18px;height:18px;border-radius:4px;border:1.5px solid #D1D5DB;flex-shrink:0;"></div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;color:#44403C;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">618买热水器（海尔60L）</div>
+                <div style="display:flex;align-items:center;gap:6px;margin-top:3px;">
+                  <span style="font-size:9px;padding:1px 6px;border-radius:4px;font-weight:600;background:#F2EEE8;color:#78716C;">自定义</span>
+                  <span style="font-size:9px;padding:1px 6px;border-radius:4px;font-weight:600;background:#FFF7ED;color:#C2410C;">置顶</span>
+                  <span style="font-size:10px;color:#D63031;font-weight:600;">明日截止</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="v110-todo-item" style="display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:0.5px solid #F9F7F4;">
+              <span style="font-size:10px;flex-shrink:0;visibility:hidden;">📌</span>
+              <div class="v110-check" style="width:18px;height:18px;border-radius:4px;border:1.5px solid #D1D5DB;flex-shrink:0;"></div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;color:#44403C;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">准备地漏和门槛石</div>
+                <div style="display:flex;align-items:center;gap:6px;margin-top:3px;">
+                  <span style="font-size:9px;padding:1px 6px;border-radius:4px;font-weight:600;background:#ECFCCB;color:#3F6212;">系统</span>
+                  <span style="font-size:10px;color:#A8A29E;">水电完工前</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="v110-todo-item" style="display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:0.5px solid #F9F7F4;">
+              <span style="font-size:10px;flex-shrink:0;visibility:hidden;">📌</span>
+              <div class="v110-check" style="width:18px;height:18px;border-radius:4px;border:1.5px solid #D1D5DB;flex-shrink:0;"></div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;color:#44403C;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">联系燃气公司改管</div>
+                <div style="display:flex;align-items:center;gap:6px;margin-top:3px;">
+                  <span style="font-size:9px;padding:1px 6px;border-radius:4px;font-weight:600;background:#ECFCCB;color:#3F6212;">系统</span>
+                  <span style="font-size:10px;color:#A8A29E;">瓦工进场前</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-top:0.5px dashed #E7E5E4;cursor:pointer;" onclick="alert('进入全量待办清单页面')">
+              <span style="font-size:11px;color:#A8A29E;font-weight:500;">还有 5 项待办</span>
+              <span style="font-size:12px;color:#C2410C;font-weight:600;display:flex;align-items:center;gap:2px;">查看全部 <span style="font-size:13px;">›</span></span>
+            </div>
+          </div>
+
+          <!-- 时间线 标题 -->
+          <div style="display:flex;align-items:baseline;justify-content:space-between;padding:16px 4px 8px;">
+            <span style="font-size:14px;font-weight:700;color:#292524;">施工时间线</span>
+            <span style="font-size:11px;color:#A8A29E;font-weight:500;">点击阶段查看详情</span>
+          </div>
+
+          <!-- 时间线（紧凑） -->
+          <div style="padding-bottom:20px;">
+            <!-- Stage 1 -->
+            <div style="display:flex;gap:12px;margin-bottom:2px;">
+              <div style="display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0;">
+                <div style="width:26px;height:26px;border-radius:50%;background:#4D7C0F;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;box-shadow:0 0 0 3px #ECFCCB;">✓</div>
+                <div style="width:1.5px;flex:1;min-height:20px;background:#4D7C0F;"></div>
+              </div>
+              <div style="flex:1;background:#FFFDF9;border-radius:12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,0.02);overflow:hidden;">
+                <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;">
+                  <div style="font-size:16px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:#ECFCCB;border-radius:8px;flex-shrink:0;">📐</div>
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;">
+                    <span style="font-size:13px;font-weight:700;color:#292524;line-height:1.2;">开工准备</span>
+                    <span style="font-size:10px;color:#A8A29E;line-height:1.3;">动工前的验房、设计与报批</span>
+                  </div>
+                  <span style="font-size:9px;font-weight:600;padding:2px 8px;border-radius:20px;background:#ECFCCB;color:#3F6212;">已完成</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stage 2 (current) -->
+            <div style="display:flex;gap:12px;margin-bottom:2px;">
+              <div style="display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0;">
+                <div style="width:26px;height:26px;border-radius:50%;background:#C2410C;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;box-shadow:0 0 0 3px #FED7AA;animation:v110nodePulse 2.5s ease-in-out infinite;">●</div>
+                <div style="width:1.5px;flex:1;min-height:20px;background:linear-gradient(180deg,#C2410C,#EDE8E2);"></div>
+              </div>
+              <div style="flex:1;background:#FFFDF9;border-radius:12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,0.02);overflow:hidden;">
+                <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;">
+                  <div style="font-size:16px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:#FED7AA;border-radius:8px;flex-shrink:0;">🔧</div>
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;">
+                    <span style="font-size:13px;font-weight:700;color:#292524;line-height:1.2;">水电瓦工</span>
+                    <span style="font-size:10px;color:#A8A29E;line-height:1.3;">水电路改造与泥瓦贴砖</span>
+                  </div>
+                  <span style="font-size:9px;font-weight:600;padding:2px 8px;border-radius:20px;background:#FED7AA;color:#9A3412;">进行中</span>
+                  <span style="font-size:16px;color:#A8A29E;transform:rotate(90deg);display:inline-block;">›</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stage 3 -->
+            <div style="display:flex;gap:12px;margin-bottom:2px;">
+              <div style="display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0;">
+                <div style="width:26px;height:26px;border-radius:50%;background:#EDE8E2;color:#A8A29E;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">○</div>
+                <div style="width:1.5px;flex:1;min-height:20px;background:#EDE8E2;"></div>
+              </div>
+              <div style="flex:1;background:#FFFDF9;border-radius:12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,0.02);overflow:hidden;opacity:0.5;">
+                <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;">
+                  <div style="font-size:16px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:#F2EEE8;border-radius:8px;flex-shrink:0;">🪚</div>
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;">
+                    <span style="font-size:13px;font-weight:700;color:#292524;line-height:1.2;">木工油漆</span>
+                    <span style="font-size:10px;color:#A8A29E;line-height:1.3;">吊顶造型与墙面涂装</span>
+                  </div>
+                  <span style="font-size:9px;font-weight:600;padding:2px 8px;border-radius:20px;background:#F2EEE8;color:#A8A29E;">待开始</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stage 4 -->
+            <div style="display:flex;gap:12px;margin-bottom:2px;">
+              <div style="display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0;">
+                <div style="width:26px;height:26px;border-radius:50%;background:#EDE8E2;color:#A8A29E;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">○</div>
+                <div style="width:1.5px;flex:1;min-height:20px;background:#EDE8E2;"></div>
+              </div>
+              <div style="flex:1;background:#FFFDF9;border-radius:12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,0.02);overflow:hidden;opacity:0.5;">
+                <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;">
+                  <div style="font-size:16px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:#F2EEE8;border-radius:8px;flex-shrink:0;">🚪</div>
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;">
+                    <span style="font-size:13px;font-weight:700;color:#292524;line-height:1.2;">主材安装</span>
+                    <span style="font-size:10px;color:#A8A29E;line-height:1.3;">橱柜门窗地板等成品进场</span>
+                  </div>
+                  <span style="font-size:9px;font-weight:600;padding:2px 8px;border-radius:20px;background:#F2EEE8;color:#A8A29E;">待开始</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stage 5 -->
+            <div style="display:flex;gap:12px;margin-bottom:2px;">
+              <div style="display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0;">
+                <div style="width:26px;height:26px;border-radius:50%;background:#EDE8E2;color:#A8A29E;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">○</div>
+              </div>
+              <div style="flex:1;background:#FFFDF9;border-radius:12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,0.02);overflow:hidden;opacity:0.5;">
+                <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;">
+                  <div style="font-size:16px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:#F2EEE8;border-radius:8px;flex-shrink:0;">🛋️</div>
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;">
+                    <span style="font-size:13px;font-weight:700;color:#292524;line-height:1.2;">软装入住</span>
+                    <span style="font-size:10px;color:#A8A29E;line-height:1.3;">保洁通风后布置软装</span>
+                  </div>
+                  <span style="font-size:9px;font-weight:600;padding:2px 8px;border-radius:20px;background:#F2EEE8;color:#A8A29E;">待开始</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="text-align:center;padding:8px 0 20px;font-size:11px;color:#A8A29E;text-decoration:underline;text-underline-offset:3px;">修改装修类型</div>
+        </div>
+
+        <!-- 参考说明 -->
+        <div style="margin:0 16px 16px;padding:12px 14px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px;">
+          <div style="font-size:12px;color:#9A3412;line-height:1.75;">
+            <strong>📌 V1.10 设计说明</strong><br/>
+            • 压缩进度条（100px→60px）+ 压缩统计行（60px→36px），为新板块腾出约 64px 空间<br/>
+            • "计划中"展示进行中子阶段卡片（进度环+图标+阶段归属+施工状态），点击进详情页<br/>
+            • "待办清单"只展示 2-3 条最紧迫待办，底部"查看全部"进入二级待办页<br/>
+            • 设计原则：渐进式披露 + 轻量入口 + 不破坏时间线
+          </div>
+        </div>
+      </div>
+      <!-- /V1.10 进度页改造 V2 -->
+
+      <!-- ========== V1.10 待办清单详情页 ========== -->
+      <div class="page" id="page-v110-todo">
+        <div class="page-header" style="background:linear-gradient(135deg,#4D7C0F,#65A30D);color:#fff;padding:18px 20px 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:18px;color:#fff;">←</span>
+              <div style="font-size:18px;font-weight:700;letter-spacing:-0.3px;">待办清单</div>
+            </div>
+            <div style="font-size:11px;padding:4px 12px;background:rgba(255,255,255,0.2);border-radius:20px;font-weight:600;">3/8 完成</div>
+          </div>
+        </div>
+
+        <div style="padding:12px 0 0;">
+          <!-- 阶段筛选 tabs -->
+          <div style="display:flex;gap:6px;padding:0 16px 10px;overflow-x:auto;white-space:nowrap;border-bottom:0.5px solid #EDE8E2;">
+            <span style="font-size:11px;font-weight:600;padding:5px 12px;border-radius:20px;background:#FFF7ED;color:#C2410C;border:0.5px solid #FED7AA;flex-shrink:0;">全部</span>
+            <span style="font-size:11px;font-weight:600;padding:5px 12px;border-radius:20px;background:#F2EEE8;color:#78716C;flex-shrink:0;">开工准备</span>
+            <span style="font-size:11px;font-weight:600;padding:5px 12px;border-radius:20px;background:#F2EEE8;color:#78716C;flex-shrink:0;">水电瓦工</span>
+            <span style="font-size:11px;font-weight:600;padding:5px 12px;border-radius:20px;background:#F2EEE8;color:#78716C;flex-shrink:0;">木工油漆</span>
+            <span style="font-size:11px;font-weight:600;padding:5px 12px;border-radius:20px;background:#F2EEE8;color:#78716C;flex-shrink:0;">主材安装</span>
+            <span style="font-size:11px;font-weight:600;padding:5px 12px;border-radius:20px;background:#F2EEE8;color:#78716C;flex-shrink:0;">软装入住</span>
+          </div>
+
+          <!-- 置顶分组 -->
+          <div style="padding:10px 16px 6px;display:flex;align-items:center;gap:6px;">
+            <span style="font-size:11px;">📌</span>
+            <span style="font-size:11px;font-weight:700;color:#C2410C;letter-spacing:0.3px;">置顶</span>
+            <span style="font-size:10px;color:#A8A29E;font-weight:500;">1 项</span>
+          </div>
+          <div style="margin:0 16px;background:#FFFDF9;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,0.04);overflow:hidden;border:0.5px solid #EDE8E2;border-left:3px solid #C2410C;">
+            <div style="display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-bottom:0.5px solid #F9F7F4;">
+              <div class="v110-check" style="width:18px;height:18px;border-radius:4px;border:1.5px solid #D1D5DB;flex-shrink:0;margin-top:1px;"></div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;color:#44403C;line-height:1.4;">618买热水器（海尔60L）</div>
+                <div style="display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap;">
+                  <span style="font-size:9px;padding:1px 6px;border-radius:4px;font-weight:600;background:#F2EEE8;color:#78716C;">自定义</span>
+                  <span style="font-size:9px;padding:1px 6px;border-radius:4px;font-weight:600;background:#FFF7ED;color:#C2410C;">置顶</span>
+                  <span style="font-size:10px;color:#D63031;font-weight:600;">明日截止</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 未完成分组 -->
+          <div style="padding:14px 16px 6px;display:flex;align-items:center;gap:6px;">
+            <span style="font-size:11px;">⏳</span>
+            <span style="font-size:11px;font-weight:700;color:#78716C;letter-spacing:0.3px;">待办</span>
+            <span style="font-size:10px;color:#A8A29E;font-weight:500;">4 项</span>
+          </div>
+          <div style="margin:0 16px;background:#FFFDF9;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,0.04);overflow:hidden;border:0.5px solid #EDE8E2;">
+            <div style="display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-bottom:0.5px solid #F9F7F4;">
+              <div class="v110-check" style="width:18px;height:18px;border-radius:4px;border:1.5px solid #D1D5DB;flex-shrink:0;margin-top:1px;"></div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;color:#44403C;line-height:1.4;">准备地漏和门槛石</div>
+                <div style="display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap;">
+                  <span style="font-size:9px;padding:1px 6px;border-radius:4px;font-weight:600;background:#ECFCCB;color:#3F6212;">系统</span>
+                  <span style="font-size:10px;color:#A8A29E;">水电瓦工 · 水电完工前</span>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-bottom:0.5px solid #F9F7F4;">
+              <div class="v110-check" style="width:18px;height:18px;border-radius:4px;border:1.5px solid #D1D5DB;flex-shrink:0;margin-top:1px;"></div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;color:#44403C;line-height:1.4;">联系燃气公司改管</div>
+                <div style="display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap;">
+                  <span style="font-size:9px;padding:1px 6px;border-radius:4px;font-weight:600;background:#ECFCCB;color:#3F6212;">系统</span>
+                  <span style="font-size:10px;color:#A8A29E;">水电瓦工 · 瓦工进场前</span>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-bottom:0.5px solid #F9F7F4;">
+              <div class="v110-check" style="width:18px;height:18px;border-radius:4px;border:1.5px solid #D1D5DB;flex-shrink:0;margin-top:1px;"></div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;color:#44403C;line-height:1.4;">对比三家瓷砖商家报价</div>
+                <div style="display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap;">
+                  <span style="font-size:9px;padding:1px 6px;border-radius:4px;font-weight:600;background:#F2EEE8;color:#78716C;">自定义</span>
+                  <span style="font-size:10px;color:#D63031;font-weight:600;">本周五</span>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:10px;padding:12px 16px;">
+              <div class="v110-check" style="width:18px;height:18px;border-radius:4px;border:1.5px solid #D1D5DB;flex-shrink:0;margin-top:1px;"></div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;color:#44403C;line-height:1.4;">确认橱柜量尺时间</div>
+                <div style="display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap;">
+                  <span style="font-size:9px;padding:1px 6px;border-radius:4px;font-weight:600;background:#ECFCCB;color:#3F6212;">系统</span>
+                  <span style="font-size:10px;color:#A8A29E;">水电瓦工 · 瓦工贴砖后</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 已完成分组 -->
+          <div style="padding:14px 16px 6px;display:flex;align-items:center;gap:6px;">
+            <span style="font-size:11px;">✓</span>
+            <span style="font-size:11px;font-weight:700;color:#A8A29E;letter-spacing:0.3px;">已完成</span>
+            <span style="font-size:10px;color:#A8A29E;font-weight:500;">3 项</span>
+          </div>
+          <div style="margin:0 16px 80px;background:#FFFDF9;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,0.04);overflow:hidden;border:0.5px solid #EDE8E2;opacity:0.7;">
+            <div class="v110-todo-item done" style="display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-bottom:0.5px solid #F9F7F4;">
+              <div class="v110-check checked" style="width:18px;height:18px;border-radius:4px;background:#4D7C0F;border:1.5px solid #4D7C0F;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;">
+                <span style="color:#fff;font-size:10px;font-weight:700;line-height:1;">✓</span>
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;color:#A8A29E;line-height:1.4;text-decoration:line-through;text-decoration-color:#D1D5DB;">预约防水施工</div>
+                <div style="display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap;">
+                  <span style="font-size:9px;padding:1px 6px;border-radius:4px;font-weight:600;background:#ECFCCB;color:#3F6212;">系统</span>
+                  <span style="font-size:10px;color:#A8A29E;">6月20日完成</span>
+                </div>
+              </div>
+            </div>
+            <div class="v110-todo-item done" style="display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-bottom:0.5px solid #F9F7F4;">
+              <div class="v110-check checked" style="width:18px;height:18px;border-radius:4px;background:#4D7C0F;border:1.5px solid #4D7C0F;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;">
+                <span style="color:#fff;font-size:10px;font-weight:700;line-height:1;">✓</span>
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;color:#A8A29E;line-height:1.4;text-decoration:line-through;text-decoration-color:#D1D5DB;">确认瓷砖款式和数量</div>
+                <div style="display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap;">
+                  <span style="font-size:9px;padding:1px 6px;border-radius:4px;font-weight:600;background:#ECFCCB;color:#3F6212;">系统</span>
+                  <span style="font-size:10px;color:#A8A29E;">6月18日完成</span>
+                </div>
+              </div>
+            </div>
+            <div class="v110-todo-item done" style="display:flex;align-items:flex-start;gap:10px;padding:12px 16px;">
+              <div class="v110-check checked" style="width:18px;height:18px;border-radius:4px;background:#4D7C0F;border:1.5px solid #4D7C0F;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;">
+                <span style="color:#fff;font-size:10px;font-weight:700;line-height:1;">✓</span>
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;color:#A8A29E;line-height:1.4;text-decoration:line-through;text-decoration-color:#D1D5DB;">现场定位交底，确认开关插座位置</div>
+                <div style="display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap;">
+                  <span style="font-size:9px;padding:1px 6px;border-radius:4px;font-weight:600;background:#ECFCCB;color:#3F6212;">系统</span>
+                  <span style="font-size:10px;color:#A8A29E;">6月10日完成</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 底部固定栏：添加待办 -->
+          <div style="position:sticky;bottom:0;background:#FFFDF9;border-top:0.5px solid #EDE8E2;padding:12px 16px calc(12px + env(safe-area-inset-bottom));">
+            <div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;background:linear-gradient(135deg,#C2410C,#EA580C);border-radius:12px;color:#fff;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(194,65,12,0.2);" onclick="alert('弹出新增待办表单')">
+              <span style="font-size:16px;font-weight:300;">+</span>
+              <span>添加待办事项</span>
+            </div>
+          </div>
+
+          <!-- 参考说明 -->
+          <div style="margin:0 16px 16px;padding:12px 14px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;">
+            <div style="font-size:12px;color:#3F6212;line-height:1.75;">
+              <strong>📌 V1.10 待办详情页说明</strong><br/>
+              • 顶部阶段筛选横滑 tabs（全部 + 5个阶段名），点击过滤对应阶段待办<br/>
+              • 三段分组：置顶组（橙色左边框）→ 未完成组 → 已完成组（灰色折叠，opacity 0.7）<br/>
+              • 长按待办弹出操作菜单：置顶/取消置顶、编辑、删除（系统待办不显示编辑）<br/>
+              • 底部固定栏"+ 添加待办事项"，点击弹出新增表单（标题必填/阶段可选/截止日期可选/备注可选）<br/>
+              • 自定义待办 type='custom'，不强制关联阶段
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /V1.10 待办清单详情页 -->
+
     </div><!-- /page-content -->
   </div><!-- /phone-frame -->
 </div><!-- /phone-area -->
@@ -5300,6 +5736,7 @@ body {
 <div style="max-width:1100px;margin:24px auto;padding:14px 20px;background:#FFFDF9;border:1px solid #EDE8E2;border-radius:12px;">
   <div style="font-size:13px;color:#9A3412;line-height:1.7;">
     <strong>📌 版本更新说明</strong><br/>
+    V1.10（2026-07）：进度页改造V2（压缩进度条+统计行，新增"计划中"进行中子阶段卡片+"待办清单"轻量入口）+ 待办清单详情页（阶段筛选/三段分组/长按菜单/添加表单）<br/>
     V1.9.2（2026-06-27）：5大阶段重命名（开工准备/水电瓦工/木工油漆/主材安装/软装入住）+ 时间线阶段卡片新增描述行
   </div>
 </div>
@@ -5329,6 +5766,61 @@ function showV19Share() {
   if (page) page.classList.add('active');
   document.querySelector('.page-content').scrollTop = 0;
 }
+
+// V1.10 进度页改造 V2 - 独立入口
+function showV110Progress() {
+  document.querySelectorAll('.nav-item').forEach(function(i){ i.classList.remove('active'); });
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  var nav = document.getElementById('nav-v110-progress');
+  var page = document.getElementById('page-v110-progress');
+  if (nav) nav.classList.add('active');
+  if (page) page.classList.add('active');
+  document.querySelector('.page-content').scrollTop = 0;
+}
+
+// V1.10 待办清单详情页 - 独立入口
+function showV110Todo() {
+  document.querySelectorAll('.nav-item').forEach(function(i){ i.classList.remove('active'); });
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  var nav = document.getElementById('nav-v110-todo');
+  var page = document.getElementById('page-v110-todo');
+  if (nav) nav.classList.add('active');
+  if (page) page.classList.add('active');
+  document.querySelector('.page-content').scrollTop = 0;
+}
+
+// V1.10 待办勾选交互
+document.addEventListener('click', function(e) {
+  var check = e.target.closest('.v110-check');
+  if (check) {
+    var item = check.closest('.v110-todo-item');
+    if (item) {
+      item.classList.toggle('done');
+      if (item.classList.contains('done')) {
+        check.classList.add('checked');
+        check.style.background = '#4D7C0F';
+        check.style.borderColor = '#4D7C0F';
+        check.innerHTML = '<span style="color:#fff;font-size:10px;font-weight:700;line-height:1;">✓</span>';
+        var title = item.querySelector('div > div');
+        if (title) {
+          title.style.color = '#A8A29E';
+          title.style.textDecoration = 'line-through';
+          title.style.textDecorationColor = '#D1D5DB';
+        }
+      } else {
+        check.classList.remove('checked');
+        check.style.background = '';
+        check.style.borderColor = '#D1D5DB';
+        check.innerHTML = '';
+        var title2 = item.querySelector('div > div');
+        if (title2) {
+          title2.style.color = '#44403C';
+          title2.style.textDecoration = '';
+        }
+      }
+    }
+  }
+});
 
 // Type card selection
 function selectType(el) {
