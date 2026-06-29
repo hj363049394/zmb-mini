@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>装明白 · 进度页待办设计稿</title>
+<title>装明白 · 进度页待办设计稿 V2</title>
 <style>
 /* ============================================
-   装明白 · 进度页 V1.10 — 计划与待办
+   装明白 · 进度页 V1.10 V2 — 入口轻量化
    Warm Terracotta x Architectural Blueprint
    ============================================ */
 
@@ -44,7 +44,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Phone Frame */
 .phone-frame {
   width: 375px;
   min-height: 812px;
@@ -71,10 +70,8 @@ body {
   font-weight: 600;
   color: #1a1a1a;
 }
-
 .status-bar .time { font-size: 13px; font-weight: 700; }
-.status-bar .icons { display: flex; gap: 5px; align-items: center; }
-.status-bar .icons span { font-size: 11px; }
+.status-bar .icons { display: flex; gap: 5px; align-items: center; font-size: 11px; }
 
 /* Navbar */
 .navbar {
@@ -95,277 +92,155 @@ body {
 }
 
 /* ===== Compressed Progress Bar ===== */
-.progress-compact {
-  padding: 10px 20px 8px;
-}
-.progress-compact .bar-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
+.progress-compact { padding: 10px 20px 8px; }
+.progress-compact .bar-row { display: flex; align-items: center; gap: 12px; }
 .progress-compact .bar-label {
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  white-space: nowrap;
-  letter-spacing: 0.3px;
+  font-size: 10px; font-weight: 600; color: var(--text-secondary);
+  white-space: nowrap; letter-spacing: 0.3px;
 }
 .progress-compact .bar-track-wrap {
-  flex: 1;
-  position: relative;
-  height: 8px;
-  background: var(--border);
-  border-radius: 5px;
-  overflow: visible;
+  flex: 1; position: relative; height: 8px;
+  background: var(--border); border-radius: 5px; overflow: visible;
 }
 .progress-compact .bar-fill {
-  height: 100%;
-  background: var(--accent-gradient);
-  border-radius: 5px;
-  width: 38%;
-  transition: width 0.5s ease;
-  position: relative;
+  height: 100%; background: var(--accent-gradient);
+  border-radius: 5px; width: 38%; transition: width 0.5s ease; position: relative;
 }
 .progress-compact .bar-fill::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  top: 50%;
+  content: ''; position: absolute; right: 0; top: 50%;
   transform: translate(50%, -50%);
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #C2410C;
-  border: 2px solid #FFFDF9;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: #C2410C; border: 2px solid #FFFDF9;
   box-shadow: 0 0 0 2px rgba(194,65,12,0.2);
 }
 .progress-compact .bar-node {
-  position: absolute;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #FFFDF9;
-  border: 1.5px solid #A8A29E;
-  z-index: 1;
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #FFFDF9; border: 1.5px solid #A8A29E; z-index: 1;
 }
 .progress-compact .bar-node.done { background: #4D7C0F; border-color: #4D7C0F; }
 .progress-compact .bar-percent {
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--accent);
-  letter-spacing: -0.5px;
-  white-space: nowrap;
+  font-size: 18px; font-weight: 800; color: var(--accent);
+  letter-spacing: -0.5px; white-space: nowrap;
 }
 
 /* ===== Compressed Stats Row ===== */
 .stats-compact {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  margin: 6px 20px;
-  padding: 8px 16px;
-  background: var(--card);
-  border-radius: var(--radius);
+  display: flex; align-items: center; gap: 0;
+  margin: 6px 20px; padding: 8px 16px;
+  background: var(--card); border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
 }
 .stats-compact .stat-chip {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  justify-content: center;
+  flex: 1; display: flex; align-items: center; gap: 6px; justify-content: center;
 }
 .stats-compact .stat-chip-val {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text-primary);
-  letter-spacing: -0.2px;
+  font-size: 15px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.2px;
 }
-.stats-compact .stat-chip-lbl {
-  font-size: 10px;
-  color: var(--text-tertiary);
-  font-weight: 500;
-}
+.stats-compact .stat-chip-lbl { font-size: 10px; color: var(--text-tertiary); font-weight: 500; }
 .stats-compact .stat-chip-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  flex-shrink: 0;
+  width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0;
 }
 .stats-compact .stat-chip-dot.active { background: #C2410C; }
-.stats-compact .stat-chip-dot.neutral { background: #A8A29E; }
 .stats-compact .stat-chip-dot.success { background: #4D7C0F; }
 
-/* ===== Section Title ===== */
+/* ===== Section Label ===== */
 .section-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 16px 20px 8px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 14px 20px 8px;
 }
-.section-label-icon {
-  font-size: 15px;
-  line-height: 1;
-}
+.section-label-icon { font-size: 14px; line-height: 1; }
 .section-label-text {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text-primary);
-  letter-spacing: -0.2px;
+  font-size: 13px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.2px;
 }
 .section-label-badge {
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--accent);
-  background: var(--accent-bg);
-  padding: 2px 8px;
-  border-radius: 20px;
-  margin-left: auto;
+  font-size: 10px; font-weight: 600;
+  padding: 2px 8px; border-radius: 20px; margin-left: auto;
+}
+.section-label-badge.accent { background: var(--accent-bg); color: var(--accent); }
+.section-label-badge.success { background: #ECFCCB; color: #3F6212; }
+.section-label-more {
+  font-size: 11px; color: var(--accent); font-weight: 600;
+  margin-left: auto; cursor: pointer;
 }
 
-/* ===== 计划中卡片 ===== */
-.plan-card {
+/* ===== 计划中：进行中子阶段卡片（轻量） ===== */
+.plan-mini {
   margin: 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.plan-mini-card {
   background: var(--card);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   box-shadow: var(--shadow-md);
-  overflow: hidden;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   border: 0.5px solid var(--border);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
   animation: card-in 0.5s ease both;
 }
-.plan-card:nth-child(2) { animation-delay: 0.1s; }
+.plan-mini-card:nth-child(2) { animation-delay: 0.08s; }
 @keyframes card-in {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
-
-/* Plan header */
-.plan-header {
-  padding: 14px 16px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border-bottom: 0.5px solid var(--border);
-  background: linear-gradient(135deg, #FFF7ED, #FFFDF9);
-}
-.plan-header-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-sm);
-  background: var(--accent-bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  flex-shrink: 0;
-}
-.plan-header-info { flex: 1; min-width: 0; }
-.plan-header-name {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text-primary);
-  line-height: 1.2;
-}
-.plan-header-sub {
-  font-size: 11px;
-  color: var(--text-secondary);
-  margin-top: 1px;
-}
-.plan-header-status {
-  font-size: 10px;
-  font-weight: 600;
-  padding: 3px 10px;
-  border-radius: 20px;
-  background: #FED7AA;
-  color: #9A3412;
-  flex-shrink: 0;
+.plan-mini-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.03);
 }
 
-/* Plan items */
-.plan-items {
-  padding: 4px 0;
-}
-.plan-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px 16px;
-  border-bottom: 0.5px solid #F9F7F4;
-  transition: background 0.15s;
-  cursor: pointer;
-}
-.plan-item:last-child { border-bottom: none; }
-.plan-item:hover { background: #FFFDF9; }
-.plan-item.completed .plan-item-text {
-  color: #A8A29E;
-  text-decoration: line-through;
-  text-decoration-color: #D1D5DB;
-}
-.plan-item-check {
-  width: 18px;
-  height: 18px;
+/* Progress ring */
+.plan-mini-ring {
+  width: 40px; height: 40px;
   border-radius: 50%;
-  border: 1.5px solid #D1D5DB;
-  flex-shrink: 0;
-  margin-top: 1px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease;
-  position: relative;
+  background: conic-gradient(var(--accent) 0% 60%, var(--border) 60% 100%);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; position: relative;
 }
-.plan-item-check:hover {
-  border-color: var(--accent);
-  transform: scale(1.1);
+.plan-mini-ring::before {
+  content: ''; position: absolute;
+  width: 32px; height: 32px; border-radius: 50%; background: var(--card);
 }
-.plan-item.completed .plan-item-check {
-  background: var(--success);
-  border-color: var(--success);
+.plan-mini-ring-icon {
+  position: relative; z-index: 1; font-size: 16px;
 }
-.plan-item.completed .plan-item-check::after {
-  content: '✓';
-  color: #fff;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1;
+.plan-mini-ring-percent {
+  position: relative; z-index: 1;
+  font-size: 10px; font-weight: 700; color: var(--accent);
 }
-.plan-item-text {
-  font-size: 13px;
-  color: #44403C;
-  line-height: 1.5;
-  flex: 1;
-}
-.plan-item-tag {
-  font-size: 9px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-weight: 600;
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-.plan-item-tag.system { background: #F2EEE8; color: #78716C; }
-.plan-item-tag.next { background: #FFF7ED; color: #C2410C; }
 
-/* Plan footer */
-.plan-footer {
-  padding: 10px 16px;
-  border-top: 0.5px dashed #E7E5E4;
-  text-align: right;
+.plan-mini-info { flex: 1; min-width: 0; }
+.plan-mini-stage {
+  font-size: 10px; color: var(--text-tertiary); font-weight: 500;
+  letter-spacing: 0.3px; margin-bottom: 2px;
 }
-.plan-footer-link {
-  font-size: 12px;
-  color: var(--accent);
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity 0.15s;
-  letter-spacing: 0.1px;
+.plan-mini-name {
+  font-size: 14px; font-weight: 700; color: var(--text-primary);
+  line-height: 1.2; margin-bottom: 3px;
 }
-.plan-footer-link:hover { opacity: 0.7; }
+.plan-mini-meta {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 10px; color: var(--text-secondary);
+}
+.plan-mini-meta-dot {
+  width: 5px; height: 5px; border-radius: 50%; background: var(--accent);
+  animation: dot-pulse 2s ease-in-out infinite;
+}
+@keyframes dot-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.plan-mini-arrow {
+  font-size: 14px; color: var(--text-tertiary); flex-shrink: 0;
+}
 
-/* ===== 待办清单 ===== */
-.todo-card {
+/* ===== 待办清单：只显示 2-3 条最紧迫 ===== */
+.todo-mini {
   margin: 0 20px;
   background: var(--card);
   border-radius: var(--radius-lg);
@@ -373,230 +248,124 @@ body {
   overflow: hidden;
   border: 0.5px solid var(--border);
   animation: card-in 0.5s ease both;
+  animation-delay: 0.15s;
 }
-
-/* Stage filter */
-.todo-filter {
-  display: flex;
-  gap: 6px;
-  padding: 10px 16px;
-  overflow-x: auto;
-  white-space: nowrap;
-  -webkit-overflow-scrolling: touch;
-  border-bottom: 0.5px solid var(--border);
-}
-.todo-filter::-webkit-scrollbar { display: none; }
-.todo-filter-chip {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 5px 12px;
-  border-radius: 20px;
-  background: var(--neutral-bg);
-  color: var(--text-secondary);
-  flex-shrink: 0;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  border: 0.5px solid transparent;
-}
-.todo-filter-chip.active {
-  background: var(--accent-bg);
-  color: var(--accent);
-  border-color: #FED7AA;
-}
-
-/* Todo items */
-.todo-items { padding: 4px 0; }
-.todo-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px 16px;
+.todo-mini-items { padding: 2px 0; }
+.todo-mini-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 16px;
   border-bottom: 0.5px solid #F9F7F4;
-  transition: background 0.15s;
   cursor: pointer;
+  transition: background 0.15s;
 }
-.todo-item:last-child { border-bottom: none; }
-.todo-item:hover { background: #FFFDF9; }
-.todo-item.done .todo-item-title {
-  color: #A8A29E;
-  text-decoration: line-through;
-  text-decoration-color: #D1D5DB;
+.todo-mini-item:last-child { border-bottom: none; }
+.todo-mini-item:hover { background: #FFFDF9; }
+.todo-mini-item.done .todo-mini-title {
+  color: #A8A29E; text-decoration: line-through; text-decoration-color: #D1D5DB;
 }
-.todo-item.done .todo-item-meta { opacity: 0.5; }
+.todo-mini-item.done .todo-mini-meta { opacity: 0.5; }
 
-.todo-item-check {
-  width: 18px;
-  height: 18px;
-  border-radius: 4px;
-  border: 1.5px solid #D1D5DB;
-  flex-shrink: 0;
-  margin-top: 1px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.todo-mini-check {
+  width: 18px; height: 18px; border-radius: 4px;
+  border: 1.5px solid #D1D5DB; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
   transition: all 0.2s ease;
 }
-.todo-item.done .todo-item-check {
-  background: var(--success);
-  border-color: var(--success);
+.todo-mini-item.done .todo-mini-check {
+  background: var(--success); border-color: var(--success);
 }
-.todo-item.done .todo-item-check::after {
-  content: '✓';
-  color: #fff;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1;
+.todo-mini-item.done .todo-mini-check::after {
+  content: '✓'; color: #fff; font-size: 10px; font-weight: 700; line-height: 1;
 }
-.todo-item-body { flex: 1; min-width: 0; }
-.todo-item-title {
-  font-size: 13px;
-  color: #44403C;
-  line-height: 1.4;
+.todo-mini-body { flex: 1; min-width: 0; }
+.todo-mini-title {
+  font-size: 13px; color: #44403C; line-height: 1.4;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.todo-item-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 4px;
+.todo-mini-meta {
+  display: flex; align-items: center; gap: 6px; margin-top: 3px;
 }
-.todo-item-tag {
-  font-size: 9px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-weight: 600;
-  white-space: nowrap;
+.todo-mini-tag {
+  font-size: 9px; padding: 1px 6px; border-radius: 4px;
+  font-weight: 600; white-space: nowrap;
 }
-.todo-item-tag.system { background: #ECFCCB; color: #3F6212; }
-.todo-item-tag.custom { background: #F2EEE8; color: #78716C; }
-.todo-item-tag.priority { background: #FFF7ED; color: #C2410C; }
-.todo-item-deadline {
-  font-size: 10px;
-  color: var(--text-tertiary);
-  white-space: nowrap;
+.todo-mini-tag.system { background: #ECFCCB; color: #3F6212; }
+.todo-mini-tag.custom { background: #F2EEE8; color: #78716C; }
+.todo-mini-tag.priority { background: #FFF7ED; color: #C2410C; }
+.todo-mini-deadline {
+  font-size: 10px; color: var(--text-tertiary); white-space: nowrap;
 }
-.todo-item-deadline.urgent { color: #D63031; font-weight: 600; }
+.todo-mini-deadline.urgent { color: #D63031; font-weight: 600; }
+.todo-mini-pin {
+  font-size: 10px; color: var(--accent); flex-shrink: 0;
+  visibility: hidden;
+}
+.todo-mini-item.pinned .todo-mini-pin { visibility: visible; }
 
-/* Add todo */
-.todo-add {
-  display: flex;
-  align-items: center;
-  padding: 12px 16px;
-  border-top: 0.5px solid var(--border);
+/* ===== 待办底部：查看全部 ===== */
+.todo-mini-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px;
+  border-top: 0.5px dashed #E7E5E4;
   cursor: pointer;
   transition: background 0.15s;
-  color: var(--accent);
 }
-.todo-add:hover { background: #FFFDF9; }
-.todo-add-icon {
-  width: 18px;
-  height: 18px;
-  border-radius: 4px;
-  border: 1.5px dashed #D1D5DB;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  color: #A8A29E;
-  flex-shrink: 0;
-  margin-right: 10px;
-  font-weight: 300;
-  line-height: 1;
+.todo-mini-footer:hover { background: #FFFDF9; }
+.todo-mini-footer-left {
+  font-size: 11px; color: var(--text-tertiary); font-weight: 500;
 }
-.todo-add-text {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--accent);
+.todo-mini-footer-right {
+  font-size: 12px; color: var(--accent); font-weight: 600;
+  display: flex; align-items: center; gap: 2px;
 }
+.todo-mini-footer-arrow { font-size: 13px; }
 
 /* ===== Timeline Header ===== */
 .timeline-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  display: flex; align-items: baseline; justify-content: space-between;
   padding: 16px 20px 8px;
 }
 .timeline-header-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text-primary);
-  letter-spacing: -0.2px;
+  font-size: 14px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.2px;
 }
-.timeline-header-sub {
-  font-size: 11px;
-  color: var(--text-tertiary);
-  font-weight: 500;
-}
+.timeline-header-sub { font-size: 11px; color: var(--text-tertiary); font-weight: 500; }
 
-/* ===== Timeline (compact) ===== */
-.timeline {
-  padding: 0 20px 20px;
-}
-.tl-stage {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 2px;
-}
+/* ===== Timeline ===== */
+.timeline { padding: 0 20px 20px; }
+.tl-stage { display: flex; gap: 12px; margin-bottom: 2px; }
 .tl-node-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 28px;
-  flex-shrink: 0;
+  display: flex; flex-direction: column; align-items: center;
+  width: 28px; flex-shrink: 0;
 }
 .tl-node {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  font-weight: 700;
-  flex-shrink: 0;
-  z-index: 1;
-  line-height: 1;
+  width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; flex-shrink: 0; z-index: 1; line-height: 1;
 }
 .tl-node.done { background: #4D7C0F; color: #fff; box-shadow: 0 0 0 3px #ECFCCB; }
-.tl-node.current { background: #C2410C; color: #fff; box-shadow: 0 0 0 3px #FED7AA; animation: node-pulse 2.5s ease-in-out infinite; }
+.tl-node.current {
+  background: #C2410C; color: #fff; box-shadow: 0 0 0 3px #FED7AA;
+  animation: node-pulse 2.5s ease-in-out infinite;
+}
 .tl-node.pending { background: #EDE8E2; color: #A8A29E; }
 @keyframes node-pulse {
   0%, 100% { box-shadow: 0 0 0 3px #FED7AA; }
   50% { box-shadow: 0 0 0 7px rgba(194,65,12,0.08); }
 }
-.tl-line {
-  width: 1.5px;
-  flex: 1;
-  min-height: 20px;
-  background: #EDE8E2;
-}
+.tl-line { width: 1.5px; flex: 1; min-height: 20px; background: #EDE8E2; }
 .tl-line.done { background: #4D7C0F; }
 .tl-line.current { background: linear-gradient(180deg, #C2410C, #EDE8E2); }
 
 .tl-card {
-  flex: 1;
-  background: #FFFDF9;
-  border-radius: 12px;
-  margin-bottom: 10px;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.02);
-  overflow: hidden;
+  flex: 1; background: #FFFDF9; border-radius: 12px; margin-bottom: 10px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.02); overflow: hidden;
 }
 .tl-card.pending { opacity: 0.5; }
-.tl-card-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-}
+.tl-card-header { display: flex; align-items: center; gap: 8px; padding: 10px 14px; }
 .tl-card-icon {
-  font-size: 16px;
-  width: 30px;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #F2EEE8;
-  border-radius: 8px;
-  flex-shrink: 0;
+  font-size: 16px; width: 30px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  background: #F2EEE8; border-radius: 8px; flex-shrink: 0;
 }
 .tl-card.current .tl-card-icon { background: #FED7AA; }
 .tl-card.done .tl-card-icon { background: #ECFCCB; }
@@ -610,34 +379,25 @@ body {
 .tl-card-badge.current { background: #FED7AA; color: #9A3412; }
 .tl-card-badge.pending { background: #F2EEE8; color: #A8A29E; }
 .tl-card-toggle {
-  font-size: 16px; color: #A8A29E; flex-shrink: 0; line-height: 1; transition: transform 0.2s;
+  font-size: 16px; color: #A8A29E; flex-shrink: 0; line-height: 1;
+  transition: transform 0.2s;
 }
 .tl-card-toggle.expanded { transform: rotate(90deg); }
 
-/* Expanded sub-stage */
-.tl-card-subs {
-  border-top: 0.5px solid #F2EEE8;
-  padding: 4px 0;
-}
+.tl-card-subs { border-top: 0.5px solid #F2EEE8; padding: 4px 0; }
 .tl-sub {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-bottom: 0.5px solid #F9F7F4;
-  cursor: pointer;
-  transition: background 0.15s;
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-bottom: 0.5px solid #F9F7F4;
+  cursor: pointer; transition: background 0.15s;
 }
 .tl-sub:last-child { border-bottom: none; }
 .tl-sub.in_progress { background: #FFF7ED; }
 .tl-sub:hover { background: #FFFDF9; }
-.tl-sub-dot {
-  width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
-}
+.tl-sub-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
 .tl-sub-dot.completed { background: #4D7C0F; }
-.tl-sub-dot.in_progress { background: #C2410C; animation: dot-pulse 2s infinite; }
+.tl-sub-dot.in_progress { background: #C2410C; animation: sub-dot-pulse 2s infinite; }
 .tl-sub-dot.pending { background: #D1D5DB; }
-@keyframes dot-pulse {
+@keyframes sub-dot-pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.4; }
 }
@@ -650,95 +410,41 @@ body {
 .tl-sub-status.in_progress { background: #FED7AA; color: #9A3412; }
 .tl-sub-status.pending { color: #A8A29E; }
 .tl-sub-arrow { font-size: 12px; color: #D1D5DB; flex-shrink: 0; }
-.tl-sub-custom-tag {
-  font-size: 8px; color: #C2410C; background: #FFF7ED; border: 0.5px solid #FDBA74;
-  border-radius: 3px; padding: 1px 4px; flex-shrink: 0;
-}
 
-/* Footer */
 .footer-link {
-  text-align: center;
-  padding: 16px 0 12px;
-  font-size: 11px;
-  color: #A8A29E;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
+  text-align: center; padding: 16px 0 12px;
+  font-size: 11px; color: #A8A29E;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
-
-/* ===== Empty State ===== */
-.empty-todo {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 24px 16px;
-  color: #A8A29E;
-}
-.empty-todo-icon { font-size: 28px; margin-bottom: 8px; }
-.empty-todo-text { font-size: 12px; }
 
 /* ===== Tab Bar ===== */
 .tab-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
+  display: flex; align-items: center; justify-content: space-around;
   padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0));
-  background: #FFFDF9;
-  border-top: 0.5px solid #EDE8E2;
+  background: #FFFDF9; border-top: 0.5px solid #EDE8E2;
 }
 .tab-bar-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  font-size: 10px;
-  color: #A8A29E;
-  cursor: pointer;
-  transition: color 0.2s;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 10px; color: #A8A29E; cursor: pointer; transition: color 0.2s;
 }
 .tab-bar-item.active { color: #C2410C; font-weight: 600; }
 .tab-bar-item-icon { font-size: 18px; line-height: 1; }
-
-/* ===== Interactive demo ===== */
-.todo-item { cursor: pointer; }
-.todo-item.done { transition: all 0.3s ease; }
-
-/* ===== Priority pin ===== */
-.todo-item-pin {
-  font-size: 10px;
-  color: #C2410C;
-  flex-shrink: 0;
-  margin-top: 2px;
-  visibility: hidden;
-}
-.todo-item.pinned .todo-item-pin { visibility: visible; }
-.todo-item.pinned .todo-item-tag.priority { display: inline-block; }
-
-/* ===== Plan card hover effect ===== */
-.plan-card {
-  transition: box-shadow 0.3s ease;
-}
-.plan-card:hover {
-  box-shadow: 0 4px 16px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.03);
-}
 </style>
 </head>
 <body>
 
 <div class="phone-frame">
-  <!-- Status Bar -->
   <div class="status-bar">
     <span class="time">9:41</span>
     <span class="icons"><span>●●●●○</span><span>WiFi</span><span>🔋</span></span>
   </div>
 
-  <!-- Navbar -->
   <div class="navbar">
     <span class="navbar-title">装修进度</span>
     <span class="navbar-badge">毛坯房</span>
   </div>
 
-  <!-- ===== Compressed Progress Bar ===== -->
+  <!-- ===== 压缩进度条 ===== -->
   <div class="progress-compact">
     <div class="bar-row">
       <span class="bar-label">总进度</span>
@@ -754,7 +460,7 @@ body {
     </div>
   </div>
 
-  <!-- ===== Compressed Stats Row ===== -->
+  <!-- ===== 压缩统计行 ===== -->
   <div class="stats-compact">
     <div class="stat-chip">
       <span class="stat-chip-dot active"></span>
@@ -773,169 +479,114 @@ body {
     </div>
   </div>
 
-  <!-- ===== 计划中 ===== -->
+  <!-- ===== 计划中（轻量：进行中子阶段卡片） ===== -->
   <div class="section-label">
     <span class="section-label-icon">📋</span>
     <span class="section-label-text">计划中</span>
-    <span class="section-label-badge">进行中</span>
+    <span class="section-label-badge accent">2个进行中</span>
   </div>
 
-  <!-- Plan Card: 水电改造 -->
-  <div class="plan-card">
-    <div class="plan-header">
-      <div class="plan-header-icon">🔧</div>
-      <div class="plan-header-info">
-        <div class="plan-header-name">水电改造</div>
-        <div class="plan-header-sub">水电瓦工 · 第2/8子阶段</div>
+  <div class="plan-mini">
+    <!-- 进行中子阶段 1 -->
+    <div class="plan-mini-card">
+      <div class="plan-mini-ring">
+        <span class="plan-mini-ring-icon">🔧</span>
       </div>
-      <div class="plan-header-status">施工中</div>
+      <div class="plan-mini-info">
+        <div class="plan-mini-stage">水电瓦工 · 第2/8</div>
+        <div class="plan-mini-name">水电改造</div>
+        <div class="plan-mini-meta">
+          <span class="plan-mini-meta-dot"></span>
+          <span>施工中 · 已完成 60%</span>
+        </div>
+      </div>
+      <span class="plan-mini-arrow">›</span>
     </div>
-    <div class="plan-items">
-      <div class="plan-item completed">
-        <div class="plan-item-check"></div>
-        <span class="plan-item-text">现场定位交底，与水电工、设计师三方确认所有开关、插座、水龙头、下水口位置</span>
+
+    <!-- 进行中子阶段 2 -->
+    <div class="plan-mini-card">
+      <div class="plan-mini-ring" style="background: conic-gradient(var(--accent) 0% 30%, var(--border) 30% 100%);">
+        <span class="plan-mini-ring-icon">🪟</span>
       </div>
-      <div class="plan-item completed">
-        <div class="plan-item-check"></div>
-        <span class="plan-item-text">墙面地面开槽布管，强弱电分管分色（红色强电、蓝色弱电）</span>
+      <div class="plan-mini-info">
+        <div class="plan-mini-stage">水电瓦工 · 第3/8</div>
+        <div class="plan-mini-name">封窗</div>
+        <div class="plan-mini-meta">
+          <span class="plan-mini-meta-dot"></span>
+          <span>施工中 · 已完成 30%</span>
+        </div>
       </div>
-      <div class="plan-item">
-        <div class="plan-item-check"></div>
-        <span class="plan-item-text">水管热熔连接，冷热水管左热右冷，建议水管走顶便于检修</span>
-      </div>
-      <div class="plan-item">
-        <div class="plan-item-check"></div>
-        <span class="plan-item-text">大功率电器（空调/烤箱/即热热水器）单独回路，使用4平方国标铜线</span>
-      </div>
-      <div class="plan-item">
-        <div class="plan-item-check"></div>
-        <span class="plan-item-text">普通插座2.5平方线、照明1.5平方线，管内导线无接头</span>
-      </div>
-      <div class="plan-item">
-        <div class="plan-item-check"></div>
-        <span class="plan-item-text">水路打压测试，电路摇表测绝缘电阻，拍照留存管线走向图</span>
-      </div>
-    </div>
-    <div class="plan-footer">
-      <span class="plan-footer-link">查看全部施工指南 →</span>
+      <span class="plan-mini-arrow">›</span>
     </div>
   </div>
 
-  <!-- ===== 待办清单 ===== -->
+  <!-- ===== 待办清单（轻量：2-3条最紧迫） ===== -->
   <div class="section-label">
     <span class="section-label-icon">✅</span>
     <span class="section-label-text">待办清单</span>
-    <span class="section-label-badge" style="background:#ECFCCB;color:#3F6212;">3/6</span>
+    <span class="section-label-badge success">3/8</span>
   </div>
 
-  <div class="todo-card">
-    <!-- Stage Filter -->
-    <div class="todo-filter">
-      <span class="todo-filter-chip active">全部</span>
-      <span class="todo-filter-chip">水电瓦工</span>
-      <span class="todo-filter-chip">木工油漆</span>
-      <span class="todo-filter-chip">主材安装</span>
-      <span class="todo-filter-chip">软装入住</span>
-    </div>
-
-    <!-- Todo Items -->
-    <div class="todo-items">
-      <!-- System todo: pinned -->
-      <div class="todo-item pinned">
-        <div class="todo-item-pin">📌</div>
-        <div class="todo-item-check"></div>
-        <div class="todo-item-body">
-          <div class="todo-item-title">618买热水器（海尔60L）</div>
-          <div class="todo-item-meta">
-            <span class="todo-item-tag custom">自定义</span>
-            <span class="todo-item-tag priority">置顶</span>
-            <span class="todo-item-deadline">6月18日</span>
+  <div class="todo-mini">
+    <div class="todo-mini-items">
+      <!-- 最紧迫：置顶的自定义待办 -->
+      <div class="todo-mini-item pinned">
+        <span class="todo-mini-pin">📌</span>
+        <div class="todo-mini-check"></div>
+        <div class="todo-mini-body">
+          <div class="todo-mini-title">618买热水器（海尔60L）</div>
+          <div class="todo-mini-meta">
+            <span class="todo-mini-tag custom">自定义</span>
+            <span class="todo-mini-tag priority">置顶</span>
+            <span class="todo-mini-deadline urgent">明日截止</span>
           </div>
         </div>
       </div>
 
-      <!-- System todo -->
-      <div class="todo-item done">
-        <div class="todo-item-pin"></div>
-        <div class="todo-item-check"></div>
-        <div class="todo-item-body">
-          <div class="todo-item-title">预约防水施工</div>
-          <div class="todo-item-meta">
-            <span class="todo-item-tag system">系统</span>
-            <span class="todo-item-deadline">已完成</span>
+      <!-- 系统待办：水电完工前 -->
+      <div class="todo-mini-item">
+        <span class="todo-mini-pin"></span>
+        <div class="todo-mini-check"></div>
+        <div class="todo-mini-body">
+          <div class="todo-mini-title">准备地漏和门槛石</div>
+          <div class="todo-mini-meta">
+            <span class="todo-mini-tag system">系统</span>
+            <span class="todo-mini-deadline">水电完工前</span>
           </div>
         </div>
       </div>
 
-      <!-- System todo -->
-      <div class="todo-item done">
-        <div class="todo-item-pin"></div>
-        <div class="todo-item-check"></div>
-        <div class="todo-item-body">
-          <div class="todo-item-title">确认瓷砖款式和数量</div>
-          <div class="todo-item-meta">
-            <span class="todo-item-tag system">系统</span>
-            <span class="todo-item-deadline">已完成</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- System todo -->
-      <div class="todo-item">
-        <div class="todo-item-pin"></div>
-        <div class="todo-item-check"></div>
-        <div class="todo-item-body">
-          <div class="todo-item-title">准备地漏和门槛石</div>
-          <div class="todo-item-meta">
-            <span class="todo-item-tag system">系统</span>
-            <span class="todo-item-deadline">水电完工前</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- System todo -->
-      <div class="todo-item">
-        <div class="todo-item-pin"></div>
-        <div class="todo-item-check"></div>
-        <div class="todo-item-body">
-          <div class="todo-item-title">联系燃气公司改管</div>
-          <div class="todo-item-meta">
-            <span class="todo-item-tag system">系统</span>
-            <span class="todo-item-deadline">瓦工进场前</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Custom todo -->
-      <div class="todo-item">
-        <div class="todo-item-pin"></div>
-        <div class="todo-item-check"></div>
-        <div class="todo-item-body">
-          <div class="todo-item-title">对比三家瓷砖商家报价</div>
-          <div class="todo-item-meta">
-            <span class="todo-item-tag custom">自定义</span>
-            <span class="todo-item-deadline">本周五</span>
+      <!-- 系统待办：瓦工进场前 -->
+      <div class="todo-mini-item">
+        <span class="todo-mini-pin"></span>
+        <div class="todo-mini-check"></div>
+        <div class="todo-mini-body">
+          <div class="todo-mini-title">联系燃气公司改管</div>
+          <div class="todo-mini-meta">
+            <span class="todo-mini-tag system">系统</span>
+            <span class="todo-mini-deadline">瓦工进场前</span>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Add Todo -->
-    <div class="todo-add">
-      <div class="todo-add-icon">+</div>
-      <span class="todo-add-text">添加待办事项</span>
+    <!-- 查看全部 -->
+    <div class="todo-mini-footer">
+      <span class="todo-mini-footer-left">还有 5 项待办</span>
+      <span class="todo-mini-footer-right">
+        查看全部
+        <span class="todo-mini-footer-arrow">›</span>
+      </span>
     </div>
   </div>
 
-  <!-- ===== Timeline Header ===== -->
+  <!-- ===== 时间线 ===== -->
   <div class="timeline-header">
     <span class="timeline-header-title">施工时间线</span>
     <span class="timeline-header-sub">点击阶段查看详情</span>
   </div>
 
-  <!-- ===== Timeline ===== -->
   <div class="timeline">
-    <!-- Stage 1: 开工准备 -->
     <div class="tl-stage">
       <div class="tl-node-col">
         <div class="tl-node done">✓</div>
@@ -954,7 +605,6 @@ body {
       </div>
     </div>
 
-    <!-- Stage 2: 水电瓦工 (current, expanded) -->
     <div class="tl-stage">
       <div class="tl-node-col">
         <div class="tl-node current">●</div>
@@ -983,10 +633,10 @@ body {
             <span class="tl-sub-status in_progress">进行中</span>
             <span class="tl-sub-arrow">›</span>
           </div>
-          <div class="tl-sub pending">
-            <div class="tl-sub-dot pending"></div>
+          <div class="tl-sub in_progress">
+            <div class="tl-sub-dot in_progress"></div>
             <span class="tl-sub-name">封窗</span>
-            <span class="tl-sub-status pending">待开始</span>
+            <span class="tl-sub-status in_progress">进行中</span>
             <span class="tl-sub-arrow">›</span>
           </div>
           <div class="tl-sub pending">
@@ -997,25 +647,7 @@ body {
           </div>
           <div class="tl-sub pending">
             <div class="tl-sub-dot pending"></div>
-            <span class="tl-sub-name">包立管</span>
-            <span class="tl-sub-status pending">待开始</span>
-            <span class="tl-sub-arrow">›</span>
-          </div>
-          <div class="tl-sub pending">
-            <div class="tl-sub-dot pending"></div>
             <span class="tl-sub-name">瓦工贴砖</span>
-            <span class="tl-sub-status pending">待开始</span>
-            <span class="tl-sub-arrow">›</span>
-          </div>
-          <div class="tl-sub pending">
-            <div class="tl-sub-dot pending"></div>
-            <span class="tl-sub-name">窗台石门槛石</span>
-            <span class="tl-sub-status pending">待开始</span>
-            <span class="tl-sub-arrow">›</span>
-          </div>
-          <div class="tl-sub pending">
-            <div class="tl-sub-dot pending"></div>
-            <span class="tl-sub-name">美缝</span>
             <span class="tl-sub-status pending">待开始</span>
             <span class="tl-sub-arrow">›</span>
           </div>
@@ -1023,7 +655,6 @@ body {
       </div>
     </div>
 
-    <!-- Stage 3: 木工油漆 -->
     <div class="tl-stage">
       <div class="tl-node-col">
         <div class="tl-node pending">○</div>
@@ -1042,7 +673,6 @@ body {
       </div>
     </div>
 
-    <!-- Stage 4: 主材安装 -->
     <div class="tl-stage">
       <div class="tl-node-col">
         <div class="tl-node pending">○</div>
@@ -1061,7 +691,6 @@ body {
       </div>
     </div>
 
-    <!-- Stage 5: 软装入住 -->
     <div class="tl-stage">
       <div class="tl-node-col">
         <div class="tl-node pending">○</div>
@@ -1080,10 +709,8 @@ body {
     </div>
   </div>
 
-  <!-- Footer -->
   <div class="footer-link">修改装修类型</div>
 
-  <!-- Tab Bar -->
   <div class="tab-bar">
     <div class="tab-bar-item active">
       <span class="tab-bar-item-icon">📊</span>
@@ -1104,111 +731,26 @@ body {
   </div>
 </div>
 
-<!-- ===== Interactive Demo JS ===== -->
 <script>
 // Toggle todo items
-document.querySelectorAll('.todo-item').forEach(function(item) {
+document.querySelectorAll('.todo-mini-item').forEach(function(item) {
   item.addEventListener('click', function(e) {
-    // Don't toggle if clicking on tag or deadline
-    if (e.target.classList.contains('todo-item-tag') ||
-        e.target.classList.contains('todo-item-deadline')) return;
+    if (e.target.classList.contains('todo-mini-tag') ||
+        e.target.classList.contains('todo-mini-deadline')) return;
     item.classList.toggle('done');
-    updateTodoCount();
   });
 });
 
-// Toggle plan items
-document.querySelectorAll('.plan-item').forEach(function(item) {
-  item.addEventListener('click', function(e) {
-    item.classList.toggle('completed');
-    updatePlanCount();
-  });
+// Footer click
+document.querySelector('.todo-mini-footer').addEventListener('click', function() {
+  alert('进入全量待办清单页面');
 });
 
-// Stage filter chips
-document.querySelectorAll('.todo-filter-chip').forEach(function(chip) {
-  chip.addEventListener('click', function() {
-    document.querySelectorAll('.todo-filter-chip').forEach(function(c) {
-      c.classList.remove('active');
-    });
-    chip.classList.add('active');
-    // Animate todo items
-    var items = document.querySelectorAll('.todo-item');
-    items.forEach(function(item, i) {
-      item.style.animation = 'none';
-      item.offsetHeight;
-      item.style.animation = 'card-in 0.3s ease both';
-      item.style.animationDelay = (i * 0.05) + 's';
-    });
+// Plan card click
+document.querySelectorAll('.plan-mini-card').forEach(function(card) {
+  card.addEventListener('click', function() {
+    alert('进入子阶段详情页');
   });
-});
-
-// Pin todo on long press
-document.querySelectorAll('.todo-item').forEach(function(item) {
-  var pressTimer;
-  item.addEventListener('touchstart', function() {
-    pressTimer = setTimeout(function() {
-      item.classList.toggle('pinned');
-      if (item.classList.contains('pinned')) {
-        var tag = item.querySelector('.todo-item-tag.priority');
-        if (!tag) {
-          tag = document.createElement('span');
-          tag.className = 'todo-item-tag priority';
-          tag.textContent = '置顶';
-          item.querySelector('.todo-item-meta').insertBefore(
-            tag, item.querySelector('.todo-item-deadline')
-          );
-        }
-      } else {
-        var existingTag = item.querySelector('.todo-item-tag.priority');
-        if (existingTag) existingTag.remove();
-      }
-    }, 500);
-  });
-  item.addEventListener('touchend', function() { clearTimeout(pressTimer); });
-  item.addEventListener('touchmove', function() { clearTimeout(pressTimer); });
-});
-
-function updateTodoCount() {
-  var total = document.querySelectorAll('.todo-item').length;
-  var done = document.querySelectorAll('.todo-item.done').length;
-  var badge = document.querySelector('.section-label-badge');
-  if (badge && badge.textContent.includes('/')) {
-    badge.textContent = done + '/' + total;
-  }
-}
-
-function updatePlanCount() {
-  // Subtle feedback on plan items
-}
-
-// Add todo click
-document.querySelector('.todo-add').addEventListener('click', function() {
-  var input = prompt('添加待办事项：');
-  if (input && input.trim()) {
-    var container = document.querySelector('.todo-items');
-    var div = document.createElement('div');
-    div.className = 'todo-item';
-    div.style.animation = 'card-in 0.3s ease both';
-    div.innerHTML =
-      '<div class="todo-item-pin"></div>' +
-      '<div class="todo-item-check"></div>' +
-      '<div class="todo-item-body">' +
-        '<div class="todo-item-title">' + input.trim() + '</div>' +
-        '<div class="todo-item-meta">' +
-          '<span class="todo-item-tag custom">自定义</span>' +
-          '<span class="todo-item-deadline">今日新增</span>' +
-        '</div>' +
-      '</div>';
-    div.addEventListener('click', function(e) {
-      if (e.target.classList.contains('todo-item-tag') ||
-          e.target.classList.contains('todo-item-deadline')) return;
-      div.classList.toggle('done');
-      updateTodoCount();
-    });
-    container.appendChild(div);
-    updateTodoCount();
-  }
 });
 </script>
 
