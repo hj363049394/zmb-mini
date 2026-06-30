@@ -24,8 +24,9 @@ Page({
     todayStr: '',
     // 阶段展开状态：{ stageId: true/false }
     expandedStages: {},
-    // V1.10 计划中：进行中子阶段卡片
+    // V1.10 计划中：进行中子阶段卡片（进度页最多展示2个）
     inProgressSubStages: [],
+    inProgressTotal: 0,
     // V1.10 待办清单：轻量入口（最紧迫2-3条）
     todoMiniList: [],
     todoDoneCount: 0,
@@ -356,14 +357,15 @@ Page({
       startDate: startDate || '',
       todayStr: todayStr,
       expandedStages: expandedStages,
-      inProgressSubStages: inProgressSubStages
+      inProgressSubStages: inProgressSubStages,
+      inProgressTotal: this._inProgressTotal || 0
     });
   },
 
   // V1.10 构建进行中子阶段卡片数据（最多3个）
   // V1.10 构建"计划中"进行中子阶段卡片
   // percent = 该子阶段全部系统待办(what_to_do+next_prepare)的综合完成率
-  // 同时统计业主准备(next_prepare)的完成数，用于卡片文案
+  // 进度页最多展示2个，其余通过"查看全部"进入二级页查看
   _buildInProgressSubStages: function(stages, subStageStatus) {
     // 读取本地待办，按 sub_stage_id 分组统计
     var todos = todoStore.getLocalTodos();
@@ -375,7 +377,6 @@ Page({
         }
         todoBySub[t.sub_stage_id].total++;
         if (t.status === 'done') todoBySub[t.sub_stage_id].done++;
-        // 单独统计 next_prepare（业主准备）完成情况
         if (t.category === 'next_prepare') {
           todoBySub[t.sub_stage_id].prepTotal++;
           if (t.status === 'done') todoBySub[t.sub_stage_id].prepDone++;
@@ -384,6 +385,7 @@ Page({
     });
 
     var cards = [];
+    var allInProgress = [];   // 所有进行中子阶段（不截断，用于统计总数）
     for (var si = 0; si < stages.length; si++) {
       var stage = stages[si];
       var subs = stage.sub_stages || [];
@@ -397,9 +399,8 @@ Page({
         var sub = subs[sj];
         if (subStageStatus[sub.id] === 'in_progress') {
           var stat = todoBySub[sub.id] || { done: 0, total: 0, prepDone: 0, prepTotal: 0 };
-          // 综合完成率（what_to_do + next_prepare）
           var subPercent = stat.total > 0 ? Math.round(stat.done / stat.total * 100) : 0;
-          cards.push({
+          var card = {
             key: stage.id + '_' + sub.id,
             stageId: stage.id,
             subId: sub.id,
@@ -409,16 +410,19 @@ Page({
             index: sj + 1,
             total: stageTotal,
             stagePercent: stagePercent,
-            percent: subPercent,           // 综合完成率（进度环）
+            percent: subPercent,
             todoDone: stat.done,
             todoTotal: stat.total,
-            prepDone: stat.prepDone,       // 业主准备完成数
-            prepTotal: stat.prepTotal      // 业主准备总数
-          });
-          if (cards.length >= 3) return cards;
+            prepDone: stat.prepDone,
+            prepTotal: stat.prepTotal
+          };
+          allInProgress.push(card);
+          if (cards.length < 2) cards.push(card);  // 进度页只展示前2个
         }
       }
     }
+    // 记录总数供"查看全部"使用
+    this._inProgressTotal = allInProgress.length;
     return cards;
   },
 
@@ -548,7 +552,8 @@ Page({
         todoMiniList: mini,
         todoDoneCount: doneCount,
         todoTotalCount: list.length,
-        inProgressSubStages: inProgressSubStages
+        inProgressSubStages: inProgressSubStages,
+        inProgressTotal: that._inProgressTotal || 0
       });
     });
   },

@@ -51,11 +51,11 @@
     </view>
   </view>
 
-  <!-- ========== V1.10 计划中：进行中子阶段卡片 ========== -->
+  <!-- ========== V1.10 计划中：进行中子阶段卡片（最多2个） ========== -->
   <view class="mini-section plan-section" wx:if="{{inProgressSubStages.length > 0}}">
     <view class="mini-section-header">
       <text class="mini-section-title">📋 计划中</text>
-      <view class="mini-section-badge plan">{{inProgressSubStages.length}}个进行中</view>
+      <view class="mini-section-badge plan">{{inProgressTotal}}个进行中</view>
     </view>
     <view class="plan-mini-card" wx:for="{{inProgressSubStages}}" wx:key="key"
           data-stage-id="{{item.stageId}}" data-sub-id="{{item.subId}}"
@@ -74,6 +74,10 @@
         </view>
       </view>
       <text class="plan-card-arrow">›</text>
+    </view>
+    <view class="plan-view-all" wx:if="{{inProgressTotal > inProgressSubStages.length}}" catchtap="goToTodoList">
+      <text>查看全部 {{inProgressTotal}} 个进行中</text>
+      <text class="plan-view-all-arrow">›</text>
     </view>
   </view>
 

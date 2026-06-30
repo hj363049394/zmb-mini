@@ -1,15 +1,23 @@
 var stagesData = require('../../data/stages.js');
 var todoStore = require('../../data/todoStore.js');
+var subStageDetails = require('../../data/subStageDetails.js');
 
 Page({
   data: {
     // 阶段筛选 tabs（全部 + 各阶段）
     stageFilters: [],
-    stageOptions: [],   // 表单中使用的阶段选项
+    stageOptions: [],
     currentFilter: 'all',
-    // 列表
-    allTodos: [],
-    stageGroups: [],    // 按阶段分组：[{ stage_id, stage_name, prepares:[], constructions:[], doneCount, totalCount }]
+    // 计划中总览：所有进行中子阶段
+    inProgressCards: [],
+    inProgressTotal: 0,
+    // 按阶段分组列表
+    stageGroups: [],
+    // 阶段折叠状态：{ stageId: true/false }
+    collapsedStages: {},
+    // 分区折叠状态：{ stageId_prepares: bool, stageId_constructions: bool }
+    collapsedSections: {},
+    // 统计
     totalCount: 0,
     doneCount: 0,
     doneRate: 0,
@@ -41,7 +49,6 @@ Page({
     this.loadTodos();
   },
 
-  // 加载并按阶段分组渲染
   loadTodos: function() {
     var that = this;
     todoStore.loadTodos(function(list) {
@@ -52,85 +59,183 @@ Page({
     });
   },
 
-  // 按阶段分组渲染，每个阶段内分「我的准备」(next_prepare) + 「施工进度」(what_to_do) 两区
+  // 渲染：计划中总览 + 按阶段分组（含所有子阶段）
   _renderList: function() {
     var filter = this.data.currentFilter;
     var all = this.data.allTodos;
     var type = wx.getStorageSync('decoration_type') || 'rough';
     var stages = stagesData.getStages(type);
+    var subStageStatus = wx.getStorageSync(type + '_subStageStatus') || {};
 
     var that = this;
+    // 待办按 sub_stage_id + category 分组索引
+    var todoIndex = {};
+    all.forEach(function(t) {
+      var key = (t.sub_stage_id || '') + '|' + (t.category || '');
+      if (!todoIndex[key]) todoIndex[key] = [];
+      todoIndex[key].push(t);
+    });
+
     // 补充展示字段
-    var enriched = all.map(function(t) {
+    function enrich(t) {
       return Object.assign({}, t, {
         id: t.id || t._id,
         deadlineText: that._formatDeadline(t.deadline),
         urgent: that._isUrgent(t.deadline)
       });
+    }
+    function sortTodos(arr) {
+      var pinned = [], pending = [], done = [];
+      arr.forEach(function(t) {
+        var e = enrich(t);
+        if (e.status === 'done') done.push(e);
+        else if (e.priority === 1) pinned.push(e);
+        else pending.push(e);
+      });
+      return pinned.concat(pending).concat(done);
+    }
+
+    // === 计划中总览：所有进行中子阶段 ===
+    var inProgressCards = [];
+    stages.forEach(function(stage) {
+      (stage.sub_stages || []).forEach(function(sub, idx) {
+        if (subStageStatus[sub.id] === 'in_progress') {
+          var details = subStageDetails[sub.id] || { what_to_do: [], next_prepare: [] };
+          var todoStat = that._calcSubTodoStat(all, sub.id);
+          inProgressCards.push({
+            key: stage.id + '_' + sub.id,
+            stageId: stage.id,
+            subId: sub.id,
+            stageName: stage.name,
+            subName: sub.name,
+            icon: sub.icon || '🔨',
+            index: idx + 1,
+            total: (stage.sub_stages || []).length,
+            percent: todoStat.total > 0 ? Math.round(todoStat.done / todoStat.total * 100) : 0,
+            todoDone: todoStat.done,
+            todoTotal: todoStat.total,
+            prepDone: todoStat.prepDone,
+            prepTotal: todoStat.prepTotal,
+            whatToDoCount: details.what_to_do.length,
+            nextPrepareCount: details.next_prepare.length
+          });
+        }
+      });
     });
 
-    // 按阶段分组
+    // === 按阶段分组：所有阶段所有子阶段 ===
     var groups = [];
     var totalAll = 0;
     var doneAll = 0;
     stages.forEach(function(stage) {
       if (filter !== 'all' && filter !== stage.id) return;
-      var stageTodos = enriched.filter(function(t) {
-        return t.stage_id === stage.id;
+      var subs = stage.sub_stages || [];
+      var subGroups = [];
+
+      subs.forEach(function(sub) {
+        var status = subStageStatus[sub.id] || 'pending';
+        var details = subStageDetails[sub.id];
+        if (!details) return;  // 无详情数据的子阶段跳过
+
+        var isInProgress = status === 'in_progress';
+        var isCompleted = status === 'completed';
+
+        // 我要准备：进行中=可勾选待办；其他=只读参考
+        var prepTodos = isInProgress ? sortTodos(todoIndex[sub.id + '|next_prepare'] || []) : [];
+        var prepRef = (!isInProgress && details.next_prepare.length > 0) ? details.next_prepare : [];
+        // 自定义待办（仅进行中子阶段有）
+        var customTodos = isInProgress ? sortTodos((all.filter(function(t) {
+          return t.type === 'custom' && t.sub_stage_id === sub.id;
+        })) || []) : [];
+
+        // 施工进度：进行中=可勾选待办；其他=只读参考
+        var constTodos = isInProgress ? sortTodos(todoIndex[sub.id + '|what_to_do'] || []) : [];
+        var constRef = (!isInProgress && details.what_to_do.length > 0) ? details.what_to_do : [];
+
+        if (prepTodos.length === 0 && prepRef.length === 0 && constTodos.length === 0 && constRef.length === 0 && customTodos.length === 0) return;
+
+        // 统计
+        var subTotal = prepTodos.length + constTodos.length + customTodos.length;
+        var subDone = prepTodos.filter(function(t){return t.status==='done';}).length
+          + constTodos.filter(function(t){return t.status==='done';}).length
+          + customTodos.filter(function(t){return t.status==='done';}).length;
+        totalAll += subTotal;
+        doneAll += subDone;
+
+        subGroups.push({
+          key: stage.id + '_' + sub.id,
+          subId: sub.id,
+          subName: sub.name,
+          icon: sub.icon || '🔨',
+          status: status,
+          statusText: isInProgress ? '进行中' : (isCompleted ? '已完成' : '未开始'),
+          isInProgress: isInProgress,
+          isCompleted: isCompleted,
+          prepTodos: prepTodos.concat(customTodos),
+          prepRef: prepRef,
+          constTodos: constTodos,
+          constRef: constRef,
+          subTotal: subTotal,
+          subDone: subDone
+        });
       });
 
-      // 阶段内排序：置顶 > 未完成 > 已完成
-      function sortTodos(arr) {
-        var pinned = [];
-        var pending = [];
-        var done = [];
-        arr.forEach(function(t) {
-          if (t.status === 'done') done.push(t);
-          else if (t.priority === 1) pinned.push(t);
-          else pending.push(t);
-        });
-        return pinned.concat(pending).concat(done);
-      }
+      if (subGroups.length === 0) return;
 
-      // 分两类：我的准备（业主做） + 施工进度（师傅做）
-      var prepares = sortTodos(stageTodos.filter(function(t) {
-        return t.category === 'next_prepare';
-      }));
-      var constructions = sortTodos(stageTodos.filter(function(t) {
-        return t.category === 'what_to_do';
-      }));
-      // 自定义待办归入"我的准备"（业主自定义的事项）
-      var customs = sortTodos(stageTodos.filter(function(t) {
-        return t.type === 'custom';
-      }));
-      prepares = prepares.concat(customs);
-
-      if (prepares.length === 0 && constructions.length === 0) return;
-
-      var stageDone = stageTodos.filter(function(t) { return t.status === 'done'; }).length;
-      var stageTotal = stageTodos.length;
-      totalAll += stageTotal;
-      doneAll += stageDone;
+      var stageDone = subGroups.reduce(function(s, g) { return s + g.subDone; }, 0);
+      var stageTotal = subGroups.reduce(function(s, g) { return s + g.subTotal; }, 0);
 
       groups.push({
         key: stage.id,
         stage_id: stage.id,
         stage_name: stage.name,
-        prepares: prepares,
-        constructions: constructions,
+        subGroups: subGroups,
         doneCount: stageDone,
-        totalCount: stageTotal
+        totalCount: stageTotal,
+        hasInProgress: subGroups.some(function(g) { return g.isInProgress; })
       });
     });
 
     var doneRate = totalAll > 0 ? Math.round(doneAll / totalAll * 100) : 0;
 
+    // 初始化折叠状态：进行中阶段默认展开，其他折叠
+    var collapsedStages = {};
+    var collapsedSections = {};
+    groups.forEach(function(g) {
+      collapsedStages[g.stage_id] = !g.hasInProgress;
+      g.subGroups.forEach(function(sg) {
+        // 进行中子阶段的分区默认展开
+        collapsedSections[sg.subId + '_prepares'] = !sg.isInProgress;
+        collapsedSections[sg.subId + '_constructions'] = !sg.isInProgress;
+      });
+    });
+
     this.setData({
+      inProgressCards: inProgressCards,
+      inProgressTotal: inProgressCards.length,
       stageGroups: groups,
       totalCount: totalAll,
       doneCount: doneAll,
-      doneRate: doneRate
+      doneRate: doneRate,
+      collapsedStages: collapsedStages,
+      collapsedSections: collapsedSections
     });
+  },
+
+  // 计算子阶段待办统计
+  _calcSubTodoStat: function(allTodos, subId) {
+    var stat = { done: 0, total: 0, prepDone: 0, prepTotal: 0 };
+    allTodos.forEach(function(t) {
+      if (t.type === 'system' && t.sub_stage_id === subId) {
+        stat.total++;
+        if (t.status === 'done') stat.done++;
+        if (t.category === 'next_prepare') {
+          stat.prepTotal++;
+          if (t.status === 'done') stat.prepDone++;
+        }
+      }
+    });
+    return stat;
   },
 
   switchFilter: function(e) {
@@ -146,220 +251,66 @@ Page({
     if (!id) return;
     var newStatus = status === 'done' ? 'pending' : 'done';
     var that = this;
-    // 乐观更新本地数据
-    var all = this.data.allTodos.map(function(t) {
-      var tid = t.id || t._id;
-      if (tid === id) {
-        var nt = Object.assign({}, t);
-        nt.status = newStatus;
-        nt.completed_at = newStatus === 'done' ? Date.now() : 0;
-        return nt;
-      }
-      return t;
+    todoStore.updateTodo(id, { status: newStatus }, function() {
+      if (!that._isUnloaded) that.loadTodos();
     });
-    this.setData({ allTodos: all });
-    this._renderList();
-    todoStore.updateTodo(id, { status: newStatus }, function() {});
   },
 
   // 长按 → 操作菜单
   onLongPress: function(e) {
     var id = e.currentTarget.dataset.id;
-    var status = e.currentTarget.dataset.status;
     if (!id) return;
-    // 找到该项
-    var target = null;
-    for (var i = 0; i < this.data.allTodos.length; i++) {
-      if ((this.data.allTodos[i].id || this.data.allTodos[i]._id) === id) {
-        target = this.data.allTodos[i];
-        break;
-      }
-    }
-    if (!target) return;
     var that = this;
-    var isPinned = target.priority === 1;
-    var isDone = status === 'done';
-    var items = [];
-    if (!isDone) items.push(isPinned ? '取消置顶' : '置顶');
-    items.push('编辑');
-    items.push('删除');
-
     wx.showActionSheet({
-      itemList: items,
+      itemList: ['置顶', '编辑', '删除'],
       success: function(res) {
-        var choice = items[res.tapIndex];
-        if (choice === '置顶' || choice === '取消置顶') {
-          that._togglePin(id, !isPinned);
-        } else if (choice === '编辑') {
-          that._openEditForm(target);
-        } else if (choice === '删除') {
-          that._confirmDelete(id);
-        }
-      }
-    });
-  },
-
-  _togglePin: function(id, pin) {
-    var priority = pin ? 1 : 0;
-    var all = this.data.allTodos.map(function(t) {
-      var tid = t.id || t._id;
-      if (tid === id) {
-        var nt = Object.assign({}, t);
-        nt.priority = priority;
-        return nt;
-      }
-      return t;
-    });
-    this.setData({ allTodos: all });
-    this._renderList();
-    todoStore.updateTodo(id, { priority: priority }, function() {});
-    wx.showToast({ title: pin ? '已置顶' : '已取消置顶', icon: 'none' });
-  },
-
-  _confirmDelete: function(id) {
-    var that = this;
-    wx.showModal({
-      title: '删除待办',
-      content: '确定删除该待办事项吗？',
-      confirmColor: '#DC2626',
-      success: function(res) {
-        if (res.confirm) {
-          var all = that.data.allTodos.filter(function(t) {
-            return (t.id || t._id) !== id;
+        if (res.tapIndex === 0) {
+          todoStore.updateTodo(id, { priority: 1 }, function() {
+            that.loadTodos();
           });
-          that.setData({ allTodos: all });
-          that._renderList();
-          todoStore.deleteTodo(id, function() {});
-          wx.showToast({ title: '已删除', icon: 'none' });
+        } else if (res.tapIndex === 1) {
+          that._editTodo(id);
+        } else if (res.tapIndex === 2) {
+          wx.showModal({
+            title: '确认删除',
+            content: '删除后不可恢复，确定删除？',
+            success: function(r) {
+              if (r.confirm) {
+                todoStore.deleteTodo(id, function() {
+                  that.loadTodos();
+                });
+              }
+            }
+          });
         }
       }
     });
   },
 
-  // ============ 表单 ============
-
-  openAddForm: function() {
-    this.setData({
-      formVisible: true,
-      editingId: '',
-      formData: {
-        title: '',
-        content: '',
-        stage_id: '',
-        stage_name: '',
-        deadlineStr: ''
-      }
-    });
-  },
-
-  _openEditForm: function(todo) {
-    var deadlineStr = '';
-    if (todo.deadline) {
-      var d = new Date(todo.deadline);
-      deadlineStr = d.getFullYear() + '-' +
-        String(d.getMonth() + 1).padStart(2, '0') + '-' +
-        String(d.getDate()).padStart(2, '0');
-    }
-    this.setData({
-      formVisible: true,
-      editingId: todo.id || todo._id,
-      formData: {
-        title: todo.title || '',
-        content: todo.content || '',
-        stage_id: todo.stage_id || '',
-        stage_name: todo.stage_name || '',
-        deadlineStr: deadlineStr
-      }
-    });
-  },
-
-  closeForm: function() {
-    this.setData({ formVisible: false });
-  },
-
-  onTitleInput: function(e) {
-    this.setData({ 'formData.title': e.detail.value });
-  },
-
-  onContentInput: function(e) {
-    this.setData({ 'formData.content': e.detail.value });
-  },
-
-  onSelectStage: function(e) {
+  // 折叠/展开阶段
+  toggleStage: function(e) {
     var stageId = e.currentTarget.dataset.stageId;
-    var stageName = e.currentTarget.dataset.stageName;
-    this.setData({
-      'formData.stage_id': stageId,
-      'formData.stage_name': stageName
-    });
+    var collapsed = this.data.collapsedStages || {};
+    collapsed[stageId] = !collapsed[stageId];
+    this.setData({ collapsedStages: collapsed });
   },
 
-  onDeadlineChange: function(e) {
-    this.setData({ 'formData.deadlineStr': e.detail.value });
+  // 折叠/展开分区
+  toggleSection: function(e) {
+    var key = e.currentTarget.dataset.key;
+    var collapsed = this.data.collapsedSections || {};
+    collapsed[key] = !collapsed[key];
+    this.setData({ collapsedSections: collapsed });
   },
 
-  clearDeadline: function() {
-    this.setData({ 'formData.deadlineStr': '' });
-  },
-
-  submitForm: function() {
-    var fd = this.data.formData;
-    var title = (fd.title || '').trim();
-    if (!title) {
-      wx.showToast({ title: '请输入标题', icon: 'none' });
-      return;
-    }
-    // 截止日期转时间戳
-    var deadline = 0;
-    if (fd.deadlineStr) {
-      deadline = new Date(fd.deadlineStr + 'T00:00:00').getTime();
-    }
-
-    var that = this;
-    if (this.data.editingId) {
-      // 编辑
-      var updateData = {
-        title: title,
-        content: fd.content,
-        stage_id: fd.stage_id,
-        stage_name: fd.stage_name,
-        deadline: deadline
-      };
-      // 本地乐观更新
-      var all = this.data.allTodos.map(function(t) {
-        var tid = t.id || t._id;
-        if (tid === that.data.editingId) {
-          return Object.assign({}, t, updateData);
-        }
-        return t;
-      });
-      this.setData({ allTodos: all, formVisible: false });
-      this._renderList();
-      todoStore.updateTodo(this.data.editingId, updateData, function() {});
-      wx.showToast({ title: '已保存', icon: 'success' });
-    } else {
-      // 新增
-      var newTodo = todoStore.addTodo({
-        title: title,
-        content: fd.content,
-        stage_id: fd.stage_id,
-        stage_name: fd.stage_name,
-        type: 'custom',
-        category: 'custom',
-        deadline: deadline,
-        priority: 0,
-        status: 'pending'
-      }, function() {});
-      // 插入本地列表顶部
-      var allList = that.data.allTodos.slice();
-      allList.unshift(newTodo);
-      that.setData({ allTodos: allList, formVisible: false });
-      that._renderList();
-      wx.showToast({ title: '已添加', icon: 'success' });
+  // 跳转子阶段详情
+  goToDetail: function(e) {
+    var stageId = e.currentTarget.dataset.stageId;
+    var subId = e.currentTarget.dataset.subId;
+    if (stageId && subId) {
+      wx.navigateTo({ url: '/pages/progress/detail?stageId=' + stageId + '&subId=' + subId });
     }
   },
-
-  // ============ 工具 ============
 
   _formatDeadline: function(deadline) {
     if (!deadline) return '';
@@ -384,6 +335,99 @@ Page({
     d.setHours(0, 0, 0, 0);
     var diffDays = Math.round((d - now) / 86400000);
     return diffDays <= 2;
+  },
+
+  _editTodo: function(id) {
+    var all = this.data.allTodos || [];
+    var target = null;
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].id === id || all[i]._id === id) { target = all[i]; break; }
+    }
+    if (!target) return;
+    var deadlineStr = '';
+    if (target.deadline) {
+      var dd = new Date(target.deadline);
+      deadlineStr = dd.getFullYear() + '-' +
+        String(dd.getMonth() + 1).padStart(2, '0') + '-' +
+        String(dd.getDate()).padStart(2, '0');
+    }
+    this.setData({
+      formVisible: true,
+      editingId: id,
+      formData: {
+        title: target.title || '',
+        content: target.content || '',
+        stage_id: target.stage_id || '',
+        stage_name: target.stage_name || '',
+        deadlineStr: deadlineStr
+      }
+    });
+  },
+
+  openAddForm: function() {
+    this.setData({
+      formVisible: true,
+      editingId: '',
+      formData: { title: '', content: '', stage_id: '', stage_name: '', deadlineStr: '' }
+    });
+  },
+
+  closeForm: function() {
+    this.setData({ formVisible: false });
+  },
+
+  onTitleInput: function(e) {
+    this.setData({ 'formData.title': e.detail.value });
+  },
+
+  onContentInput: function(e) {
+    this.setData({ 'formData.content': e.detail.value });
+  },
+
+  onStageChange: function(e) {
+    var idx = e.detail.value;
+    var stage = this.data.stageOptions[idx];
+    if (stage) {
+      this.setData({ 'formData.stage_id': stage.id, 'formData.stage_name': stage.name });
+    }
+  },
+
+  onDeadlineChange: function(e) {
+    this.setData({ 'formData.deadlineStr': e.detail.value });
+  },
+
+  submitForm: function() {
+    var data = this.data.formData;
+    if (!data.title || !data.title.trim()) {
+      wx.showToast({ title: '请输入待办标题', icon: 'none' });
+      return;
+    }
+    var deadline = 0;
+    if (data.deadlineStr) {
+      deadline = new Date(data.deadlineStr + 'T00:00:00').getTime();
+    }
+    var that = this;
+    var payload = {
+      title: data.title.trim(),
+      content: data.content || '',
+      stage_id: data.stage_id || '',
+      stage_name: data.stage_name || '',
+      deadline: deadline
+    };
+
+    if (this.data.editingId) {
+      todoStore.updateTodo(this.data.editingId, payload, function() {
+        wx.showToast({ title: '已保存', icon: 'success' });
+        that.setData({ formVisible: false });
+        that.loadTodos();
+      });
+    } else {
+      todoStore.addTodo(payload, function() {
+        wx.showToast({ title: '已添加', icon: 'success' });
+        that.setData({ formVisible: false });
+        that.loadTodos();
+      });
+    }
   },
 
   onUnload: function() {

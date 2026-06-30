@@ -49,6 +49,108 @@
   font-weight: 700;
 }
 
+/* === 计划中总览 === */
+.plan-overview {
+  margin: 0 16px 12px;
+  background: linear-gradient(135deg, #FFF7ED 0%, #FFFBEB 100%);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 1px 3px rgba(194, 65, 12, 0.08);
+}
+
+.plan-overview-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.plan-overview-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #9A3412;
+}
+
+.plan-overview-badge {
+  font-size: 10px;
+  font-weight: 600;
+  color: #C2410C;
+  background: #FED7AA;
+  padding: 1px 7px;
+  border-radius: 10px;
+}
+
+.plan-overview-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.plan-overview-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #FFFDF9;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.plan-ov-ring {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.plan-ov-ring-inner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #FFFDF9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.plan-ov-ring-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.plan-ov-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.plan-ov-stage {
+  font-size: 10px;
+  color: #A8A29E;
+}
+
+.plan-ov-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #292524;
+}
+
+.plan-ov-status {
+  font-size: 10px;
+  color: #C2410C;
+  font-weight: 600;
+}
+
+.plan-ov-arrow {
+  font-size: 16px;
+  color: #D1D5DB;
+  flex-shrink: 0;
+}
+
 /* === 待办列表（按阶段分组） === */
 .todo-list {
   padding: 0 16px;
@@ -79,6 +181,19 @@
   flex-shrink: 0;
 }
 
+.stage-toggle {
+  font-size: 16px;
+  color: #A8A29E;
+  transform: rotate(0deg);
+  transition: transform 0.2s;
+  line-height: 1;
+  width: 14px;
+}
+
+.stage-toggle.expanded {
+  transform: rotate(90deg);
+}
+
 .stage-name {
   font-size: 14px;
   font-weight: 700;
@@ -93,6 +208,20 @@
   background: #FED7AA;
   padding: 1px 7px;
   border-radius: 10px;
+}
+
+.stage-status-badge {
+  font-size: 9px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: #F2EEE8;
+  color: #A8A29E;
+}
+
+.stage-status-badge.active {
+  background: #FEF3C7;
+  color: #92400E;
 }
 
 .stage-progress-bar {
@@ -270,10 +399,23 @@
 
 .section-block-title {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
   margin-bottom: 6px;
-  padding: 0 2px;
+  padding: 4px 2px;
+}
+
+.section-toggle {
+  font-size: 14px;
+  color: #A8A29E;
+  transform: rotate(0deg);
+  transition: transform 0.2s;
+  line-height: 1;
+  width: 12px;
+}
+
+.section-toggle.expanded {
+  transform: rotate(90deg);
 }
 
 .section-block-icon {
@@ -287,9 +429,92 @@
   color: #44403C;
 }
 
+.section-block-count {
+  font-size: 10px;
+  font-weight: 600;
+  color: #C2410C;
+  background: #FED7AA;
+  padding: 0 6px;
+  border-radius: 8px;
+  min-width: 16px;
+  text-align: center;
+}
+
 .section-block-hint {
   font-size: 10px;
   color: #A8A29E;
+}
+
+/* === 子阶段 === */
+.sub-group {
+  padding: 8px 0;
+  border-bottom: 0.5px solid #F5F0E8;
+}
+
+.sub-group:last-child {
+  border-bottom: none;
+}
+
+.sub-group-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0 4px;
+}
+
+.sub-group-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.sub-group-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #292524;
+  flex: 1;
+}
+
+.sub-group-status {
+  font-size: 9px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: #F2EEE8;
+  color: #A8A29E;
+}
+
+.sub-group-status.in_progress {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.sub-group-status.completed {
+  background: #DCFCE7;
+  color: #166534;
+}
+
+/* === 只读参考项 === */
+.ref-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 10px;
+}
+
+.ref-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #D1D5DB;
+  margin-top: 7px;
+  flex-shrink: 0;
+}
+
+.ref-text {
+  font-size: 12px;
+  color: #A8A29E;
+  line-height: 1.4;
+  flex: 1;
 }
 
 /* === 空状态 === */
