@@ -1,5 +1,6 @@
 var stagesData = require('../../data/stages.js');
 var todoStore = require('../../data/todoStore.js');
+var subStageDetails = require('../../data/subStageDetails.js');
 
 Page({
   data: {
@@ -66,6 +67,74 @@ Page({
         that.loadTodoMini();
       }
     }, 1000);
+    // V1.10 为已进行中但尚未生成系统待办的子阶段补生成（迁移历史数据）
+    this._backfillSystemTodos();
+  },
+
+  // V1.10 历史数据迁移：为所有 in_progress 子阶段补生成系统待办
+  // 仅对本地尚无系统待办的子阶段生成，generate 内部按 title 去重，幂等安全
+  _backfillSystemTodos: function() {
+    var subStageStatus = this.data.subStageStatus;
+    if (!subStageStatus) return;
+    var stages = stagesData.getStages(this.data.decorationType || 'rough');
+
+    // 收集所有 in_progress 子阶段
+    var toBackfill = [];
+    for (var si = 0; si < stages.length; si++) {
+      var stage = stages[si];
+      var subs = stage.sub_stages || [];
+      for (var sj = 0; sj < subs.length; sj++) {
+        var sub = subs[sj];
+        if (subStageStatus[sub.id] === 'in_progress') {
+          var details = subStageDetails[sub.id];
+          if (details && (details.what_to_do.length > 0 || details.next_prepare.length > 0)) {
+            toBackfill.push({
+              stage_id: stage.id,
+              stage_name: stage.name,
+              sub_id: sub.id,
+              sub_name: sub.name,
+              details: details
+            });
+          }
+        }
+      }
+    }
+
+    if (toBackfill.length === 0) return;
+
+    // 检查本地待办，找出哪些子阶段还没有系统待办
+    var localTodos = todoStore.getLocalTodos();
+    var existingSubIds = {};
+    localTodos.forEach(function(t) {
+      if (t.type === 'system' && t.sub_stage_id) {
+        existingSubIds[t.sub_stage_id] = true;
+      }
+    });
+
+    var needGenerate = toBackfill.filter(function(item) {
+      return !existingSubIds[item.sub_id];
+    });
+
+    if (needGenerate.length === 0) return;
+
+    var that = this;
+    var pending = needGenerate.length;
+    needGenerate.forEach(function(item) {
+      todoStore.generateSystemTodos({
+        stage_id: item.stage_id,
+        sub_stage_id: item.sub_id,
+        stage_name: item.stage_name,
+        sub_stage_name: item.sub_name,
+        what_to_do: item.details.what_to_do,
+        next_prepare: item.details.next_prepare
+      }, function(res) {
+        pending--;
+        // 全部生成完后刷新 mini 列表
+        if (pending <= 0 && !that._isUnloaded) {
+          that.loadTodoMini();
+        }
+      });
+    });
   },
 
   onUnload: function() {
