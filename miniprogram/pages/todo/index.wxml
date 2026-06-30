@@ -66,12 +66,13 @@
           </view>
 
           <!-- 我要准备（可折叠） -->
-          <view class="section-block" wx:if="{{sg.prepTodos.length > 0 || sg.prepRef.length > 0}}">
+          <view class="section-block" wx:if="{{sg.prepTodos.length > 0 || sg.prepVirtual.length > 0 || sg.prepRef.length > 0}}">
             <view class="section-block-title" data-key="{{sg.subId}}_prepares" bindtap="toggleSection">
               <text class="section-toggle {{collapsedSections[sg.subId + '_prepares'] ? '' : 'expanded'}}">›</text>
               <text class="section-block-icon">🛒</text>
               <text class="section-block-text">我要准备</text>
               <text class="section-block-count" wx:if="{{sg.prepTodos.length > 0}}">{{sg.prepTodos.length}}</text>
+              <text class="section-block-hint" wx:elif="{{sg.prepVirtual.length > 0}}">{{sg.prepVirtDone}}/{{sg.prepVirtTotal}}</text>
               <text class="section-block-hint" wx:else>{{sg.prepRef.length}}项参考</text>
             </view>
             <view class="section-block-content" wx:if="{{!collapsedSections[sg.subId + '_prepares']}}">
@@ -96,21 +97,33 @@
                 </view>
                 <text class="todo-arrow">›</text>
               </view>
-              <!-- 只读参考（未开始/已完成子阶段） -->
-              <view class="ref-item" wx:for="{{sg.prepRef}}" wx:for-item="ref" wx:key="*this">
+              <!-- 虚拟可勾选（未开始子阶段，本地勾选不落库） -->
+              <view class="todo-item virtual {{item.checked ? 'done' : ''}}" wx:for="{{sg.prepVirtual}}" wx:for-item="item" wx:key="checkKey"
+                    data-check-key="{{item.checkKey}}" bindtap="toggleRefDone">
+                <view class="todo-check {{item.checked ? 'done' : ''}}"><text wx:if="{{item.checked}}">✓</text></view>
+                <view class="todo-main">
+                  <view class="todo-title-row">
+                    <text class="todo-title {{item.checked ? 'done' : ''}}">{{item.text}}</text>
+                    <view class="virtual-tag">未开始</view>
+                  </view>
+                </view>
+              </view>
+              <!-- 只读参考（已完成子阶段） -->
+              <view class="ref-item" wx:for="{{sg.prepRef}}" wx:for-item="ref" wx:key="index">
                 <view class="ref-dot"></view>
-                <text class="ref-text">{{ref}}</text>
+                <text class="ref-text">{{ref.text}}</text>
               </view>
             </view>
           </view>
 
           <!-- 施工进度（可折叠） -->
-          <view class="section-block" wx:if="{{sg.constTodos.length > 0 || sg.constRef.length > 0}}">
+          <view class="section-block" wx:if="{{sg.constTodos.length > 0 || sg.constVirtual.length > 0 || sg.constRef.length > 0}}">
             <view class="section-block-title" data-key="{{sg.subId}}_constructions" bindtap="toggleSection">
               <text class="section-toggle {{collapsedSections[sg.subId + '_constructions'] ? '' : 'expanded'}}">›</text>
               <text class="section-block-icon">🔧</text>
               <text class="section-block-text">施工进度</text>
               <text class="section-block-count" wx:if="{{sg.constTodos.length > 0}}">{{sg.constTodos.length}}</text>
+              <text class="section-block-hint" wx:elif="{{sg.constVirtual.length > 0}}">{{sg.constVirtDone}}/{{sg.constVirtTotal}}</text>
               <text class="section-block-hint" wx:else>{{sg.constRef.length}}项参考</text>
             </view>
             <view class="section-block-content" wx:if="{{!collapsedSections[sg.subId + '_constructions']}}">
@@ -133,9 +146,21 @@
                 </view>
                 <text class="todo-arrow">›</text>
               </view>
-              <view class="ref-item" wx:for="{{sg.constRef}}" wx:for-item="ref" wx:key="*this">
+              <!-- 虚拟可勾选（未开始子阶段，本地勾选不落库） -->
+              <view class="todo-item virtual {{item.checked ? 'done' : ''}}" wx:for="{{sg.constVirtual}}" wx:for-item="item" wx:key="checkKey"
+                    data-check-key="{{item.checkKey}}" bindtap="toggleRefDone">
+                <view class="todo-check {{item.checked ? 'done' : ''}}"><text wx:if="{{item.checked}}">✓</text></view>
+                <view class="todo-main">
+                  <view class="todo-title-row">
+                    <text class="todo-title {{item.checked ? 'done' : ''}}">{{item.text}}</text>
+                    <view class="virtual-tag">未开始</view>
+                  </view>
+                </view>
+              </view>
+              <!-- 只读参考（已完成子阶段） -->
+              <view class="ref-item" wx:for="{{sg.constRef}}" wx:for-item="ref" wx:key="index">
                 <view class="ref-dot"></view>
-                <text class="ref-text">{{ref}}</text>
+                <text class="ref-text">{{ref.text}}</text>
               </view>
             </view>
           </view>

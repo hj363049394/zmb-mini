@@ -17,6 +17,8 @@ Page({
     collapsedStages: {},
     // 分区折叠状态：{ stageId_prepares: bool, stageId_constructions: bool }
     collapsedSections: {},
+    // 方案C：未开始子阶段待办的本地勾选状态 { 'sub_xxx_what_to_do_0': true }
+    todoCheckStatus: {},
     // 统计
     totalCount: 0,
     doneCount: 0,
@@ -46,6 +48,8 @@ Page({
   },
 
   onShow: function() {
+    // 方案C：加载未开始子阶段待办的本地勾选状态
+    this.setData({ todoCheckStatus: wx.getStorageSync('todoCheckStatus') || {} });
     this.loadTodos();
   },
 
@@ -139,28 +143,52 @@ Page({
 
         var isInProgress = status === 'in_progress';
         var isCompleted = status === 'completed';
+        var isPending = status === 'pending';
+        var checkStatus = that.data.todoCheckStatus || {};
 
-        // 我要准备：进行中=可勾选待办；其他=只读参考
+        // 我要准备：进行中=可勾选待办；未开始=虚拟可勾选；已完成=只读参考
         var prepTodos = isInProgress ? sortTodos(todoIndex[sub.id + '|next_prepare'] || []) : [];
-        var prepRef = (!isInProgress && details.next_prepare.length > 0) ? details.next_prepare : [];
+        var prepVirtual = (isPending && details.next_prepare.length > 0)
+          ? details.next_prepare.map(function(text, idx) {
+              var key = sub.id + '_next_prepare_' + idx;
+              return { text: text, checkKey: key, checked: !!checkStatus[key] };
+            })
+          : [];
+        var prepRef = (isCompleted && details.next_prepare.length > 0)
+          ? details.next_prepare.map(function(text) { return { text: text }; })
+          : [];
         // 自定义待办（仅进行中子阶段有）
         var customTodos = isInProgress ? sortTodos((all.filter(function(t) {
           return t.type === 'custom' && t.sub_stage_id === sub.id;
         })) || []) : [];
 
-        // 施工进度：进行中=可勾选待办；其他=只读参考
+        // 施工进度：进行中=可勾选待办；未开始=虚拟可勾选；已完成=只读参考
         var constTodos = isInProgress ? sortTodos(todoIndex[sub.id + '|what_to_do'] || []) : [];
-        var constRef = (!isInProgress && details.what_to_do.length > 0) ? details.what_to_do : [];
+        var constVirtual = (isPending && details.what_to_do.length > 0)
+          ? details.what_to_do.map(function(text, idx) {
+              var key = sub.id + '_what_to_do_' + idx;
+              return { text: text, checkKey: key, checked: !!checkStatus[key] };
+            })
+          : [];
+        var constRef = (isCompleted && details.what_to_do.length > 0)
+          ? details.what_to_do.map(function(text) { return { text: text }; })
+          : [];
 
-        if (prepTodos.length === 0 && prepRef.length === 0 && constTodos.length === 0 && constRef.length === 0 && customTodos.length === 0) return;
+        if (prepTodos.length === 0 && prepRef.length === 0 && prepVirtual.length === 0
+            && constTodos.length === 0 && constRef.length === 0 && constVirtual.length === 0
+            && customTodos.length === 0) return;
 
-        // 统计
+        // 统计（仅进行中真实待办纳入，虚拟待办不纳入顶部统计）
         var subTotal = prepTodos.length + constTodos.length + customTodos.length;
         var subDone = prepTodos.filter(function(t){return t.status==='done';}).length
           + constTodos.filter(function(t){return t.status==='done';}).length
           + customTodos.filter(function(t){return t.status==='done';}).length;
         totalAll += subTotal;
         doneAll += subDone;
+
+        // 虚拟待办本地勾选进度（仅展示用，不影响进度环）
+        var prepVirtDone = prepVirtual.filter(function(v){return v.checked;}).length;
+        var constVirtDone = constVirtual.filter(function(v){return v.checked;}).length;
 
         subGroups.push({
           key: stage.id + '_' + sub.id,
@@ -171,12 +199,19 @@ Page({
           statusText: isInProgress ? '进行中' : (isCompleted ? '已完成' : '未开始'),
           isInProgress: isInProgress,
           isCompleted: isCompleted,
+          isPending: isPending,
           prepTodos: prepTodos.concat(customTodos),
+          prepVirtual: prepVirtual,
           prepRef: prepRef,
           constTodos: constTodos,
+          constVirtual: constVirtual,
           constRef: constRef,
           subTotal: subTotal,
-          subDone: subDone
+          subDone: subDone,
+          prepVirtDone: prepVirtDone,
+          prepVirtTotal: prepVirtual.length,
+          constVirtDone: constVirtDone,
+          constVirtTotal: constVirtual.length
         });
       });
 
@@ -199,14 +234,20 @@ Page({
     var doneRate = totalAll > 0 ? Math.round(doneAll / totalAll * 100) : 0;
 
     // 初始化折叠状态：进行中阶段默认展开，其他折叠
+    // 保留用户已手动操作的折叠状态，仅对新出现的 stage/sub 初始化
+    var existingStages = this.data.collapsedStages || {};
+    var existingSections = this.data.collapsedSections || {};
     var collapsedStages = {};
     var collapsedSections = {};
     groups.forEach(function(g) {
-      collapsedStages[g.stage_id] = !g.hasInProgress;
+      collapsedStages[g.stage_id] = (g.stage_id in existingStages)
+        ? existingStages[g.stage_id]
+        : !g.hasInProgress;
       g.subGroups.forEach(function(sg) {
-        // 进行中子阶段的分区默认展开
-        collapsedSections[sg.subId + '_prepares'] = !sg.isInProgress;
-        collapsedSections[sg.subId + '_constructions'] = !sg.isInProgress;
+        var prepKey = sg.subId + '_prepares';
+        var constKey = sg.subId + '_constructions';
+        collapsedSections[prepKey] = (prepKey in existingSections) ? existingSections[prepKey] : !sg.isInProgress;
+        collapsedSections[constKey] = (constKey in existingSections) ? existingSections[constKey] : !sg.isInProgress;
       });
     });
 
@@ -254,6 +295,17 @@ Page({
     todoStore.updateTodo(id, { status: newStatus }, function() {
       if (!that._isUnloaded) that.loadTodos();
     });
+  },
+
+  // 方案C：切换未开始子阶段虚拟待办的本地勾选状态（不落库）
+  toggleRefDone: function(e) {
+    var key = e.currentTarget.dataset.checkKey;
+    if (!key) return;
+    var checkStatus = this.data.todoCheckStatus || {};
+    checkStatus[key] = !checkStatus[key];
+    wx.setStorageSync('todoCheckStatus', checkStatus);
+    this.setData({ todoCheckStatus: checkStatus });
+    this._renderList();
   },
 
   // 长按 → 操作菜单

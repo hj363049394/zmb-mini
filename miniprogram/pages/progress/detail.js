@@ -308,6 +308,7 @@ Page({
     var nextPrepare = details.next_prepare || [];
     if (whatToDo.length === 0 && nextPrepare.length === 0) return;
     var subStage = this.data.subStage || {};
+    var that = this;
     todoStore.generateSystemTodos({
       stage_id: this.data.stageId || '',
       sub_stage_id: this.data.subId || '',
@@ -316,10 +317,48 @@ Page({
       what_to_do: whatToDo,
       next_prepare: nextPrepare
     }, function(res) {
-      if (res && res.ok && res.created > 0) {
-        console.log('已生成 ' + res.created + ' 条系统待办');
+      if (res && res.ok) {
+        console.log('已生成 ' + (res.created || 0) + ' 条系统待办');
+        // 方案C：同步本地勾选状态到 todos 集合
+        that._syncLocalCheckToTodos(whatToDo, nextPrepare);
       }
     });
+  },
+
+  // 方案C：子阶段转进行中时，把本地勾选状态同步到 todos 集合
+  _syncLocalCheckToTodos: function(whatToDo, nextPrepare) {
+    var subId = this.data.subId;
+    var checkStatus = wx.getStorageSync('todoCheckStatus') || {};
+    var titlesToSync = [];
+
+    whatToDo.forEach(function(title, idx) {
+      if (checkStatus[subId + '_what_to_do_' + idx]) titlesToSync.push(title);
+    });
+    nextPrepare.forEach(function(title, idx) {
+      if (checkStatus[subId + '_next_prepare_' + idx]) titlesToSync.push(title);
+    });
+
+    if (titlesToSync.length === 0) return;
+
+    // 找到对应的系统待办，标记为 done
+    var allTodos = todoStore.getLocalTodos();
+    titlesToSync.forEach(function(title) {
+      for (var i = 0; i < allTodos.length; i++) {
+        var t = allTodos[i];
+        if (t.sub_stage_id === subId && t.type === 'system' && t.title === title && t.status !== 'done') {
+          todoStore.updateTodo(t.id || t._id, { status: 'done' }, function() {});
+          break;
+        }
+      }
+    });
+
+    // 清理本地勾选状态（已同步到 todos 集合）
+    Object.keys(checkStatus).forEach(function(key) {
+      if (key.indexOf(subId + '_') === 0) {
+        delete checkStatus[key];
+      }
+    });
+    wx.setStorageSync('todoCheckStatus', checkStatus);
   },
 
   // 自动把前期准备（stage_1）的所有 pending 子阶段标记为已完成

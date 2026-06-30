@@ -517,6 +517,38 @@
   flex: 1;
 }
 
+/* === 虚拟待办（未开始子阶段，本地勾选不落库） === */
+.todo-item.virtual {
+  background: #F9F7F4;
+  border: 1px dashed #D6D3D1;
+  box-shadow: none;
+}
+
+.todo-item.virtual:active {
+  background: #F5F0E8;
+}
+
+.todo-item.virtual .todo-check {
+  border-style: dashed;
+  border-color: #A8A29E;
+}
+
+.todo-item.virtual .todo-check.done {
+  border-style: solid;
+  background: #A8A29E;
+  border-color: #A8A29E;
+}
+
+.virtual-tag {
+  font-size: 9px;
+  font-weight: 600;
+  color: #A8A29E;
+  background: #F2EEE8;
+  padding: 1px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
 /* === 空状态 === */
 .empty {
   display: flex;
