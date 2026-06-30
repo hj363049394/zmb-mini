@@ -12,14 +12,22 @@
     <text class="summary-rate">完成率 {{doneRate}}%</text>
   </view>
 
-  <!-- 待办列表（分组） -->
-  <view class="todo-list" wx:if="{{groupedList.length > 0}}">
-    <view class="todo-group" wx:for="{{groupedList}}" wx:for-item="group" wx:key="key">
-      <view class="group-header">
-        <text class="group-title">{{group.title}}</text>
-        <text class="group-count">{{group.items.length}}</text>
+  <!-- 待办列表（按阶段分组） -->
+  <view class="todo-list" wx:if="{{stageGroups.length > 0}}">
+    <view class="stage-group" wx:for="{{stageGroups}}" wx:for-item="group" wx:key="key">
+      <!-- 阶段头 -->
+      <view class="stage-header">
+        <view class="stage-header-left">
+          <text class="stage-name">{{group.stage_name}}</text>
+          <view class="stage-progress-badge" wx:if="{{group.totalCount > 0}}">{{group.doneCount}}/{{group.totalCount}}</view>
+        </view>
+        <view class="stage-progress-bar" wx:if="{{group.totalCount > 0}}">
+          <view class="stage-progress-fill" style="width: {{group.totalCount > 0 ? (group.doneCount / group.totalCount * 100) : 0}}%;"></view>
+        </view>
       </view>
-      <view class="todo-item {{item.status}}" wx:for="{{group.items}}" wx:for-item="item" wx:key="id"
+
+      <!-- 当前要做（待办，可勾选） -->
+      <view class="todo-item {{item.status}}" wx:for="{{group.todos}}" wx:for-item="item" wx:key="id"
             data-id="{{item.id}}" data-status="{{item.status}}"
             bindtap="toggleDone" bindlongpress="onLongPress">
         <view class="todo-check {{item.status}}">
@@ -30,22 +38,38 @@
             <text class="todo-title {{item.status === 'done' ? 'done' : ''}}">{{item.title}}</text>
             <view class="todo-pin" wx:if="{{item.priority === 1}}">置顶</view>
           </view>
-          <view class="todo-meta" wx:if="{{item.content || item.deadlineText || item.stageName}}">
+          <view class="todo-meta" wx:if="{{item.content || item.deadlineText || item.sub_stage_name}}">
             <text class="todo-content" wx:if="{{item.content}}">{{item.content}}</text>
             <view class="todo-tags">
-              <view class="todo-tag type-{{item.type}}" wx:if="{{item.type}}">{{item.type === 'system' ? '系统' : '自定义'}}</view>
-              <view class="todo-tag stage" wx:if="{{item.stageName}}">{{item.stageName}}</view>
+              <view class="todo-tag cat-{{item.category}}" wx:if="{{item.type === 'system'}}">{{item.category === 'what_to_do' ? '当前要做' : (item.category === 'next_prepare' ? '下一步准备' : '系统')}}</view>
+              <view class="todo-tag type-custom" wx:if="{{item.type === 'custom'}}">自定义</view>
+              <view class="todo-tag sub-stage" wx:if="{{item.sub_stage_name}}">{{item.sub_stage_name}}</view>
               <view class="todo-tag deadline {{item.urgent ? 'urgent' : ''}}" wx:if="{{item.deadlineText}}">{{item.deadlineText}}</view>
             </view>
           </view>
         </view>
         <text class="todo-arrow">›</text>
       </view>
+
+      <!-- 下一步准备（只读参考，从进行中子阶段动态读取） -->
+      <view class="prepare-section" wx:if="{{group.prepares.length > 0}}">
+        <view class="prepare-section-title">
+          <text class="prepare-title-text">下一步准备</text>
+          <text class="prepare-title-hint">为下个阶段提前备料/预约</text>
+        </view>
+        <view class="prepare-item" wx:for="{{group.prepares}}" wx:for-item="prep" wx:key="key">
+          <view class="prepare-dot"></view>
+          <view class="prepare-body">
+            <text class="prepare-text">{{prep.title}}</text>
+            <text class="prepare-sub" wx:if="{{prep.sub_stage_name}}">来自：{{prep.sub_stage_name}}</text>
+          </view>
+        </view>
+      </view>
     </view>
   </view>
 
   <!-- 空状态 -->
-  <view class="empty" wx:if="{{groupedList.length === 0}}">
+  <view class="empty" wx:if="{{stageGroups.length === 0}}">
     <text class="empty-icon">📝</text>
     <text class="empty-text">{{currentFilter === 'all' ? '还没有待办事项' : '该阶段暂无待办'}}</text>
     <text class="empty-hint">点击右下角按钮添加待办</text>

@@ -300,12 +300,12 @@ Page({
   },
 
   // V1.10 子阶段开始时自动生成系统待办
+  // 只生成 what_to_do（当下要做的事），next_prepare 在二级待办页动态展示
   _generateSystemTodos: function() {
     var details = this.data.details;
     if (!details) return;
     var whatToDo = details.what_to_do || [];
-    var nextPrepare = details.next_prepare || [];
-    if (whatToDo.length === 0 && nextPrepare.length === 0) return;
+    if (whatToDo.length === 0) return;
     var subStage = this.data.subStage || {};
     todoStore.generateSystemTodos({
       stage_id: this.data.stageId || '',
@@ -313,7 +313,7 @@ Page({
       stage_name: this.data.stageName || '',
       sub_stage_name: subStage.name || '',
       what_to_do: whatToDo,
-      next_prepare: nextPrepare
+      next_prepare: []
     }, function(res) {
       if (res && res.ok && res.created > 0) {
         console.log('已生成 ' + res.created + ' 条系统待办');

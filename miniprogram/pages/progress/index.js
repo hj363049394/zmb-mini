@@ -72,7 +72,8 @@ Page({
   },
 
   // V1.10 历史数据迁移：为所有 in_progress 子阶段补生成系统待办
-  // 仅对本地尚无系统待办的子阶段生成，generate 内部按 title 去重，幂等安全
+  // 只生成 what_to_do（当下要做的事），next_prepare 留在详情页展示
+  // generate 内部按 title 去重，幂等安全
   _backfillSystemTodos: function() {
     var subStageStatus = this.data.subStageStatus;
     if (!subStageStatus) return;
@@ -87,7 +88,7 @@ Page({
         var sub = subs[sj];
         if (subStageStatus[sub.id] === 'in_progress') {
           var details = subStageDetails[sub.id];
-          if (details && (details.what_to_do.length > 0 || details.next_prepare.length > 0)) {
+          if (details && details.what_to_do.length > 0) {
             toBackfill.push({
               stage_id: stage.id,
               stage_name: stage.name,
@@ -126,7 +127,7 @@ Page({
         stage_name: item.stage_name,
         sub_stage_name: item.sub_name,
         what_to_do: item.details.what_to_do,
-        next_prepare: item.details.next_prepare
+        next_prepare: []   // mini 待办不生成 next_prepare，仅在二级页展示
       }, function(res) {
         pending--;
         // 全部生成完后刷新 mini 列表

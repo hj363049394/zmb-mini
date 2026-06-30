@@ -49,33 +49,65 @@
   font-weight: 700;
 }
 
-/* === 待办列表 === */
+/* === 待办列表（按阶段分组） === */
 .todo-list {
   padding: 0 16px;
 }
 
-.todo-group {
-  margin-bottom: 8px;
+.stage-group {
+  margin-bottom: 16px;
+  background: #FFFDF9;
+  border-radius: 14px;
+  padding: 14px 14px 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.03);
 }
 
-.group-header {
+/* 阶段头 */
+.stage-header {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 12px 4px 8px;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 6px;
+  border-bottom: 0.5px solid #F2EEE8;
 }
 
-.group-title {
-  font-size: 13px;
+.stage-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.stage-name {
+  font-size: 14px;
   font-weight: 700;
   color: #292524;
-  letter-spacing: 0.2px;
+  letter-spacing: -0.2px;
 }
 
-.group-count {
-  font-size: 11px;
-  color: #A8A29E;
-  font-weight: 500;
+.stage-progress-badge {
+  font-size: 10px;
+  font-weight: 600;
+  color: #C2410C;
+  background: #FED7AA;
+  padding: 1px 7px;
+  border-radius: 10px;
+}
+
+.stage-progress-bar {
+  flex: 1;
+  height: 4px;
+  background: #F2EEE8;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.stage-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #C2410C, #EA580C);
+  border-radius: 2px;
+  transition: width 0.3s;
 }
 
 /* 待办项卡片 */
@@ -185,16 +217,23 @@
   line-height: 1.6;
 }
 
-.todo-tag.type-system {
-  background: #F2EEE8;
-  color: #78716C;
+.todo-tag.cat-what_to_do {
+  background: #FED7AA;
+  color: #9A3412;
 }
 
+.todo-tag.cat-next_prepare {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.todo-tag.cat-custom,
 .todo-tag.type-custom {
   background: #FFF7ED;
   color: #C2410C;
 }
 
+.todo-tag.sub-stage,
 .todo-tag.stage {
   background: #ECFCCB;
   color: #3F6212;
@@ -216,6 +255,68 @@
   flex-shrink: 0;
   line-height: 1;
   margin-top: 2px;
+}
+
+/* === 下一步准备（只读参考） === */
+.prepare-section {
+  margin-top: 10px;
+  padding: 10px 10px 6px;
+  background: #FFFBEB;
+  border-radius: 10px;
+  border-left: 3px solid #FCD34D;
+}
+
+.prepare-section-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.prepare-title-text {
+  font-size: 12px;
+  font-weight: 700;
+  color: #92400E;
+}
+
+.prepare-title-hint {
+  font-size: 10px;
+  color: #B45309;
+  opacity: 0.8;
+}
+
+.prepare-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.prepare-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #F59E0B;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+.prepare-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.prepare-text {
+  font-size: 12px;
+  color: #78716C;
+  line-height: 1.4;
+}
+
+.prepare-sub {
+  font-size: 10px;
+  color: #A8A29E;
 }
 
 /* === 空状态 === */
