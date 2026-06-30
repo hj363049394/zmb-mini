@@ -257,64 +257,37 @@
   margin-top: 2px;
 }
 
-/* === 下一步准备（只读参考） === */
-.prepare-section {
-  margin-top: 10px;
-  padding: 10px 10px 6px;
-  background: #FFFBEB;
-  border-radius: 10px;
-  border-left: 3px solid #FCD34D;
+/* === 分区（我要准备 / 施工进度） === */
+.section-block {
+  margin-top: 8px;
 }
 
-.prepare-section-title {
+.section-block + .section-block {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 0.5px dashed #E7E1D8;
+}
+
+.section-block-title {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding: 0 2px;
 }
 
-.prepare-title-text {
+.section-block-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.section-block-text {
   font-size: 12px;
   font-weight: 700;
-  color: #92400E;
+  color: #44403C;
 }
 
-.prepare-title-hint {
-  font-size: 10px;
-  color: #B45309;
-  opacity: 0.8;
-}
-
-.prepare-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 6px 0;
-}
-
-.prepare-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #F59E0B;
-  margin-top: 6px;
-  flex-shrink: 0;
-}
-
-.prepare-body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.prepare-text {
-  font-size: 12px;
-  color: #78716C;
-  line-height: 1.4;
-}
-
-.prepare-sub {
+.section-block-hint {
   font-size: 10px;
   color: #A8A29E;
 }

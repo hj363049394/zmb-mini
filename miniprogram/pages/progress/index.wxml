@@ -70,7 +70,7 @@
         <text class="plan-card-name">{{item.subName}}</text>
         <view class="plan-card-status">
           <view class="plan-pulse-dot"></view>
-          <text class="plan-card-status-text">施工中 · 待办 {{item.todoDone}}/{{item.todoTotal}}{{item.percent > 0 ? '（' + item.percent + '%）' : ''}}</text>
+          <text class="plan-card-status-text">施工中 · 整体{{item.percent}}%{{item.prepTotal > 0 ? ' · 准备' + item.prepDone + '/' + item.prepTotal : ''}}</text>
         </view>
       </view>
       <text class="plan-card-arrow">›</text>
@@ -91,7 +91,7 @@
           <text wx:if="{{item.status === 'done'}}">✓</text>
         </view>
         <text class="todo-mini-title {{item.status === 'done' ? 'done' : ''}}">{{item.title}}</text>
-        <view class="todo-mini-tag {{item.type}}">{{item.type === 'system' ? '系统' : '自定义'}}</view>
+        <view class="todo-mini-tag {{item.category}}">{{item.category === 'next_prepare' ? '准备' : (item.category === 'what_to_do' ? '施工' : '自定义')}}</view>
         <text wx:if="{{item.deadlineText}}" class="todo-mini-deadline {{item.urgent ? 'urgent' : ''}}">{{item.deadlineText}}</text>
       </view>
     </block>

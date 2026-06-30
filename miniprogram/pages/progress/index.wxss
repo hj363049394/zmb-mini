@@ -792,6 +792,16 @@
   color: #78716C;
 }
 
+.todo-mini-tag.next_prepare {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.todo-mini-tag.what_to_do {
+  background: #FED7AA;
+  color: #9A3412;
+}
+
 .todo-mini-tag.custom {
   background: #FFF7ED;
   color: #C2410C;

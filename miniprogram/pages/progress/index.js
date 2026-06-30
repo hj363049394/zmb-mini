@@ -72,8 +72,8 @@ Page({
   },
 
   // V1.10 历史数据迁移：为所有 in_progress 子阶段补生成系统待办
-  // 只生成 what_to_do（当下要做的事），next_prepare 留在详情页展示
-  // generate 内部按 title 去重，幂等安全
+  // 同时生成两类：what_to_do（施工进度，师傅做）+ next_prepare（我的准备，业主做）
+  // 按 category 分别检查是否缺失，缺啥补啥，generate 内部按 title 去重，幂等安全
   _backfillSystemTodos: function() {
     var subStageStatus = this.data.subStageStatus;
     if (!subStageStatus) return;
@@ -88,7 +88,7 @@ Page({
         var sub = subs[sj];
         if (subStageStatus[sub.id] === 'in_progress') {
           var details = subStageDetails[sub.id];
-          if (details && details.what_to_do.length > 0) {
+          if (details && (details.what_to_do.length > 0 || details.next_prepare.length > 0)) {
             toBackfill.push({
               stage_id: stage.id,
               stage_name: stage.name,
@@ -103,34 +103,44 @@ Page({
 
     if (toBackfill.length === 0) return;
 
-    // 检查本地待办，找出哪些子阶段还没有系统待办
+    // 检查本地待办，按 (sub_stage_id + category) 维度找出缺失项
     var localTodos = todoStore.getLocalTodos();
-    var existingSubIds = {};
+    var existingMap = {};  // key: subId + '|' + category
     localTodos.forEach(function(t) {
-      if (t.type === 'system' && t.sub_stage_id) {
-        existingSubIds[t.sub_stage_id] = true;
+      if (t.type === 'system' && t.sub_stage_id && t.category) {
+        existingMap[t.sub_stage_id + '|' + t.category] = true;
       }
     });
 
-    var needGenerate = toBackfill.filter(function(item) {
-      return !existingSubIds[item.sub_id];
+    var that = this;
+    var tasks = [];  // 待生成的子任务
+    toBackfill.forEach(function(item) {
+      var hasWhatToDo = existingMap[item.sub_id + '|what_to_do'];
+      var hasNextPrepare = existingMap[item.sub_id + '|next_prepare'];
+      if (!hasWhatToDo || !hasNextPrepare) {
+        tasks.push({
+          item: item,
+          needWhatToDo: !hasWhatToDo,
+          needNextPrepare: !hasNextPrepare
+        });
+      }
     });
 
-    if (needGenerate.length === 0) return;
+    if (tasks.length === 0) return;
 
-    var that = this;
-    var pending = needGenerate.length;
-    needGenerate.forEach(function(item) {
+    var pending = tasks.length;
+    tasks.forEach(function(task) {
+      var item = task.item;
+      // 只传缺失的那一类，generate 会按 title 去重，已有的不会重复生成
       todoStore.generateSystemTodos({
         stage_id: item.stage_id,
         sub_stage_id: item.sub_id,
         stage_name: item.stage_name,
         sub_stage_name: item.sub_name,
-        what_to_do: item.details.what_to_do,
-        next_prepare: []   // mini 待办不生成 next_prepare，仅在二级页展示
+        what_to_do: task.needWhatToDo ? item.details.what_to_do : [],
+        next_prepare: task.needNextPrepare ? item.details.next_prepare : []
       }, function(res) {
         pending--;
-        // 全部生成完后刷新 mini 列表
         if (pending <= 0 && !that._isUnloaded) {
           that.loadTodoMini();
         }
@@ -352,17 +362,24 @@ Page({
 
   // V1.10 构建进行中子阶段卡片数据（最多3个）
   // V1.10 构建"计划中"进行中子阶段卡片
-  // percent = 该子阶段的待办完成率（已勾选 done 的系统待办数 / 该子阶段系统待办总数）
-  // 这样用户在待办清单勾选时，进度环和百分比会实时更新
+  // percent = 该子阶段全部系统待办(what_to_do+next_prepare)的综合完成率
+  // 同时统计业主准备(next_prepare)的完成数，用于卡片文案
   _buildInProgressSubStages: function(stages, subStageStatus) {
     // 读取本地待办，按 sub_stage_id 分组统计
     var todos = todoStore.getLocalTodos();
     var todoBySub = {};
     todos.forEach(function(t) {
       if (t.type === 'system' && t.sub_stage_id) {
-        if (!todoBySub[t.sub_stage_id]) todoBySub[t.sub_stage_id] = { done: 0, total: 0 };
+        if (!todoBySub[t.sub_stage_id]) {
+          todoBySub[t.sub_stage_id] = { done: 0, total: 0, prepDone: 0, prepTotal: 0 };
+        }
         todoBySub[t.sub_stage_id].total++;
         if (t.status === 'done') todoBySub[t.sub_stage_id].done++;
+        // 单独统计 next_prepare（业主准备）完成情况
+        if (t.category === 'next_prepare') {
+          todoBySub[t.sub_stage_id].prepTotal++;
+          if (t.status === 'done') todoBySub[t.sub_stage_id].prepDone++;
+        }
       }
     });
 
@@ -379,9 +396,9 @@ Page({
       for (var sj = 0; sj < subs.length; sj++) {
         var sub = subs[sj];
         if (subStageStatus[sub.id] === 'in_progress') {
-          // 该子阶段的待办完成率
-          var todoStat = todoBySub[sub.id] || { done: 0, total: 0 };
-          var subPercent = todoStat.total > 0 ? Math.round(todoStat.done / todoStat.total * 100) : 0;
+          var stat = todoBySub[sub.id] || { done: 0, total: 0, prepDone: 0, prepTotal: 0 };
+          // 综合完成率（what_to_do + next_prepare）
+          var subPercent = stat.total > 0 ? Math.round(stat.done / stat.total * 100) : 0;
           cards.push({
             key: stage.id + '_' + sub.id,
             stageId: stage.id,
@@ -391,10 +408,12 @@ Page({
             icon: sub.icon || stage.icon || '🔨',
             index: sj + 1,
             total: stageTotal,
-            stagePercent: stagePercent,   // 阶段完成度（用于"第X/N"展示）
-            percent: subPercent,          // 子阶段待办完成率（用于进度环和"已完成X%"）
-            todoDone: todoStat.done,
-            todoTotal: todoStat.total
+            stagePercent: stagePercent,
+            percent: subPercent,           // 综合完成率（进度环）
+            todoDone: stat.done,
+            todoTotal: stat.total,
+            prepDone: stat.prepDone,       // 业主准备完成数
+            prepTotal: stat.prepTotal      // 业主准备总数
           });
           if (cards.length >= 3) return cards;
         }
@@ -495,6 +514,7 @@ Page({
   // ============ V1.10 待办清单 ============
 
   // 加载待办轻量入口（最紧迫2-3条）+ 统计
+  // mini 只显示业主行动（next_prepare + 自定义待办），施工进度(what_to_do)不进 mini
   // 同时刷新"计划中"卡片的待办完成率（待办勾选会实时影响进度环）
   loadTodoMini: function() {
     var that = this;
@@ -503,13 +523,17 @@ Page({
       list = list || [];
       var doneCount = 0;
       list.forEach(function(t) { if (t.status === 'done') doneCount++; });
-      // 取最紧迫的未完成待办（已按 priority desc → deadline asc 排序）
-      var pending = list.filter(function(t) { return t.status !== 'done'; });
+      // mini 只显示业主要做的：next_prepare + custom，不含 what_to_do（师傅施工）
+      var ownerTodos = list.filter(function(t) {
+        return t.category !== 'what_to_do';
+      });
+      var pending = ownerTodos.filter(function(t) { return t.status !== 'done'; });
       var mini = pending.slice(0, 3).map(function(t) {
         return {
           id: t.id || t._id,
           title: t.title,
           type: t.type || 'custom',
+          category: t.category || 'custom',
           status: t.status,
           deadlineText: that._formatDeadline(t.deadline),
           urgent: that._isUrgent(t.deadline)

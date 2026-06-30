@@ -1,6 +1,5 @@
 var stagesData = require('../../data/stages.js');
 var todoStore = require('../../data/todoStore.js');
-var subStageDetails = require('../../data/subStageDetails.js');
 
 Page({
   data: {
@@ -10,7 +9,7 @@ Page({
     currentFilter: 'all',
     // 列表
     allTodos: [],
-    stageGroups: [],    // 按阶段分组：[{ stage_id, stage_name, todos:[], prepares:[], doneCount, totalCount }]
+    stageGroups: [],    // 按阶段分组：[{ stage_id, stage_name, prepares:[], constructions:[], doneCount, totalCount }]
     totalCount: 0,
     doneCount: 0,
     doneRate: 0,
@@ -36,38 +35,6 @@ Page({
       options.push({ id: stage.id, name: stage.name });
     });
     this.setData({ stageFilters: filters, stageOptions: options });
-    // 一次性清理：删除旧版生成的 next_prepare 系统待办（V1.10 调整后不再作为可勾选待办）
-    this._cleanupLegacyNextPrepareTodos();
-  },
-
-  // 清理旧版 next_prepare 系统待办（现在 next_prepare 改为只读参考展示）
-  _cleanupLegacyNextPrepareTodos: function() {
-    var local = todoStore.getLocalTodos();
-    var changed = false;
-    var remain = local.filter(function(t) {
-      if (t.type === 'system' && t.category === 'next_prepare') {
-        changed = true;
-        return false;
-      }
-      return true;
-    });
-    if (changed) {
-      wx.setStorageSync(todoStore.STORAGE_KEY, JSON.stringify(remain));
-      // 若云端可用，异步删除云端对应的 next_prepare 待办
-      var app = getApp();
-      if (app && app.globalData && app.globalData.openid && app.globalData.openid !== 'local_dev_user') {
-        var toDelete = local.filter(function(t) {
-          return t.type === 'system' && t.category === 'next_prepare' && t._id;
-        });
-        toDelete.forEach(function(t) {
-          app.callCloudFunction('todo', {
-            action: 'delete',
-            openid: app.globalData.openid,
-            id: t._id
-          }).catch(function() {});
-        });
-      }
-    }
   },
 
   onShow: function() {
@@ -85,14 +52,12 @@ Page({
     });
   },
 
-  // 按阶段分组渲染
+  // 按阶段分组渲染，每个阶段内分「我的准备」(next_prepare) + 「施工进度」(what_to_do) 两区
   _renderList: function() {
     var filter = this.data.currentFilter;
     var all = this.data.allTodos;
     var type = wx.getStorageSync('decoration_type') || 'rough';
     var stages = stagesData.getStages(type);
-    // 子阶段状态存储 key 与进度页一致：{type}_subStageStatus
-    var subStageStatus = wx.getStorageSync(type + '_subStageStatus') || {};
 
     var that = this;
     // 补充展示字段
@@ -113,37 +78,36 @@ Page({
       var stageTodos = enriched.filter(function(t) {
         return t.stage_id === stage.id;
       });
-      // 收集该阶段进行中子阶段的 next_prepare（动态从 subStageDetails 读取，只读参考）
-      var prepares = [];
-      (stage.sub_stages || []).forEach(function(sub) {
-        if (subStageStatus[sub.id] === 'in_progress') {
-          var details = subStageDetails[sub.id];
-          if (details && details.next_prepare && details.next_prepare.length > 0) {
-            details.next_prepare.forEach(function(item) {
-              prepares.push({
-                key: sub.id + '_' + item,
-                title: item,
-                sub_stage_name: sub.name
-              });
-            });
-          }
-        }
-      });
-
-      if (stageTodos.length === 0 && prepares.length === 0) return;
 
       // 阶段内排序：置顶 > 未完成 > 已完成
-      var pinned = [];
-      var pending = [];
-      var done = [];
-      stageTodos.forEach(function(t) {
-        if (t.status === 'done') done.push(t);
-        else if (t.priority === 1) pinned.push(t);
-        else pending.push(t);
-      });
-      var sortedTodos = pinned.concat(pending).concat(done);
+      function sortTodos(arr) {
+        var pinned = [];
+        var pending = [];
+        var done = [];
+        arr.forEach(function(t) {
+          if (t.status === 'done') done.push(t);
+          else if (t.priority === 1) pinned.push(t);
+          else pending.push(t);
+        });
+        return pinned.concat(pending).concat(done);
+      }
 
-      var stageDone = done.length;
+      // 分两类：我的准备（业主做） + 施工进度（师傅做）
+      var prepares = sortTodos(stageTodos.filter(function(t) {
+        return t.category === 'next_prepare';
+      }));
+      var constructions = sortTodos(stageTodos.filter(function(t) {
+        return t.category === 'what_to_do';
+      }));
+      // 自定义待办归入"我的准备"（业主自定义的事项）
+      var customs = sortTodos(stageTodos.filter(function(t) {
+        return t.type === 'custom';
+      }));
+      prepares = prepares.concat(customs);
+
+      if (prepares.length === 0 && constructions.length === 0) return;
+
+      var stageDone = stageTodos.filter(function(t) { return t.status === 'done'; }).length;
       var stageTotal = stageTodos.length;
       totalAll += stageTotal;
       doneAll += stageDone;
@@ -152,8 +116,8 @@ Page({
         key: stage.id,
         stage_id: stage.id,
         stage_name: stage.name,
-        todos: sortedTodos,
         prepares: prepares,
+        constructions: constructions,
         doneCount: stageDone,
         totalCount: stageTotal
       });
