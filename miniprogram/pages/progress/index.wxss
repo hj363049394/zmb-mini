@@ -810,8 +810,24 @@
 }
 
 .todo-mini-empty {
-  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 4px;
   font-size: 11px;
   color: #A8A29E;
   text-align: center;
+}
+
+.todo-mini-empty-icon {
+  font-size: 22px;
+  opacity: 0.6;
+  line-height: 1;
+}
+
+.todo-mini-empty-text {
+  font-size: 11px;
+  color: #A8A29E;
+  line-height: 1.4;
 }

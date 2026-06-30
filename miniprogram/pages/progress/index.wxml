@@ -78,22 +78,30 @@
   </view>
 
   <!-- ========== V1.10 待办清单：轻量入口 ========== -->
-  <view class="mini-section todo-section" wx:if="{{todoTotalCount > 0}}">
+  <view class="mini-section todo-section">
     <view class="mini-section-header">
       <text class="mini-section-title">✅ 待办清单</text>
-      <view class="mini-section-badge todo">{{todoDoneCount}}/{{todoTotalCount}}</view>
+      <view class="mini-section-badge todo" wx:if="{{todoTotalCount > 0}}">{{todoDoneCount}}/{{todoTotalCount}}</view>
       <text class="mini-section-more" catchtap="goToTodoList">查看全部 ›</text>
     </view>
-    <view class="todo-mini-item" wx:for="{{todoMiniList}}" wx:key="id"
-          data-id="{{item.id}}" data-status="{{item.status}}" catchtap="toggleTodoDone">
-      <view class="todo-mini-check {{item.status}}">
-        <text wx:if="{{item.status === 'done'}}">✓</text>
+    <block wx:if="{{todoMiniList.length > 0}}">
+      <view class="todo-mini-item" wx:for="{{todoMiniList}}" wx:key="id"
+            data-id="{{item.id}}" data-status="{{item.status}}" catchtap="toggleTodoDone">
+        <view class="todo-mini-check {{item.status}}">
+          <text wx:if="{{item.status === 'done'}}">✓</text>
+        </view>
+        <text class="todo-mini-title {{item.status === 'done' ? 'done' : ''}}">{{item.title}}</text>
+        <view class="todo-mini-tag {{item.type}}">{{item.type === 'system' ? '系统' : '自定义'}}</view>
+        <text wx:if="{{item.deadlineText}}" class="todo-mini-deadline {{item.urgent ? 'urgent' : ''}}">{{item.deadlineText}}</text>
       </view>
-      <text class="todo-mini-title {{item.status === 'done' ? 'done' : ''}}">{{item.title}}</text>
-      <view class="todo-mini-tag {{item.type}}">{{item.type === 'system' ? '系统' : '自定义'}}</view>
-      <text wx:if="{{item.deadlineText}}" class="todo-mini-deadline {{item.urgent ? 'urgent' : ''}}">{{item.deadlineText}}</text>
+    </block>
+    <view class="todo-mini-empty" wx:elif="{{todoTotalCount === 0}}">
+      <text class="todo-mini-empty-icon">📝</text>
+      <text class="todo-mini-empty-text">暂无待办，点击"查看全部"添加</text>
     </view>
-    <view class="todo-mini-empty" wx:if="{{todoMiniList.length === 0}}">暂无紧急待办，点击"查看全部"管理全部待办</view>
+    <view class="todo-mini-empty" wx:else>
+      <text class="todo-mini-empty-text">当前无紧急待办，点击"查看全部"管理全部</text>
+    </view>
   </view>
 
   <!-- 分段标题 -->
