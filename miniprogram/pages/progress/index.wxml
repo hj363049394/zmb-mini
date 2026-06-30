@@ -51,6 +51,51 @@
     </view>
   </view>
 
+  <!-- ========== V1.10 计划中：进行中子阶段卡片 ========== -->
+  <view class="mini-section plan-section" wx:if="{{inProgressSubStages.length > 0}}">
+    <view class="mini-section-header">
+      <text class="mini-section-title">📋 计划中</text>
+      <view class="mini-section-badge plan">{{inProgressSubStages.length}}个进行中</view>
+    </view>
+    <view class="plan-mini-card" wx:for="{{inProgressSubStages}}" wx:key="key"
+          data-stage-id="{{item.stageId}}" data-sub-id="{{item.subId}}"
+          bindtap="goToDetail">
+      <view class="plan-ring" style="background: conic-gradient(#C2410C {{item.percent}}%, #F2EEE8 0);">
+        <view class="plan-ring-inner">
+          <text class="plan-ring-icon">{{item.icon}}</text>
+        </view>
+      </view>
+      <view class="plan-card-body">
+        <text class="plan-card-stage">{{item.stageName}} · 第{{item.index}}/{{item.total}}</text>
+        <text class="plan-card-name">{{item.subName}}</text>
+        <view class="plan-card-status">
+          <view class="plan-pulse-dot"></view>
+          <text class="plan-card-status-text">施工中 · 已完成 {{item.percent}}%</text>
+        </view>
+      </view>
+      <text class="plan-card-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- ========== V1.10 待办清单：轻量入口 ========== -->
+  <view class="mini-section todo-section" wx:if="{{todoTotalCount > 0}}">
+    <view class="mini-section-header">
+      <text class="mini-section-title">✅ 待办清单</text>
+      <view class="mini-section-badge todo">{{todoDoneCount}}/{{todoTotalCount}}</view>
+      <text class="mini-section-more" catchtap="goToTodoList">查看全部 ›</text>
+    </view>
+    <view class="todo-mini-item" wx:for="{{todoMiniList}}" wx:key="id"
+          data-id="{{item.id}}" data-status="{{item.status}}" catchtap="toggleTodoDone">
+      <view class="todo-mini-check {{item.status}}">
+        <text wx:if="{{item.status === 'done'}}">✓</text>
+      </view>
+      <text class="todo-mini-title {{item.status === 'done' ? 'done' : ''}}">{{item.title}}</text>
+      <view class="todo-mini-tag {{item.type}}">{{item.type === 'system' ? '系统' : '自定义'}}</view>
+      <text wx:if="{{item.deadlineText}}" class="todo-mini-deadline {{item.urgent ? 'urgent' : ''}}">{{item.deadlineText}}</text>
+    </view>
+    <view class="todo-mini-empty" wx:if="{{todoMiniList.length === 0}}">暂无紧急待办，点击"查看全部"管理全部待办</view>
+  </view>
+
   <!-- 分段标题 -->
   <view class="section-header">
     <text class="section-title">施工时间线</text>

@@ -40,27 +40,27 @@
   letter-spacing: 0.3px;
 }
 
-/* === 条形进度条 Hero === */
+/* === 条形进度条 Hero（V1.10 压缩：100px→60px） === */
 .hero-bar {
-  padding: 16px 20px 12px;
+  padding: 8px 20px 4px;
 }
 
 .bar-header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
 }
 
 .bar-title {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   color: #78716C;
   letter-spacing: 0.5px;
 }
 
 .bar-percent {
-  font-size: 22px;
+  font-size: 16px;
   font-weight: 800;
   color: #C2410C;
   line-height: 1;
@@ -70,7 +70,7 @@
 .bar-track {
   position: relative;
   width: 100%;
-  height: 10px;
+  height: 8px;
   background: #EDE8E2;
   border-radius: 6px;
   overflow: visible;
@@ -91,8 +91,8 @@
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 14px;
-  height: 14px;
+  width: 8px;
+  height: 8px;
   z-index: 2;
 }
 
@@ -101,7 +101,7 @@
   height: 100%;
   border-radius: 50%;
   background: #FFFDF9;
-  border: 2px solid #A8A29E;
+  border: 1.5px solid #A8A29E;
   box-sizing: border-box;
 }
 
@@ -113,14 +113,14 @@
 .bar-node.current .bar-node-dot {
   background: #C2410C;
   border-color: #C2410C;
-  box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.15);
+  box-shadow: 0 0 0 2px rgba(194, 65, 12, 0.15);
 }
 
 /* 阶段名称标签行 */
 .bar-labels {
   position: relative;
-  height: 16px;
-  margin-top: 8px;
+  height: 14px;
+  margin-top: 5px;
   padding: 0 4px;
 }
 
@@ -156,15 +156,15 @@
   font-weight: 700;
 }
 
-/* === 统计行 === */
+/* === 统计行（V1.10 压缩：60px→36px） === */
 .stats-row {
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 20px;
-  padding: 12px 0;
+  padding: 6px 0;
   background: #FFFDF9;
-  border-radius: 16px;
+  border-radius: 14px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 4px 12px rgba(0,0,0,0.02);
 }
 
@@ -173,25 +173,28 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 1px;
 }
 
 .stat-val {
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 700;
   color: #292524;
   letter-spacing: -0.3px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
 }
 
 .stat-lbl {
-  font-size: 10px;
+  font-size: 9px;
   color: #A8A29E;
   font-weight: 500;
 }
 
 .stat-div {
   width: 0.5px;
-  height: 30px;
+  height: 18px;
   background: #EDE8E2;
 }
 
@@ -557,4 +560,258 @@
   color: #A8A29E;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* ============================================
+   V1.10 计划中 + 待办清单 mini 板块
+   ============================================ */
+
+.mini-section {
+  margin: 12px 20px 0;
+  background: #FFFDF9;
+  border-radius: 16px;
+  padding: 14px 14px 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 4px 12px rgba(0,0,0,0.02);
+  animation: mini-fade-in 0.4s ease both;
+}
+
+.mini-section.todo-section {
+  animation-delay: 0.08s;
+}
+
+@keyframes mini-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.mini-section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.mini-section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #292524;
+  letter-spacing: -0.2px;
+}
+
+.mini-section-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 20px;
+  line-height: 1.6;
+}
+
+.mini-section-badge.plan {
+  background: #FED7AA;
+  color: #9A3412;
+}
+
+.mini-section-badge.todo {
+  background: #ECFCCB;
+  color: #3F6212;
+}
+
+.mini-section-more {
+  margin-left: auto;
+  font-size: 11px;
+  color: #C2410C;
+  font-weight: 600;
+}
+
+/* === 计划中：进行中子阶段卡片 === */
+.plan-mini-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: #FFF7ED;
+  margin-bottom: 8px;
+  transition: background 0.15s;
+}
+
+.plan-mini-card:last-child {
+  margin-bottom: 0;
+}
+
+.plan-mini-card:active {
+  background: #FED7AA;
+}
+
+/* 40×40 进度环（conic-gradient） */
+.plan-ring {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.plan-ring-inner {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #FFFDF9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.plan-ring-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.plan-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.plan-card-stage {
+  font-size: 10px;
+  color: #78716C;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+
+.plan-card-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #292524;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-card-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.plan-pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #C2410C;
+  animation: plan-pulse 2s ease-in-out infinite;
+}
+
+@keyframes plan-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+.plan-card-status-text {
+  font-size: 10px;
+  color: #9A3412;
+  font-weight: 600;
+}
+
+.plan-card-arrow {
+  font-size: 18px;
+  color: #D1D5DB;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+/* === 待办清单：轻量入口 === */
+.todo-mini-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+  border-bottom: 0.5px solid #F2EEE8;
+  transition: background 0.15s;
+}
+
+.todo-mini-item:last-child {
+  border-bottom: none;
+}
+
+.todo-mini-item:active {
+  background: #F9F7F4;
+}
+
+.todo-mini-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid #D1D5DB;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: #fff;
+  box-sizing: border-box;
+}
+
+.todo-mini-check.done {
+  background: #4D7C0F;
+  border-color: #4D7C0F;
+}
+
+.todo-mini-title {
+  flex: 1;
+  font-size: 13px;
+  color: #44403C;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.todo-mini-title.done {
+  color: #A8A29E;
+  text-decoration: line-through;
+}
+
+.todo-mini-tag {
+  font-size: 9px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.todo-mini-tag.system {
+  background: #F2EEE8;
+  color: #78716C;
+}
+
+.todo-mini-tag.custom {
+  background: #FFF7ED;
+  color: #C2410C;
+}
+
+.todo-mini-deadline {
+  font-size: 10px;
+  color: #A8A29E;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.todo-mini-deadline.urgent {
+  color: #DC2626;
+  font-weight: 700;
+}
+
+.todo-mini-empty {
+  padding: 8px 4px;
+  font-size: 11px;
+  color: #A8A29E;
+  text-align: center;
 }

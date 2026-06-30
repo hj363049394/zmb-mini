@@ -1,6 +1,7 @@
 var stagesData = require('../../data/stages.js');
 var prepData = require('../../data/preparation.js');
 var sfData = require('../../data/softFurnishing.js');
+var todoStore = require('../../data/todoStore.js');
 
 // 施工阶段子阶段详情数据
 var subStageDetails = {
@@ -614,6 +615,30 @@ Page({
     }
     this.setData({ status: 'in_progress', dayCount: this._calcDayCount() });
     wx.showToast({ title: '已开始', icon: 'success' });
+    // V1.10 自动生成系统待办（从该子阶段 what_to_do / next_prepare 提取，去重）
+    this._generateSystemTodos();
+  },
+
+  // V1.10 子阶段开始时自动生成系统待办
+  _generateSystemTodos: function() {
+    var details = this.data.details;
+    if (!details) return;
+    var whatToDo = details.what_to_do || [];
+    var nextPrepare = details.next_prepare || [];
+    if (whatToDo.length === 0 && nextPrepare.length === 0) return;
+    var subStage = this.data.subStage || {};
+    todoStore.generateSystemTodos({
+      stage_id: this.data.stageId || '',
+      sub_stage_id: this.data.subId || '',
+      stage_name: this.data.stageName || '',
+      sub_stage_name: subStage.name || '',
+      what_to_do: whatToDo,
+      next_prepare: nextPrepare
+    }, function(res) {
+      if (res && res.ok && res.created > 0) {
+        console.log('已生成 ' + res.created + ' 条系统待办');
+      }
+    });
   },
 
   // 自动把前期准备（stage_1）的所有 pending 子阶段标记为已完成

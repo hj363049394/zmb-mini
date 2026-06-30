@@ -1,4 +1,5 @@
 var stagesData = require('../../data/stages.js');
+var todoStore = require('../../data/todoStore.js');
 
 Page({
   data: {
@@ -21,7 +22,13 @@ Page({
     startDate: '',
     todayStr: '',
     // 阶段展开状态：{ stageId: true/false }
-    expandedStages: {}
+    expandedStages: {},
+    // V1.10 计划中：进行中子阶段卡片
+    inProgressSubStages: [],
+    // V1.10 待办清单：轻量入口（最紧迫2-3条）
+    todoMiniList: [],
+    todoDoneCount: 0,
+    todoTotalCount: 0
   },
 
   onLoad: function() {
@@ -45,6 +52,8 @@ Page({
     if (type) {
       this.initProgress(type);
     }
+    // V1.10 加载待办清单轻量入口（本地立即显示，云端异步刷新）
+    this.loadTodoMini();
     var that = this;
     // 清理上一次未执行的延时，避免页面切换后回调到已销毁的 webview
     if (this._cloudLoadTimer) {
@@ -54,6 +63,7 @@ Page({
       that._cloudLoadTimer = null;
       if (!that._isUnloaded) {
         that.loadCloudProgress();
+        that.loadTodoMini();
       }
     }, 1000);
   },
@@ -248,6 +258,9 @@ Page({
       });
     }
 
+    // V1.10 计划中：构建进行中子阶段卡片数据
+    var inProgressSubStages = this._buildInProgressSubStages(stages, subStageStatus);
+
     this.setData({
       decorationType: type,
       typeName: typeItem ? typeItem.name : '',
@@ -262,8 +275,42 @@ Page({
       hasStarted: hasStarted,
       startDate: startDate || '',
       todayStr: todayStr,
-      expandedStages: expandedStages
+      expandedStages: expandedStages,
+      inProgressSubStages: inProgressSubStages
     });
+  },
+
+  // V1.10 构建进行中子阶段卡片数据（最多3个）
+  _buildInProgressSubStages: function(stages, subStageStatus) {
+    var cards = [];
+    for (var si = 0; si < stages.length; si++) {
+      var stage = stages[si];
+      var subs = stage.sub_stages || [];
+      var total = subs.length;
+      var completedInStage = 0;
+      for (var ci = 0; ci < subs.length; ci++) {
+        if (subStageStatus[subs[ci].id] === 'completed') completedInStage++;
+      }
+      var stagePercent = total > 0 ? Math.round(completedInStage / total * 100) : 0;
+      for (var sj = 0; sj < subs.length; sj++) {
+        var sub = subs[sj];
+        if (subStageStatus[sub.id] === 'in_progress') {
+          cards.push({
+            key: stage.id + '_' + sub.id,
+            stageId: stage.id,
+            subId: sub.id,
+            stageName: stage.name,
+            subName: sub.name,
+            icon: sub.icon || stage.icon || '🔨',
+            index: sj + 1,
+            total: total,
+            percent: stagePercent
+          });
+          if (cards.length >= 3) return cards;
+        }
+      }
+    }
+    return cards;
   },
 
   loadCloudProgress: function() {
@@ -353,5 +400,87 @@ Page({
   goToAddSub: function(e) {
     var stageId = e.currentTarget.dataset.stageId;
     wx.navigateTo({ url: '/pages/progress/add-sub?stageId=' + stageId });
+  },
+
+  // ============ V1.10 待办清单 ============
+
+  // 加载待办轻量入口（最紧迫2-3条）+ 统计
+  loadTodoMini: function() {
+    var that = this;
+    todoStore.loadTodos(function(list) {
+      if (that._isUnloaded) return;
+      list = list || [];
+      var doneCount = 0;
+      list.forEach(function(t) { if (t.status === 'done') doneCount++; });
+      // 取最紧迫的未完成待办（已按 priority desc → deadline asc 排序）
+      var pending = list.filter(function(t) { return t.status !== 'done'; });
+      var mini = pending.slice(0, 3).map(function(t) {
+        return {
+          id: t.id || t._id,
+          title: t.title,
+          type: t.type || 'custom',
+          status: t.status,
+          deadlineText: that._formatDeadline(t.deadline),
+          urgent: that._isUrgent(t.deadline)
+        };
+      });
+      that.setData({
+        todoMiniList: mini,
+        todoDoneCount: doneCount,
+        todoTotalCount: list.length
+      });
+    });
+  },
+
+  // 截止日期文案：今天/明天/后天/X天后/M-D，无则空
+  _formatDeadline: function(deadline) {
+    if (!deadline) return '';
+    var now = new Date();
+    now.setHours(0, 0, 0, 0);
+    var d = new Date(deadline);
+    d.setHours(0, 0, 0, 0);
+    var diffDays = Math.round((d - now) / 86400000);
+    if (diffDays < 0) return '已逾期';
+    if (diffDays === 0) return '今天';
+    if (diffDays === 1) return '明天';
+    if (diffDays === 2) return '后天';
+    if (diffDays <= 7) return diffDays + '天后';
+    return (d.getMonth() + 1) + '/' + d.getDate();
+  },
+
+  _isUrgent: function(deadline) {
+    if (!deadline) return false;
+    var now = new Date();
+    now.setHours(0, 0, 0, 0);
+    var d = new Date(deadline);
+    d.setHours(0, 0, 0, 0);
+    var diffDays = Math.round((d - now) / 86400000);
+    return diffDays <= 2;
+  },
+
+  // 点击 mini 待办项 → 切换完成状态（乐观更新）
+  toggleTodoDone: function(e) {
+    var id = e.currentTarget.dataset.id;
+    var status = e.currentTarget.dataset.status;
+    if (!id) return;
+    var newStatus = status === 'done' ? 'pending' : 'done';
+    var that = this;
+    // 乐观更新本地 mini 列表
+    var mini = this.data.todoMiniList.map(function(t) {
+      if (t.id === id) {
+        return Object.assign({}, t, { status: newStatus });
+      }
+      return t;
+    });
+    var doneCount = this.data.todoDoneCount + (newStatus === 'done' ? 1 : -1);
+    this.setData({ todoMiniList: mini, todoDoneCount: doneCount });
+    todoStore.updateTodo(id, { status: newStatus }, function() {
+      if (!that._isUnloaded) that.loadTodoMini();
+    });
+  },
+
+  // 跳转全量待办清单页
+  goToTodoList: function() {
+    wx.navigateTo({ url: '/pages/todo/index' });
   }
 });

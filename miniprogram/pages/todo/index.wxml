@@ -1,0 +1,108 @@
+<view class="page">
+  <!-- 阶段筛选 tabs -->
+  <scroll-view class="filter-tabs" scroll-x enable-flex>
+    <view class="filter-tab {{currentFilter === item.id ? 'active' : ''}}"
+          wx:for="{{stageFilters}}" wx:key="id"
+          data-id="{{item.id}}" bindtap="switchFilter">{{item.name}}</view>
+  </scroll-view>
+
+  <!-- 统计条 -->
+  <view class="summary-bar">
+    <text class="summary-text">共 {{totalCount}} 项 · 已完成 {{doneCount}} 项</text>
+    <text class="summary-rate">完成率 {{doneRate}}%</text>
+  </view>
+
+  <!-- 待办列表（分组） -->
+  <view class="todo-list" wx:if="{{groupedList.length > 0}}">
+    <view class="todo-group" wx:for="{{groupedList}}" wx:for-item="group" wx:key="key">
+      <view class="group-header">
+        <text class="group-title">{{group.title}}</text>
+        <text class="group-count">{{group.items.length}}</text>
+      </view>
+      <view class="todo-item {{item.status}}" wx:for="{{group.items}}" wx:for-item="item" wx:key="id"
+            data-id="{{item.id}}" data-status="{{item.status}}"
+            bindtap="toggleDone" bindlongpress="onLongPress">
+        <view class="todo-check {{item.status}}">
+          <text wx:if="{{item.status === 'done'}}">✓</text>
+        </view>
+        <view class="todo-main">
+          <view class="todo-title-row">
+            <text class="todo-title {{item.status === 'done' ? 'done' : ''}}">{{item.title}}</text>
+            <view class="todo-pin" wx:if="{{item.priority === 1}}">置顶</view>
+          </view>
+          <view class="todo-meta" wx:if="{{item.content || item.deadlineText || item.stageName}}">
+            <text class="todo-content" wx:if="{{item.content}}">{{item.content}}</text>
+            <view class="todo-tags">
+              <view class="todo-tag type-{{item.type}}" wx:if="{{item.type}}">{{item.type === 'system' ? '系统' : '自定义'}}</view>
+              <view class="todo-tag stage" wx:if="{{item.stageName}}">{{item.stageName}}</view>
+              <view class="todo-tag deadline {{item.urgent ? 'urgent' : ''}}" wx:if="{{item.deadlineText}}">{{item.deadlineText}}</view>
+            </view>
+          </view>
+        </view>
+        <text class="todo-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty" wx:if="{{groupedList.length === 0}}">
+    <text class="empty-icon">📝</text>
+    <text class="empty-text">{{currentFilter === 'all' ? '还没有待办事项' : '该阶段暂无待办'}}</text>
+    <text class="empty-hint">点击右下角按钮添加待办</text>
+  </view>
+
+  <!-- 添加按钮 -->
+  <view class="fab" bindtap="openAddForm">
+    <text class="fab-icon">+</text>
+  </view>
+
+  <!-- ========== 添加/编辑表单（底部弹层） ========== -->
+  <view class="form-mask {{formVisible ? 'show' : ''}}" catchtap="closeForm"></view>
+  <view class="form-sheet {{formVisible ? 'show' : ''}}">
+    <view class="form-header">
+      <text class="form-title">{{editingId ? '编辑待办' : '添加待办'}}</text>
+      <text class="form-close" bindtap="closeForm">✕</text>
+    </view>
+
+    <view class="form-body">
+      <!-- 标题（必填） -->
+      <view class="form-field">
+        <text class="form-label">标题 <text class="required">*</text></text>
+        <input class="form-input" placeholder="如：验收水电打压测试" placeholder-class="form-placeholder"
+               value="{{formData.title}}" bindinput="onTitleInput" maxlength="50" />
+      </view>
+
+      <!-- 备注（可选） -->
+      <view class="form-field">
+        <text class="form-label">备注</text>
+        <textarea class="form-textarea" placeholder="补充说明（可选）" placeholder-class="form-placeholder"
+                  value="{{formData.content}}" bindinput="onContentInput" maxlength="200" auto-height></textarea>
+      </view>
+
+      <!-- 归属阶段（可选） -->
+      <view class="form-field">
+        <text class="form-label">归属阶段 <text class="optional">（可选）</text></text>
+        <view class="stage-pills">
+          <view class="stage-pill {{!formData.stage_id ? 'active' : ''}}" data-stage-id="" data-stage-name="" bindtap="onSelectStage">不关联</view>
+          <view class="stage-pill {{formData.stage_id === item.id ? 'active' : ''}}"
+                wx:for="{{stageOptions}}" wx:key="id"
+                data-stage-id="{{item.id}}" data-stage-name="{{item.name}}" bindtap="onSelectStage">{{item.name}}</view>
+        </view>
+      </view>
+
+      <!-- 截止日期（可选） -->
+      <view class="form-field">
+        <text class="form-label">截止日期 <text class="optional">（可选）</text></text>
+        <picker mode="date" value="{{formData.deadlineStr}}" bindchange="onDeadlineChange">
+          <view class="form-picker {{formData.deadlineStr ? '' : 'placeholder'}}">{{formData.deadlineStr || '选择日期'}}</view>
+        </picker>
+        <text class="form-clear-deadline" wx:if="{{formData.deadlineStr}}" bindtap="clearDeadline">清除</text>
+      </view>
+    </view>
+
+    <view class="form-footer">
+      <button class="form-btn cancel" bindtap="closeForm">取消</button>
+      <button class="form-btn confirm" bindtap="submitForm">{{editingId ? '保存' : '添加'}}</button>
+    </view>
+  </view>
+</view>

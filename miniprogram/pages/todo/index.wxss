@@ -1,0 +1,468 @@
+/* 待办清单二级页面 — 延续进度页暖陶土建筑手稿风 */
+.page {
+  min-height: 100vh;
+  background: #F9F7F4;
+  padding-bottom: calc(90px + env(safe-area-inset-bottom));
+}
+
+/* === 阶段筛选 tabs === */
+.filter-tabs {
+  white-space: nowrap;
+  padding: 10px 16px;
+  background: #FFFDF9;
+  border-bottom: 0.5px solid #EDE8E2;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.filter-tab {
+  display: inline-block;
+  padding: 6px 14px;
+  margin-right: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #78716C;
+  border-radius: 20px;
+  background: #F2EEE8;
+  transition: all 0.2s;
+}
+
+.filter-tab.active {
+  color: #fff;
+  background: #C2410C;
+  font-weight: 700;
+}
+
+/* === 统计条 === */
+.summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  font-size: 11px;
+  color: #78716C;
+}
+
+.summary-rate {
+  color: #C2410C;
+  font-weight: 700;
+}
+
+/* === 待办列表 === */
+.todo-list {
+  padding: 0 16px;
+}
+
+.todo-group {
+  margin-bottom: 8px;
+}
+
+.group-header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 12px 4px 8px;
+}
+
+.group-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #292524;
+  letter-spacing: 0.2px;
+}
+
+.group-count {
+  font-size: 11px;
+  color: #A8A29E;
+  font-weight: 500;
+}
+
+/* 待办项卡片 */
+.todo-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 14px;
+  background: #FFFDF9;
+  border-radius: 12px;
+  margin-bottom: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  transition: background 0.15s;
+}
+
+.todo-item:active {
+  background: #F9F7F4;
+}
+
+.todo-item.done {
+  opacity: 0.6;
+}
+
+.todo-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid #D1D5DB;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #fff;
+  box-sizing: border-box;
+  margin-top: 1px;
+}
+
+.todo-check.done {
+  background: #4D7C0F;
+  border-color: #4D7C0F;
+}
+
+.todo-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.todo-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.todo-title {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  color: #292524;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.todo-title.done {
+  color: #A8A29E;
+  text-decoration: line-through;
+  font-weight: 500;
+}
+
+.todo-pin {
+  font-size: 9px;
+  font-weight: 700;
+  color: #C2410C;
+  background: #FED7AA;
+  padding: 1px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.todo-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.todo-content {
+  font-size: 12px;
+  color: #78716C;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.todo-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.todo-tag {
+  font-size: 9px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  line-height: 1.6;
+}
+
+.todo-tag.type-system {
+  background: #F2EEE8;
+  color: #78716C;
+}
+
+.todo-tag.type-custom {
+  background: #FFF7ED;
+  color: #C2410C;
+}
+
+.todo-tag.stage {
+  background: #ECFCCB;
+  color: #3F6212;
+}
+
+.todo-tag.deadline {
+  background: #F2EEE8;
+  color: #78716C;
+}
+
+.todo-tag.deadline.urgent {
+  background: #FEE2E2;
+  color: #DC2626;
+}
+
+.todo-arrow {
+  font-size: 16px;
+  color: #D1D5DB;
+  flex-shrink: 0;
+  line-height: 1;
+  margin-top: 2px;
+}
+
+/* === 空状态 === */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 20px;
+  gap: 8px;
+}
+
+.empty-icon {
+  font-size: 48px;
+  opacity: 0.5;
+}
+
+.empty-text {
+  font-size: 14px;
+  color: #78716C;
+  font-weight: 600;
+}
+
+.empty-hint {
+  font-size: 12px;
+  color: #A8A29E;
+}
+
+/* === 浮动添加按钮 === */
+.fab {
+  position: fixed;
+  right: 20px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #C2410C, #EA580C);
+  box-shadow: 0 4px 14px rgba(194, 65, 12, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  transition: transform 0.15s;
+}
+
+.fab:active {
+  transform: scale(0.92);
+}
+
+.fab-icon {
+  font-size: 28px;
+  color: #fff;
+  font-weight: 300;
+  line-height: 1;
+}
+
+/* === 添加/编辑表单底部弹层 === */
+.form-mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.4);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s, visibility 0.25s;
+  z-index: 100;
+}
+
+.form-mask.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.form-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #FFFDF9;
+  border-radius: 20px 20px 0 0;
+  padding: 16px 20px calc(20px + env(safe-area-inset-bottom));
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+  z-index: 101;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.form-sheet.show {
+  transform: translateY(0);
+}
+
+.form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.form-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #292524;
+}
+
+.form-close {
+  font-size: 18px;
+  color: #A8A29E;
+  padding: 4px 8px;
+}
+
+.form-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #44403C;
+}
+
+.required {
+  color: #DC2626;
+}
+
+.optional {
+  font-size: 11px;
+  color: #A8A29E;
+  font-weight: 400;
+}
+
+.form-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  background: #F9F7F4;
+  border: 1px solid #E7E5E4;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #292524;
+  box-sizing: border-box;
+}
+
+.form-textarea {
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 14px;
+  background: #F9F7F4;
+  border: 1px solid #E7E5E4;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #292524;
+  box-sizing: border-box;
+}
+
+.form-placeholder {
+  color: #A8A29E;
+}
+
+/* 阶段胶囊选择 */
+.stage-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stage-pill {
+  padding: 6px 14px;
+  background: #F2EEE8;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #78716C;
+}
+
+.stage-pill.active {
+  background: #FFF7ED;
+  border-color: #C2410C;
+  color: #C2410C;
+  font-weight: 700;
+}
+
+/* 日期选择器 */
+.form-picker {
+  display: inline-block;
+  padding: 10px 14px;
+  background: #F9F7F4;
+  border: 1px solid #E7E5E4;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #292524;
+}
+
+.form-picker.placeholder {
+  color: #A8A29E;
+}
+
+.form-clear-deadline {
+  display: inline-block;
+  margin-left: 12px;
+  font-size: 12px;
+  color: #DC2626;
+  vertical-align: middle;
+}
+
+/* 底部按钮 */
+.form-footer {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.form-btn {
+  flex: 1;
+  height: 46px;
+  line-height: 46px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  padding: 0;
+}
+
+.form-btn::after {
+  border: none;
+}
+
+.form-btn.cancel {
+  background: #F2EEE8;
+  color: #78716C;
+}
+
+.form-btn.confirm {
+  background: #C2410C;
+  color: #fff;
+}
+
+.form-btn.confirm:active {
+  background: #9A3412;
+}
