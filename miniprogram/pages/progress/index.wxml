@@ -70,7 +70,7 @@
         <text class="plan-card-name">{{item.subName}}</text>
         <view class="plan-card-status">
           <view class="plan-pulse-dot"></view>
-          <text class="plan-card-status-text">施工中 · 已完成 {{item.percent}}%</text>
+          <text class="plan-card-status-text">施工中 · 待办 {{item.todoDone}}/{{item.todoTotal}}{{item.percent > 0 ? '（' + item.percent + '%）' : ''}}</text>
         </view>
       </view>
       <text class="plan-card-arrow">›</text>

@@ -351,20 +351,37 @@ Page({
   },
 
   // V1.10 构建进行中子阶段卡片数据（最多3个）
+  // V1.10 构建"计划中"进行中子阶段卡片
+  // percent = 该子阶段的待办完成率（已勾选 done 的系统待办数 / 该子阶段系统待办总数）
+  // 这样用户在待办清单勾选时，进度环和百分比会实时更新
   _buildInProgressSubStages: function(stages, subStageStatus) {
+    // 读取本地待办，按 sub_stage_id 分组统计
+    var todos = todoStore.getLocalTodos();
+    var todoBySub = {};
+    todos.forEach(function(t) {
+      if (t.type === 'system' && t.sub_stage_id) {
+        if (!todoBySub[t.sub_stage_id]) todoBySub[t.sub_stage_id] = { done: 0, total: 0 };
+        todoBySub[t.sub_stage_id].total++;
+        if (t.status === 'done') todoBySub[t.sub_stage_id].done++;
+      }
+    });
+
     var cards = [];
     for (var si = 0; si < stages.length; si++) {
       var stage = stages[si];
       var subs = stage.sub_stages || [];
-      var total = subs.length;
+      var stageTotal = subs.length;
       var completedInStage = 0;
       for (var ci = 0; ci < subs.length; ci++) {
         if (subStageStatus[subs[ci].id] === 'completed') completedInStage++;
       }
-      var stagePercent = total > 0 ? Math.round(completedInStage / total * 100) : 0;
+      var stagePercent = stageTotal > 0 ? Math.round(completedInStage / stageTotal * 100) : 0;
       for (var sj = 0; sj < subs.length; sj++) {
         var sub = subs[sj];
         if (subStageStatus[sub.id] === 'in_progress') {
+          // 该子阶段的待办完成率
+          var todoStat = todoBySub[sub.id] || { done: 0, total: 0 };
+          var subPercent = todoStat.total > 0 ? Math.round(todoStat.done / todoStat.total * 100) : 0;
           cards.push({
             key: stage.id + '_' + sub.id,
             stageId: stage.id,
@@ -373,8 +390,11 @@ Page({
             subName: sub.name,
             icon: sub.icon || stage.icon || '🔨',
             index: sj + 1,
-            total: total,
-            percent: stagePercent
+            total: stageTotal,
+            stagePercent: stagePercent,   // 阶段完成度（用于"第X/N"展示）
+            percent: subPercent,          // 子阶段待办完成率（用于进度环和"已完成X%"）
+            todoDone: todoStat.done,
+            todoTotal: todoStat.total
           });
           if (cards.length >= 3) return cards;
         }
@@ -475,6 +495,7 @@ Page({
   // ============ V1.10 待办清单 ============
 
   // 加载待办轻量入口（最紧迫2-3条）+ 统计
+  // 同时刷新"计划中"卡片的待办完成率（待办勾选会实时影响进度环）
   loadTodoMini: function() {
     var that = this;
     todoStore.loadTodos(function(list) {
@@ -494,10 +515,16 @@ Page({
           urgent: that._isUrgent(t.deadline)
         };
       });
+      // 同步刷新计划中卡片的待办完成率
+      var type = that.data.decorationType || wx.getStorageSync('decoration_type') || 'rough';
+      var stages = stagesData.getStages(type);
+      var subStageStatus = wx.getStorageSync(that._getPrefix() + 'subStageStatus') || {};
+      var inProgressSubStages = that._buildInProgressSubStages(stages, subStageStatus);
       that.setData({
         todoMiniList: mini,
         todoDoneCount: doneCount,
-        todoTotalCount: list.length
+        todoTotalCount: list.length,
+        inProgressSubStages: inProgressSubStages
       });
     });
   },
@@ -529,6 +556,7 @@ Page({
   },
 
   // 点击 mini 待办项 → 切换完成状态（乐观更新）
+  // 同步立即刷新计划中卡片的进度环，无需等云端回调
   toggleTodoDone: function(e) {
     var id = e.currentTarget.dataset.id;
     var status = e.currentTarget.dataset.status;
@@ -544,9 +572,16 @@ Page({
     });
     var doneCount = this.data.todoDoneCount + (newStatus === 'done' ? 1 : -1);
     this.setData({ todoMiniList: mini, todoDoneCount: doneCount });
+    // 本地先写入，立即重算计划中卡片进度环（不依赖云端）
     todoStore.updateTodo(id, { status: newStatus }, function() {
       if (!that._isUnloaded) that.loadTodoMini();
     });
+    // 立即用本地数据刷新进度环（updateTodo 已同步写本地）
+    var type = this.data.decorationType || wx.getStorageSync('decoration_type') || 'rough';
+    var stages = stagesData.getStages(type);
+    var subStageStatus = wx.getStorageSync(this._getPrefix() + 'subStageStatus') || {};
+    var inProgressSubStages = this._buildInProgressSubStages(stages, subStageStatus);
+    this.setData({ inProgressSubStages: inProgressSubStages });
   },
 
   // 跳转全量待办清单页
