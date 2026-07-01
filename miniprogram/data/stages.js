@@ -54,7 +54,7 @@ module.exports = {
       order: 2,
       estimatedDays: 45,
       sub_stages: [
-        { id: 'sub_cj', name: '拆改', icon: '🔨', optional: true, second_only: true, second_required: true, desc: '二手房必选，毛坯房可跳过' },
+        { id: 'sub_cj', name: '拆改', icon: '🔨', optional: true, second_required: true, desc: '含砸墙拆除与砌墙新建，二手房必选，毛坯房按需' },
         { id: 'sub_sd', name: '水电', icon: '💡', optional: false },
         { id: 'sub_fc', name: '封窗', icon: '🪟', optional: false, desc: '阳台封闭/换窗，水电后防水前完成' },
         { id: 'sub_fs', name: '防水', icon: '🚿', optional: false },
@@ -210,7 +210,7 @@ module.exports = {
   getStages: function(type, includeCustom) {
     var result;
     if (type === 'rough') {
-      // 毛坯房：移除second_only的子阶段
+      // 毛坯房：保留全部子阶段（拆改为可选，按需勾选）
       result = this.stages.map(function(stage) {
         return Object.assign({}, stage, {
           sub_stages: stage.sub_stages.filter(function(sub) {
@@ -219,11 +219,11 @@ module.exports = {
         });
       });
     } else if (type === 'second') {
-      // 二手房：全部子阶段保留，second_only的变为必选或可选
+      // 二手房：second_required 的子阶段变为必选
       result = this.stages.map(function(stage) {
         return Object.assign({}, stage, {
           sub_stages: stage.sub_stages.map(function(sub) {
-            if (sub.second_only && sub.second_required) {
+            if (sub.second_required) {
               return Object.assign({}, sub, { optional: false });
             }
             return sub;

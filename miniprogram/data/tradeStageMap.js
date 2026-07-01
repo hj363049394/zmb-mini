@@ -39,9 +39,9 @@ module.exports = {
       subIndex: 0,
       icon: '🔨',
       hasChecklist: true,
-      itemCount: 6,
-      note: 'second_only, 二手房拆改阶段验收',
-      secondOnly: true
+      note: '拆改阶段验收，含砸墙拆除与砌墙新建',
+      secondOnly: false,
+      itemCount: 10
     },
     // 水电
     {
