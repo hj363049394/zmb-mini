@@ -1345,6 +1345,37 @@ body {
       <span>待办清单详情页（V1.10新增）</span>
     </div>
     <!-- /V1.10 -->
+    <!-- V1.11 灵感广场 -->
+    <div style="margin:8px 0 4px;padding:0 12px;font-size:10px;color:#78716C;font-weight:600;letter-spacing:0.5px;">V1.11 灵感广场</div>
+    <div class="nav-item" id="nav-square-home" onclick="showSquarePage('home')">
+      <span class="nav-dot" style="background:#7C3AED;"></span>
+      <span>广场首页-案例Tab</span>
+    </div>
+    <div class="nav-item" id="nav-square-case-detail" onclick="showSquarePage('case-detail')">
+      <span class="nav-dot" style="background:#7C3AED;"></span>
+      <span>案例详情页</span>
+    </div>
+    <div class="nav-item" id="nav-square-inspiration-view" onclick="showSquarePage('inspiration-view')">
+      <span class="nav-dot" style="background:#7C3AED;"></span>
+      <span>灵感图大图浏览</span>
+    </div>
+    <div class="nav-item" id="nav-square-upload" onclick="showSquarePage('upload')">
+      <span class="nav-dot" style="background:#7C3AED;"></span>
+      <span>晒装修案例</span>
+    </div>
+    <div class="nav-item" id="nav-square-pitfall" onclick="showSquarePage('pitfall')">
+      <span class="nav-dot" style="background:#7C3AED;"></span>
+      <span>避坑榜</span>
+    </div>
+    <div class="nav-item" id="nav-square-cost" onclick="showSquarePage('cost')">
+      <span class="nav-dot" style="background:#7C3AED;"></span>
+      <span>花费参考</span>
+    </div>
+    <div class="nav-item" id="nav-square-journal" onclick="showSquarePage('journal')">
+      <span class="nav-dot" style="background:#7C3AED;"></span>
+      <span>装修日记流</span>
+    </div>
+    <!-- /V1.11 -->
   </div>
 </div>
 
@@ -5728,6 +5759,581 @@ body {
       </div>
       <!-- /V1.10 待办清单详情页 -->
 
+      <!-- ========== V1.11 灵感广场 - 首页(案例Tab) ========== -->
+      <div class="page" id="page-square-home">
+        <!-- 页头 -->
+        <div class="page-header" style="background:linear-gradient(135deg,#6D28D9,#7C3AED);color:#fff;padding:18px 20px 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="font-size:18px;font-weight:700;letter-spacing:-0.3px;">灵感广场</div>
+            <div style="display:flex;gap:8px;">
+              <div style="font-size:11px;padding:4px 12px;background:rgba(255,255,255,0.18);border-radius:20px;font-weight:600;cursor:pointer;">🔍</div>
+              <div style="font-size:11px;padding:4px 12px;background:rgba(255,255,255,0.18);border-radius:20px;font-weight:600;cursor:pointer;">+晒</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 子Tab栏 -->
+        <div style="display:flex;gap:0;padding:0 16px;background:#fff;border-bottom:1px solid #E7E5E4;position:sticky;top:0;z-index:5;">
+          <div style="flex:1;text-align:center;padding:12px 0;font-size:13px;font-weight:700;color:#7C3AED;border-bottom:2px solid #7C3AED;">案例</div>
+          <div style="flex:1;text-align:center;padding:12px 0;font-size:13px;font-weight:500;color:#A8A29E;">吐槽</div>
+          <div style="flex:1;text-align:center;padding:12px 0;font-size:13px;font-weight:500;color:#A8A29E;">日记</div>
+          <div style="flex:1;text-align:center;padding:12px 0;font-size:13px;font-weight:500;color:#A8A29E;">避坑榜</div>
+          <div style="flex:1;text-align:center;padding:12px 0;font-size:13px;font-weight:500;color:#A8A29E;">花费</div>
+        </div>
+
+        <!-- 筛选条 -->
+        <div style="display:flex;gap:8px;padding:10px 16px;background:#FAFAF9;overflow-x:auto;">
+          <div style="font-size:11px;padding:5px 12px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;font-weight:500;white-space:nowrap;">阶段: 水电瓦工 ▾</div>
+          <div style="font-size:11px;padding:5px 12px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;font-weight:500;white-space:nowrap;">空间: 全部 ▾</div>
+          <div style="font-size:11px;padding:5px 12px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;font-weight:500;white-space:nowrap;">风格: 全部 ▾</div>
+        </div>
+
+        <!-- 瀑布流 -->
+        <div style="padding:8px 12px 20px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <!-- 卡片1 -->
+          <div style="background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+            <div style="height:140px;background:linear-gradient(135deg,#CECBF6,#AFA9EC);position:relative;">
+              <div style="position:absolute;top:8px;left:8px;font-size:9px;padding:3px 8px;background:rgba(255,255,255,0.85);border-radius:10px;color:#534AB7;font-weight:600;">🔥高曝光</div>
+            </div>
+            <div style="padding:8px 10px;">
+              <div style="font-size:12px;font-weight:600;color:#1C1917;margin-bottom:3px;">厨房·现代简约</div>
+              <div style="font-size:10px;color:#7C3AED;font-weight:600;margin-bottom:4px;">¥18k·8天·8㎡</div>
+              <div style="font-size:9px;color:#A8A29E;">👁 2.1k  👍 156</div>
+            </div>
+          </div>
+          <!-- 卡片2 -->
+          <div style="background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+            <div style="height:100px;background:linear-gradient(135deg,#9FE1CB,#5DCAA5);"></div>
+            <div style="padding:8px 10px;">
+              <div style="font-size:12px;font-weight:600;color:#1C1917;margin-bottom:3px;">卫生间·北欧</div>
+              <div style="font-size:9px;color:#A8A29E;margin-bottom:4px;">用户分享·灵感图</div>
+              <div style="font-size:9px;color:#A8A29E;">👁 856  👍 67</div>
+            </div>
+          </div>
+          <!-- 卡片3 -->
+          <div style="background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+            <div style="height:120px;background:linear-gradient(135deg,#F4C0D1,#ED93B1);"></div>
+            <div style="padding:8px 10px;">
+              <div style="font-size:12px;font-weight:600;color:#1C1917;margin-bottom:3px;">客厅·轻奢</div>
+              <div style="font-size:10px;color:#7C3AED;font-weight:600;margin-bottom:4px;">¥42k·15天</div>
+              <div style="font-size:9px;color:#A8A29E;">👁 1.5k  👍 98</div>
+            </div>
+          </div>
+          <!-- 卡片4 -->
+          <div style="background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+            <div style="height:90px;background:linear-gradient(135deg,#FAC775,#EF9F27);"></div>
+            <div style="padding:8px 10px;">
+              <div style="font-size:12px;font-weight:600;color:#1C1917;margin-bottom:3px;">卧室·日式</div>
+              <div style="font-size:10px;color:#7C3AED;font-weight:600;margin-bottom:4px;">¥12k·5天</div>
+              <div style="font-size:9px;color:#A8A29E;">👁 1.2k  👍 89</div>
+            </div>
+          </div>
+          <!-- 卡片5 -->
+          <div style="background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+            <div style="height:110px;background:linear-gradient(135deg,#B5D4F4,#85B7EB);"></div>
+            <div style="padding:8px 10px;">
+              <div style="font-size:12px;font-weight:600;color:#1C1917;margin-bottom:3px;">阳台·工业风</div>
+              <div style="font-size:10px;color:#7C3AED;font-weight:600;margin-bottom:4px;">¥6k·3天·4㎡</div>
+              <div style="font-size:9px;color:#A8A29E;">👁 432  👍 34</div>
+            </div>
+          </div>
+          <!-- 卡片6 -->
+          <div style="background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+            <div style="height:95px;background:linear-gradient(135deg,#C0DD97,#97C459);"></div>
+            <div style="padding:8px 10px;">
+              <div style="font-size:12px;font-weight:600;color:#1C1917;margin-bottom:3px;">厨房·北欧</div>
+              <div style="font-size:9px;color:#A8A29E;margin-bottom:4px;">官方整理</div>
+              <div style="font-size:9px;color:#A8A29E;">👁 672  👍 45</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 设计说明 -->
+        <div style="margin:0 16px 20px;padding:12px 16px;background:#F5F3FF;border:1px solid #E9D5FF;border-radius:12px;">
+          <div style="font-size:11px;color:#6D28D9;line-height:1.6;">
+            <strong>📌 V1.11 广场首页-案例Tab 说明</strong><br/>
+            · 小红书式图片瀑布流，两列布局<br/>
+            · 卡片含：实拍照片+空间风格标签+花费耗时数据(选填)+浏览点赞<br/>
+            · 带数据卡片显示"🔥高曝光"标识(曝光加权机制)<br/>
+            · 顶部5个子Tab：案例(默认)/吐槽/日记/避坑榜/花费<br/>
+            · 筛选条按阶段/空间/风格筛选，默认按用户当前阶段
+          </div>
+        </div>
+      </div>
+      <!-- /V1.11 广场首页 -->
+
+      <!-- ========== V1.11 案例详情页 ========== -->
+      <div class="page" id="page-square-case-detail">
+        <!-- 照片轮播区 -->
+        <div style="height:280px;background:linear-gradient(135deg,#CECBF6,#AFA9EC);position:relative;">
+          <div style="position:absolute;top:48px;left:16px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;">‹</div>
+          <div style="position:absolute;bottom:12px;right:12px;font-size:10px;padding:3px 10px;background:rgba(0,0,0,0.4);border-radius:10px;color:#fff;font-weight:600;">1/5</div>
+        </div>
+
+        <div style="padding:16px;">
+          <!-- 标签行 -->
+          <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+            <span style="font-size:11px;padding:3px 10px;background:#F5F3FF;border-radius:10px;color:#6D28D9;font-weight:600;">厨房</span>
+            <span style="font-size:11px;padding:3px 10px;background:#F5F3FF;border-radius:10px;color:#6D28D9;font-weight:600;">现代简约</span>
+            <span style="font-size:11px;padding:3px 10px;background:#FFF7ED;border-radius:10px;color:#C2410C;font-weight:600;">毛坯房</span>
+            <span style="font-size:11px;padding:3px 10px;background:#F0FDF4;border-radius:10px;color:#15803D;font-weight:600;">8㎡</span>
+          </div>
+
+          <!-- 数据行 -->
+          <div style="display:flex;gap:12px;margin-bottom:14px;padding:12px;background:#FAFAF9;border-radius:12px;">
+            <div style="flex:1;text-align:center;">
+              <div style="font-size:18px;font-weight:800;color:#7C3AED;">¥18,000</div>
+              <div style="font-size:10px;color:#A8A29E;margin-top:2px;">花费</div>
+            </div>
+            <div style="width:1px;background:#E7E5E4;"></div>
+            <div style="flex:1;text-align:center;">
+              <div style="font-size:18px;font-weight:800;color:#7C3AED;">8天</div>
+              <div style="font-size:10px;color:#A8A29E;margin-top:2px;">耗时</div>
+            </div>
+            <div style="width:1px;background:#E7E5E4;"></div>
+            <div style="flex:1;text-align:center;">
+              <div style="font-size:14px;font-weight:700;color:#57534E;">杭州</div>
+              <div style="font-size:10px;color:#A8A29E;margin-top:2px;">城市</div>
+            </div>
+          </div>
+
+          <!-- 业主说 -->
+          <div style="margin-bottom:16px;">
+            <div style="font-size:13px;font-weight:700;color:#1C1917;margin-bottom:6px;">✍️ 业主说</div>
+            <div style="font-size:13px;color:#44403C;line-height:1.6;">橱柜选了XX品牌，五金选了XX，台面用石英石，整体比较满意。水电阶段提前预留了插座位置，安装时很顺利...</div>
+          </div>
+
+          <!-- 关联工具入口 -->
+          <div style="margin-bottom:16px;padding:14px;background:#FFFDF9;border:1px solid #FDE68A;border-radius:12px;">
+            <div style="font-size:12px;font-weight:700;color:#92400E;margin-bottom:8px;">📋 这个案例涉及的装修阶段</div>
+            <div style="font-size:12px;color:#57534E;margin-bottom:8px;">主材安装 · 橱柜安装</div>
+            <div style="display:flex;gap:8px;">
+              <div style="flex:1;font-size:11px;padding:8px 0;text-align:center;background:#fff;border:1px solid #E7E5E4;border-radius:8px;color:#1E40AF;font-weight:600;">→ 查看验收清单</div>
+              <div style="flex:1;font-size:11px;padding:8px 0;text-align:center;background:#fff;border:1px solid #E7E5E4;border-radius:8px;color:#1E40AF;font-weight:600;">→ 花费参考</div>
+            </div>
+          </div>
+
+          <!-- 互动栏 -->
+          <div style="display:flex;gap:16px;padding:12px 0;border-top:1px solid #E7E5E4;">
+            <div style="flex:1;text-align:center;font-size:12px;color:#57534E;">👁 2.1k</div>
+            <div style="flex:1;text-align:center;font-size:12px;color:#57534E;">👍 156</div>
+            <div style="flex:1;text-align:center;font-size:12px;color:#57534E;">📌 收藏</div>
+          </div>
+        </div>
+
+        <div style="margin:0 16px 20px;padding:12px 16px;background:#F5F3FF;border:1px solid #E9D5FF;border-radius:12px;">
+          <div style="font-size:11px;color:#6D28D9;line-height:1.6;">
+            <strong>📌 案例详情页 说明（自适应降级）</strong><br/>
+            · 完整详情页（有数据）：照片+标签+数据+业主说+关联工具入口<br/>
+            · 精简详情页（仅照片）：照片+标签+互动，隐藏数据行和关联入口<br/>
+            · 灵感图大图浏览（最简）：不走详情页，仅大图+标签+来源<br/>
+            · 关联入口均为条件展示，避免空链接
+          </div>
+        </div>
+      </div>
+      <!-- /案例详情页 -->
+
+      <!-- ========== V1.11 灵感图大图浏览 ========== -->
+      <div class="page" id="page-square-inspiration-view">
+        <div style="height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#fff;border-bottom:1px solid #E7E5E4;">
+          <div style="font-size:16px;font-weight:700;color:#57534E;">‹ 返回</div>
+          <div style="font-size:11px;padding:3px 10px;background:#F5F3FF;border-radius:10px;color:#6D28D9;font-weight:600;">💡 灵感图</div>
+          <div style="width:30px;"></div>
+        </div>
+
+        <div style="padding:16px;">
+          <!-- 大图 -->
+          <div style="height:320px;background:linear-gradient(135deg,#9FE1CB,#5DCAA5);border-radius:14px;margin-bottom:14px;"></div>
+
+          <!-- 标签行 -->
+          <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+            <span style="font-size:11px;padding:3px 10px;background:#F5F3FF;border-radius:10px;color:#6D28D9;font-weight:600;">卫生间</span>
+            <span style="font-size:11px;padding:3px 10px;background:#F5F3FF;border-radius:10px;color:#6D28D9;font-weight:600;">北欧</span>
+          </div>
+
+          <!-- 来源说明 -->
+          <div style="font-size:12px;color:#A8A29E;margin-bottom:14px;">来自用户分享的灵感图</div>
+
+          <!-- 互动栏 -->
+          <div style="display:flex;gap:16px;padding:12px 0;border-top:1px solid #E7E5E4;">
+            <div style="flex:1;text-align:center;font-size:12px;color:#57534E;">👁 856</div>
+            <div style="flex:1;text-align:center;font-size:12px;color:#57534E;">👍 67</div>
+          </div>
+        </div>
+
+        <div style="margin:0 16px 20px;padding:12px 16px;background:#F5F3FF;border:1px solid #E9D5FF;border-radius:12px;">
+          <div style="font-size:11px;color:#6D28D9;line-height:1.6;">
+            <strong>📌 灵感图大图浏览 说明</strong><br/>
+            · 灵感图共享不走案例详情页<br/>
+            · 仅展示：大图+标签+来源+互动<br/>
+            · 不展示：数据行/业主说/关联工具入口<br/>
+            · 因为灵感图只有一张图和标签，无结构化数据
+          </div>
+        </div>
+      </div>
+      <!-- /灵感图大图浏览 -->
+
+      <!-- ========== V1.11 晒装修案例 ========== -->
+      <div class="page" id="page-square-upload">
+        <div class="page-header" style="background:linear-gradient(135deg,#6D28D9,#7C3AED);color:#fff;padding:18px 20px 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="font-size:16px;font-weight:700;">‹ 返回</div>
+            <div style="font-size:18px;font-weight:700;">晒装修案例</div>
+            <div style="width:30px;"></div>
+          </div>
+        </div>
+
+        <div style="padding:16px;">
+          <!-- 空间类型 -->
+          <div style="margin-bottom:16px;">
+            <div style="font-size:13px;font-weight:700;color:#1C1917;margin-bottom:8px;">空间类型 <span style="color:#DC2626;">*</span></div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <div style="font-size:12px;padding:6px 14px;background:#F5F3FF;border:1.5px solid #7C3AED;border-radius:20px;color:#6D28D9;font-weight:600;">厨房</div>
+              <div style="font-size:12px;padding:6px 14px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;">卫生间</div>
+              <div style="font-size:12px;padding:6px 14px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;">客厅</div>
+              <div style="font-size:12px;padding:6px 14px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;">卧室</div>
+              <div style="font-size:12px;padding:6px 14px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;">阳台</div>
+            </div>
+          </div>
+
+          <!-- 装修风格 -->
+          <div style="margin-bottom:16px;">
+            <div style="font-size:13px;font-weight:700;color:#1C1917;margin-bottom:8px;">装修风格 <span style="color:#DC2626;">*</span></div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <div style="font-size:12px;padding:6px 14px;background:#F5F3FF;border:1.5px solid #7C3AED;border-radius:20px;color:#6D28D9;font-weight:600;">现代简约</div>
+              <div style="font-size:12px;padding:6px 14px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;">北欧</div>
+              <div style="font-size:12px;padding:6px 14px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;">日式</div>
+              <div style="font-size:12px;padding:6px 14px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;">轻奢</div>
+            </div>
+          </div>
+
+          <!-- 上传照片 -->
+          <div style="margin-bottom:16px;">
+            <div style="font-size:13px;font-weight:700;color:#1C1917;margin-bottom:8px;">📷 上传照片 <span style="color:#DC2626;">*</span>（1-6张）</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+              <div style="aspect-ratio:1;background:linear-gradient(135deg,#CECBF6,#AFA9EC);border-radius:10px;position:relative;">
+                <div style="position:absolute;top:4px;right:4px;width:16px;height:16px;background:rgba(0,0,0,0.4);border-radius:50%;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;">✕</div>
+              </div>
+              <div style="aspect-ratio:1;background:linear-gradient(135deg,#9FE1CB,#5DCAA5);border-radius:10px;"></div>
+              <div style="aspect-ratio:1;background:#FAFAF9;border:2px dashed #D6D3D1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#A8A29E;">+</div>
+            </div>
+          </div>
+
+          <!-- 选填数据区 -->
+          <div style="margin-bottom:16px;padding:14px;background:#FFFDF9;border:1px solid #FDE68A;border-radius:12px;">
+            <div style="font-size:12px;font-weight:700;color:#92400E;margin-bottom:10px;">以下为选填，填了曝光更多</div>
+            <div style="display:flex;gap:10px;margin-bottom:8px;">
+              <div style="flex:1;">
+                <div style="font-size:11px;color:#78716C;margin-bottom:4px;">这个空间花了</div>
+                <div style="border:1px solid #E7E5E4;border-radius:8px;padding:8px 10px;font-size:13px;color:#A8A29E;">¥ 18,000</div>
+              </div>
+              <div style="flex:1;">
+                <div style="font-size:11px;color:#78716C;margin-bottom:4px;">耗时（天）</div>
+                <div style="border:1px solid #E7E5E4;border-radius:8px;padding:8px 10px;font-size:13px;color:#A8A29E;">8</div>
+              </div>
+            </div>
+            <div style="margin-bottom:8px;">
+              <div style="font-size:11px;color:#78716C;margin-bottom:4px;">面积（㎡）</div>
+              <div style="border:1px solid #E7E5E4;border-radius:8px;padding:8px 10px;font-size:13px;color:#A8A29E;">8</div>
+            </div>
+            <div style="font-size:10px;color:#C2410C;font-weight:600;">💡 填写花费和耗时，获得更多曝光机会</div>
+          </div>
+
+          <!-- 文字说明 -->
+          <div style="margin-bottom:16px;">
+            <div style="font-size:13px;font-weight:700;color:#1C1917;margin-bottom:8px;">✍️ 想说点什么？（选填）</div>
+            <div style="border:1px solid #E7E5E4;border-radius:10px;padding:10px;font-size:13px;color:#A8A29E;min-height:60px;">橱柜选了XX品牌，五金选了XX...</div>
+          </div>
+
+          <!-- 隐私选项 -->
+          <div style="margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <div style="width:16px;height:16px;border:1.5px solid #D6D3D1;border-radius:4px;"></div>
+              <span style="font-size:12px;color:#57534E;">显示我的昵称</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="width:16px;height:16px;border:1.5px solid #D6D3D1;border-radius:4px;"></div>
+              <span style="font-size:12px;color:#57534E;">显示我的城市</span>
+            </div>
+          </div>
+
+          <!-- 发布按钮 -->
+          <div style="background:#7C3AED;color:#fff;text-align:center;padding:14px;border-radius:12px;font-size:15px;font-weight:700;">发布到广场</div>
+        </div>
+
+        <div style="margin:0 16px 20px;padding:12px 16px;background:#F5F3FF;border:1px solid #E9D5FF;border-radius:12px;">
+          <div style="font-size:11px;color:#6D28D9;line-height:1.6;">
+            <strong>📌 晒案例表单 说明</strong><br/>
+            · 必填：空间类型+风格+照片（1-6张）<br/>
+            · 选填：花费+耗时+面积+文字说明<br/>
+            · 选填数据填了→曝光加权（1.0~1.8）<br/>
+            · 隐私：昵称和城市默认不展示<br/>
+            · 花费可从记账数据带出（关联bookkeeping_records）
+          </div>
+        </div>
+      </div>
+      <!-- /晒装修案例 -->
+
+      <!-- ========== V1.11 避坑榜 ========== -->
+      <div class="page" id="page-square-pitfall">
+        <div class="page-header" style="background:linear-gradient(135deg,#6D28D9,#7C3AED);color:#fff;padding:18px 20px 14px;">
+          <div style="font-size:18px;font-weight:700;">⚠️ 避坑榜</div>
+        </div>
+
+        <div style="padding:16px;">
+          <!-- 阶段筛选 -->
+          <div style="display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;">
+            <div style="font-size:11px;padding:5px 12px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;white-space:nowrap;">开工准备</div>
+            <div style="font-size:11px;padding:5px 12px;background:#7C3AED;border-radius:20px;color:#fff;font-weight:600;white-space:nowrap;">水电瓦工</div>
+            <div style="font-size:11px;padding:5px 12px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;white-space:nowrap;">木工油漆</div>
+            <div style="font-size:11px;padding:5px 12px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;white-space:nowrap;">主材安装</div>
+            <div style="font-size:11px;padding:5px 12px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;white-space:nowrap;">软装入住</div>
+          </div>
+
+          <!-- 数据说明 -->
+          <div style="font-size:11px;color:#A8A29E;margin-bottom:14px;">数据更新于 2026-07-01 · 样本量 234位业主</div>
+
+          <!-- TOP1 -->
+          <div style="background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <div style="width:24px;height:24px;background:#DC2626;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;">1</div>
+              <div style="font-size:14px;font-weight:700;color:#1C1917;flex:1;">水管打压不达标</div>
+              <div style="font-size:13px;font-weight:800;color:#DC2626;">16%</div>
+            </div>
+            <div style="font-size:11px;color:#78716C;margin-bottom:6px;">38人遇到 · 标准要求：30分钟掉压≤0.05MPa</div>
+            <div style="font-size:11px;color:#1E40AF;font-weight:600;">→ 查看验收要点</div>
+          </div>
+
+          <!-- TOP2 -->
+          <div style="background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <div style="width:24px;height:24px;background:#EA580C;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;">2</div>
+              <div style="font-size:14px;font-weight:700;color:#1C1917;flex:1;">线管铺设不规范</div>
+              <div style="font-size:13px;font-weight:800;color:#EA580C;">12%</div>
+            </div>
+            <div style="font-size:11px;color:#78716C;margin-bottom:6px;">29人遇到 · 标准要求：线管横平竖直，弯头≥6倍管径</div>
+            <div style="font-size:11px;color:#1E40AF;font-weight:600;">→ 查看验收要点</div>
+          </div>
+
+          <!-- TOP3 -->
+          <div style="background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <div style="width:24px;height:24px;background:#D97706;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;">3</div>
+              <div style="font-size:14px;font-weight:700;color:#1C1917;flex:1;">开槽深度不足</div>
+              <div style="font-size:13px;font-weight:800;color:#D97706;">9%</div>
+            </div>
+            <div style="font-size:11px;color:#78716C;margin-bottom:6px;">21人遇到 · 标准要求：埋管深度≥管径+10mm</div>
+            <div style="font-size:11px;color:#1E40AF;font-weight:600;">→ 查看验收要点</div>
+          </div>
+
+          <!-- TOP4 -->
+          <div style="background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <div style="width:24px;height:24px;background:#CA8A04;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;">4</div>
+              <div style="font-size:14px;font-weight:700;color:#1C1917;flex:1;">防水涂刷高度不够</div>
+              <div style="font-size:13px;font-weight:800;color:#CA8A04;">7%</div>
+            </div>
+            <div style="font-size:11px;color:#78716C;margin-bottom:6px;">16人遇到 · 标准要求：淋浴区≥1.8m，其他≥0.3m</div>
+            <div style="font-size:11px;color:#1E40AF;font-weight:600;">→ 查看验收要点</div>
+          </div>
+        </div>
+
+        <div style="margin:0 16px 20px;padding:12px 16px;background:#F5F3FF;border:1px solid #E9D5FF;border-radius:12px;">
+          <div style="font-size:11px;color:#6D28D9;line-height:1.6;">
+            <strong>📌 避坑榜 说明</strong><br/>
+            · 榜单页（非信息流），按阶段筛选查看TOP10问题<br/>
+            · 自动聚合所有用户验收数据（标记"有问题"的验收项）<br/>
+            · 每日凌晨云函数定时更新，不依赖用户分享<br/>
+            · "查看验收要点"跳转pages/checklist/checklist对应项<br/>
+            · 数据量&lt;10人时显示"数据收集中"
+          </div>
+        </div>
+      </div>
+      <!-- /避坑榜 -->
+
+      <!-- ========== V1.11 花费参考 ========== -->
+      <div class="page" id="page-square-cost">
+        <div class="page-header" style="background:linear-gradient(135deg,#6D28D9,#7C3AED);color:#fff;padding:18px 20px 14px;">
+          <div style="font-size:18px;font-weight:700;">💰 花费参考</div>
+        </div>
+
+        <div style="padding:16px;">
+          <!-- 筛选 -->
+          <div style="display:flex;gap:6px;margin-bottom:14px;">
+            <div style="flex:1;font-size:11px;padding:6px 10px;background:#F5F3FF;border:1.5px solid #7C3AED;border-radius:8px;color:#6D28D9;font-weight:600;text-align:center;">毛坯房 ▾</div>
+            <div style="flex:1;font-size:11px;padding:6px 10px;background:#fff;border:1px solid #E7E5E4;border-radius:8px;color:#57534E;text-align:center;">杭州 ▾</div>
+            <div style="flex:1;font-size:11px;padding:6px 10px;background:#fff;border:1px solid #E7E5E4;border-radius:8px;color:#57534E;text-align:center;">70-100㎡ ▾</div>
+          </div>
+
+          <!-- 总花费 -->
+          <div style="background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.04);text-align:center;">
+            <div style="font-size:11px;color:#A8A29E;margin-bottom:6px;">总花费中位数</div>
+            <div style="font-size:28px;font-weight:800;color:#7C3AED;letter-spacing:-0.5px;">¥185,000</div>
+            <div style="font-size:11px;color:#78716C;margin-top:4px;">区间 ¥142k - ¥268k · 234人参与</div>
+          </div>
+
+          <!-- 阶段分布 -->
+          <div style="background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+            <div style="font-size:13px;font-weight:700;color:#1C1917;margin-bottom:12px;">阶段花费分布</div>
+            <!-- 开工准备 -->
+            <div style="margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;">
+                <span style="color:#57534E;font-weight:600;">开工准备</span>
+                <span style="color:#1C1917;font-weight:700;">¥18k <span style="color:#A8A29E;font-weight:400;">(10%)</span></span>
+              </div>
+              <div style="height:6px;background:#F3F4F6;border-radius:3px;"><div style="height:100%;width:10%;background:#A78BFA;border-radius:3px;"></div></div>
+            </div>
+            <!-- 水电瓦工 -->
+            <div style="margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;">
+                <span style="color:#57534E;font-weight:600;">水电瓦工</span>
+                <span style="color:#1C1917;font-weight:700;">¥52k <span style="color:#A8A29E;font-weight:400;">(28%)</span></span>
+              </div>
+              <div style="height:6px;background:#F3F4F6;border-radius:3px;"><div style="height:100%;width:28%;background:#7C3AED;border-radius:3px;"></div></div>
+            </div>
+            <!-- 木工油漆 -->
+            <div style="margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;">
+                <span style="color:#57534E;font-weight:600;">木工油漆</span>
+                <span style="color:#1C1917;font-weight:700;">¥38k <span style="color:#A8A29E;font-weight:400;">(21%)</span></span>
+              </div>
+              <div style="height:6px;background:#F3F4F6;border-radius:3px;"><div style="height:100%;width:21%;background:#A78BFA;border-radius:3px;"></div></div>
+            </div>
+            <!-- 主材安装 -->
+            <div style="margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;">
+                <span style="color:#57534E;font-weight:600;">主材安装</span>
+                <span style="color:#1C1917;font-weight:700;">¥42k <span style="color:#A8A29E;font-weight:400;">(23%)</span></span>
+              </div>
+              <div style="height:6px;background:#F3F4F6;border-radius:3px;"><div style="height:100%;width:23%;background:#A78BFA;border-radius:3px;"></div></div>
+            </div>
+            <!-- 软装入住 -->
+            <div style="margin-bottom:0;">
+              <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;">
+                <span style="color:#57534E;font-weight:600;">软装入住</span>
+                <span style="color:#1C1917;font-weight:700;">¥35k <span style="color:#A8A29E;font-weight:400;">(19%)</span></span>
+              </div>
+              <div style="height:6px;background:#F3F4F6;border-radius:3px;"><div style="height:100%;width:19%;background:#A78BFA;border-radius:3px;"></div></div>
+            </div>
+          </div>
+
+          <!-- 个人对比 -->
+          <div style="background:#FFFDF9;border:1px solid #FDE68A;border-radius:14px;padding:16px;margin-bottom:12px;">
+            <div style="font-size:13px;font-weight:700;color:#92400E;margin-bottom:10px;">📊 你的花费对比</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-size:12px;color:#57534E;">你的总花费</span>
+              <span style="font-size:16px;font-weight:800;color:#C2410C;">¥198,000</span>
+            </div>
+            <div style="font-size:11px;color:#78716C;margin-bottom:8px;">你的花费高于68%的同类型用户</div>
+            <div style="font-size:11px;color:#C2410C;font-weight:600;background:#FEF3C7;padding:6px 10px;border-radius:6px;">💡 建议：检查水电材料品牌是否超出常规配置</div>
+          </div>
+        </div>
+
+        <div style="margin:0 16px 20px;padding:12px 16px;background:#F5F3FF;border:1px solid #E9D5FF;border-radius:12px;">
+          <div style="font-size:11px;color:#6D28D9;line-height:1.6;">
+            <strong>📌 花费参考 说明</strong><br/>
+            · 统计图表页（非信息流），自动聚合所有用户记账数据<br/>
+            · 按装修类型/城市/户型筛选，中位数+区间展示<br/>
+            · 个人对比：关联用户bookkeeping_records，展示"你vs同类用户"<br/>
+            · 不展示个人数据，最小样本量10人，用户可退出统计
+          </div>
+        </div>
+      </div>
+      <!-- /花费参考 -->
+
+      <!-- ========== V1.11 装修日记流 ========== -->
+      <div class="page" id="page-square-journal">
+        <div class="page-header" style="background:linear-gradient(135deg,#6D28D9,#7C3AED);color:#fff;padding:18px 20px 14px;">
+          <div style="font-size:18px;font-weight:700;">📝 装修日记</div>
+        </div>
+
+        <!-- 筛选 -->
+        <div style="display:flex;gap:6px;padding:10px 16px;background:#FAFAF9;overflow-x:auto;">
+          <div style="font-size:11px;padding:5px 12px;background:#7C3AED;border-radius:20px;color:#fff;font-weight:600;white-space:nowrap;">水电瓦工</div>
+          <div style="font-size:11px;padding:5px 12px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;white-space:nowrap;">全部</div>
+          <div style="font-size:11px;padding:5px 12px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;white-space:nowrap;">毛坯房</div>
+        </div>
+
+        <div style="padding:8px 16px 20px;">
+          <!-- 日记卡片1 -->
+          <div style="background:#fff;border-radius:14px;padding:16px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <div style="font-size:14px;font-weight:700;color:#1C1917;">📝 第45天 · 水电改造完成</div>
+              <span style="font-size:10px;padding:3px 8px;background:#F5F3FF;border-radius:8px;color:#6D28D9;font-weight:600;">水电瓦工</span>
+            </div>
+            <div style="font-size:10px;color:#A8A29E;margin-bottom:10px;">毛坯房 · 70-100㎡ · 杭州</div>
+            <!-- 进度条 -->
+            <div style="margin-bottom:10px;">
+              <div style="height:8px;background:#EDE8E2;border-radius:5px;position:relative;margin-bottom:6px;">
+                <div style="height:100%;background:linear-gradient(135deg,#6D28D9,#7C3AED);border-radius:5px;width:35%;"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:9px;color:#A8A29E;">
+                <span>开工准备 ✓</span>
+                <span style="color:#7C3AED;font-weight:600;">水电瓦工 ✓</span>
+                <span>木工油漆</span>
+                <span>主材安装</span>
+                <span>软装入住</span>
+              </div>
+            </div>
+            <!-- 数据行 -->
+            <div style="display:flex;gap:12px;margin-bottom:10px;">
+              <div style="font-size:11px;color:#57534E;">⏱ <span style="font-weight:700;color:#1C1917;">历时12天</span></div>
+              <div style="font-size:11px;color:#57534E;">💰 <span style="font-weight:700;color:#1C1917;">¥18,500</span></div>
+              <div style="font-size:11px;color:#57534E;">✅ <span style="font-weight:700;color:#1C1917;">8/10</span></div>
+            </div>
+            <!-- 感想 -->
+            <div style="font-size:12px;color:#44403C;line-height:1.5;margin-bottom:8px;">"水电终于做完了，打压测试跑了三趟才过关..."</div>
+            <!-- 互动 -->
+            <div style="display:flex;gap:16px;padding-top:8px;border-top:1px solid #F3F4F6;">
+              <span style="font-size:11px;color:#A8A29E;">👁 856</span>
+              <span style="font-size:11px;color:#A8A29E;">👍 67</span>
+            </div>
+          </div>
+
+          <!-- 日记卡片2 -->
+          <div style="background:#fff;border-radius:14px;padding:16px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <div style="font-size:14px;font-weight:700;color:#1C1917;">📝 第33天 · 瓦工贴砖完成</div>
+              <span style="font-size:10px;padding:3px 8px;background:#F5F3FF;border-radius:8px;color:#6D28D9;font-weight:600;">水电瓦工</span>
+            </div>
+            <div style="font-size:10px;color:#A8A29E;margin-bottom:10px;">毛坯房 · 70-100㎡ · 匿名</div>
+            <div style="margin-bottom:10px;">
+              <div style="height:8px;background:#EDE8E2;border-radius:5px;position:relative;margin-bottom:6px;">
+                <div style="height:100%;background:linear-gradient(135deg,#6D28D9,#7C3AED);border-radius:5px;width:48%;"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:9px;color:#A8A29E;">
+                <span>开工准备 ✓</span>
+                <span style="color:#7C3AED;font-weight:600;">水电瓦工 ✓</span>
+                <span>木工油漆</span>
+                <span>主材安装</span>
+                <span>软装入住</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:12px;margin-bottom:10px;">
+              <div style="font-size:11px;color:#57534E;">⏱ <span style="font-weight:700;color:#1C1917;">历时19天</span></div>
+              <div style="font-size:11px;color:#57534E;">💰 <span style="font-weight:700;color:#1C1917;">¥32,000</span></div>
+              <div style="font-size:11px;color:#57534E;">✅ <span style="font-weight:700;color:#1C1917;">10/10</span></div>
+            </div>
+            <div style="display:flex;gap:16px;padding-top:8px;border-top:1px solid #F3F4F6;">
+              <span style="font-size:11px;color:#A8A29E;">👁 1.2k</span>
+              <span style="font-size:11px;color:#A8A29E;">👍 89</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin:0 16px 20px;padding:12px 16px;background:#F5F3FF;border:1px solid #E9D5FF;border-radius:12px;">
+          <div style="font-size:11px;color:#6D28D9;line-height:1.6;">
+            <strong>📌 装修日记流 说明</strong><br/>
+            · 时间线卡片流，每张卡片含进度条+数据+可选照片/感想<br/>
+            · 默认存档+一次授权公开，不再弹窗求分享<br/>
+            · 进度条复用V1.8条形进度条样式<br/>
+            · 数据从工具自动生成（progress_start_date/bookkeeping/subStageStatus）<br/>
+            · "第X天"基于progress_start_date计算
+          </div>
+        </div>
+      </div>
+      <!-- /装修日记流 -->
+
     </div><!-- /page-content -->
   </div><!-- /phone-frame -->
 </div><!-- /phone-area -->
@@ -5736,6 +6342,7 @@ body {
 <div style="max-width:1100px;margin:24px auto;padding:14px 20px;background:#FFFDF9;border:1px solid #EDE8E2;border-radius:12px;">
   <div style="font-size:13px;color:#9A3412;line-height:1.7;">
     <strong>📌 版本更新说明</strong><br/>
+    V1.11（2026-07）：灵感广场（案例Tab图片瀑布流+案例详情+晒案例表单+避坑榜+花费参考+装修日记流）<br/>
     V1.10（2026-07）：进度页改造V2（压缩进度条+统计行，新增"计划中"进行中子阶段卡片+"待办清单"轻量入口）+ 待办清单详情页（阶段筛选/三段分组/长按菜单/添加表单）<br/>
     V1.9.2（2026-06-27）：5大阶段重命名（开工准备/水电瓦工/木工油漆/主材安装/软装入住）+ 时间线阶段卡片新增描述行
   </div>
@@ -5784,6 +6391,35 @@ function showV110Todo() {
   document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
   var nav = document.getElementById('nav-v110-todo');
   var page = document.getElementById('page-v110-todo');
+  if (nav) nav.classList.add('active');
+  if (page) page.classList.add('active');
+  document.querySelector('.page-content').scrollTop = 0;
+}
+
+// V1.11 灵感广场 - 页面切换
+function showSquarePage(name) {
+  document.querySelectorAll('.nav-item').forEach(function(i){ i.classList.remove('active'); });
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  var navMap = {
+    'home': 'nav-square-home',
+    'case-detail': 'nav-square-case-detail',
+    'inspiration-view': 'nav-square-inspiration-view',
+    'upload': 'nav-square-upload',
+    'pitfall': 'nav-square-pitfall',
+    'cost': 'nav-square-cost',
+    'journal': 'nav-square-journal'
+  };
+  var pageMap = {
+    'home': 'page-square-home',
+    'case-detail': 'page-square-case-detail',
+    'inspiration-view': 'page-square-inspiration-view',
+    'upload': 'page-square-upload',
+    'pitfall': 'page-square-pitfall',
+    'cost': 'page-square-cost',
+    'journal': 'page-square-journal'
+  };
+  var nav = document.getElementById(navMap[name]);
+  var page = document.getElementById(pageMap[name]);
   if (nav) nav.classList.add('active');
   if (page) page.classList.add('active');
   document.querySelector('.page-content').scrollTop = 0;
