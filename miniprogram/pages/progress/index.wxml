@@ -86,6 +86,10 @@
     <view class="mini-section-header">
       <text class="mini-section-title">✅ 业主行动清单</text>
       <view class="mini-section-badge todo" wx:if="{{todoTotalCount > 0}}">{{todoDoneCount}}/{{todoTotalCount}}</view>
+      <view class="mini-section-today {{todayDoneCount > 0 ? 'active' : ''}}" wx:if="{{todayDoneCount > 0}}" catchtap="onShowTodayDone">
+        <text class="today-icon">🎉</text>
+        <text class="today-text">今日+{{todayDoneCount}}</text>
+      </view>
       <text class="mini-section-more" catchtap="goToTodoList">查看全部 ›</text>
     </view>
     <block wx:if="{{todoMiniList.length > 0}}">
@@ -105,6 +109,33 @@
     </view>
     <view class="todo-mini-empty" wx:else>
       <text class="todo-mini-empty-text">当前无紧急待办，点击"查看全部"管理全部</text>
+    </view>
+  </view>
+
+  <!-- ========== V1.10 今日完成弹窗（底部 sheet） ========== -->
+  <view class="today-mask {{todayDoneVisible ? 'show' : ''}}" wx:if="{{todayDoneVisible}}" catchtap="onCloseTodayDone"></view>
+  <view class="today-sheet {{todayDoneVisible ? 'show' : ''}}" wx:if="{{todayDoneVisible}}">
+    <view class="today-sheet-header">
+      <text class="today-sheet-title">🎉 今日已完成 {{todayDoneCount}} 项</text>
+      <text class="today-sheet-close" catchtap="onCloseTodayDone">✕</text>
+    </view>
+    <scroll-view class="today-sheet-body" scroll-y wx:if="{{todayDoneList.length > 0}}">
+      <view class="today-done-item" wx:for="{{todayDoneList}}" wx:key="id">
+        <view class="today-done-check"><text>✓</text></view>
+        <view class="today-done-main">
+          <text class="today-done-title">{{item.title}}</text>
+          <view class="today-done-meta">
+            <view class="today-done-tag {{item.category}}">{{item.category === 'next_prepare' ? '准备' : '自定义'}}</view>
+            <text class="today-done-time">{{item.completedText}}</text>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="today-sheet-empty" wx:else>
+      <text class="today-sheet-empty-text">今日暂无完成项</text>
+    </view>
+    <view class="today-sheet-footer" catchtap="onCloseTodayDone">
+      <text>关闭</text>
     </view>
   </view>
 

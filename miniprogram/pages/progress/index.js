@@ -27,10 +27,14 @@ Page({
     // V1.10 计划中：进行中子阶段卡片（进度页最多展示2个）
     inProgressSubStages: [],
     inProgressTotal: 0,
-    // V1.10 待办清单：轻量入口（最紧迫2-3条）
+    // V1.10 业主行动清单：轻量入口（最紧迫3条 pending）
     todoMiniList: [],
     todoDoneCount: 0,
-    todoTotalCount: 0
+    todoTotalCount: 0,
+    // V1.10 今日已完成（基于 completed_at >= 今天0点）
+    todayDoneCount: 0,
+    todayDoneVisible: false,
+    todayDoneList: []
   },
 
   onLoad: function() {
@@ -481,10 +485,11 @@ Page({
 
   // ============ V1.10 业主行动清单 ============
 
-  // 加载待办轻量入口（最紧迫3条）+ 统计
+  // 加载待办轻量入口（最紧迫3条 pending）+ 统计 + 今日完成数
   // V1.10 修订：mini 只显示业主行动（next_prepare + custom），明确白名单（what_to_do 历史数据静默保留但不展示）
   // 不再刷新进度环（进度环已移除，子阶段进度由时间线表达）
   // 排序规则（完整排序）：置顶 > 已逾期 > 截止临近(≤2天) > 有deadline按日期升序 > 系统生成(next_prepare) > 自定义(custom) > 无deadline按创建时间倒序
+  // 今日已完成：基于 completed_at >= 今天0点统计，header 显示"今日+X"可点击查看
   loadTodoMini: function() {
     var that = this;
     todoStore.loadTodos(function(list) {
@@ -510,12 +515,84 @@ Page({
           urgent: that._isUrgent(t.deadline)
         };
       });
+      // 今日已完成统计：completed_at >= 今天0点
+      var todayStart = that._getTodayStart();
+      var todayDone = ownerTodos.filter(function(t) {
+        return t.status === 'done' && t.completed_at && t.completed_at >= todayStart;
+      });
+      // 如果今日完成弹窗已打开，同步刷新列表
+      if (that.data.todayDoneVisible) {
+        that.setData({
+          todoMiniList: mini,
+          todoDoneCount: ownerDone,
+          todoTotalCount: ownerTodos.length,
+          todayDoneCount: todayDone.length,
+          todayDoneList: todayDone.map(function(t) { return that._enrichTodayDone(t); })
+        });
+      } else {
+        that.setData({
+          todoMiniList: mini,
+          todoDoneCount: ownerDone,
+          todoTotalCount: ownerTodos.length,
+          todayDoneCount: todayDone.length
+        });
+      }
+    });
+  },
+
+  // 获取今天0点时间戳
+  _getTodayStart: function() {
+    var now = new Date();
+    now.setHours(0, 0, 0, 0);
+    return now.getTime();
+  },
+
+  // 今日完成项展示字段补充
+  _enrichTodayDone: function(t) {
+    return {
+      id: t.id || t._id,
+      title: t.title,
+      category: t.category || 'custom',
+      completedText: this._formatCompletedTime(t.completed_at)
+    };
+  },
+
+  // 完成时间文案：刚刚(5分钟内) / 今天 HH:mm
+  _formatCompletedTime: function(ts) {
+    if (!ts) return '';
+    var now = Date.now();
+    var diff = now - ts;
+    if (diff < 5 * 60 * 1000) return '刚刚';
+    var d = new Date(ts);
+    var hh = d.getHours().toString().padStart(2, '0');
+    var mm = d.getMinutes().toString().padStart(2, '0');
+    return '今天 ' + hh + ':' + mm;
+  },
+
+  // 点击 header "今日+X" → 弹出底部 sheet 显示今日完成项
+  onShowTodayDone: function() {
+    if (this.data.todayDoneCount === 0) return;
+    var that = this;
+    todoStore.loadTodos(function(list) {
+      if (that._isUnloaded) return;
+      list = list || [];
+      var todayStart = that._getTodayStart();
+      var todayDone = list.filter(function(t) {
+        return (t.category === 'next_prepare' || t.category === 'custom')
+          && t.status === 'done' && t.completed_at && t.completed_at >= todayStart;
+      });
+      // 按完成时间倒序（最近完成排最前）
+      todayDone.sort(function(a, b) { return (b.completed_at || 0) - (a.completed_at || 0); });
       that.setData({
-        todoMiniList: mini,
-        todoDoneCount: ownerDone,
-        todoTotalCount: ownerTodos.length
+        todayDoneVisible: true,
+        todayDoneList: todayDone.map(function(t) { return that._enrichTodayDone(t); })
       });
     });
+  },
+
+  // 关闭今日完成弹窗
+  onCloseTodayDone: function() {
+    this.setData({ todayDoneVisible: false });
   },
 
   // 待办紧迫度排序：置顶 > 已逾期 > 截止临近 > 有deadline升序 > 系统生成 > 自定义 > 无deadline按创建时间倒序

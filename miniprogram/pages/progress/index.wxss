@@ -634,6 +634,198 @@
   font-weight: 600;
 }
 
+/* === V1.10 今日完成计数（header 内嵌，可点击） === */
+.mini-section-today {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 20px;
+  line-height: 1.6;
+  background: #F2EEE8;
+  color: #78716C;
+  transition: all 0.2s;
+}
+
+.mini-section-today.active {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.mini-section-today.active:active {
+  background: #FDE68A;
+}
+
+.mini-section-today .today-icon {
+  font-size: 11px;
+}
+
+.mini-section-today .today-text {
+  font-size: 10px;
+}
+
+/* === V1.10 今日完成弹窗（底部 sheet） === */
+.today-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 100;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.today-mask.show {
+  opacity: 1;
+}
+
+.today-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #FFFDF9;
+  border-radius: 20px 20px 0 0;
+  z-index: 101;
+  max-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.08);
+}
+
+.today-sheet.show {
+  transform: translateY(0);
+}
+
+.today-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 12px;
+  border-bottom: 0.5px solid #F2EEE8;
+}
+
+.today-sheet-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #292524;
+  letter-spacing: -0.2px;
+}
+
+.today-sheet-close {
+  font-size: 18px;
+  color: #A8A29E;
+  padding: 4px 8px;
+  line-height: 1;
+}
+
+.today-sheet-body {
+  flex: 1;
+  padding: 8px 0;
+  max-height: 45vh;
+}
+
+.today-done-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 20px;
+  border-bottom: 0.5px solid #F9F7F4;
+}
+
+.today-done-item:last-child {
+  border-bottom: none;
+}
+
+.today-done-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #4D7C0F;
+  color: #fff;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.today-done-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.today-done-title {
+  font-size: 13px;
+  color: #78716C;
+  line-height: 1.4;
+  text-decoration: line-through;
+  text-decoration-color: #D1D5DB;
+  word-break: break-word;
+}
+
+.today-done-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.today-done-tag {
+  font-size: 9px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  line-height: 1.6;
+}
+
+.today-done-tag.next_prepare {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.today-done-tag.custom {
+  background: #FFF7ED;
+  color: #C2410C;
+}
+
+.today-done-time {
+  font-size: 10px;
+  color: #A8A29E;
+}
+
+.today-sheet-empty {
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.today-sheet-empty-text {
+  font-size: 13px;
+  color: #A8A29E;
+}
+
+.today-sheet-footer {
+  padding: 14px 20px;
+  text-align: center;
+  font-size: 14px;
+  color: #78716C;
+  font-weight: 600;
+  border-top: 0.5px solid #F2EEE8;
+}
+
+.today-sheet-footer:active {
+  background: #F9F7F4;
+}
+
 /* === 计划中：进行中子阶段卡片 === */
 .plan-mini-card {
   display: flex;
