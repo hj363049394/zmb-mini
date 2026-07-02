@@ -581,13 +581,14 @@ Page({
 
   // 点击 mini 待办项 → 切换完成状态（乐观更新）
   // V1.10 修订：不再刷新进度环（进度环已移除），仅刷新 mini 列表
+  // V1.10 修订：完成时先显示划线+toast反馈，延迟600ms再刷新让done项消失，避免"点击直接消失"的疑惑
   toggleTodoDone: function(e) {
     var id = e.currentTarget.dataset.id;
     var status = e.currentTarget.dataset.status;
     if (!id) return;
     var newStatus = status === 'done' ? 'pending' : 'done';
     var that = this;
-    // 乐观更新本地 mini 列表
+    // 乐观更新本地 mini 列表（保留在列表中，显示划线样式）
     var mini = this.data.todoMiniList.map(function(t) {
       if (t.id === id) {
         return Object.assign({}, t, { status: newStatus });
@@ -596,9 +597,17 @@ Page({
     });
     var doneCount = this.data.todoDoneCount + (newStatus === 'done' ? 1 : -1);
     this.setData({ todoMiniList: mini, todoDoneCount: doneCount });
+    // 反馈：完成时提示"已完成"，让用户知道是勾选完成而非删除
+    if (newStatus === 'done') {
+      wx.showToast({ title: '已完成', icon: 'success', duration: 800 });
+    }
     // 本地先写入，云端异步同步
     todoStore.updateTodo(id, { status: newStatus }, function() {
-      if (!that._isUnloaded) that.loadTodoMini();
+      // 完成时延迟刷新，让用户看到划线效果和toast反馈；恢复时立即刷新
+      var delay = newStatus === 'done' ? 600 : 0;
+      setTimeout(function() {
+        if (!that._isUnloaded) that.loadTodoMini();
+      }, delay);
     });
   },
 
