@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>装明白 · V1.10 业主行动清单设计稿 V3</title>
+<title>装明白 · V1.10 待办清单设计稿 V3</title>
 <style>
 /* ============================================
-   装明白 · V1.10 V3 — 业主行动清单（聚焦业主动作）
+   装明白 · V1.10 V3 — 待办清单（聚焦业主动作）
    改动要点：
    1. 计划中卡片：移除进度环，改为图标方块
-   2. 业主行动清单：只含 next_prepare + custom，不含 what_to_do
+   2. 待办清单：只含 next_prepare + custom，不含 what_to_do
    3. 二级页：两区（我要准备 + 我的待办），无施工进度区，无进度环/进度条/完成率
    4. next_prepare 待办支持跳转 detail（›箭头）
    5. 僵尸待办清理（子阶段完成时批量 done）
@@ -233,10 +233,10 @@ body {
 .plan-view-all-arrow { font-size: 14px; }
 
 /* ============================================
-   业主行动清单 mini 项
+   待办清单 mini 项（两行结构：标题 + 元信息行）
    ============================================ */
 .todo-mini-item {
-  display: flex; align-items: center; gap: 10px;
+  display: flex; align-items: flex-start; gap: 10px;
   padding: 10px 4px; border-bottom: 0.5px solid var(--border-soft);
 }
 .todo-mini-item:last-child { border-bottom: none; }
@@ -244,25 +244,101 @@ body {
   width: 18px; height: 18px; border-radius: 50%;
   border: 1.5px solid #D1D5DB; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
-  font-size: 10px; color: #fff; box-sizing: border-box;
+  font-size: 10px; color: #fff; box-sizing: border-box; margin-top: 2px;
 }
 .todo-mini-check.done { background: var(--success); border-color: var(--success); }
+.todo-mini-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .todo-mini-title {
-  flex: 1; font-size: 13px; font-weight: 500; color: var(--text-primary);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 13px; font-weight: 500; color: var(--text-primary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3;
 }
 .todo-mini-title.done { color: var(--text-tertiary); text-decoration: line-through; }
+.todo-mini-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .todo-mini-tag {
   font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 4px; line-height: 1.6;
 }
-.todo-mini-tag.next_prepare { background: var(--success-light); color: #3F6212; }
-.todo-mini-tag.custom { background: var(--neutral-bg); color: var(--text-secondary); }
+.todo-mini-tag.next_prepare { background: #FEF3C7; color: #92400E; }
+.todo-mini-tag.custom { background: #FFF7ED; color: #C2410C; }
+.todo-mini-sub {
+  font-size: 9px; color: var(--text-tertiary); font-weight: 500;
+  max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 .todo-mini-deadline { font-size: 10px; color: var(--text-tertiary); }
 .todo-mini-deadline.urgent { color: var(--danger); font-weight: 700; }
 
 .todo-mini-empty { padding: 16px 0; text-align: center; }
 .todo-mini-empty-icon { font-size: 24px; opacity: 0.4; display: block; margin-bottom: 4px; }
 .todo-mini-empty-text { font-size: 11px; color: var(--text-tertiary); }
+
+/* ============================================
+   今日已完成计数徽章（header 内嵌）
+   ============================================ */
+.mini-section-today {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 10px; font-weight: 600;
+  padding: 2px 8px; border-radius: 20px; line-height: 1.6;
+  background: #FEF3C7; color: #92400E;
+}
+.mini-section-today .today-icon { font-size: 11px; }
+
+/* ============================================
+   今日完成弹窗（底部 sheet）
+   ============================================ */
+.today-mask {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.4); z-index: 100;
+}
+.today-sheet {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: var(--card); border-radius: 20px 20px 0 0;
+  z-index: 101; max-height: 60vh;
+  display: flex; flex-direction: column;
+  box-shadow: 0 -4px 24px rgba(0,0,0,0.08);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.today-sheet-header {
+  flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px 12px; border-bottom: 0.5px solid var(--border-soft);
+}
+.today-sheet-title { font-size: 15px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.2px; }
+.today-sheet-close { font-size: 18px; color: var(--text-tertiary); padding: 4px 8px; line-height: 1; }
+.today-sheet-body {
+  flex: 1; padding: 8px 0 12px;
+  max-height: calc(60vh - 96px); box-sizing: border-box; overflow-y: auto;
+}
+.today-done-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 20px; border-bottom: 0.5px solid var(--border-soft);
+}
+.today-done-item:last-child { border-bottom: none; }
+.today-done-check {
+  width: 18px; height: 18px; border-radius: 50%; background: var(--success);
+  color: #fff; font-size: 10px; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 1px;
+}
+.today-done-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.today-done-title {
+  font-size: 13px; color: var(--text-secondary); line-height: 1.4;
+  text-decoration: line-through; word-break: break-word;
+}
+.today-done-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.today-done-tag { font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 4px; line-height: 1.6; }
+.today-done-tag.next_prepare { background: #FEF3C7; color: #92400E; }
+.today-done-tag.custom { background: #FFF7ED; color: #C2410C; }
+.today-done-sub {
+  font-size: 9px; color: var(--text-tertiary); font-weight: 500;
+  max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.today-done-time { font-size: 10px; color: var(--text-tertiary); }
+.today-done-revert {
+  flex-shrink: 0; font-size: 11px; font-weight: 600; color: var(--accent);
+  background: #FFF7ED; padding: 4px 10px; border-radius: 12px; align-self: center;
+}
+.today-sheet-footer {
+  flex-shrink: 0; padding: 14px 20px; text-align: center;
+  font-size: 14px; color: var(--text-secondary); font-weight: 600;
+  border-top: 0.5px solid var(--border-soft);
+}
 
 /* ============================================
    时间线独立滚动区
@@ -517,7 +593,7 @@ body {
 
 <!-- ============ 屏1：进度页 ============ -->
 <div class="phone-frame" style="position:relative;">
-  <div class="phone-label">进度页（V3：计划中无进度环 + 业主行动清单）</div>
+  <div class="phone-label">进度页（V3：计划中无进度环 + 待办清单）</div>
 
   <div class="status-bar">
     <span class="time">9:41</span>
@@ -605,32 +681,73 @@ body {
     </div>
   </div>
 
-  <!-- 业主行动清单（V3：只含 next_prepare + custom，不含 what_to_do） -->
+  <!-- 待办清单（V3：只含 next_prepare + custom，不含 what_to_do；只显示 pending 最紧迫3条） -->
   <div class="mini-section todo-section">
     <div class="mini-section-header">
-      <span class="mini-section-title">✅ 业主行动清单</span>
-      <span class="mini-section-badge todo">3/8</span>
+      <span class="mini-section-title">✅ 待办清单</span>
+      <span class="mini-section-badge todo">2/8</span>
+      <span class="mini-section-today"><span class="today-icon">🎉</span>今日+1</span>
       <span class="mini-section-more">查看全部 ›</span>
     </div>
 
     <div class="todo-mini-item">
       <div class="todo-mini-check"></div>
-      <span class="todo-mini-title">确认地漏型号并下单</span>
-      <span class="todo-mini-tag next_prepare">准备</span>
-      <span class="todo-mini-deadline urgent">明日截止</span>
-    </div>
-
-    <div class="todo-mini-item">
-      <div class="todo-mini-check done">✓</div>
-      <span class="todo-mini-title done">预约瓦工进场时间</span>
-      <span class="todo-mini-tag next_prepare">准备</span>
+      <div class="todo-mini-body">
+        <span class="todo-mini-title">确认地漏型号并下单</span>
+        <div class="todo-mini-meta">
+          <span class="todo-mini-tag next_prepare">准备</span>
+          <span class="todo-mini-sub">瓦工</span>
+          <span class="todo-mini-deadline urgent">明日截止</span>
+        </div>
+      </div>
     </div>
 
     <div class="todo-mini-item">
       <div class="todo-mini-check"></div>
-      <span class="todo-mini-title">买门槛石（5樘门）</span>
-      <span class="todo-mini-tag custom">自定义</span>
+      <div class="todo-mini-body">
+        <span class="todo-mini-title">预约橱柜初测</span>
+        <div class="todo-mini-meta">
+          <span class="todo-mini-tag next_prepare">准备</span>
+          <span class="todo-mini-sub">橱柜安装</span>
+          <span class="todo-mini-deadline">后天截止</span>
+        </div>
+      </div>
     </div>
+
+    <div class="todo-mini-item">
+      <div class="todo-mini-check"></div>
+      <div class="todo-mini-body">
+        <span class="todo-mini-title">买门槛石（5樘门）</span>
+        <div class="todo-mini-meta">
+          <span class="todo-mini-tag custom">自定义</span>
+          <span class="todo-mini-deadline">本周内</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 今日完成弹窗（点击 header "🎉 今日+X" 弹出） -->
+  <div class="today-mask"></div>
+  <div class="today-sheet">
+    <div class="today-sheet-header">
+      <span class="today-sheet-title">🎉 今日已完成 1 项</span>
+      <span class="today-sheet-close">✕</span>
+    </div>
+    <div class="today-sheet-body">
+      <div class="today-done-item">
+        <div class="today-done-check">✓</div>
+        <div class="today-done-main">
+          <span class="today-done-title">预约瓦工进场时间</span>
+          <div class="today-done-meta">
+            <span class="today-done-tag next_prepare">准备</span>
+            <span class="today-done-sub">瓦工</span>
+            <span class="today-done-time">今天 14:30</span>
+          </div>
+        </div>
+        <span class="today-done-revert">恢复</span>
+      </div>
+    </div>
+    <div class="today-sheet-footer">关闭</div>
   </div>
 
   <!-- 时间线 -->
@@ -698,7 +815,7 @@ body {
 
 <!-- ============ 屏2：二级待办页（全量视图） ============ -->
 <div class="phone-frame page-todo" style="position:relative;">
-  <div class="phone-label">业主行动清单二级页（V3：我要准备 + 我的待办，无施工进度区）</div>
+  <div class="phone-label">待办清单二级页（V3：我要准备 + 我的待办，无施工进度区）</div>
 
   <div class="status-bar">
     <span class="time">9:41</span>
@@ -706,7 +823,7 @@ body {
   </div>
 
   <div class="navbar">
-    <span class="navbar-title">业主行动清单</span>
+    <span class="navbar-title">待办清单</span>
     <span class="navbar-badge">共12项</span>
   </div>
 
