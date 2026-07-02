@@ -481,9 +481,10 @@ Page({
 
   // ============ V1.10 业主行动清单 ============
 
-  // 加载待办轻量入口（最紧迫2-3条）+ 统计
+  // 加载待办轻量入口（最紧迫3条）+ 统计
   // V1.10 修订：mini 只显示业主行动（next_prepare + custom），明确白名单（what_to_do 历史数据静默保留但不展示）
   // 不再刷新进度环（进度环已移除，子阶段进度由时间线表达）
+  // 排序规则（完整排序）：置顶 > 已逾期 > 截止临近(≤2天) > 有deadline按日期升序 > 系统生成(next_prepare) > 自定义(custom) > 无deadline按创建时间倒序
   loadTodoMini: function() {
     var that = this;
     todoStore.loadTodos(function(list) {
@@ -496,7 +497,9 @@ Page({
       var ownerDone = 0;
       ownerTodos.forEach(function(t) { if (t.status === 'done') ownerDone++; });
       var pending = ownerTodos.filter(function(t) { return t.status !== 'done'; });
-      var mini = pending.slice(0, 3).map(function(t) {
+      // 完整排序后取前3条
+      var sorted = that._sortTodosByUrgency(pending);
+      var mini = sorted.slice(0, 3).map(function(t) {
         return {
           id: t.id || t._id,
           title: t.title,
@@ -513,6 +516,41 @@ Page({
         todoTotalCount: ownerTodos.length
       });
     });
+  },
+
+  // 待办紧迫度排序：置顶 > 已逾期 > 截止临近 > 有deadline升序 > 系统生成 > 自定义 > 无deadline按创建时间倒序
+  _sortTodosByUrgency: function(arr) {
+    var now = new Date();
+    now.setHours(0, 0, 0, 0);
+    function deadlineDiffDays(t) {
+      if (!t.deadline) return null;
+      var d = new Date(t.deadline);
+      d.setHours(0, 0, 0, 0);
+      return Math.round((d - now) / 86400000);
+    }
+    function rank(t) {
+      var diff = deadlineDiffDays(t);
+      if (t.priority === 1) return 0;                 // 置顶
+      if (diff !== null && diff < 0) return 1;        // 已逾期
+      if (diff !== null && diff <= 2) return 2;       // 截止临近(今天/明天/后天)
+      if (diff !== null) return 3;                    // 有deadline(未来)
+      if (t.category === 'next_prepare') return 4;    // 系统生成
+      if (t.category === 'custom') return 5;          // 自定义
+      return 6;
+    }
+    var sorted = arr.slice().sort(function(a, b) {
+      var ra = rank(a), rb = rank(b);
+      if (ra !== rb) return ra - rb;
+      // 同档内部排序
+      var da = deadlineDiffDays(a), db = deadlineDiffDays(b);
+      // 有 deadline 的按日期升序（负数已逾期排最前）
+      if (da !== null && db !== null) return da - db;
+      if (da !== null) return -1;
+      if (db !== null) return 1;
+      // 无 deadline 的按 created_at 倒序（新的在前）
+      return (b.created_at || 0) - (a.created_at || 0);
+    });
+    return sorted;
   },
 
   // 截止日期文案：今天/明天/后天/X天后/M-D，无则空

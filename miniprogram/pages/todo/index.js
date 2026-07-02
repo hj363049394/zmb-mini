@@ -99,7 +99,24 @@ Page({
         urgent: that._isUrgent(t.deadline)
       });
     }
+    // 排序：置顶 > pending（内部按 deadline 升序，已逾期最前，无 deadline 按创建时间倒序）> done
     function sortTodos(arr) {
+      var now = new Date();
+      now.setHours(0, 0, 0, 0);
+      function deadlineDiffDays(t) {
+        if (!t.deadline) return null;
+        var d = new Date(t.deadline);
+        d.setHours(0, 0, 0, 0);
+        return Math.round((d - now) / 86400000);
+      }
+      // pending 内部排序：有 deadline 的按日期升序（含已逾期负数排最前），无 deadline 的按 created_at 倒序
+      function pendingCompare(a, b) {
+        var da = deadlineDiffDays(a), db = deadlineDiffDays(b);
+        if (da !== null && db !== null) return da - db;
+        if (da !== null) return -1;
+        if (db !== null) return 1;
+        return (b.created_at || 0) - (a.created_at || 0);
+      }
       var pinned = [], pending = [], done = [];
       arr.forEach(function(t) {
         var e = enrich(t);
@@ -107,6 +124,7 @@ Page({
         else if (e.priority === 1) pinned.push(e);
         else pending.push(e);
       });
+      pending.sort(pendingCompare);
       return pinned.concat(pending).concat(done);
     }
 
