@@ -511,6 +511,7 @@ Page({
           type: t.type || 'custom',
           category: t.category || 'custom',
           status: t.status,
+          subStageName: t.sub_stage_name || '',
           deadlineText: that._formatDeadline(t.deadline),
           urgent: that._isUrgent(t.deadline)
         };
@@ -553,6 +554,7 @@ Page({
       id: t.id || t._id,
       title: t.title,
       category: t.category || 'custom',
+      subStageName: t.sub_stage_name || '',
       completedText: this._formatCompletedTime(t.completed_at)
     };
   },
@@ -593,6 +595,30 @@ Page({
   // 关闭今日完成弹窗
   onCloseTodayDone: function() {
     this.setData({ todayDoneVisible: false });
+  },
+
+  // 点击今日完成项的"恢复为待办" → 回退到 pending，completed_at 清零
+  // 乐观更新：本地立即从今日完成列表移除 + 计数-1 + 刷新mini（可能重新出现）
+  onRevertTodayDone: function(e) {
+    var id = e.currentTarget.dataset.id;
+    if (!id) return;
+    var that = this;
+    // 本地立即移除该项 + 计数-1
+    var newList = this.data.todayDoneList.filter(function(t) { return t.id !== id; });
+    var newCount = Math.max(0, this.data.todayDoneCount - 1);
+    this.setData({
+      todayDoneList: newList,
+      todayDoneCount: newCount
+    });
+    // 若今日完成已清空，自动关闭弹窗
+    if (newCount === 0) {
+      this.setData({ todayDoneVisible: false });
+    }
+    wx.showToast({ title: '已恢复为待办', icon: 'none', duration: 800 });
+    // 云端异步更新 status=pending（todoStore 会自动清零 completed_at）
+    todoStore.updateTodo(id, { status: 'pending' }, function() {
+      if (!that._isUnloaded) that.loadTodoMini();
+    });
   },
 
   // 待办紧迫度排序：置顶 > 已逾期 > 截止临近 > 有deadline升序 > 系统生成 > 自定义 > 无deadline按创建时间倒序

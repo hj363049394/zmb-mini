@@ -803,6 +803,33 @@
   color: #A8A29E;
 }
 
+.today-done-sub {
+  font-size: 9px;
+  color: #A8A29E;
+  font-weight: 500;
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* V1.10 今日完成项"恢复为待办"按钮 */
+.today-done-revert {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: #C2410C;
+  background: #FFF7ED;
+  padding: 4px 10px;
+  border-radius: 12px;
+  align-self: center;
+  transition: background 0.15s;
+}
+
+.today-done-revert:active {
+  background: #FED7AA;
+}
+
 .today-sheet-empty {
   padding: 40px 20px;
   text-align: center;
@@ -987,6 +1014,32 @@
 .todo-mini-title.done {
   color: #A8A29E;
   text-decoration: line-through;
+}
+
+/* V1.10 mini 待办 body+meta 结构（标题行 + 标签行） */
+.todo-mini-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.todo-mini-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.todo-mini-sub {
+  font-size: 9px;
+  color: #A8A29E;
+  font-weight: 500;
+  max-width: 80px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .todo-mini-tag {

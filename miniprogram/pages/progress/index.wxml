@@ -98,9 +98,14 @@
         <view class="todo-mini-check {{item.status}}">
           <text wx:if="{{item.status === 'done'}}">✓</text>
         </view>
-        <text class="todo-mini-title {{item.status === 'done' ? 'done' : ''}}">{{item.title}}</text>
-        <view class="todo-mini-tag {{item.category}}">{{item.category === 'next_prepare' ? '准备' : '自定义'}}</view>
-        <text wx:if="{{item.deadlineText}}" class="todo-mini-deadline {{item.urgent ? 'urgent' : ''}}">{{item.deadlineText}}</text>
+        <view class="todo-mini-body">
+          <text class="todo-mini-title {{item.status === 'done' ? 'done' : ''}}">{{item.title}}</text>
+          <view class="todo-mini-meta">
+            <view class="todo-mini-tag {{item.category}}">{{item.category === 'next_prepare' ? '准备' : '自定义'}}</view>
+            <view class="todo-mini-sub" wx:if="{{item.subStageName}}">{{item.subStageName}}</view>
+            <text wx:if="{{item.deadlineText}}" class="todo-mini-deadline {{item.urgent ? 'urgent' : ''}}">{{item.deadlineText}}</text>
+          </view>
+        </view>
       </view>
     </block>
     <view class="todo-mini-empty" wx:elif="{{todoTotalCount === 0}}">
@@ -126,8 +131,12 @@
           <text class="today-done-title">{{item.title}}</text>
           <view class="today-done-meta">
             <view class="today-done-tag {{item.category}}">{{item.category === 'next_prepare' ? '准备' : '自定义'}}</view>
+            <view class="today-done-sub" wx:if="{{item.subStageName}}">{{item.subStageName}}</view>
             <text class="today-done-time">{{item.completedText}}</text>
           </view>
+        </view>
+        <view class="today-done-revert" catchtap="onRevertTodayDone" data-id="{{item.id}}">
+          <text>恢复</text>
         </view>
       </view>
     </scroll-view>
