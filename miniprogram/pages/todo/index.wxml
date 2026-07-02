@@ -60,7 +60,7 @@
                     <text class="todo-title {{item.status === 'done' ? 'done' : ''}}">{{item.title}}</text>
                     <view class="todo-pin" wx:if="{{item.priority === 1}}">置顶</view>
                   </view>
-                  <view class="todo-meta" wx:if="{{item.content || item.deadlineText}}">
+                  <view class="todo-meta">
                     <text class="todo-content" wx:if="{{item.content}}">{{item.content}}</text>
                     <view class="todo-tags">
                       <view class="todo-tag cat-next_prepare">准备</view>
@@ -130,7 +130,7 @@
                   <text class="todo-title {{item.status === 'done' ? 'done' : ''}}">{{item.title}}</text>
                   <view class="todo-pin" wx:if="{{item.priority === 1}}">置顶</view>
                 </view>
-                <view class="todo-meta" wx:if="{{item.content || item.deadlineText}}">
+                <view class="todo-meta">
                   <text class="todo-content" wx:if="{{item.content}}">{{item.content}}</text>
                   <view class="todo-tags">
                     <view class="todo-tag type-custom">自定义</view>
