@@ -81,10 +81,10 @@
     </view>
   </view>
 
-  <!-- ========== V1.10 业主行动清单：轻量入口 ========== -->
+  <!-- ========== V1.10 待办清单：轻量入口 ========== -->
   <view class="mini-section todo-section">
     <view class="mini-section-header">
-      <text class="mini-section-title">✅ 业主行动清单</text>
+      <text class="mini-section-title">✅ 待办清单</text>
       <view class="mini-section-badge todo" wx:if="{{todoTotalCount > 0}}">{{todoDoneCount}}/{{todoTotalCount}}</view>
       <view class="mini-section-today {{todayDoneCount > 0 ? 'active' : ''}}" wx:if="{{todayDoneCount > 0}}" catchtap="onShowTodayDone">
         <text class="today-icon">🎉</text>
