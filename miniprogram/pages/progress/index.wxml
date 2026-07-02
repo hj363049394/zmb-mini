@@ -62,17 +62,15 @@
     <view class="plan-mini-card" wx:for="{{inProgressSubStages}}" wx:key="key"
           data-stage-id="{{item.stageId}}" data-sub-id="{{item.subId}}"
           bindtap="goToDetail">
-      <view class="plan-ring" style="background: conic-gradient(#C2410C {{item.percent}}%, #F2EEE8 0);">
-        <view class="plan-ring-inner">
-          <text class="plan-ring-icon">{{item.icon}}</text>
-        </view>
+      <view class="plan-icon-box">
+        <text class="plan-icon-emoji">{{item.icon}}</text>
       </view>
       <view class="plan-card-body">
         <text class="plan-card-stage">{{item.stageName}} · 第{{item.index}}/{{item.total}}</text>
         <text class="plan-card-name">{{item.subName}}</text>
         <view class="plan-card-status">
           <view class="plan-pulse-dot"></view>
-          <text class="plan-card-status-text">施工中 · 整体{{item.percent}}%{{item.prepTotal > 0 ? ' · 准备' + item.prepDone + '/' + item.prepTotal : ''}}</text>
+          <text class="plan-card-status-text">施工中</text>
         </view>
       </view>
       <text class="plan-card-arrow">›</text>
@@ -83,10 +81,10 @@
     </view>
   </view>
 
-  <!-- ========== V1.10 待办清单：轻量入口 ========== -->
+  <!-- ========== V1.10 业主行动清单：轻量入口 ========== -->
   <view class="mini-section todo-section">
     <view class="mini-section-header">
-      <text class="mini-section-title">✅ 待办清单</text>
+      <text class="mini-section-title">✅ 业主行动清单</text>
       <view class="mini-section-badge todo" wx:if="{{todoTotalCount > 0}}">{{todoDoneCount}}/{{todoTotalCount}}</view>
       <text class="mini-section-more" catchtap="goToTodoList">查看全部 ›</text>
     </view>
@@ -97,7 +95,7 @@
           <text wx:if="{{item.status === 'done'}}">✓</text>
         </view>
         <text class="todo-mini-title {{item.status === 'done' ? 'done' : ''}}">{{item.title}}</text>
-        <view class="todo-mini-tag {{item.category}}">{{item.category === 'next_prepare' ? '准备' : (item.category === 'what_to_do' ? '施工' : '自定义')}}</view>
+        <view class="todo-mini-tag {{item.category}}">{{item.category === 'next_prepare' ? '准备' : '自定义'}}</view>
         <text wx:if="{{item.deadlineText}}" class="todo-mini-deadline {{item.urgent ? 'urgent' : ''}}">{{item.deadlineText}}</text>
       </view>
     </block>

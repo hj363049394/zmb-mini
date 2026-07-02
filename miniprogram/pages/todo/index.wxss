@@ -44,111 +44,14 @@
   color: #78716C;
 }
 
-.summary-rate {
-  color: #C2410C;
-  font-weight: 700;
-}
-
-/* === 计划中总览 === */
-.plan-overview {
-  margin: 0 16px 12px;
-  background: linear-gradient(135deg, #FFF7ED 0%, #FFFBEB 100%);
-  border-radius: 14px;
-  padding: 14px;
-  box-shadow: 0 1px 3px rgba(194, 65, 12, 0.08);
-}
-
-.plan-overview-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.plan-overview-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: #9A3412;
-}
-
-.plan-overview-badge {
-  font-size: 10px;
-  font-weight: 600;
-  color: #C2410C;
-  background: #FED7AA;
-  padding: 1px 7px;
-  border-radius: 10px;
-}
-
-.plan-overview-cards {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.plan-overview-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: #FFFDF9;
-  border-radius: 10px;
-  padding: 10px 12px;
-}
-
-.plan-ov-ring {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.plan-ov-ring-inner {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #FFFDF9;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.plan-ov-ring-icon {
-  font-size: 14px;
-  line-height: 1;
-}
-
-.plan-ov-body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-
-.plan-ov-stage {
-  font-size: 10px;
-  color: #A8A29E;
-}
-
-.plan-ov-name {
-  font-size: 13px;
+/* V1.10 分区大标题（🛒 我要准备 / 📝 我的待办） */
+.section-zone-title {
+  font-size: 15px;
   font-weight: 700;
   color: #292524;
-}
-
-.plan-ov-status {
-  font-size: 10px;
-  color: #C2410C;
-  font-weight: 600;
-}
-
-.plan-ov-arrow {
-  font-size: 16px;
-  color: #D1D5DB;
-  flex-shrink: 0;
+  letter-spacing: -0.2px;
+  padding: 12px 4px 8px;
+  margin-top: 4px;
 }
 
 /* === 待办列表（按阶段分组） === */
@@ -201,11 +104,12 @@
   letter-spacing: -0.2px;
 }
 
-.stage-progress-badge {
+/* V1.10 阶段计数徽章（替代 stage-progress-badge，移除进度条） */
+.stage-count-badge {
   font-size: 10px;
   font-weight: 600;
-  color: #C2410C;
-  background: #FED7AA;
+  color: #78716C;
+  background: #F2EEE8;
   padding: 1px 7px;
   border-radius: 10px;
 }
@@ -222,21 +126,6 @@
 .stage-status-badge.active {
   background: #FEF3C7;
   color: #92400E;
-}
-
-.stage-progress-bar {
-  flex: 1;
-  height: 4px;
-  background: #F2EEE8;
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.stage-progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #C2410C, #EA580C);
-  border-radius: 2px;
-  transition: width 0.3s;
 }
 
 /* 待办项卡片 */
@@ -344,11 +233,6 @@
   padding: 1px 6px;
   border-radius: 4px;
   line-height: 1.6;
-}
-
-.todo-tag.cat-what_to_do {
-  background: #FED7AA;
-  color: #9A3412;
 }
 
 .todo-tag.cat-next_prepare {
@@ -493,12 +377,18 @@
   color: #166534;
 }
 
-/* === 只读参考项 === */
+/* === 只读参考项（V1.10：点击跳转detail，加箭头） === */
 .ref-item {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 6px 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  transition: background 0.15s;
+}
+
+.ref-item:active {
+  background: #F9F7F4;
 }
 
 .ref-dot {
@@ -515,6 +405,13 @@
   color: #A8A29E;
   line-height: 1.4;
   flex: 1;
+}
+
+.ref-arrow {
+  font-size: 14px;
+  color: #D1D5DB;
+  flex-shrink: 0;
+  line-height: 1.4;
 }
 
 /* === 虚拟待办（未开始子阶段，本地勾选不落库） === */

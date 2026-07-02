@@ -113,8 +113,9 @@ async function deleteTodo(openid, id) {
   }
 }
 
-// 子阶段开始时从 what_to_do / next_prepare 批量生成系统待办，按 title 去重
-// data: { stage_id, sub_stage_id, stage_name, sub_stage_name, what_to_do:[], next_prepare:[] }
+// 子阶段开始时从 next_prepare 批量生成系统待办，按 title 去重
+// V1.10：只生成 next_prepare（业主行动清单），不再生成 what_to_do（what_to_do 仅在 detail 页只读展示）
+// data: { stage_id, sub_stage_id, stage_name, sub_stage_name, next_prepare:[] }
 async function generateTodos(openid, data) {
   if (!data || !data.sub_stage_id) {
     return { code: 400, message: '参数缺失' };
@@ -137,30 +138,8 @@ async function generateTodos(openid, data) {
 
     var now = Date.now();
     var toCreate = [];
-    var whatToDo = data.what_to_do || [];
     var nextPrepare = data.next_prepare || [];
 
-    whatToDo.forEach(function(item) {
-      var title = String(item).trim();
-      if (!title || existingTitles[title]) return;
-      toCreate.push({
-        _openid: openid,
-        stage_id: data.stage_id || '',
-        sub_stage_id: subStageId,
-        stage_name: data.stage_name || '',
-        sub_stage_name: data.sub_stage_name || '',
-        type: 'system',
-        title: title,
-        category: 'what_to_do',
-        content: '',
-        priority: 0,
-        status: 'pending',
-        deadline: 0,
-        created_at: now,
-        completed_at: 0
-      });
-      existingTitles[title] = true;
-    });
     nextPrepare.forEach(function(item) {
       var title = String(item).trim();
       if (!title || existingTitles[title]) return;

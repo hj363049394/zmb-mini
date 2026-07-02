@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>装明白 · V1.10 业主行动清单设计稿 V3</title>
+<style>
+/* ============================================
+   装明白 · V1.10 V3 — 业主行动清单（聚焦业主动作）
+   改动要点：
+   1. 计划中卡片：移除进度环，改为图标方块
+   2. 业主行动清单：只含 next_prepare + custom，不含 what_to_do
+   3. 二级页：两区（我要准备 + 我的待办），无施工进度区，无进度环/进度条/完成率
+   4. next_prepare 待办支持跳转 detail（›箭头）
+   5. 僵尸待办清理（子阶段完成时批量 done）
+   Warm Terracotta x Architectural Blueprint
+   ============================================ */
+
+:root {
+  --bg: #F9F7F4;
+  --card: #FFFDF9;
+  --text-primary: #292524;
+  --text-secondary: #78716C;
+  --text-tertiary: #A8A29E;
+  --accent: #C2410C;
+  --accent-light: #FED7AA;
+  --accent-bg: #FFF7ED;
+  --accent-gradient: linear-gradient(135deg, #C2410C, #EA580C);
+  --success: #4D7C0F;
+  --success-light: #ECFCCB;
+  --warning: #B45309;
+  --warning-light: #FEF3C7;
+  --danger: #DC2626;
+  --border: #EDE8E2;
+  --border-soft: #F2EEE8;
+  --neutral-bg: #F2EEE8;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.03);
+  --shadow-md: 0 2px 8px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02);
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 16px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", "Source Han Sans SC", "Noto Sans SC", sans-serif;
+  background: #E8E4DE;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: 24px 0 60px;
+  -webkit-font-smoothing: antialiased;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.phone-frame {
+  width: 375px;
+  min-height: 812px;
+  background: var(--bg);
+  border-radius: 36px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 2px #1a1a1a,
+    0 0 0 5px #3a3a3a,
+    0 0 0 6px #1a1a1a,
+    0 20px 60px rgba(0,0,0,0.25);
+  position: relative;
+}
+
+.phone-label {
+  position: absolute;
+  top: -32px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #292524;
+  letter-spacing: 0.5px;
+}
+
+/* Status Bar */
+.status-bar {
+  height: 44px;
+  background: #FFFDF9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+.status-bar .time { font-size: 13px; font-weight: 700; }
+.status-bar .icons { display: flex; gap: 5px; align-items: center; font-size: 11px; }
+
+/* Navbar */
+.navbar {
+  padding: 12px 20px;
+  background: #FFFDF9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 0.5px solid var(--border);
+}
+.navbar-title { font-size: 17px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.3px; }
+.navbar-badge {
+  font-size: 10px; padding: 4px 12px; background: var(--neutral-bg);
+  border-radius: 20px; color: var(--text-secondary); font-weight: 600; letter-spacing: 0.3px;
+}
+
+/* ============================================
+   进度概览融合卡（统计行上移进度条旁，省48px）
+   ============================================ */
+.progress-overview {
+  margin: 10px 16px 0;
+  padding: 13px 15px 11px;
+  background: linear-gradient(135deg, #FFFDF9 0%, #FFF7ED 100%);
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(194,65,12,0.05);
+}
+.po-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+.po-title-row { display: flex; align-items: baseline; gap: 8px; }
+.po-title { font-size: 11px; font-weight: 600; color: var(--text-secondary); letter-spacing: 0.5px; }
+.po-percent { font-size: 19px; font-weight: 800; color: var(--accent); line-height: 1; letter-spacing: -0.5px; }
+.po-stats { display: flex; align-items: baseline; gap: 8px; }
+.po-stat { display: flex; align-items: baseline; gap: 3px; }
+.po-stat-val { font-size: 13px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.3px; }
+.po-stat-lbl { font-size: 9px; color: var(--text-tertiary); font-weight: 500; }
+.po-stat-edit-icon { font-size: 9px; color: var(--accent); opacity: 0.7; margin-left: 1px; }
+.po-stat-divider { width: 1px; height: 10px; background: var(--border); }
+
+.po-bar-track {
+  position: relative; width: 100%; height: 8px;
+  background: var(--border-soft); border-radius: 6px;
+}
+.po-bar-fill {
+  position: absolute; left: 0; top: 0; height: 100%;
+  background: linear-gradient(90deg, #C2410C, #EA580C);
+  border-radius: 6px; transition: width 0.4s ease;
+}
+.po-bar-labels { position: relative; height: 12px; margin-top: 4px; padding: 0 2px; }
+.po-bar-label {
+  position: absolute; top: 0; transform: translateX(-50%);
+  font-size: 9px; color: var(--text-tertiary); font-weight: 500;
+  white-space: nowrap; letter-spacing: 0.2px;
+}
+.po-bar-label.first { transform: translateX(0); left: 0 !important; }
+.po-bar-label.last { transform: translateX(-100%); left: 100% !important; }
+.po-bar-label.done { color: var(--success); font-weight: 600; }
+.po-bar-label.current { color: var(--accent); font-weight: 700; }
+
+/* ============================================
+   Mini Section 通用
+   ============================================ */
+.mini-section {
+  margin: 12px 16px 0;
+  background: var(--card);
+  border-radius: 16px;
+  padding: 14px 14px 12px;
+  box-shadow: var(--shadow-md);
+  animation: mini-fade-in 0.4s ease both;
+}
+.mini-section.todo-section { animation-delay: 0.08s; }
+@keyframes mini-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.mini-section-header {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+}
+.mini-section-title { font-size: 14px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.2px; }
+.mini-section-badge {
+  font-size: 10px; font-weight: 600; padding: 2px 8px;
+  border-radius: 20px; line-height: 1.6;
+}
+.mini-section-badge.plan { background: var(--accent-light); color: #9A3412; }
+.mini-section-badge.todo { background: var(--success-light); color: #3F6212; }
+.mini-section-more { margin-left: auto; font-size: 11px; color: var(--accent); font-weight: 600; }
+
+/* ============================================
+   计划中卡片（V3：无进度环，改为图标方块）
+   ============================================ */
+.plan-mini-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 8px; border-radius: 12px;
+  background: var(--accent-bg); margin-bottom: 8px;
+  transition: background 0.15s;
+}
+.plan-mini-card:last-of-type { margin-bottom: 0; }
+
+/* V3 改动：图标方块替代进度环 */
+.plan-icon-box {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: #FFFDF9;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  border: 0.5px solid var(--accent-light);
+}
+.plan-icon-box .icon { font-size: 18px; line-height: 1; }
+
+.plan-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.plan-card-stage { font-size: 10px; color: var(--text-secondary); font-weight: 500; letter-spacing: 0.2px; }
+.plan-card-name {
+  font-size: 14px; font-weight: 700; color: var(--text-primary);
+  line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.plan-card-status { display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+.plan-pulse-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+  animation: plan-pulse 2s ease-in-out infinite;
+}
+@keyframes plan-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+.plan-card-status-text { font-size: 10px; color: #9A3412; font-weight: 600; }
+.plan-card-arrow { font-size: 18px; color: #D1D5DB; flex-shrink: 0; line-height: 1; }
+
+.plan-view-all {
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 8px 0 2px; font-size: 12px; color: var(--accent); font-weight: 600;
+}
+.plan-view-all-arrow { font-size: 14px; }
+
+/* ============================================
+   业主行动清单 mini 项
+   ============================================ */
+.todo-mini-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 4px; border-bottom: 0.5px solid var(--border-soft);
+}
+.todo-mini-item:last-child { border-bottom: none; }
+.todo-mini-check {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 1.5px solid #D1D5DB; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: #fff; box-sizing: border-box;
+}
+.todo-mini-check.done { background: var(--success); border-color: var(--success); }
+.todo-mini-title {
+  flex: 1; font-size: 13px; font-weight: 500; color: var(--text-primary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.todo-mini-title.done { color: var(--text-tertiary); text-decoration: line-through; }
+.todo-mini-tag {
+  font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 4px; line-height: 1.6;
+}
+.todo-mini-tag.next_prepare { background: var(--success-light); color: #3F6212; }
+.todo-mini-tag.custom { background: var(--neutral-bg); color: var(--text-secondary); }
+.todo-mini-deadline { font-size: 10px; color: var(--text-tertiary); }
+.todo-mini-deadline.urgent { color: var(--danger); font-weight: 700; }
+
+.todo-mini-empty { padding: 16px 0; text-align: center; }
+.todo-mini-empty-icon { font-size: 24px; opacity: 0.4; display: block; margin-bottom: 4px; }
+.todo-mini-empty-text { font-size: 11px; color: var(--text-tertiary); }
+
+/* ============================================
+   时间线独立滚动区
+   ============================================ */
+.timeline-wrap { margin-top: 12px; padding: 0 16px 20px; }
+.section-header {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding: 6px 2px 8px;
+}
+.section-title { font-size: 14px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.2px; }
+.section-subtitle { font-size: 10px; color: var(--text-tertiary); font-weight: 500; }
+
+.timeline { padding-top: 4px; }
+.tl-stage { display: flex; gap: 10px; margin-bottom: 2px; }
+.tl-node-col { display: flex; flex-direction: column; align-items: center; width: 24px; flex-shrink: 0; }
+.tl-node {
+  width: 24px; height: 24px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; flex-shrink: 0; z-index: 1; line-height: 1;
+}
+.tl-node.done { background: var(--success); color: #fff; box-shadow: 0 0 0 3px var(--success-light); }
+.tl-node.current { background: var(--accent); color: #fff; box-shadow: 0 0 0 3px var(--accent-light); }
+.tl-node.pending { background: var(--border-soft); color: var(--text-tertiary); }
+.tl-line { width: 1.5px; flex: 1; min-height: 20px; background: var(--border-soft); }
+.tl-line.done { background: var(--success); }
+.tl-line.current { background: linear-gradient(180deg, var(--accent), var(--border-soft)); }
+
+.tl-card {
+  flex: 1; background: var(--card); border-radius: 12px;
+  margin-bottom: 10px; box-shadow: var(--shadow-sm); overflow: hidden;
+}
+.tl-card.pending { opacity: 0.55; }
+.tl-card-header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
+.tl-card-icon {
+  font-size: 16px; width: 30px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--neutral-bg); border-radius: 8px; flex-shrink: 0;
+}
+.tl-card.current .tl-card-icon { background: var(--accent-light); }
+.tl-card.done .tl-card-icon { background: var(--success-light); }
+.tl-card-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tl-card-name { font-size: 13px; font-weight: 700; color: var(--text-primary); line-height: 1.2; }
+.tl-card-desc { font-size: 10px; font-weight: 400; color: var(--text-tertiary); line-height: 1.3; }
+.tl-card-badge {
+  font-size: 9px; font-weight: 600; height: 18px; padding: 0 8px;
+  border-radius: 16px; flex-shrink: 0; line-height: 18px;
+}
+.tl-card-badge.done { background: var(--success-light); color: #3F6212; }
+.tl-card-badge.current { background: var(--accent-light); color: #9A3412; }
+.tl-card-badge.pending { background: var(--neutral-bg); color: var(--text-tertiary); }
+
+.footer-link {
+  text-align: center; padding: 14px 0 8px; font-size: 12px;
+  color: var(--text-tertiary); text-decoration: underline; text-underline-offset: 3px;
+}
+
+/* ============================================
+   二级待办页（V3：我要准备 + 我的待办，无施工进度区）
+   ============================================ */
+.page-todo { padding-bottom: 90px; }
+
+.filter-tabs {
+  white-space: nowrap; padding: 10px 16px;
+  background: var(--card); border-bottom: 0.5px solid var(--border);
+  position: sticky; top: 0; z-index: 10;
+}
+.filter-tab {
+  display: inline-block; padding: 6px 14px; margin-right: 8px;
+  font-size: 13px; font-weight: 500; color: var(--text-secondary);
+  border-radius: 20px; background: var(--neutral-bg); transition: all 0.2s;
+}
+.filter-tab.active { color: #fff; background: var(--accent); font-weight: 700; }
+
+.summary-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 20px; font-size: 11px; color: var(--text-secondary);
+}
+.summary-count { color: var(--accent); font-weight: 700; }
+
+.todo-list { padding: 0 16px; }
+
+.stage-group {
+  margin-bottom: 14px; background: var(--card);
+  border-radius: 14px; padding: 14px 14px 10px; box-shadow: var(--shadow-sm);
+}
+.stage-header {
+  display: flex; align-items: center; gap: 10px;
+  padding-bottom: 10px; margin-bottom: 6px;
+  border-bottom: 0.5px solid var(--border-soft);
+}
+.stage-toggle {
+  font-size: 14px; color: var(--text-tertiary);
+  transform: rotate(0deg); transition: transform 0.2s; line-height: 1; width: 12px;
+}
+.stage-toggle.expanded { transform: rotate(90deg); }
+.stage-name { font-size: 14px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.2px; }
+.stage-status-badge {
+  font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 8px;
+  background: var(--neutral-bg); color: var(--text-tertiary);
+}
+.stage-status-badge.active { background: var(--warning-light); color: #92400E; }
+.stage-count-badge {
+  margin-left: auto; font-size: 10px; font-weight: 600;
+  color: var(--text-secondary); background: var(--neutral-bg);
+  padding: 2px 8px; border-radius: 10px;
+}
+
+/* === 分区 === */
+.section-block { margin-top: 8px; }
+.section-block + .section-block {
+  margin-top: 10px; padding-top: 10px; border-top: 0.5px dashed #E7E1D8;
+}
+.section-block-title { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; padding: 4px 2px; }
+.section-toggle {
+  font-size: 12px; color: var(--text-tertiary);
+  transform: rotate(0deg); transition: transform 0.2s; line-height: 1; width: 10px;
+}
+.section-toggle.expanded { transform: rotate(90deg); }
+.section-block-icon { font-size: 13px; line-height: 1; }
+.section-block-text { font-size: 12px; font-weight: 700; color: #44403C; }
+.section-block-count {
+  font-size: 10px; font-weight: 600; color: var(--accent);
+  background: var(--accent-light); padding: 0 6px; border-radius: 8px;
+  min-width: 16px; text-align: center;
+}
+.section-block-count.virtual {
+  color: var(--text-tertiary); background: var(--neutral-bg);
+}
+
+/* === 子阶段分组 === */
+.sub-group { padding: 6px 0; }
+.sub-group + .sub-group { border-top: 0.5px solid #F5F0E8; padding-top: 8px; }
+.sub-group-header { display: flex; align-items: center; gap: 6px; padding: 2px 0 4px; }
+.sub-group-icon { font-size: 13px; line-height: 1; }
+.sub-group-name { font-size: 12px; font-weight: 600; color: var(--text-primary); flex: 1; }
+.sub-group-status {
+  font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 8px;
+  background: var(--neutral-bg); color: var(--text-tertiary);
+}
+.sub-group-status.in_progress { background: var(--warning-light); color: #92400E; }
+.sub-group-status.completed { background: #DCFCE7; color: #166534; }
+
+/* === 待办项（进行中，可勾选，可跳转 detail） === */
+.todo-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 8px; border-radius: 10px; margin-bottom: 4px;
+  background: var(--card); transition: background 0.15s;
+}
+.todo-item:active { background: var(--bg); }
+.todo-item.done { opacity: 0.6; }
+
+.todo-check {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 1.5px solid #D1D5DB; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: #fff; box-sizing: border-box; margin-top: 1px;
+}
+.todo-check.done { background: var(--success); border-color: var(--success); }
+
+.todo-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.todo-title-row { display: flex; align-items: center; gap: 6px; }
+.todo-title {
+  flex: 1; font-size: 13px; font-weight: 600; color: var(--text-primary);
+  line-height: 1.35; word-break: break-word;
+}
+.todo-title.done { color: var(--text-tertiary); text-decoration: line-through; font-weight: 500; }
+.todo-pin { font-size: 9px; font-weight: 700; color: var(--accent); background: var(--accent-light); padding: 1px 5px; border-radius: 4px; flex-shrink: 0; }
+.todo-meta { display: flex; flex-wrap: wrap; gap: 5px; }
+.todo-tag { font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 4px; line-height: 1.6; }
+.todo-tag.cat-next_prepare { background: var(--success-light); color: #3F6212; }
+.todo-tag.cat-custom { background: var(--neutral-bg); color: var(--text-secondary); }
+.todo-tag.deadline { background: var(--neutral-bg); color: var(--text-secondary); }
+.todo-tag.deadline.urgent { background: #FEE2E2; color: var(--danger); }
+
+/* V3：跳转 detail 箭头（next_prepare 系统待办显示，custom 不显示） */
+.todo-arrow {
+  font-size: 16px; color: #D1D5DB; flex-shrink: 0; line-height: 1; margin-top: 2px;
+  padding: 0 4px;
+}
+
+/* === 虚拟待办（未开始子阶段，本地勾选，虚线边框） === */
+.todo-item.virtual {
+  background: #FAFAF7;
+  border: 1px dashed #D6D3CE;
+  margin-bottom: 4px;
+}
+.todo-check.virtual {
+  border: 1.5px dashed #A8A29E; background: transparent;
+}
+.todo-check.virtual.checked { background: #A8A29E; border-color: #A8A29E; border-style: solid; }
+.virtual-tag {
+  font-size: 8px; font-weight: 600; color: var(--text-tertiary);
+  background: var(--neutral-bg); padding: 1px 5px; border-radius: 3px; flex-shrink: 0;
+}
+.todo-title.virtual-title { color: var(--text-secondary); font-weight: 500; }
+.todo-title.virtual-title.checked { color: var(--text-tertiary); text-decoration: line-through; }
+
+/* === 只读参考项（已完成子阶段） === */
+.ref-item {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 6px 8px;
+}
+.ref-dot { width: 4px; height: 4px; border-radius: 50%; background: #D1D5DB; margin-top: 7px; flex-shrink: 0; }
+.ref-text { font-size: 12px; color: var(--text-tertiary); line-height: 1.4; flex: 1; }
+.ref-arrow { font-size: 12px; color: #D1D5DB; flex-shrink: 0; line-height: 1; margin-top: 4px; }
+
+/* === 我的待办分区（custom，按阶段归类，无跳转箭头） === */
+.my-todo-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 8px; border-radius: 10px; margin-bottom: 4px;
+  background: #FFFBF5;
+}
+.my-todo-item.done { opacity: 0.6; }
+.my-todo-check {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 1.5px solid #D1D5DB; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: #fff; box-sizing: border-box; margin-top: 1px;
+}
+.my-todo-check.done { background: var(--success); border-color: var(--success); }
+/* 注意：custom 待办无 todo-arrow，不跳转 */
+
+/* === 浮动按钮 === */
+.fab {
+  position: absolute; right: 20px; bottom: 30px;
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--accent-gradient);
+  box-shadow: 0 4px 14px rgba(194, 65, 12, 0.35);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 50;
+}
+.fab-icon { font-size: 28px; color: #fff; font-weight: 300; line-height: 1; }
+
+/* === 改动标注 === */
+.change-mark {
+  display: inline-block; font-size: 8px; font-weight: 700;
+  color: #fff; background: var(--accent);
+  padding: 1px 5px; border-radius: 3px; margin-left: 4px;
+  vertical-align: middle; letter-spacing: 0.3px;
+}
+.change-mark.new { background: var(--success); }
+.change-mark.del { background: #9CA3AF; text-decoration: line-through; }
+
+/* 空状态 */
+.empty { display: flex; flex-direction: column; align-items: center; padding: 40px 20px; gap: 8px; }
+.empty-icon { font-size: 40px; opacity: 0.5; }
+.empty-text { font-size: 13px; color: var(--text-secondary); font-weight: 600; }
+.empty-hint { font-size: 11px; color: var(--text-tertiary); }
+</style>
+</head>
+<body>
+
+<!-- ============ 屏1：进度页 ============ -->
+<div class="phone-frame" style="position:relative;">
+  <div class="phone-label">进度页（V3：计划中无进度环 + 业主行动清单）</div>
+
+  <div class="status-bar">
+    <span class="time">9:41</span>
+    <span class="icons">●●● 5G ▮▮▮</span>
+  </div>
+
+  <div class="navbar">
+    <span class="navbar-title">装修进度</span>
+    <span class="navbar-badge">毛坯房</span>
+  </div>
+
+  <!-- 进度概览融合卡 -->
+  <div class="progress-overview">
+    <div class="po-top">
+      <div class="po-title-row">
+        <span class="po-title">总进度</span>
+        <span class="po-percent">38%</span>
+      </div>
+      <div class="po-stats">
+        <div class="po-stat">
+          <span class="po-stat-val">28</span>
+          <span class="po-stat-lbl">天</span>
+          <span class="po-stat-edit-icon">✎</span>
+        </div>
+        <div class="po-stat-divider"></div>
+        <div class="po-stat">
+          <span class="po-stat-val">2</span>
+          <span class="po-stat-lbl">进行中</span>
+        </div>
+        <div class="po-stat-divider"></div>
+        <div class="po-stat">
+          <span class="po-stat-val">4/12</span>
+          <span class="po-stat-lbl">已完成</span>
+        </div>
+      </div>
+    </div>
+    <div class="po-bar-track">
+      <div class="po-bar-fill" style="width: 38%;"></div>
+    </div>
+    <div class="po-bar-labels">
+      <span class="po-bar-label first done">开工</span>
+      <span class="po-bar-label done" style="left: 18%;">水电</span>
+      <span class="po-bar-label current" style="left: 38%;">瓦工</span>
+      <span class="po-bar-label" style="left: 58%;">木工</span>
+      <span class="po-bar-label" style="left: 75%;">安装</span>
+      <span class="po-bar-label last">入住</span>
+    </div>
+  </div>
+
+  <!-- 计划中（V3：无进度环，改为图标方块） -->
+  <div class="mini-section">
+    <div class="mini-section-header">
+      <span class="mini-section-title">📋 计划中</span>
+      <span class="mini-section-badge plan">2个进行中</span>
+    </div>
+
+    <div class="plan-mini-card">
+      <div class="plan-icon-box">
+        <span class="icon">🧱</span>
+      </div>
+      <div class="plan-card-body">
+        <span class="plan-card-stage">水电瓦工 · 第4/8</span>
+        <span class="plan-card-name">瓦工贴砖</span>
+        <div class="plan-card-status">
+          <div class="plan-pulse-dot"></div>
+          <span class="plan-card-status-text">施工中</span>
+        </div>
+      </div>
+      <span class="plan-card-arrow">›</span>
+    </div>
+
+    <div class="plan-mini-card">
+      <div class="plan-icon-box">
+        <span class="icon">🪟</span>
+      </div>
+      <div class="plan-card-body">
+        <span class="plan-card-stage">水电瓦工 · 第5/8</span>
+        <span class="plan-card-name">封窗安装</span>
+        <div class="plan-card-status">
+          <div class="plan-pulse-dot"></div>
+          <span class="plan-card-status-text">施工中</span>
+        </div>
+      </div>
+      <span class="plan-card-arrow">›</span>
+    </div>
+  </div>
+
+  <!-- 业主行动清单（V3：只含 next_prepare + custom，不含 what_to_do） -->
+  <div class="mini-section todo-section">
+    <div class="mini-section-header">
+      <span class="mini-section-title">✅ 业主行动清单</span>
+      <span class="mini-section-badge todo">3/8</span>
+      <span class="mini-section-more">查看全部 ›</span>
+    </div>
+
+    <div class="todo-mini-item">
+      <div class="todo-mini-check"></div>
+      <span class="todo-mini-title">确认地漏型号并下单</span>
+      <span class="todo-mini-tag next_prepare">准备</span>
+      <span class="todo-mini-deadline urgent">明日截止</span>
+    </div>
+
+    <div class="todo-mini-item">
+      <div class="todo-mini-check done">✓</div>
+      <span class="todo-mini-title done">预约瓦工进场时间</span>
+      <span class="todo-mini-tag next_prepare">准备</span>
+    </div>
+
+    <div class="todo-mini-item">
+      <div class="todo-mini-check"></div>
+      <span class="todo-mini-title">买门槛石（5樘门）</span>
+      <span class="todo-mini-tag custom">自定义</span>
+    </div>
+  </div>
+
+  <!-- 时间线 -->
+  <div class="timeline-wrap">
+    <div class="section-header">
+      <span class="section-title">施工时间线</span>
+      <span class="section-subtitle">点击展开</span>
+    </div>
+    <div class="timeline">
+      <div class="tl-stage">
+        <div class="tl-node-col">
+          <div class="tl-node done">✓</div>
+          <div class="tl-line done"></div>
+        </div>
+        <div class="tl-card done">
+          <div class="tl-card-header">
+            <div class="tl-card-icon">🚪</div>
+            <div class="tl-card-info">
+              <span class="tl-card-name">开工准备</span>
+              <span class="tl-card-desc">物业报备 · 成品保护 · 拆改</span>
+            </div>
+            <span class="tl-card-badge done">已完成</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-stage">
+        <div class="tl-node-col">
+          <div class="tl-node current">●</div>
+          <div class="tl-line current"></div>
+        </div>
+        <div class="tl-card current">
+          <div class="tl-card-header">
+            <div class="tl-card-icon">⚡</div>
+            <div class="tl-card-info">
+              <span class="tl-card-name">水电瓦工</span>
+              <span class="tl-card-desc">水电改造 · 防水 · 瓦工贴砖 · 封窗</span>
+            </div>
+            <span class="tl-card-badge current">进行中</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-stage">
+        <div class="tl-node-col">
+          <div class="tl-node pending">○</div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-card pending">
+          <div class="tl-card-header">
+            <div class="tl-card-icon">🎨</div>
+            <div class="tl-card-info">
+              <span class="tl-card-name">木工油漆</span>
+              <span class="tl-card-desc">木作 · 墙面 · 乳胶漆</span>
+            </div>
+            <span class="tl-card-badge pending">待开始</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-link">修改装修类型</div>
+  </div>
+</div>
+
+
+<!-- ============ 屏2：二级待办页（全量视图） ============ -->
+<div class="phone-frame page-todo" style="position:relative;">
+  <div class="phone-label">业主行动清单二级页（V3：我要准备 + 我的待办，无施工进度区）</div>
+
+  <div class="status-bar">
+    <span class="time">9:41</span>
+    <span class="icons">●●● 5G ▮▮▮</span>
+  </div>
+
+  <div class="navbar">
+    <span class="navbar-title">业主行动清单</span>
+    <span class="navbar-badge">共12项</span>
+  </div>
+
+  <!-- 阶段筛选 tabs -->
+  <div class="filter-tabs">
+    <span class="filter-tab active">全部</span>
+    <span class="filter-tab">开工准备</span>
+    <span class="filter-tab">水电瓦工</span>
+    <span class="filter-tab">木工油漆</span>
+    <span class="filter-tab">主材安装</span>
+    <span class="filter-tab">软装入住</span>
+  </div>
+
+  <!-- 统计条（V3：无完成率，只有计数） -->
+  <div class="summary-bar">
+    <span>共 <span class="summary-count">12</span> 项 · 已完成 <span class="summary-count">5</span> 项</span>
+    <span style="font-size:10px; color:var(--text-tertiary);">待办无进度，仅罗列行动</span>
+  </div>
+
+  <div class="todo-list">
+
+    <!-- ===== 开工准备阶段（已完成，僵尸待办已清理） ===== -->
+    <div class="stage-group">
+      <div class="stage-header">
+        <span class="stage-toggle">›</span>
+        <span class="stage-name">开工准备</span>
+        <span class="stage-status-badge">已完成</span>
+        <span class="stage-count-badge">3/3</span>
+      </div>
+
+      <div class="section-block">
+        <div class="section-block-title">
+          <span class="section-toggle expanded">›</span>
+          <span class="section-block-icon">🛒</span>
+          <span class="section-block-text">我要准备</span>
+          <span class="section-block-count">3</span>
+          <span style="font-size:10px; color:var(--text-tertiary); margin-left:auto;">已完成（参考）</span>
+        </div>
+
+        <div class="sub-group">
+          <div class="sub-group-header">
+            <span class="sub-group-icon">🚪</span>
+            <span class="sub-group-name">物业报备</span>
+            <span class="sub-group-status completed">已完成</span>
+          </div>
+          <!-- 只读参考项（可点击跳转 detail） -->
+          <div class="ref-item">
+            <div class="ref-dot"></div>
+            <span class="ref-text">办理装修许可证、缴纳装修押金</span>
+            <span class="ref-arrow">›</span>
+          </div>
+          <div class="ref-item">
+            <div class="ref-dot"></div>
+            <span class="ref-text">确认物业施工时间限制</span>
+            <span class="ref-arrow">›</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 水电瓦工阶段（进行中，默认展开） ===== -->
+    <div class="stage-group">
+      <div class="stage-header">
+        <span class="stage-toggle expanded">⌄</span>
+        <span class="stage-name">水电瓦工</span>
+        <span class="stage-status-badge active">进行中</span>
+        <span class="stage-count-badge">5/9</span>
+      </div>
+
+      <!-- 我要准备分区 -->
+      <div class="section-block">
+        <div class="section-block-title">
+          <span class="section-toggle expanded">⌄</span>
+          <span class="section-block-icon">🛒</span>
+          <span class="section-block-text">我要准备</span>
+          <span class="section-block-count">5</span>
+        </div>
+
+        <!-- 进行中子阶段：真实待办，可勾选，可跳转 detail -->
+        <div class="sub-group">
+          <div class="sub-group-header">
+            <span class="sub-group-icon">🧱</span>
+            <span class="sub-group-name">瓦工贴砖</span>
+            <span class="sub-group-status in_progress">进行中</span>
+          </div>
+
+          <div class="todo-item done">
+            <div class="todo-check done">✓</div>
+            <div class="todo-main">
+              <div class="todo-title-row">
+                <span class="todo-title done">确认地砖到货并验收</span>
+              </div>
+              <div class="todo-meta">
+                <span class="todo-tag cat-next_prepare">准备</span>
+              </div>
+            </div>
+            <span class="todo-arrow">›</span>
+          </div>
+
+          <div class="todo-item">
+            <div class="todo-check"></div>
+            <div class="todo-main">
+              <div class="todo-title-row">
+                <span class="todo-title">确认地漏型号并下单</span>
+                <span class="todo-pin">置顶</span>
+              </div>
+              <div class="todo-meta">
+                <span class="todo-tag cat-next_prepare">准备</span>
+                <span class="todo-tag deadline urgent">明日截止</span>
+              </div>
+            </div>
+            <span class="todo-arrow">›</span>
+          </div>
+
+          <div class="todo-item">
+            <div class="todo-check"></div>
+            <div class="todo-main">
+              <div class="todo-title-row">
+                <span class="todo-title">买门槛石（5樘门）</span>
+              </div>
+              <div class="todo-meta">
+                <span class="todo-tag cat-next_prepare">准备</span>
+              </div>
+            </div>
+            <span class="todo-arrow">›</span>
+          </div>
+        </div>
+
+        <!-- 未开始子阶段：虚拟待办，本地勾选，虚线边框 -->
+        <div class="sub-group">
+          <div class="sub-group-header">
+            <span class="sub-group-icon">🛁</span>
+            <span class="sub-group-name">卫浴安装</span>
+            <span class="sub-group-status">未开始</span>
+          </div>
+
+          <div class="todo-item virtual">
+            <div class="todo-check virtual checked">✓</div>
+            <div class="todo-main">
+              <div class="todo-title-row">
+                <span class="todo-title virtual-title checked">确认马桶坑距</span>
+                <span class="virtual-tag">未开始</span>
+              </div>
+            </div>
+            <span class="todo-arrow">›</span>
+          </div>
+
+          <div class="todo-item virtual">
+            <div class="todo-check virtual"></div>
+            <div class="todo-main">
+              <div class="todo-title-row">
+                <span class="todo-title virtual-title">选购花洒套装</span>
+                <span class="virtual-tag">未开始</span>
+              </div>
+            </div>
+            <span class="todo-arrow">›</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 我的待办分区（V3 新增：custom 按阶段归类，无跳转箭头） -->
+      <div class="section-block">
+        <div class="section-block-title">
+          <span class="section-toggle expanded">⌄</span>
+          <span class="section-block-icon">📝</span>
+          <span class="section-block-text">我的待办</span>
+          <span class="section-block-count">2</span>
+          <span style="font-size:10px; color:var(--text-tertiary); margin-left:auto;">自定义</span>
+        </div>
+
+        <!-- custom 待办：无 todo-arrow，不跳转 -->
+        <div class="my-todo-item">
+          <div class="my-todo-check"></div>
+          <div class="todo-main">
+            <div class="todo-title-row">
+              <span class="todo-title">约设计师看现场</span>
+            </div>
+            <div class="todo-meta">
+              <span class="todo-tag cat-custom">自定义</span>
+              <span class="todo-tag deadline">7月5日</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="my-todo-item done">
+          <div class="my-todo-check done">✓</div>
+          <div class="todo-main">
+            <div class="todo-title-row">
+              <span class="todo-title done">对比三家橱柜报价</span>
+            </div>
+            <div class="todo-meta">
+              <span class="todo-tag cat-custom">自定义</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 木工油漆阶段（未开始，默认折叠） ===== -->
+    <div class="stage-group">
+      <div class="stage-header">
+        <span class="stage-toggle">›</span>
+        <span class="stage-name">木工油漆</span>
+        <span class="stage-status-badge">未开始</span>
+        <span class="stage-count-badge">0/4</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 浮动添加按钮 -->
+  <div class="fab">
+    <span class="fab-icon">+</span>
+  </div>
+</div>
+
+</body>
+</html>

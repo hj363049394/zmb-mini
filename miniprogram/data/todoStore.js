@@ -1,8 +1,9 @@
 // 待办系统本地存储+云端同步封装
 // 乐观更新策略：本地先更新 → 立即回调 → 云端异步同步 → 失败仅日志不回滚
 // 数据模型字段：_id, _openid, stage_id, sub_stage_id, stage_name, sub_stage_name,
-//               type('system'|'custom'), title, category('what_to_do'|'how_to_check'|'next_prepare'|'custom'),
+//               type('system'|'custom'), title, category('next_prepare'|'custom'),
 //               content, priority(0|1), status('pending'|'done'), deadline, created_at, completed_at
+// V1.10：category 收缩为 next_prepare/custom（what_to_do 历史数据静默保留但不展示在待办模块）
 
 var STORAGE_KEY = 'todos';
 
@@ -232,6 +233,7 @@ function deleteTodo(id, callback) {
 }
 
 // 子阶段开始时生成系统待办（仅云端，完成后合并本地）
+// V1.10：只生成 next_prepare（业主行动清单），不再生成 what_to_do
 function generateSystemTodos(data, callback) {
   callback = callback || function() {};
   var app = getApp();
@@ -246,22 +248,8 @@ function generateSystemTodos(data, callback) {
       }
     });
     var now = Date.now();
-    var whatToDo = data.what_to_do || [];
     var nextPrepare = data.next_prepare || [];
     var created = 0;
-    whatToDo.forEach(function(item) {
-      var title = String(item).trim();
-      if (!title || existMap[title]) return;
-      localList.push({
-        _id: '', id: 'todo_local_' + now + '_' + created,
-        stage_id: data.stage_id || '', sub_stage_id: data.sub_stage_id,
-        stage_name: data.stage_name || '', sub_stage_name: data.sub_stage_name || '',
-        type: 'system', title: title, category: 'what_to_do', content: '',
-        priority: 0, status: 'pending', deadline: 0,
-        created_at: now, completed_at: 0
-      });
-      existMap[title] = true; created++;
-    });
     nextPrepare.forEach(function(item) {
       var title = String(item).trim();
       if (!title || existMap[title]) return;
@@ -288,7 +276,6 @@ function generateSystemTodos(data, callback) {
       sub_stage_id: data.sub_stage_id,
       stage_name: data.stage_name || '',
       sub_stage_name: data.sub_stage_name || '',
-      what_to_do: data.what_to_do || [],
       next_prepare: data.next_prepare || []
     }
   }).then(function(res) {

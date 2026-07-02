@@ -73,8 +73,8 @@ Page({
   },
 
   // V1.10 历史数据迁移：为所有 in_progress 子阶段补生成系统待办
-  // 同时生成两类：what_to_do（施工进度，师傅做）+ next_prepare（我的准备，业主做）
-  // 按 category 分别检查是否缺失，缺啥补啥，generate 内部按 title 去重，幂等安全
+  // V1.10 修订：只生成 next_prepare（业主行动清单），what_to_do 不再生成待办
+  // 按 category 检查 next_prepare 是否缺失，缺则补，generate 内部按 title 去重，幂等安全
   _backfillSystemTodos: function() {
     var subStageStatus = this.data.subStageStatus;
     if (!subStageStatus) return;
@@ -89,7 +89,7 @@ Page({
         var sub = subs[sj];
         if (subStageStatus[sub.id] === 'in_progress') {
           var details = subStageDetails[sub.id];
-          if (details && (details.what_to_do.length > 0 || details.next_prepare.length > 0)) {
+          if (details && details.next_prepare && details.next_prepare.length > 0) {
             toBackfill.push({
               stage_id: stage.id,
               stage_name: stage.name,
@@ -116,14 +116,9 @@ Page({
     var that = this;
     var tasks = [];  // 待生成的子任务
     toBackfill.forEach(function(item) {
-      var hasWhatToDo = existingMap[item.sub_id + '|what_to_do'];
       var hasNextPrepare = existingMap[item.sub_id + '|next_prepare'];
-      if (!hasWhatToDo || !hasNextPrepare) {
-        tasks.push({
-          item: item,
-          needWhatToDo: !hasWhatToDo,
-          needNextPrepare: !hasNextPrepare
-        });
+      if (!hasNextPrepare) {
+        tasks.push({ item: item });
       }
     });
 
@@ -132,14 +127,13 @@ Page({
     var pending = tasks.length;
     tasks.forEach(function(task) {
       var item = task.item;
-      // 只传缺失的那一类，generate 会按 title 去重，已有的不会重复生成
+      // 只生成 next_prepare，generate 会按 title 去重，已有的不会重复生成
       todoStore.generateSystemTodos({
         stage_id: item.stage_id,
         sub_stage_id: item.sub_id,
         stage_name: item.stage_name,
         sub_stage_name: item.sub_name,
-        what_to_do: task.needWhatToDo ? item.details.what_to_do : [],
-        next_prepare: task.needNextPrepare ? item.details.next_prepare : []
+        next_prepare: item.details.next_prepare
       }, function(res) {
         pending--;
         if (pending <= 0 && !that._isUnloaded) {
@@ -362,44 +356,20 @@ Page({
     });
   },
 
-  // V1.10 构建进行中子阶段卡片数据（最多3个）
   // V1.10 构建"计划中"进行中子阶段卡片
-  // percent = 该子阶段全部系统待办(what_to_do+next_prepare)的综合完成率
+  // V1.10 修订：移除 percent/进度环（待办无进度语义，子阶段进度由时间线表达）
+  // 改为 36×36 图标方块；施工状态不显示百分比
   // 进度页最多展示2个，其余通过"查看全部"进入二级页查看
   _buildInProgressSubStages: function(stages, subStageStatus) {
-    // 读取本地待办，按 sub_stage_id 分组统计
-    var todos = todoStore.getLocalTodos();
-    var todoBySub = {};
-    todos.forEach(function(t) {
-      if (t.type === 'system' && t.sub_stage_id) {
-        if (!todoBySub[t.sub_stage_id]) {
-          todoBySub[t.sub_stage_id] = { done: 0, total: 0, prepDone: 0, prepTotal: 0 };
-        }
-        todoBySub[t.sub_stage_id].total++;
-        if (t.status === 'done') todoBySub[t.sub_stage_id].done++;
-        if (t.category === 'next_prepare') {
-          todoBySub[t.sub_stage_id].prepTotal++;
-          if (t.status === 'done') todoBySub[t.sub_stage_id].prepDone++;
-        }
-      }
-    });
-
     var cards = [];
     var allInProgress = [];   // 所有进行中子阶段（不截断，用于统计总数）
     for (var si = 0; si < stages.length; si++) {
       var stage = stages[si];
       var subs = stage.sub_stages || [];
       var stageTotal = subs.length;
-      var completedInStage = 0;
-      for (var ci = 0; ci < subs.length; ci++) {
-        if (subStageStatus[subs[ci].id] === 'completed') completedInStage++;
-      }
-      var stagePercent = stageTotal > 0 ? Math.round(completedInStage / stageTotal * 100) : 0;
       for (var sj = 0; sj < subs.length; sj++) {
         var sub = subs[sj];
         if (subStageStatus[sub.id] === 'in_progress') {
-          var stat = todoBySub[sub.id] || { done: 0, total: 0, prepDone: 0, prepTotal: 0 };
-          var subPercent = stat.total > 0 ? Math.round(stat.done / stat.total * 100) : 0;
           var card = {
             key: stage.id + '_' + sub.id,
             stageId: stage.id,
@@ -408,13 +378,7 @@ Page({
             subName: sub.name,
             icon: sub.icon || stage.icon || '🔨',
             index: sj + 1,
-            total: stageTotal,
-            stagePercent: stagePercent,
-            percent: subPercent,
-            todoDone: stat.done,
-            todoTotal: stat.total,
-            prepDone: stat.prepDone,
-            prepTotal: stat.prepTotal
+            total: stageTotal
           };
           allInProgress.push(card);
           if (cards.length < 2) cards.push(card);  // 进度页只展示前2个
@@ -515,22 +479,22 @@ Page({
     wx.navigateTo({ url: '/pages/progress/add-sub?stageId=' + stageId });
   },
 
-  // ============ V1.10 待办清单 ============
+  // ============ V1.10 业主行动清单 ============
 
   // 加载待办轻量入口（最紧迫2-3条）+ 统计
-  // mini 只显示业主行动（next_prepare + 自定义待办），施工进度(what_to_do)不进 mini
-  // 同时刷新"计划中"卡片的待办完成率（待办勾选会实时影响进度环）
+  // V1.10 修订：mini 只显示业主行动（next_prepare + custom），明确白名单（what_to_do 历史数据静默保留但不展示）
+  // 不再刷新进度环（进度环已移除，子阶段进度由时间线表达）
   loadTodoMini: function() {
     var that = this;
     todoStore.loadTodos(function(list) {
       if (that._isUnloaded) return;
       list = list || [];
-      var doneCount = 0;
-      list.forEach(function(t) { if (t.status === 'done') doneCount++; });
-      // mini 只显示业主要做的：next_prepare + custom，不含 what_to_do（师傅施工）
+      // mini 只显示业主要做的：next_prepare + custom（白名单），不含 what_to_do（师傅施工）
       var ownerTodos = list.filter(function(t) {
-        return t.category !== 'what_to_do';
+        return t.category === 'next_prepare' || t.category === 'custom';
       });
+      var ownerDone = 0;
+      ownerTodos.forEach(function(t) { if (t.status === 'done') ownerDone++; });
       var pending = ownerTodos.filter(function(t) { return t.status !== 'done'; });
       var mini = pending.slice(0, 3).map(function(t) {
         return {
@@ -543,17 +507,10 @@ Page({
           urgent: that._isUrgent(t.deadline)
         };
       });
-      // 同步刷新计划中卡片的待办完成率
-      var type = that.data.decorationType || wx.getStorageSync('decoration_type') || 'rough';
-      var stages = stagesData.getStages(type);
-      var subStageStatus = wx.getStorageSync(that._getPrefix() + 'subStageStatus') || {};
-      var inProgressSubStages = that._buildInProgressSubStages(stages, subStageStatus);
       that.setData({
         todoMiniList: mini,
-        todoDoneCount: doneCount,
-        todoTotalCount: list.length,
-        inProgressSubStages: inProgressSubStages,
-        inProgressTotal: that._inProgressTotal || 0
+        todoDoneCount: ownerDone,
+        todoTotalCount: ownerTodos.length
       });
     });
   },
@@ -585,7 +542,7 @@ Page({
   },
 
   // 点击 mini 待办项 → 切换完成状态（乐观更新）
-  // 同步立即刷新计划中卡片的进度环，无需等云端回调
+  // V1.10 修订：不再刷新进度环（进度环已移除），仅刷新 mini 列表
   toggleTodoDone: function(e) {
     var id = e.currentTarget.dataset.id;
     var status = e.currentTarget.dataset.status;
@@ -601,16 +558,10 @@ Page({
     });
     var doneCount = this.data.todoDoneCount + (newStatus === 'done' ? 1 : -1);
     this.setData({ todoMiniList: mini, todoDoneCount: doneCount });
-    // 本地先写入，立即重算计划中卡片进度环（不依赖云端）
+    // 本地先写入，云端异步同步
     todoStore.updateTodo(id, { status: newStatus }, function() {
       if (!that._isUnloaded) that.loadTodoMini();
     });
-    // 立即用本地数据刷新进度环（updateTodo 已同步写本地）
-    var type = this.data.decorationType || wx.getStorageSync('decoration_type') || 'rough';
-    var stages = stagesData.getStages(type);
-    var subStageStatus = wx.getStorageSync(this._getPrefix() + 'subStageStatus') || {};
-    var inProgressSubStages = this._buildInProgressSubStages(stages, subStageStatus);
-    this.setData({ inProgressSubStages: inProgressSubStages });
   },
 
   // 跳转全量待办清单页

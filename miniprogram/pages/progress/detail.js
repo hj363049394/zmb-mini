@@ -295,18 +295,19 @@ Page({
     }
     this.setData({ status: 'in_progress', dayCount: this._calcDayCount() });
     wx.showToast({ title: '已开始', icon: 'success' });
-    // V1.10 自动生成系统待办（从该子阶段 what_to_do / next_prepare 提取，去重）
+    // V1.10 自动生成系统待办（仅 next_prepare 业主行动清单，what_to_do 不再生成待办）
     this._generateSystemTodos();
+    // 子阶段回退后重新开始时，恢复被批量 done 的系统待办为 pending（仅 next_prepare）
+    this._revertSubStageTodos('pending');
   },
 
   // V1.10 子阶段开始时自动生成系统待办
-  // 同时生成两类：what_to_do（施工进度，师傅做）+ next_prepare（我的准备，业主做）
+  // V1.10 修订：只生成 next_prepare（业主行动清单），what_to_do 仅在 detail 页只读展示
   _generateSystemTodos: function() {
     var details = this.data.details;
     if (!details) return;
-    var whatToDo = details.what_to_do || [];
     var nextPrepare = details.next_prepare || [];
-    if (whatToDo.length === 0 && nextPrepare.length === 0) return;
+    if (nextPrepare.length === 0) return;
     var subStage = this.data.subStage || {};
     var that = this;
     todoStore.generateSystemTodos({
@@ -314,26 +315,22 @@ Page({
       sub_stage_id: this.data.subId || '',
       stage_name: this.data.stageName || '',
       sub_stage_name: subStage.name || '',
-      what_to_do: whatToDo,
       next_prepare: nextPrepare
     }, function(res) {
       if (res && res.ok) {
         console.log('已生成 ' + (res.created || 0) + ' 条系统待办');
-        // 方案C：同步本地勾选状态到 todos 集合
-        that._syncLocalCheckToTodos(whatToDo, nextPrepare);
+        // 方案C：同步本地勾选状态到 todos 集合（仅 next_prepare）
+        that._syncLocalCheckToTodos(nextPrepare);
       }
     });
   },
 
-  // 方案C：子阶段转进行中时，把本地勾选状态同步到 todos 集合
-  _syncLocalCheckToTodos: function(whatToDo, nextPrepare) {
+  // 方案C：子阶段转进行中时，把本地勾选状态同步到 todos 集合（仅 next_prepare）
+  _syncLocalCheckToTodos: function(nextPrepare) {
     var subId = this.data.subId;
     var checkStatus = wx.getStorageSync('todoCheckStatus') || {};
     var titlesToSync = [];
 
-    whatToDo.forEach(function(title, idx) {
-      if (checkStatus[subId + '_what_to_do_' + idx]) titlesToSync.push(title);
-    });
     nextPrepare.forEach(function(title, idx) {
       if (checkStatus[subId + '_next_prepare_' + idx]) titlesToSync.push(title);
     });
@@ -359,6 +356,42 @@ Page({
       }
     });
     wx.setStorageSync('todoCheckStatus', checkStatus);
+  },
+
+  // V1.10 僵尸待办清理：子阶段标记 completed 时，批量 done 该子阶段 pending 系统待办（仅 next_prepare）
+  // custom 待办不动；历史 what_to_do 待办不动（保留但不展示）
+  _finalizeSubStageTodos: function() {
+    var subId = this.data.subId;
+    if (!subId) return;
+    var allTodos = todoStore.getLocalTodos();
+    var changed = 0;
+    allTodos.forEach(function(t) {
+      if (t.sub_stage_id === subId && t.type === 'system' && t.category === 'next_prepare' && t.status === 'pending') {
+        todoStore.updateTodo(t.id || t._id, { status: 'done' }, function() {});
+        changed++;
+      }
+    });
+    if (changed > 0) {
+      console.log('[僵尸待办清理] 子阶段 ' + subId + ' 完成，批量 done ' + changed + ' 条 next_prepare 待办');
+    }
+  },
+
+  // V1.10 僵尸待办恢复：子阶段回退时（completed → pending 或重新开始），恢复被批量 done 的系统待办为 pending（仅 next_prepare）
+  _revertSubStageTodos: function(targetStatus) {
+    var subId = this.data.subId;
+    if (!subId) return;
+    targetStatus = targetStatus || 'pending';
+    var allTodos = todoStore.getLocalTodos();
+    var changed = 0;
+    allTodos.forEach(function(t) {
+      if (t.sub_stage_id === subId && t.type === 'system' && t.category === 'next_prepare' && t.status === 'done') {
+        todoStore.updateTodo(t.id || t._id, { status: targetStatus }, function() {});
+        changed++;
+      }
+    });
+    if (changed > 0) {
+      console.log('[僵尸待办恢复] 子阶段 ' + subId + ' 回退，恢复 ' + changed + ' 条 next_prepare 待办为 ' + targetStatus);
+    }
   },
 
   // 自动把前期准备（stage_1）的所有 pending 子阶段标记为已完成
@@ -398,6 +431,8 @@ Page({
         if (res.confirm) {
           that._updateSubStageStatus('completed');
           that.setData({ status: 'completed' });
+          // V1.10 僵尸待办清理：批量 done 该子阶段 pending 的 next_prepare 系统待办
+          that._finalizeSubStageTodos();
           wx.showToast({ title: '已完成', icon: 'success' });
         }
       }
@@ -415,6 +450,8 @@ Page({
         if (res.confirm) {
           that._updateSubStageStatus('pending');
           that.setData({ status: 'pending', dayCount: 0 });
+          // V1.10 僵尸待办恢复：子阶段回退时，恢复被批量 done 的 next_prepare 系统待办为 pending
+          that._revertSubStageTodos('pending');
           wx.showToast({ title: '已回退', icon: 'success' });
         }
       }
@@ -432,6 +469,8 @@ Page({
         if (res.confirm) {
           that._updateSubStageStatus('pending');
           that.setData({ status: 'pending', dayCount: 0 });
+          // V1.10 僵尸待办恢复：取消进行中时，恢复被批量 done 的 next_prepare 系统待办为 pending
+          that._revertSubStageTodos('pending');
           wx.showToast({ title: '已取消', icon: 'success' });
         }
       }

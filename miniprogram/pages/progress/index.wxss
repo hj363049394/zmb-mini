@@ -654,29 +654,20 @@
   background: #FED7AA;
 }
 
-/* 40×40 进度环（conic-gradient） */
-.plan-ring {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+/* V1.10 36×36 图标方块（移除进度环，待办无进度语义） */
+.plan-icon-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  background: #FED7AA;
 }
 
-.plan-ring-inner {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: #FFFDF9;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.plan-ring-icon {
-  font-size: 16px;
+.plan-icon-emoji {
+  font-size: 18px;
   line-height: 1;
 }
 

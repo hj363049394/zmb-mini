@@ -1124,19 +1124,36 @@ report.wxml、report.wxss、report.js（_renderReport / _drawPoster）、checkli
 ### 背景
 当前进度页定位为"信息展示页"，纯被动呈现进度条与时间线，产品主动性不足：用户打开后只看到一组数字和阶段卡片，产品未告知"下一步该做什么"。装修小白打开 App 的心智是"我现在该干啥"，不是"读完施工说明书"。
 
-本次迭代重构进度页信息架构，引入"计划中"和"待办清单"两个入口模块，把详情页中藏得过深的内容（what_to_do / how_to_check / next_prepare）以轻量卡片形式提到首页，并支持用户自定义待办，为后续主动推送和互动闭环奠定基础。
+本次迭代重构进度页信息架构，引入"计划中"和"业主行动清单"两个入口模块，把详情页中藏得过深的 next_prepare（业主下一步准备事项）以轻量卡片形式提到首页，并支持用户自定义待办，为后续主动推送和互动闭环奠定基础。
+
+### 待办系统定位与功能边界
+
+待办系统聚焦"业主要做的动作"，与其他模块严格划界，避免动作重叠：
+
+| 模块 | 职责 | 用户动作 | 数据源 |
+|------|------|---------|--------|
+| **时间线** | 宏观进度地图 | 开始/完成子阶段 | subStageStatus |
+| **业主行动清单** | 业主下一步要做什么 | 勾选完成业主要做的事 | next_prepare + custom |
+| **detail 页** | 子阶段施工说明 | 只读查看 what_to_do/how_to_check | subStageDetails |
+| **验收** | 业主验收施工质量 | 三态勾选+拍照 | checklist.js |
+
+**关键决策**：
+- `what_to_do`（师傅施工项）**不进入待办**——业主无法"完成墙体拆除"，勾选语义错误，且与时间线的子阶段状态重复表达。what_to_do 仅在 detail 页只读展示。
+- `how_to_check`（验收标准）**不进入待办**——已有独立验收模块（checklist.js 结构化验收项），待办不应再造一套验收勾选。
+- **不设进度环**——待办只是罗列业主可做的清单，无"进度"语义；子阶段进度由时间线表达，避免重复。
+- **待办 → detail 单向跳转**——待办是行动枢纽，可跳转 detail 查看子阶段详情；其他模块不反向跳待办，避免循环。
 
 ### 设计原则
 - **渐进式披露**：进度页是入口，不是详情页。首屏只给状态概览和"下一步动作"，完整内容按需进入二级页面查看。
-- **轻量入口**：计划中只展示进行中子阶段卡片（最多 2 张）；待办只展示最紧迫 2-3 条，"查看全部"进入二级全量页面。
-- **不破坏时间线**：时间线作为"地图"保留，待办作为"导航"独立，两者不混排。
-- **按执行者分区**：二级待办页按"我要准备"（业主行动项 next_prepare + 自定义）和"施工进度"（师傅施工项 what_to_do）分区展示，语义清晰。
-- **并行标记**：阶段已并行化，待办也支持并行标记——未开始阶段的待办允许本地勾选（方案C），子阶段转进行中时自动同步到 todos 集合。
+- **轻量入口**：计划中只展示进行中子阶段卡片（最多 2 张）；业主行动清单只展示最紧迫 2-3 条，"查看全部"进入二级全量页面。
+- **不破坏时间线**：时间线作为"地图"保留，待办作为"行动清单"独立，两者不混排。
+- **聚焦业主动作**：待办只含 next_prepare（系统）+ custom（自定义），不含 what_to_do（师傅施工项）。
+- **并行标记**：阶段已并行化，待办也支持并行标记——未开始阶段的 next_prepare 允许本地勾选（方案C），子阶段转进行中时自动同步到 todos 集合。
 
 ### 1. 进度页信息架构重构
 
 #### 1.1 功能说明
-将进度条与统计行融合为单一概览卡（统计行上移至进度条标题行右侧，节省约 48px 垂直空间），在概览卡与时间线之间插入"计划中"和"待办清单"两个轻量入口板块，时间线区设为独立滚动区（`flex:1; overflow-y:auto`），确保首屏可露出 1-2 个阶段卡片。
+将进度条与统计行融合为单一概览卡（统计行上移至进度条标题行右侧，节省约 48px 垂直空间），在概览卡与时间线之间插入"计划中"和"业主行动清单"两个轻量入口板块，时间线区设为独立滚动区（`flex:1; overflow-y:auto`），确保首屏可露出 1-2 个阶段卡片。
 
 #### 1.2 需求规格
 
@@ -1146,7 +1163,7 @@ report.wxml、report.wxss、report.js（_renderReport / _drawPoster）、checkli
 | REQ-V1.10-2 | 统计行压缩：从原三栏独立卡片改为一行紧凑排列，每项前置圆点指示状态色（橙=进行中/绿=完成） | P0 | ✅ |
 | REQ-V1.10-3 | 统计行高度从原约 60px 压缩至约 36px，节省页面空间 | P0 | ✅ |
 | REQ-V1.10-4 | 在统计行下方新增"计划中"板块，标题"📋 计划中" + 右侧橙色徽章"N个进行中" | P0 | ✅ |
-| REQ-V1.10-5 | 在"计划中"下方新增"待办清单"板块，标题"✅ 待办清单" + 右侧绿色徽章"已完成/总数" | P0 | ✅ |
+| REQ-V1.10-5 | 在"计划中"下方新增"业主行动清单"板块，标题"✅ 业主行动清单" + 右侧绿色徽章"已完成/总数" | P0 | ✅ |
 | REQ-V1.10-6 | 两个新板块均带渐入动画（card-in，staggered delay 0.08s/0.15s） | P1 | ✅ |
 
 #### 1.3 验收标准
@@ -1156,52 +1173,51 @@ report.wxml、report.wxss、report.js（_renderReport / _drawPoster）、checkli
 | AC-V1.10-1 | 进度条高度压缩后视觉协调，节点和百分比仍清晰可读 |
 | AC-V1.10-2 | 统计行三栏紧凑排列，圆点状态色正确（进行中橙、完成绿） |
 | AC-V1.10-3 | "计划中"板块正确显示标题和"N个进行中"徽章 |
-| AC-V1.10-4 | "待办清单"板块正确显示标题和"已完成/总数"徽章 |
+| AC-V1.10-4 | "业主行动清单"板块正确显示标题和"已完成/总数"徽章 |
 | AC-V1.10-5 | 页面首屏在 iPhone SE 上可露出"待办清单"底部，时间线至少露出 1 个阶段卡片 |
 
 ### 2. 计划中：进行中子阶段卡片
 
 #### 2.1 功能说明
-"计划中"板块展示当前所有 `in_progress` 状态的子阶段，每张卡片一行，含进度环、阶段归属、子阶段名、施工状态、点击跳转详情页。最多展示 2 张卡片，超过部分折叠为"查看全部 N 个进行中"入口跳转二级待办页。进度环百分比按"子阶段待办完成率"计算（what_to_do 完成 + next_prepare 完成 / 总数），而非阶段整体完成度。
+"计划中"板块展示当前所有 `in_progress` 状态的子阶段，每张卡片一行，含子阶段图标、阶段归属、子阶段名、施工状态、点击跳转详情页。最多展示 2 张卡片，超过部分折叠为"查看全部 N 个进行中"入口跳转二级待办页。**不设进度环**——待办无进度语义，子阶段进度由时间线表达。
 
 #### 2.2 需求规格
 
 | 编号 | 需求 | 优先级 | 状态 |
 |------|------|--------|------|
-| REQ-V1.10-7 | 卡片左侧 40×40 进度环（conic-gradient 实现），按子阶段完成度填充橙色 | P0 | ✅ |
-| REQ-V1.10-8 | 进度环中心显示子阶段图标（emoji） | P0 | ✅ |
-| REQ-V1.10-9 | 卡片中间显示：阶段归属（如"水电瓦工 · 第2/8"）+ 子阶段名（14px/700）+ 施工状态（含脉冲圆点+"施工中 · 已完成 X%"） | P0 | ✅ |
-| REQ-V1.10-10 | 卡片右侧显示箭头 ›，点击跳转 progress/detail 子阶段详情页 | P0 | ✅ |
-| REQ-V1.10-11 | 同时存在多个 in_progress 子阶段时纵向堆叠展示，最多 2 个，超过显示"查看全部 N 个进行中"入口 | P1 | ✅ |
-| REQ-V1.10-12 | 无进行中子阶段时，"计划中"板块显示空状态"暂无进行中的施工" | P0 | ✅ |
+| REQ-V1.10-7 | 卡片左侧显示子阶段图标（emoji，带浅色背景圆角方块） | P0 | ✅ |
+| REQ-V1.10-8 | 卡片中间显示：阶段归属（如"水电瓦工 · 第2/8"）+ 子阶段名（14px/700）+ 施工状态（含脉冲圆点+"施工中"） | P0 | ✅ |
+| REQ-V1.10-9 | 卡片右侧显示箭头 ›，点击跳转 progress/detail 子阶段详情页 | P0 | ✅ |
+| REQ-V1.10-10 | 同时存在多个 in_progress 子阶段时纵向堆叠展示，最多 2 个，超过显示"查看全部 N 个进行中"入口 | P1 | ✅ |
+| REQ-V1.10-11 | 无进行中子阶段时，"计划中"板块显示空状态"暂无进行中的施工" | P0 | ✅ |
 
 #### 2.3 验收标准
 
 | 编号 | 验收标准 |
 |------|---------|
-| AC-V1.10-6 | 进度环按完成度正确填充橙色，中心图标显示正确 |
+| AC-V1.10-6 | 卡片图标显示正确，无进度环 |
 | AC-V1.10-7 | 卡片信息层级清晰：阶段归属灰色小字 → 子阶段名黑色粗体 → 施工状态灰色带脉冲点 |
 | AC-V1.10-8 | 点击卡片正确跳转对应子阶段详情页 |
 | AC-V1.10-9 | 并行施工（如水电改造+封窗同时进行）时两张卡片均正确展示 |
 | AC-V1.10-10 | 无进行中子阶段时显示空状态文案 |
 
-### 3. 待办清单（进度页入口区）
+### 3. 业主行动清单（进度页入口区）
 
 #### 3.1 功能说明
-"待办清单"板块在进度页只展示业主行动项（`category !== 'what_to_do'`，即 next_prepare + custom）中最紧迫的 2-3 条，按截止时间/优先级排序。师傅施工项（what_to_do）仅在二级待办页"施工进度"分区展示。板块头部始终显示，内容区三态分支：有待办/无待办/无紧急待办。
+"业主行动清单"板块在进度页只展示业主行动项（next_prepare 系统待办 + custom 自定义待办）中最紧迫的 2-3 条，按截止时间/优先级排序。**不含 what_to_do（师傅施工项）**——what_to_do 仅在 detail 页只读展示。板块头部始终显示，内容区三态分支：有待办/无待办/无紧急待办。
 
 #### 3.2 需求规格
 
 | 编号 | 需求 | 优先级 | 状态 |
 |------|------|--------|------|
-| REQ-V1.10-13 | 待办项展示：复选框（18×18 圆角矩形）+ 标题（13px，单行省略）+ 元信息行（标签+截止时间） | P0 | ✅ |
-| REQ-V1.10-14 | 待办标签：系统（浅绿底深绿字）、自定义（浅灰底深灰字）、置顶（浅橙底橙字） | P0 | ✅ |
-| REQ-V1.10-15 | 截止时间：普通灰色文字，临近截止（明日/逾期）显示红色加粗 | P0 | ✅ |
-| REQ-V1.10-16 | 已完成待办：标题灰色 + 删除线 + 元信息半透明，复选框变绿色打勾 | P0 | ✅ |
-| REQ-V1.10-17 | 置顶待办：标题前显示 📌 图标，排序时优先展示 | P0 | ✅ |
-| REQ-V1.10-18 | 进度页只展示最紧迫 2-3 条（排序规则：置顶 > 截止时间临近 > 系统生成） | P0 | ✅ |
-| REQ-V1.10-19 | 底部 footer 显示"还有 N 项待办" + "查看全部 →"，点击进入二级待办页 | P0 | ✅ |
-| REQ-V1.10-20 | 勾选待办即时更新状态，乐观更新本地 + 异步同步云端 | P0 | ✅ |
+| REQ-V1.10-12 | 待办项展示：复选框（18×18 圆角矩形）+ 标题（13px，单行省略）+ 元信息行（标签+截止时间） | P0 | ✅ |
+| REQ-V1.10-13 | 待办标签：系统（浅绿底深绿字）、自定义（浅灰底深灰字）、置顶（浅橙底橙字） | P0 | ✅ |
+| REQ-V1.10-14 | 截止时间：普通灰色文字，临近截止（明日/逾期）显示红色加粗 | P0 | ✅ |
+| REQ-V1.10-15 | 已完成待办：标题灰色 + 删除线 + 元信息半透明，复选框变绿色打勾 | P0 | ✅ |
+| REQ-V1.10-16 | 置顶待办：标题前显示 📌 图标，排序时优先展示 | P0 | ✅ |
+| REQ-V1.10-17 | 进度页只展示最紧迫 2-3 条（排序规则：置顶 > 截止时间临近 > 系统生成） | P0 | ✅ |
+| REQ-V1.10-18 | 底部 footer 显示"还有 N 项待办" + "查看全部 →"，点击进入二级待办页 | P0 | ✅ |
+| REQ-V1.10-19 | 勾选待办即时更新状态，乐观更新本地 + 异步同步云端 | P0 | ✅ |
 
 #### 3.3 验收标准
 
@@ -1227,13 +1243,15 @@ report.wxml、report.wxss、report.js（_renderReport / _drawPoster）、checkli
 | sub_stage_id | string | 关联子阶段 id（自定义待办可空） |
 | type | string | 'system'（系统生成）/ 'custom'（用户自定义） |
 | title | string | 待办标题 |
-| category | string | 'what_to_do' / 'how_to_check' / 'next_prepare' / 'custom' |
-| content | string | 待办详细内容（系统生成从 detail.js 取） |
+| category | string | 'next_prepare'（系统·业主准备）/ 'custom'（用户自定义）。**不再使用 what_to_do / how_to_check** |
+| content | string | 待办详细内容（系统生成从 subStageDetails 取） |
 | priority | number | 优先级，0=普通，1=置顶 |
 | status | string | 'pending' / 'done' |
 | deadline | string | 截止日期（可空，自定义待办可填） |
 | created_at | number | 创建时间戳 |
 | completed_at | number | 完成时间戳（可空） |
+
+> **历史数据说明**：V1.10 之前生成的 `category='what_to_do'` 待办静默保留（不展示、不统计、不删除），避免数据丢失。
 
 #### 4.2 云函数 todo
 
@@ -1243,37 +1261,46 @@ report.wxml、report.wxss、report.js（_renderReport / _drawPoster）、checkli
 | add | 新增待办（系统/自定义） | openid, data |
 | update | 更新待办（状态/优先级/截止日期） | openid, id, data |
 | delete | 删除待办 | openid, id |
-| generate | 系统自动生成待办（子阶段开始时触发） | openid, sub_stage_id |
+| generate | 系统自动生成待办（子阶段开始时触发，只生成 next_prepare） | openid, sub_stage_id |
 
 #### 4.3 系统待办自动生成规则
 
-子阶段状态切换为 `in_progress` 时，从共享模块 `data/subStageDetails.js` 的 `subStageDetails[subId]` 取 `what_to_do`（施工进度，师傅做）和 `next_prepare`（我要准备，业主做）内容同时生成两类系统待办，type='system'，category 对应字段，按 title 去重。
+子阶段状态切换为 `in_progress` 时，从共享模块 `data/subStageDetails.js` 的 `subStageDetails[subId]` 取 `next_prepare`（我要准备，业主做）内容生成系统待办，type='system'，category='next_prepare'，按 title 去重。**不再生成 what_to_do 待办**——what_to_do 是师傅施工项，业主无法"完成"，仅在 detail 页只读展示。
 
-**补生成机制（_backfillSystemTodos）**：进度页 onShow 时遍历所有 `in_progress` 子阶段，检查是否缺失对应 category 的系统待办（历史已 in_progress 但从未触发生成的子阶段），缺失则调用 generateSystemTodos 补生成，确保待办数据完整。
+**补生成机制（_backfillSystemTodos）**：进度页 onShow 时遍历所有 `in_progress` 子阶段，检查是否缺失 next_prepare 系统待办（历史已 in_progress 但从未触发生成的子阶段），缺失则调用 generateSystemTodos 补生成，确保待办数据完整。
 
-### 5. 待办清单二级页面（全量视图）
+#### 4.4 僵尸待办清理（子阶段完成联动）
+
+子阶段标记 `completed` 时，自动收尾该子阶段的系统待办：
+- **完成子阶段**：把该子阶段所有 `pending` 的系统待办（next_prepare）标记为 `done`（custom 待办不动，用户自建可能跨阶段）
+- **回退子阶段**（completed → in_progress）：把该子阶段所有 `done` 的系统待办改回 `pending`，恢复可操作状态
+
+这避免了"子阶段已完成但待办还显示 pending"的僵尸状态，保证 mini 徽章数字准确。
+
+### 5. 业主行动清单二级页面（全量视图）
 
 #### 5.1 功能说明
-点击进度页"查看全部"进入二级待办页，展示全量待办，支持阶段筛选、增删改、置顶、批量完成。页面按阶段分组，所有阶段均显示（不跳过无待办的阶段）；每个阶段内按"🛒 我要准备"（业主行动项 next_prepare + custom）和"🔧 施工进度"（师傅施工项 what_to_do）两区分组展示。支持阶段级折叠（进行中默认展开）和分区级折叠（进行中默认展开）。包含所有阶段和子阶段的完整内容。
+点击进度页"查看全部"进入二级待办页，展示全量待办，支持阶段筛选、增删改、置顶。页面按阶段分组，所有阶段均显示（不跳过无待办的阶段）；每个阶段内分为"🛒 我要准备"（按子阶段归类的 next_prepare 系统待办）和"📝 我的待办"（该阶段的自定义待办，不按子阶段归类）两个分区。**不再有"施工进度"分区**——what_to_do 不进入待办。支持阶段级折叠（进行中默认展开）。next_prepare 系统待办支持点击右侧箭头跳转 detail 页查看子阶段详情。
 
 #### 5.2 需求规格
 
 | 编号 | 需求 | 优先级 | 状态 |
 |------|------|--------|------|
-| REQ-V1.10-21 | 页面顶部阶段筛选横滑 tabs（全部 / 各阶段名），点击筛选对应阶段待办 | P0 | ✅ |
-| REQ-V1.10-22 | 待办列表展示全量待办，按"置顶 > 未完成 > 已完成"分组排序 | P0 | ✅ |
-| REQ-V1.10-23 | 待办项支持点击复选框切换完成状态 | P0 | ✅ |
-| REQ-V1.10-24 | 待办项支持长按弹出操作菜单：置顶/取消置顶、编辑、删除 | P0 | ✅ |
-| REQ-V1.10-25 | 底部固定栏"+ 添加待办事项"按钮，点击弹出新增表单 | P0 | ✅ |
-| REQ-V1.10-26 | 新增表单字段：标题（必填）、关联阶段（可选）、截止日期（可选）、备注（可选） | P0 | ✅ |
-| REQ-V1.10-27 | 自定义待办 type='custom'，category='custom'，不强制关联阶段 | P0 | ✅ |
-| REQ-V1.10-28 | 系统待办不可编辑标题，但可置顶/完成/删除 | P1 | ✅ |
-| REQ-V1.10-29 | 空状态：无待办时显示"暂无待办事项，点击下方按钮添加" | P0 | ✅ |
-| REQ-V1.10-30 | 按阶段分组展示，所有阶段均显示（不跳过无待办的阶段） | P0 | ✅ |
-| REQ-V1.10-31 | 每阶段内按"🛒 我要准备"和"🔧 施工进度"两区分组展示 | P0 | ✅ |
-| REQ-V1.10-32 | 阶段级折叠（进行中默认展开，其他默认折叠）+ 分区级折叠（进行中默认展开） | P1 | ✅ |
-| REQ-V1.10-33 | 包含所有阶段和子阶段的完整内容（补充4个缺失子阶段：精细验房/设计方案确认/物业报备/拆改） | P0 | ✅ |
-| REQ-V1.10-34 | 未开始子阶段待办从 subStageDetails 动态读取，支持本地勾选（方案C，详见第7节） | P0 | ✅ |
+| REQ-V1.10-20 | 页面顶部阶段筛选横滑 tabs（全部 / 各阶段名），点击筛选对应阶段待办 | P0 | ✅ |
+| REQ-V1.10-21 | 待办列表展示全量待办，按"置顶 > 未完成 > 已完成"分组排序 | P0 | ✅ |
+| REQ-V1.10-22 | 待办项支持点击复选框切换完成状态 | P0 | ✅ |
+| REQ-V1.10-23 | 待办项支持长按弹出操作菜单：置顶/取消置顶、编辑、删除 | P0 | ✅ |
+| REQ-V1.10-24 | 底部固定栏"+ 添加待办事项"按钮，点击弹出新增表单 | P0 | ✅ |
+| REQ-V1.10-25 | 新增表单字段：标题（必填）、关联阶段（可选）、截止日期（可选）、备注（可选） | P0 | ✅ |
+| REQ-V1.10-26 | 自定义待办 type='custom'，category='custom'，不强制关联阶段 | P0 | ✅ |
+| REQ-V1.10-27 | 系统待办不可编辑标题，但可置顶/完成/删除 | P1 | ✅ |
+| REQ-V1.10-28 | 空状态：无待办时显示"暂无待办事项，点击下方按钮添加" | P0 | ✅ |
+| REQ-V1.10-29 | 按阶段分组展示，所有阶段均显示（不跳过无待办的阶段） | P0 | ✅ |
+| REQ-V1.10-30 | 每阶段内分"🛒 我要准备"（next_prepare 按子阶段归类）和"📝 我的待办"（custom 不按子阶段归类）两区 | P0 | ✅ |
+| REQ-V1.10-31 | 阶段级折叠（进行中默认展开，其他默认折叠） | P1 | ✅ |
+| REQ-V1.10-32 | 包含所有阶段和子阶段的 next_prepare 完整内容（补充4个缺失子阶段：精细验房/设计方案确认/物业报备/拆改） | P0 | ✅ |
+| REQ-V1.10-33 | 未开始子阶段 next_prepare 从 subStageDetails 动态读取，支持本地勾选（方案C，详见第7节） | P0 | ✅ |
+| REQ-V1.10-34 | next_prepare 系统待办支持点击右侧箭头跳转 detail 页（单向跳转，custom 不跳转） | P0 | ✅ |
 
 #### 5.3 验收标准
 
@@ -1287,52 +1314,72 @@ report.wxml、report.wxss、report.js（_renderReport / _drawPoster）、checkli
 | AC-V1.10-23 | 自定义待办不强制选阶段，可独立存在 |
 | AC-V1.10-24 | 空状态正确显示，引导用户添加 |
 | AC-V1.10-25 | 所有阶段均显示，无待办的阶段也展示分组卡片 |
-| AC-V1.10-26 | "我要准备"和"施工进度"两区正确按执行者拆分内容 |
-| AC-V1.10-27 | 阶段级和分区级折叠展开正常，箭头旋转 90° 过渡动画 |
+| AC-V1.10-26 | "我要准备"区按子阶段归类 next_prepare，"我的待办"区按阶段归类 custom，无"施工进度"区 |
+| AC-V1.10-27 | 阶段级折叠展开正常，箭头旋转 90° 过渡动画 |
 | AC-V1.10-28 | 未开始子阶段的虚拟待办可勾选，视觉区分（虚线边框+浅灰背景+"未开始"标签） |
 | AC-V1.10-29 | 子阶段转进行中时，本地勾选状态自动同步到 todos 集合并清理本地记录 |
+| AC-V1.10-30 | next_prepare 待办点击右侧箭头正确跳转 detail 页 |
 
 ### 6. 涉及文件
 
 | 文件 | 修改内容 |
 |------|---------|
-| miniprogram/pages/progress/index.wxml | 进度概览融合卡（统计行上移进度条旁）+ 计划中（最多2个+查看全部）+ 待办清单（三态分支）+ 时间线独立滚动区 |
-| miniprogram/pages/progress/index.wxss | progress-overview 融合卡样式 + plan-mini/todo-mini 卡片样式 + timeline-wrap 独立滚动 |
-| miniprogram/pages/progress/index.js | _buildInProgressSubStages（cards前2个+inProgressTotal）+ _backfillSystemTodos 补生成 + percent改子阶段待办完成率 + loadTodoMini只加载业主行动项 |
-| miniprogram/pages/todo/index.wxml | 阶段分组+两区分组+折叠展开+虚拟可勾选待办（方案C） |
-| miniprogram/pages/todo/index.wxss | 折叠展开样式 + 虚拟待办样式（虚线边框+浅灰背景+"未开始"标签） |
-| miniprogram/pages/todo/index.js | 按执行者分区渲染 + todoCheckStatus 本地勾选map + toggleRefDone + 折叠状态保留 |
+| miniprogram/pages/progress/index.wxml | 进度概览融合卡（统计行上移进度条旁）+ 计划中（最多2个+查看全部，无进度环）+ 业主行动清单（三态分支）+ 时间线独立滚动区 |
+| miniprogram/pages/progress/index.wxss | progress-overview 融合卡样式 + plan-mini（移除进度环样式）+ todo-mini 卡片样式 + timeline-wrap 独立滚动 |
+| miniprogram/pages/progress/index.js | _buildInProgressSubStages（cards前2个+inProgressTotal，移除percent）+ _backfillSystemTodos 补生成（只next_prepare）+ loadTodoMini只加载next_prepare+custom |
+| miniprogram/pages/todo/index.wxml | 阶段分组 + "我要准备"/"我的待办"两区（移除施工进度区）+ 折叠展开 + 虚拟可勾选待办（方案C，只next_prepare）+ 跳转detail箭头 |
+| miniprogram/pages/todo/index.wxss | 折叠展开样式 + 虚拟待办样式（虚线边框+浅灰背景+"未开始"标签）+ 移除进度环/进度条样式 |
+| miniprogram/pages/todo/index.js | next_prepare+custom分区渲染 + todoCheckStatus 本地勾选map + toggleRefDone + 折叠状态保留 + 跳转detail + 移除doneRate |
 | miniprogram/pages/todo/index.json | 页面配置 |
-| miniprogram/data/todoStore.js | 待办本地存储+云端同步封装（getLocalTodos 暴露供同步使用） |
-| miniprogram/data/subStageDetails.js | 新建共享模块（从 detail.js 抽取，补充4个缺失子阶段） |
-| cloudfunctions/todo/index.js | todo 云函数（list/add/update/delete/generate） |
+| miniprogram/data/todoStore.js | 待办本地存储+云端同步封装（generateSystemTodos 只生成 next_prepare，getLocalTodos 暴露供同步使用） |
+| miniprogram/data/subStageDetails.js | 共享模块（从 detail.js 抽取，补充4个缺失子阶段） |
+| cloudfunctions/todo/index.js | todo 云函数（list/add/update/delete/generate，generate 只处理 next_prepare） |
 | cloudfunctions/todo/package.json | 云函数依赖 |
 | miniprogram/app.json | pages 数组新增 pages/todo/index |
-| miniprogram/pages/progress/detail.js | startSubStage 触发系统待办生成 + _syncLocalCheckToTodos 同步本地勾选到 todos 集合 |
+| miniprogram/pages/progress/detail.js | startSubStage 触发系统待办生成（只next_prepare）+ _syncLocalCheckToTodos 同步本地勾选 + _finalizeSubStageTodos/_revertSubStageTodos 僵尸待办清理 |
 
 ### 7. 未开始阶段待办标记（方案C）
 
 #### 7.1 设计动机
-阶段已并行化（用户可同时开启多个子阶段），待办也应支持并行标记。未开始阶段的待办如果完全只读，用户无法提前勾选已完成的准备事项；但如果全部预生成到 todos 集合，会产生大量未开始阶段的无效记录。方案C采用"动态读取 + 本地勾选 + 转进行中时同步"的折中策略。
+阶段已并行化（用户可同时开启多个子阶段），待办也应支持并行标记。未开始阶段的 next_prepare 如果完全只读，用户无法提前勾选已完成的准备事项；但如果全部预生成到 todos 集合，会产生大量未开始阶段的无效记录。方案C采用"动态读取 + 本地勾选 + 转进行中时同步"的折中策略。**仅针对 next_prepare**（what_to_do 不进入待办，无需方案C处理）。
 
 #### 7.2 核心机制
 
 | 环节 | 实现 |
 |------|------|
-| 数据来源 | 未开始子阶段待办从 `subStageDetails` 动态读取（不落库） |
-| 勾选存储 | 本地 map `todoCheckStatus: { 'sub_xxx_what_to_do_0': true }` |
-| 进度环 | 只反映"当前进行中子阶段"的推进度，不纳入未开始阶段的勾选 |
+| 数据来源 | 未开始子阶段 next_prepare 从 `subStageDetails` 动态读取（不落库） |
+| 勾选存储 | 本地 map `todoCheckStatus: { 'sub_xxx_next_prepare_0': true }` |
 | 视觉区分 | 虚线边框 + 浅灰背景 + "未开始"标签，勾选圆圈灰色（区别于真实待办的绿色） |
 | 同步时机 | 子阶段转进行中时（detail.js 的 `_applyStartSubStage`），把本地勾选状态同步到 todos 集合 |
-| 同步逻辑 | 按 title 匹配新生成的系统待办，标记为 done，同步后清理本地勾选记录 |
+| 同步逻辑 | 按 title 匹配新生成的 next_prepare 系统待办，标记为 done，同步后清理本地勾选记录 |
 
-#### 7.3 三态展示规则
+#### 7.3 三态展示规则（仅 next_prepare）
 
-| 子阶段状态 | 我要准备 / 施工进度 展示 |
-|-----------|-------------------------|
+| 子阶段状态 | "我要准备"区展示 |
+|-----------|----------------|
 | 进行中（in_progress） | 真实待办（todos 集合），可勾选，绿色完成态 |
 | 未开始（pending） | 虚拟待办（subStageDetails 动态读取），可本地勾选，灰色完成态，虚线边框 |
 | 已完成（completed） | 只读参考项（subStageDetails 动态读取），不可勾选 |
+
+### 8. 待办与其他模块的关联关系
+
+**核心原则：待办是"行动枢纽"，单向跳转到 detail 页；其他模块不反向跳待办，避免循环。**
+
+| 待办项类型 | 关联模块 | 跳转方向 | 实现 |
+|-----------|---------|---------|------|
+| next_prepare 系统待办 | detail 页（对应子阶段） | 待办 → detail | 待办项右侧 `›` 箭头，点击跳转 detail |
+| custom 自定义待办 | 无 | 不跳转 | 用户自建，无明确归属子阶段 |
+| 已完成子阶段的只读参考项 | detail 页 | 参考 → detail | 点击整行跳转 detail 回看 |
+
+**不建立的关联**：
+- detail 页 / 验收页 / 时间线 **不反向跳待办**——各模块职责独立，避免分散用户注意力
+- 时间线与待办**只共享 subStageStatus 数据**，不互相跳转（用户通过 TabBar 切换）
+
+**各模块边界**：
+- 时间线 = 宏观地图（我走到哪了）
+- 业主行动清单 = 微观行动（我现在做什么）
+- detail 页 = 子阶段施工说明（只读查看 what_to_do / how_to_check）
+- 验收 = 业主验收施工质量（三态勾选+拍照）
 
 ---
 
