@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>装明白 V1.11 — 灵感图编辑功能 UI 效果图</title>
+<style>
+/* ========== RESET & BASE ========== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  /* 与产品主色调保持一致 */
+  --primary: #F97316;          /* 陶土橙主色 */
+  --primary-dark: #EA580C;     /* 按钮按下态 */
+  --primary-soft: #FFF7ED;     /* 浅橙背景 */
+  --danger: #DC2626;           /* 删除红 */
+  --danger-soft: #FEF2F2;
+  --success: #059669;
+  --bg: #FAFAF9;               /* 暖灰背景 */
+  --paper: #FFFBF5;            /* 纸张色（灵感图模块特有） */
+  --card-bg: #FFFFFF;
+  --text-primary: #1C1917;
+  --text-secondary: #57534E;
+  --text-muted: #A8A29E;
+  --border: #E7E5E4;
+  --border-strong: #D6D3D1;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.03);
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,0.10), 0 4px 12px rgba(0,0,0,0.06);
+  --radius-card: 16px;
+  --radius-btn: 12px;
+  --radius-sm: 8px;
+  --font: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  --font-display: "Songti SC", "STSong", serif;  /* 手写感衬线 */
+  --transition: 250ms ease;
+}
+
+body {
+  font-family: var(--font);
+  background: #E8E6E3;
+  color: var(--text-primary);
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== SIDEBAR ========== */
+.sidebar {
+  width: 260px;
+  background: #1C1917;
+  color: #FAFAF9;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow-y: auto;
+}
+
+.sidebar-header {
+  padding: 28px 22px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.sidebar-header h1 {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.sidebar-header p {
+  font-size: 11px;
+  color: #A8A29E;
+  margin-top: 6px;
+  letter-spacing: 0.5px;
+}
+
+.sidebar-nav {
+  padding: 14px 12px;
+  flex: 1;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #D6D3D1;
+  cursor: pointer;
+  transition: all 200ms ease;
+  margin-bottom: 2px;
+}
+
+.nav-item:hover { background: rgba(255,255,255,0.05); color: #FAFAF9; }
+.nav-item.active { background: var(--primary); color: #fff; }
+.nav-item .num { font-size: 10px; color: #78716C; margin-left: auto; }
+.nav-item.active .num { color: rgba(255,255,255,0.7); }
+
+.sidebar-section {
+  margin: 16px 12px 8px;
+  padding: 0 14px;
+  font-size: 10px;
+  color: #78716C;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+/* ========== CANVAS ========== */
+.canvas {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.canvas-header {
+  margin-bottom: 24px;
+  max-width: 1100px;
+}
+
+.canvas-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  margin-bottom: 6px;
+}
+
+.canvas-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  max-width: 720px;
+  line-height: 1.6;
+}
+
+.canvas-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 20px;
+  margin-right: 8px;
+  letter-spacing: 0.3px;
+}
+
+/* ========== PHONE FRAME ========== */
+.phones-row {
+  display: flex;
+  gap: 36px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.phone-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: fadeUp 600ms ease both;
+}
+
+.phone-wrap:nth-child(1) { animation-delay: 0ms; }
+.phone-wrap:nth-child(2) { animation-delay: 120ms; }
+.phone-wrap:nth-child(3) { animation-delay: 240ms; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.phone-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+  letter-spacing: 0.3px;
+}
+
+.phone-label .step {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 20px;
+  font-size: 11px;
+  margin-right: 8px;
+}
+
+.phone {
+  width: 320px;
+  height: 680px;
+  background: var(--bg);
+  border-radius: 38px;
+  box-shadow: var(--shadow-lg), 0 0 0 10px #1C1917, 0 0 0 11px #44403C;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 状态栏 + 导航栏 */
+.nav-bar {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+  font-weight: 600;
+  position: relative;
+}
+
+.nav-bar .back {
+  position: absolute;
+  left: 14px;
+  font-size: 22px;
+  color: var(--text-primary);
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* ========== 通用页面元素 ========== */
+.top-bar {
+  padding: 12px 14px 8px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+
+.btn-add {
+  width: 100%;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  padding: 11px 0;
+  border-radius: var(--radius-btn);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+}
+
+.stage-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 10px 14px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.stage-tab {
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--bg);
+  border-radius: 16px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.stage-tab.active {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* 瀑布流 */
+.inspiration-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+}
+
+.insp-group { margin-bottom: 16px; }
+
+.group-header {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.group-header::before {
+  content: '';
+  width: 3px;
+  height: 12px;
+  background: var(--primary);
+  border-radius: 2px;
+}
+
+.waterfall {
+  display: flex;
+  gap: 8px;
+}
+
+.waterfall-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.insp-card {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  cursor: pointer;
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.insp-card:active {
+  transform: scale(0.98);
+}
+
+.insp-card.long-press-active {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  transform: scale(0.97);
+}
+
+.insp-img-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.insp-img {
+  width: 100%;
+  display: block;
+  background: linear-gradient(135deg, #F5F5F4, #E7E5E4);
+}
+
+.insp-img-count {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 10px;
+}
+
+.insp-info {
+  padding: 8px 10px;
+}
+
+.insp-note {
+  font-size: 12px;
+  color: var(--text-primary);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.insp-bottom {
+  margin-top: 4px;
+}
+
+.source-tag {
+  display: inline-block;
+  font-size: 10px;
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* 长按提示 */
+.long-press-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0,0,0,0.7);
+  color: #fff;
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ========== ActionSheet 操作菜单 ========== */
+.action-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: flex-end;
+  z-index: 100;
+  animation: fadeIn 200ms ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.action-sheet {
+  width: 100%;
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  padding: 8px 0 24px;
+  animation: slideUp 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.action-title {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 12px 0 8px;
+}
+
+.action-item {
+  padding: 16px 0;
+  text-align: center;
+  font-size: 16px;
+  color: var(--text-primary);
+  cursor: pointer;
+  border-top: 1px solid var(--border);
+}
+
+.action-item.edit { color: var(--primary); font-weight: 500; }
+.action-item.delete { color: var(--danger); }
+.action-item:active { background: var(--bg); }
+
+.action-cancel {
+  margin: 8px 14px 0;
+  padding: 14px 0;
+  text-align: center;
+  font-size: 16px;
+  color: var(--text-secondary);
+  background: var(--bg);
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+/* ========== 编辑页表单 ========== */
+.form-section {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.form-item {
+  margin-bottom: 22px;
+}
+
+.form-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+  letter-spacing: 0.2px;
+}
+
+.form-label .required {
+  color: var(--danger);
+  margin-left: 2px;
+}
+
+.form-label .hint {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-left: 6px;
+}
+
+.form-picker { width: 100%; }
+
+.picker-value {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 14px;
+  background: var(--bg);
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.picker-value.placeholder { color: var(--text-muted); }
+
+.picker-arrow {
+  font-size: 18px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* 图片网格 */
+.image-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.image-item {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #F5F5F4, #E7E5E4);
+}
+
+.image-item.cloud {
+  /* 已上传的云端图片：右上角带云存储标识 */
+}
+
+.image-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-cloud-badge {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  background: rgba(0,0,0,0.55);
+  color: #fff;
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.image-del {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 12px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  z-index: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.image-add {
+  width: 92px;
+  height: 92px;
+  border-radius: 10px;
+  border: 1.5px dashed var(--border-strong);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  gap: 4px;
+  transition: all 200ms ease;
+}
+
+.image-add:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.image-add-icon {
+  font-size: 26px;
+  color: var(--text-muted);
+  line-height: 1;
+}
+
+.image-add-text {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* 文本域 */
+.form-textarea {
+  width: 100%;
+  height: 84px;
+  padding: 13px 14px;
+  background: var(--bg);
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--text-primary);
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  font-family: var(--font);
+  resize: none;
+  outline: none;
+}
+
+.form-textarea:focus {
+  border-color: var(--primary);
+  background: #fff;
+}
+
+.form-count {
+  display: block;
+  text-align: right;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+/* 编辑模式特有：编辑提示条 */
+.edit-banner {
+  margin: 0 16px 16px;
+  padding: 10px 14px;
+  background: linear-gradient(90deg, var(--primary-soft), #FFEDD5);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--primary-dark);
+}
+
+.edit-banner-icon {
+  width: 18px;
+  height: 18px;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 18px;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+/* 保存按钮 */
+.form-actions {
+  padding: 0 16px 20px;
+  background: #fff;
+}
+
+.btn-save {
+  width: 100%;
+  background: var(--primary);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 0;
+  line-height: 1;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: background 200ms ease;
+}
+
+.btn-save:active {
+  background: var(--primary-dark);
+}
+
+/* ========== 成功反馈页 ========== */
+.success-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 30px;
+  background: linear-gradient(180deg, #fff 0%, var(--primary-soft) 100%);
+}
+
+.success-icon {
+  width: 80px;
+  height: 80px;
+  background: var(--success);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  animation: popIn 500ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both;
+}
+
+@keyframes popIn {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.success-icon svg { width: 40px; height: 40px; }
+
+.success-title {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  animation: fadeUp 400ms ease 300ms both;
+}
+
+.success-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-align: center;
+  line-height: 1.6;
+  margin-bottom: 32px;
+  animation: fadeUp 400ms ease 400ms both;
+}
+
+.success-preview {
+  width: 100%;
+  background: #fff;
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: var(--shadow);
+  display: flex;
+  gap: 12px;
+  animation: fadeUp 400ms ease 500ms both;
+}
+
+.success-preview-img {
+  width: 70px;
+  height: 70px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #FED7AA, #FDBA74);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.success-preview-img img { width: 100%; height: 100%; object-fit: cover; }
+
+.success-preview-info { flex: 1; min-width: 0; }
+
+.success-preview-stage {
+  font-size: 11px;
+  color: var(--primary);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.success-preview-note {
+  font-size: 13px;
+  color: var(--text-primary);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.success-preview-meta {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+/* ========== 注释说明 ========== */
+.note-card {
+  margin-top: 32px;
+  max-width: 1100px;
+  background: #fff;
+  border-left: 4px solid var(--primary);
+  border-radius: 8px;
+  padding: 16px 20px;
+  box-shadow: var(--shadow-sm);
+  animation: fadeUp 600ms ease 400ms both;
+}
+
+.note-card h4 {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+.note-card ul {
+  list-style: none;
+  padding: 0;
+}
+
+.note-card li {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  padding-left: 16px;
+  position: relative;
+}
+
+.note-card li::before {
+  content: '·';
+  position: absolute;
+  left: 6px;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.note-card strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+</style>
+</head>
+<body>
+
+<!-- ========== SIDEBAR ========== -->
+<div class="sidebar">
+  <div class="sidebar-header">
+    <h1>装明白 V1.11</h1>
+    <p>灵感图编辑功能 · UI 设计稿</p>
+  </div>
+
+  <div class="sidebar-section">设计画面</div>
+  <div class="sidebar-nav">
+    <div class="nav-item active">
+      <span>① 列表页 · 长按操作菜单</span>
+      <span class="num">01</span>
+    </div>
+    <div class="nav-item">
+      <span>② 编辑灵感图页</span>
+      <span class="num">02</span>
+    </div>
+    <div class="nav-item">
+      <span>③ 修改成功反馈</span>
+      <span class="num">03</span>
+    </div>
+
+    <div class="sidebar-section">设计说明</div>
+    <div class="nav-item"><span>配色与字体</span></div>
+    <div class="nav-item"><span>交互细节</span></div>
+    <div class="nav-item"><span>权限与安全</span></div>
+  </div>
+</div>
+
+<!-- ========== CANVAS ========== -->
+<div class="canvas">
+  <div class="canvas-header">
+    <div class="canvas-title">
+      <span class="canvas-tag">V1.11 新功能</span>
+      灵感图编辑功能
+    </div>
+    <div class="canvas-desc">
+      复用 add 页面 + 编辑模式（mode=edit），列表页长按弹 actionSheet 提供「编辑/删除」两个选项。
+      保留原 cloud:// 图片直接展示，新增图片混合上传；云函数 update 强制校验 _openid 防越权。
+      配色保持产品原陶土橙 #F97316 主色，灵感图模块特有米色"纸张"质感背景。
+    </div>
+  </div>
+
+  <div class="phones-row">
+
+    <!-- ========== PHONE 1: 列表页 · 长按操作菜单 ========== -->
+    <div class="phone-wrap">
+      <div class="phone-label"><span class="step">1</span>长按灵感图 · 操作菜单</div>
+      <div class="phone">
+        <div class="nav-bar">灵感图</div>
+
+        <div class="top-bar">
+          <button class="btn-add">+ 添加灵感图</button>
+        </div>
+
+        <div class="stage-tabs">
+          <div class="stage-tab active">全部阶段</div>
+          <div class="stage-tab">精细验房</div>
+          <div class="stage-tab">水电</div>
+          <div class="stage-tab">瓦工</div>
+          <div class="stage-tab">木工</div>
+        </div>
+
+        <div class="inspiration-content">
+          <div class="insp-group">
+            <div class="group-header">水电</div>
+            <div class="waterfall">
+              <div class="waterfall-col">
+                <!-- 长按高亮的卡片 -->
+                <div class="insp-card long-press-active">
+                  <div class="insp-img-wrap">
+                    <img class="insp-img" src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=300&h=400&fit=crop" alt="">
+                    <div class="insp-img-count">3张</div>
+                  </div>
+                  <div class="insp-info">
+                    <div class="insp-note">厨房水电走顶，强电在上弱电在下，间距300mm以上</div>
+                    <div class="insp-bottom"><span class="source-tag">小红书</span></div>
+                  </div>
+                  <div class="long-press-hint">长按可编辑/删除</div>
+                </div>
+                <div class="insp-card">
+                  <div class="insp-img-wrap">
+                    <img class="insp-img" src="https://images.unsplash.com/photo-1623080907448-44e3d4e3f4d4?w=300&h=200&fit=crop" alt="">
+                  </div>
+                  <div class="insp-info">
+                    <div class="insp-note">卫生间水电点位</div>
+                  </div>
+                </div>
+              </div>
+              <div class="waterfall-col">
+                <div class="insp-card">
+                  <div class="insp-img-wrap">
+                    <img class="insp-img" src="https://images.unsplash.com/photo-1581094271901-8022df4466f9?w=300&h=300&fit=crop" alt="">
+                    <div class="insp-img-count">2张</div>
+                  </div>
+                  <div class="insp-info">
+                    <div class="insp-note">客厅双控开关位置参考</div>
+                    <div class="insp-bottom"><span class="source-tag">抖音</span></div>
+                  </div>
+                </div>
+                <div class="insp-card">
+                  <div class="insp-img-wrap">
+                    <img class="insp-img" src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=300&h=240&fit=crop" alt="">
+                  </div>
+                  <div class="insp-info">
+                    <div class="insp-note">弱电箱整理方案</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 长按弹出的 ActionSheet -->
+        <div class="action-mask">
+          <div class="action-sheet">
+            <div class="action-title">灵感图操作</div>
+            <div class="action-item edit">✎ 编辑</div>
+            <div class="action-item delete">🗑 删除</div>
+            <div class="action-cancel">取消</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== PHONE 2: 编辑灵感图页 ========== -->
+    <div class="phone-wrap">
+      <div class="phone-label"><span class="step">2</span>编辑灵感图 · 回填表单</div>
+      <div class="phone">
+        <div class="nav-bar">
+          <span class="back">‹</span>
+          编辑灵感图
+        </div>
+
+        <!-- 编辑模式提示条 -->
+        <div style="padding:14px 0 0; background:#fff;">
+          <div class="edit-banner">
+            <div class="edit-banner-icon">✎</div>
+            <span>你正在编辑一张已保存的灵感图，修改后会同步到云端</span>
+          </div>
+        </div>
+
+        <div class="form-section" style="background:#fff;">
+          <!-- 选择阶段 -->
+          <div class="form-item">
+            <label class="form-label">选择阶段<span class="required">*</span></label>
+            <div class="form-picker">
+              <div class="picker-value">
+                <span>水电</span>
+                <span class="picker-arrow">›</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 上传图片 -->
+          <div class="form-item">
+            <label class="form-label">
+              上传图片<span class="required">*</span>
+              <span class="hint">最多9张 · 已上传3张</span>
+            </label>
+            <div class="image-grid">
+              <!-- 已存在的云端图片 -->
+              <div class="image-item cloud">
+                <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=200&h=200&fit=crop" alt="">
+                <div class="image-cloud-badge">☁ 已存</div>
+                <div class="image-del">✕</div>
+              </div>
+              <div class="image-item cloud">
+                <img src="https://images.unsplash.com/photo-1581094271901-8022df4466f9?w=200&h=200&fit=crop" alt="">
+                <div class="image-cloud-badge">☁ 已存</div>
+                <div class="image-del">✕</div>
+              </div>
+              <div class="image-item cloud">
+                <img src="https://images.unsplash.com/photo-1581094281901-8c1f9a0c4b39?w=200&h=200&fit=crop" alt="">
+                <div class="image-cloud-badge">☁ 已存</div>
+                <div class="image-del">✕</div>
+              </div>
+              <!-- 新增图片按钮 -->
+              <div class="image-add">
+                <span class="image-add-icon">+</span>
+                <span class="image-add-text">添加图片</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 备注 -->
+          <div class="form-item">
+            <label class="form-label">备注</label>
+            <textarea class="form-textarea" readonly>厨房水电走顶，强电在上弱电在下，间距300mm以上</textarea>
+            <span class="form-count">22/50</span>
+          </div>
+
+          <!-- 来源 -->
+          <div class="form-item">
+            <label class="form-label">来源</label>
+            <div class="form-picker">
+              <div class="picker-value">
+                <span>小红书</span>
+                <span class="picker-arrow">›</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn-save">保存修改</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== PHONE 3: 修改成功反馈 ========== -->
+    <div class="phone-wrap">
+      <div class="phone-label"><span class="step">3</span>修改成功 · 返回列表</div>
+      <div class="phone">
+        <div class="nav-bar">灵感图</div>
+
+        <div class="success-page">
+          <div class="success-icon">
+            <svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 20l8 8 16-18"/>
+            </svg>
+          </div>
+          <div class="success-title">修改成功</div>
+          <div class="success-desc">灵感图已更新<br>修改已同步到云端</div>
+
+          <div class="success-preview">
+            <div class="success-preview-img">
+              <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=200&h=200&fit=crop" alt="">
+            </div>
+            <div class="success-preview-info">
+              <div class="success-preview-stage">水电 · 已更新</div>
+              <div class="success-preview-note">厨房水电走顶，强电在上弱电在下，间距300mm以上</div>
+              <div class="success-preview-meta">小红书 · 刚刚</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ========== 设计说明 ========== -->
+  <div class="note-card">
+    <h4>设计说明</h4>
+    <ul>
+      <li><strong>复用而非新建</strong>：add 页面通过 mode='add'|'edit' 双模式复用，URL 带 ?id=xxx 进入编辑模式，避免 80% 代码重复</li>
+      <li><strong>图片混合展示</strong>：已上传的 cloud:// 图片直接显示并加"☁ 已存"角标，与新增的本地图片视觉区分；uploadImages 自动跳过 cloud:// 前缀</li>
+      <li><strong>权限安全</strong>：云函数 update/detail 强制校验 _openid === openid，防止越权编辑/查看他人灵感图</li>
+      <li><strong>本地乐观更新</strong>：保存时先写本地缓存立即返回，云端异步更新；失败仅打日志不回滚（与现有 delete 逻辑一致）</li>
+      <li><strong>updateTime 字段</strong>：编辑后新增 updateTime 标记编辑时间，与 createTime 区分；列表页可选择性展示"已编辑"标识</li>
+      <li><strong>历史数据兼容</strong>：fillForm 通过 sub_stage_id 或 stage（旧 sub_stage_id）+ stageName 双路径反查 stageOptions 索引，覆盖所有历史数据格式</li>
+      <li><strong>内容审核</strong>：编辑保存时同样走 checkImagesContent，对所有图片（含 cloud://）全量审核，确保合规</li>
+      <li><strong>actionSheet 替代直接删除</strong>：长按弹"编辑/删除"两选项，降低误删风险，同时提供编辑入口</li>
+    </ul>
+  </div>
+</div>
+
+</body>
+</html>

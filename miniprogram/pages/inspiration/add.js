@@ -2,6 +2,12 @@ var stagesData = require('../../data/stages.js');
 
 Page({
   data: {
+    // 模式：'add' 新增 | 'edit' 编辑
+    mode: 'add',
+    editId: '',           // 编辑模式下的记录 id（_id 或本地 id）
+    pageTitle: '添加灵感图',
+    submitText: '保存',
+
     stageOptions: [],
     stageIndex: 0,
     stage: '',
@@ -16,8 +22,19 @@ Page({
     saving: false
   },
 
-  onLoad: function() {
+  onLoad: function(options) {
     this.initStageOptions();
+    // 编辑模式：URL 带 id 参数
+    if (options && options.id) {
+      this.setData({
+        mode: 'edit',
+        editId: options.id,
+        pageTitle: '编辑灵感图',
+        submitText: '保存修改'
+      });
+      wx.setNavigationBarTitle({ title: '编辑灵感图' });
+      this.loadRecord(options.id);
+    }
   },
 
   onUnload: function () {
@@ -35,6 +52,89 @@ Page({
       }
     }
     this.setData({ stageOptions: options });
+  },
+
+  // 加载待编辑记录（优先本地查找，缺失走云函数 detail）
+  loadRecord: function(id) {
+    var self = this;
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+    var saved = wx.getStorageSync(typePrefix + '_inspirations');
+    var list = [];
+    if (saved) {
+      try { list = JSON.parse(saved); } catch (e) { list = []; }
+    }
+
+    var record = null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i]._id === id || list[i].id === id) {
+        record = list[i];
+        break;
+      }
+    }
+
+    if (record) {
+      this.fillForm(record);
+      return;
+    }
+
+    // 本地未找到，从云端加载
+    var app = getApp();
+    if (app.globalData.openid && app.globalData.cloudAvailable !== false) {
+      app.callCloudFunction('inspiration', {
+        action: 'detail',
+        id: id,
+        openid: app.globalData.openid
+      }).then(function(res) {
+        if (self._isUnloaded) return;
+        if (res.code === 200 && res.data) {
+          self.fillForm(res.data);
+        } else {
+          wx.showToast({ title: '记录不存在', icon: 'none' });
+        }
+      }).catch(function(err) {
+        console.error('加载灵感图失败:', err);
+        wx.showToast({ title: '加载失败', icon: 'none' });
+      });
+    }
+  },
+
+  // 回填表单：通过 sub_stage_id 或 stage（旧 sub_stage_id）在 stageOptions 中反查 index
+  fillForm: function(record) {
+    var options = this.data.stageOptions;
+    var targetIdx = 0;
+    var subId = record.sub_stage_id || record.stage || '';
+    for (var i = 0; i < options.length; i++) {
+      if (options[i].id === subId) {
+        targetIdx = i;
+        break;
+      }
+      // 兼容历史名：通过 stageName 反查
+      if (record.stageName && options[i].name === record.stageName) {
+        targetIdx = i;
+      }
+    }
+    var matched = options[targetIdx];
+    // source 回填
+    var srcIdx = -1;
+    if (record.source) {
+      for (var j = 0; j < this.data.sourceOptions.length; j++) {
+        if (this.data.sourceOptions[j] === record.source) {
+          srcIdx = j;
+          break;
+        }
+      }
+    }
+    this.setData({
+      stageIndex: targetIdx,
+      stage: matched.id,
+      stageName: matched.name,
+      stageId: matched.stageId || '',
+      subStageId: matched.id || '',
+      images: record.images ? record.images.slice() : [],
+      note: record.note || '',
+      sourceIndex: srcIdx,
+      source: record.source || ''
+    });
   },
 
   bindStageChange: function(e) {
@@ -168,16 +268,72 @@ Page({
 
       var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
       var newInsp = {
-        id: 'insp_' + Date.now(),
         stage: that.data.stage,
         stage_id: that.data.stageId || '',
         sub_stage_id: that.data.subStageId || that.data.stage || '',
         stageName: that.data.stageName,
         images: cloudImages,
         note: that.data.note,
-        source: that.data.source,
-        createTime: Date.now()
+        source: that.data.source
       };
+
+      // 编辑模式：更新本地 + 云端
+      if (that.data.mode === 'edit') {
+        var savedEdit = wx.getStorageSync(typePrefix + '_inspirations');
+        var editList = [];
+        if (savedEdit) {
+          try { editList = JSON.parse(savedEdit); } catch (e) { editList = []; }
+        }
+        var editId = that.data.editId;
+        for (var i = 0; i < editList.length; i++) {
+          if (editList[i]._id === editId || editList[i].id === editId) {
+            editList[i].stage = newInsp.stage;
+            editList[i].stage_id = newInsp.stage_id;
+            editList[i].sub_stage_id = newInsp.sub_stage_id;
+            editList[i].stageName = newInsp.stageName;
+            editList[i].images = cloudImages;
+            editList[i].note = newInsp.note;
+            editList[i].source = newInsp.source;
+            editList[i].updateTime = Date.now();
+            break;
+          }
+        }
+        wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(editList));
+        getApp().pushAllToCloud();
+
+        that.setData({ saving: false });
+        wx.showToast({ title: '修改成功', icon: 'success' });
+        setTimeout(function() { wx.navigateBack(); }, 1000);
+
+        // 异步更新云端
+        var appEdit = getApp();
+        var openidEdit = appEdit.globalData.openid;
+        if (openidEdit && openidEdit !== 'local_dev_user' && appEdit.globalData.cloudAvailable !== false) {
+          appEdit.callCloudFunction('inspiration', {
+            action: 'update',
+            id: editId,
+            openid: openidEdit,
+            data: {
+              stage: newInsp.stage,
+              stage_id: newInsp.stage_id,
+              sub_stage_id: newInsp.sub_stage_id,
+              stageName: newInsp.stageName,
+              images: newInsp.images,
+              note: newInsp.note,
+              source: newInsp.source
+            }
+          }).then(function(res) {
+            console.log('灵感图云端更新成功', res);
+          }).catch(function(err) {
+            console.log('灵感图云端更新失败', err);
+          });
+        }
+        return;
+      }
+
+      // 新增模式
+      newInsp.id = 'insp_' + Date.now();
+      newInsp.createTime = Date.now();
 
       // 先写本地（乐观保存，保证用户立即看到结果）
       var saved = wx.getStorageSync(typePrefix + '_inspirations');

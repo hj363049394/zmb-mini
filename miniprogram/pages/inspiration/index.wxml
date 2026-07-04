@@ -16,7 +16,7 @@
       <view class="waterfall">
         <view class="waterfall-col">
           <view class="insp-card" wx:for="{{item.items}}" wx:for-item="insp" wx:key="id" wx:if="{{index % 2 === 0}}"
-            data-id="{{insp.id}}" bindlongpress="deleteInspiration">
+            data-id="{{insp.id}}" bindlongpress="onLongPressInspiration">
             <view class="insp-img-wrap">
               <image class="insp-img" src="{{insp.images[0]}}" mode="widthFix" data-url="{{insp.images[0]}}" data-urls="{{insp.images}}" bindtap="previewImage"></image>
               <view class="insp-img-count" wx:if="{{insp.images.length > 1}}">{{insp.images.length}}张</view>
@@ -31,7 +31,7 @@
         </view>
         <view class="waterfall-col">
           <view class="insp-card" wx:for="{{item.items}}" wx:for-item="insp" wx:key="id" wx:if="{{index % 2 === 1}}"
-            data-id="{{insp.id}}" bindlongpress="deleteInspiration">
+            data-id="{{insp.id}}" bindlongpress="onLongPressInspiration">
             <view class="insp-img-wrap">
               <image class="insp-img" src="{{insp.images[0]}}" mode="widthFix" data-url="{{insp.images[0]}}" data-urls="{{insp.images}}" bindtap="previewImage"></image>
               <view class="insp-img-count" wx:if="{{insp.images.length > 1}}">{{insp.images.length}}张</view>

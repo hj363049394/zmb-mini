@@ -1345,8 +1345,19 @@ body {
       <span>待办清单详情页（V1.10新增）</span>
     </div>
     <!-- /V1.10 -->
-    <!-- V1.11 灵感广场 -->
-    <div style="margin:8px 0 4px;padding:0 12px;font-size:10px;color:#78716C;font-weight:600;letter-spacing:0.5px;">V1.11 灵感广场</div>
+    <!-- V1.11 灵感图编辑 + 二手房拆旧 -->
+    <div style="margin:8px 0 4px;padding:0 12px;font-size:10px;color:#78716C;font-weight:600;letter-spacing:0.5px;">V1.11 灵感图编辑 + 二手房拆旧</div>
+    <div class="nav-item" id="nav-v111-insp-edit" onclick="showV111InspirationEdit()">
+      <span class="nav-dot" style="background:#F97316;"></span>
+      <span>灵感图编辑页（V1.11新增）</span>
+    </div>
+    <div class="nav-item" id="nav-v111-second-stage" onclick="showV111SecondStages()">
+      <span class="nav-dot" style="background:#7C3AED;"></span>
+      <span>二手房拆旧工程进度页（V1.11新增）</span>
+    </div>
+    <!-- /V1.11 -->
+    <!-- V2.0 灵感广场（远期规划） -->
+    <div style="margin:8px 0 4px;padding:0 12px;font-size:10px;color:#78716C;font-weight:600;letter-spacing:0.5px;">V2.0 灵感广场（远期规划）</div>
     <div class="nav-item" id="nav-square-home" onclick="showSquarePage('home')">
       <span class="nav-dot" style="background:#7C3AED;"></span>
       <span>广场首页-案例Tab</span>
@@ -5759,7 +5770,253 @@ body {
       </div>
       <!-- /V1.10 待办清单详情页 -->
 
-      <!-- ========== V1.11 灵感广场 - 首页(案例Tab) ========== -->
+      <!-- ========== V1.11 灵感图编辑页 ========== -->
+      <div class="page" id="page-v111-insp-edit">
+        <div class="page-header" style="background:linear-gradient(135deg,#F97316,#EA580C);color:#fff;padding:18px 20px 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:18px;color:#fff;">←</span>
+              <div style="font-size:18px;font-weight:700;letter-spacing:-0.3px;">编辑灵感图</div>
+            </div>
+            <div style="font-size:11px;padding:4px 10px;background:rgba(255,255,255,0.22);border-radius:20px;font-weight:600;">✎ 编辑中</div>
+          </div>
+        </div>
+
+        <div style="padding:14px 16px 0;">
+          <!-- 编辑模式提示条 -->
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px;margin-bottom:14px;">
+            <div style="width:24px;height:24px;border-radius:50%;background:#F97316;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">✎</div>
+            <span style="font-size:11px;color:#9A3412;line-height:1.5;">你正在编辑一张已保存的灵感图，修改后会同步到云端</span>
+          </div>
+
+          <!-- 选择阶段 -->
+          <div style="font-size:13px;font-weight:600;color:#57534E;margin-bottom:8px;">选择阶段 <span style="color:#DC2626;">*</span></div>
+          <div style="background:#F5F5F4;border-radius:12px;padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:15px;color:#1C1917;font-weight:500;">水电</span>
+            <span style="font-size:18px;color:#A8A29E;">›</span>
+          </div>
+
+          <!-- 上传图片 -->
+          <div style="font-size:13px;font-weight:600;color:#57534E;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+            <span>上传图片 <span style="color:#DC2626;">*</span></span>
+            <span style="font-size:11px;color:#A8A29E;font-weight:400;">最多9张 · 已上传3张</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;">
+            <!-- 已存在的云端图片 -->
+            <div style="position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#F5F5F4;">
+              <div style="width:100%;height:100%;background:linear-gradient(135deg,#FED7AA,#FDBA74);display:flex;align-items:center;justify-content:center;font-size:22px;">🖼</div>
+              <div style="position:absolute;top:3px;left:3px;font-size:9px;padding:2px 6px;background:rgba(255,255,255,0.92);color:#059669;border-radius:8px;font-weight:600;">☁ 已存</div>
+              <div style="position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,0.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;">✕</div>
+            </div>
+            <div style="position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#F5F5F4;">
+              <div style="width:100%;height:100%;background:linear-gradient(135deg,#BBF7D0,#86EFAC);display:flex;align-items:center;justify-content:center;font-size:22px;">🖼</div>
+              <div style="position:absolute;top:3px;left:3px;font-size:9px;padding:2px 6px;background:rgba(255,255,255,0.92);color:#059669;border-radius:8px;font-weight:600;">☁ 已存</div>
+              <div style="position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,0.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;">✕</div>
+            </div>
+            <div style="position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#F5F5F4;">
+              <div style="width:100%;height:100%;background:linear-gradient(135deg,#BFDBFE,#93C5FD);display:flex;align-items:center;justify-content:center;font-size:22px;">🖼</div>
+              <div style="position:absolute;top:3px;left:3px;font-size:9px;padding:2px 6px;background:rgba(255,255,255,0.92);color:#059669;border-radius:8px;font-weight:600;">☁ 已存</div>
+              <div style="position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,0.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;">✕</div>
+            </div>
+            <!-- 添加图片按钮 -->
+            <div style="aspect-ratio:1;border-radius:10px;border:2px dashed #D6D3D1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#FAFAF9;">
+              <span style="font-size:24px;color:#A8A29E;font-weight:300;line-height:1;">+</span>
+              <span style="font-size:10px;color:#A8A29E;margin-top:2px;">添加</span>
+            </div>
+          </div>
+
+          <!-- 备注 -->
+          <div style="font-size:13px;font-weight:600;color:#57534E;margin-bottom:8px;">备注</div>
+          <div style="position:relative;margin-bottom:16px;">
+            <textarea style="width:100%;background:#F5F5F4;border:none;border-radius:12px;padding:14px 16px;font-size:14px;color:#1C1917;resize:none;height:80px;outline:none;font-family:inherit;" readonly>厨房水电走顶，强电在上弱电在下，间距300mm以上</textarea>
+            <span style="position:absolute;bottom:8px;right:14px;font-size:10px;color:#A8A29E;">22/50</span>
+          </div>
+
+          <!-- 来源 -->
+          <div style="font-size:13px;font-weight:600;color:#57534E;margin-bottom:8px;">来源</div>
+          <div style="background:#F5F5F4;border-radius:12px;padding:14px 16px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:15px;color:#1C1917;font-weight:500;">小红书</span>
+            <span style="font-size:18px;color:#A8A29E;">›</span>
+          </div>
+        </div>
+
+        <!-- 保存按钮 -->
+        <div style="padding:0 16px 16px;">
+          <button style="width:100%;background:#F97316;color:#fff;border:none;padding:14px 0;border-radius:12px;font-size:15px;font-weight:600;letter-spacing:0.3px;cursor:pointer;box-shadow:0 4px 12px rgba(249,115,22,0.25);">保存修改</button>
+          <div style="text-align:center;padding:10px 0 4px;font-size:11px;color:#A8A29E;">
+            编辑时间会记录到 updateTime 字段
+          </div>
+        </div>
+
+        <!-- 设计说明 -->
+        <div style="margin:0 16px 16px;padding:12px 14px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;">
+          <div style="font-size:12px;color:#92400E;line-height:1.75;">
+            <strong>📌 V1.11 灵感图编辑 设计说明</strong><br/>
+            • 长按列表卡片弹 actionSheet（编辑/删除），替代原直接删除<br/>
+            • 复用 add 页面 mode='add'/'edit' 双模式，标题/按钮文案动态切换<br/>
+            • fillForm 通过 sub_stage_id 反查 stageOptions index，兼容历史 stage+stageName 双路径<br/>
+            • 原有 cloud:// 图片直接显示带"☁ 已存"角标，无需重新上传；新增图片走云存储<br/>
+            • 云端 update action 校验 _openid 仅本人可改，越权返回 403；写入 updateTime 标记编辑时间
+          </div>
+        </div>
+      </div>
+      <!-- /V1.11 灵感图编辑页 -->
+
+      <!-- ========== V1.11 二手房拆旧工程进度页 ========== -->
+      <div class="page" id="page-v111-second-stage">
+        <div class="page-header" style="background:linear-gradient(135deg,#7C3AED,#6D28D9);color:#fff;padding:18px 20px 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:18px;color:#fff;">←</span>
+              <div style="font-size:18px;font-weight:700;letter-spacing:-0.3px;">装修进度</div>
+            </div>
+            <div style="font-size:11px;padding:4px 10px;background:rgba(255,255,255,0.2);border-radius:20px;font-weight:600;">已开工 28 天</div>
+          </div>
+          <!-- 进度条 -->
+          <div style="margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,0.85);margin-bottom:6px;">
+              <span>整体进度</span>
+              <span>2/6 阶段</span>
+            </div>
+            <div style="height:6px;background:rgba(255,255,255,0.25);border-radius:3px;overflow:hidden;">
+              <div style="width:33%;height:100%;background:#fff;border-radius:3px;"></div>
+            </div>
+          </div>
+          <!-- 装修类型标记 -->
+          <div style="margin-top:10px;display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:3px 10px;background:rgba(255,255,255,0.18);border-radius:12px;">
+            <span>🔄</span><span>二手房翻新 · 6阶段</span>
+          </div>
+        </div>
+
+        <div style="padding:14px 16px 0;">
+          <!-- 阶段时间线 -->
+          <div style="position:relative;padding-left:24px;">
+            <!-- 竖线 -->
+            <div style="position:absolute;left:11px;top:8px;bottom:8px;width:2px;background:#E7E5E4;"></div>
+
+            <!-- 阶段1: 开工准备 (已完成) -->
+            <div style="position:relative;margin-bottom:14px;">
+              <div style="position:absolute;left:-24px;top:0;width:24px;height:24px;border-radius:50%;background:#059669;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;">✓</div>
+              <div style="background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div>
+                    <div style="font-size:14px;font-weight:700;color:#1C1917;">1. 开工准备</div>
+                    <div style="font-size:11px;color:#78716C;margin-top:2px;">验房 · 设计 · 物业报备</div>
+                  </div>
+                  <span style="font-size:10px;padding:3px 8px;background:#DCFCE7;color:#059669;border-radius:10px;font-weight:600;">已完成</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 阶段2: 拆旧工程 (进行中) - V1.11 新增 -->
+            <div style="position:relative;margin-bottom:14px;">
+              <div style="position:absolute;left:-24px;top:0;width:24px;height:24px;border-radius:50%;background:#7C3AED;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;">🔨</div>
+              <div style="background:#fff;border:1.5px solid #7C3AED;border-radius:12px;padding:12px 14px;box-shadow:0 4px 12px rgba(124,58,237,0.12);">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                  <div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span style="font-size:14px;font-weight:700;color:#1C1917;">2. 拆旧工程</span>
+                      <span style="font-size:9px;padding:2px 6px;background:#EDE9FE;color:#6D28D9;border-radius:6px;font-weight:600;">V1.11新增</span>
+                    </div>
+                    <div style="font-size:11px;color:#78716C;margin-top:2px;">原装修拆除与拆旧验收</div>
+                  </div>
+                  <span style="font-size:10px;padding:3px 8px;background:#EDE9FE;color:#6D28D9;border-radius:10px;font-weight:600;">施工中</span>
+                </div>
+                <!-- 子阶段列表 -->
+                <div style="display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:0.5px dashed #E7E5E4;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+                    <span style="color:#1C1917;"><span style="color:#059669;">✓</span> 拆改</span>
+                    <span style="font-size:10px;color:#A8A29E;">已完成</span>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+                    <span style="color:#1C1917;"><span style="color:#059669;">✓</span> 拆除清运</span>
+                    <span style="font-size:10px;color:#A8A29E;">已完成</span>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+                    <span style="color:#6D28D9;font-weight:600;"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#7C3AED;margin-right:4px;vertical-align:middle;"></span>隐蔽检查</span>
+                    <span style="font-size:10px;color:#6D28D9;font-weight:600;">进行中</span>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+                    <span style="color:#A8A29E;"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid #D6D3D1;margin-right:4px;vertical-align:middle;"></span>拆旧验收</span>
+                    <span style="font-size:10px;color:#A8A29E;">待开始</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 阶段3: 水电瓦工 (未开始) -->
+            <div style="position:relative;margin-bottom:14px;">
+              <div style="position:absolute;left:-24px;top:0;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #D6D3D1;display:flex;align-items:center;justify-content:center;color:#A8A29E;font-size:11px;font-weight:600;">3</div>
+              <div style="background:#fff;border-radius:12px;padding:12px 14px;opacity:0.7;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div>
+                    <div style="font-size:14px;font-weight:600;color:#57534E;">3. 水电瓦工</div>
+                    <div style="font-size:11px;color:#A8A29E;margin-top:2px;">水电 · 封窗 · 防水 · 瓦工 <span style="color:#7C3AED;">（已移除拆改）</span></div>
+                  </div>
+                  <span style="font-size:10px;padding:3px 8px;background:#F5F5F4;color:#78716C;border-radius:10px;">未开始</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 阶段4: 木工油漆 -->
+            <div style="position:relative;margin-bottom:14px;">
+              <div style="position:absolute;left:-24px;top:0;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #D6D3D1;display:flex;align-items:center;justify-content:center;color:#A8A29E;font-size:11px;font-weight:600;">4</div>
+              <div style="background:#fff;border-radius:12px;padding:12px 14px;opacity:0.7;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div>
+                    <div style="font-size:14px;font-weight:600;color:#57534E;">4. 木工油漆</div>
+                    <div style="font-size:11px;color:#A8A29E;margin-top:2px;">木工 · 油漆</div>
+                  </div>
+                  <span style="font-size:10px;padding:3px 8px;background:#F5F5F4;color:#78716C;border-radius:10px;">未开始</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 阶段5: 主材安装 -->
+            <div style="position:relative;margin-bottom:14px;">
+              <div style="position:absolute;left:-24px;top:0;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #D6D3D1;display:flex;align-items:center;justify-content:center;color:#A8A29E;font-size:11px;font-weight:600;">5</div>
+              <div style="background:#fff;border-radius:12px;padding:12px 14px;opacity:0.7;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div>
+                    <div style="font-size:14px;font-weight:600;color:#57534E;">5. 主材安装</div>
+                    <div style="font-size:11px;color:#A8A29E;margin-top:2px;">橱柜 · 木门 · 地板 · 卫浴 · 灯具 · 窗帘</div>
+                  </div>
+                  <span style="font-size:10px;padding:3px 8px;background:#F5F5F4;color:#78716C;border-radius:10px;">未开始</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 阶段6: 软装入住 -->
+            <div style="position:relative;margin-bottom:6px;">
+              <div style="position:absolute;left:-24px;top:0;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #D6D3D1;display:flex;align-items:center;justify-content:center;color:#A8A29E;font-size:11px;font-weight:600;">6</div>
+              <div style="background:#fff;border-radius:12px;padding:12px 14px;opacity:0.7;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div>
+                    <div style="font-size:14px;font-weight:600;color:#57534E;">6. 软装入住</div>
+                    <div style="font-size:11px;color:#A8A29E;margin-top:2px;">保洁 · 通风 · 软装</div>
+                  </div>
+                  <span style="font-size:10px;padding:3px 8px;background:#F5F5F4;color:#78716C;border-radius:10px;">未开始</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 设计说明 -->
+          <div style="margin-top:14px;padding:12px 14px;background:#F5F3FF;border:1px solid #DDD6FE;border-radius:10px;margin-bottom:16px;">
+            <div style="font-size:12px;color:#5B21B6;line-height:1.75;">
+              <strong>📌 V1.11 二手房拆旧工程 设计说明</strong><br/>
+              • 二手房独立 6 阶段配置（secondStages，second_ 前缀全局唯一）<br/>
+              • 在开工准备和水电瓦工之间插入"拆旧工程"阶段（second_stage_2），含4子阶段：拆改/拆除清运/隐蔽检查/拆旧验收<br/>
+              • 拆改从原"水电瓦工"移出，归到拆旧工程；水电瓦工保留 水电/封窗/防水/瓦工<br/>
+              • STAGES_VERSION v3→v4 触发数据迁移，SECOND_STAGE_REMAP + SECOND_SUB_REMAP 双映射表实现阶段重组<br/>
+              • 旧 rough_ 前缀数据自动迁移到 second_ 前缀，category="拆改" 特殊处理归到 second_stage_2
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /V1.11 二手房拆旧工程进度页 -->
+
+      <!-- ========== V2.0 灵感广场 - 首页(案例Tab) ========== -->
       <div class="page" id="page-square-home">
         <!-- 页头 -->
         <div class="page-header" style="background:linear-gradient(135deg,#6D28D9,#7C3AED);color:#fff;padding:18px 20px 14px;">
@@ -6342,9 +6599,10 @@ body {
 <div style="max-width:1100px;margin:24px auto;padding:14px 20px;background:#FFFDF9;border:1px solid #EDE8E2;border-radius:12px;">
   <div style="font-size:13px;color:#9A3412;line-height:1.7;">
     <strong>📌 版本更新说明</strong><br/>
-    V1.11（2026-07）：灵感广场（案例Tab图片瀑布流+案例详情+晒案例表单+避坑榜+花费参考+装修日记流）<br/>
+    V1.11（2026-07-05）：灵感图编辑功能（长按 actionSheet→编辑，复用 add 页面 mode 双模式+回填表单+云端权限校验+updateTime）+ 阶段名称历史显示修复（normalizeRecordDisplay 通过 stage_id 反查当前名+历史名映射）+ 二手房翻新拆旧工程（secondStages 6阶段独立配置+拆改拆出独立阶段+拆旧验收完整内容+阶段重组迁移）<br/>
     V1.10（2026-07）：进度页改造V2（压缩进度条+统计行，新增"计划中"进行中子阶段卡片+"待办清单"轻量入口）+ 待办清单详情页（阶段筛选/三段分组/长按菜单/添加表单）<br/>
-    V1.9.2（2026-06-27）：5大阶段重命名（开工准备/水电瓦工/木工油漆/主材安装/软装入住）+ 时间线阶段卡片新增描述行
+    V1.9.2（2026-06-27）：5大阶段重命名（开工准备/水电瓦工/木工油漆/主材安装/软装入住）+ 时间线阶段卡片新增描述行<br/>
+    V2.0 灵感广场（远期规划）：案例Tab图片瀑布流+案例详情+晒案例表单+避坑榜+花费参考+装修日记流（原计划 V1.11，已移至 V2.0 远期规划）
   </div>
 </div>
 
@@ -6396,7 +6654,29 @@ function showV110Todo() {
   document.querySelector('.page-content').scrollTop = 0;
 }
 
-// V1.11 灵感广场 - 页面切换
+// V1.11 灵感图编辑页 - 独立入口
+function showV111InspirationEdit() {
+  document.querySelectorAll('.nav-item').forEach(function(i){ i.classList.remove('active'); });
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  var nav = document.getElementById('nav-v111-insp-edit');
+  var page = document.getElementById('page-v111-insp-edit');
+  if (nav) nav.classList.add('active');
+  if (page) page.classList.add('active');
+  document.querySelector('.page-content').scrollTop = 0;
+}
+
+// V1.11 二手房拆旧工程进度页 - 独立入口
+function showV111SecondStages() {
+  document.querySelectorAll('.nav-item').forEach(function(i){ i.classList.remove('active'); });
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  var nav = document.getElementById('nav-v111-second-stage');
+  var page = document.getElementById('page-v111-second-stage');
+  if (nav) nav.classList.add('active');
+  if (page) page.classList.add('active');
+  document.querySelector('.page-content').scrollTop = 0;
+}
+
+// V2.0 灵感广场 - 页面切换
 function showSquarePage(name) {
   document.querySelectorAll('.nav-item').forEach(function(i){ i.classList.remove('active'); });
   document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });

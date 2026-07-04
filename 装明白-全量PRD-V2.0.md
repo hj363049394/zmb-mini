@@ -24,6 +24,8 @@
 | V1.8 | 产品吐槽板块（双Tab+下期规划公告+官方回音机制+简化发帖）+进度页面UI重构（条形进度条+自定义子阶段+验收模块同步）+记账汇总卡片压缩 | ✅ 已完成 |
 | V1.9 | 统一时间线视图（移除开工准备独立页+移除"我已开工"快速设置，一套时间线走到底，用户自主管理进度）+开工日期录入与修正（首次开始施工弹窗录入+统计行可点击编辑）+吐槽功能审核暂闭（配置开关+友好提示） | ✅ 已完成 |
 | V1.9.2 | 阶段名称优化（开工准备/水电瓦工/木工油漆/主材安装/软装入住）+ 进度时间线阶段卡片新增描述行 | ✅ 已完成 |
+| V1.10 | 进度页改造（计划中+待办清单入口）+ 计划与待办系统（系统待办+自定义待办+阶段筛选+折叠展开+方案C动态读取+跳转detail） | ✅ 已完成 |
+| V1.11 | 灵感图编辑功能（长按操作菜单+复用添加页双模式+回填表单+云端权限校验）+ 阶段名称历史显示修复（normalizeRecordDisplay 通过 stage_id 反查当前名+历史名映射）+ 二手房翻新拆旧工程（secondStages 6阶段独立配置+拆改拆出独立阶段+拆旧验收完整内容+阶段重组迁移） | ✅ 已完成 |
 
 ### 待开发版本功能规划
 
@@ -65,6 +67,8 @@
 | V2.5 | 2026-06-24 | 分享账本（阶段花费汇总分享图+分享设置+保存相册+小程序码） |
 | V1.8 | 2026-06-25 | 产品吐槽板块（双Tab切换+下期规划公告+官方回音机制+简化发帖）+进度页面UI重构（圆形进度环改条形进度条+阶段节点标记+自定义子阶段CRUD+验收模块与进度同步+hasChecklist:false工种支持自定义验收项）+记账汇总卡片压缩（高度从~210px降至~150px） |
 | V1.9 | 2026-06-25 | 统一时间线视图（移除开工准备独立页+移除"我已开工"快速设置弹窗，进度首页一套时间线展示全部阶段，用户自主选择子阶段启动/完成，支持并行执行；折叠规则：含in_progress子阶段的阶段默认展开，其他收起；type-select简化为单步选类型即进入进度页）+开工日期录入与修正（首次"开始施工"或"标记开工准备完成"时弹窗录入开工日期，默认今天可修改，解决半路接入用户工期不准；进度页统计行"已开工/天"可点击picker修正开工日期）+吐槽功能审核暂闭（tucaoEnabled配置开关+入口保留显示禁用跳转+统一友好提示） |
+| V1.10 | 2026-07-01 | 进度页改造（计划中+待办清单入口模块，把详情页藏深的 next_prepare 以轻量卡片提到首页）+ 计划与待办系统（系统待办 type=system/category=next_prepare + 自定义待办 type=custom + 阶段筛选 tabs + 折叠展开 + 方案C 未开始阶段动态读取+本地勾选+转进行中时同步 + 待办→detail 单向跳转） |
+| V1.11 | 2026-07-05 | 灵感图编辑功能（长按 actionSheet 操作菜单→编辑，复用 add 页面 mode='add'/'edit' 双模式，fillForm 通过 sub_stage_id 或 stage+stageName 双路径反查回填，云端 inspiration 新增 detail/update action + _openid 权限校验仅本人可改 + updateTime 标记编辑时间）+ 阶段名称历史显示修复（normalizeRecordDisplay 通过 stage_id + resolveNameById 反查当前名，缺失走 resolveStageIdByName 含历史名映射；list/detail/index 三处记账记录显示均接入）+ 二手房翻新拆旧工程（secondStages 6阶段独立配置，second_stage_1~6 全局唯一 second_ 前缀；新增"拆旧工程"阶段含4子阶段：拆改/拆除清运/隐蔽检查/拆旧验收，每项含 what_to_do/how_to_check/next_prepare/trade 完整内容；STAGES_VERSION v3→v4 触发数据迁移；SECOND_STAGE_REMAP+SECOND_SUB_REMAP 双映射表实现 rough_ 前缀重组为 second_ 前缀且拆改拆出独立阶段；migrateBookkeepingRecords/migrateBudgetData/migrateInspirations 三类数据均接入 second 重组逻辑；云函数 migrateStageIds 同步 second 重组并升级迁移标记 _migrated_stage_id_v4） |
 
 ### 1.3 文档范围
 
@@ -728,6 +732,24 @@
 | REQ-3.8-4 | 删除灵感 | P2 | ✅ |
 | REQ-3.8-5 | 云端存储（图片上传到云存储+数据同步） | P0 | ✅ |
 | REQ-3.8-6 | 阶段选项根据装修类型动态调整 | P1 | ✅ |
+| REQ-3.8-7 | 编辑灵感图（长按弹出操作菜单→编辑，复用添加页双模式回填表单，支持阶段/图片/备注/来源修改，本地乐观更新+云端异步同步+权限校验仅本人可改） | P1 | ✅ |
+
+#### 3.8.3 验收标准
+
+| 编号 | 验收标准 |
+|------|---------|
+| AC-3.8-1 | 灵感图列表按阶段分组正确展示，瀑布流双列布局美观 |
+| AC-3.8-2 | 添加灵感图支持最多9张图片上传，自动云存储同步 |
+| AC-3.8-3 | 图片点击可放大查看，支持手势缩放 |
+| AC-3.8-4 | 删除灵感图后列表实时更新，云端同步删除 |
+| AC-3.8-5 | 阶段选项根据当前装修类型（毛坯/二手/局部/精装）动态切换 |
+| AC-3.8-6 | 长按灵感图卡片弹出"编辑/删除"操作菜单（actionSheet） |
+| AC-3.8-7 | 点击"编辑"跳转编辑页，标题显示"编辑灵感图"，按钮显示"保存修改" |
+| AC-3.8-8 | 编辑页正确回填原记录的阶段/图片/备注/来源（支持 sub_stage_id 直接匹配，兼容历史 stage 字段+stageName 反查） |
+| AC-3.8-9 | 原有 cloud:// 图片直接显示无需重新上传，新增图片走云存储上传 |
+| AC-3.8-10 | 保存修改后本地立即更新，Toast 提示"修改成功"后返回列表，列表显示新内容 |
+| AC-3.8-11 | 云端 update action 校验 _openid 仅本人可改，越权返回 403 |
+| AC-3.8-12 | 编辑后写入 updateTime 字段标记编辑时间，原 createTime 保留 |
 
 ---
 
@@ -1396,6 +1418,150 @@ report.wxml、report.wxss、report.js（_renderReport / _drawPoster）、checkli
 
 ---
 
+## V1.11 灵感图编辑 + 阶段名历史显示修复 + 二手房翻新拆旧工程（2026-07）
+
+### 背景
+
+V1.9.2 完成阶段重命名后出现两类遗留问题：① 灵感图模块仅支持新增/删除，缺少二次编辑能力，用户上传后发现阶段选错或图片需替换只能删除重建，体验割裂；② 历史记账记录中 `stage` 字段存的是旧阶段名（如"基础工程"），列表直接显示 `{{record.stage}}` 仍显示老名称，与 V1.9.2 重命名后的当前阶段名不一致。同时用户反馈二手房翻新第一步应聚焦拆旧模块，原配置中拆改被埋在"水电瓦工"阶段下，缺乏拆旧验收环节，二手房流程语义不清晰。
+
+V1.11 围绕以上三点完成闭环：灵感图编辑能力补齐、历史阶段名显示修复、二手房翻新拆旧工程独立化。
+
+### 模块一：灵感图编辑功能
+
+#### 1.1 功能说明
+
+灵感图列表卡片长按弹出操作菜单（编辑/删除），选择"编辑"跳转编辑页（复用 add 页面 mode 双模式），自动回填原记录的阶段/图片/备注/来源，用户修改后保存即本地乐观更新+云端异步同步。
+
+#### 1.2 需求规格
+
+| 编号 | 需求 | 优先级 | 状态 |
+|------|------|--------|------|
+| REQ-V1.11-1 | 灵感图列表卡片长按弹出 actionSheet 操作菜单（编辑/删除两项） | P1 | ✅ |
+| REQ-V1.11-2 | 点击"编辑"跳转 `/pages/inspiration/add?id=xxx`，标题改为"编辑灵感图"，按钮文案改为"保存修改" | P1 | ✅ |
+| REQ-V1.11-3 | 编辑模式 onLoad 读取 URL id 参数，调 loadRecord 加载原记录（优先本地查找，缺失走云函数 detail action） | P0 | ✅ |
+| REQ-V1.11-4 | fillForm 通过 sub_stage_id 直接匹配 stageOptions 反查 index；缺失时通过 stage（旧 sub_stage_id）+ stageName 双路径反查（兼容历史数据） | P0 | ✅ |
+| REQ-V1.11-5 | 原有 cloud:// 图片直接显示无需重新上传；uploadImages 已判断前缀跳过；新增图片走云存储上传 | P0 | ✅ |
+| REQ-V1.11-6 | 保存修改分支：本地 list 更新对应记录的 stage/stage_id/sub_stage_id/stageName/images/note/source + 新增 updateTime 字段，云函数 update action 异步同步 | P0 | ✅ |
+| REQ-V1.11-7 | 云端 inspiration 新增 detail/update action，均通过 doc(_id).get() 校验 _openid 仅本人可查/可改，越权返回 403 | P0 | ✅ |
+| REQ-V1.11-8 | update 保留原 createTime，新增 updateTime = Date.now() 标记编辑时间 | P1 | ✅ |
+| REQ-V1.11-9 | 编辑成功 Toast 提示"修改成功"，1 秒后 navigateBack 返回列表，列表显示新内容 | P1 | ✅ |
+| REQ-V1.11-10 | 图片内容安全检测对编辑场景同样适用（新增图片需过审） | P0 | ✅ |
+
+#### 1.3 涉及文件
+
+| 文件 | 修改内容 |
+|------|---------|
+| miniprogram/pages/inspiration/add.js | data 新增 mode/editId/pageTitle/submitText；onLoad 读 id 进入 edit 模式；新增 loadRecord + fillForm；save 增加 edit 分支（本地更新+云端 update） |
+| miniprogram/pages/inspiration/add.wxml | 保存按钮文案改为 `{{saving ? '保存中...' : submitText}}` |
+| miniprogram/pages/inspiration/index.js | 长按事件改 onLongPressInspiration 弹 actionSheet（编辑/删除） |
+| miniprogram/pages/inspiration/index.wxml | 两处 `bindlongpress="deleteInspiration"` 改为 `bindlongpress="onLongPressInspiration"` |
+| cloudfunctions/inspiration/index.js | switch 新增 detail/update 两个 case；新增 getInspirationDetail（_openid 校验）+ updateInspiration（_openid 校验+updateTime） |
+
+### 模块二：阶段名称历史显示修复
+
+#### 2.1 问题与方案
+
+V1.9.2 完成阶段重命名后，记账记录的 `stage` 字段存的是旧阶段名（如"基础工程"），list/detail/index 三处直接显示 `{{record.stage}}` 仍显示老名称。
+
+修复方案：在 [stages.js](file:///workspace/miniprogram/data/stages.js) 新增 `normalizeRecordDisplay(record, type)` 函数，通过 `stage_id` + `resolveNameById` 反查当前阶段名；缺失 stage_id 时走 `resolveStageIdByName`（含历史名映射）反查 stage_id 再回查当前名；同时处理子阶段名。记账 list/detail/index 三处的 formatRecords/loadRecord/loadFromCloud 均接入此函数。
+
+#### 2.2 需求规格
+
+| 编号 | 需求 | 优先级 | 状态 |
+|------|------|--------|------|
+| REQ-V1.11-11 | stages.js 新增 normalizeRecordDisplay(record, type) 工具函数，规范化记账记录显示的阶段名/子阶段名 | P0 | ✅ |
+| REQ-V1.11-12 | normalizeRecordDisplay 优先通过 record.stage_id + resolveNameById 反查当前名；缺失时走 resolveStageIdByName（含历史名映射）反查 stage_id 再回查当前名 | P0 | ✅ |
+| REQ-V1.11-13 | bookkeeping/list.js formatRecords 调用 normalizeRecordDisplay 规范化显示名 | P0 | ✅ |
+| REQ-V1.11-14 | bookkeeping/detail.js loadRecord 调用 normalizeRecordDisplay 规范化显示名 | P0 | ✅ |
+| REQ-V1.11-15 | bookkeeping/index.js loadFromCloud 调用 normalizeRecordDisplay 规范化显示名 | P0 | ✅ |
+
+#### 2.3 涉及文件
+
+| 文件 | 修改内容 |
+|------|---------|
+| miniprogram/data/stages.js | 新增 normalizeRecordDisplay(record, type) 函数 |
+| miniprogram/pages/bookkeeping/list.js | formatRecords 接入 normalizeRecordDisplay |
+| miniprogram/pages/bookkeeping/detail.js | loadRecord 接入 normalizeRecordDisplay |
+| miniprogram/pages/bookkeeping/index.js | loadFromCloud 接入 normalizeRecordDisplay |
+
+### 模块三：二手房翻新拆旧工程
+
+#### 3.1 设计动机
+
+用户反馈二手房翻新第一步应聚焦拆旧模块。原配置二手房复用毛坯 5 阶段，拆改被埋在"水电瓦工"阶段下，缺乏拆旧验收环节，二手房流程语义不清晰。
+
+设计方案：在"开工准备"和"水电瓦工"之间插入独立的"拆旧工程"阶段（不能替换第一阶段，因为物业报备必须在拆除前完成）。二手房独立 6 阶段配置，全局唯一 `second_` 前缀避免与毛坯冲突。
+
+#### 3.2 阶段配置（secondStages 6 阶段）
+
+| 阶段 | id | 子阶段 | 说明 |
+|------|-----|--------|------|
+| 开工准备 | second_stage_1 | 精细验房/设计方案确认/物业报备 | 物业报备必须在拆除前完成 |
+| 拆旧工程 | second_stage_2 | 拆改/拆除清运/隐蔽检查/拆旧验收 | 二手房核心环节，含拆旧验收 |
+| 水电瓦工 | second_stage_3 | 水电/封窗/防水/瓦工 | 移除拆改子阶段 |
+| 木工油漆 | second_stage_4 | 木工/油漆 | 同毛坯 |
+| 主材安装 | second_stage_5 | 橱柜/木门/地板/开关插座/灯具/卫浴/窗帘 | 同毛坯 |
+| 软装入住 | second_stage_6 | 保洁/通风/软装 | 同毛坯 |
+
+#### 3.3 拆旧工程子阶段验收内容
+
+`sub_s_cj`（拆改）：12项 what_to_do + 10项 how_to_check + 4项 next_prepare
+`sub_s_cc`（拆除清运）：8项 + 7项 + 4项
+`sub_s_yb`（隐蔽检查）：10项 + 8项 + 4项
+`sub_s_ys`（拆旧验收）：12项 + 11项 + 5项
+
+#### 3.4 数据迁移方案
+
+`STAGES_VERSION` v3→v4 触发数据迁移。二手房历史数据复用 `rough_` 前缀，v4 需重组为 `second_` 前缀且拆改拆出独立阶段。
+
+**双映射表**：
+
+| 映射表 | 内容 | 用途 |
+|--------|------|------|
+| SECOND_STAGE_REMAP | rough_stage_1→second_stage_1，rough_stage_2→second_stage_3，rough_stage_3→second_stage_4，rough_stage_4→second_stage_5，rough_stage_5→second_stage_6 | 一级阶段重组 |
+| SECOND_SUB_REMAP | sub_cj → { stage_id: second_stage_2, sub_stage_id: sub_s_cj } | 拆改子阶段拆出独立阶段 |
+
+**特殊处理**：旧 second 数据中 category="拆改" 的记账记录迁移后 stage_id 会是 second_stage_3（水电瓦工），但拆改应归到 second_stage_2（拆旧工程），在 migrateBookkeepingRecords 中增加 category="拆改" 的特殊重组逻辑。
+
+#### 3.5 需求规格
+
+| 编号 | 需求 | 优先级 | 状态 |
+|------|------|--------|------|
+| REQ-V1.11-16 | stages.js 新增 secondStages 6 阶段独立配置（second_stage_1~6 全局唯一 second_ 前缀） | P0 | ✅ |
+| REQ-V1.11-17 | 新增"拆旧工程"阶段（second_stage_2），含4子阶段：拆改/拆除清运/隐蔽检查/拆旧验收 | P0 | ✅ |
+| REQ-V1.11-18 | 拆旧工程4子阶段在 subStageDetails.js 补充完整 what_to_do/how_to_check/next_prepare/trade 内容 | P0 | ✅ |
+| REQ-V1.11-19 | getStages('second') 从复用 rough 改为返回 secondStages | P0 | ✅ |
+| REQ-V1.11-20 | normalizeStageId 补充 second_ 前缀支持；resolveStageIdByName 补充 second 类型前缀替换逻辑 | P0 | ✅ |
+| REQ-V1.11-21 | STAGES_VERSION 升级 v3→v4 触发数据迁移 | P0 | ✅ |
+| REQ-V1.11-22 | stageMigration.js 新增 SECOND_STAGE_REMAP + SECOND_SUB_REMAP 双映射表 | P0 | ✅ |
+| REQ-V1.11-23 | migrateBookkeepingRecords 增加 second 类型重组逻辑（rough_ 前缀 → second_ 前缀，拆改拆出独立阶段，category="拆改" 特殊处理） | P0 | ✅ |
+| REQ-V1.11-24 | migrateBudgetData 增加 second 预算重组（旧 rough_stage_2 的 sub_cj 预算迁移到 second_stage_2） | P0 | ✅ |
+| REQ-V1.11-25 | migrateInspirations 增加 second 灵感图重组（旧 sub_cj → sub_s_cj） | P0 | ✅ |
+| REQ-V1.11-26 | 云函数 migrateStageIds 内联 second STAGES 定义 + SECOND_STAGE_REMAP/SECOND_SUB_REMAP 常量 + applySecondRemap 函数处理阶段重组 | P0 | ✅ |
+| REQ-V1.11-27 | 迁移标记升级 _migrated_stage_id_v3 → _migrated_stage_id_v4 | P0 | ✅ |
+| REQ-V1.11-28 | migrateBookkeepingRecord/migrateTucaoRecord/migrateInspirationRecord/migrateTodoRecord 均接入 applySecondRemap | P0 | ✅ |
+
+#### 3.6 验收标准
+
+| 编号 | 验收标准 |
+|------|---------|
+| AC-V1.11-1 | 灵感图列表长按卡片弹出"编辑/删除"actionSheet |
+| AC-V1.11-2 | 点击"编辑"跳转编辑页，标题显示"编辑灵感图"，按钮显示"保存修改" |
+| AC-V1.11-3 | 编辑页正确回填原记录的阶段/图片/备注/来源 |
+| AC-V1.11-4 | 原有 cloud:// 图片直接显示无需重新上传 |
+| AC-V1.11-5 | 保存修改后 Toast 提示"修改成功"，1 秒后返回列表，列表显示新内容 |
+| AC-V1.11-6 | 云端 update 校验 _openid 仅本人可改，越权返回 403 |
+| AC-V1.11-7 | 编辑后写入 updateTime 字段，原 createTime 保留 |
+| AC-V1.11-8 | 历史记账记录（stage 字段存旧名）列表/详情/汇总均显示当前新阶段名 |
+| AC-V1.11-9 | 二手房翻新选择后进度页显示 6 阶段（含拆旧工程） |
+| AC-V1.11-10 | 拆旧工程4子阶段详情页展示完整 what_to_do/how_to_check/next_prepare 内容 |
+| AC-V1.11-11 | 旧二手房数据（rough_ 前缀）启动后自动迁移到 second_ 前缀 |
+| AC-V1.11-12 | 旧拆改记账记录/预算/灵感图正确迁移到 second_stage_2 拆旧工程阶段 |
+| AC-V1.11-13 | 云端集合（bookkeeping/tucao/inspirations/todos）数据同步迁移 |
+| AC-V1.11-14 | 迁移标记 _migrated_stage_id_v4 写入，避免重复迁移 |
+
+---
+
 > **文档版本**：V2.0（全量版）
-> **最后更新**：2026-07-01
+> **最后更新**：2026-07-05
 > **说明**：本文档整合了V1.0~V1.6所有已实现功能需求及后续版本规划，作为后续版本迭代的基准PRD文档

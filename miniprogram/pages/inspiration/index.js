@@ -140,9 +140,25 @@ Page({
     wx.previewImage({ current: url, urls: urls });
   },
 
-  deleteInspiration: function(e) {
-    var that = this;
+  // 长按灵感图：弹出操作菜单（编辑/删除）
+  onLongPressInspiration: function(e) {
     var id = e.currentTarget.dataset.id;
+    var self = this;
+    wx.showActionSheet({
+      itemList: ['编辑', '删除'],
+      itemColor: '#1a1a1a',
+      success: function(res) {
+        if (res.tapIndex === 0) {
+          wx.navigateTo({ url: '/pages/inspiration/add?id=' + id });
+        } else if (res.tapIndex === 1) {
+          self.deleteInspiration(id);
+        }
+      }
+    });
+  },
+
+  deleteInspiration: function(id) {
+    var that = this;
     wx.showModal({
       title: '确认删除',
       content: '确定要删除这张灵感图吗？',
