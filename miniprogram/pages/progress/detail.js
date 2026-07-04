@@ -78,8 +78,9 @@ Page({
       }
     }
 
-    // 前期准备阶段
-    if (isPrep || stageId === 'stage_1') {
+    // 前期准备阶段（开工准备，各类型的第一个阶段）
+    var prepStageId = stages.length > 0 ? stages[0].id : '';
+    if (isPrep || stagesData.normalizeStageId(stageId, type) === prepStageId) {
       var prepSubStages = prepData.getSubStagesWithStatus();
       var prepCollapsed = {};
       prepSubStages.forEach(function(sub) {
@@ -288,9 +289,12 @@ Page({
   // 执行开始施工（更新状态+UI）
   _applyStartSubStage: function() {
     this._updateSubStageStatus('in_progress');
-    // 若开始的子阶段不属于前期准备（stage_1），则自动把前期准备的所有 pending 子阶段标记为已完成
+    // 若开始的子阶段不属于前期准备（开工准备阶段），则自动把前期准备的所有 pending 子阶段标记为已完成
     // （开工后前期准备必然完成，避免半路接入用户漏标导致前期准备仍显示"待开始"）
-    if (this.data.stageId !== 'stage_1') {
+    var _curType = wx.getStorageSync('decoration_type') || 'rough';
+    var _curStages = stagesData.getStages(_curType);
+    var _prepId = _curStages.length > 0 ? _curStages[0].id : '';
+    if (stagesData.normalizeStageId(this.data.stageId, _curType) !== _prepId) {
       this._autoCompletePrepIfPending();
     }
     this.setData({ status: 'in_progress', dayCount: this._calcDayCount() });
@@ -394,15 +398,16 @@ Page({
     }
   },
 
-  // 自动把前期准备（stage_1）的所有 pending 子阶段标记为已完成
+  // 自动把前期准备（开工准备阶段）的所有 pending 子阶段标记为已完成
   _autoCompletePrepIfPending: function() {
     var type = wx.getStorageSync('decoration_type') || 'rough';
     var prefix = type + '_';
     var subStageStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
     var stages = stagesData.getStages(type);
+    var prepId = stages.length > 0 ? stages[0].id : '';
     var changed = false;
     for (var i = 0; i < stages.length; i++) {
-      if (stages[i].id === 'stage_1') {
+      if (stages[i].id === prepId) {
         var subs = stages[i].sub_stages || [];
         for (var j = 0; j < subs.length; j++) {
           var sid = subs[j].id;
@@ -643,10 +648,11 @@ Page({
     var type = wx.getStorageSync('decoration_type') || 'rough';
     var prefix = type + '_';
     var subStageStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
-    // 将前期准备阶段(stage_1)的所有子阶段标记为已完成
+    // 将前期准备阶段（开工准备阶段）的所有子阶段标记为已完成
     var stages = stagesData.getStages(type);
+    var prepId = stages.length > 0 ? stages[0].id : '';
     for (var i = 0; i < stages.length; i++) {
-      if (stages[i].id === 'stage_1') {
+      if (stages[i].id === prepId) {
         for (var j = 0; j < stages[i].sub_stages.length; j++) {
           subStageStatus[stages[i].sub_stages[j].id] = 'completed';
         }
