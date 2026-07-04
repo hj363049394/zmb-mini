@@ -18,13 +18,13 @@
           <view class="insp-card {{activeActionId === insp.id ? 'highlighted' : ''}}" wx:for="{{item.items}}" wx:for-item="insp" wx:key="id" wx:if="{{index % 2 === 0}}"
             data-id="{{insp.id}}" bindtap="onTapInspiration" bindlongpress="onLongPressInspiration">
             <view class="insp-img-wrap">
-              <image class="insp-img" src="{{insp.images[0]}}" mode="widthFix"></image>
-              <view class="insp-img-count" wx:if="{{insp.images.length > 1}}">{{insp.images.length}}张</view>
+              <image class="insp-img" src="{{insp.images[0]}}" mode="aspectFill"></image>
+              <view class="insp-img-count" wx:if="{{insp.images.length > 1}}">📄 {{insp.images.length}}</view>
             </view>
             <view class="insp-info">
               <text class="insp-note" wx:if="{{insp.note}}">{{insp.note}}</text>
-              <view class="insp-bottom" wx:if="{{insp.source}}">
-                <view class="source-tag">{{insp.source}}</view>
+              <view class="insp-meta">
+                <view class="source-tag" wx:if="{{insp.source}}">{{insp.source}}</view>
               </view>
             </view>
           </view>
@@ -33,13 +33,13 @@
           <view class="insp-card {{activeActionId === insp.id ? 'highlighted' : ''}}" wx:for="{{item.items}}" wx:for-item="insp" wx:key="id" wx:if="{{index % 2 === 1}}"
             data-id="{{insp.id}}" bindtap="onTapInspiration" bindlongpress="onLongPressInspiration">
             <view class="insp-img-wrap">
-              <image class="insp-img" src="{{insp.images[0]}}" mode="widthFix"></image>
-              <view class="insp-img-count" wx:if="{{insp.images.length > 1}}">{{insp.images.length}}张</view>
+              <image class="insp-img" src="{{insp.images[0]}}" mode="aspectFill"></image>
+              <view class="insp-img-count" wx:if="{{insp.images.length > 1}}">📄 {{insp.images.length}}</view>
             </view>
             <view class="insp-info">
               <text class="insp-note" wx:if="{{insp.note}}">{{insp.note}}</text>
-              <view class="insp-bottom" wx:if="{{insp.source}}">
-                <view class="source-tag">{{insp.source}}</view>
+              <view class="insp-meta">
+                <view class="source-tag" wx:if="{{insp.source}}">{{insp.source}}</view>
               </view>
             </view>
           </view>

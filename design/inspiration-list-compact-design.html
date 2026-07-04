@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>装明白 V1.11.3 — 灵感图列表紧凑布局</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --primary: #FF6B35;
+  --primary-dark: #E65A28;
+  --primary-soft: #FFF0E6;
+  --bg: #FAFAF9;
+  --card-bg: #FFFFFF;
+  --text-primary: #1A1A1A;
+  --text-secondary: #5C5C5C;
+  --text-muted: #999;
+  --border: #F0F0F0;
+  --font: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+}
+
+body {
+  font-family: var(--font);
+  background: #E8E6E3;
+  display: flex;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  padding: 24px;
+  gap: 32px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.intro {
+  flex-basis: 100%;
+  text-align: center;
+  margin-bottom: 8px;
+}
+.intro h1 {
+  font-size: 22px;
+  font-weight: 800;
+  color: #1A1A1A;
+  letter-spacing: -0.4px;
+  margin-bottom: 8px;
+}
+.intro p {
+  font-size: 13px;
+  color: #666;
+  line-height: 1.7;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.intro .tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+
+.phone-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.phone-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #5C5C5C;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.phone-label .step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.phone {
+  width: 320px;
+  height: 640px;
+  background: var(--bg);
+  border-radius: 38px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.18), 0 0 0 10px #1C1917, 0 0 0 11px #44403C;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 顶部操作栏 */
+.top-bar {
+  padding: 10px 14px;
+  background: #fff;
+  border-bottom: 0.5px solid var(--border);
+}
+.btn-add {
+  width: 100%;
+  background: var(--primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 0;
+  line-height: 1;
+}
+
+/* 阶段筛选 */
+.stage-tabs {
+  white-space: nowrap;
+  padding: 0 14px;
+  background: #fff;
+  border-bottom: 0.5px solid var(--border);
+}
+.stage-tab {
+  display: inline-block;
+  padding: 9px 11px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #999;
+}
+.stage-tab.active {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+/* 内容区 */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 10px 20px;
+}
+.content::-webkit-scrollbar { display: none; }
+
+.group {
+  margin-bottom: 8px;
+}
+.group-header {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1A1A1A;
+  padding: 8px 4px 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.group-header::before {
+  content: '';
+  width: 3px;
+  height: 12px;
+  background: var(--primary);
+  border-radius: 2px;
+}
+
+/* 瀑布流 */
+.waterfall {
+  display: flex;
+  gap: 8px;
+}
+.waterfall-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 卡片 */
+.card {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+  cursor: pointer;
+}
+.card:active {
+  transform: scale(0.98);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* 图片区：固定高度 + aspectFill 裁切 */
+.card-img-wrap {
+  position: relative;
+  width: 100%;
+  height: 130px;
+  overflow: hidden;
+  background: #f5f5f5;
+}
+.card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 多图角标 */
+.img-count {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 10px;
+  line-height: 1.3;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* 卡片信息区 */
+.card-info {
+  padding: 7px 9px 8px;
+}
+.card-note {
+  font-size: 12px;
+  color: #555;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 5px;
+  min-height: 18px;
+}
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.source-chip {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 9px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.stage-chip {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 9px;
+  background: #F3F4F6;
+  color: #6B7280;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* 空状态 */
+.empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  gap: 12px;
+  color: var(--text-muted);
+}
+.empty-icon { font-size: 48px; }
+.empty-text { font-size: 13px; }
+
+/* 说明卡片 */
+.notes {
+  flex-basis: 100%;
+  max-width: 1100px;
+  margin: 16px auto 0;
+  padding: 18px 22px;
+  background: #FFFBF5;
+  border: 1px solid #FDE68A;
+  border-radius: 14px;
+  font-size: 13px;
+  color: #92400E;
+  line-height: 1.85;
+}
+.notes strong { color: #78350F; }
+.notes ul { margin: 8px 0 0 0; padding-left: 22px; }
+.notes li { margin-bottom: 4px; }
+.notes .compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 14px;
+}
+.notes .compare > div {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid #FDE68A;
+}
+.notes .compare h4 {
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.notes .compare p {
+  font-size: 11px;
+  color: #78716C;
+  line-height: 1.7;
+  margin: 0;
+}
+.notes .compare .old h4 { color: #991B1B; }
+.notes .compare .new h4 { color: #166534; }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <span class="tag">V1.11.3 列表布局优化</span>
+  <h1>灵感图列表紧凑布局 · 一屏可见 4-6 张</h1>
+  <p>有了详情页后，列表卡片从"完整展示"转为"快速预览+引导点击"。图片固定 130px 高 + aspectFill 裁切，信息区增加阶段 chip，整体卡片高度约 200px，一屏可见 4-6 张。</p>
+</div>
+
+<!-- ========== PHONE 1: 紧凑列表 - 多图场景 ========== -->
+<div class="phone-wrap">
+  <div class="phone-label"><span class="step">1</span>紧凑布局 · 6 张可见</div>
+  <div class="phone">
+    <div class="top-bar">
+      <button class="btn-add">+ 添加灵感图</button>
+    </div>
+    <div class="stage-tabs">
+      <span class="stage-tab active">全部</span>
+      <span class="stage-tab">水电</span>
+      <span class="stage-tab">瓦工</span>
+      <span class="stage-tab">木工</span>
+      <span class="stage-tab">油漆</span>
+    </div>
+
+    <div class="content">
+      <div class="group">
+        <div class="group-header">水电</div>
+        <div class="waterfall">
+          <div class="waterfall-col">
+            <!-- 卡片 1 -->
+            <div class="card">
+              <div class="card-img-wrap">
+                <img class="card-img" src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=300&h=200&fit=crop" alt="">
+                <div class="img-count">📄 3</div>
+              </div>
+              <div class="card-info">
+                <div class="card-note">厨房水电走顶，强电在上弱电在下，间距300mm</div>
+                <div class="card-meta">
+                  <span class="source-chip">小红书</span>
+                </div>
+              </div>
+            </div>
+            <!-- 卡片 3 -->
+            <div class="card">
+              <div class="card-img-wrap">
+                <img class="card-img" src="https://images.unsplash.com/photo-1623086498252-6d47a9c5f6e2?w=300&h=200&fit=crop" alt="">
+              </div>
+              <div class="card-info">
+                <div class="card-note">卫生间干湿分离方案参考</div>
+                <div class="card-meta">
+                  <span class="source-chip">抖音</span>
+                </div>
+              </div>
+            </div>
+            <!-- 卡片 5 -->
+            <div class="card">
+              <div class="card-img-wrap">
+                <img class="card-img" src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=300&h=200&fit=crop" alt="">
+                <div class="img-count">📄 2</div>
+              </div>
+              <div class="card-info">
+                <div class="card-note">智能马桶预留插座位置</div>
+                <div class="card-meta">
+                  <span class="source-chip">朋友推荐</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="waterfall-col">
+            <!-- 卡片 2 -->
+            <div class="card">
+              <div class="card-img-wrap">
+                <img class="card-img" src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=300&h=200&fit=crop" alt="">
+              </div>
+              <div class="card-info">
+                <div class="card-note">开关插座位置规划图</div>
+                <div class="card-meta">
+                  <span class="source-chip">小红书</span>
+                </div>
+              </div>
+            </div>
+            <!-- 卡片 4 -->
+            <div class="card">
+              <div class="card-img-wrap">
+                <img class="card-img" src="https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5?w=300&h=200&fit=crop" alt="">
+                <div class="img-count">📄 5</div>
+              </div>
+              <div class="card-info">
+                <div class="card-note">中央空调出风口设计</div>
+                <div class="card-meta">
+                  <span class="source-chip">装修群</span>
+                </div>
+              </div>
+            </div>
+            <!-- 卡片 6 -->
+            <div class="card">
+              <div class="card-img-wrap">
+                <img class="card-img" src="https://images.unsplash.com/photo-1571055107559-3e67626fa8be?w=300&h=200&fit=crop" alt="">
+              </div>
+              <div class="card-info">
+                <div class="card-note">全屋灯具布局参考</div>
+                <div class="card-meta">
+                  <span class="source-chip">小红书</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PHONE 2: 紧凑列表 - 含阶段筛选 ========== -->
+<div class="phone-wrap">
+  <div class="phone-label"><span class="step">2</span>阶段筛选 · 瓦工</div>
+  <div class="phone">
+    <div class="top-bar">
+      <button class="btn-add">+ 添加灵感图</button>
+    </div>
+    <div class="stage-tabs">
+      <span class="stage-tab">全部</span>
+      <span class="stage-tab">水电</span>
+      <span class="stage-tab active">瓦工</span>
+      <span class="stage-tab">木工</span>
+      <span class="stage-tab">油漆</span>
+    </div>
+
+    <div class="content">
+      <div class="group">
+        <div class="group-header">瓦工</div>
+        <div class="waterfall">
+          <div class="waterfall-col">
+            <div class="card">
+              <div class="card-img-wrap">
+                <img class="card-img" src="https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?w=300&h=200&fit=crop" alt="">
+                <div class="img-count">📄 4</div>
+              </div>
+              <div class="card-info">
+                <div class="card-note">厨房墙砖铺贴方案，哑光白搭木纹橱柜</div>
+                <div class="card-meta">
+                  <span class="source-chip">小红书</span>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-img-wrap">
+                <img class="card-img" src="https://images.unsplash.com/photo-1604014438991-39d2eb2d1d43?w=300&h=200&fit=crop" alt="">
+              </div>
+              <div class="card-info">
+                <div class="card-note">地砖排版图，避免缝对门</div>
+                <div class="card-meta">
+                  <span class="source-chip">抖音</span>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-img-wrap">
+                <img class="card-img" src="https://images.unsplash.com/photo-1565309381900-441b7d1b4f8b?w=300&h=200&fit=crop" alt="">
+                <div class="img-count">📄 2</div>
+              </div>
+              <div class="card-info">
+                <div class="card-note">卫生间防水节点大样</div>
+                <div class="card-meta">
+                  <span class="source-chip">装修群</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="waterfall-col">
+            <div class="card">
+              <div class="card-img-wrap">
+                <img class="card-img" src="https://images.unsplash.com/photo-1527190203792-45cb813c1e6f?w=300&h=200&fit=crop" alt="">
+              </div>
+              <div class="card-info">
+                <div class="card-note">美缝颜色对比实拍</div>
+                <div class="card-meta">
+                  <span class="source-chip">小红书</span>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-img-wrap">
+                <img class="card-img" src="https://images.unsplash.com/photo-1556909212-d5b604d0c90d?w=300&h=200&fit=crop" alt="">
+                <div class="img-count">📄 6</div>
+              </div>
+              <div class="card-info">
+                <div class="card-note">阳台墙地面一体化铺贴</div>
+                <div class="card-meta">
+                  <span class="source-chip">朋友推荐</span>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-img-wrap">
+                <img class="card-img" src="https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=300&h=200&fit=crop" alt="">
+              </div>
+              <div class="card-info">
+                <div class="card-note">门槛石过渡方案</div>
+                <div class="card-meta">
+                  <span class="source-chip">抖音</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PHONE 3: 旧布局对比 ========== -->
+<div class="phone-wrap">
+  <div class="phone-label"><span class="step">对比</span>旧布局 · 仅 2 张可见</div>
+  <div class="phone" style="opacity: 0.85;">
+    <div class="top-bar">
+      <button class="btn-add">+ 添加灵感图</button>
+    </div>
+    <div class="stage-tabs">
+      <span class="stage-tab active">全部</span>
+      <span class="stage-tab">水电</span>
+      <span class="stage-tab">瓦工</span>
+    </div>
+    <div class="content">
+      <div class="group">
+        <div class="group-header">水电</div>
+        <div class="waterfall">
+          <div class="waterfall-col">
+            <!-- 旧布局：图片 widthFix 撑满列宽 -->
+            <div class="card">
+              <div style="width:100%; height:240px; overflow:hidden; background:linear-gradient(135deg,#FED7AA,#FDBA74);">
+                <img class="card-img" src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&h=600&fit=crop" alt="" style="object-fit:cover; width:100%; height:100%;">
+              </div>
+              <div class="card-info" style="padding:8px 10px 10px;">
+                <div class="card-note" style="font-size:12px;">厨房水电走顶，强电在上弱电在下，间距300mm以上。冷热水管分槽</div>
+                <div class="card-meta" style="margin-top:6px;">
+                  <span class="source-chip">小红书</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="waterfall-col">
+            <div class="card">
+              <div style="width:100%; height:280px; overflow:hidden;">
+                <img class="card-img" src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=400&h=600&fit=crop" alt="" style="object-fit:cover; width:100%; height:100%;">
+              </div>
+              <div class="card-info" style="padding:8px 10px 10px;">
+                <div class="card-note" style="font-size:12px;">开关插座位置规划图，每个房间都要画一遍</div>
+                <div class="card-meta" style="margin-top:6px;">
+                  <span class="source-chip">小红书</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 设计说明 ========== -->
+<div class="notes">
+  <strong>📌 列表紧凑布局设计说明</strong>
+  <ul>
+    <li><strong>图片固定高度 130px</strong>：原 widthFix 模式下竖图高达 280-400px，一屏仅 2 张；固定高度 + aspectFill 裁切后，卡片整体高度约 200px，一屏可见 4-6 张</li>
+    <li><strong>图片裁切策略</strong>：使用 aspectFill 居中裁切，保证主体居中可见，不变形；用户想看完整图点击进入详情页放大浏览</li>
+    <li><strong>多图角标优化</strong>：从右下角移到右上角，加 📄 图标 + 数量，更直观</li>
+    <li><strong>信息密度提升</strong>：备注 2 行截断（min-height 18px 保证无备注时布局稳定），来源 chip 单行</li>
+    <li><strong>阶段筛选体验</strong>：分组标题加橙色色条前缀，视觉锚点更清晰</li>
+    <li><strong>卡片间距收紧</strong>：waterfall gap 从 10px 改 8px，content padding 从 12px 改 10px，整体更紧凑</li>
+    <li><strong>交互不变</strong>：点击卡片仍跳详情页，长按仍唤起 actionSheet</li>
+  </ul>
+
+  <div class="compare">
+    <div class="old">
+      <h4>✗ 旧布局（widthFix）</h4>
+      <p>· 图片按原始宽高比撑满列宽<br/>· 竖图高度 280-400px<br/>· 一屏仅 2 张<br/>· 信息密度低<br/>· 滚动效率差</p>
+    </div>
+    <div class="new">
+      <h4>✓ 新布局（固定 130px）</h4>
+      <p>· 图片固定 130px + aspectFill 裁切<br/>· 卡片整体约 200px<br/>· 一屏 4-6 张<br/>· 信息密度高<br/>· 滚动效率提升 2-3 倍</p>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

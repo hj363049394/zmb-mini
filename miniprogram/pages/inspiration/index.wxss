@@ -48,7 +48,7 @@
 
 /* 内容区 */
 .inspiration-content {
-  padding: 0 12px 20px;
+  padding: 0 10px 20px;
 }
 
 .insp-group {
@@ -56,23 +56,34 @@
 }
 
 .group-header {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   color: #1a1a1a;
-  padding: 12px 4px 8px;
+  padding: 10px 4px 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.group-header::before {
+  content: '';
+  width: 3px;
+  height: 12px;
+  background: #ff6b35;
+  border-radius: 2px;
 }
 
 /* 瀑布流 */
 .waterfall {
   display: flex;
-  gap: 10px;
+  gap: 8px;
 }
 
 .waterfall-col {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 /* 灵感图卡片 */
@@ -81,23 +92,33 @@
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.insp-card:active {
+  transform: scale(0.98);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .insp-img-wrap {
   position: relative;
+  width: 100%;
+  height: 130px;
+  overflow: hidden;
+  background: #f5f5f5;
 }
 
 .insp-img {
   width: 100%;
+  height: 100%;
   display: block;
-  border-radius: 12px 12px 0 0;
 }
 
 /* 多图数量角标 */
 .insp-img-count {
   position: absolute;
   right: 6px;
-  bottom: 6px;
+  top: 6px;
   background: rgba(0, 0, 0, 0.55);
   color: #fff;
   font-size: 10px;
@@ -105,10 +126,13 @@
   padding: 2px 7px;
   border-radius: 10px;
   line-height: 1.3;
+  display: flex;
+  align-items: center;
+  gap: 2px;
 }
 
 .insp-info {
-  padding: 8px 10px 10px;
+  padding: 7px 9px 8px;
 }
 
 .insp-note {
@@ -119,23 +143,26 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  margin-bottom: 5px;
+  min-height: 18px;
 }
 
-.insp-bottom {
+.insp-meta {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-top: 6px;
+  gap: 5px;
+  flex-wrap: wrap;
 }
 
 .source-tag {
   display: inline-block;
   font-size: 10px;
-  padding: 2px 8px;
-  border-radius: 10px;
+  padding: 2px 7px;
+  border-radius: 9px;
   background: #fff0e6;
   color: #ff6b35;
-  font-weight: 500;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .insp-share {
