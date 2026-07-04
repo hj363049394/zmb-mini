@@ -26,6 +26,7 @@
 | V1.9.2 | 阶段名称优化（开工准备/水电瓦工/木工油漆/主材安装/软装入住）+ 进度时间线阶段卡片新增描述行 | ✅ 已完成 |
 | V1.10 | 进度页改造（计划中+待办清单入口）+ 计划与待办系统（系统待办+自定义待办+阶段筛选+折叠展开+方案C动态读取+跳转detail） | ✅ 已完成 |
 | V1.11 | 灵感图编辑功能（长按操作菜单+复用添加页双模式+回填表单+云端权限校验）+ 阶段名称历史显示修复（normalizeRecordDisplay 通过 stage_id 反查当前名+历史名映射）+ 二手房翻新拆旧工程（secondStages 6阶段独立配置+拆改拆出独立阶段+拆旧验收完整内容+阶段重组迁移） | ✅ 已完成 |
+| V1.11.2 | 灵感图详情页（独立 detail 页+完整信息展示+编辑/删除入口+自定义抽屉二次确认）+ 列表紧凑布局（图片固定 130px+aspectFill+一屏4-6张）+ contentCheck 批量检测（解决多图 3 秒超时 -504003）+ 保存竞态修复（先本地后云端合并策略）+ 长按自定义抽屉重构 + ensureCollection 集合自动创建 | ✅ 已完成 |
 
 ### 待开发版本功能规划
 
@@ -733,6 +734,10 @@
 | REQ-3.8-5 | 云端存储（图片上传到云存储+数据同步） | P0 | ✅ |
 | REQ-3.8-6 | 阶段选项根据装修类型动态调整 | P1 | ✅ |
 | REQ-3.8-7 | 编辑灵感图（长按弹出操作菜单→编辑，复用添加页双模式回填表单，支持阶段/图片/备注/来源修改，本地乐观更新+云端异步同步+权限校验仅本人可改） | P1 | ✅ |
+| REQ-3.8-8 | 灵感图详情页（点击列表卡片跳转独立详情页，展示完整阶段/来源/全备注/多图缩略图/元信息，底部固定编辑/删除按钮，删除走自定义抽屉二次确认） | P1 | ✅ |
+| REQ-3.8-9 | 灵感图列表紧凑布局（图片固定 130px 高 + aspectFill 裁切，一屏可见 4-6 张；多图角标右上 📄+数量；分组标题加橙色色条前缀） | P2 | ✅ |
+| REQ-3.8-10 | contentCheck 云函数批量图片检测（新增 checkImages action 单次调用接收 fileIDs 数组，内部并发下载+检测，解决多图 3 秒超时叠加问题 -504003） | P0 | ✅ |
+| REQ-3.8-11 | 灵感图保存后列表数据合并策略（list 页 onShow 先显示本地→云端返回后合并保留本地未同步项，避免云端旧数据覆盖本地新数据的竞态） | P0 | ✅ |
 
 #### 3.8.3 验收标准
 
@@ -750,6 +755,17 @@
 | AC-3.8-10 | 保存修改后本地立即更新，Toast 提示"修改成功"后返回列表，列表显示新内容 |
 | AC-3.8-11 | 云端 update action 校验 _openid 仅本人可改，越权返回 403 |
 | AC-3.8-12 | 编辑后写入 updateTime 字段标记编辑时间，原 createTime 保留 |
+| AC-3.8-13 | 点击列表卡片跳转灵感图详情页，展示阶段 chip + 来源 chip + 主图 + 多图缩略图条 + 完整备注 + 元信息（创建/编辑时间/图片数） |
+| AC-3.8-14 | 详情页点击主图调起 wx.previewImage 放大浏览，多图可点击缩略图条切换 |
+| AC-3.8-15 | 详情页底部"编辑"按钮跳转 add?id=xxx，编辑返回后 onShow 自动刷新详情 |
+| AC-3.8-16 | 详情页"删除"按钮唤起自定义抽屉二次确认（红色警告预览头+"确认删除/再想想/取消"），删除后 navigateBack 返回列表 |
+| AC-3.8-17 | 列表卡片图片固定 130px 高 + aspectFill 居中裁切，一屏可见 4-6 张卡片 |
+| AC-3.8-18 | 列表多图卡片右上角显示"📄 N"角标，单图无角标 |
+| AC-3.8-19 | 列表分组标题左侧显示橙色色条前缀，视觉锚点清晰 |
+| AC-3.8-20 | contentCheck 批量检测：N 张图仅触发 1 次云函数调用，3 秒内完成不报 -504003 超时 |
+| AC-3.8-21 | contentCheck 单张图片异常不阻断其他图，整体异常时放行避免阻塞用户 |
+| AC-3.8-22 | 保存灵感图后返回列表页立即显示新数据（本地优先），云端同步完成后合并去重不覆盖 |
+| AC-3.8-23 | 列表页 onShow 云端返回空数组时不会覆盖本地刚保存的未同步项 |
 
 ---
 
@@ -1559,6 +1575,73 @@ V1.9.2 完成阶段重命名后，记账记录的 `stage` 字段存的是旧阶�
 | AC-V1.11-12 | 旧拆改记账记录/预算/灵感图正确迁移到 second_stage_2 拆旧工程阶段 |
 | AC-V1.11-13 | 云端集合（bookkeeping/tucao/inspirations/todos）数据同步迁移 |
 | AC-V1.11-14 | 迁移标记 _migrated_stage_id_v4 写入，避免重复迁移 |
+
+---
+
+### V1.11.2 灵感图详情页 + 列表紧凑布局 + contentCheck 批量检测 + 保存竞态修复（2026-07）
+
+#### 背景
+
+V1.11 上线灵感图编辑功能后，用户反馈四个体验问题：
+
+1. **点击列表卡片仅图片放大**，文字/阶段/备注等信息无详情页展示，编辑/删除只能靠长按发现性差
+2. **列表卡片图片过大**（widthFix 模式竖图高达 280-400px），一屏仅 2 张，滚动效率低
+3. **新增灵感图报错 errCode -504003 FUNCTIONS_TIME_LIMIT_EXCEEDED**（3秒超时），原因为多图检测时 N 张图触发 N 次云函数调用叠加超时
+4. **保存成功后列表空白**，原因为 add 页 navigateBack 后 list 页 onShow 立即调云端 list，云端 add 异步未入库返回空数组覆盖本地新数据
+
+V1.11.2 围绕以上四点完成闭环：详情页补齐信息展示与编辑/删除入口、列表布局紧凑化提升滚动效率、contentCheck 批量检测解决超时、保存后数据合并策略避免竞态。
+
+#### 功能清单
+
+| 编号 | 功能 | 优先级 | 状态 |
+|------|------|--------|------|
+| REQ-V1.11.2-1 | 新增灵感图详情页 pages/inspiration/detail（4 文件 js/wxml/wxss/json） | P1 | ✅ |
+| REQ-V1.11.2-2 | 详情页 onLoad 读 id → 优先本地 storage 查 → 缺失走云函数 inspiration.detail action | P0 | ✅ |
+| REQ-V1.11.2-3 | 详情页展示阶段 chip（橙实心）+ 来源 chip（浅橙）+ 主图（多图计数器）+ 缩略图条（多图可切换）+ 完整备注 + 元信息（创建/编辑/图片数） | P1 | ✅ |
+| REQ-V1.11.2-4 | 详情页点击主图调起 wx.previewImage 放大浏览，多图可点击缩略图条切换 currentImageIndex | P1 | ✅ |
+| REQ-V1.11.2-5 | 详情页底部固定操作栏：编辑（橙色实心主操作）+ 删除（白底红字次操作），毛玻璃背景 | P1 | ✅ |
+| REQ-V1.11.2-6 | 详情页"编辑"跳转 add?id=xxx，onShow 监听编辑返回自动刷新详情数据 | P0 | ✅ |
+| REQ-V1.11.2-7 | 详情页"删除"唤起自定义抽屉二次确认（红色警告预览头+"确认删除/再想想/取消"三选项），删除后 navigateBack 返回列表 | P0 | ✅ |
+| REQ-V1.11.2-8 | 详情页 fillRecord 通过 sub_stage_id + resolveNameById 反查当前阶段名，格式化 createTime/updateTime 为 YYYY-MM-DD HH:mm | P1 | ✅ |
+| REQ-V1.11.2-9 | 列表卡片 bindtap 改为 onTapInspiration 跳详情页；图片不再单独 bindtap，整卡可点；保留 bindlongpress 唤起 actionSheet 快捷操作 | P0 | ✅ |
+| REQ-V1.11.2-10 | 列表卡片图片 mode 从 widthFix 改为 aspectFill，固定高度 130px 居中裁切，卡片整体约 200px，一屏可见 4-6 张 | P1 | ✅ |
+| REQ-V1.11.2-11 | 列表多图角标从右下"3张"移到右上"📄 3"，更直观 | P2 | ✅ |
+| REQ-V1.11.2-12 | 列表分组标题加橙色色条前缀（::before 伪元素），视觉锚点清晰 | P2 | ✅ |
+| REQ-V1.11.2-13 | 列表卡片加 :active scale(0.98) + 阴影变化反馈，配合点击跳详情页 | P2 | ✅ |
+| REQ-V1.11.2-14 | 列表 waterfall gap 10→8px，content padding 12→10px，info padding 8/10→7/9，整体更紧凑 | P2 | ✅ |
+| REQ-V1.11.2-15 | contentCheck 云函数新增 checkImages 批量 action：单次云函数调用接收 fileIDs 数组，内部 Promise.all 并发下载+检测 | P0 | ✅ |
+| REQ-V1.11.2-16 | contentCheck.checkImages 单张图片异常不阻断其他图（按放行处理），整体异常时放行避免阻塞用户 | P0 | ✅ |
+| REQ-V1.11.2-17 | app.js checkImagesContent 从 N 次 callCloudFunction('checkImage') 改为单次 callCloudFunction('checkImages')，减少 N-1 次云函数调用固定开销 | P0 | ✅ |
+| REQ-V1.11.2-18 | 兼容性：保留原 contentCheck.checkImage action 不影响其他调用方 | P1 | ✅ |
+| REQ-V1.11.2-19 | 列表页 loadInspirations 改为"先显示本地 → 云端合并"策略：先 loadLocalInspirations 立即显示本地数据 | P0 | ✅ |
+| REQ-V1.11.2-20 | 云端 list 返回后与本地合并：保留本地未同步项（无 _id 的新增/编辑），按 _id 去重，按 createTime 降序排序 | P0 | ✅ |
+| REQ-V1.11.2-21 | 避免云端旧数据覆盖本地新数据的竞态（add 页 navigateBack 后 list 页 onShow 云端返回空数组不再覆盖本地新数据） | P0 | ✅ |
+| REQ-V1.11.2-22 | app.json pages 数组新增 pages/inspiration/detail 路由注册 | P0 | ✅ |
+| REQ-V1.11.2-23 | 灵感图 add 页 picker 选择框文字居中修复（.form-picker/.picker-value 显式声明 text-align:left） | P2 | ✅ |
+| REQ-V1.11.2-24 | 长按 actionSheet 自定义底部抽屉重构（替代系统 wx.showActionSheet，与产品陶土橙主题统一） | P2 | ✅ |
+| REQ-V1.11.2-25 | inspiration 云函数新增 ensureCollection 工具函数（count 探测+createCollection 自动创建），解决 DATABASE_COLLECTION_NOT_EXIST 报错 | P0 | ✅ |
+
+#### 验收标准
+
+| 编号 | 验收标准 |
+|------|---------|
+| AC-V1.11.2-1 | 点击列表卡片跳转灵感图详情页，展示阶段 chip + 来源 chip + 主图 + 多图缩略图条 + 完整备注 + 元信息 |
+| AC-V1.11.2-2 | 详情页点击主图调起 wx.previewImage 放大浏览，多图可点击缩略图条切换 |
+| AC-V1.11.2-3 | 详情页"编辑"跳转 add?id=xxx，编辑返回后 onShow 自动刷新详情数据 |
+| AC-V1.11.2-4 | 详情页"删除"唤起自定义抽屉二次确认，删除后 navigateBack 返回列表 |
+| AC-V1.11.2-5 | 详情页阶段名通过 sub_stage_id 反查当前名（保证改名后显示一致） |
+| AC-V1.11.2-6 | 详情页元信息 createTime/updateTime 格式化为 YYYY-MM-DD HH:mm，updateTime 仅有值时显示 |
+| AC-V1.11.2-7 | 列表卡片图片固定 130px 高 + aspectFill 居中裁切，一屏可见 4-6 张 |
+| AC-V1.11.2-8 | 列表多图卡片右上角显示"📄 N"角标，单图无角标 |
+| AC-V1.11.2-9 | 列表分组标题左侧显示橙色色条前缀 |
+| AC-V1.11.2-10 | 列表卡片点击有 scale(0.98) 反馈 |
+| AC-V1.11.2-11 | contentCheck 批量检测：N 张图仅触发 1 次云函数调用，3 秒内完成不报 -504003 超时 |
+| AC-V1.11.2-12 | contentCheck 单张图片异常不阻断其他图，整体异常时放行 |
+| AC-V1.11.2-13 | 保存灵感图后返回列表页立即显示新数据（本地优先），不出现空白 |
+| AC-V1.11.2-14 | 云端同步完成后合并去重不覆盖本地未同步项 |
+| AC-V1.11.2-15 | 长按列表卡片唤起自定义抽屉（编辑/删除），与产品主题色一致 |
+| AC-V1.11.2-16 | 删除灵感图云函数 inspiration 集合不存在时自动创建不报 DATABASE_COLLECTION_NOT_EXIST |
+| AC-V1.11.2-17 | add 页 picker 选择框文字左对齐不居中 |
 
 ---
 

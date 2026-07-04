@@ -1356,6 +1356,21 @@ body {
       <span>二手房拆旧工程进度页（V1.11新增）</span>
     </div>
     <!-- /V1.11 -->
+    <!-- V1.11.2 灵感图详情页 + 紧凑列表 + 抽屉重构 -->
+    <div style="margin:8px 0 4px;padding:0 12px;font-size:10px;color:#78716C;font-weight:600;letter-spacing:0.5px;">V1.11.2 灵感图详情页 + 紧凑列表 + 抽屉重构</div>
+    <div class="nav-item" id="nav-v1112-insp-detail" onclick="showV1112InspirationDetail()">
+      <span class="nav-dot" style="background:#FF6B35;"></span>
+      <span>灵感图详情页（V1.11.2新增）</span>
+    </div>
+    <div class="nav-item" id="nav-v1112-insp-list" onclick="showV1112InspirationList()">
+      <span class="nav-dot" style="background:#FF6B35;"></span>
+      <span>灵感图紧凑列表（V1.11.2新增）</span>
+    </div>
+    <div class="nav-item" id="nav-v1112-action-sheet" onclick="showV1112ActionSheet()">
+      <span class="nav-dot" style="background:#FF6B35;"></span>
+      <span>长按自定义抽屉+删除二次确认（V1.11.2新增）</span>
+    </div>
+    <!-- /V1.11.2 -->
     <!-- V2.0 灵感广场（远期规划） -->
     <div style="margin:8px 0 4px;padding:0 12px;font-size:10px;color:#78716C;font-weight:600;letter-spacing:0.5px;">V2.0 灵感广场（远期规划）</div>
     <div class="nav-item" id="nav-square-home" onclick="showSquarePage('home')">
@@ -6016,6 +6031,394 @@ body {
       </div>
       <!-- /V1.11 二手房拆旧工程进度页 -->
 
+      <!-- ========== V1.11.2 灵感图详情页 ========== -->
+      <div class="page" id="page-v1112-insp-detail">
+        <div class="page-header" style="background:linear-gradient(135deg,#FF6B35,#E65A28);color:#fff;padding:18px 20px 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:18px;color:#fff;">←</span>
+              <div style="font-size:18px;font-weight:700;letter-spacing:-0.3px;">灵感图详情</div>
+            </div>
+            <div style="font-size:11px;padding:4px 10px;background:rgba(255,255,255,0.22);border-radius:20px;font-weight:600;">🖼 多图</div>
+          </div>
+        </div>
+
+        <div style="padding:14px 16px 90px;">
+          <!-- chips 行 -->
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+            <span style="font-size:11px;padding:4px 10px;background:#FF6B35;color:#fff;border-radius:9px;font-weight:600;">水电瓦工 · 水电</span>
+            <span style="font-size:11px;padding:4px 10px;background:#FFF0E6;color:#FF6B35;border-radius:9px;font-weight:600;">📸 小红书</span>
+          </div>
+
+          <!-- 主图 + 多图计数器 -->
+          <div style="position:relative;width:100%;padding-top:120%;border-radius:14px;overflow:hidden;background:#F5F5F4;box-shadow:0 4px 16px rgba(0,0,0,0.08);margin-bottom:8px;">
+            <div style="position:absolute;inset:0;background:linear-gradient(135deg,#FED7AA 0%,#FDBA74 35%,#FB923C 70%,#F97316 100%);display:flex;align-items:center;justify-content:center;font-size:80px;">🛁</div>
+            <!-- 计数器 -->
+            <div style="position:absolute;top:10px;right:10px;background:rgba(20,20,20,0.55);color:#fff;font-size:11px;font-weight:600;padding:3px 10px;border-radius:12px;">2 / 5</div>
+            <!-- 点击放大提示 -->
+            <div style="position:absolute;bottom:10px;left:10px;background:rgba(20,20,20,0.55);color:#fff;font-size:10px;padding:3px 8px;border-radius:10px;display:flex;align-items:center;gap:3px;">🔍 点击放大</div>
+          </div>
+
+          <!-- 缩略图条 -->
+          <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;">
+            <div style="flex-shrink:0;width:56px;height:56px;border-radius:10px;overflow:hidden;border:2px solid #FF6B35;background:linear-gradient(135deg,#FED7AA,#FDBA74);display:flex;align-items:center;justify-content:center;font-size:22px;">🛁</div>
+            <div style="flex-shrink:0;width:56px;height:56px;border-radius:10px;overflow:hidden;border:2px solid transparent;background:linear-gradient(135deg,#FECACA,#FCA5A5);display:flex;align-items:center;justify-content:center;font-size:22px;">🚿</div>
+            <div style="flex-shrink:0;width:56px;height:56px;border-radius:10px;overflow:hidden;border:2px solid transparent;background:linear-gradient(135deg,#BFDBFE,#93C5FD);display:flex;align-items:center;justify-content:center;font-size:22px;">🚽</div>
+            <div style="flex-shrink:0;width:56px;height:56px;border-radius:10px;overflow:hidden;border:2px solid transparent;background:linear-gradient(135deg,#FDE68A,#FCD34D);display:flex;align-items:center;justify-content:center;font-size:22px;">🪞</div>
+            <div style="flex-shrink:0;width:56px;height:56px;border-radius:10px;overflow:hidden;border:2px solid transparent;background:linear-gradient(135deg,#BBF7D0,#86EFAC);display:flex;align-items:center;justify-content:center;font-size:22px;">🧱</div>
+          </div>
+
+          <!-- 备注卡片 -->
+          <div style="background:#FFFAF5;border:1px solid #FFF0E6;border-radius:12px;padding:14px 16px;margin-bottom:14px;">
+            <div style="font-size:11px;color:#9A3412;font-weight:600;margin-bottom:6px;letter-spacing:0.3px;">📝 备注</div>
+            <div style="font-size:13px;color:#1C1917;line-height:1.65;">
+              卫生间水电改造参考：洗手盆下水改墙排，马桶旁预留智能马桶盖插座，淋浴区做防水插座供花洒使用，镜前灯线预留顶部。
+            </div>
+          </div>
+
+          <!-- 元信息 -->
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;">
+            <div style="background:#F5F5F4;border-radius:10px;padding:10px 12px;text-align:center;">
+              <div style="font-size:10px;color:#78716C;margin-bottom:3px;">创建时间</div>
+              <div style="font-size:12px;color:#1C1917;font-weight:600;">07-05 14:32</div>
+            </div>
+            <div style="background:#F5F5F4;border-radius:10px;padding:10px 12px;text-align:center;">
+              <div style="font-size:10px;color:#78716C;margin-bottom:3px;">编辑时间</div>
+              <div style="font-size:12px;color:#1C1917;font-weight:600;">07-05 16:08</div>
+            </div>
+            <div style="background:#F5F5F4;border-radius:10px;padding:10px 12px;text-align:center;">
+              <div style="font-size:10px;color:#78716C;margin-bottom:3px;">图片数</div>
+              <div style="font-size:12px;color:#1C1917;font-weight:600;">5 张</div>
+            </div>
+          </div>
+
+          <!-- 设计说明 -->
+          <div style="padding:12px 14px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;">
+            <div style="font-size:12px;color:#9A3412;line-height:1.75;">
+              <strong>📌 V1.11.2 灵感图详情页 设计说明</strong><br/>
+              • 独立 detail 页（pages/inspiration/detail），替代 V1.11 列表点击仅 wx.previewImage 单图浏览<br/>
+              • chips 行：阶段橙实心 + 来源浅橙，与陶土橙主题统一<br/>
+              • 主图点击调起 wx.previewImage 系统大图浏览，多图计数器 `current+1/length`<br/>
+              • 缩略图条 scroll-x 横向滚动，当前项 2px 橙色边框高亮<br/>
+              • 备注/元信息卡片：暖纸张色 + 三列网格（创建/编辑/图片数）<br/>
+              • 底部固定操作栏：编辑（橙主操作）+ 删除（白底红字次操作），删除走自定义抽屉二次确认<br/>
+              • loadRecord 本地优先 + 云端兜底；onShow 编辑返回自动刷新
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部固定操作栏 -->
+        <div style="position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,0.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:0.5px solid #F5F5F4;padding:10px 16px calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:10px;">
+          <button style="flex:1;background:#FF6B35;color:#fff;font-size:15px;font-weight:600;border:none;border-radius:12px;padding:13px 0;line-height:1;">✎ 编辑</button>
+          <button style="flex:1;background:#fff;color:#DC2626;font-size:15px;font-weight:600;border:1px solid #FECACA;border-radius:12px;padding:13px 0;line-height:1;">🗑 删除</button>
+        </div>
+      </div>
+      <!-- /V1.11.2 灵感图详情页 -->
+
+      <!-- ========== V1.11.2 灵感图紧凑列表 ========== -->
+      <div class="page" id="page-v1112-insp-list">
+        <div class="page-header" style="background:linear-gradient(135deg,#FF6B35,#E65A28);color:#fff;padding:18px 20px 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:18px;color:#fff;">←</span>
+              <div style="font-size:18px;font-weight:700;letter-spacing:-0.3px;">我的灵感图</div>
+            </div>
+            <div style="font-size:11px;padding:4px 10px;background:rgba(255,255,255,0.22);border-radius:20px;font-weight:600;">共 18 张</div>
+          </div>
+        </div>
+
+        <!-- 顶部添加按钮 -->
+        <div style="padding:12px 16px;background:#fff;border-bottom:0.5px solid #F0F0F0;">
+          <button style="width:100%;background:#FF6B35;color:#fff;font-size:15px;font-weight:600;border:none;border-radius:10px;padding:12px 0;line-height:1;">+ 添加灵感图</button>
+        </div>
+
+        <!-- 阶段筛选 -->
+        <div style="white-space:nowrap;padding:0 16px;background:#fff;border-bottom:0.5px solid #F0F0F0;overflow-x:auto;">
+          <span style="display:inline-block;padding:10px 12px;font-size:13px;font-weight:700;color:#FF6B35;">全部</span>
+          <span style="display:inline-block;padding:10px 12px;font-size:13px;font-weight:500;color:#999;">开工准备</span>
+          <span style="display:inline-block;padding:10px 12px;font-size:13px;font-weight:500;color:#999;">水电瓦工</span>
+          <span style="display:inline-block;padding:10px 12px;font-size:13px;font-weight:500;color:#999;">木工油漆</span>
+          <span style="display:inline-block;padding:10px 12px;font-size:13px;font-weight:500;color:#999;">主材安装</span>
+          <span style="display:inline-block;padding:10px 12px;font-size:13px;font-weight:500;color:#999;">软装入住</span>
+        </div>
+
+        <div style="padding:0 10px 20px;">
+          <!-- 分组1：水电瓦工 -->
+          <div style="margin-bottom:8px;">
+            <div style="font-size:13px;font-weight:700;color:#1a1a1a;padding:10px 4px 6px;display:flex;align-items:center;gap:6px;">
+              <span style="width:3px;height:12px;background:#FF6B35;border-radius:2px;display:inline-block;"></span>
+              水电瓦工 · 8 张
+            </div>
+            <div style="display:flex;gap:8px;">
+              <!-- 左列 -->
+              <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+                <!-- 卡片1 - 多图 -->
+                <div style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+                  <div style="position:relative;width:100%;height:130px;overflow:hidden;background:#F5F5F4;">
+                    <div style="width:100%;height:100%;background:linear-gradient(135deg,#FED7AA,#FDBA74 50%,#FB923C);display:flex;align-items:center;justify-content:center;font-size:48px;">🛁</div>
+                    <div style="position:absolute;top:6px;right:6px;background:rgba(20,20,20,0.55);color:#fff;font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;display:flex;align-items:center;gap:2px;">📄 5</div>
+                  </div>
+                  <div style="padding:7px 9px 8px;">
+                    <div style="font-size:12px;color:#555;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:5px;min-height:18px;">卫生间水电改造参考：墙排下水+智能马桶插座</div>
+                    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                      <span style="font-size:10px;padding:2px 7px;border-radius:9px;background:#FFF0E6;color:#FF6B35;font-weight:600;">📸 小红书</span>
+                    </div>
+                  </div>
+                </div>
+                <!-- 卡片3 -->
+                <div style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+                  <div style="position:relative;width:100%;height:130px;overflow:hidden;background:#F5F5F4;">
+                    <div style="width:100%;height:100%;background:linear-gradient(135deg,#BFDBFE,#93C5FD 50%,#60A5FA);display:flex;align-items:center;justify-content:center;font-size:48px;">⚡</div>
+                  </div>
+                  <div style="padding:7px 9px 8px;">
+                    <div style="font-size:12px;color:#555;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:5px;min-height:18px;">强电箱回路划分参考，每个房间独立回路</div>
+                    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                      <span style="font-size:10px;padding:2px 7px;border-radius:9px;background:#FFF0E6;color:#FF6B35;font-weight:600;">📷 自拍</span>
+                    </div>
+                  </div>
+                </div>
+                <!-- 卡片5 -->
+                <div style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+                  <div style="position:relative;width:100%;height:130px;overflow:hidden;background:#F5F5F4;">
+                    <div style="width:100%;height:100%;background:linear-gradient(135deg,#BBF7D0,#86EFAC 50%,#22C55E);display:flex;align-items:center;justify-content:center;font-size:48px;">🚿</div>
+                    <div style="position:absolute;top:6px;right:6px;background:rgba(20,20,20,0.55);color:#fff;font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;display:flex;align-items:center;gap:2px;">📄 3</div>
+                  </div>
+                  <div style="padding:7px 9px 8px;">
+                    <div style="font-size:12px;color:#555;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:5px;min-height:18px;">淋浴花洒预留水点位</div>
+                    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                      <span style="font-size:10px;padding:2px 7px;border-radius:9px;background:#FFF0E6;color:#FF6B35;font-weight:600;">📸 小红书</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- 右列 -->
+              <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+                <!-- 卡片2 -->
+                <div style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+                  <div style="position:relative;width:100%;height:130px;overflow:hidden;background:#F5F5F4;">
+                    <div style="width:100%;height:100%;background:linear-gradient(135deg,#FECACA,#FCA5A5 50%,#EF4444);display:flex;align-items:center;justify-content:center;font-size:48px;">🔌</div>
+                  </div>
+                  <div style="padding:7px 9px 8px;">
+                    <div style="font-size:12px;color:#555;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:5px;min-height:18px;">插座点位图，全屋开关插座位置规划</div>
+                    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                      <span style="font-size:10px;padding:2px 7px;border-radius:9px;background:#FFF0E6;color:#FF6B35;font-weight:600;">📸 小红书</span>
+                    </div>
+                  </div>
+                </div>
+                <!-- 卡片4 -->
+                <div style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+                  <div style="position:relative;width:100%;height:130px;overflow:hidden;background:#F5F5F4;">
+                    <div style="width:100%;height:100%;background:linear-gradient(135deg,#FDE68A,#FCD34D 50%,#F59E0B);display:flex;align-items:center;justify-content:center;font-size:48px;">💧</div>
+                  </div>
+                  <div style="padding:7px 9px 8px;">
+                    <div style="font-size:12px;color:#555;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:5px;min-height:18px;">水路改造走顶不走地，便于后期检修</div>
+                    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                      <span style="font-size:10px;padding:2px 7px;border-radius:9px;background:#FFF0E6;color:#FF6B35;font-weight:600;">📷 自拍</span>
+                    </div>
+                  </div>
+                </div>
+                <!-- 卡片6 -->
+                <div style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+                  <div style="position:relative;width:100%;height:130px;overflow:hidden;background:#F5F5F4;">
+                    <div style="width:100%;height:100%;background:linear-gradient(135deg,#E9D5FF,#C4B5FD 50%,#8B5CF6);display:flex;align-items:center;justify-content:center;font-size:48px;">🚽</div>
+                  </div>
+                  <div style="padding:7px 9px 8px;">
+                    <div style="font-size:12px;color:#555;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:5px;min-height:18px;">马桶旁预留智能马桶盖插座</div>
+                    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                      <span style="font-size:10px;padding:2px 7px;border-radius:9px;background:#FFF0E6;color:#FF6B35;font-weight:600;">📸 小红书</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 分组2：主材安装 -->
+          <div style="margin-bottom:8px;">
+            <div style="font-size:13px;font-weight:700;color:#1a1a1a;padding:10px 4px 6px;display:flex;align-items:center;gap:6px;">
+              <span style="width:3px;height:12px;background:#FF6B35;border-radius:2px;display:inline-block;"></span>
+              主材安装 · 5 张
+            </div>
+            <div style="display:flex;gap:8px;">
+              <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+                <div style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+                  <div style="position:relative;width:100%;height:130px;overflow:hidden;background:#F5F5F4;">
+                    <div style="width:100%;height:100%;background:linear-gradient(135deg,#FDE68A,#FCD34D 50%,#D97706);display:flex;align-items:center;justify-content:center;font-size:48px;">🚪</div>
+                  </div>
+                  <div style="padding:7px 9px 8px;">
+                    <div style="font-size:12px;color:#555;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:5px;min-height:18px;">木门选购清单，实木复合 vs 实木</div>
+                    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                      <span style="font-size:10px;padding:2px 7px;border-radius:9px;background:#FFF0E6;color:#FF6B35;font-weight:600;">📸 小红书</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+                <div style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+                  <div style="position:relative;width:100%;height:130px;overflow:hidden;background:#F5F5F4;">
+                    <div style="width:100%;height:100%;background:linear-gradient(135deg,#D9F99D,#BEF264 50%,#65A30D);display:flex;align-items:center;justify-content:center;font-size:48px;">🪟</div>
+                  </div>
+                  <div style="padding:7px 9px 8px;">
+                    <div style="font-size:12px;color:#555;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:5px;min-height:18px;">断桥铝窗户选购，65系 vs 70系对比</div>
+                    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                      <span style="font-size:10px;padding:2px 7px;border-radius:9px;background:#FFF0E6;color:#FF6B35;font-weight:600;">📸 小红书</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 设计说明 -->
+          <div style="margin-top:14px;padding:12px 14px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;">
+            <div style="font-size:12px;color:#9A3412;line-height:1.75;">
+              <strong>📌 V1.11.2 灵感图紧凑列表 设计说明</strong><br/>
+              • 图片 mode 由 widthFix 改为 aspectFill，固定 130px 高度居中裁切<br/>
+              • 一屏可见 4-6 张卡片（原仅 2 张），浏览效率提升 2-3 倍<br/>
+              • 多图角标从右下 `2张` 移到右上 `📄 2`，与系统相册风格一致<br/>
+              • 分组标题前置橙色色条（::before 伪元素），强化分组层级感<br/>
+              • 卡片 :active scale(0.98) 点击反馈，弥补固定高度后视觉重量降低<br/>
+              • insp-note 加 min-height:18px 防无备注时塌陷<br/>
+              • 瀑布流 gap 8px + content padding 10px 紧凑化<br/>
+              • 卡片点击跳详情页（详见上一画面）
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /V1.11.2 灵感图紧凑列表 -->
+
+      <!-- ========== V1.11.2 长按自定义抽屉 + 删除二次确认 ========== -->
+      <div class="page" id="page-v1112-action-sheet">
+        <div class="page-header" style="background:linear-gradient(135deg,#FF6B35,#E65A28);color:#fff;padding:18px 20px 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:18px;color:#fff;">←</span>
+              <div style="font-size:18px;font-weight:700;letter-spacing:-0.3px;">我的灵感图</div>
+            </div>
+            <div style="font-size:11px;padding:4px 10px;background:rgba(255,255,255,0.22);border-radius:20px;font-weight:600;">长按交互</div>
+          </div>
+        </div>
+
+        <!-- 列表背景（半透明，模拟遮罩透出） -->
+        <div style="padding:14px 10px;filter:blur(0.5px);opacity:0.55;">
+          <div style="font-size:13px;font-weight:700;color:#1a1a1a;padding:10px 4px 6px;display:flex;align-items:center;gap:6px;">
+            <span style="width:3px;height:12px;background:#FF6B35;border-radius:2px;display:inline-block;"></span>
+            水电瓦工 · 8 张
+          </div>
+          <div style="display:flex;gap:8px;">
+            <div style="flex:1;">
+              <!-- 被长按选中的卡片（高亮） -->
+              <div style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 0 0 3px #FF6B35,0 8px 24px rgba(255,107,53,0.25);transform:scale(0.96);transition:transform 220ms cubic-bezier(0.22,1,0.36,1);">
+                <div style="position:relative;width:100%;height:130px;overflow:hidden;background:#F5F5F4;">
+                  <div style="width:100%;height:100%;background:linear-gradient(135deg,#FED7AA,#FDBA74 50%,#FB923C);display:flex;align-items:center;justify-content:center;font-size:48px;">🛁</div>
+                  <div style="position:absolute;top:6px;right:6px;background:rgba(20,20,20,0.55);color:#fff;font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;display:flex;align-items:center;gap:2px;">📄 5</div>
+                </div>
+                <div style="padding:7px 9px 8px;">
+                  <div style="font-size:12px;color:#555;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:5px;min-height:18px;">卫生间水电改造参考：墙排下水+智能马桶插座</div>
+                </div>
+              </div>
+            </div>
+            <div style="flex:1;">
+              <div style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+                <div style="position:relative;width:100%;height:130px;overflow:hidden;background:#F5F5F4;">
+                  <div style="width:100%;height:100%;background:linear-gradient(135deg,#FECACA,#FCA5A5 50%,#EF4444);display:flex;align-items:center;justify-content:center;font-size:48px;">🔌</div>
+                </div>
+                <div style="padding:7px 9px 8px;">
+                  <div style="font-size:12px;color:#555;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:5px;min-height:18px;">插座点位图，全屋开关插座位置规划</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 遮罩层 -->
+        <div style="position:absolute;inset:0;background:rgba(20,20,20,0.42);z-index:100;"></div>
+
+        <!-- 主操作抽屉 -->
+        <div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,0.12),0 -2px 8px rgba(0,0,0,0.04);transform:translateY(0);transition:transform 360ms cubic-bezier(0.22,1,0.36,1);z-index:101;padding:8px 16px calc(env(safe-area-inset-bottom) + 24px);padding-bottom:24px;">
+          <!-- 抓手 -->
+          <div style="width:36px;height:4px;background:#E5E5E5;border-radius:2px;margin:6px auto 14px;"></div>
+
+          <!-- 预览头 -->
+          <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:#FFFAF5;border-radius:14px;margin-bottom:14px;border:1px solid #FFF0E6;">
+            <div style="width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#FED7AA,#FDBA74);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">🛁</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">水电瓦工 · 水电</div>
+              <div style="font-size:11px;color:#78716C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">卫生间水电改造参考：墙排下水+智能马桶插座...</div>
+            </div>
+          </div>
+
+          <!-- 操作列表 -->
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:#F5F5F4;border-radius:12px;">
+              <div style="width:32px;height:32px;border-radius:8px;background:#FF6B35;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0;">✎</div>
+              <div style="flex:1;">
+                <div style="font-size:15px;font-weight:600;color:#1a1a1a;">编辑</div>
+                <div style="font-size:11px;color:#78716C;margin-top:2px;">修改阶段、图片、备注</div>
+              </div>
+              <span style="font-size:14px;color:#A8A29E;">›</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:#FEF2F2;border-radius:12px;">
+              <div style="width:32px;height:32px;border-radius:8px;background:#DC2626;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0;">🗑</div>
+              <div style="flex:1;">
+                <div style="font-size:15px;font-weight:600;color:#991B1B;">删除</div>
+                <div style="font-size:11px;color:#B91C1C;margin-top:2px;">永久删除，不可恢复</div>
+              </div>
+              <span style="font-size:14px;color:#FCA5A5;">›</span>
+            </div>
+          </div>
+
+          <!-- 取消按钮 -->
+          <button style="width:100%;background:#fff;color:#78716C;font-size:14px;font-weight:500;border:0.5px solid #E5E5E5;border-radius:12px;padding:13px 0;line-height:1;">取消</button>
+
+          <!-- 设计说明 -->
+          <div style="margin-top:14px;padding:12px 14px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;">
+            <div style="font-size:11px;color:#9A3412;line-height:1.7;">
+              <strong>📌 V1.11.2 主操作抽屉 设计说明</strong><br/>
+              • 替代 wx.showActionSheet（样式丑、无预览、二次确认割裂）<br/>
+              • 顶部预览头：缩略图 + 阶段名 + 备注摘要，明确"我长按的是哪张"<br/>
+              • 编辑卡片橙底图标，删除卡片红底图标，颜色区分意图<br/>
+              • 抽屉 translateY(110%) ↔ translateY(0)，cubic-bezier 360ms 缓动<br/>
+              • 遮罩 rgba(20,20,20,0) ↔ 0.42，320ms 渐变
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 删除二次确认抽屉（叠加显示，演示态） ===== -->
+        <div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,0.18);transform:translateY(0);z-index:102;padding:8px 16px calc(env(safe-area-inset-bottom) + 24px);padding-bottom:24px;display:none;">
+          <!-- 抓手 -->
+          <div style="width:36px;height:4px;background:#E5E5E5;border-radius:2px;margin:6px auto 14px;"></div>
+
+          <!-- danger 预览头 -->
+          <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:#FEF2F2;border-radius:14px;margin-bottom:14px;border:1px solid #FECACA;">
+            <div style="width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#FED7AA,#FDBA74);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;opacity:0.85;">🛁</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:13px;font-weight:700;color:#991B1B;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">⚠️ 确认删除？</div>
+              <div style="font-size:11px;color:#B91C1C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">删除后不可恢复，云端同步删除</div>
+            </div>
+          </div>
+
+          <button style="width:100%;background:#DC2626;color:#fff;font-size:15px;font-weight:600;border:none;border-radius:12px;padding:13px 0;line-height:1;margin-bottom:8px;">🗑 确认删除</button>
+          <button style="width:100%;background:#fff;color:#78716C;font-size:14px;font-weight:500;border:0.5px solid #E5E5E5;border-radius:12px;padding:13px 0;line-height:1;">再想想</button>
+        </div>
+
+        <!-- 删除二次确认抽屉 - 演示态（独立显示，避免与主抽屉叠加不可见） -->
+        <div style="position:absolute;left:50%;transform:translateX(-50%);bottom:60px;width:280px;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,0.2);padding:14px;z-index:103;border:1px solid #FECACA;">
+          <div style="font-size:11px;color:#9A3412;font-weight:600;text-align:center;margin-bottom:8px;letter-spacing:0.3px;">📌 删除二次确认抽屉（演示态）</div>
+          <!-- danger 预览头 -->
+          <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:#FEF2F2;border-radius:10px;margin-bottom:10px;border:1px solid #FECACA;">
+            <div style="width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,#FED7AA,#FDBA74);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;opacity:0.85;">🛁</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:12px;font-weight:700;color:#991B1B;margin-bottom:2px;">⚠️ 确认删除？</div>
+              <div style="font-size:10px;color:#B91C1C;">删除后不可恢复，云端同步删除</div>
+            </div>
+          </div>
+          <button style="width:100%;background:#DC2626;color:#fff;font-size:13px;font-weight:600;border:none;border-radius:10px;padding:10px 0;line-height:1;margin-bottom:6px;">🗑 确认删除</button>
+          <button style="width:100%;background:#fff;color:#78716C;font-size:12px;font-weight:500;border:0.5px solid #E5E5E5;border-radius:10px;padding:10px 0;line-height:1;">再想想</button>
+        </div>
+      </div>
+      <!-- /V1.11.2 长按自定义抽屉 -->
+
       <!-- ========== V2.0 灵感广场 - 首页(案例Tab) ========== -->
       <div class="page" id="page-square-home">
         <!-- 页头 -->
@@ -6599,6 +7002,7 @@ body {
 <div style="max-width:1100px;margin:24px auto;padding:14px 20px;background:#FFFDF9;border:1px solid #EDE8E2;border-radius:12px;">
   <div style="font-size:13px;color:#9A3412;line-height:1.7;">
     <strong>📌 版本更新说明</strong><br/>
+    V1.11.2（2026-07-05）：灵感图详情页（独立 detail 页+完整信息展示+编辑/删除入口+自定义抽屉二次确认）+ 列表紧凑布局（图片固定 130px+aspectFill+一屏4-6张+多图角标右上 📄）+ contentCheck 批量检测（解决多图 3 秒超时 -504003）+ 保存竞态修复（先本地后云端合并策略）+ 长按自定义抽屉重构（替代系统 wx.showActionSheet+陶土橙主题+预览头+二次确认 danger 样式）+ ensureCollection 集合自动创建（防 DATABASE_COLLECTION_NOT_EXIST）<br/>
     V1.11（2026-07-05）：灵感图编辑功能（长按 actionSheet→编辑，复用 add 页面 mode 双模式+回填表单+云端权限校验+updateTime）+ 阶段名称历史显示修复（normalizeRecordDisplay 通过 stage_id 反查当前名+历史名映射）+ 二手房翻新拆旧工程（secondStages 6阶段独立配置+拆改拆出独立阶段+拆旧验收完整内容+阶段重组迁移）<br/>
     V1.10（2026-07）：进度页改造V2（压缩进度条+统计行，新增"计划中"进行中子阶段卡片+"待办清单"轻量入口）+ 待办清单详情页（阶段筛选/三段分组/长按菜单/添加表单）<br/>
     V1.9.2（2026-06-27）：5大阶段重命名（开工准备/水电瓦工/木工油漆/主材安装/软装入住）+ 时间线阶段卡片新增描述行<br/>
@@ -6671,6 +7075,39 @@ function showV111SecondStages() {
   document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
   var nav = document.getElementById('nav-v111-second-stage');
   var page = document.getElementById('page-v111-second-stage');
+  if (nav) nav.classList.add('active');
+  if (page) page.classList.add('active');
+  document.querySelector('.page-content').scrollTop = 0;
+}
+
+// V1.11.2 灵感图详情页 - 独立入口
+function showV1112InspirationDetail() {
+  document.querySelectorAll('.nav-item').forEach(function(i){ i.classList.remove('active'); });
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  var nav = document.getElementById('nav-v1112-insp-detail');
+  var page = document.getElementById('page-v1112-insp-detail');
+  if (nav) nav.classList.add('active');
+  if (page) page.classList.add('active');
+  document.querySelector('.page-content').scrollTop = 0;
+}
+
+// V1.11.2 灵感图紧凑列表 - 独立入口
+function showV1112InspirationList() {
+  document.querySelectorAll('.nav-item').forEach(function(i){ i.classList.remove('active'); });
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  var nav = document.getElementById('nav-v1112-insp-list');
+  var page = document.getElementById('page-v1112-insp-list');
+  if (nav) nav.classList.add('active');
+  if (page) page.classList.add('active');
+  document.querySelector('.page-content').scrollTop = 0;
+}
+
+// V1.11.2 长按自定义抽屉 - 独立入口
+function showV1112ActionSheet() {
+  document.querySelectorAll('.nav-item').forEach(function(i){ i.classList.remove('active'); });
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  var nav = document.getElementById('nav-v1112-action-sheet');
+  var page = document.getElementById('page-v1112-action-sheet');
   if (nav) nav.classList.add('active');
   if (page) page.classList.add('active');
   document.querySelector('.page-content').scrollTop = 0;
