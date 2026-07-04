@@ -265,20 +265,40 @@ Page({
     var _ = wx.cloud.database().command
 
     // 构建查询条件
-    // 注意：阶段/子阶段筛选只用 stage_id / sub_stage_id（全局唯一），不做旧名 OR fallback。
-    // 历史数据由 migrateStageIds 云函数统一 backfill stage_id 后即可命中。
-    // 这样可避免多条件 OR 导致索引失效（参考 tucao_posts 组合索引：status + stage_id + sub_stage_id + usefulCount）。
     var conditions = [{ status: 'normal' }]
 
-    // 阶段筛选（按 stage_id 精确匹配，命中索引）
+    // 阶段筛选（双写过渡：新数据按 stage_id 匹配；旧数据按 stage 名匹配，含历史名映射兼容）
     if (that.data.currentStageIndex >= 0) {
       var selectedStage = that.data.stages[that.data.currentStageIndex];
-      conditions.push({ stage_id: selectedStage.id });
+      var stageId = selectedStage.id;
+      var stageName = selectedStage.name;
+      // 收集该阶段所有可能的历史名（包括当前名 + LEGACY_STAGE_NAME_TO_ID 反查）
+      var stageNameVariants = [stageName];
+      var legacyMap = stagesData.LEGACY_STAGE_NAME_TO_ID || {};
+      Object.keys(legacyMap).forEach(function(name) {
+        if (legacyMap[name] === stageId && stageNameVariants.indexOf(name) === -1) {
+          stageNameVariants.push(name);
+        }
+      });
+      // 收集该阶段下所有子阶段名（用于兼容旧数据 stage 存子阶段名的情况）
+      var subStageNames = selectedStage.subStages.map(function(sub) {
+        return sub.name;
+      });
+      // 新数据按 stage_id 匹配；旧数据按 stage 名（含历史名）或子阶段名匹配
+      var orConds = [{ stage_id: stageId }];
+      stageNameVariants.forEach(function(name) {
+        orConds.push({ stage: name });
+      });
+      if (subStageNames.length > 0) {
+        orConds.push({ stage: _.in(subStageNames) });
+      }
+      conditions.push(_.or(orConds));
     }
 
-    // 子阶段筛选（按 sub_stage_id 精确匹配，命中索引）
+    // 子阶段筛选（双写：优先按 sub_stage_id，fallback 按 subStage 名兼容旧数据）
     if (that.data.currentSubStage) {
       var subName = that.data.currentSubStage;
+      // 查找当前选中子阶段的 id
       var subId = '';
       if (that.data.currentStageIndex >= 0) {
         var subs = that.data.stages[that.data.currentStageIndex].subStages;
@@ -289,9 +309,14 @@ Page({
           }
         }
       }
+      var subOrConds = [
+        { subStage: subName },
+        { stage: subName }  // 兼容旧数据：旧数据 stage 字段存的就是子阶段名
+      ];
       if (subId) {
-        conditions.push({ sub_stage_id: subId });
+        subOrConds.unshift({ sub_stage_id: subId });
       }
+      conditions.push(_.or(subOrConds));
     }
 
     // 坑类型标签筛选
