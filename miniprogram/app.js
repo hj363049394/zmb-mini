@@ -386,6 +386,8 @@ App({
   // 批量检测云存储图片内容安全（公开场景必接）
   // fileIDs: 已上传到云存储的图片fileID数组
   // 返回 Promise: 全部通过 resolve(true)；任一不通过 resolve(false) 并自动清理已上传文件
+  // 实现说明：单次云函数调用批量检测（action=checkImages），避免 N 张图触发 N 次云函数
+  //          导致 3 秒超时叠加（-504003 FUNCTIONS_TIME_LIMIT_EXCEEDED）
   checkImagesContent: function (fileIDs) {
     var self = this;
     if (!fileIDs || fileIDs.length === 0) {
@@ -396,29 +398,29 @@ App({
     if (!openid || openid === 'local_dev_user' || self.globalData.cloudAvailable === false) {
       return Promise.resolve(true);
     }
-    var checkPromises = fileIDs.map(function (fileID) {
-      if (!fileID || fileID.indexOf('cloud://') !== 0) return Promise.resolve({ code: 0 });
-      return self.callCloudFunction('contentCheck', {
-        action: 'checkImage',
-        fileID: fileID
-      });
+
+    // 过滤出 cloud:// 前缀的有效 fileID（本地路径跳过检测）
+    var cloudFileIDs = fileIDs.filter(function (id) {
+      return id && id.indexOf('cloud://') === 0;
     });
-    return Promise.all(checkPromises).then(function (results) {
-      var hasViolation = false;
-      for (var i = 0; i < results.length; i++) {
-        if (results[i] && results[i].code === 1) {
-          hasViolation = true;
-          break;
-        }
-      }
-      if (hasViolation) {
+    if (cloudFileIDs.length === 0) {
+      return Promise.resolve(true);
+    }
+
+    // 单次云函数调用批量检测所有图片
+    return self.callCloudFunction('contentCheck', {
+      action: 'checkImages',
+      fileIDs: cloudFileIDs
+    }).then(function (res) {
+      if (res && res.code === 1) {
         // 检测未通过，清理所有已上传图片
-        self.deleteCloudFiles(fileIDs);
+        self.deleteCloudFiles(cloudFileIDs);
         return false;
       }
       return true;
     }).catch(function () {
-      // 检测服务异常时放行，避免阻塞用户
+      // 检测服务异常（含超时）时放行，避免阻塞用户
+      // 注：云函数内部已对单张异常做放行，这里兜底整体异常
       return true;
     });
   },
