@@ -6,6 +6,8 @@ Page({
     stageIndex: 0,
     stage: '',
     stageName: '',
+    stageId: '',
+    subStageId: '',
     images: [],
     note: '',
     sourceOptions: ['小红书', '抖音', '朋友推荐', '装修群', '其他'],
@@ -29,7 +31,7 @@ Page({
     for (var i = 0; i < stages.length; i++) {
       var subs = stages[i].sub_stages;
       for (var j = 0; j < subs.length; j++) {
-        options.push({ id: subs[j].id, name: subs[j].name });
+        options.push({ id: subs[j].id, name: subs[j].name, stageId: stages[i].id });
       }
     }
     this.setData({ stageOptions: options });
@@ -41,7 +43,9 @@ Page({
     this.setData({
       stageIndex: idx,
       stage: stage.id,
-      stageName: stage.name
+      stageName: stage.name,
+      stageId: stage.stageId || '',
+      subStageId: stage.id || ''
     });
   },
 
@@ -166,6 +170,8 @@ Page({
       var newInsp = {
         id: 'insp_' + Date.now(),
         stage: that.data.stage,
+        stage_id: that.data.stageId || '',
+        sub_stage_id: that.data.subStageId || that.data.stage || '',
         stageName: that.data.stageName,
         images: cloudImages,
         note: that.data.note,
@@ -196,6 +202,8 @@ Page({
           openid: openid,
           data: {
             stage: newInsp.stage,
+            stage_id: newInsp.stage_id,
+            sub_stage_id: newInsp.sub_stage_id,
             stageName: newInsp.stageName,
             images: newInsp.images,
             note: newInsp.note,

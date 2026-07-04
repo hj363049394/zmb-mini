@@ -31,6 +31,8 @@ async function addInspiration(event) {
     var res = await db.collection('inspirations').add({
       data: {
         stage: data.stage || '',
+        stage_id: data.stage_id || '',
+        sub_stage_id: data.sub_stage_id || '',
         stageName: data.stageName || '',
         images: data.images || [],
         note: data.note || '',

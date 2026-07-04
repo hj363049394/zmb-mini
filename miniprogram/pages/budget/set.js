@@ -120,22 +120,29 @@ Page({
       return;
     }
 
+    // stageBudgets: { stage_id: { sub_stage_id: budget_number } }
+    // stageDisplay: { stage_id: { name, icon, subs: { sub_stage_id: sub_name } } } 用于云函数端展示
     var stageBudgets = {};
+    var stageDisplay = {};
     var groups = this.data.stageGroups;
     for (var i = 0; i < groups.length; i++) {
       var subBudgets = {};
+      var subDisplay = {};
       var hasValue = false;
       for (var j = 0; j < groups[i].subStages.length; j++) {
         var val = groups[i].subStages[j].budget;
-        subBudgets[groups[i].subStages[j].name] = (val && Number(val) > 0) ? Number(val) : 0;
+        subBudgets[groups[i].subStages[j].id] = (val && Number(val) > 0) ? Number(val) : 0;
+        subDisplay[groups[i].subStages[j].id] = groups[i].subStages[j].name;
         if (val && Number(val) > 0) hasValue = true;
       }
-      stageBudgets[groups[i].name] = subBudgets;
+      stageBudgets[groups[i].id] = subBudgets;
+      stageDisplay[groups[i].id] = { name: groups[i].name, icon: groups[i].icon, subs: subDisplay };
     }
 
     var budgetData = {
       totalBudget: Number(totalBudget),
-      stageBudgets: stageBudgets
+      stageBudgets: stageBudgets,
+      stageDisplay: stageDisplay
     };
 
     var app = getApp();
@@ -147,7 +154,8 @@ Page({
         type: "set",
         openid: openid,
         total_budget: Number(totalBudget),
-        stage_budgets: stageBudgets
+        stage_budgets: stageBudgets,
+        stage_display: stageDisplay
       }).then(function (res) {
         if (self._isUnloaded) return;
         if (res.code === 0) {

@@ -1,0 +1,9 @@
+{
+  "name": "migrateStageIds",
+  "version": "1.0.0",
+  "description": "stage_id 全局唯一化云端数据迁移",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

@@ -32,7 +32,7 @@ async function setBudget(openid, event) {
   try {
     await ensureCollection("budgets");
     await ensureCollection("users");
-    const { stage_budgets, total_budget } = event;
+    const { stage_budgets, stage_display, total_budget } = event;
     const res = await db.collection("budgets").where({ openid }).get();
 
     if (res.data.length === 0) {
@@ -40,6 +40,7 @@ async function setBudget(openid, event) {
         data: {
           openid,
           stage_budgets,
+          stage_display: stage_display || {},
           total_budget: Number(total_budget),
           created_at: db.serverDate(),
           updated_at: db.serverDate(),
@@ -49,6 +50,7 @@ async function setBudget(openid, event) {
       await db.collection("budgets").where({ openid }).update({
         data: {
           stage_budgets,
+          stage_display: stage_display || {},
           total_budget: Number(total_budget),
           updated_at: db.serverDate(),
         },
@@ -79,6 +81,7 @@ async function getComparison(openid) {
 
     const budget = budgetRes.data[0];
     const stage_budgets = budget.stage_budgets || {};
+    const stage_display = budget.stage_display || {};
 
     let bookkeepingData = [];
     try {
@@ -88,28 +91,47 @@ async function getComparison(openid) {
       if (e.errCode !== -502005) throw e;
     }
 
-    // Aggregate spent by stage + category
-    const spentMap = {};
+    // 双 keyed 聚合：spentById 按 stage_id+sub_stage_id，spentByName 按 stage_name+sub_name（fallback 旧记录）
+    const spentById = {};
+    const spentByName = {};
     let total_spent = 0;
     for (const record of bookkeepingData) {
-      const stage = record.stage || '其他';
-      const cat = record.category || '其他';
-      const key = stage + ' - ' + cat;
-      if (!spentMap[key]) spentMap[key] = 0;
-      spentMap[key] += record.amount || 0;
-      total_spent += record.amount || 0;
+      const amt = record.amount || 0;
+      total_spent += amt;
+      const stageId = record.stage_id || '';
+      const subStageId = record.sub_stage_id || '';
+      const stageName = record.stage || '';
+      const catName = record.category || '';
+      if (stageId) {
+        const idKey = stageId + '|' + (subStageId || '_unknown');
+        if (!spentById[idKey]) spentById[idKey] = 0;
+        spentById[idKey] += amt;
+      }
+      if (stageName) {
+        const nameKey = stageName + ' - ' + (catName || '其他');
+        if (!spentByName[nameKey]) spentByName[nameKey] = 0;
+        spentByName[nameKey] += amt;
+      }
     }
 
     const trades = [];
-    for (const [stageName, subs] of Object.entries(stage_budgets)) {
-      for (const [subName, budgetVal] of Object.entries(subs)) {
-        const key = stageName + ' - ' + subName;
-        const spent = spentMap[key] || 0;
+    for (const [stageId, subs] of Object.entries(stage_budgets)) {
+      const display = stage_display[stageId] || { name: stageId, subs: {} };
+      const stageName = display.name || stageId;
+      for (const [subStageId, budgetVal] of Object.entries(subs)) {
+        const subName = (display.subs && display.subs[subStageId]) || subStageId;
+        const idKey = stageId + '|' + subStageId;
+        const nameKey = stageName + ' - ' + subName;
+        // 优先按 id 匹配（新记录）；为 0 时 fallback 到 name 匹配（旧记录无 stage_id）
+        let spent = spentById[idKey] || 0;
+        if (spent === 0) {
+          spent = spentByName[nameKey] || 0;
+        }
         const percentage = budgetVal > 0 ? Math.round((spent / budgetVal) * 100) : 0;
         let status = "green";
         if (percentage >= 100) status = "red";
         else if (percentage >= 80) status = "yellow";
-        trades.push({ trade: key, budget: budgetVal, spent, percentage, status });
+        trades.push({ trade: stageName + ' - ' + subName, budget: budgetVal, spent, percentage, status });
       }
     }
 
