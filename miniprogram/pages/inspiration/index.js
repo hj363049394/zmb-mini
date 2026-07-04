@@ -5,7 +5,12 @@ Page({
     currentStage: 'all',
     stageOptions: [],
     inspirations: [],
-    groupedInspirations: []
+    groupedInspirations: [],
+    // 自定义操作抽屉状态
+    actionSheetVisible: false,
+    deleteConfirmVisible: false,
+    activeActionId: '',
+    activeInspiration: null
   },
 
   onLoad: function() {
@@ -140,76 +145,112 @@ Page({
     wx.previewImage({ current: url, urls: urls });
   },
 
-  // 长按灵感图：弹出操作菜单（编辑/删除）
+  // 长按灵感图：唤起自定义操作抽屉（替代 wx.showActionSheet）
   onLongPressInspiration: function(e) {
     var id = e.currentTarget.dataset.id;
-    var self = this;
-    wx.showActionSheet({
-      itemList: ['编辑', '删除'],
-      itemColor: '#1a1a1a',
-      success: function(res) {
-        if (res.tapIndex === 0) {
-          wx.navigateTo({ url: '/pages/inspiration/add?id=' + id });
-        } else if (res.tapIndex === 1) {
-          self.deleteInspiration(id);
-        }
+    var record = null;
+    for (var i = 0; i < this.data.inspirations.length; i++) {
+      if (this.data.inspirations[i].id === id) {
+        record = this.data.inspirations[i];
+        break;
       }
+    }
+    if (!record) return;
+    this.setData({
+      actionSheetVisible: true,
+      deleteConfirmVisible: false,
+      activeActionId: id,
+      activeInspiration: record
     });
+  },
+
+  // 阻止抽屉内滚动穿透
+  noop: function() {},
+
+  // 关闭操作抽屉
+  closeActionSheet: function() {
+    this.setData({
+      actionSheetVisible: false,
+      deleteConfirmVisible: false,
+      activeActionId: ''
+    });
+  },
+
+  // 点击编辑
+  onTapEdit: function() {
+    var id = this.data.activeActionId;
+    this.setData({
+      actionSheetVisible: false,
+      activeActionId: ''
+    });
+    wx.navigateTo({ url: '/pages/inspiration/add?id=' + id });
+  },
+
+  // 点击删除：切到二次确认抽屉
+  onTapDelete: function() {
+    this.setData({ deleteConfirmVisible: true });
+  },
+
+  // 二次确认返回主操作抽屉
+  backToActionSheet: function() {
+    this.setData({ deleteConfirmVisible: false });
+  },
+
+  // 确认删除
+  confirmDelete: function() {
+    var id = this.data.activeActionId;
+    this.setData({
+      actionSheetVisible: false,
+      deleteConfirmVisible: false,
+      activeActionId: ''
+    });
+    this.deleteInspiration(id);
   },
 
   deleteInspiration: function(id) {
     var that = this;
-    wx.showModal({
-      title: '确认删除',
-      content: '确定要删除这张灵感图吗？',
-      confirmColor: '#D63031',
-      success: function(res) {
-        if (res.confirm) {
-          var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
-          var app = getApp();
-          var openid = app.globalData.openid;
-          var isCloudUser = openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false;
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+    var app = getApp();
+    var openid = app.globalData.openid;
+    var isCloudUser = openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false;
 
-          // 找到待删除项，获取其云端 _id（如果有）
-          var targetItem = null;
-          for (var i = 0; i < that.data.inspirations.length; i++) {
-            if (that.data.inspirations[i].id === id) {
-              targetItem = that.data.inspirations[i];
-              break;
-            }
-          }
-          var cloudId = targetItem && targetItem._id ? targetItem._id : id;
-
-          // 1. 本地立即更新（乐观删除）
-          var list = that.data.inspirations.filter(function(item) {
-            return item.id !== id;
-          });
-          wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(list));
-          that.setData({ inspirations: list });
-          that.groupByStage();
-          wx.showToast({ title: '已删除', icon: 'success' });
-
-          // 2. 云端删除（失败时仅打日志，不回滚本地避免体验混乱；
-          //    下次进入页面 loadInspirations 会重新从云端拉取，已删的本地项不会重复出现）
-          if (isCloudUser) {
-            app.callCloudFunction('inspiration', {
-              action: 'delete',
-              id: cloudId
-            }).then(function(r) {
-              if (r && r.code === 200) {
-                getApp().pushAllToCloud();
-              } else {
-                console.log('云端删除失败', r);
-              }
-            }).catch(function(err) {
-              console.log('云端删除失败', err);
-            });
-          } else {
-            getApp().pushAllToCloud();
-          }
-        }
+    // 找到待删除项，获取其云端 _id（如果有）
+    var targetItem = null;
+    for (var i = 0; i < that.data.inspirations.length; i++) {
+      if (that.data.inspirations[i].id === id) {
+        targetItem = that.data.inspirations[i];
+        break;
       }
+    }
+    var cloudId = targetItem && targetItem._id ? targetItem._id : id;
+
+    // 1. 本地立即更新（乐观删除）
+    var list = that.data.inspirations.filter(function(item) {
+      return item.id !== id;
     });
+    wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(list));
+    that.setData({ inspirations: list });
+    that.groupByStage();
+    wx.showToast({ title: '已删除', icon: 'success' });
+
+    // 2. 云端删除（失败时仅打日志，不回滚本地避免体验混乱；
+    //    下次进入页面 loadInspirations 会重新从云端拉取，已删的本地项不会重复出现）
+    if (isCloudUser) {
+      app.callCloudFunction('inspiration', {
+        action: 'delete',
+        id: cloudId
+      }).then(function(r) {
+        if (r && r.code === 200) {
+          getApp().pushAllToCloud();
+        } else {
+          console.log('云端删除失败', r);
+        }
+      }).catch(function(err) {
+        console.log('云端删除失败', err);
+      });
+    } else {
+      getApp().pushAllToCloud();
+    }
   },
 
   // 分享功能已暂时关闭

@@ -15,7 +15,7 @@
       <view class="group-header">{{item.name}}</view>
       <view class="waterfall">
         <view class="waterfall-col">
-          <view class="insp-card" wx:for="{{item.items}}" wx:for-item="insp" wx:key="id" wx:if="{{index % 2 === 0}}"
+          <view class="insp-card {{activeActionId === insp.id ? 'highlighted' : ''}}" wx:for="{{item.items}}" wx:for-item="insp" wx:key="id" wx:if="{{index % 2 === 0}}"
             data-id="{{insp.id}}" bindlongpress="onLongPressInspiration">
             <view class="insp-img-wrap">
               <image class="insp-img" src="{{insp.images[0]}}" mode="widthFix" data-url="{{insp.images[0]}}" data-urls="{{insp.images}}" bindtap="previewImage"></image>
@@ -30,7 +30,7 @@
           </view>
         </view>
         <view class="waterfall-col">
-          <view class="insp-card" wx:for="{{item.items}}" wx:for-item="insp" wx:key="id" wx:if="{{index % 2 === 1}}"
+          <view class="insp-card {{activeActionId === insp.id ? 'highlighted' : ''}}" wx:for="{{item.items}}" wx:for-item="insp" wx:key="id" wx:if="{{index % 2 === 1}}"
             data-id="{{insp.id}}" bindlongpress="onLongPressInspiration">
             <view class="insp-img-wrap">
               <image class="insp-img" src="{{insp.images[0]}}" mode="widthFix" data-url="{{insp.images[0]}}" data-urls="{{insp.images}}" bindtap="previewImage"></image>
@@ -52,5 +52,83 @@
   <view class="empty-state" wx:if="{{groupedInspirations.length === 0}}">
     <text class="empty-state-icon">💡</text>
     <text class="empty-state-text">还没有灵感图，点击上方按钮添加</text>
+  </view>
+
+  <!-- 自定义操作抽屉（替代 wx.showActionSheet） -->
+  <view class="action-mask {{actionSheetVisible ? 'show' : ''}}" bindtap="closeActionSheet" catchtouchmove="noop"></view>
+  <view class="action-sheet {{actionSheetVisible ? 'show' : ''}} {{deleteConfirmVisible ? 'hide' : ''}}">
+    <view class="sheet-handle"></view>
+
+    <!-- 预览头：让用户立刻知道正在操作哪一张 -->
+    <view class="sheet-preview" wx:if="{{activeInspiration}}">
+      <view class="preview-thumb" style="background-image:url('{{activeInspiration.images[0]}}');"></view>
+      <view class="preview-meta">
+        <view class="preview-title">{{activeInspiration.note || '未填写备注'}}</view>
+        <view class="preview-sub">
+          <view class="preview-chip">{{activeInspiration.stageName || '未分类'}}</view>
+          <text class="preview-sub-text">{{activeInspiration.images.length}}张图</text>
+          <text class="preview-sub-dot" wx:if="{{activeInspiration.source}}">·</text>
+          <text class="preview-sub-text" wx:if="{{activeInspiration.source}}">{{activeInspiration.source}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 操作项 -->
+    <view class="sheet-actions">
+      <view class="sheet-action edit" bindtap="onTapEdit">
+        <view class="action-icon edit-icon">✎</view>
+        <view class="action-text">
+          <view class="action-label">编辑灵感图</view>
+          <view class="action-desc">修改阶段、图片、备注或来源</view>
+        </view>
+        <view class="action-arrow">›</view>
+      </view>
+      <view class="sheet-action danger" bindtap="onTapDelete">
+        <view class="action-icon danger-icon">🗑</view>
+        <view class="action-text">
+          <view class="action-label danger-label">删除</view>
+          <view class="action-desc">删除后不可恢复，云端同步清除</view>
+        </view>
+        <view class="action-arrow">›</view>
+      </view>
+    </view>
+
+    <view class="sheet-cancel" bindtap="closeActionSheet">取消</view>
+  </view>
+
+  <!-- 删除二次确认抽屉 -->
+  <view class="action-sheet delete-confirm-sheet {{deleteConfirmVisible ? 'show' : ''}}">
+    <view class="sheet-handle"></view>
+
+    <view class="sheet-preview danger-preview" wx:if="{{activeInspiration}}">
+      <view class="preview-thumb danger-thumb" style="background-image:url('{{activeInspiration.images[0]}}');"></view>
+      <view class="preview-meta">
+        <view class="preview-title danger-title">确认删除这张灵感图？</view>
+        <view class="preview-sub">
+          <text class="preview-sub-text danger-sub-text">删除后云端同步清除，不可恢复</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="sheet-actions">
+      <view class="sheet-action danger danger-action" bindtap="confirmDelete">
+        <view class="action-icon danger-icon">🗑</view>
+        <view class="action-text">
+          <view class="action-label danger-label">确认删除</view>
+          <view class="action-desc">立即从本地和云端永久删除</view>
+        </view>
+        <view class="action-arrow">›</view>
+      </view>
+      <view class="sheet-action edit" bindtap="backToActionSheet">
+        <view class="action-icon neutral-icon">↩</view>
+        <view class="action-text">
+          <view class="action-label">再想想</view>
+          <view class="action-desc">返回上一级菜单</view>
+        </view>
+        <view class="action-arrow">›</view>
+      </view>
+    </view>
+
+    <view class="sheet-cancel" bindtap="closeActionSheet">取消</view>
   </view>
 </view>
