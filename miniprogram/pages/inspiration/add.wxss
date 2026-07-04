@@ -18,12 +18,14 @@
 /* 选择器 */
 .form-picker {
   width: 100%;
+  text-align: left;
 }
 
 .picker-value {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  text-align: left;
   padding: 12px 14px;
   background: #f9f9fb;
   border-radius: 10px;

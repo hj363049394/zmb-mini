@@ -46,6 +46,9 @@ Page({
     var openid = app.globalData.openid;
     var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
 
+    // 先立即显示本地数据，避免云端加载期间空白
+    that.loadLocalInspirations();
+
     if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
       app.callCloudFunction('inspiration', {
         action: 'list',
@@ -53,24 +56,56 @@ Page({
       }).then(function(res) {
         if (that._isUnloaded) return;
         if (res && res.code === 200 && res.data) {
-          var list = res.data.map(function(item) {
+          var cloudList = res.data.map(function(item) {
             item.id = item._id;
             return item;
           });
-          that.setData({ inspirations: list });
+
+          // 合并：保留本地未同步到云端的项（无 _id 的为本地新增/编辑，云端还没拉到）
+          // 避免保存后立即返回列表页时，云端 list 返回旧数据覆盖刚写入的本地新数据
+          var localSaved = wx.getStorageSync(typePrefix + '_inspirations');
+          var localList = [];
+          if (localSaved) {
+            try { localList = JSON.parse(localSaved); } catch (e) { localList = []; }
+          }
+          var localOnlyItems = localList.filter(function(localItem) {
+            // 本地有 _id 但云端已删的项也会被过滤掉（以云端为准）
+            if (!localItem._id) return true; // 本地新增未同步
+            // 检查云端是否还存在这条
+            for (var i = 0; i < cloudList.length; i++) {
+              if (cloudList[i]._id === localItem._id) return false;
+            }
+            // 本地有 _id 但云端没有 —— 可能是云端删除未同步回本地，保守起见保留
+            return true;
+          });
+
+          // 合并：云端全量 + 本地独有项（去重 by _id and by local id）
+          var mergedList = cloudList.slice();
+          var cloudIds = {};
+          for (var i = 0; i < cloudList.length; i++) {
+            if (cloudList[i]._id) cloudIds[cloudList[i]._id] = true;
+          }
+          for (var j = 0; j < localOnlyItems.length; j++) {
+            if (localOnlyItems[j]._id && cloudIds[localOnlyItems[j]._id]) continue;
+            mergedList.push(localOnlyItems[j]);
+          }
+
+          // 按 createTime 降序
+          mergedList.sort(function(a, b) {
+            var ta = a.createTime || 0;
+            var tb = b.createTime || 0;
+            return tb - ta;
+          });
+
+          that.setData({ inspirations: mergedList });
           that.groupByStage();
-          wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(list));
+          wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(mergedList));
           getApp().pushAllToCloud();
-        } else {
-          that.loadLocalInspirations();
         }
       }).catch(function(err) {
         if (that._isUnloaded) return;
         console.log('云端加载灵感图失败，使用本地数据', err);
-        that.loadLocalInspirations();
       });
-    } else {
-      that.loadLocalInspirations();
     }
   },
 
