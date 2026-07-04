@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>装明白 V1.11.2 — 灵感图详情页设计</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --primary: #FF6B35;
+  --primary-dark: #E65A28;
+  --primary-soft: #FFF0E6;
+  --primary-tint: #FFFAF5;
+  --danger: #DC2626;
+  --danger-soft: #FEF2F2;
+  --success: #00B894;
+  --bg: #FAFAF9;
+  --paper: #FFFBF5;
+  --card-bg: #FFFFFF;
+  --text-primary: #1A1A1A;
+  --text-secondary: #5C5C5C;
+  --text-muted: #999999;
+  --border: #F0F0F0;
+  --border-strong: #E5E5E5;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+  --shadow: 0 4px 16px rgba(0,0,0,0.06);
+  --shadow-lg: 0 -8px 40px rgba(0,0,0,0.12), 0 -2px 8px rgba(0,0,0,0.04);
+  --shadow-btn: 0 6px 16px rgba(255,107,53,0.28);
+  --shadow-btn-danger: 0 6px 16px rgba(220,38,38,0.20);
+  --font: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  --transition: 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body {
+  font-family: var(--font);
+  background: #E8E6E3;
+  color: var(--text-primary);
+  display: flex;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  padding: 24px;
+  gap: 32px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.intro {
+  flex-basis: 100%;
+  text-align: center;
+  margin-bottom: 8px;
+}
+.intro h1 {
+  font-size: 22px;
+  font-weight: 800;
+  color: #1A1A1A;
+  letter-spacing: -0.4px;
+  margin-bottom: 8px;
+}
+.intro p {
+  font-size: 13px;
+  color: #666;
+  line-height: 1.7;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.intro .tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+
+.phone-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.phone-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #5C5C5C;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.phone-label .step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.phone {
+  width: 320px;
+  height: 640px;
+  background: var(--bg);
+  border-radius: 38px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.18), 0 0 0 10px #1C1917, 0 0 0 11px #44403C;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ========== 导航栏 ========== */
+.nav-bar {
+  height: 44px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  border-bottom: 0.5px solid var(--border);
+  position: relative;
+  z-index: 5;
+}
+.nav-back {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.nav-title {
+  flex: 1;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-right: 36px;
+  letter-spacing: -0.2px;
+}
+
+/* ========== 滚动内容区 ========== */
+.scroll-content {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 80px;
+}
+.scroll-content::-webkit-scrollbar { display: none; }
+
+/* 阶段+来源 chips */
+.chips-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px 10px;
+  background: #fff;
+}
+.chip-stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 12px;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgba(255,107,53,0.25);
+}
+.chip-stage .dot {
+  width: 6px;
+  height: 6px;
+  background: #fff;
+  border-radius: 50%;
+  opacity: 0.8;
+}
+.chip-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 10px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-radius: 12px;
+}
+.chip-source .icon {
+  font-size: 12px;
+}
+
+/* 图片展示区 */
+.image-stage {
+  padding: 4px 16px 8px;
+}
+.image-main {
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  position: relative;
+  background: #f5f5f5;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+}
+.image-main .img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  background-size: cover;
+  background-position: center;
+}
+.image-main .img.a { background: linear-gradient(135deg, #FED7AA, #FDBA74); }
+.image-main .img.b { background: linear-gradient(135deg, #BBF7D0, #86EFAC); }
+.image-main .img.c { background: linear-gradient(135deg, #BFDBFE, #93C5FD); }
+
+/* 多图指示器 */
+.image-counter {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(0,0,0,0.55);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 12px;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* 多图缩略图条 */
+.thumb-strip {
+  display: flex;
+  gap: 6px;
+  padding: 10px 16px 4px;
+  overflow-x: auto;
+}
+.thumb-strip::-webkit-scrollbar { display: none; }
+.thumb-item {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  background-size: cover;
+  background-position: center;
+  flex-shrink: 0;
+  background-color: #f5f5f5;
+  position: relative;
+  border: 2px solid transparent;
+  transition: border 200ms ease;
+}
+.thumb-item.active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+.thumb-item .placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+/* 提示文字 */
+.image-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 6px 0 0;
+}
+
+/* 备注区 */
+.note-section {
+  margin: 8px 16px 0;
+  padding: 14px 16px;
+  background: var(--paper);
+  border-radius: 14px;
+  border: 1px solid #FDE68A40;
+}
+.note-section .label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--primary-dark);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  letter-spacing: 0.3px;
+}
+.note-section .label::before {
+  content: '';
+  width: 3px;
+  height: 12px;
+  background: var(--primary);
+  border-radius: 2px;
+}
+.note-section .content {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-primary);
+  letter-spacing: 0.1px;
+  word-break: break-all;
+}
+
+/* 元信息 */
+.meta-section {
+  margin: 12px 16px 0;
+  padding: 12px 16px;
+  background: #fff;
+  border-radius: 12px;
+  border: 0.5px solid var(--border);
+}
+.meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  padding: 5px 0;
+}
+.meta-row + .meta-row {
+  border-top: 0.5px dashed var(--border);
+}
+.meta-row .key {
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.meta-row .key .icon {
+  font-size: 12px;
+}
+.meta-row .val {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.meta-row .val.edited {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* ========== 底部固定操作栏 ========== */
+.action-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px);
+  padding-bottom: 20px;
+  background: rgba(255,255,255,0.96);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-top: 0.5px solid var(--border);
+  display: flex;
+  gap: 10px;
+  z-index: 50;
+}
+.btn-edit, .btn-delete {
+  flex: 1;
+  height: 46px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 200ms ease;
+  border: none;
+}
+.btn-edit {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: var(--shadow-btn);
+}
+.btn-edit:active {
+  background: var(--primary-dark);
+  transform: scale(0.98);
+}
+.btn-delete {
+  background: #fff;
+  color: var(--danger);
+  border: 1px solid #FECACA;
+}
+.btn-delete:active {
+  background: var(--danger-soft);
+  transform: scale(0.98);
+}
+
+/* ========== 删除二次确认抽屉 ========== */
+.mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 20, 20, 0.42);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  z-index: 60;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms ease;
+}
+.mask.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(110%);
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 61;
+  padding: 8px 16px 24px;
+}
+.sheet.show {
+  transform: translateY(0);
+}
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  background: #e5e5e5;
+  border-radius: 2px;
+  margin: 6px auto 14px;
+}
+.sheet-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--danger-soft);
+  border: 1px solid #FECACA;
+  border-radius: 14px;
+  margin-bottom: 14px;
+}
+.sheet-preview .thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #FED7AA, #FDBA74);
+  background-size: cover;
+  background-position: center;
+  flex-shrink: 0;
+}
+.sheet-preview .meta {
+  flex: 1;
+  min-width: 0;
+}
+.sheet-preview .meta .title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #991B1B;
+  margin-bottom: 3px;
+}
+.sheet-preview .meta .sub {
+  font-size: 11px;
+  color: #B91C1C;
+}
+.sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.sheet-action {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  background: var(--danger-soft);
+  border: 1px solid #FECACA;
+  border-radius: 14px;
+  cursor: pointer;
+}
+.sheet-action.cancel {
+  background: #FAFAFA;
+  border-color: transparent;
+}
+.sheet-action .icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #FEE2E2;
+  color: var(--danger);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.sheet-action.cancel .icon {
+  background: #F5F5F5;
+  color: var(--text-secondary);
+}
+.sheet-action .text { flex: 1; }
+.sheet-action .text .label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--danger);
+  margin-bottom: 2px;
+}
+.sheet-action.cancel .text .label { color: var(--text-primary); }
+.sheet-action .text .desc {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.sheet-action .arrow {
+  font-size: 16px;
+  color: #c7c7c7;
+}
+.sheet-cancel {
+  width: 100%;
+  padding: 13px 0;
+  background: #f5f5f5;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+/* ========== 加载态 ========== */
+.loading {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  z-index: 10;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+.loading.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+.loading .spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--border-strong);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.loading .text {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ========== 说明卡片 ========== */
+.notes {
+  flex-basis: 100%;
+  max-width: 1100px;
+  margin: 16px auto 0;
+  padding: 18px 22px;
+  background: #FFFBF5;
+  border: 1px solid #FDE68A;
+  border-radius: 14px;
+  font-size: 13px;
+  color: #92400E;
+  line-height: 1.85;
+}
+.notes strong { color: #78350F; }
+.notes ul { margin: 8px 0 0 0; padding-left: 22px; }
+.notes li { margin-bottom: 4px; }
+.notes .grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 12px;
+}
+.notes .grid > div {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid #FDE68A;
+}
+.notes .grid h4 {
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.notes .grid p {
+  font-size: 11px;
+  color: #78716C;
+  line-height: 1.6;
+  margin: 0;
+}
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <span class="tag">V1.11.2 详情页设计</span>
+  <h1>灵感图详情页 · 完整信息展示 + 编辑/删除入口</h1>
+  <p>替换原"点图仅放大"的弱交互，新增独立详情页：突出阶段/来源 chip、多图 swiper + 缩略图条、完整备注、元信息（创建/编辑时间）、底部固定编辑/删除按钮。删除走与列表一致的自定义抽屉二次确认。</p>
+</div>
+
+<!-- ========== PHONE 1: 详情页 - 多图场景 ========== -->
+<div class="phone-wrap">
+  <div class="phone-label"><span class="step">1</span>详情页 · 多图场景（3张）</div>
+  <div class="phone">
+    <!-- 导航栏 -->
+    <div class="nav-bar">
+      <div class="nav-back">‹</div>
+      <div class="nav-title">灵感图详情</div>
+    </div>
+
+    <div class="scroll-content">
+      <!-- 阶段+来源 chips -->
+      <div class="chips-row">
+        <span class="chip-stage"><span class="dot"></span>水电</span>
+        <span class="chip-source"><span class="icon">📕</span>小红书</span>
+      </div>
+
+      <!-- 主图 -->
+      <div class="image-stage">
+        <div class="image-main">
+          <div class="img a"></div>
+          <div class="image-counter">1 / 3</div>
+        </div>
+        <div class="image-hint">点击图片可放大查看</div>
+      </div>
+
+      <!-- 缩略图条 -->
+      <div class="thumb-strip">
+        <div class="thumb-item active"><div class="placeholder" style="background:linear-gradient(135deg,#FED7AA,#FDBA74);"></div></div>
+        <div class="thumb-item"><div class="placeholder" style="background:linear-gradient(135deg,#BBF7D0,#86EFAC);"></div></div>
+        <div class="thumb-item"><div class="placeholder" style="background:linear-gradient(135deg,#BFDBFE,#93C5FD);"></div></div>
+      </div>
+
+      <!-- 备注区 -->
+      <div class="note-section">
+        <div class="label">备注</div>
+        <div class="content">厨房水电走顶，强电在上弱电在下，间距300mm以上。冷热水管分槽，左热右冷。水电验收时拍照留底，每根线管都要打压试验。</div>
+      </div>
+
+      <!-- 元信息 -->
+      <div class="meta-section">
+        <div class="meta-row">
+          <span class="key"><span class="icon">📅</span>创建时间</span>
+          <span class="val">2026-07-01 14:23</span>
+        </div>
+        <div class="meta-row">
+          <span class="key"><span class="icon">✎</span>最后编辑</span>
+          <span class="val edited">2026-07-05 09:48</span>
+        </div>
+        <div class="meta-row">
+          <span class="key"><span class="icon">🖼</span>图片数量</span>
+          <span class="val">3 张</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部固定操作栏 -->
+    <div class="action-bar">
+      <button class="btn-edit">✎ 编辑</button>
+      <button class="btn-delete">🗑 删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PHONE 2: 详情页 - 单图场景 ========== -->
+<div class="phone-wrap">
+  <div class="phone-label"><span class="step">2</span>详情页 · 单图场景</div>
+  <div class="phone">
+    <div class="nav-bar">
+      <div class="nav-back">‹</div>
+      <div class="nav-title">灵感图详情</div>
+    </div>
+
+    <div class="scroll-content">
+      <div class="chips-row">
+        <span class="chip-stage"><span class="dot"></span>瓦工</span>
+        <span class="chip-source"><span class="icon">🎵</span>抖音</span>
+      </div>
+
+      <div class="image-stage">
+        <div class="image-main">
+          <div class="img b"></div>
+        </div>
+        <div class="image-hint">点击图片可放大查看</div>
+      </div>
+
+      <div class="note-section">
+        <div class="label">备注</div>
+        <div class="content">卫生间干湿分离，玻璃隔断到顶，地漏要做成坡度，水流向地漏方向。</div>
+      </div>
+
+      <div class="meta-section">
+        <div class="meta-row">
+          <span class="key"><span class="icon">📅</span>创建时间</span>
+          <span class="val">2026-07-03 10:15</span>
+        </div>
+        <div class="meta-row">
+          <span class="key"><span class="icon">🖼</span>图片数量</span>
+          <span class="val">1 张</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn-edit">✎ 编辑</button>
+      <button class="btn-delete">🗑 删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PHONE 3: 删除二次确认 ========== -->
+<div class="phone-wrap">
+  <div class="phone-label"><span class="step">3</span>删除二次确认 · 抽屉</div>
+  <div class="phone">
+    <div class="nav-bar">
+      <div class="nav-back">‹</div>
+      <div class="nav-title">灵感图详情</div>
+    </div>
+
+    <div class="scroll-content" style="filter: blur(0.5px);">
+      <div class="chips-row">
+        <span class="chip-stage"><span class="dot"></span>水电</span>
+        <span class="chip-source"><span class="icon">📕</span>小红书</span>
+      </div>
+      <div class="image-stage">
+        <div class="image-main">
+          <div class="img a"></div>
+          <div class="image-counter">1 / 3</div>
+        </div>
+      </div>
+      <div class="note-section">
+        <div class="label">备注</div>
+        <div class="content">厨房水电走顶，强电在上弱电在下...</div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn-edit">✎ 编辑</button>
+      <button class="btn-delete">🗑 删除</button>
+    </div>
+
+    <!-- 遮罩 -->
+    <div class="mask show"></div>
+    <!-- 抽屉 -->
+    <div class="sheet show">
+      <div class="sheet-handle"></div>
+      <div class="sheet-preview">
+        <div class="thumb" style="background:linear-gradient(135deg,#FED7AA,#FDBA74);"></div>
+        <div class="meta">
+          <div class="title">确认删除这张灵感图？</div>
+          <div class="sub">删除后云端同步清除，不可恢复</div>
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <div class="sheet-action">
+          <div class="icon">🗑</div>
+          <div class="text">
+            <div class="label">确认删除</div>
+            <div class="desc">立即从本地和云端永久删除</div>
+          </div>
+          <div class="arrow">›</div>
+        </div>
+        <div class="sheet-action cancel">
+          <div class="icon">↩</div>
+          <div class="text">
+            <div class="label">再想想</div>
+            <div class="desc">返回详情页</div>
+          </div>
+          <div class="arrow">›</div>
+        </div>
+      </div>
+      <div class="sheet-cancel">取消</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PHONE 4: 加载态 ========== -->
+<div class="phone-wrap">
+  <div class="phone-label"><span class="step">4</span>加载态 · 进入详情页瞬间</div>
+  <div class="phone">
+    <div class="nav-bar">
+      <div class="nav-back">‹</div>
+      <div class="nav-title">灵感图详情</div>
+    </div>
+
+    <div class="loading show">
+      <div class="spinner"></div>
+      <div class="text">加载灵感图详情...</div>
+    </div>
+
+    <div class="action-bar" style="opacity: 0.4;">
+      <button class="btn-edit">✎ 编辑</button>
+      <button class="btn-delete">🗑 删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 设计说明 ========== -->
+<div class="notes">
+  <strong>📌 详情页设计说明</strong>
+  <ul>
+    <li><strong>阶段 chip 突出</strong>：橙色实心 chip + 白点，比列表的小 tag 更醒目，第一眼就知道这张图属于哪个阶段</li>
+    <li><strong>来源 chip 配色</strong>：浅橙底+橙字，与阶段 chip 形成"主副"层级</li>
+    <li><strong>主图区</strong>：圆角 14px + 阴影，单图直接展示；多图右上角显示"1/3"计数器（半透明黑+毛玻璃）</li>
+    <li><strong>多图缩略图条</strong>：主图下方水平 scroll 的 56×56 缩略图，当前项橙色 2px 边框，可点击切换</li>
+    <li><strong>点击图片放大</strong>：保留 wx.previewImage 调起系统大图浏览（已是行业最佳实践，自建 swiper 反而体验差）</li>
+    <li><strong>备注区</strong>：暖纸张色卡片 + 左侧橙色色条 label，不限行数完整展示</li>
+    <li><strong>元信息</strong>：创建时间/最后编辑（橙色高亮）/图片数量三行，编辑时间仅在 updateTime 存在时显示</li>
+    <li><strong>底部固定操作栏</strong>：毛玻璃白底 + 顶部 0.5px 边线，编辑按钮橙色实心+阴影（主操作），删除按钮白底红字+红边框（次操作但显眼）</li>
+    <li><strong>删除二次确认</strong>：与列表页保持同款自定义抽屉，红色警告预览头，"确认删除/再想想/取消"三选项</li>
+    <li><strong>加载态</strong>：橙色 spinner + 文案，避免白屏闪烁</li>
+  </ul>
+
+  <div class="grid">
+    <div>
+      <h4>✓ 详情页优势</h4>
+      <p>· 完整展示阶段/来源/全备注/多图/元信息<br/>· 编辑/删除按钮固定底部，发现性强<br/>· 与 bookkeeping/detail 模式一致<br/>· 列表点击行为统一（整卡可点）<br/>· 长按 actionSheet 仍保留作为快捷入口</p>
+    </div>
+    <div>
+      <h4>📐 实现要点</h4>
+      <p>· 新建 pages/inspiration/detail 4 文件<br/>· onLoad 读 id → 本地查 → 云函数 detail action<br/>· onShow 重新加载（编辑返回刷新）<br/>· 列表卡片 bindtap 改跳 detail<br/>· app.json pages 数组新增路由<br/>· 删除走 navigateBack 返回列表</p>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

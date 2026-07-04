@@ -1,0 +1,106 @@
+<view class="container">
+  <!-- 加载态 -->
+  <view class="loading {{loading ? 'show' : ''}}">
+    <view class="spinner"></view>
+    <view class="loading-text">加载灵感图详情...</view>
+  </view>
+
+  <block wx:if="{{record && !loading}}">
+    <!-- 阶段+来源 chips -->
+    <view class="chips-row">
+      <view class="chip-stage">
+        <view class="chip-dot"></view>
+        <text>{{record.stageName || '未分类'}}</text>
+      </view>
+      <view class="chip-source" wx:if="{{record.source}}">
+        <text class="chip-icon">📕</text>
+        <text>{{record.source}}</text>
+      </view>
+    </view>
+
+    <!-- 主图 -->
+    <view class="image-stage" wx:if="{{record.images.length > 0}}">
+      <view class="image-main" bindtap="onTapMainImage">
+        <image class="main-img" src="{{record.images[currentImageIndex]}}" mode="widthFix"></image>
+        <view class="image-counter" wx:if="{{record.images.length > 1}}">{{currentImageIndex + 1}} / {{record.images.length}}</view>
+      </view>
+      <view class="image-hint">点击图片可放大查看</view>
+    </view>
+
+    <!-- 多图缩略图条 -->
+    <scroll-view class="thumb-strip" scroll-x wx:if="{{record.images.length > 1}}">
+      <view class="thumb-item {{currentImageIndex === index ? 'active' : ''}}" wx:for="{{record.images}}" wx:key="*this" data-index="{{index}}" bindtap="onTapThumb">
+        <image class="thumb-img" src="{{item}}" mode="aspectFill"></image>
+      </view>
+    </scroll-view>
+
+    <!-- 备注区 -->
+    <view class="note-section" wx:if="{{record.note}}">
+      <view class="note-label">备注</view>
+      <view class="note-content">{{record.note}}</view>
+    </view>
+
+    <!-- 元信息 -->
+    <view class="meta-section">
+      <view class="meta-row">
+        <view class="meta-key"><text class="meta-icon">📅</text>创建时间</view>
+        <view class="meta-val">{{createTimeText}}</view>
+      </view>
+      <view class="meta-row" wx:if="{{record.updateTime}}">
+        <view class="meta-key"><text class="meta-icon">✎</text>最后编辑</view>
+        <view class="meta-val edited">{{updateTimeText}}</view>
+      </view>
+      <view class="meta-row">
+        <view class="meta-key"><text class="meta-icon">🖼</text>图片数量</view>
+        <view class="meta-val">{{record.images.length}} 张</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 底部固定操作栏 -->
+  <view class="action-bar" wx:if="{{record && !loading}}">
+    <view class="btn-edit" bindtap="onTapEdit">
+      <text class="btn-icon">✎</text>
+      <text>编辑</text>
+    </view>
+    <view class="btn-delete" bindtap="onTapDelete">
+      <text class="btn-icon">🗑</text>
+      <text>删除</text>
+    </view>
+  </view>
+
+  <!-- 删除二次确认抽屉 -->
+  <view class="mask {{deleteConfirmVisible ? 'show' : ''}}" bindtap="closeDeleteConfirm" catchtouchmove="noop"></view>
+  <view class="sheet {{deleteConfirmVisible ? 'show' : ''}}">
+    <view class="sheet-handle"></view>
+
+    <view class="sheet-preview" wx:if="{{record}}">
+      <view class="preview-thumb" style="background-image:url('{{record.images[0]}}');"></view>
+      <view class="preview-meta">
+        <view class="preview-title">确认删除这张灵感图？</view>
+        <view class="preview-sub">删除后云端同步清除，不可恢复</view>
+      </view>
+    </view>
+
+    <view class="sheet-actions">
+      <view class="sheet-action danger" bindtap="confirmDelete">
+        <view class="action-icon danger-icon">🗑</view>
+        <view class="action-text">
+          <view class="action-label danger-label">确认删除</view>
+          <view class="action-desc">立即从本地和云端永久删除</view>
+        </view>
+        <view class="action-arrow">›</view>
+      </view>
+      <view class="sheet-action cancel" bindtap="closeDeleteConfirm">
+        <view class="action-icon neutral-icon">↩</view>
+        <view class="action-text">
+          <view class="action-label">再想想</view>
+          <view class="action-desc">返回详情页</view>
+        </view>
+        <view class="action-arrow">›</view>
+      </view>
+    </view>
+
+    <view class="sheet-cancel" bindtap="closeDeleteConfirm">取消</view>
+  </view>
+</view>

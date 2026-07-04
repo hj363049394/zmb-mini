@@ -145,6 +145,14 @@ Page({
     wx.previewImage({ current: url, urls: urls });
   },
 
+  // 点击灵感图卡片：跳转详情页
+  onTapInspiration: function(e) {
+    var id = e.currentTarget.dataset.id;
+    if (!id) return;
+    // 长按唤起抽屉时会先触发 longpress，bindtap 会被小程序自动忽略，无需特殊处理
+    wx.navigateTo({ url: '/pages/inspiration/detail?id=' + id });
+  },
+
   // 长按灵感图：唤起自定义操作抽屉（替代 wx.showActionSheet）
   onLongPressInspiration: function(e) {
     var id = e.currentTarget.dataset.id;

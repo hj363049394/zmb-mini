@@ -14,6 +14,7 @@
     "pages/checklist/result",
     "pages/inspiration/index",
     "pages/inspiration/add",
+    "pages/inspiration/detail",
     "pages/worker/index",
     "pages/worker/add",
     "pages/worker/detail",
