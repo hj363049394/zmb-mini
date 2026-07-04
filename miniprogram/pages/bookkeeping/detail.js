@@ -10,6 +10,8 @@ Page({
     // 编辑字段
     editAmount: '',
     editCategory: '',
+    editStageId: '',
+    editSubStageId: '',
     editDate: '',
     editDateDisplay: '',
     editNote: '',
@@ -31,9 +33,10 @@ Page({
     var stages = stagesData.getStages(type);
     var stageList = stages.map(function (s) {
       return {
+        id: s.id,
         name: s.name,
         icon: s.icon,
-        subStages: s.sub_stages.map(function (sub) { return { name: sub.name }; })
+        subStages: s.sub_stages.map(function (sub) { return { id: sub.id, name: sub.name }; })
       };
     });
     this.setData({ stageList: stageList });
@@ -157,22 +160,50 @@ Page({
   onEditTap: function () {
     var record = this.data.record;
     var dateStr = this.extractDateOnly(record.date);
+    var type = wx.getStorageSync('decoration_type') || 'rough';
+    // 优先用 record.stage_id；缺失时走 resolveStageIdByName 兜底（含历史名）；旧格式走 normalizeStageId 补全前缀
+    var editStageId = record.stage_id || '';
+    if (!editStageId) {
+      if (record.stage) {
+        editStageId = stagesData.resolveStageIdByName(record.stage, type);
+      }
+    } else {
+      editStageId = stagesData.normalizeStageId(editStageId, type);
+    }
     var editStage = record.stage || '其他';
     var editCategory = record.category || '其他';
-    // Find sub-stages for the current stage
+    var editSubStageId = record.sub_stage_id || '';
+    // Find sub-stages for the current stage（优先按 id 匹配，fallback 按 name）
     var editSubStages = [];
     var stageList = this.data.stageList;
+    var matched = false;
     for (var i = 0; i < stageList.length; i++) {
-      if (stageList[i].name === editStage) {
+      if (editStageId && stageList[i].id === editStageId) {
+        editStage = stageList[i].name;
         editSubStages = stageList[i].subStages;
+        matched = true;
         break;
       }
     }
-    if (editSubStages.length === 0) {
-      // Fallback: use "其他" stage
+    if (!matched) {
       for (var j = 0; j < stageList.length; j++) {
-        if (stageList[j].name === '其他') {
+        if (stageList[j].name === editStage) {
+          editStageId = stageList[j].id;
           editSubStages = stageList[j].subStages;
+          matched = true;
+          break;
+        }
+      }
+    }
+    if (!matched) {
+      editStageId = '';
+      editStage = '其他';
+    }
+    // 缺失 sub_stage_id 时按 category 名在 editSubStages 中匹配
+    if (!editSubStageId && editCategory && editSubStages.length > 0) {
+      for (var k = 0; k < editSubStages.length; k++) {
+        if (editSubStages[k].name === editCategory) {
+          editSubStageId = editSubStages[k].id;
           break;
         }
       }
@@ -181,7 +212,9 @@ Page({
       isEditing: true,
       editAmount: String(record.amount || ''),
       editStage: editStage,
+      editStageId: editStageId,
       editCategory: editCategory,
+      editSubStageId: editSubStageId,
       editSubStages: editSubStages,
       editDate: dateStr,
       editDateDisplay: this.formatDateDisplay(record.date),
@@ -192,19 +225,24 @@ Page({
 
   // 选择阶段
   onEditStageTap: function (e) {
+    var stageId = e.currentTarget.dataset.stageId;
     var stageName = e.currentTarget.dataset.stage;
     var stageList = this.data.stageList;
     var subStages = [];
     for (var i = 0; i < stageList.length; i++) {
-      if (stageList[i].name === stageName) {
+      if (stageList[i].id === stageId || stageList[i].name === stageName) {
+        stageId = stageList[i].id;
+        stageName = stageList[i].name;
         subStages = stageList[i].subStages;
         break;
       }
     }
     this.setData({
       editStage: stageName,
+      editStageId: stageId,
       editSubStages: subStages,
-      editCategory: subStages.length > 0 ? subStages[0].name : ''
+      editCategory: subStages.length > 0 ? subStages[0].name : '',
+      editSubStageId: subStages.length > 0 ? subStages[0].id : ''
     });
   },
 
@@ -219,7 +257,10 @@ Page({
   },
 
   onEditCategoryTap: function (e) {
-    this.setData({ editCategory: e.currentTarget.dataset.category });
+    this.setData({
+      editCategory: e.currentTarget.dataset.category,
+      editSubStageId: e.currentTarget.dataset.subStageId || ''
+    });
   },
 
   onEditDateChange: function (e) {
@@ -337,7 +378,9 @@ Page({
       _id: this.data.recordId,
       amount: Number(this.data.editAmount),
       stage: this.data.editStage,
+      stage_id: this.data.editStageId || '',
       category: this.data.editCategory,
+      sub_stage_id: this.data.editSubStageId || '',
       date: this.data.editDate,
       note: this.data.editNote,
       images: finalImages
@@ -375,7 +418,9 @@ Page({
         recordId: self.data.recordId,
         amount: updatedRecord.amount,
         stage: updatedRecord.stage,
+        stage_id: updatedRecord.stage_id,
         category: updatedRecord.category,
+        sub_stage_id: updatedRecord.sub_stage_id,
         date: updatedRecord.date,
         note: updatedRecord.note
       }).then(function (res) {

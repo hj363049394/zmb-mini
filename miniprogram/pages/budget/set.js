@@ -12,13 +12,14 @@ Page({
     var type = wx.getStorageSync('decoration_type') || 'rough';
     var stages = stagesData.getStages(type);
 
-    // Build stage groups with sub-stages
+    // Build stage groups with sub-stages（含 id，用于双写：stage_id+stage_name 全局唯一化）
     var stageGroups = stages.map(function (stage) {
       return {
+        id: stage.id,
         name: stage.name,
         icon: stage.icon,
         subStages: stage.sub_stages.map(function (sub) {
-          return { name: sub.name, budget: 0 };
+          return { id: sub.id, name: sub.name, budget: 0 };
         })
       };
     });
@@ -28,13 +29,37 @@ Page({
     if (savedBudget && savedBudget.totalBudget) {
       this.setData({ totalBudget: savedBudget.totalBudget });
       if (savedBudget.stageBudgets) {
-        // Fill in saved budgets
+        // 兼容新旧两种 keying：
+        //   新格式：stageBudgets[stage_id][sub_stage_id] = number
+        //   旧格式：stageBudgets[stage_name][sub_stage_name] = number（含历史阶段名）
+        // 优先按 id 匹配；id 匹配失败时按 name + LEGACY_STAGE_NAME_TO_ID 兜底
+        var stageBudgets = savedBudget.stageBudgets || {};
+        var legacyMap = stagesData.LEGACY_STAGE_NAME_TO_ID || {};
+
         stageGroups.forEach(function (group) {
-          var stageBudgets = savedBudget.stageBudgets[group.name];
-          if (stageBudgets) {
+          // 1) 优先按 stage_id 直接命中
+          var subBudgets = stageBudgets[group.id];
+          // 2) id 未命中时按 name 兜底（包括历史名：通过 LEGACY_STAGE_NAME_TO_ID 反向匹配）
+          if (!subBudgets) {
+            // 直接按当前 name 命中（旧格式 keying 用了当前名）
+            if (stageBudgets[group.name]) {
+              subBudgets = stageBudgets[group.name];
+            } else {
+              // 反查历史名映射表，找映射到当前 stage_id 的旧名
+              Object.keys(legacyMap).forEach(function (legacyName) {
+                if (legacyMap[legacyName] === group.id && stageBudgets[legacyName] && !subBudgets) {
+                  subBudgets = stageBudgets[legacyName];
+                }
+              });
+            }
+          }
+          if (subBudgets) {
             group.subStages.forEach(function (sub) {
-              if (stageBudgets[sub.name] !== undefined) {
-                sub.budget = stageBudgets[sub.name];
+              // 优先按 sub_stage_id 命中，fallback 按 sub_stage name
+              if (subBudgets[sub.id] !== undefined) {
+                sub.budget = subBudgets[sub.id];
+              } else if (subBudgets[sub.name] !== undefined) {
+                sub.budget = subBudgets[sub.name];
               }
             });
           }

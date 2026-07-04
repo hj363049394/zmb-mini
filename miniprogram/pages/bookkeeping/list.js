@@ -4,15 +4,28 @@ Page({
   data: {
     records: [],
     allRecords: [],
+    filterStageId: '',
     filterStage: '',
+    filterSubStageId: '',
     filterCategory: '',
     stageOptions: [],
     loading: true
   },
 
   onLoad: function (options) {
-    this._filterStage = options ? (decodeURIComponent(options.stage || '')) : '';
-    this._filterCategory = options ? (decodeURIComponent(options.category || '')) : '';
+    // 优先读 stage_id，缺失 fallback 到 stage 名并通过 resolveStageIdByName 反查
+    var stageId = options ? (decodeURIComponent(options.stage_id || '')) : '';
+    var stageName = options ? (decodeURIComponent(options.stage || '')) : '';
+    var subStageId = options ? (decodeURIComponent(options.sub_stage_id || '')) : '';
+    var categoryName = options ? (decodeURIComponent(options.category || '')) : '';
+    if (!stageId && stageName && stageName !== '其他') {
+      var type = wx.getStorageSync('decoration_type') || 'rough';
+      stageId = stagesData.resolveStageIdByName(stageName, type) || '';
+    }
+    this._filterStageId = stageId;
+    this._filterStage = stageName;
+    this._filterSubStageId = subStageId;
+    this._filterCategory = categoryName;
     this.loadRecords();
   },
 
@@ -30,11 +43,11 @@ Page({
     var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
     var self = this;
 
-    // Build stage filter options
+    // Build stage filter options — value 改为 stage_id
     var stages = stagesData.getStages(typePrefix);
     var stageOptions = [{ name: '全部', value: '' }];
     stages.forEach(function (s) {
-      stageOptions.push({ name: s.name, value: s.name });
+      stageOptions.push({ name: s.name, value: s.id });
     });
 
     // Load local records first
@@ -55,34 +68,66 @@ Page({
   },
 
   applyFilter: function (records, stageOptions) {
-    var filterStage = this._filterStage || '';
-    var filterCategory = this._filterCategory || '';
+    var filterStageId = this._filterStageId || '';
+    var filterStageName = this._filterStage || '';
+    var filterSubStageId = this._filterSubStageId || '';
+    var filterCategoryName = this._filterCategory || '';
+    var type = wx.getStorageSync('decoration_type') || 'rough';
     var filtered = records;
 
-    if (filterStage) {
+    if (filterStageId) {
       filtered = filtered.filter(function (r) {
-        return (r.stage || '其他') === filterStage;
+        var rStageId = r.stage_id || '';
+        if (rStageId) {
+          return rStageId === filterStageId;
+        }
+        if (r.stage && r.stage !== '其他') {
+          return stagesData.resolveStageIdByName(r.stage, type) === filterStageId;
+        }
+        return false;
       });
     }
-    if (filterCategory) {
+    if (filterSubStageId) {
       filtered = filtered.filter(function (r) {
-        return (r.category || '其他') === filterCategory;
+        var rSubId = r.sub_stage_id || '';
+        if (rSubId) {
+          return rSubId === filterSubStageId;
+        }
+        if (filterCategoryName && r.category) {
+          return r.category === filterCategoryName;
+        }
+        return false;
       });
     }
 
     this.setData({
       records: filtered,
       allRecords: records,
-      filterStage: filterStage,
-      filterCategory: filterCategory,
+      filterStageId: filterStageId,
+      filterStage: filterStageName,
+      filterSubStageId: filterSubStageId,
+      filterCategory: filterCategoryName,
       stageOptions: stageOptions || this.data.stageOptions,
       loading: false
     });
   },
 
   onStageFilter: function (e) {
-    var stage = e.currentTarget.dataset.stage;
-    this._filterStage = stage;
+    var stageId = e.currentTarget.dataset.stage;
+    var stageName = '';
+    if (stageId) {
+      var type = wx.getStorageSync('decoration_type') || 'rough';
+      var stages = stagesData.getStages(type);
+      for (var i = 0; i < stages.length; i++) {
+        if (stages[i].id === stageId) {
+          stageName = stages[i].name;
+          break;
+        }
+      }
+    }
+    this._filterStageId = stageId;
+    this._filterStage = stageName;
+    this._filterSubStageId = '';
     this._filterCategory = '';
     this.applyFilter(this.data.allRecords);
   },

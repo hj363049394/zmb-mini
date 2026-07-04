@@ -86,15 +86,16 @@ Page({
   },
 
   onLoad: function() {
-    // 根据装修类型动态获取阶段配置
+    // 根据装修类型动态获取阶段配置（含 id，用于按 stage_id 过滤）
     var decorationType = wx.getStorageSync('decoration_type') || 'rough';
     var stages = stagesData.getStages(decorationType);
     var stageList = stages.map(function(stage) {
       return {
+        id: stage.id,
         name: stage.name,
         icon: stage.icon,
         subStages: stage.sub_stages.map(function(sub) {
-          return { name: sub.name, icon: sub.icon };
+          return { id: sub.id, name: sub.name, icon: sub.icon };
         })
       };
     });
@@ -108,29 +109,52 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 3 });
     }
-    // 检查是否有跨页传递的筛选条件（来自子阶段详情页）
+    // 检查是否有跨页传递的筛选条件（来自子阶段详情页，优先按 stage_id 匹配，缺失走 stage 名）
     var app = getApp();
     var filter = app.globalData.tucaoFilter;
-    if (filter && filter.stage) {
+    if (filter) {
       // 清空，避免下次进入重复应用
       app.globalData.tucaoFilter = null;
-      // 查找阶段索引
+      var decorationType = wx.getStorageSync('decoration_type') || 'rough';
+      var stageId = filter.stage_id || '';
+      var stageName = filter.stage || '';
+      var subStageId = filter.sub_stage_id || '';
+      var subStageName = filter.subStage || '';
+      // 缺失 stage_id 时通过 stage 名反查（含历史名映射）
+      if (!stageId && stageName) {
+        stageId = stagesData.resolveStageIdByName(stageName, decorationType) || '';
+      }
+      // 查找阶段索引（优先按 id，fallback 按 name）
       var stageIdx = -1;
       var subStages = [];
       for (var i = 0; i < this.data.stages.length; i++) {
-        if (this.data.stages[i].name === filter.stage) {
+        if (stageId && this.data.stages[i].id === stageId) {
+          stageIdx = i;
+          subStages = this.data.stages[i].subStages;
+          break;
+        }
+        if (!stageId && stageName && this.data.stages[i].name === stageName) {
           stageIdx = i;
           subStages = this.data.stages[i].subStages;
           break;
         }
       }
       if (stageIdx >= 0) {
+        // 缺失 sub_stage_name 时通过 sub_stage_id 在该阶段子阶段中反查
+        if (subStageId && !subStageName) {
+          for (var j = 0; j < subStages.length; j++) {
+            if (subStages[j].id === subStageId) {
+              subStageName = subStages[j].name;
+              break;
+            }
+          }
+        }
         // 确保切到装修吐槽Tab
         this.setData({
           activeTab: 'renovation',
           currentStageIndex: stageIdx,
           subStages: subStages,
-          currentSubStage: filter.subStage || '',
+          currentSubStage: subStageName || '',
           currentTag: '',  // 坑类型标签选全部
           posts: [],
           page: 0,
@@ -243,26 +267,56 @@ Page({
     // 构建查询条件
     var conditions = [{ status: 'normal' }]
 
-    // 阶段筛选（需兼容旧数据：旧数据stage存的是子阶段名）
+    // 阶段筛选（双写过渡：新数据按 stage_id 匹配；旧数据按 stage 名匹配，含历史名映射兼容）
     if (that.data.currentStageIndex >= 0) {
-      var stageName = that.data.stages[that.data.currentStageIndex].name;
-      // 获取该阶段下所有子阶段名，用于兼容旧数据
-      var subStageNames = that.data.stages[that.data.currentStageIndex].subStages.map(function(sub) {
+      var selectedStage = that.data.stages[that.data.currentStageIndex];
+      var stageId = selectedStage.id;
+      var stageName = selectedStage.name;
+      // 收集该阶段所有可能的历史名（包括当前名 + LEGACY_STAGE_NAME_TO_ID 反查）
+      var stageNameVariants = [stageName];
+      var legacyMap = stagesData.LEGACY_STAGE_NAME_TO_ID || {};
+      Object.keys(legacyMap).forEach(function(name) {
+        if (legacyMap[name] === stageId && stageNameVariants.indexOf(name) === -1) {
+          stageNameVariants.push(name);
+        }
+      });
+      // 收集该阶段下所有子阶段名（用于兼容旧数据 stage 存子阶段名的情况）
+      var subStageNames = selectedStage.subStages.map(function(sub) {
         return sub.name;
       });
-      // 新数据按stage匹配，旧数据按stage（存的是子阶段名）匹配
-      conditions.push(_.or([
-        { stage: stageName },
-        { stage: _.in(subStageNames) }
-      ]));
+      // 新数据按 stage_id 匹配；旧数据按 stage 名（含历史名）或子阶段名匹配
+      var orConds = [{ stage_id: stageId }];
+      stageNameVariants.forEach(function(name) {
+        orConds.push({ stage: name });
+      });
+      if (subStageNames.length > 0) {
+        orConds.push({ stage: _.in(subStageNames) });
+      }
+      conditions.push(_.or(orConds));
     }
 
-    // 子阶段筛选
+    // 子阶段筛选（双写：优先按 sub_stage_id，fallback 按 subStage 名兼容旧数据）
     if (that.data.currentSubStage) {
-      conditions.push(_.or([
-        { subStage: that.data.currentSubStage },
-        { stage: that.data.currentSubStage }  // 兼容旧数据
-      ]));
+      var subName = that.data.currentSubStage;
+      // 查找当前选中子阶段的 id
+      var subId = '';
+      if (that.data.currentStageIndex >= 0) {
+        var subs = that.data.stages[that.data.currentStageIndex].subStages;
+        for (var si = 0; si < subs.length; si++) {
+          if (subs[si].name === subName) {
+            subId = subs[si].id;
+            break;
+          }
+        }
+      }
+      var subOrConds = [
+        { subStage: subName },
+        { stage: subName }  // 兼容旧数据：旧数据 stage 字段存的就是子阶段名
+      ];
+      if (subId) {
+        subOrConds.unshift({ sub_stage_id: subId });
+      }
+      conditions.push(_.or(subOrConds));
     }
 
     // 坑类型标签筛选
@@ -355,17 +409,30 @@ Page({
     var tagKey = item.tag || item.category || 'other';
     var tagName = tagNameMap[tagKey] || '其他';
 
-    // 兼容旧数据：如果没有subStage字段但有stage字段（旧stage存的是子阶段名）
+    // 兼容旧数据：subStage和stage
     var subStageName = item.subStage || '';
     var stageName = item.stage || '';
+    var decorationType = wx.getStorageSync('decoration_type') || 'rough';
 
-    // 如果没有subStage但有stage，尝试通过subToStage映射补全
-    if (!subStageName && stageName) {
-      // 旧数据中stage字段存的是子阶段名（如"水电"），需要迁移
-      if (subToStage[stageName]) {
-        subStageName = stageName;
-        stageName = subToStage[stageName];
+    // 优先通过 stage_id 反查当前阶段名（保证重命名后显示最新名）
+    if (item.stage_id) {
+      var resolvedName = stagesData.resolveNameById(item.stage_id, decorationType);
+      if (resolvedName) {
+        stageName = resolvedName;
       }
+    }
+    // 优先通过 sub_stage_id 反查当前子阶段名
+    if (item.sub_stage_id) {
+      var resolvedSubName = stagesData.resolveNameById(item.sub_stage_id, decorationType);
+      if (resolvedSubName) {
+        subStageName = resolvedSubName;
+      }
+    }
+
+    // 如果没有subStage但有stage，尝试通过subToStage映射补全（旧数据 stage 存的是子阶段名）
+    if (!subStageName && stageName && subToStage[stageName]) {
+      subStageName = stageName;
+      stageName = subToStage[stageName];
     }
 
     item.timeAgo = timeAgo

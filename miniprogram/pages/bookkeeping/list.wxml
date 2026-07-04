@@ -2,12 +2,12 @@
   <!-- Stage filter tabs -->
   <scroll-view scroll-x class="filter-scroll">
     <view class="filter-tabs">
-      <view class="filter-tab {{filterStage === item.value ? 'active' : ''}}" wx:for="{{stageOptions}}" wx:key="name" data-stage="{{item.value}}" bindtap="onStageFilter">{{item.name}}</view>
+      <view class="filter-tab {{filterStageId === item.value ? 'active' : ''}}" wx:for="{{stageOptions}}" wx:key="value" data-stage="{{item.value}}" bindtap="onStageFilter">{{item.name}}</view>
     </view>
   </scroll-view>
 
   <!-- Filter indicator -->
-  <view class="filter-indicator" wx:if="{{filterStage}}">
+  <view class="filter-indicator" wx:if="{{filterStageId}}">
     <text class="filter-indicator-text">{{filterStage}}{{filterCategory ? ' / ' + filterCategory : ''}}</text>
     <text class="filter-indicator-count">共{{records.length}}条</text>
   </view>

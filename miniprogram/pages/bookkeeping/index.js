@@ -50,6 +50,7 @@ Page({
     var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
     var records = wx.getStorageSync(typePrefix + '_bookkeepingRecords') || [];
     var needMigrate = false;
+    var stages = stagesData.getStages(typePrefix);
 
     for (var i = 0; i < records.length; i++) {
       if (!records[i].stage) {
@@ -58,6 +59,36 @@ Page({
       }
       if (!records[i].images) {
         records[i].images = [];
+      }
+      // backfill stage_id（按 stage 名反查，含历史名映射）
+      if (!records[i].stage_id && records[i].stage && records[i].stage !== '其他') {
+        var resolvedId = stagesData.resolveStageIdByName(records[i].stage, typePrefix);
+        if (resolvedId) {
+          records[i].stage_id = resolvedId;
+          needMigrate = true;
+        }
+      } else if (records[i].stage_id) {
+        // 旧格式 stage_id（如 stage_1）补全为带 type 前缀的全局 id
+        var normalized = stagesData.normalizeStageId(records[i].stage_id, typePrefix);
+        if (normalized && normalized !== records[i].stage_id) {
+          records[i].stage_id = normalized;
+          needMigrate = true;
+        }
+      }
+      // backfill sub_stage_id by category name within the stage
+      if (!records[i].sub_stage_id && records[i].category && records[i].stage_id) {
+        for (var j = 0; j < stages.length; j++) {
+          if (stages[j].id === records[i].stage_id) {
+            for (var k = 0; k < stages[j].sub_stages.length; k++) {
+              if (stages[j].sub_stages[k].name === records[i].category) {
+                records[i].sub_stage_id = stages[j].sub_stages[k].id;
+                needMigrate = true;
+                break;
+              }
+            }
+            break;
+          }
+        }
       }
     }
 
@@ -179,75 +210,90 @@ Page({
     }
   },
 
-  // Calculate stage statistics
+  // Calculate stage statistics — 按 stage_id 聚合，fallback 到 stage_name + 历史名映射
+  // 这是修复"历史旧阶段名未统计到阶段花费汇总"的核心逻辑
   calcStageStats: function (records) {
     var type = wx.getStorageSync('decoration_type') || 'rough';
     var stages = stagesData.getStages(type);
     var savedBudget = wx.getStorageSync('budgetData');
     var stageBudgets = (savedBudget && savedBudget.stageBudgets) || {};
+    var OTHER_KEY = '_other';
 
-    // Build a reverse mapping: sub-stage name -> stage name
-    var subToStage = {};
-    stages.forEach(function (s) {
-      s.sub_stages.forEach(function (sub) {
-        subToStage[sub.name] = s.name;
-      });
-    });
-
+    // statsMap 按 stage_id keyed
     var statsMap = {};
-    // Initialize all stages
     stages.forEach(function (s) {
-      statsMap[s.name] = { total: 0, subs: {} };
+      statsMap[s.id] = { total: 0, subs: {} };
       s.sub_stages.forEach(function (sub) {
-        statsMap[s.name].subs[sub.name] = 0;
+        statsMap[s.id].subs[sub.id] = { name: sub.name, spent: 0 };
       });
     });
-    // Add "其他" for records that don't match any stage
-    if (!statsMap['其他']) {
-      statsMap['其他'] = { total: 0, subs: {} };
-    }
+    statsMap[OTHER_KEY] = { total: 0, subs: {} };
 
     // Aggregate records
     records.forEach(function (r) {
       var amt = Number(r.amount) || 0;
-      var stage = r.stage || '';
-      var cat = r.category || '';
+      var stageId = r.stage_id || '';
+      var stageName = r.stage || '';
+      var subStageId = r.sub_stage_id || '';
+      var catName = r.category || '';
 
-      // If stage is empty or "其他", try to map category to a known stage
-      if (!stage || stage === '其他') {
-        if (cat && subToStage[cat]) {
-          stage = subToStage[cat];
-        } else {
-          stage = '其他';
-          cat = cat || '其他';
+      // 优先用 stage_id；缺失时 fallback 到 stage_name + 历史名映射
+      if (!stageId) {
+        if (stageName && stageName !== '其他') {
+          stageId = stagesData.resolveStageIdByName(stageName, type) || '';
+        }
+      } else {
+        // 旧格式 stage_id 补全前缀
+        stageId = stagesData.normalizeStageId(stageId, type);
+      }
+      if (!stageId || !statsMap[stageId]) {
+        stageId = OTHER_KEY;
+      }
+
+      // sub_stage_id fallback：按 category 名在所属 stage 中反查
+      if (!subStageId && catName && stageId !== OTHER_KEY) {
+        for (var i = 0; i < stages.length; i++) {
+          if (stages[i].id === stageId) {
+            for (var j = 0; j < stages[i].sub_stages.length; j++) {
+              if (stages[i].sub_stages[j].name === catName) {
+                subStageId = stages[i].sub_stages[j].id;
+                break;
+              }
+            }
+            break;
+          }
         }
       }
+      if (!subStageId) subStageId = '_unknown';
 
-      // If stage is known but category doesn't belong to it, still count it
-      if (!statsMap[stage]) {
-        stage = '其他';
+      statsMap[stageId].total += amt;
+      if (!statsMap[stageId].subs[subStageId]) {
+        statsMap[stageId].subs[subStageId] = { name: catName || '其他', spent: 0 };
       }
-
-      statsMap[stage].total += amt;
-      if (!statsMap[stage].subs[cat]) {
-        statsMap[stage].subs[cat] = 0;
-      }
-      statsMap[stage].subs[cat] += amt;
+      statsMap[stageId].subs[subStageId].spent += amt;
     });
 
     // Build stageStats array - always show all stages
     var stageStats = [];
     stages.forEach(function (s) {
-      var stat = statsMap[s.name];
+      var stat = statsMap[s.id];
       if (!stat) return;
-      var budget = stageBudgets[s.name] || {};
+      // Budget lookup: 优先按 stage_id（新格式），fallback 到 stage_name（旧格式）
+      var budget = stageBudgets[s.id] || stageBudgets[s.name] || {};
       var subItems = [];
       var stageBudget = 0;
       s.sub_stages.forEach(function (sub) {
-        var spent = stat.subs[sub.name] || 0;
-        var subBudget = budget[sub.name] || 0;
+        var spent = (stat.subs[sub.id] && stat.subs[sub.id].spent) || 0;
+        // Budget lookup: 优先按 sub_stage_id（新），fallback 到 sub_stage name（旧）
+        var subBudget = 0;
+        if (budget[sub.id] !== undefined) {
+          subBudget = Number(budget[sub.id]) || 0;
+        } else if (budget[sub.name] !== undefined) {
+          subBudget = Number(budget[sub.name]) || 0;
+        }
         stageBudget += subBudget;
         subItems.push({
+          id: sub.id,
           name: sub.name,
           spent: spent,
           budget: subBudget,
@@ -255,6 +301,7 @@ Page({
         });
       });
       stageStats.push({
+        id: s.id,
         name: s.name,
         icon: s.icon,
         spent: stat.total,
@@ -265,15 +312,16 @@ Page({
     });
 
     // Add "其他" if has data
-    var otherStat = statsMap['其他'];
+    var otherStat = statsMap[OTHER_KEY];
     if (otherStat && otherStat.total > 0) {
       var otherSubs = [];
       for (var k in otherStat.subs) {
-        if (otherStat.subs[k] > 0) {
-          otherSubs.push({ name: k, spent: otherStat.subs[k], budget: 0, diff: otherStat.subs[k] });
+        if (otherStat.subs[k].spent > 0) {
+          otherSubs.push({ id: k, name: otherStat.subs[k].name, spent: otherStat.subs[k].spent, budget: 0, diff: otherStat.subs[k].spent });
         }
       }
       stageStats.push({
+        id: OTHER_KEY,
         name: '其他',
         icon: '📋',
         spent: otherStat.total,
@@ -292,14 +340,17 @@ Page({
   },
 
   onStageStatTap: function (e) {
-    var stage = e.currentTarget.dataset.stage;
-    wx.navigateTo({ url: '/pages/bookkeeping/list?stage=' + encodeURIComponent(stage) });
+    var stageId = e.currentTarget.dataset.stageId;
+    var stageName = e.currentTarget.dataset.stage;
+    wx.navigateTo({ url: '/pages/bookkeeping/list?stage_id=' + encodeURIComponent(stageId || '') + '&stage=' + encodeURIComponent(stageName || '') });
   },
 
   onSubStatTap: function (e) {
-    var stage = e.currentTarget.dataset.stage;
+    var stageId = e.currentTarget.dataset.stageId;
+    var stageName = e.currentTarget.dataset.stage;
+    var subStageId = e.currentTarget.dataset.subStageId;
     var category = e.currentTarget.dataset.category;
-    wx.navigateTo({ url: '/pages/bookkeeping/list?stage=' + encodeURIComponent(stage) + '&category=' + encodeURIComponent(category) });
+    wx.navigateTo({ url: '/pages/bookkeeping/list?stage_id=' + encodeURIComponent(stageId || '') + '&stage=' + encodeURIComponent(stageName || '') + '&sub_stage_id=' + encodeURIComponent(subStageId || '') + '&category=' + encodeURIComponent(category || '') });
   },
 
   onViewAll: function () {
@@ -308,9 +359,9 @@ Page({
 
   // ===== Share Account Book =====
   onShareTap: function () {
-    // Build shareStages from current stageStats
+    // Build shareStages from current stageStats（含 id，便于 wx:key 唯一化）
     var shareStages = this.data.stageStats.map(function (s) {
-      return { name: s.name, spent: s.spent, budget: s.budget, selected: true };
+      return { id: s.id || s.name, name: s.name, spent: s.spent, budget: s.budget, selected: true };
     });
     this.setData({ showSharePopup: true, shareStages: shareStages, shareMode: 'amount', shareShowBudget: true });
   },

@@ -79,21 +79,21 @@
     </view>
   </view>
   <view class="stage-stats-card card">
-    <view class="stage-stat-group" wx:for="{{stageStats}}" wx:key="name">
+    <view class="stage-stat-group" wx:for="{{stageStats}}" wx:key="id">
       <view class="stage-stat-header">
         <view class="stage-stat-left" data-stage="{{item.name}}" bindtap="onStageToggle">
           <text class="stage-stat-arrow {{expandedStage === item.name ? 'expanded' : ''}}">▼</text>
           <text class="stage-stat-icon">{{item.icon}}</text>
           <text class="stage-stat-name">{{item.name}}</text>
         </view>
-        <view class="stage-stat-right" data-stage="{{item.name}}" bindtap="onStageStatTap">
+        <view class="stage-stat-right" data-stage="{{item.name}}" data-stage-id="{{item.id}}" bindtap="onStageStatTap">
           <text class="stage-stat-spent {{item.diff > 0 ? 'over' : 'under'}}">¥{{item.spent}}</text>
           <text class="stage-stat-budget">{{item.budget > 0 ? '预算 ¥' + item.budget : ''}}</text>
         </view>
       </view>
       <!-- Sub-stage details (expanded) -->
       <view class="stage-stat-subs" wx:if="{{expandedStage === item.name && item.subs.length > 0}}">
-        <view class="sub-stat-row" wx:for="{{item.subs}}" wx:for-item="sub" wx:key="name" data-stage="{{item.name}}" data-category="{{sub.name}}" bindtap="onSubStatTap">
+        <view class="sub-stat-row" wx:for="{{item.subs}}" wx:for-item="sub" wx:key="id" data-stage="{{item.name}}" data-stage-id="{{item.id}}" data-category="{{sub.name}}" data-sub-stage-id="{{sub.id}}" bindtap="onSubStatTap">
           <text class="sub-stat-name">{{sub.name}}</text>
           <text class="sub-stat-spent">¥{{sub.spent}}</text>
           <text class="sub-stat-budget">{{sub.budget > 0 ? '预算 ¥' + sub.budget : '-'}}</text>
@@ -134,7 +134,7 @@
       <view class="share-setting-group">
         <view class="share-setting-label">选择阶段</view>
         <view class="share-stage-tags">
-          <view class="share-stage-tag {{item.selected ? 'active' : ''}}" wx:for="{{shareStages}}" wx:key="name" bindtap="onShareStageToggle" data-index="{{index}}">
+          <view class="share-stage-tag {{item.selected ? 'active' : ''}}" wx:for="{{shareStages}}" wx:key="id" bindtap="onShareStageToggle" data-index="{{index}}">
             {{item.name}}
           </view>
         </view>

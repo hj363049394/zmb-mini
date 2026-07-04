@@ -9,13 +9,13 @@
   </view>
 
   <!-- Stage Groups -->
-  <view class="stage-group" wx:for="{{stageGroups}}" wx:key="name">
+  <view class="stage-group" wx:for="{{stageGroups}}" wx:key="id">
     <view class="stage-header">
       <text class="stage-icon">{{item.icon}}</text>
       <text class="stage-name">{{item.name}}</text>
     </view>
     <view class="sub-stage-list">
-      <view class="sub-stage-item" wx:for="{{item.subStages}}" wx:for-item="sub" wx:for-index="subIdx" wx:key="name">
+      <view class="sub-stage-item" wx:for="{{item.subStages}}" wx:for-item="sub" wx:for-index="subIdx" wx:key="id">
         <text class="sub-stage-name">{{sub.name}}</text>
         <view class="sub-stage-input-wrap">
           <text class="sub-stage-prefix">¥</text>

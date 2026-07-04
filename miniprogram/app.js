@@ -1,5 +1,15 @@
+var stageMigration = require('./data/stageMigration.js');
+
 App({
   onLaunch: function () {
+    // stage_id 全局唯一化本地数据迁移（幂等，按 STAGES_VERSION 标记触发）
+    // 云端数据回写由 pullCloudData→applyCloudDataToLocal 内的二次迁移处理
+    try {
+      stageMigration.runLocalMigration();
+    } catch (e) {
+      console.error('[stageMigration] 本地迁移异常', e);
+    }
+
     if (!wx.cloud) {
       console.error("请使用 2.2.3 或以上的基础库以使用云能力");
       this.globalData.openid = "local_dev_user";
@@ -208,6 +218,19 @@ App({
     // 标记已同步
     wx.setStorageSync("_last_cloud_sync", Date.now());
     console.log("云端数据已同步到本地");
+
+    // 云端拉取后重新执行本地迁移（云端可能是旧格式数据）
+    try {
+      // 临时清除版本标记以强制重跑迁移
+      wx.removeStorageSync('stages_migration_version');
+      var migrated = stageMigration.runLocalMigration();
+      if (migrated) {
+        console.log('[stageMigration] 云端数据迁移完成，推送回云端');
+        this.pushAllToCloud();
+      }
+    } catch (e) {
+      console.error('[stageMigration] 云端数据迁移异常', e);
+    }
   },
 
   // 收集本地所有数据并推送到云端

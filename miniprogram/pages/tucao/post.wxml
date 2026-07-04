@@ -5,7 +5,7 @@
     <view class="tag-list">
       <view
         class="stage-tag {{currentStageIndex === index ? 'active' : ''}}"
-        wx:for="{{stages}}" wx:key="name"
+        wx:for="{{stages}}" wx:key="id"
         data-index="{{index}}" bindtap="selectStage"
       >
         {{item.icon}} {{item.name}}
@@ -19,7 +19,7 @@
     <view class="tag-list">
       <view
         class="sub-stage-tag {{selectedSubStage === item.name ? 'active' : ''}}"
-        wx:for="{{subStages}}" wx:key="name"
+        wx:for="{{subStages}}" wx:key="id"
         data-name="{{item.name}}" bindtap="selectSubStage"
       >
         {{item.icon}} {{item.name}}

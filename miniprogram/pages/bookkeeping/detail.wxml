@@ -65,7 +65,7 @@
         <view class="form-label">选择阶段</view>
         <scroll-view scroll-x class="stage-scroll">
           <view class="stage-tabs">
-            <view class="stage-tab {{editStage === item.name ? 'active' : ''}}" wx:for="{{stageList}}" wx:key="name" data-stage="{{item.name}}" bindtap="onEditStageTap">
+            <view class="stage-tab {{editStageId === item.id ? 'active' : ''}}" wx:for="{{stageList}}" wx:key="id" data-stage="{{item.name}}" data-stage-id="{{item.id}}" bindtap="onEditStageTap">
               <text class="stage-tab-icon">{{item.icon}}</text>
               <text class="stage-tab-text">{{item.name}}</text>
             </view>
@@ -76,7 +76,7 @@
       <view class="form-group">
         <view class="form-label">选择子阶段</view>
         <view class="tag-group">
-          <view class="tag-btn {{editCategory === item.name ? 'active' : ''}}" wx:for="{{editSubStages}}" wx:key="name" data-category="{{item.name}}" bindtap="onEditCategoryTap">{{item.name}}</view>
+          <view class="tag-btn {{editSubStageId === item.id ? 'active' : ''}}" wx:for="{{editSubStages}}" wx:key="id" data-category="{{item.name}}" data-sub-stage-id="{{item.id}}" bindtap="onEditCategoryTap">{{item.name}}</view>
         </view>
       </view>
 

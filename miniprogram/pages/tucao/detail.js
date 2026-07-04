@@ -60,6 +60,22 @@ Page({
       // 兼容旧数据：subStage和stage
       var subStageName = post.subStage || '';
       var stageName = post.stage || '';
+      var decorationType = wx.getStorageSync('decoration_type') || 'rough';
+
+      // 优先通过 stage_id 反查当前阶段名（保证重命名后显示最新名）
+      if (post.stage_id) {
+        var resolvedName = stagesData.resolveNameById(post.stage_id, decorationType);
+        if (resolvedName) {
+          stageName = resolvedName;
+        }
+      }
+      // 优先通过 sub_stage_id 反查当前子阶段名
+      if (post.sub_stage_id) {
+        var resolvedSubName = stagesData.resolveNameById(post.sub_stage_id, decorationType);
+        if (resolvedSubName) {
+          subStageName = resolvedSubName;
+        }
+      }
 
       // 旧数据中stage字段存的是子阶段名（如"水电"），需要迁移
       if (!subStageName && stageName && subToStage[stageName]) {

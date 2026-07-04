@@ -1,3 +1,5 @@
+var stagesData = require('../../data/stages.js');
+
 Page({
   data: {
     totalBudget: 0,
@@ -46,29 +48,56 @@ Page({
 
   loadLocalData: function () {
     var budgetData = wx.getStorageSync("budgetData");
-    if (budgetData && budgetData.stageBudgets) {
-      var trades = [];
-      var stageBudgets = budgetData.stageBudgets || {};
-      for (var stage in stageBudgets) {
-        if (stageBudgets.hasOwnProperty(stage)) {
-          var subs = stageBudgets[stage];
-          for (var sub in subs) {
-            if (subs.hasOwnProperty(sub)) {
-              var budget = subs[sub];
-              if (budget > 0) {
-                trades.push({ trade: stage + ' - ' + sub, budget: budget, spent: 0, percentage: 0, status: "green" });
-              }
-            }
+    if (!budgetData || !budgetData.stageBudgets) return;
+
+    var trades = [];
+    var stageBudgets = budgetData.stageBudgets || {};
+    var stageDisplay = budgetData.stageDisplay || null;
+
+    for (var stageKey in stageBudgets) {
+      if (!stageBudgets.hasOwnProperty(stageKey)) continue;
+      var subs = stageBudgets[stageKey];
+
+      // 解析阶段展示名：优先用 stageDisplay，fallback 用 resolveNameById，最后用 key 本身
+      var stageDisplayInfo = stageDisplay && stageDisplay[stageKey];
+      var stageName = '';
+      if (stageDisplayInfo && stageDisplayInfo.name) {
+        stageName = stageDisplayInfo.name;
+      } else {
+        // key 可能是 stage_id（新格式）或 stage_name（旧格式）
+        var resolved = stagesData.resolveNameById(stageKey);
+        stageName = resolved || stageKey;
+      }
+
+      for (var subKey in subs) {
+        if (!subs.hasOwnProperty(subKey)) continue;
+        var budget = subs[subKey];
+        if (budget > 0) {
+          // 解析子阶段展示名：优先用 stageDisplay.subs，fallback 用 resolveNameById，最后用 key 本身
+          var subName = '';
+          if (stageDisplayInfo && stageDisplayInfo.subs && stageDisplayInfo.subs[subKey]) {
+            subName = stageDisplayInfo.subs[subKey];
+          } else {
+            var resolvedSub = stagesData.resolveNameById(subKey);
+            subName = resolvedSub || subKey;
           }
+          trades.push({
+            trade: stageName + ' - ' + subName,
+            budget: budget,
+            spent: 0,
+            percentage: 0,
+            status: "green"
+          });
         }
       }
-      this.setData({
-        totalBudget: budgetData.totalBudget || 0,
-        totalSpent: 0,
-        remaining: budgetData.totalBudget || 0,
-        trades: trades,
-      });
     }
+
+    this.setData({
+      totalBudget: budgetData.totalBudget || 0,
+      totalSpent: 0,
+      remaining: budgetData.totalBudget || 0,
+      trades: trades,
+    });
   },
 
   onAdjustBudget: function () {

@@ -704,17 +704,20 @@ Page({
     wx.navigateTo({ url: url });
   },
 
-  // 跳转吐槽（通过全局变量传递筛选条件）
+  // 跳转吐槽（通过全局变量传递筛选条件，优先传 stage_id+sub_stage_id 全局唯一）
   // tucaoEnabled=false 时显示友好提示，=true 时恢复跳转
   goToTucaoForSub: function() {
     var app = getApp();
     if (app.globalData.tucaoEnabled) {
       var stageName = this.data.stageName || '';
-      var subName = this.data.subStage ? this.data.subStage.name : '';
-      // 自定义子阶段不传 subStage，仅按阶段筛选
+      var subStage = this.data.subStage || {};
+      var subName = this.data.isCustom ? '' : (subStage.name || '');
+      // 同步传 stage_id + sub_stage_id（全局唯一），tucao/index.js 优先按 id 匹配
       app.globalData.tucaoFilter = {
+        stage_id: this.data.stageId || '',
         stage: stageName,
-        subStage: this.data.isCustom ? '' : subName
+        sub_stage_id: this.data.isCustom ? '' : (subStage.id || ''),
+        subStage: subName
       };
       wx.switchTab({ url: '/pages/tucao/index' });
     } else {

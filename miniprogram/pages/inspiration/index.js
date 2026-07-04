@@ -22,7 +22,9 @@ Page({
   },
 
   initStageOptions: function() {
-    var stages = stagesData.stages;
+    // 根据装修类型动态获取阶段配置（按子阶段粒度筛选，含 id 用于双写匹配）
+    var type = wx.getStorageSync('decoration_type') || 'rough';
+    var stages = stagesData.getStages(type);
     var options = [{ id: 'all', name: '全部阶段' }];
     for (var i = 0; i < stages.length; i++) {
       var subs = stages[i].sub_stages;
@@ -86,24 +88,37 @@ Page({
     var items = this.data.inspirations;
     var currentStage = this.data.currentStage;
 
+    // 阶段筛选：按 sub_stage_id 匹配，缺失 fallback 到旧 stage 字段（sub_stage_id 在迁移中未变更，直接比较即可）
     if (currentStage !== 'all') {
       items = items.filter(function(item) {
-        return item.stage === currentStage;
+        var rSubId = item.sub_stage_id || item.stage || '';
+        return rSubId === currentStage;
       });
     }
 
+    // 按子阶段名分组：优先通过 sub_stage_id 反查当前名（保证改名后显示一致），fallback 到旧 stageName
     var groups = {};
+    var groupOrder = [];
     for (var i = 0; i < items.length; i++) {
-      var stageName = items[i].stageName || '未分类';
-      if (!groups[stageName]) {
-        groups[stageName] = [];
+      var subId = items[i].sub_stage_id || items[i].stage || '';
+      var groupName = '';
+      if (subId) {
+        groupName = stagesData.resolveNameById(subId) || '';
       }
-      groups[stageName].push(items[i]);
+      if (!groupName) {
+        groupName = items[i].stageName || '未分类';
+      }
+      if (!groups[groupName]) {
+        groups[groupName] = [];
+        groupOrder.push(groupName);
+      }
+      groups[groupName].push(items[i]);
     }
 
+    // 按首次出现顺序输出分组
     var grouped = [];
-    for (var key in groups) {
-      grouped.push({ name: key, items: groups[key] });
+    for (var k = 0; k < groupOrder.length; k++) {
+      grouped.push({ name: groupOrder[k], items: groups[groupOrder[k]] });
     }
 
     this.setData({ groupedInspirations: grouped });

@@ -35,13 +35,14 @@ Page({
     // 根据装修类型动态获取阶段配置
     var decorationType = wx.getStorageSync('decoration_type') || 'rough';
     var stages = stagesData.getStages(decorationType);
-    // 只保留阶段名称和子阶段名称
+    // 保留阶段名称、id 和子阶段名称、id（id 用于写入 postData，全局唯一化）
     var stageList = stages.map(function(stage) {
       return {
+        id: stage.id,
         name: stage.name,
         icon: stage.icon,
         subStages: stage.sub_stages.map(function(sub) {
-          return { name: sub.name, icon: sub.icon };
+          return { id: sub.id, name: sub.name, icon: sub.icon };
         })
       };
     });
@@ -222,13 +223,25 @@ Page({
         avatarUrl = profileData.data[0].avatarUrl || ''
       }
 
-      // 获取阶段和子阶段名称
-      var stageName = that.data.stages[that.data.currentStageIndex].name
+      // 获取阶段和子阶段名称与 id（双写：stage_id 全局唯一 + stage_name 显示冗余）
+      var selectedStage = that.data.stages[that.data.currentStageIndex]
+      var stageName = selectedStage.name
+      var stageId = selectedStage.id || ''
       var subStageName = that.data.selectedSubStage
+      var subStageId = ''
+      // 通过子阶段名反查 sub_stage_id
+      for (var i = 0; i < selectedStage.subStages.length; i++) {
+        if (selectedStage.subStages[i].name === subStageName) {
+          subStageId = selectedStage.subStages[i].id || ''
+          break
+        }
+      }
 
       var postData = {
-        stage: stageName,           // 一级分类（阶段）
-        subStage: subStageName,     // 二级分类（子阶段）
+        stage: stageName,           // 一级分类（阶段）名称
+        stage_id: stageId,          // 一级分类（阶段）id，全局唯一
+        subStage: subStageName,     // 二级分类（子阶段）名称
+        sub_stage_id: subStageId,   // 二级分类（子阶段）id，全局唯一
         tag: that.data.selectedTag, // 坑类型标签
         content: that.data.content.trim(),
         advice: that.data.advice.trim(),

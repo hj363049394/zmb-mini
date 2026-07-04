@@ -6,8 +6,27 @@
 // V1.10：category 收缩为 next_prepare/custom（what_to_do 历史数据静默保留但不展示在待办模块）
 
 var STORAGE_KEY = 'todos';
+var stagesData = require('./stages.js');
 
 // ============ 本地读写 ============
+
+// 将旧格式 stage_id（如 stage_1）补全为带 type 前缀的全局唯一 id（如 rough_stage_1）
+function normalizeTodoStageIds(list) {
+  var changed = false;
+  if (!list || !list.length) return { list: list, changed: changed };
+  var type = wx.getStorageSync('decoration_type') || 'rough';
+  for (var i = 0; i < list.length; i++) {
+    var t = list[i];
+    if (t.stage_id) {
+      var normalized = stagesData.normalizeStageId(t.stage_id, type);
+      if (normalized && normalized !== t.stage_id) {
+        t.stage_id = normalized;
+        changed = true;
+      }
+    }
+  }
+  return { list: list, changed: changed };
+}
 
 function getLocalTodos() {
   var saved = wx.getStorageSync(STORAGE_KEY);
@@ -71,18 +90,28 @@ function loadTodos(callback) {
           if (!item.id) item.id = item._id;
           return item;
         });
-        list = sortTodos(list);
+        var norm = normalizeTodoStageIds(list);
+        list = norm.list;
         saveLocalTodos(list);
-        callback(list);
+        callback(sortTodos(list));
       } else {
-        callback(sortTodos(getLocalTodos()));
+        var localList = getLocalTodos();
+        var localNorm = normalizeTodoStageIds(localList);
+        if (localNorm.changed) saveLocalTodos(localNorm.list);
+        callback(sortTodos(localNorm.list));
       }
     }).catch(function(err) {
       console.log('云端加载待办失败，使用本地数据', err);
-      callback(sortTodos(getLocalTodos()));
+      var localList = getLocalTodos();
+      var localNorm = normalizeTodoStageIds(localList);
+      if (localNorm.changed) saveLocalTodos(localNorm.list);
+      callback(sortTodos(localNorm.list));
     });
   } else {
-    callback(sortTodos(getLocalTodos()));
+    var localList = getLocalTodos();
+    var localNorm = normalizeTodoStageIds(localList);
+    if (localNorm.changed) saveLocalTodos(localNorm.list);
+    callback(sortTodos(localNorm.list));
   }
 }
 
@@ -301,5 +330,6 @@ module.exports = {
   deleteTodo: deleteTodo,
   generateSystemTodos: generateSystemTodos,
   sortTodos: sortTodos,
-  getLocalTodos: getLocalTodos
+  getLocalTodos: getLocalTodos,
+  normalizeTodoStageIds: normalizeTodoStageIds
 };
