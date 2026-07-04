@@ -271,6 +271,49 @@ module.exports = {
     return '';
   },
 
+  // 规范化记录的显示名：把历史阶段名/子阶段名映射到当前名（用于历史数据显示一致）
+  // 优先用 stage_id/sub_stage_id 反查；缺失时用 stage/category 名通过 resolveStageIdByName 反查
+  // 直接修改 record.stage / record.category 为当前名（不影响过滤/编辑逻辑，因为 resolveStageIdByName 同时支持新名与历史名）
+  normalizeRecordDisplay: function(record, decorationType) {
+    if (!record) return record;
+    var type = decorationType || (wx.getStorageSync('decoration_type') || 'rough');
+    // 阶段显示名
+    var stageId = record.stage_id || '';
+    if (stageId) {
+      stageId = this.normalizeStageId(stageId, type);
+    } else if (record.stage && record.stage !== '其他') {
+      stageId = this.resolveStageIdByName(record.stage, type);
+    }
+    if (stageId) {
+      var currentName = this.resolveNameById(stageId);
+      if (currentName) record.stage = currentName;
+    }
+    // 子阶段显示名
+    var subId = record.sub_stage_id || '';
+    if (!subId && record.category && record.category !== '其他') {
+      // 通过 category 名在所属 stage 的 sub_stages 中反查 sub_stage_id
+      if (stageId) {
+        var stages = this.getStages(type);
+        for (var i = 0; i < stages.length; i++) {
+          if (stages[i].id === stageId) {
+            for (var j = 0; j < stages[i].sub_stages.length; j++) {
+              if (stages[i].sub_stages[j].name === record.category) {
+                subId = stages[i].sub_stages[j].id;
+                break;
+              }
+            }
+            break;
+          }
+        }
+      }
+    }
+    if (subId) {
+      var currentSubName = this.resolveNameById(subId);
+      if (currentSubName) record.category = currentSubName;
+    }
+    return record;
+  },
+
   // ===== 自定义子阶段管理 =====
 
   getCustomSubStages: function(type) {

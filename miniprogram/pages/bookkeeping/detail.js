@@ -67,6 +67,8 @@ Page({
     }
 
     if (record) {
+      // 规范化阶段/子阶段显示名（历史旧名 → 当前名，保证改名后显示一致）
+      stagesData.normalizeRecordDisplay(record);
       // 格式化创建时间
       if (record.created_at) {
         record.created_at_display = this.formatTime(record.created_at);
@@ -90,6 +92,8 @@ Page({
       if (self._isUnloaded) return;
       if (res.code === 0 && res.data) {
         var record = res.data;
+        // 规范化阶段/子阶段显示名（历史旧名 → 当前名，保证改名后显示一致）
+        stagesData.normalizeRecordDisplay(record);
         if (record.created_at) {
           record.created_at_display = self.formatTime(record.created_at);
         }

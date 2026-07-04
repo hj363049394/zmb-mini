@@ -642,6 +642,8 @@ Page({
   // 格式化记录日期显示
   formatRecords: function (records) {
     records.forEach(function (r) {
+      // 规范化阶段/子阶段显示名（历史旧名 → 当前名，保证改名后显示一致）
+      stagesData.normalizeRecordDisplay(r);
       if (r.date) {
         // ISO 格式：2026-06-19T00:00:00.000Z
         if (r.date.indexOf('T') !== -1) {

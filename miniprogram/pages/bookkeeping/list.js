@@ -141,6 +141,8 @@ Page({
 
   formatRecords: function (records) {
     records.forEach(function (r) {
+      // 规范化阶段/子阶段显示名（历史旧名 → 当前名，保证改名后显示一致）
+      stagesData.normalizeRecordDisplay(r);
       if (r.date) {
         if (r.date.indexOf('T') !== -1) {
           var datePart = r.date.split('T')[0];
