@@ -31,11 +31,13 @@ var softFurnishingData = {
       name: '厨房',
       icon: '🍳',
       items: [
-        { id: 'sf_cf_bx', name: '冰箱', priority: 'must', recommend: '风冷无霜，双门400L以上，变频省电，预留尺寸量好再买', reason: '每天必用，直冷需手动除霜很痛苦，容量小不够用' },
+        { id: 'sf_cf_bx', name: '冰箱', priority: 'must', recommend: '风冷无霜，双门400L以上，变频省电，预留尺寸量好再买', reason: '⚠️ 内嵌冰箱需在水电阶段前确定型号尺寸，作为橱柜开槽和插座位置依据｜每天必用，直冷需手动除霜很痛苦，容量小不够用' },
         { id: 'sf_cf_yj', name: '烟机灶具', priority: 'must', recommend: '侧吸式油烟机风量≥18m³/min，灶具大火力4.5kW以上', reason: '中式烹饪油烟大，吸力不够满屋油烟味，灶力不够炒菜出水' },
-        { id: 'sf_cf_xwj', name: '洗碗机', priority: 'recommend', recommend: '嵌入式13套以上，带烘干+消毒，选带软水系统', reason: '解放双手争议最小的小家电，用过回不去，13套能洗锅' },
+        { id: 'sf_cf_xwj', name: '洗碗机', priority: 'recommend', recommend: '嵌入式13套以上，带烘干+消毒，选带软水系统', reason: '⚠️ 嵌入式洗碗机需在水电阶段预留厨下三孔插座+进水+排水，橱柜开槽需按型号预留｜解放双手争议最小的小家电，用过回不去，13套能洗锅' },
+        { id: 'sf_cf_kx', name: '烤箱/蒸箱', priority: 'optional', recommend: '嵌入式蒸烤一体机，容量60L以上，多层烤架，选带预热提示', reason: '⚠️ 内嵌烤箱/蒸箱需在水电阶段预留16A专用回路（功率≥3000W，4平方线），高柜内嵌需在柜内预留插座，蒸箱需接净水管｜烘焙爱好者和有娃家庭推荐，蒸烤一体机省空间' },
+        { id: 'sf_cf_ljc', name: '垃圾处理器', priority: 'optional', recommend: '直流电机，马力≥3/4HP，带过载保护，选无线开关款', reason: '⚠️ 垃圾处理器需在水电阶段在水槽下方预留电源+核对下水口匹配（建议预留开关控制位）｜厨余垃圾不再积攒发臭，但无法处理骨头/纤维类' },
         { id: 'sf_cf_wbl', name: '微波炉', priority: 'optional', recommend: '变频微蒸烤一体，省空间多合一', reason: '热饭刚需，但一体机看烹饪习惯，单独微波炉也够用' },
-        { id: 'sf_cf_jsq', name: '净水器', priority: 'recommend', recommend: 'RO反渗透，带TDS值显示，400G以上大通量', reason: '直饮方便烧水壶都省了，比桶装水更经济更安心' }
+        { id: 'sf_cf_jsq', name: '净水器', priority: 'recommend', recommend: 'RO反渗透，带TDS值显示，400G以上大通量', reason: '⚠️ 厨下净水器需在水槽下方预留进水三通+排水+电源（RO反渗透需电）｜直饮方便烧水壶都省了，比桶装水更经济更安心' }
       ]
     },
     {
@@ -43,7 +45,7 @@ var softFurnishingData = {
       name: '卫浴',
       icon: '🚿',
       items: [
-        { id: 'sf_wy_znmt', name: '智能马桶盖', priority: 'recommend', recommend: '即热式（非储热），带座圈加热+妇洗+暖风烘干', reason: '冬天坐上去就知道值了，即热比储热卫生不用等加热' },
+        { id: 'sf_wy_znmt', name: '智能马桶盖', priority: 'recommend', recommend: '即热式（非储热），带座圈加热+妇洗+暖风烘干', reason: '⚠️ 智能马桶需在水电阶段预留马桶旁三孔防溅插座（距地30-40cm）｜冬天坐上去就知道值了，即热比储热卫生不用等加热' },
         { id: 'sf_wy_yjj', name: '浴巾架', priority: 'must', recommend: '电热毛巾架（南方推荐），不锈钢材质', reason: '南方梅雨季毛巾永远干不了，电热款杀菌烘干防霉' },
         { id: 'sf_wy_jg', name: '镜柜', priority: 'must', recommend: '带除雾+LED灯，内部有插座可放吹风机', reason: '洗澡后镜面不起雾，吹风机收纳在柜内台面整洁' },
         { id: 'sf_wy_lyf', name: '淋浴房/浴帘', priority: 'must', recommend: '钢化玻璃≥8mm带防爆膜，或高品质浴帘+挡水条', reason: '干湿分离是卫生间刚需，不分离整个卫生间永远湿漉漉' }
@@ -54,9 +56,9 @@ var softFurnishingData = {
       name: '大家电',
       icon: '🔌',
       items: [
-        { id: 'sf_dj_kt', name: '空调', priority: 'must', recommend: '变频1.5匹起，新一级能效，卧室选静音款≤18dB', reason: '变频省电安静，定频忽冷忽热，卧室噪音大影响睡眠' },
-        { id: 'sf_dj_xyj', name: '洗衣机', priority: 'must', recommend: '滚筒10kg以上，带烘干功能或洗烘套装', reason: '阳台不晾衣提升颜值，阴雨天不愁没衣穿，10kg能洗被套' },
-        { id: 'sf_dj_rsq', name: '热水器', priority: 'must', recommend: '燃气热水器16L以上，零冷水功能', reason: '洗澡不等热水，16L满足一厨一卫同时用，零冷水更舒适' },
+        { id: 'sf_dj_kt', name: '空调', priority: 'must', recommend: '变频1.5匹起，新一级能效，卧室选静音款≤18dB', reason: '⚠️ 空调需在水电阶段预留专用回路（4平方线）+室内外机电源+冷媒管孔位，中央空调需在吊顶前定位｜变频省电安静，定频忽冷忽热，卧室噪音大影响睡眠' },
+        { id: 'sf_dj_xyj', name: '洗衣机', priority: 'must', recommend: '滚筒10kg以上，带烘干功能或洗烘套装', reason: '⚠️ 洗衣机/烘干机需在水电阶段预留上下水+电源+排水，烘干机需预留排气孔，叠放需承重墙固定｜阳台不晾衣提升颜值，阴雨天不愁没衣穿，10kg能洗被套' },
+        { id: 'sf_dj_rsq', name: '热水器', priority: 'must', recommend: '燃气热水器16L以上，零冷水功能', reason: '⚠️ 燃气热水器需在水电阶段预留燃气管路+冷热水管+电源+排烟孔，即热式电热水器需16A专用回路｜洗澡不等热水，16L满足一厨一卫同时用，零冷水更舒适' },
         { id: 'sf_dj_ds', name: '电视', priority: 'optional', recommend: '65寸4K，MEMC防抖，HDR，选开机无广告款', reason: '有观影需求必备，否则可用投影替代，不常看可省' },
         { id: 'sf_dj_sdr', name: '扫地机器人', priority: 'recommend', recommend: '激光导航+自动集尘+拖地功能，选带自清洁的', reason: '每天自动清扫，养宠家庭刚需，解放双手省下大量时间' }
       ]
