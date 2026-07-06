@@ -131,6 +131,7 @@ async function resetData(openid) {
 
 async function generateReport(openid, event) {
   try {
+    await ensureCollection('inspection_reports');
     const { trade, check_mode, summary, problem_items, items_snapshot } = event;
     const reportData = {
       openid,

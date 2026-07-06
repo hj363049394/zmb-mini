@@ -407,6 +407,22 @@ async function pushAll(openid, data) {
     var doc;
     if (existing.data.length > 0) {
       var existingDoc = existing.data[0];
+
+      // 对 existingDoc 也做字段剥离（清理历史数据，避免 deepMerge 合并后膨胀）
+      // 这很重要：如果 existingDoc 含大量历史 inspirations/workers，deepMerge 合并后会超 1MB
+      if (existingDoc.typeData) {
+        var eTypes = Object.keys(existingDoc.typeData);
+        for (var et = 0; et < eTypes.length; et++) {
+          var etd = existingDoc.typeData[eTypes[et]];
+          if (!etd) continue;
+          for (var ef = 0; ef < fieldsToStripPush.length; ef++) {
+            if (etd[fieldsToStripPush[ef]] !== undefined) {
+              delete etd[fieldsToStripPush[ef]];
+            }
+          }
+        }
+      }
+
       var mergedGlobal = deepMerge(existingDoc.globalData || {}, incomingGlobal);
       var mergedTypeData = deepMerge(existingDoc.typeData || {}, incomingTypeData);
       var mergedBusiness = deepMerge(existingDoc.globalBusinessData || {}, incomingBusiness);
@@ -417,6 +433,44 @@ async function pushAll(openid, data) {
         globalBusinessData: mergedBusiness,
         updated_at: db.serverDate()
       };
+
+      // update 前检查文档大小，避免 413 Payload Too Large
+      var pushStr = JSON.stringify(doc);
+      var pushBytes = Buffer.byteLength(pushStr, 'utf8');
+      console.log('[pushAll] 文档大小: ' + Math.round(pushBytes / 1024) + 'KB, openid:', openid);
+      if (pushBytes > 800 * 1024) {
+        // 文档过大：用 trimLargeArrays 裁剪
+        console.log('[pushAll] 文档过大 ' + Math.round(pushBytes / 1024) + 'KB，裁剪后更新');
+        doc.typeData = (function(d) {
+          var t = Object.keys(d.typeData || {});
+          for (var ti = 0; ti < t.length; ti++) {
+            var td = d.typeData[t[ti]];
+            if (!td) continue;
+            if (td.completedSubs && Array.isArray(td.completedSubs) && td.completedSubs.length > 30) td.completedSubs = td.completedSubs.slice(0, 30);
+            if (td.customSubs && Array.isArray(td.customSubs) && td.customSubs.length > 30) td.customSubs = td.customSubs.slice(0, 30);
+            if (td.budgetData) delete td.budgetData;
+          }
+          return d.typeData;
+        })(doc);
+        var afterPushStr = JSON.stringify(doc);
+        var afterPushBytes = Buffer.byteLength(afterPushStr, 'utf8');
+        if (afterPushBytes > 900 * 1024) {
+          // 裁剪后仍超限：用 set 而非整体覆盖，只更新标量字段
+          console.log('[pushAll] 裁剪后仍 ' + Math.round(afterPushBytes / 1024) + 'KB，仅更新标量字段');
+          var scalarUpdate = {
+            globalData: mergedGlobal,
+            'globalBusinessData': mergedBusiness,
+            updated_at: db.serverDate()
+          };
+          try {
+            await db.collection("user_data").doc(existingDoc._id).update({ data: scalarUpdate });
+            return { code: 0, msg: "同步成功（仅标量，typeData 过大已跳过）" };
+          } catch (scalarErr) {
+            return { code: -1, msg: "同步失败", err: scalarErr.message };
+          }
+        }
+      }
+
       await db.collection("user_data").doc(existingDoc._id).update({ data: doc });
     } else {
       // 新建文档：手动写入 _openid（云函数 admin 身份 add 不自动注入）
