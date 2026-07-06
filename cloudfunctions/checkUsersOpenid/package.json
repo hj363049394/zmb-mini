@@ -1,0 +1,9 @@
+{
+  "name": "checkUsersOpenid",
+  "version": "1.0.0",
+  "description": "临时云函数：统计 users/user_data 集合 _openid 完整性，评估方案F可行性",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
