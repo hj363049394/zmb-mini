@@ -12,14 +12,15 @@ Page({
     activeActionId: '',
     activeInspiration: null,
     // 找回历史灵感图
-    showRecoverEntry: false,
-    orphansCount: 0,
+    showRecoverEntry: true,
     recoverSheetVisible: false,
     recoverLoading: false,
     orphans: [],
     // 认领大图二次确认
     claimConfirmVisible: false,
-    claimConfirmItem: null
+    claimConfirmItem: null,
+    // 悬浮按钮组
+    fabExpanded: false
   },
 
   onLoad: function() {
@@ -33,31 +34,12 @@ Page({
     this.loadInspirations();
   },
 
-  // 仅云端有未被认领的孤儿记录时，才显示"找回历史灵感图"按钮
-  // 查询条件宽松（无 _openid 即算孤儿），不会出现"待认领内容被过滤"问题
-  // 查询失败时默认显示按钮，点击时再展示"没有可找回"，避免漏显
+  // 仅云端用户显示"找回历史灵感图"入口
   updateRecoverEntry: function() {
-    var that = this;
     var app = getApp();
     var openid = app.globalData.openid;
     var cloudUser = openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false;
-    if (!cloudUser) {
-      that.setData({ showRecoverEntry: false, orphansCount: 0 });
-      return;
-    }
-    app.callCloudFunction('inspiration', {
-      action: 'listOrphans',
-      openid: openid
-    }).then(function(res) {
-      if (that._isUnloaded) return;
-      var count = (res && res.code === 200 && res.data) ? res.data.length : 0;
-      that.setData({ orphansCount: count, showRecoverEntry: count > 0 });
-    }).catch(function(err) {
-      if (that._isUnloaded) return;
-      console.log('查询孤儿记录失败', err);
-      // 容错：查询失败默认显示，点击时再看到"没有可找回"
-      that.setData({ orphansCount: 0, showRecoverEntry: true });
-    });
+    this.setData({ showRecoverEntry: !!cloudUser });
   },
 
   onUnload: function () {
@@ -380,13 +362,7 @@ Page({
     }).then(function(res) {
       if (that._isUnloaded) return;
       var list = (res && res.code === 200 && res.data) ? res.data : [];
-      // 同步更新按钮显示状态：弹窗里看到的就是最新数据，归零则隐藏找回按钮
-      that.setData({
-        orphans: list,
-        recoverLoading: false,
-        orphansCount: list.length,
-        showRecoverEntry: list.length > 0
-      });
+      that.setData({ orphans: list, recoverLoading: false });
     }).catch(function(err) {
       if (that._isUnloaded) return;
       console.log('加载孤儿记录失败', err);
@@ -400,12 +376,18 @@ Page({
     this.setData({ recoverSheetVisible: false });
   },
 
-  // 两个独立 FAB 按钮：添加（常驻）/ 找回（仅有孤儿时显示）
+  // 悬浮按钮组
+  toggleFab: function() {
+    this.setData({ fabExpanded: !this.data.fabExpanded });
+  },
+
   onFabAdd: function() {
+    this.setData({ fabExpanded: false });
     this.addInspiration();
   },
 
   onFabRecover: function() {
+    this.setData({ fabExpanded: false });
     this.loadOrphans();
   },
 
@@ -490,12 +472,7 @@ Page({
         var newOrphans = that.data.orphans.filter(function(it) {
           return it._id !== id;
         });
-        // 同步更新 orphansCount 和按钮显示状态：归零后找回按钮自动隐藏
-        that.setData({
-          orphans: newOrphans,
-          orphansCount: newOrphans.length,
-          showRecoverEntry: newOrphans.length > 0
-        });
+        that.setData({ orphans: newOrphans });
       } else {
         wx.showToast({ title: (res && res.message) || '认领失败', icon: 'none' });
         // 回滚 UI

@@ -49,16 +49,20 @@
     <text class="empty-state-text">还没有灵感图，点击右下角按钮添加</text>
   </view>
 
-  <!-- 两个独立悬浮按钮：添加（常驻）/ 找回（仅有孤儿时显示） -->
-  <view class="fab-stack">
-    <view class="fab-btn fab-recover {{showRecoverEntry ? 'show' : ''}}" bindtap="onFabRecover" catchtouchmove="noop">
-      <view class="fab-icon">🔄</view>
-      <view class="fab-label">找回</view>
+  <!-- 悬浮操作按钮组（参考记账 fab） -->
+  <view class="fab-group {{fabExpanded ? 'expanded' : ''}}">
+    <view class="fab-mask {{fabExpanded ? 'show' : ''}}" bindtap="toggleFab" catchtouchmove="noop"></view>
+    <view class="fab-sub-actions {{fabExpanded ? 'show' : ''}}">
+      <view class="fab-sub-item {{showRecoverEntry ? '' : 'hidden'}}" bindtap="onFabRecover">
+        <view class="fab-sub-label">找回历史灵感图</view>
+        <view class="fab-sub-btn recover-btn">🔄</view>
+      </view>
+      <view class="fab-sub-item" bindtap="onFabAdd">
+        <view class="fab-sub-label">添加灵感图</view>
+        <view class="fab-sub-btn add-btn">+</view>
+      </view>
     </view>
-    <view class="fab-btn fab-add" bindtap="onFabAdd" catchtouchmove="noop">
-      <view class="fab-icon">+</view>
-      <view class="fab-label">添加</view>
-    </view>
+    <view class="fab-main" bindtap="toggleFab">+</view>
   </view>
 
   <!-- 找回历史灵感图弹窗 -->
