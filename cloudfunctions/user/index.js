@@ -47,6 +47,7 @@ async function login(openid) {
     if (res.data.length === 0) {
       await db.collection("users").add({
         data: {
+          _openid: openid,  // 修复 Bug：云函数 admin 身份 add 不自动注入 _openid，必须手动写
           nickName: "",
           avatarUrl: "",
           city: "杭州",
@@ -68,6 +69,7 @@ async function login(openid) {
       try {
         await db.collection("users").add({
           data: {
+            _openid: openid,  // 修复 Bug：重试分支同样必须写 _openid
             nickName: "",
             avatarUrl: "",
             city: "杭州",

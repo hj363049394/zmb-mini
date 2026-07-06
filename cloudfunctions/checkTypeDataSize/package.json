@@ -1,0 +1,9 @@
+{
+  "name": "checkTypeDataSize",
+  "version": "1.0.0",
+  "description": "临时云函数：统计 typeDataSize 分布，决策清理策略",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
