@@ -54,9 +54,26 @@ Page({
             item.id = item._id;
             return item;
           });
-          that.setData({ workers: list });
+          // 多端合并：保留本地独有项（未同步到云端的工人）
+          // 修复场景：B端本地新增了工人但还没pushAll，云端list返回只有A端的工人
+          // 直接覆盖会导致B端本地新增的工人从UI消失
+          var localOnlyItems = localList.filter(function(localItem) {
+            if (!localItem._id) return true; // 本地新增未同步
+            for (var i = 0; i < list.length; i++) {
+              if (list[i]._id === localItem._id) return false;
+            }
+            return true; // 本地有_id但云端没有，保留
+          });
+          var mergedList = list.concat(localOnlyItems);
+          // 按 createTime 降序（新添加的在前）
+          mergedList.sort(function(a, b) {
+            var ta = a.createTime || 0;
+            var tb = b.createTime || 0;
+            return tb - ta;
+          });
+          that.setData({ workers: mergedList });
           that.filterWorkers();
-          wx.setStorageSync(typePrefix + '_workers', JSON.stringify(list));
+          wx.setStorageSync(typePrefix + '_workers', JSON.stringify(mergedList));
           // P2-B 修复：云端拉取后回推 user_data，确保跨设备同步链路完整
           // 否则本地新增但未上传 user_data 的工人不会出现在其他设备
           app.pushAllToCloud();

@@ -96,9 +96,12 @@ Page({
     }
     record.stageName = stageName;
     record.images = record.images || [];
-    // 格式化时间
-    record.createTimeText = record.createTime ? this.formatTime(record.createTime) : '';
-    record.updateTimeText = record.updateTime ? this.formatTime(record.updateTime) : '';
+    // 格式化时间（兜底链：createTime → updateTime → created_at → 未知时间）
+    // 修复：历史/孤儿灵感图可能缺失 createTime，显示为空
+    var createTime = record.createTime || record.updateTime || record.created_at;
+    record.createTimeText = createTime ? this.formatTime(createTime) : '未知时间';
+    var updateTime = record.updateTime || record.createTime || record.created_at;
+    record.updateTimeText = updateTime ? this.formatTime(updateTime) : '未知时间';
     this.setData({
       record: record,
       currentImageIndex: 0
