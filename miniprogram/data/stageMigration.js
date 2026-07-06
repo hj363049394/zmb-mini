@@ -10,12 +10,22 @@ var stagesData = require('./stages.js');
 
 // 执行本地数据迁移，返回是否有数据变更
 function runLocalMigration() {
+  // budgetData key 迁移：不受 STAGES_VERSION 限制，每次启动都尝试一次
+  // 历史用户本地存在旧 'budgetData'（无 type 前缀），但新代码读写 '{type}_budgetData'
+  // 不迁移会导致历史预算数据"丢失"（实际仍存于旧 key 但代码读不到）
+  var keyMigrated = false;
+  try {
+    keyMigrated = migrateBudgetDataKey();
+  } catch (e) {
+    console.error('[stageMigration] budgetData key 迁移异常', e);
+  }
+
   var currentVersion = stagesData.STAGES_VERSION;
   var storedVersion = wx.getStorageSync('stages_migration_version') || '';
-  if (storedVersion === currentVersion) return false;
+  if (storedVersion === currentVersion) return keyMigrated;
 
   var types = ['rough', 'second', 'partial', 'luxury'];
-  var changed = false;
+  var changed = keyMigrated;
 
   // 记账记录 / 灵感图 按装修类型隔离存储（type 前缀）
   for (var i = 0; i < types.length; i++) {
@@ -23,7 +33,7 @@ function runLocalMigration() {
     changed = migrateBookkeepingRecords(type) || changed;
     changed = migrateInspirations(type) || changed;
   }
-  // 预算数据全局存储（无 type 前缀），按当前 decoration_type 迁移一次
+  // 预算数据按当前 decoration_type 的 stages 迁移 stage_id 结构
   changed = migrateBudgetData() || changed;
 
   wx.setStorageSync('stages_migration_version', currentVersion);
@@ -31,6 +41,33 @@ function runLocalMigration() {
     console.log('[stageMigration] 本地数据已迁移到 STAGES_VERSION=' + currentVersion);
   }
   return changed;
+}
+
+// 历史数据迁移：将旧 'budgetData'（无 type 前缀）迁移到新 '{type}_budgetData'
+// V1.12 之前：预算数据全局存储在 'budgetData'（无 type 前缀）
+// V1.12 起：预算数据按装修类型隔离存储在 '{type}_budgetData'
+// 此函数确保历史用户升级后预算数据不丢
+function migrateBudgetDataKey() {
+  var oldKey = 'budgetData';
+  var oldBudget = wx.getStorageSync(oldKey);
+  if (!oldBudget) return false;
+
+  var type = wx.getStorageSync('decoration_type') || 'rough';
+  var newKey = type + '_budgetData';
+  var newBudget = wx.getStorageSync(newKey);
+
+  // NEW key 已有数据：OLD key 是孤儿，直接清理（不覆盖 NEW）
+  if (newBudget) {
+    wx.removeStorageSync(oldKey);
+    console.log('[stageMigration] OLD budgetData 已存在 NEW ' + newKey + '，清理孤儿 key');
+    return false;
+  }
+
+  // OLD → NEW 迁移
+  wx.setStorageSync(newKey, oldBudget);
+  wx.removeStorageSync(oldKey);
+  console.log('[stageMigration] budgetData 历史数据已迁移:', oldKey, '→', newKey);
+  return true;
 }
 
 // v4: 二手房阶段重组映射表
@@ -116,12 +153,12 @@ function migrateBookkeepingRecords(type) {
 }
 
 // 迁移预算数据：确保 stageBudgets 按 stage_id keyed，补充 stageDisplay
-// 预算数据全局存储在 'budgetData'（无 type 前缀），按当前 decoration_type 的 stages 进行迁移
+// 预算数据按装修类型隔离存储在 '{type}_budgetData'，按当前 decoration_type 的 stages 进行迁移
 // v4: second 类型支持阶段重组（旧 rough_stage_2 的 sub_cj 预算迁移到 second_stage_2）
 function migrateBudgetData() {
-  var budget = wx.getStorageSync('budgetData');
-  if (!budget || !budget.stageBudgets) return false;
   var type = wx.getStorageSync('decoration_type') || 'rough';
+  var budget = wx.getStorageSync(type + '_budgetData');
+  if (!budget || !budget.stageBudgets) return false;
   var stages = stagesData.getStages(type);
   var legacyMap = stagesData.LEGACY_STAGE_NAME_TO_ID || {};
   var oldBudgets = budget.stageBudgets;
@@ -223,7 +260,7 @@ function migrateBudgetData() {
   if (changed) {
     budget.stageBudgets = newBudgets;
     budget.stageDisplay = newDisplay;
-    wx.setStorageSync('budgetData', budget);
+    wx.setStorageSync(type + '_budgetData', budget);
   }
   return changed;
 }

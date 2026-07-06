@@ -55,9 +55,8 @@ App({
         self.globalData.openid = "local_dev_user";
         self.globalData.isNew = true;
         self.globalData.cloudAvailable = false;
-        if (typeof self.loginCallback === "function") {
-          self.loginCallback({ openid: "local_dev_user", isNew: true });
-        }
+        // 触发所有订阅的回调（支持多页面订阅）
+        self._notifyLoginCallbacks({ openid: "local_dev_user", isNew: true });
       }
     }, 8000);
 
@@ -74,17 +73,14 @@ App({
           console.log("登录成功，openid:", res.result.openid);
           // 登录成功后，从云端拉取数据同步到本地
           self.pullCloudData();
-          if (typeof self.loginCallback === "function") {
-            self.loginCallback(res.result);
-          }
+          // 触发所有订阅的回调（支持多页面订阅）
+          self._notifyLoginCallbacks(res.result);
         } else {
           console.error("登录返回异常:", res.result);
           self.globalData.openid = "local_dev_user";
           self.globalData.isNew = true;
           self.globalData.cloudAvailable = false;
-          if (typeof self.loginCallback === "function") {
-            self.loginCallback({ openid: "local_dev_user", isNew: true });
-          }
+          self._notifyLoginCallbacks({ openid: "local_dev_user", isNew: true });
         }
       },
       fail: function (err) {
@@ -93,11 +89,41 @@ App({
         self.globalData.openid = "local_dev_user";
         self.globalData.isNew = true;
         self.globalData.cloudAvailable = false;
-        if (typeof self.loginCallback === "function") {
-          self.loginCallback({ openid: "local_dev_user", isNew: true });
-        }
+        self._notifyLoginCallbacks({ openid: "local_dev_user", isNew: true });
       },
     });
+  },
+
+  // ========== 登录回调订阅机制（支持多页面订阅） ==========
+  // 旧实现：loginCallback 覆盖式赋值，多页面订阅会相互覆盖
+  // 新实现：loginCallbacks 数组，支持多页面订阅，login 完成后全部触发
+  _notifyLoginCallbacks: function (result) {
+    var callbacks = this.loginCallbacks || [];
+    this.loginCallbacks = []; // 清空，避免重复触发
+    for (var i = 0; i < callbacks.length; i++) {
+      try {
+        if (typeof callbacks[i] === 'function') callbacks[i](result);
+      } catch (e) {
+        console.error('[loginCallback] 回调执行异常', e);
+      }
+    }
+    // 兼容旧代码：单数 loginCallback 也触发一次
+    if (typeof this.loginCallback === 'function' && this._legacyCallbackUsed) {
+      this._legacyCallbackUsed = false;
+      try { this.loginCallback(result); } catch (e) {}
+    }
+  },
+
+  // 订阅 login 完成回调（推荐页面使用此方法）
+  addLoginCallback: function (cb) {
+    if (typeof cb !== 'function') return;
+    // 若 login 已完成，立即触发
+    if (this.globalData.openid) {
+      cb({ openid: this.globalData.openid, isNew: this.globalData.isNew });
+      return;
+    }
+    if (!this.loginCallbacks) this.loginCallbacks = [];
+    this.loginCallbacks.push(cb);
   },
 
   // ========== 全量数据同步 ==========
@@ -109,11 +135,22 @@ App({
 
     var localHasData = !!wx.getStorageSync("decoration_type");
 
-    return self.callCloudFunction("sync", { action: "pullAll" }).then(function (res) {
+    // 关键修复：pull 前先推送本地数据，确保本地最新数据已上行
+    // 避免 pull 覆盖本地未同步的新数据（启动竞态、后台被杀场景）
+    var prePushPromise = Promise.resolve();
+    if (localHasData) {
+      prePushPromise = self.pushAllToCloud().catch(function(err) {
+        console.log('[pullCloudData] 预推送失败，继续 pull', err);
+        return null;
+      });
+    }
+
+    return prePushPromise.then(function() {
+      return self.callCloudFunction("sync", { action: "pullAll" });
+    }).then(function (res) {
       if (res.code !== 0 || !res.data) {
         if (localHasData) {
-          console.log("云端无数据，推送本地数据到云端");
-          self.pushAllToCloud();
+          console.log("云端无数据，本地数据已推送");
         }
         return;
       }
@@ -121,7 +158,7 @@ App({
       var cloudDoc = res.data;
 
       if (localHasData) {
-        console.log("本地和云端都有数据，使用云端数据覆盖本地");
+        console.log("本地和云端都有数据，使用云端数据覆盖本地（本地已预推送）");
       } else {
         console.log("本地无数据，从云端拉取");
       }
@@ -245,12 +282,12 @@ App({
   pushAllToCloud: function () {
     var self = this;
     var openid = self.globalData.openid;
-    if (!openid || openid === "local_dev_user") return;
-    if (self.globalData.cloudAvailable === false) return;
+    if (!openid || openid === "local_dev_user") return Promise.resolve();
+    if (self.globalData.cloudAvailable === false) return Promise.resolve();
 
     var data = self.collectAllLocalData();
 
-    self.callCloudFunction("sync", {
+    return self.callCloudFunction("sync", {
       action: "pushAll",
       data: data
     }).then(function (res) {
@@ -258,8 +295,10 @@ App({
         wx.setStorageSync("_last_cloud_sync", Date.now());
         console.log("全量数据已同步到云端");
       }
+      return res;
     }).catch(function (err) {
       console.log("全量数据同步失败", err);
+      return null;
     });
   },
 

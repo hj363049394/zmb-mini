@@ -162,13 +162,13 @@ Page({
     // login 尚未完成：注册一次性回调
     if (!openid) {
       console.log('[checklist.ensureCloudDataLoaded] 等待 login 完成后再拉取');
-      app.loginCallback = function() {
+      app.addLoginCallback(function() {
         if (that._isUnloaded) return;
         setTimeout(function() {
           if (that._isUnloaded) return;
           that.doPullCloudData();
         }, 800);
-      };
+      });
       return;
     }
     if (openid === 'local_dev_user' || app.globalData.cloudAvailable === false) return;

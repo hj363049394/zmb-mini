@@ -52,9 +52,15 @@ Page({
     var type = this.data.selectedType;
 
     // 只保存装修类型，不设置 currentStageIndex/currentSubIndex/progress_start_date
-    // 不调用 pushAllToCloud：避免把空数据推到云端覆盖原有数据
-    // 云端数据由 app.js 的 pullCloudData 在登录后自动拉取
     wx.setStorageSync('decoration_type', type);
+
+    // 推送新 decoration_type 到云端，确保类型切换跨设备同步
+    // 安全性：sync.pushAll 已使用 deepMerge 合并策略，本地空字段不会覆盖云端已有数据
+    // （避免类型切换被云端旧数据回滚）
+    var app = getApp();
+    if (app && app.pushAllToCloud) {
+      app.pushAllToCloud();
+    }
 
     // 跳转进度首页（新用户进入前期准备阶段，可看到"我已开工，快速设置进度"入口）
     wx.reLaunch({

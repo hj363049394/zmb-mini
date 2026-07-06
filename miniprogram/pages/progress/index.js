@@ -97,14 +97,14 @@ Page({
     // login 尚未完成：注册一次性回调，login 完成后再拉取
     if (!openid) {
       console.log('[ensureCloudDataLoaded] 等待 login 完成后再拉取云端数据');
-      app.loginCallback = function() {
+      app.addLoginCallback(function() {
         if (that._isUnloaded) return;
         // loginCallback 触发时 pullCloudData 已经开始执行，这里延迟 800ms 再兜底拉取
         setTimeout(function() {
           if (that._isUnloaded) return;
           that.doPullCloudData();
         }, 800);
-      };
+      });
       return;
     }
     if (openid === 'local_dev_user' || app.globalData.cloudAvailable === false) return;

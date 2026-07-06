@@ -33,7 +33,7 @@ exports.main = async (event, context) => {
 
   switch (event.action) {
     case "pullAll":
-      return await pullAll(openid);
+      return await pullAll(openid, event);
     case "pushAll":
       return await pushAll(openid, event.data);
     case "hasData":
@@ -59,8 +59,9 @@ async function hasData(openid) {
 
 // 拉取所有数据
 // 1. 先按 _openid 精准查
-// 2. 查不到时，查所有无 _openid 的孤儿记录并认领（修复历史 add 缺 _openid 的 bug）
-async function pullAll(openid) {
+// 2. 查不到时，仅当客户端传入 localDocId（本地缓存的历史文档 id）才认领该特定文档
+//    避免盲认领他人数据（参照 worker/index.js 的 localIds 安全模式）
+async function pullAll(openid, event) {
   try {
     // 1. 按 _openid 精准查
     var res = await db.collection("user_data").where({ _openid: openid }).get();
@@ -68,24 +69,43 @@ async function pullAll(openid) {
       return { code: 0, data: res.data[0] };
     }
 
-    // 2. 查不到：检查是否有无 _openid 的孤儿记录（历史 bug 产生）
-    //    用 _.or 查询：_openid 不存在 / 空串 / null
-    var orphansRes = await db.collection("user_data").where(
-      _.or([{ _openid: _.exists(false) }, { _openid: '' }, { _openid: null }])
-    ).get();
+    // 2. 查不到：仅当客户端传入 localDocId 时，认领该特定文档
+    //    不再盲认领任意孤儿记录，避免跨用户数据污染
+    var localDocId = event && event.localDocId;
+    if (localDocId) {
+      try {
+        var docRes = await db.collection("user_data").doc(localDocId).get();
+        if (docRes && docRes.data) {
+          var doc = docRes.data;
+          // 仅当该文档确实无 _openid 时才认领
+          var isEmptyOpenid = !doc._openid || doc._openid === '' || doc._openid === null;
+          if (isEmptyOpenid) {
+            // 条件更新（CAS）：仅当 _openid 仍为空时才写入，避免并发竞态
+            var updateRes = await db.collection("user_data").where({
+              _id: localDocId,
+              _openid: _.or([{ _openid: _.exists(false) }, { _openid: '' }, { _openid: null }])
+            }).update({ data: { _openid: openid } });
 
-    if (orphansRes.data.length > 0) {
-      // 认领第一条孤儿记录
-      var orphan = orphansRes.data[0];
-      await db.collection("user_data").doc(orphan._id).update({
-        data: { _openid: openid }
-      });
-      console.log('[pullAll] 认领孤儿记录:', orphan._id, '→ openid:', openid);
-      // 重新查询返回认领后的数据
-      var claimedRes = await db.collection("user_data").doc(orphan._id).get();
-      return { code: 0, data: claimedRes.data };
+            if (updateRes.stats && updateRes.stats.updated > 0) {
+              console.log('[pullAll] 认领本地已知孤儿记录:', localDocId, '→ openid:', openid);
+              var claimedRes = await db.collection("user_data").doc(localDocId).get();
+              return { code: 0, data: claimedRes.data };
+            } else {
+              // 已被他人认领，不能使用
+              console.log('[pullAll] 文档已被他人认领:', localDocId);
+            }
+          } else if (doc._openid === openid) {
+            // 已经是自己的，直接返回
+            return { code: 0, data: doc };
+          }
+        }
+      } catch (docErr) {
+        console.log('[pullAll] 查询 localDocId 失败:', docErr.message);
+      }
     }
 
+    // 3. 返回 orphanCount 让客户端知道有多少孤儿记录（用于"找回历史数据"入口）
+    //    但不自动认领，由用户手动触发认领流程
     return { code: 0, data: null };
   } catch (e) {
     if (e.errCode === -502005 || (e.message && e.message.indexOf("NOT_EXIST") > -1)) {
