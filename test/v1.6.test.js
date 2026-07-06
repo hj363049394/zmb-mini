@@ -660,18 +660,25 @@ test('syncProgressToCloud兼容旧调用', function() {
   assert.ok(afterSync.indexOf('pushAllToCloud') >= 0, 'syncProgressToCloud内部调用pushAllToCloud');
 });
 
-test('applyCloudDataToLocal正确处理workers和inspirations的JSON序列化', function() {
+test('applyCloudDataToLocal正确处理workers的JSON序列化（inspirations已剥离）', function() {
   var appCode = require('fs').readFileSync('./miniprogram/app.js', 'utf8');
-  // 写入时需要将数组转为JSON字符串
+  // workers 写入时需要将数组转为JSON字符串
   assert.ok(appCode.indexOf("JSON.stringify(td.workers)") >= 0, 'workers写入时JSON序列化');
-  assert.ok(appCode.indexOf("JSON.stringify(td.inspirations)") >= 0, 'inspirations写入时JSON序列化');
+  // 方案A：inspirations 不通过 user_data 同步，由 inspiration 云函数独立管理（避免文档超 1MB）
+  assert.ok(appCode.indexOf('// if (td.inspirations)') >= 0, 'inspirations应已从applyCloudDataToLocal剥离');
+  assert.strictEqual(appCode.indexOf("JSON.stringify(td.inspirations)"), -1,
+    '不应再序列化 inspirations 到 user_data');
 });
 
-test('collectAllLocalData正确解析workers和inspirations', function() {
+test('collectAllLocalData正确解析workers（inspirations已剥离）', function() {
   var appCode = require('fs').readFileSync('./miniprogram/app.js', 'utf8');
-  // 读取时需要将JSON字符串转为数组
+  // workers 读取时需要将JSON字符串转为数组
   assert.ok(appCode.indexOf("JSON.parse(workers)") >= 0, 'workers读取时JSON解析');
-  assert.ok(appCode.indexOf("JSON.parse(inspirations)") >= 0, 'inspirations读取时JSON解析');
+  // 方案A：inspirations 不通过 user_data 同步，由 inspiration 云函数独立管理
+  assert.ok(appCode.indexOf('// var inspirations = wx.getStorageSync') >= 0,
+    'inspirations应已从collectAllLocalData剥离');
+  assert.strictEqual(appCode.indexOf("JSON.parse(inspirations)"), -1,
+    '不应再从 user_data 解析 inspirations');
 });
 
 test('云函数sync包含集合自动创建逻辑', function() {
