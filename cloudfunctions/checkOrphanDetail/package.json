@@ -1,0 +1,9 @@
+{
+  "name": "checkOrphanDetail",
+  "version": "1.0.0",
+  "description": "临时云函数：细分统计 user_data 孤儿文档分布，决策清理/找回方案",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
