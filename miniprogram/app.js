@@ -1,5 +1,51 @@
 var stageMigration = require('./data/stageMigration.js');
 
+// 方案2 工具函数：数组按 _id/id 去重合并（与 sync 云函数 mergeArrayById 保持一致）
+// 用于 mergeCloudToLocalDeep 中多端数据合并（A 端记账 + B 端记账都保留）
+function mergeArrayById(targetArr, sourceArr) {
+  if (!targetArr || !targetArr.length) return sourceArr || [];
+  if (!sourceArr || !sourceArr.length) return targetArr;
+  var merged = [];
+  var idMap = {};
+  for (var i = 0; i < targetArr.length; i++) {
+    var id = targetArr[i]._id || targetArr[i].id || ('__idx_' + i);
+    merged.push(targetArr[i]);
+    idMap[id] = merged.length - 1;
+  }
+  for (var j = 0; j < sourceArr.length; j++) {
+    var sid = sourceArr[j]._id || sourceArr[j].id;
+    if (sid && idMap[sid] !== undefined) {
+      merged[idMap[sid]] = deepMergeObj(merged[idMap[sid]], sourceArr[j]);
+    } else {
+      merged.push(sourceArr[j]);
+      if (sid) idMap[sid] = merged.length - 1;
+    }
+  }
+  return merged;
+}
+
+// 方案2 工具函数：对象深合并（与 sync 云函数 deepMerge 保持一致）
+// source 优先级高（覆盖 target 同 key），用于 mergeCloudToLocalDeep 中对象类字段合并
+function deepMergeObj(target, source) {
+  if (!source) return target || {};
+  if (!target) return source;
+  var result = {};
+  for (var key in target) {
+    if (target.hasOwnProperty(key)) result[key] = target[key];
+  }
+  for (var key2 in source) {
+    if (!source.hasOwnProperty(key2)) continue;
+    if (Array.isArray(source[key2])) {
+      result[key2] = mergeArrayById(target[key2] || [], source[key2]);
+    } else if (typeof source[key2] === 'object' && source[key2] !== null) {
+      result[key2] = deepMergeObj(target[key2], source[key2]);
+    } else {
+      result[key2] = source[key2];
+    }
+  }
+  return result;
+}
+
 App({
   onLaunch: function () {
     // stage_id 全局唯一化本地数据迁移（幂等，按 STAGES_VERSION 标记触发）
@@ -39,6 +85,9 @@ App({
     // 前台时检查并重试待同步数据（修复 pushAllToCloud 静默失败丢数据问题）
     if (this.globalData.openid && this.globalData.openid !== "local_dev_user") {
       this.retryPendingSync();
+      // 方案1：回前台时主动拉取云端最新数据，让多端变更尽快同步到本地
+      // 避免用户基于旧数据操作导致多端冲突丢数据
+      this.pullCloudData();
     }
   },
 
@@ -286,23 +335,33 @@ App({
   },
 
   // 收集本地所有数据并推送到云端
-  // 失败时写"待同步"标记，下次启动/onShow 自动重试（最多 3 次指数退避）
+  // 方案2：pull-merge-push（彻底解决多端同步冲突）
+  // 流程：1.先 pull 云端最新 → 2.云端合并到本地(标量云端优先/数组合并) → 3.push 合并后的数据
+  // 解决场景：A 端改进度后，B 端未拉取就操作记账，旧 pushAll 会让 B 的旧进度覆盖 A 的新进度
   pushAllToCloud: function () {
     var self = this;
     var openid = self.globalData.openid;
     if (!openid || openid === "local_dev_user") return Promise.resolve();
     if (self.globalData.cloudAvailable === false) return Promise.resolve();
 
-    var data = self.collectAllLocalData();
+    // 第1步：先 pull 云端最新数据
+    return self.callCloudFunction("sync", { action: "pullAll" }).then(function (pullRes) {
+      // 第2步：云端有数据时，合并到本地（云端优先，避免本地旧标量覆盖云端新值）
+      if (pullRes && pullRes.code === 0 && pullRes.data) {
+        self.mergeCloudToLocalDeep(pullRes.data);
+      }
 
-    return self.callCloudFunction("sync", {
-      action: "pushAll",
-      data: data
+      // 第3步：收集合并后的本地数据，push 到云端
+      var data = self.collectAllLocalData();
+      return self.callCloudFunction("sync", {
+        action: "pushAll",
+        data: data
+      });
     }).then(function (res) {
       if (res && res.code === 0) {
         wx.setStorageSync("_last_cloud_sync", Date.now());
         wx.removeStorageSync("_pending_sync");
-        console.log("全量数据已同步到云端");
+        console.log("全量数据已同步到云端（pull-merge-push）");
       } else {
         // 云函数返回非 0：标记待重试
         wx.setStorageSync("_pending_sync", Date.now());
@@ -314,6 +373,144 @@ App({
       wx.setStorageSync("_pending_sync", Date.now());
       return null;
     });
+  },
+
+  // 方案2核心：云端数据合并到本地（多端同步核心逻辑）
+  // 合并策略：
+  //   - 标量：云端优先（A 端的新进度覆盖 B 端的旧进度）
+  //   - 数组：合并（A 端记账 + B 端记账都保留，按 _id 去重）
+  //   - 对象：递归合并
+  // 注意：与 applyCloudDataToLocal 不同，这里不是全量覆盖，而是合并保留本地新增
+  mergeCloudToLocalDeep: function (cloudDoc) {
+    var globalData = cloudDoc.globalData || {};
+    var typeData = cloudDoc.typeData || {};
+    var globalBusinessData = cloudDoc.globalBusinessData || {};
+
+    // ===== 标量：云端优先 =====
+    if (globalData.decoration_type) {
+      // decoration_type 用本地值（用户当前选择的装修类型，不被云端覆盖）
+      // 仅当本地为空时才用云端
+      if (!wx.getStorageSync("decoration_type")) {
+        wx.setStorageSync("decoration_type", globalData.decoration_type);
+      }
+    }
+    // currentStageIndex/currentSubIndex：云端优先（A 端改进度后 B 端应继承）
+    if (globalData.currentStageIndex !== undefined) {
+      wx.setStorageSync("currentStageIndex", globalData.currentStageIndex);
+    }
+    if (globalData.currentSubIndex !== undefined) {
+      wx.setStorageSync("currentSubIndex", globalData.currentSubIndex);
+    }
+    // progress_start_date：云端优先（避免本地空值覆盖云端已设置的开工日期）
+    if (globalData.progress_start_date) {
+      wx.setStorageSync("progress_start_date", globalData.progress_start_date);
+    }
+    // prep_completed_items / sf_completed_items：数组合并（双方勾选项都保留）
+    if (globalData.prep_completed_items) {
+      var localPrep = wx.getStorageSync("prep_completed_items") || [];
+      wx.setStorageSync("prep_completed_items", mergeArrayById(localPrep, globalData.prep_completed_items));
+    }
+    if (globalData.sf_completed_items) {
+      var localSf = wx.getStorageSync("sf_completed_items") || [];
+      wx.setStorageSync("sf_completed_items", mergeArrayById(localSf, globalData.sf_completed_items));
+    }
+    // sf_custom_items：对象合并（递归）
+    if (globalData.sf_custom_items) {
+      var localSfCustom = wx.getStorageSync("sf_custom_items") || {};
+      wx.setStorageSync("sf_custom_items", deepMergeObj(localSfCustom, globalData.sf_custom_items));
+    }
+
+    // ===== 各类型数据 =====
+    var types = ["rough", "second", "partial", "luxury"];
+    for (var i = 0; i < types.length; i++) {
+      var type = types[i];
+      var td = typeData[type];
+      if (!td) continue;
+
+      // 数组类字段：合并（双方数据都保留）
+      if (td.completedSubs) {
+        var localCompleted = wx.getStorageSync(type + "_completedSubs") || [];
+        wx.setStorageSync(type + "_completedSubs", mergeArrayById(localCompleted, td.completedSubs));
+      }
+      if (td.bookkeepingRecords) {
+        var localRecords = wx.getStorageSync(type + "_bookkeepingRecords") || [];
+        wx.setStorageSync(type + "_bookkeepingRecords", mergeArrayById(localRecords, td.bookkeepingRecords));
+      }
+      if (td.workers) {
+        var localWorkers = wx.getStorageSync(type + "_workers");
+        var localWorkersArr = localWorkers;
+        if (typeof localWorkers === "string") {
+          try { localWorkersArr = JSON.parse(localWorkers); } catch (e) { localWorkersArr = []; }
+        }
+        var mergedWorkers = mergeArrayById(localWorkersArr || [], td.workers);
+        wx.setStorageSync(type + "_workers", JSON.stringify(mergedWorkers));
+      }
+      if (td.inspirations) {
+        var localInsp = wx.getStorageSync(type + "_inspirations");
+        var localInspArr = localInsp;
+        if (typeof localInsp === "string") {
+          try { localInspArr = JSON.parse(localInsp); } catch (e) { localInspArr = []; }
+        }
+        var mergedInsp = mergeArrayById(localInspArr || [], td.inspirations);
+        wx.setStorageSync(type + "_inspirations", JSON.stringify(mergedInsp));
+      }
+
+      // 对象类字段：递归合并（双方子键都保留）
+      if (td.subStageStatus) {
+        var localStatus = wx.getStorageSync(type + "_subStageStatus") || {};
+        wx.setStorageSync(type + "_subStageStatus", deepMergeObj(localStatus, td.subStageStatus));
+      }
+      if (td.checkResults) {
+        var localCheck = wx.getStorageSync(type + "_checkResults") || {};
+        wx.setStorageSync(type + "_checkResults", deepMergeObj(localCheck, td.checkResults));
+      }
+      if (td.checklistResults) {
+        var localChecklist = wx.getStorageSync(type + "_checklist_results_") || {};
+        var mergedChecklist = deepMergeObj(localChecklist, td.checklistResults);
+        // 按工种拆分存储
+        var trades = Object.keys(mergedChecklist);
+        for (var j = 0; j < trades.length; j++) {
+          wx.setStorageSync(type + "_checklist_results_" + trades[j], mergedChecklist[trades[j]]);
+        }
+      }
+      if (td.checklistCustom) {
+        var localCustom = wx.getStorageSync(type + "_checklist_custom_") || {};
+        var mergedCustom = deepMergeObj(localCustom, td.checklistCustom);
+        var customTrades = Object.keys(mergedCustom);
+        for (var k = 0; k < customTrades.length; k++) {
+          wx.setStorageSync(type + "_checklist_custom_" + customTrades[k], mergedCustom[customTrades[k]]);
+        }
+      }
+
+      // 标量类字段：云端优先
+      if (td.latestReport) {
+        wx.setStorageSync(type + "_latest_report", td.latestReport);
+      }
+      if (td.bookkeepingSummary) {
+        wx.setStorageSync(type + "_bookkeepingSummary", td.bookkeepingSummary);
+      }
+      if (td.budgetData) {
+        wx.setStorageSync(type + "_budgetData", td.budgetData);
+      }
+
+      // 自定义子阶段：合并（双方都保留）
+      if (td.customSubs) {
+        var localCustomSubs = wx.getStorageSync(type + "_custom_subs") || [];
+        wx.setStorageSync(type + "_custom_subs", mergeArrayById(localCustomSubs, td.customSubs));
+      }
+    }
+
+    // ===== 全局业务数据（跨类型共享）=====
+    if (globalBusinessData.todoCheckStatus) {
+      var localTodoCheck = wx.getStorageSync("todoCheckStatus") || {};
+      wx.setStorageSync("todoCheckStatus", deepMergeObj(localTodoCheck, globalBusinessData.todoCheckStatus));
+    }
+    if (globalBusinessData.almanacFamilyMembers) {
+      var localFamily = wx.getStorageSync("almanac_family_members") || [];
+      wx.setStorageSync("almanac_family_members", mergeArrayById(localFamily, globalBusinessData.almanacFamilyMembers));
+    }
+
+    console.log("云端数据已合并到本地（pull-merge-push）");
   },
 
   // 检查并重试待同步的数据（onLaunch/onShow 调用）
