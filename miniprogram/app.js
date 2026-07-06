@@ -344,14 +344,21 @@ App({
     if (!openid || openid === "local_dev_user") return Promise.resolve();
     if (self.globalData.cloudAvailable === false) return Promise.resolve();
 
-    // 第1步：先 pull 云端最新数据
+    // 方案2：pull-merge-push（彻底解决多端同步冲突）
+    // 第1步：先 pull 云端最新数据（失败时降级为直接 push，保证本地数据能推上去）
     return self.callCloudFunction("sync", { action: "pullAll" }).then(function (pullRes) {
       // 第2步：云端有数据时，合并到本地（云端优先，避免本地旧标量覆盖云端新值）
       if (pullRes && pullRes.code === 0 && pullRes.data) {
         self.mergeCloudToLocalDeep(pullRes.data);
       }
-
-      // 第3步：收集合并后的本地数据，push 到云端
+      return null; // 继续 push
+    }).catch(function (pullErr) {
+      // pullAll 失败（如响应超限）：降级处理，跳过 merge，直接 push
+      // 这样保证本地数据能推到云端，不至于两端各自独立
+      console.log("[pushAllToCloud] pullAll 失败，降级为直接 push", pullErr && pullErr.errMsg ? pullErr.errMsg : pullErr);
+      return null;
+    }).then(function () {
+      // 第3步：收集本地数据，push 到云端
       var data = self.collectAllLocalData();
       return self.callCloudFunction("sync", {
         action: "pushAll",

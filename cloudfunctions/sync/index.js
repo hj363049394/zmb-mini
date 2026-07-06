@@ -142,11 +142,18 @@ async function pullAll(openid, event) {
       .get();
     if (res.data.length > 0) {
       var doc = res.data[0];
-      // 检查文档大小，超 800KB 时裁剪大数组字段（inspirations/workers/bookkeepingRecords）
+      // 检查文档大小，超 500KB 时裁剪大数组字段（inspirations/workers/bookkeepingRecords）
+      // 阈值设为 500KB，留足余量避免云函数响应超 1MB 限制
       var docStr = JSON.stringify(doc);
-      if (docStr.length > 800 * 1024) {
+      if (docStr.length > 500 * 1024) {
         console.log('[pullAll] 文档过大 ' + Math.round(docStr.length / 1024) + 'KB，裁剪大数组字段');
         doc = trimLargeArrays(doc);
+        // 裁剪后再次检查，仍超限则进行二次激进裁剪
+        var afterStr = JSON.stringify(doc);
+        if (afterStr.length > 500 * 1024) {
+          console.log('[pullAll] 裁剪后仍 ' + Math.round(afterStr.length / 1024) + 'KB，二次激进裁剪');
+          doc = trimLargeArraysAggressive(doc);
+        }
       }
       return { code: 0, data: doc };
     }
@@ -217,6 +224,46 @@ function trimLargeArrays(doc) {
       td.workers = td.workers.slice().sort(function (a, b) {
         var ta = a.createTime || 0; var tb = b.createTime || 0; return tb - ta;
       }).slice(0, MAX);
+    }
+    if (td.bookkeepingRecords && Array.isArray(td.bookkeepingRecords) && td.bookkeepingRecords.length > MAX) {
+      td.bookkeepingRecords = td.bookkeepingRecords.slice().sort(function (a, b) {
+        var ta = a.createTime || 0; var tb = b.createTime || 0; return tb - ta;
+      }).slice(0, MAX);
+    }
+  }
+  return doc;
+}
+
+// 二次激进裁剪：保留每个数组的最新 10 条，并移除 images 字段（体积大且可从云存储恢复）
+function trimLargeArraysAggressive(doc) {
+  if (!doc || !doc.typeData) return doc;
+  var types = Object.keys(doc.typeData);
+  var MAX = 10;
+  for (var i = 0; i < types.length; i++) {
+    var td = doc.typeData[types[i]];
+    if (!td) continue;
+    if (td.inspirations && Array.isArray(td.inspirations)) {
+      td.inspirations = td.inspirations.slice().sort(function (a, b) {
+        var ta = a.createTime || 0; var tb = b.createTime || 0; return tb - ta;
+      }).slice(0, MAX).map(function (item) {
+        // 移除 images 字段（体积大，可从云存储恢复）
+        var trimmed = {};
+        for (var k in item) {
+          if (k !== 'images' && k !== 'imageList') trimmed[k] = item[k];
+        }
+        return trimmed;
+      });
+    }
+    if (td.workers && Array.isArray(td.workers)) {
+      td.workers = td.workers.slice().sort(function (a, b) {
+        var ta = a.createTime || 0; var tb = b.createTime || 0; return tb - ta;
+      }).slice(0, MAX).map(function (item) {
+        var trimmed = {};
+        for (var k in item) {
+          if (k !== 'images' && k !== 'imageList') trimmed[k] = item[k];
+        }
+        return trimmed;
+      });
     }
     if (td.bookkeepingRecords && Array.isArray(td.bookkeepingRecords) && td.bookkeepingRecords.length > MAX) {
       td.bookkeepingRecords = td.bookkeepingRecords.slice().sort(function (a, b) {
