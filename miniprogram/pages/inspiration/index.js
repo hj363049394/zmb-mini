@@ -15,7 +15,10 @@ Page({
     showRecoverEntry: true,
     recoverSheetVisible: false,
     recoverLoading: false,
-    orphans: []
+    orphans: [],
+    // 认领大图二次确认
+    claimConfirmVisible: false,
+    claimConfirmItem: null
   },
 
   onLoad: function() {
@@ -371,17 +374,47 @@ Page({
     this.setData({ recoverSheetVisible: false });
   },
 
-  // 认领单条
+  // 点击认领按钮：打开大图二次确认弹窗
   claimOneOrphan: function(e) {
-    var that = this;
     var id = e.currentTarget.dataset.id;
+    var item = null;
+    for (var i = 0; i < this.data.orphans.length; i++) {
+      if (this.data.orphans[i]._id === id) {
+        item = this.data.orphans[i];
+        break;
+      }
+    }
+    if (!item) return;
+    this.setData({
+      claimConfirmVisible: true,
+      claimConfirmItem: item
+    });
+  },
+
+  // 关闭大图二次确认弹窗
+  closeClaimConfirm: function() {
+    this.setData({
+      claimConfirmVisible: false,
+      claimConfirmItem: null
+    });
+  },
+
+  // 确认认领
+  confirmClaimOrphan: function() {
+    var that = this;
+    var item = that.data.claimConfirmItem;
+    if (!item) return;
+    var id = item._id;
     var app = getApp();
     var openid = app.globalData.openid;
 
-    // 先更新 UI 为已认领
-    var orphans = that.data.orphans.map(function(item) {
-      if (item._id === id) item._claimed = true;
-      return item;
+    // 关闭确认弹窗
+    that.setData({ claimConfirmVisible: false, claimConfirmItem: null });
+
+    // UI 先标记为已认领
+    var orphans = that.data.orphans.map(function(it) {
+      if (it._id === id) it._claimed = true;
+      return it;
     });
     that.setData({ orphans: orphans });
 
@@ -419,100 +452,27 @@ Page({
           getApp().pushAllToCloud();
         }
         // 从孤儿列表移除已认领的
-        var newOrphans = that.data.orphans.filter(function(item) {
-          return item._id !== id;
+        var newOrphans = that.data.orphans.filter(function(it) {
+          return it._id !== id;
         });
         that.setData({ orphans: newOrphans });
       } else {
         wx.showToast({ title: (res && res.message) || '认领失败', icon: 'none' });
         // 回滚 UI
-        var rollback = that.data.orphans.map(function(item) {
-          if (item._id === id) item._claimed = false;
-          return item;
+        var rollback = that.data.orphans.map(function(it) {
+          if (it._id === id) it._claimed = false;
+          return it;
         });
         that.setData({ orphans: rollback });
       }
     }).catch(function(err) {
       console.log('认领失败', err);
       wx.showToast({ title: '认领失败', icon: 'none' });
-      var rollback = that.data.orphans.map(function(item) {
-        if (item._id === id) item._claimed = false;
-        return item;
+      var rollback = that.data.orphans.map(function(it) {
+        if (it._id === id) it._claimed = false;
+        return it;
       });
       that.setData({ orphans: rollback });
-    });
-  },
-
-  // 全部认领
-  claimAllOrphans: function() {
-    var that = this;
-    var app = getApp();
-    var openid = app.globalData.openid;
-    var ids = [];
-    for (var i = 0; i < that.data.orphans.length; i++) {
-      if (!that.data.orphans[i]._claimed) ids.push(that.data.orphans[i]._id);
-    }
-    if (ids.length === 0) {
-      wx.showToast({ title: '没有待认领的记录', icon: 'none' });
-      return;
-    }
-    wx.showModal({
-      title: '确认全部认领',
-      content: '将认领 ' + ids.length + ' 条记录，请确认这些都是你上传的灵感图',
-      confirmText: '全部认领',
-      success: function(modalRes) {
-        if (!modalRes.confirm) return;
-        // UI 先标记
-        var orphans = that.data.orphans.map(function(item) {
-          item._claimed = true;
-          return item;
-        });
-        that.setData({ orphans: orphans });
-        app.callCloudFunction('inspiration', {
-          action: 'claimBatch',
-          ids: ids,
-          openid: openid
-        }).then(function(res) {
-          if (res && res.code === 200 && res.data) {
-            var claimedRecords = res.data || [];
-            wx.showToast({ title: '已认领 ' + res.claimCount + ' 条', icon: 'success' });
-            // 直接合并到列表
-            var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
-            var saved = wx.getStorageSync(typePrefix + '_inspirations');
-            var list = [];
-            if (saved) {
-              try { list = JSON.parse(saved); } catch (e) { list = []; }
-            }
-            var existingIds = {};
-            for (var i = 0; i < list.length; i++) {
-              if (list[i]._id) existingIds[list[i]._id] = true;
-            }
-            for (var j = 0; j < claimedRecords.length; j++) {
-              claimedRecords[j].id = claimedRecords[j]._id;
-              if (!existingIds[claimedRecords[j]._id]) {
-                list.push(claimedRecords[j]);
-              }
-            }
-            list.sort(function(a, b) {
-              var ta = a.createTime || 0;
-              var tb = b.createTime || 0;
-              return tb - ta;
-            });
-            wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(list));
-            that.setData({ inspirations: list });
-            that.groupByStage();
-            getApp().pushAllToCloud();
-            setTimeout(function() {
-              that.setData({ recoverSheetVisible: false, showRecoverEntry: false, orphans: [] });
-            }, 800);
-          } else {
-            wx.showToast({ title: '认领失败', icon: 'none' });
-          }
-        }).catch(function(err) {
-          console.log('批量认领失败', err);
-          wx.showToast({ title: '认领失败', icon: 'none' });
-        });
-      }
     });
   },
 

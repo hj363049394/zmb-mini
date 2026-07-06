@@ -96,11 +96,29 @@
       <text>加载中...</text>
     </view>
 
-    <view class="recover-actions" wx:if="{{orphans.length > 0}}">
-      <view class="recover-btn-all" bindtap="claimAllOrphans">全部认领</view>
-      <view class="sheet-cancel" bindtap="closeRecoverSheet">关闭</view>
+    <view class="sheet-cancel" bindtap="closeRecoverSheet">关闭</view>
+  </view>
+
+  <!-- 认领大图二次确认弹窗 -->
+  <view class="action-mask {{claimConfirmVisible ? 'show' : ''}}" bindtap="closeClaimConfirm" catchtouchmove="noop"></view>
+  <view class="action-sheet claim-confirm-sheet {{claimConfirmVisible ? 'show' : ''}}">
+    <view class="sheet-handle"></view>
+    <view class="claim-confirm-title">请仔细确认这是你上传的灵感图</view>
+    <view class="claim-confirm-img-wrap" wx:if="{{claimConfirmItem}}">
+      <image class="claim-confirm-img" src="{{claimConfirmItem.images[0]}}" mode="aspectFit"></image>
     </view>
-    <view class="sheet-cancel" wx:if="{{orphans.length === 0 && !recoverLoading}}" bindtap="closeRecoverSheet">关闭</view>
+    <view class="claim-confirm-meta" wx:if="{{claimConfirmItem}}">
+      <view class="claim-confirm-note">{{claimConfirmItem.note || '未填写备注'}}</view>
+      <view class="claim-confirm-info">
+        <text>{{claimConfirmItem.stageName || '未分类'}}</text>
+        <text wx:if="{{claimConfirmItem.images.length}}">· 共 {{claimConfirmItem.images.length}} 张图</text>
+      </view>
+    </view>
+    <view class="claim-confirm-warning">⚠️ 认领他人灵感图会导致原作者数据丢失，请务必确认</view>
+    <view class="claim-confirm-actions">
+      <view class="claim-confirm-cancel" bindtap="closeClaimConfirm">再看看</view>
+      <view class="claim-confirm-btn" bindtap="confirmClaimOrphan">这是我的，认领</view>
+    </view>
   </view>
 
   <!-- 自定义操作抽屉（替代 wx.showActionSheet） -->
