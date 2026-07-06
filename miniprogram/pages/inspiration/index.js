@@ -12,7 +12,7 @@ Page({
     activeActionId: '',
     activeInspiration: null,
     // 找回历史灵感图
-    showRecoverEntry: false,
+    showRecoverEntry: true,
     recoverSheetVisible: false,
     recoverLoading: false,
     orphans: []
@@ -20,11 +20,21 @@ Page({
 
   onLoad: function() {
     this.initStageOptions();
+    this.updateRecoverEntry();
     this.loadInspirations();
   },
 
   onShow: function() {
+    this.updateRecoverEntry();
     this.loadInspirations();
+  },
+
+  // 仅云端用户显示"找回历史灵感图"入口
+  updateRecoverEntry: function() {
+    var app = getApp();
+    var openid = app.globalData.openid;
+    var cloudUser = openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false;
+    this.setData({ showRecoverEntry: !!cloudUser });
   },
 
   onUnload: function () {
@@ -50,6 +60,9 @@ Page({
     var app = getApp();
     var openid = app.globalData.openid;
     var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+
+    // login 异步完成后再次更新入口显示
+    that.updateRecoverEntry();
 
     // 先立即显示本地数据，避免云端加载期间空白
     that.loadLocalInspirations();
@@ -131,14 +144,6 @@ Page({
           that.groupByStage();
           wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(mergedList));
           getApp().pushAllToCloud();
-
-          // 云端有 openid 但列表为空 → 可能存在孤儿记录丢失，显示找回入口
-          // 仅在云端可用且列表数据较少时提示，避免频繁打扰
-          if (mergedList.length === 0 || (localList.length === 0 && mergedList.length <= 2)) {
-            that.setData({ showRecoverEntry: true });
-          } else {
-            that.setData({ showRecoverEntry: false });
-          }
         }
       }).catch(function(err) {
         if (that._isUnloaded) return;
