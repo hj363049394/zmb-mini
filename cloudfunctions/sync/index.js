@@ -537,8 +537,14 @@ async function pushAll(openid, data) {
         var afterPushStr = JSON.stringify(doc);
         var afterPushBytes = Buffer.byteLength(afterPushStr, 'utf8');
         if (afterPushBytes > 900 * 1024) {
-          // 裁剪后仍超限：用 set 而非整体覆盖，只更新标量字段
-          console.log('[pushAll] 裁剪后仍 ' + Math.round(afterPushBytes / 1024) + 'KB，仅更新标量字段');
+          // 裁剪后仍超限：自动清理 user_data 大字段（瘦身），然后仅更新标量
+          console.log('[pushAll] 裁剪后仍 ' + Math.round(afterPushBytes / 1024) + 'KB，自动清理 user_data');
+          try {
+            await cleanLargeUserData(existingDoc._id, mergedTypeData);
+          } catch (cleanErr) {
+            console.log('[pushAll] cleanLargeUserData 失败:', cleanErr.message);
+          }
+          // 用字段路径更新标量（globalData/globalBusinessData），避免整体覆盖 typeData 超限
           var scalarUpdate = {
             globalData: mergedGlobal,
             'globalBusinessData': mergedBusiness,
@@ -546,7 +552,7 @@ async function pushAll(openid, data) {
           };
           try {
             await db.collection("user_data").doc(existingDoc._id).update({ data: scalarUpdate });
-            return { code: 0, msg: "同步成功（仅标量，typeData 过大已跳过）" };
+            return { code: 0, msg: "同步成功（仅标量，typeData 过大已自动清理）" };
           } catch (scalarErr) {
             return { code: -1, msg: "同步失败", err: scalarErr.message };
           }
