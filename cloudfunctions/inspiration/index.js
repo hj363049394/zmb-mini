@@ -145,13 +145,14 @@ async function claimBatch(event) {
 // 列表：查当前用户记录
 // localIds：客户端本地已知的 _id 列表，用于精准认领自己的孤儿记录（旧 add 未写 _openid）
 // 仅认领 localIds 中且无 _openid 的记录，绝不批量认领所有孤儿（避免认领他人数据）
+// 方案M：list 末尾增加 migrateFromUserData 调用，一次性迁移清理 user_data 里的历史 inspirations
 async function listInspirations(event) {
   var openid = resolveOpenid(event);
   if (!openid) return { code: 401, message: '未获取到用户身份' };
   try {
     await ensureCollection('inspirations');
 
-    // 按客户端提供的本地 _id 列表精准认领孤儿记录
+    // 1. 按客户端提供的本地 _id 列表精准认领孤儿记录（保持不变，不影响认领功能）
     var localIds = event.localIds || [];
     if (localIds.length > 0) {
       for (var i = 0; i < localIds.length; i++) {
@@ -168,14 +169,133 @@ async function listInspirations(event) {
       }
     }
 
-    // 查当前用户的全部记录
+    // 2. 查当前用户的全部记录
     var res = await db.collection('inspirations')
       .where({ _openid: openid })
       .orderBy('createTime', 'desc')
       .get();
-    return { code: 200, data: res.data };
+    var cloudList = res.data;
+
+    // 3. 方案M：从 user_data 迁移历史 inspirations（一次性清理，避免文档膨胀）
+    //    放在认领+查询之后，不影响认领逻辑；迁移失败不影响 list 主流程
+    try {
+      var migratedRecords = await migrateFromUserData(openid, cloudList);
+      if (migratedRecords.length > 0) {
+        cloudList = cloudList.concat(migratedRecords);
+        cloudList.sort(function (a, b) {
+          var ta = a.createTime || 0; var tb = b.createTime || 0; return tb - ta;
+        });
+      }
+    } catch (e) {
+      console.log('[list] 迁移 user_data inspirations 失败:', e.message);
+    }
+
+    return { code: 200, data: cloudList };
   } catch (e) {
     return { code: 500, message: e.message };
+  }
+}
+
+// 方案M：从 user_data 迁移历史 inspirations 到 inspirations 集合（一次性清理）
+// 背景：方案A 将 inspirations 从 user_data 剥离，但历史数据仍留在 user_data.typeData.*.inspirations
+//       （deepMerge 不删除 key），导致文档持续膨胀。本函数在 list 时一次性迁移清理。
+// 触发时机：list 调用时，在 localIds 认领 + 按 _openid 查询之后
+// 逻辑：
+//   1. 查 user_data.typeData.*.inspirations 是否有数据
+//   2. 对每条数据，检查 inspirations 集合是否已有对应 _id 副本
+//   3. 没有副本的，add 到 inspirations 集合（带 _openid，避免孤儿）
+//   4. 全部处理成功后，从 user_data 删除 inspirations 字段（避免文档膨胀）
+// 安全性：迁移失败时不删除 user_data 数据，下次 list 时重试；不影响认领功能
+// 幂等性：迁移后 user_data 里没有 inspirations，下次 list 不再触发
+async function migrateFromUserData(openid, existingCloudList) {
+  try {
+    var userDataRes = await db.collection('user_data').where({ _openid: openid }).limit(1).get();
+    if (!userDataRes.data || userDataRes.data.length === 0) return [];
+    var userDataDoc = userDataRes.data[0];
+    if (!userDataDoc.typeData) return [];
+
+    // 收集 user_data 里所有 inspirations + 记录哪些 type 有 inspirations
+    var types = Object.keys(userDataDoc.typeData);
+    var allInspirations = [];
+    var typesWithInspirations = [];
+    for (var i = 0; i < types.length; i++) {
+      var td = userDataDoc.typeData[types[i]];
+      if (td && td.inspirations && Array.isArray(td.inspirations) && td.inspirations.length > 0) {
+        allInspirations = allInspirations.concat(td.inspirations);
+        typesWithInspirations.push(types[i]);
+      }
+    }
+    if (allInspirations.length === 0) return [];
+
+    // 收集已有云端 _id（避免重复迁移）
+    var existingIds = {};
+    for (var j = 0; j < existingCloudList.length; j++) {
+      if (existingCloudList[j]._id) existingIds[existingCloudList[j]._id] = true;
+    }
+
+    // 迁移没有副本的数据到 inspirations 集合（带 _openid）
+    var migratedRecords = [];
+    var allSuccess = true;
+    for (var k = 0; k < allInspirations.length; k++) {
+      var item = allInspirations[k];
+      // 已有副本（_id 匹配），跳过
+      if (item._id && existingIds[item._id]) continue;
+
+      try {
+        var addRes = await db.collection('inspirations').add({
+          data: {
+            _openid: openid,
+            stage: item.stage || '',
+            stage_id: item.stage_id || '',
+            sub_stage_id: item.sub_stage_id || item.stage || '',
+            stageName: item.stageName || '',
+            images: item.images || [],
+            note: item.note || '',
+            source: item.source || '',
+            createTime: item.createTime || Date.now()
+          }
+        });
+        var newRecord = {
+          _id: addRes._id,
+          _openid: openid,
+          stage: item.stage || '',
+          stage_id: item.stage_id || '',
+          sub_stage_id: item.sub_stage_id || item.stage || '',
+          stageName: item.stageName || '',
+          images: item.images || [],
+          note: item.note || '',
+          source: item.source || '',
+          createTime: item.createTime || Date.now()
+        };
+        migratedRecords.push(newRecord);
+        existingIds[addRes._id] = true;
+      } catch (e) {
+        console.log('[migrate] 迁移单条失败:', e.message);
+        allSuccess = false;
+      }
+    }
+
+    // 全部处理成功后，从 user_data 删除 inspirations 字段（避免文档膨胀）
+    // 注意：即使所有数据都有副本（未迁移），也要删除 user_data 里的 inspirations 字段（清理历史数据）
+    if (allSuccess && typesWithInspirations.length > 0) {
+      try {
+        var updateData = {};
+        for (var t = 0; t < typesWithInspirations.length; t++) {
+          updateData['typeData.' + typesWithInspirations[t] + '.inspirations'] = _.remove();
+        }
+        await db.collection('user_data').doc(userDataDoc._id).update({ data: updateData });
+        console.log('[migrate] 已清理 user_data inspirations, openid:', openid,
+          '迁移条数:', migratedRecords.length,
+          '已有副本跳过:', allInspirations.length - migratedRecords.length);
+      } catch (e) {
+        console.log('[migrate] 清理 user_data 失败:', e.message);
+      }
+    }
+
+    return migratedRecords;
+  } catch (e) {
+    console.log('[migrateFromUserData] 异常:', e.message);
+    return [];
   }
 }
 

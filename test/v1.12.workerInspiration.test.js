@@ -452,6 +452,124 @@ test('user 云函数 login 写入 _openid（方案K 核心）', function () {
     'user 云函数 login 必须写 _openid（避免 users 集合孤儿）');
 });
 
+// ==================== 测试组7: 方案M 一次性迁移清理 + 认领功能不受影响 ====================
+console.log('\n📦 测试组7: 方案M 一次性迁移清理 + 认领功能不受影响');
+
+test('inspiration 云函数包含 migrateFromUserData 函数', function () {
+  var content = fs.readFileSync('./cloudfunctions/inspiration/index.js', 'utf8');
+  assert.ok(content.indexOf('async function migrateFromUserData') > -1,
+    '应包含 migrateFromUserData 函数');
+  assert.ok(content.indexOf('方案M') > -1,
+    '应包含方案M 注释说明');
+});
+
+test('migrateFromUserData 在 list 末尾调用（认领逻辑之后）', function () {
+  var content = fs.readFileSync('./cloudfunctions/inspiration/index.js', 'utf8');
+  var listIdx = content.indexOf('async function listInspirations');
+  assert.ok(listIdx > -1, '包含 listInspirations 函数');
+  var listSection = content.substring(listIdx, listIdx + 2000);
+
+  // 验证调用顺序：localIds 认领 → 按 _openid 查询 → migrateFromUserData
+  var claimIdx = listSection.indexOf('精准认领孤儿记录');
+  var queryIdx = listSection.indexOf("where({ _openid: openid })");
+  var migrateIdx = listSection.indexOf('migrateFromUserData(openid');
+
+  assert.ok(claimIdx > -1, 'list 应包含 localIds 认领逻辑');
+  assert.ok(queryIdx > -1, 'list 应按 _openid 查询');
+  assert.ok(migrateIdx > -1, 'list 应调用 migrateFromUserData');
+  assert.ok(claimIdx < queryIdx, '认领在查询之前');
+  assert.ok(queryIdx < migrateIdx, '查询在迁移之前（迁移不影响认领）');
+});
+
+test('migrateFromUserData 迁移无副本的数据（带 _openid，避免孤儿）', function () {
+  var content = fs.readFileSync('./cloudfunctions/inspiration/index.js', 'utf8');
+  var migrateIdx = content.indexOf('async function migrateFromUserData');
+  var migrateSection = content.substring(migrateIdx, migrateIdx + 3000);
+
+  // 验证：检查已有副本（避免重复迁移）
+  assert.ok(migrateSection.indexOf('existingIds[item._id]') > -1,
+    '应检查已有 _id 副本，避免重复迁移');
+  // 验证：迁移时带 _openid
+  assert.ok(migrateSection.indexOf('_openid: openid') > -1,
+    '迁移时必须带 _openid（避免产生新孤儿）');
+  // 验证：迁移后从 user_data 删除 inspirations 字段
+  assert.ok(migrateSection.indexOf('_.remove()') > -1,
+    '迁移后应从 user_data 删除 inspirations 字段（清理历史数据）');
+});
+
+test('migrateFromUserData 安全性：迁移失败时不删除 user_data 数据', function () {
+  var content = fs.readFileSync('./cloudfunctions/inspiration/index.js', 'utf8');
+  var migrateIdx = content.indexOf('async function migrateFromUserData');
+  var migrateSection = content.substring(migrateIdx, migrateIdx + 3000);
+
+  // 验证：allSuccess 标记，失败时设为 false
+  assert.ok(migrateSection.indexOf('allSuccess = false') > -1,
+    '迁移失败时应标记 allSuccess = false');
+  // 验证：仅当 allSuccess 时才删除 user_data
+  assert.ok(migrateSection.indexOf('if (allSuccess') > -1,
+    '仅当全部成功时才删除 user_data 数据（下次重试）');
+});
+
+test('migrateFromUserData 幂等性：迁移后不再触发', function () {
+  var content = fs.readFileSync('./cloudfunctions/inspiration/index.js', 'utf8');
+  var migrateIdx = content.indexOf('async function migrateFromUserData');
+  var migrateSection = content.substring(migrateIdx, migrateIdx + 3000);
+
+  // 验证：user_data 无 inspirations 时直接返回空数组
+  assert.ok(migrateSection.indexOf('allInspirations.length === 0') > -1,
+    'user_data 无 inspirations 时直接返回（幂等，不重复触发）');
+});
+
+test('认领功能不受方案M影响：listOrphans 保持不变', function () {
+  var content = fs.readFileSync('./cloudfunctions/inspiration/index.js', 'utf8');
+  var orphanIdx = content.indexOf('async function listOrphans');
+  assert.ok(orphanIdx > -1, 'listOrphans 函数仍存在');
+  var orphanSection = content.substring(orphanIdx, orphanIdx + 600);
+  // 验证 listOrphans 仍查无 _openid 的孤儿记录
+  assert.ok(orphanSection.indexOf("_.or([{ _openid: _.exists(false) }, { _openid: '' }, { _openid: null }])") > -1,
+    'listOrphans 仍查无 _openid 的孤儿记录');
+});
+
+test('认领功能不受方案M影响：claimOne/claimBatch 保持不变', function () {
+  var content = fs.readFileSync('./cloudfunctions/inspiration/index.js', 'utf8');
+  // claimOne 仍存在且逻辑不变
+  var claimOneIdx = content.indexOf('async function claimOne');
+  assert.ok(claimOneIdx > -1, 'claimOne 函数仍存在');
+  var claimOneSection = content.substring(claimOneIdx, claimOneIdx + 1000);
+  assert.ok(claimOneSection.indexOf('该记录已被认领') > -1,
+    'claimOne 仍校验"已被认领"');
+  assert.ok(claimOneSection.indexOf('_openid: openid') > -1,
+    'claimOne 仍写 _openid');
+
+  // claimBatch 仍存在
+  var claimBatchIdx = content.indexOf('async function claimBatch');
+  assert.ok(claimBatchIdx > -1, 'claimBatch 函数仍存在');
+});
+
+test('认领功能不受方案M影响：unclaimNonLocal/claimMine 保持不变', function () {
+  var content = fs.readFileSync('./cloudfunctions/inspiration/index.js', 'utf8');
+  assert.ok(content.indexOf('async function unclaimNonLocal') > -1,
+    'unclaimNonLocal 函数仍存在');
+  assert.ok(content.indexOf('async function claimMine') > -1,
+    'claimMine 函数仍存在');
+  // list 中的 localIds 精准认领逻辑保持不变
+  var listIdx = content.indexOf('async function listInspirations');
+  var listSection = content.substring(listIdx, listIdx + 1500);
+  assert.ok(listSection.indexOf('localIds[i]') > -1,
+    'list 仍通过 localIds 精准认领');
+});
+
+test('方案M 迁移的记录带 _openid（不会产生新孤儿）', function () {
+  var content = fs.readFileSync('./cloudfunctions/inspiration/index.js', 'utf8');
+  var migrateIdx = content.indexOf('async function migrateFromUserData');
+  var migrateSection = content.substring(migrateIdx, migrateIdx + 3000);
+  // 迁移 add 时写 _openid
+  var addIdx = migrateSection.indexOf("db.collection('inspirations').add");
+  var addSection = migrateSection.substring(addIdx, addIdx + 400);
+  assert.ok(addSection.indexOf('_openid: openid') > -1,
+    '迁移 add 时必须写 _openid（避免产生新孤儿）');
+});
+
 // ==================== 总结 ====================
 console.log('\n=========================================');
 console.log('📊 测试结果: ' + passed + ' 通过, ' + failed + ' 失败');
