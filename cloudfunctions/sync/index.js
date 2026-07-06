@@ -164,9 +164,12 @@ async function pullAll(openid, event) {
           }
         }
       }
-      // trimLargeArrays 兜底：极端情况下仍可能超限（保留作防护）
+      // trimLargeArrays 兜底：极端情况下仍可能超限
+      // 注意：inspirations/workers/bookkeepingRecords 已在 fieldsToStrip 剥离，
+      //       trimLargeArrays 现在主要裁剪 completedSubs/customSubs 等剩余数组
       var docStr = JSON.stringify(doc);
       var docBytes = Buffer.byteLength(docStr, 'utf8');
+      console.log('[pullAll] 文档大小: ' + Math.round(docBytes / 1024) + 'KB, openid:', openid);
       if (docBytes > 800 * 1024) {
         console.log('[pullAll] 文档过大 ' + Math.round(docBytes / 1024) + 'KB，裁剪大数组字段');
         doc = trimLargeArrays(doc);
@@ -175,6 +178,14 @@ async function pullAll(openid, event) {
         if (afterBytes > 800 * 1024) {
           console.log('[pullAll] 裁剪后仍 ' + Math.round(afterBytes / 1024) + 'KB，二次激进裁剪');
           doc = trimLargeArraysAggressive(doc);
+          var finalStr = JSON.stringify(doc);
+          var finalBytes = Buffer.byteLength(finalStr, 'utf8');
+          if (finalBytes > 900 * 1024) {
+            // 三次裁剪后仍超限：返回 null，客户端使用本地数据
+            // 避免云函数响应超 1MB 导致 -501000 错误
+            console.log('[pullAll] 三次裁剪后仍 ' + Math.round(finalBytes / 1024) + 'KB，返回 null 使用本地数据');
+            return { code: 0, data: null, msg: '文档过大，使用本地数据' };
+          }
         }
       }
       return { code: 0, data: doc };
@@ -228,7 +239,8 @@ async function pullAll(openid, event) {
 }
 
 // 裁剪大数组字段：文档过大时，保留每个数组的最新 30 条，避免云函数响应超 1MB
-// 优先裁剪 inspirations（含图片 fileID 体积大），其次 workers，最后 bookkeepingRecords
+// 注意：inspirations/workers/bookkeepingRecords 已在 fieldsToStrip 剥离，
+//       这里主要裁剪 completedSubs/customSubs 等剩余数组（极端情况下可能超限）
 function trimLargeArrays(doc) {
   if (!doc || !doc.typeData) return doc;
   var types = Object.keys(doc.typeData);
@@ -236,7 +248,7 @@ function trimLargeArrays(doc) {
   for (var i = 0; i < types.length; i++) {
     var td = doc.typeData[types[i]];
     if (!td) continue;
-    // 按 createTime 降序后取前 50 条
+    // 裁剪剩余数组字段（inspirations/workers/bookkeepingRecords 已剥离，这里兜底）
     if (td.inspirations && Array.isArray(td.inspirations) && td.inspirations.length > MAX) {
       td.inspirations = td.inspirations.slice().sort(function (a, b) {
         var ta = a.createTime || 0; var tb = b.createTime || 0; return tb - ta;
@@ -251,6 +263,17 @@ function trimLargeArrays(doc) {
       td.bookkeepingRecords = td.bookkeepingRecords.slice().sort(function (a, b) {
         var ta = a.createTime || 0; var tb = b.createTime || 0; return tb - ta;
       }).slice(0, MAX);
+    }
+    // 裁剪 completedSubs/customSubs（极端情况下可能很多）
+    if (td.completedSubs && Array.isArray(td.completedSubs) && td.completedSubs.length > MAX) {
+      td.completedSubs = td.completedSubs.slice(0, MAX);
+    }
+    if (td.customSubs && Array.isArray(td.customSubs) && td.customSubs.length > MAX) {
+      td.customSubs = td.customSubs.slice(0, MAX);
+    }
+    // 裁剪 budgetData（可能含图片 fileID）
+    if (td.budgetData && typeof td.budgetData === 'object') {
+      delete td.budgetData;
     }
   }
   return doc;
@@ -268,7 +291,6 @@ function trimLargeArraysAggressive(doc) {
       td.inspirations = td.inspirations.slice().sort(function (a, b) {
         var ta = a.createTime || 0; var tb = b.createTime || 0; return tb - ta;
       }).slice(0, MAX).map(function (item) {
-        // 移除 images 字段（体积大，可从云存储恢复）
         var trimmed = {};
         for (var k in item) {
           if (k !== 'images' && k !== 'imageList') trimmed[k] = item[k];
@@ -292,6 +314,15 @@ function trimLargeArraysAggressive(doc) {
         var ta = a.createTime || 0; var tb = b.createTime || 0; return tb - ta;
       }).slice(0, MAX);
     }
+    // 激进裁剪：completedSubs/customSubs 也裁剪到 10 条
+    if (td.completedSubs && Array.isArray(td.completedSubs) && td.completedSubs.length > MAX) {
+      td.completedSubs = td.completedSubs.slice(0, MAX);
+    }
+    if (td.customSubs && Array.isArray(td.customSubs) && td.customSubs.length > MAX) {
+      td.customSubs = td.customSubs.slice(0, MAX);
+    }
+    // budgetData 直接删除（可从预算页面恢复）
+    if (td.budgetData) delete td.budgetData;
   }
   return doc;
 }
