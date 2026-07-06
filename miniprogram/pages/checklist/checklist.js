@@ -207,22 +207,42 @@ Page({
     }
 
     console.log('[checklist.doPullCloudData] 本地无数据，主动从云端拉取');
+    // 1. pullAll 拉取进度等 user_data 字段（checklist 字段已剥离）
+    // 2. listAllChecklistResults 触发方案M迁移 + 拉取独立集合的 checklist 数据
     app.callCloudFunction('sync', { action: 'pullAll' }).then(function(res) {
       if (that._isUnloaded) return;
       if (res && res.code === 0 && res.data) {
-        var cloudDoc = res.data;
-        app.applyCloudDataToLocal(cloudDoc);
-        // 重新计算 isPrepStage 并刷新页面
-        var newStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
-        var isPrepStage = that._isPrepStageFromStatus(newStatus);
-        that.setData({ isPrepStage: isPrepStage, _lastDecorationType: decorationType });
-        if (!isPrepStage) {
-          that.initTradesAndStates(that.data.currentTrade);
-          that.loadChecklist();
-          that.restoreResults();
-        }
-        console.log('[checklist.doPullCloudData] 云端数据已加载，重新渲染');
+        app.applyCloudDataToLocal(res.data);
       }
+      // 拉取独立集合的 checklist 数据（同时触发方案M迁移）
+      return app.callCloudFunction('checklist', {
+        type: 'listAllChecklistResults',
+        openid: app.globalData.openid
+      });
+    }).then(function(res2) {
+      if (that._isUnloaded) return;
+      if (res2 && res2.code === 0 && res2.data && res2.data.length > 0) {
+        // 写回本地缓存
+        var decorationType2 = wx.getStorageSync('decoration_type') || 'rough';
+        for (var i = 0; i < res2.data.length; i++) {
+          var item = res2.data[i];
+          wx.setStorageSync(decorationType2 + '_checklist_results_' + item.trade, JSON.stringify({
+            results: item.results || {},
+            problemPhotos: item.problemPhotos || {},
+            problemRemarks: item.problemRemarks || {}
+          }));
+        }
+      }
+      // 重新计算 isPrepStage 并刷新页面
+      var newStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
+      var isPrepStage = that._isPrepStageFromStatus(newStatus);
+      that.setData({ isPrepStage: isPrepStage, _lastDecorationType: decorationType });
+      if (!isPrepStage) {
+        that.initTradesAndStates(that.data.currentTrade);
+        that.loadChecklist();
+        that.restoreResults();
+      }
+      console.log('[checklist.doPullCloudData] 云端数据已加载，重新渲染');
     }).catch(function(err) {
       console.log('[checklist.doPullCloudData] 拉取失败', err);
     });

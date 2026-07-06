@@ -244,6 +244,7 @@ async function getChecklistResults(event) {
 async function listAllChecklistResults(event) {
   var openid = resolveOpenid(event);
   if (!openid) return { code: -1, msg: '未获取到用户身份' };
+  await migrateFromUserData(openid);
   try {
     await ensureCollection('checklist_results');
     var res = await db.collection('checklist_results')
@@ -336,6 +337,7 @@ async function getChecklistCustom(event) {
 async function listAllChecklistCustom(event) {
   var openid = resolveOpenid(event);
   if (!openid) return { code: -1, msg: '未获取到用户身份' };
+  await migrateFromUserData(openid);
   try {
     await ensureCollection('checklist_custom');
     var res = await db.collection('checklist_custom')
@@ -434,6 +436,7 @@ async function getLatestReport(event) {
 async function listAllLatestReport(event) {
   var openid = resolveOpenid(event);
   if (!openid) return { code: -1, msg: '未获取到用户身份' };
+  await migrateFromUserData(openid);
   try {
     await ensureCollection('latest_reports');
     var res = await db.collection('latest_reports')
@@ -523,6 +526,7 @@ async function getCheckResults(event) {
 async function listAllCheckResults(event) {
   var openid = resolveOpenid(event);
   if (!openid) return { code: -1, msg: '未获取到用户身份' };
+  await migrateFromUserData(openid);
   try {
     await ensureCollection('check_results');
     var res = await db.collection('check_results')
@@ -541,5 +545,269 @@ async function listAllCheckResults(event) {
   } catch (e) {
     if (e.errCode === -502005) return { code: 0, data: [] };
     return { code: -1, msg: '获取失败', err: e };
+  }
+}
+
+// ============ 一次性迁移：从 user_data 历史字段迁移到独立集合 ============
+// 背景：checklist 4 类数据（checklistResults/checklistCustom/latestReport/checkResults）
+//       历史上存在 user_data.typeData.{type} 里，方案扩展后剥离到独立集合。
+//       但 sync pullAll/pushAll 会剥离 user_data 里的这些字段，独立集合若无数据则丢失。
+//       本函数在 listAll 时一次性迁移清理，避免数据丢失。
+// 触发时机：4 个 listAll 函数开头（迁移后再 list）
+// 逻辑：
+//   1. 查 user_data.typeData.* 是否有 4 类历史字段
+//   2. 对每条数据，检查独立集合是否已有 (type+trade) 或 (type) 副本
+//   3. 没有副本的，add 到对应集合（带 openid）
+//   4. 全部成功后，从 user_data 删除这些字段（用 _.remove()）
+// 安全性：迁移失败时不删除 user_data 数据，下次 listAll 时重试
+// 幂等性：迁移后 user_data 里没有这些字段，下次 listAll 不再触发
+async function migrateFromUserData(openid) {
+  try {
+    var userDataRes = await db.collection('user_data').where({ _openid: openid }).limit(1).get();
+    if (!userDataRes.data || userDataRes.data.length === 0) return;
+    var userDataDoc = userDataRes.data[0];
+    if (!userDataDoc.typeData) return;
+
+    var types = Object.keys(userDataDoc.typeData);
+    var typesWithChecklistResults = [];
+    var typesWithChecklistCustom = [];
+    var typesWithLatestReport = [];
+    var typesWithCheckResults = [];
+
+    // 收集 user_data 里含历史字段的 type
+    for (var i = 0; i < types.length; i++) {
+      var td = userDataDoc.typeData[types[i]];
+      if (!td) continue;
+      if (td.checklistResults && typeof td.checklistResults === 'object' && Object.keys(td.checklistResults).length > 0) {
+        typesWithChecklistResults.push(types[i]);
+      }
+      if (td.checklistCustom && typeof td.checklistCustom === 'object' && Object.keys(td.checklistCustom).length > 0) {
+        typesWithChecklistCustom.push(types[i]);
+      }
+      if (td.latestReport && typeof td.latestReport === 'object') {
+        typesWithLatestReport.push(types[i]);
+      }
+      if (td.checkResults && typeof td.checkResults === 'object' && Object.keys(td.checkResults).length > 0) {
+        typesWithCheckResults.push(types[i]);
+      }
+    }
+
+    if (typesWithChecklistResults.length === 0 && typesWithChecklistCustom.length === 0
+      && typesWithLatestReport.length === 0 && typesWithCheckResults.length === 0) {
+      return;
+    }
+
+    var allSuccess = true;
+    var migratedCount = 0;
+    var skippedCount = 0;
+
+    // 1. 迁移 checklistResults（按 trade 分组 → checklist_results 集合，三元组 type+trade）
+    if (typesWithChecklistResults.length > 0) {
+      await ensureCollection('checklist_results');
+      var existingResultsRes = await db.collection('checklist_results').where({ openid: openid }).limit(100).get();
+      var existingResultsKeys = {};
+      for (var er = 0; er < existingResultsRes.data.length; er++) {
+        var dR = existingResultsRes.data[er];
+        existingResultsKeys[(dR.type || 'rough') + '|' + dR.trade] = true;
+      }
+      for (var t1 = 0; t1 < typesWithChecklistResults.length; t1++) {
+        var type1 = typesWithChecklistResults[t1];
+        var resultsByTrade = userDataDoc.typeData[type1].checklistResults;
+        var trades1 = Object.keys(resultsByTrade);
+        for (var tr1 = 0; tr1 < trades1.length; tr1++) {
+          var trade1 = trades1[tr1];
+          // value 可能是 JSON 字符串（本地存储格式）或对象（云端格式），安全 parse
+          var rawVal = resultsByTrade[trade1];
+          if (typeof rawVal === 'string') {
+            try { rawVal = JSON.parse(rawVal); } catch (e) { rawVal = {}; }
+          }
+          if (!rawVal || typeof rawVal !== 'object') rawVal = {};
+          // 已有云端副本（type+trade 匹配），跳过
+          if (existingResultsKeys[type1 + '|' + trade1]) {
+            skippedCount++;
+            continue;
+          }
+          try {
+            await db.collection('checklist_results').add({
+              data: {
+                openid: openid,
+                type: type1,
+                trade: trade1,
+                results: rawVal.results || {},
+                problemPhotos: rawVal.problemPhotos || {},
+                problemRemarks: rawVal.problemRemarks || {},
+                created_at: db.serverDate(),
+                updated_at: db.serverDate()
+              }
+            });
+            migratedCount++;
+            existingResultsKeys[type1 + '|' + trade1] = true;
+          } catch (e) {
+            console.log('[migrate] checklistResults 迁移失败 type=' + type1 + ' trade=' + trade1 + ':', e.message);
+            allSuccess = false;
+          }
+        }
+      }
+    }
+
+    // 2. 迁移 checklistCustom（按 trade 分组 → checklist_custom 集合，三元组 type+trade）
+    if (typesWithChecklistCustom.length > 0) {
+      await ensureCollection('checklist_custom');
+      var existingCustomRes = await db.collection('checklist_custom').where({ openid: openid }).limit(100).get();
+      var existingCustomKeys = {};
+      for (var ec = 0; ec < existingCustomRes.data.length; ec++) {
+        var dC = existingCustomRes.data[ec];
+        existingCustomKeys[(dC.type || 'rough') + '|' + dC.trade] = true;
+      }
+      for (var t2 = 0; t2 < typesWithChecklistCustom.length; t2++) {
+        var type2 = typesWithChecklistCustom[t2];
+        var customByTrade = userDataDoc.typeData[type2].checklistCustom;
+        var trades2 = Object.keys(customByTrade);
+        for (var tr2 = 0; tr2 < trades2.length; tr2++) {
+          var trade2 = trades2[tr2];
+          var rawCustom = customByTrade[trade2];
+          if (typeof rawCustom === 'string') {
+            try { rawCustom = JSON.parse(rawCustom); } catch (e) { rawCustom = []; }
+          }
+          if (!Array.isArray(rawCustom)) rawCustom = [];
+          if (existingCustomKeys[type2 + '|' + trade2]) {
+            skippedCount++;
+            continue;
+          }
+          try {
+            await db.collection('checklist_custom').add({
+              data: {
+                openid: openid,
+                type: type2,
+                trade: trade2,
+                items: rawCustom,
+                created_at: db.serverDate(),
+                updated_at: db.serverDate()
+              }
+            });
+            migratedCount++;
+            existingCustomKeys[type2 + '|' + trade2] = true;
+          } catch (e) {
+            console.log('[migrate] checklistCustom 迁移失败 type=' + type2 + ' trade=' + trade2 + ':', e.message);
+            allSuccess = false;
+          }
+        }
+      }
+    }
+
+    // 3. 迁移 latestReport（标量 → latest_reports 集合，二元组 type）
+    if (typesWithLatestReport.length > 0) {
+      await ensureCollection('latest_reports');
+      var existingReportRes = await db.collection('latest_reports').where({ openid: openid }).limit(100).get();
+      var existingReportKeys = {};
+      for (var erp = 0; erp < existingReportRes.data.length; erp++) {
+        var dP = existingReportRes.data[erp];
+        existingReportKeys[dP.type || 'rough'] = true;
+      }
+      for (var t3 = 0; t3 < typesWithLatestReport.length; t3++) {
+        var type3 = typesWithLatestReport[t3];
+        var reportData = userDataDoc.typeData[type3].latestReport;
+        if (typeof reportData === 'string') {
+          try { reportData = JSON.parse(reportData); } catch (e) { reportData = null; }
+        }
+        if (!reportData || typeof reportData !== 'object') continue;
+        if (existingReportKeys[type3]) {
+          skippedCount++;
+          continue;
+        }
+        try {
+          await db.collection('latest_reports').add({
+            data: {
+              openid: openid,
+              type: type3,
+              trade: reportData.trade || '',
+              check_mode: reportData.check_mode || '',
+              summary: reportData.summary || {},
+              results: reportData.results || {},
+              problemPhotos: reportData.problemPhotos || {},
+              problemRemarks: reportData.problemRemarks || {},
+              items: reportData.items || [],
+              report_date: reportData.report_date || '',
+              created_at: db.serverDate(),
+              updated_at: db.serverDate()
+            }
+          });
+          migratedCount++;
+          existingReportKeys[type3] = true;
+        } catch (e) {
+          console.log('[migrate] latestReport 迁移失败 type=' + type3 + ':', e.message);
+          allSuccess = false;
+        }
+      }
+    }
+
+    // 4. 迁移 checkResults（按 trade 分组的对象 → check_results 集合，二元组 type）
+    //    checkResults 整体作为 results 字段存储（key 是 trade，value 是 {trade, uncheckedCount, ...}）
+    if (typesWithCheckResults.length > 0) {
+      await ensureCollection('check_results');
+      var existingCheckRes = await db.collection('check_results').where({ openid: openid }).limit(100).get();
+      var existingCheckKeys = {};
+      for (var ek = 0; ek < existingCheckRes.data.length; ek++) {
+        var dK = existingCheckRes.data[ek];
+        existingCheckKeys[dK.type || 'rough'] = true;
+      }
+      for (var t4 = 0; t4 < typesWithCheckResults.length; t4++) {
+        var type4 = typesWithCheckResults[t4];
+        var checkResultsData = userDataDoc.typeData[type4].checkResults;
+        if (typeof checkResultsData === 'string') {
+          try { checkResultsData = JSON.parse(checkResultsData); } catch (e) { checkResultsData = {}; }
+        }
+        if (!checkResultsData || typeof checkResultsData !== 'object') continue;
+        if (existingCheckKeys[type4]) {
+          skippedCount++;
+          continue;
+        }
+        try {
+          await db.collection('check_results').add({
+            data: {
+              openid: openid,
+              type: type4,
+              results: checkResultsData,
+              created_at: db.serverDate(),
+              updated_at: db.serverDate()
+            }
+          });
+          migratedCount++;
+          existingCheckKeys[type4] = true;
+        } catch (e) {
+          console.log('[migrate] checkResults 迁移失败 type=' + type4 + ':', e.message);
+          allSuccess = false;
+        }
+      }
+    }
+
+    // 全部成功后，从 user_data 删除这些历史字段（避免文档膨胀）
+    // 注意：即使所有数据都有副本（未迁移），也要删除 user_data 里的历史字段（清理历史数据）
+    if (allSuccess && (typesWithChecklistResults.length > 0 || typesWithChecklistCustom.length > 0
+      || typesWithLatestReport.length > 0 || typesWithCheckResults.length > 0)) {
+      try {
+        var updateData = {};
+        for (var r1 = 0; r1 < typesWithChecklistResults.length; r1++) {
+          updateData['typeData.' + typesWithChecklistResults[r1] + '.checklistResults'] = _.remove();
+        }
+        for (var r2 = 0; r2 < typesWithChecklistCustom.length; r2++) {
+          updateData['typeData.' + typesWithChecklistCustom[r2] + '.checklistCustom'] = _.remove();
+        }
+        for (var r3 = 0; r3 < typesWithLatestReport.length; r3++) {
+          updateData['typeData.' + typesWithLatestReport[r3] + '.latestReport'] = _.remove();
+        }
+        for (var r4 = 0; r4 < typesWithCheckResults.length; r4++) {
+          updateData['typeData.' + typesWithCheckResults[r4] + '.checkResults'] = _.remove();
+        }
+        await db.collection('user_data').doc(userDataDoc._id).update({ data: updateData });
+        console.log('[migrate] 已清理 user_data checklist 字段, openid:', openid,
+          '迁移条数:', migratedCount,
+          '已有副本跳过:', skippedCount);
+      } catch (e) {
+        console.log('[migrate] 清理 user_data 失败:', e.message);
+      }
+    }
+  } catch (e) {
+    console.log('[migrateFromUserData] 异常:', e.message);
   }
 }

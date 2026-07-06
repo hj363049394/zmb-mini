@@ -1,6 +1,7 @@
 const cloud = require("wx-server-sdk");
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
+const _ = db.command;
 
 async function ensureCollection(name) {
   try {
@@ -93,10 +94,14 @@ async function listRecords(openid, event) {
     if (localIds && Array.isArray(localIds) && localIds.length > 0) {
       await claimOrphans(openid, localIds);
     }
+    // 方案M：迁移 user_data 里的历史 bookkeepingRecords 到 bookkeeping 集合
+    var migrated = await migrateFromUserData(openid, []);
     const skip = (page - 1) * page_size;
     const countRes = await db.collection("bookkeeping").where({ openid }).count();
     const res = await db.collection("bookkeeping").where({ openid }).orderBy("created_at", "desc").skip(skip).limit(page_size).get();
-    return { code: 0, total: countRes.total, list: res.data };
+    // 迁移成功的新记录合并到 list 前面（按 created_at desc 已排序）
+    var mergedList = migrated.concat(res.data);
+    return { code: 0, total: countRes.total + migrated.length, list: mergedList };
   } catch (e) {
     if (e.errCode === -502005) return { code: 0, total: 0, list: [] };
     return { code: -1, msg: "查询失败", err: e };
@@ -112,11 +117,130 @@ async function listAllRecords(openid, event) {
       await claimOrphans(openid, localIds);
     }
     await ensureCollection("bookkeeping");
+    // 方案M：迁移 user_data 里的历史 bookkeepingRecords 到 bookkeeping 集合
+    var migrated = await migrateFromUserData(openid, []);
     const res = await db.collection("bookkeeping").where({ openid }).orderBy("created_at", "desc").get();
-    return { code: 0, total: res.data.length, list: res.data };
+    var mergedList = migrated.concat(res.data);
+    return { code: 0, total: mergedList.length, list: mergedList };
   } catch (e) {
     if (e.errCode === -502005) return { code: 0, total: 0, list: [] };
     return { code: -1, msg: "查询失败", err: e };
+  }
+}
+
+// 方案M：一次性迁移清理 user_data 里的历史 bookkeepingRecords
+// 参照 inspiration/worker 云函数的 migrateFromUserData 实现
+// 注意：bookkeeping 集合用 openid（无下划线），与 user_data 的 _openid 不同
+//       查询 user_data 时用 _openid，写入 bookkeeping 集合时用 openid
+async function migrateFromUserData(openid, existingCloudList) {
+  try {
+    var userDataRes = await db.collection('user_data').where({ _openid: openid }).limit(1).get();
+    if (!userDataRes.data || userDataRes.data.length === 0) return [];
+    var userDataDoc = userDataRes.data[0];
+    if (!userDataDoc.typeData) return [];
+
+    // 收集 user_data 里所有 bookkeepingRecords + 记录哪些 type 有数据
+    var types = Object.keys(userDataDoc.typeData);
+    var allRecords = [];
+    var typesWithRecords = [];
+    for (var i = 0; i < types.length; i++) {
+      var td = userDataDoc.typeData[types[i]];
+      if (td && td.bookkeepingRecords && Array.isArray(td.bookkeepingRecords) && td.bookkeepingRecords.length > 0) {
+        for (var r = 0; r < td.bookkeepingRecords.length; r++) {
+          var recordItem = Object.assign({}, td.bookkeepingRecords[r]);
+          recordItem._decorationType = types[i];
+          allRecords.push(recordItem);
+        }
+        typesWithRecords.push(types[i]);
+      }
+    }
+    if (allRecords.length === 0) return [];
+
+    // 收集已有云端 _id（避免重复迁移）
+    var existingIds = {};
+    for (var j = 0; j < existingCloudList.length; j++) {
+      if (existingCloudList[j]._id) existingIds[existingCloudList[j]._id] = true;
+    }
+
+    // 迁移没有副本的数据到 bookkeeping 集合（带 openid）
+    var migratedRecords = [];
+    var allSuccess = true;
+    for (var k = 0; k < allRecords.length; k++) {
+      var item = allRecords[k];
+      // 已有副本（_id 匹配），跳过
+      if (item._id && existingIds[item._id]) continue;
+
+      try {
+        // 解析日期：本地存储的 date 可能是字符串 "YYYY-MM-DD" 或 ISO string
+        var parsedDate;
+        try {
+          parsedDate = item.date ? new Date(item.date) : new Date();
+        } catch (de) {
+          parsedDate = new Date();
+        }
+        var addRes = await db.collection('bookkeeping').add({
+          data: {
+            openid: openid,
+            amount: Number(item.amount) || 0,
+            category: item.category || '',
+            trade: item.trade || '',
+            date: parsedDate,
+            note: item.note || '',
+            stage: item.stage || '',
+            stage_id: item.stage_id || '',
+            sub_stage_id: item.sub_stage_id || '',
+            images: item.images || [],
+            sfItemId: item.sfItemId || '',
+            brand: '',
+            unit_price: 0,
+            unit: '',
+            created_at: item.created_at || db.serverDate()
+          }
+        });
+        var newRecord = {
+          _id: addRes._id,
+          openid: openid,
+          amount: Number(item.amount) || 0,
+          category: item.category || '',
+          trade: item.trade || '',
+          date: parsedDate,
+          note: item.note || '',
+          stage: item.stage || '',
+          stage_id: item.stage_id || '',
+          sub_stage_id: item.sub_stage_id || '',
+          images: item.images || [],
+          sfItemId: item.sfItemId || '',
+          created_at: item.created_at || new Date().toISOString()
+        };
+        migratedRecords.push(newRecord);
+        existingIds[addRes._id] = true;
+      } catch (e) {
+        console.log('[migrate] 迁移单条失败:', e.message);
+        allSuccess = false;
+      }
+    }
+
+    // 全部处理成功后，从 user_data 删除 bookkeepingRecords + bookkeepingSummary 字段
+    if (allSuccess && typesWithRecords.length > 0) {
+      try {
+        var updateData = {};
+        for (var t = 0; t < typesWithRecords.length; t++) {
+          updateData['typeData.' + typesWithRecords[t] + '.bookkeepingRecords'] = _.remove();
+          updateData['typeData.' + typesWithRecords[t] + '.bookkeepingSummary'] = _.remove();
+        }
+        await db.collection('user_data').doc(userDataDoc._id).update({ data: updateData });
+        console.log('[migrate] 已清理 user_data bookkeepingRecords, openid:', openid,
+          '迁移条数:', migratedRecords.length,
+          '已有副本跳过:', allRecords.length - migratedRecords.length);
+      } catch (e) {
+        console.log('[migrate] 清理 user_data 失败:', e.message);
+      }
+    }
+
+    return migratedRecords;
+  } catch (e) {
+    console.log('[migrateFromUserData] 异常:', e.message);
+    return [];
   }
 }
 

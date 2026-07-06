@@ -579,6 +579,104 @@ test('方案M 迁移的记录带 _openid（不会产生新孤儿）', function (
     '迁移 add 时必须写 _openid（避免产生新孤儿）');
 });
 
+// ==================== 测试组8: 四模块 migrateFromUserData 全覆盖验证 ====================
+console.log('\n📦 测试组8: 四模块 migrateFromUserData 全覆盖验证（防数据丢失）');
+
+test('inspiration 云函数有 migrateFromUserData（迁移历史数据）', function () {
+  var content = fs.readFileSync('./cloudfunctions/inspiration/index.js', 'utf8');
+  assert.ok(content.indexOf('async function migrateFromUserData') > -1,
+    'inspiration 云函数必须有 migrateFromUserData');
+  assert.ok(content.indexOf("db.collection('user_data')") > -1,
+    'inspiration migrateFromUserData 必须查 user_data');
+  assert.ok(content.indexOf("db.collection('inspirations').add") > -1,
+    'inspiration migrateFromUserData 必须写入 inspirations 集合');
+});
+
+test('worker 云函数有 migrateFromUserData（迁移历史数据）', function () {
+  var content = fs.readFileSync('./cloudfunctions/worker/index.js', 'utf8');
+  assert.ok(content.indexOf('async function migrateFromUserData') > -1,
+    'worker 云函数必须有 migrateFromUserData');
+  assert.ok(content.indexOf("db.collection('user_data')") > -1,
+    'worker migrateFromUserData 必须查 user_data');
+  assert.ok(content.indexOf("db.collection('workers').add") > -1,
+    'worker migrateFromUserData 必须写入 workers 集合');
+});
+
+test('bookkeeping 云函数有 migrateFromUserData（迁移历史数据）', function () {
+  var content = fs.readFileSync('./cloudfunctions/bookkeeping/index.js', 'utf8');
+  assert.ok(content.indexOf('async function migrateFromUserData') > -1,
+    'bookkeeping 云函数必须有 migrateFromUserData');
+  assert.ok(content.indexOf("db.collection('user_data')") > -1,
+    'bookkeeping migrateFromUserData 必须查 user_data');
+  assert.ok(content.indexOf("db.collection('bookkeeping').add") > -1,
+    'bookkeeping migrateFromUserData 必须写入 bookkeeping 集合');
+  // bookkeeping 用 openid（无下划线），但查 user_data 用 _openid
+  var migrateIdx = content.indexOf('async function migrateFromUserData');
+  var migrateSection = content.substring(migrateIdx, migrateIdx + 2000);
+  assert.ok(migrateSection.indexOf("_openid: openid") > -1,
+    'bookkeeping migrateFromUserData 查 user_data 必须用 _openid');
+  assert.ok(migrateSection.indexOf("openid: openid") > -1,
+    'bookkeeping migrateFromUserData 写 bookkeeping 集合必须用 openid');
+});
+
+test('checklist 云函数有 migrateFromUserData（迁移历史数据）', function () {
+  var content = fs.readFileSync('./cloudfunctions/checklist/index.js', 'utf8');
+  assert.ok(content.indexOf('async function migrateFromUserData') > -1,
+    'checklist 云函数必须有 migrateFromUserData');
+  assert.ok(content.indexOf("db.collection('user_data')") > -1,
+    'checklist migrateFromUserData 必须查 user_data');
+  // checklist 迁移 4 个字段到 4 个集合
+  assert.ok(content.indexOf("db.collection('checklist_results').add") > -1 ||
+             content.indexOf("ensureCollection('checklist_results')") > -1,
+    'checklist migrateFromUserData 必须迁移 checklistResults');
+});
+
+test('四个云函数的 listAll/list 都触发 migrateFromUserData', function () {
+  // inspiration: list 末尾调用
+  var inspContent = fs.readFileSync('./cloudfunctions/inspiration/index.js', 'utf8');
+  assert.ok(inspContent.indexOf('migrateFromUserData(openid') > -1,
+    'inspiration list 必须调用 migrateFromUserData');
+  // worker: list 末尾调用
+  var workerContent = fs.readFileSync('./cloudfunctions/worker/index.js', 'utf8');
+  assert.ok(workerContent.indexOf('migrateFromUserData(openid') > -1,
+    'worker list 必须调用 migrateFromUserData');
+  // bookkeeping: listAll/list 调用
+  var bkContent = fs.readFileSync('./cloudfunctions/bookkeeping/index.js', 'utf8');
+  assert.ok(bkContent.indexOf('migrateFromUserData(openid') > -1,
+    'bookkeeping listAll/list 必须调用 migrateFromUserData');
+  // checklist: 4 个 listAll 调用
+  var clContent = fs.readFileSync('./cloudfunctions/checklist/index.js', 'utf8');
+  var clMigrateCount = (clContent.match(/migrateFromUserData\(openid\)/g) || []).length;
+  assert.ok(clMigrateCount >= 5,
+    'checklist 4 个 listAll + 1 个函数定义必须调用 migrateFromUserData，实际 ' + clMigrateCount);
+});
+
+test('sync 云函数 fieldsToStrip 包含所有 8 个字段', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  var fieldsToStripIdx = content.indexOf('fieldsToStrip');
+  assert.ok(fieldsToStripIdx > -1, 'sync 云函数必须有 fieldsToStrip 数组');
+  var fieldsSection = content.substring(fieldsToStripIdx, fieldsToStripIdx + 300);
+  var requiredFields = ['inspirations', 'workers', 'bookkeepingRecords', 'bookkeepingSummary',
+                        'checkResults', 'checklistResults', 'checklistCustom', 'latestReport'];
+  for (var i = 0; i < requiredFields.length; i++) {
+    assert.ok(fieldsSection.indexOf("'" + requiredFields[i] + "'") > -1,
+      'fieldsToStrip 必须包含 ' + requiredFields[i]);
+  }
+});
+
+test('app.js collectAllLocalData 不再收集 8 个字段', function () {
+  var content = fs.readFileSync('./miniprogram/app.js', 'utf8');
+  var collectIdx = content.indexOf('collectAllLocalData');
+  var collectSection = content.substring(collectIdx, collectIdx + 3000);
+  // 这些字段的收集逻辑应该已被移除
+  var removedFields = ['td.workers', 'td.bookkeepingRecords', 'td.checkResults',
+                       'td.checklistResults', 'td.checklistCustom', 'td.latestReport'];
+  for (var i = 0; i < removedFields.length; i++) {
+    assert.strictEqual(collectSection.indexOf(removedFields[i]), -1,
+      'collectAllLocalData 不应再收集 ' + removedFields[i]);
+  }
+});
+
 // ==================== 总结 ====================
 console.log('\n=========================================');
 console.log('📊 测试结果: ' + passed + ' 通过, ' + failed + ' 失败');
