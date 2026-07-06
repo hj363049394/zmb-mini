@@ -390,12 +390,39 @@ Page({
       id: id,
       openid: openid
     }).then(function(res) {
-      if (res && res.code === 200) {
+      if (res && res.code === 200 && res.data) {
         wx.showToast({ title: '已认领', icon: 'success' });
-        // 刷新列表
-        setTimeout(function() {
-          that.loadInspirations();
-        }, 500);
+        // 直接把认领的记录合并到列表，不依赖 list 重新查询
+        var claimedRecord = res.data;
+        claimedRecord.id = claimedRecord._id;
+        var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+        var saved = wx.getStorageSync(typePrefix + '_inspirations');
+        var list = [];
+        if (saved) {
+          try { list = JSON.parse(saved); } catch (e) { list = []; }
+        }
+        // 去重：避免重复添加
+        var exists = false;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i]._id === claimedRecord._id) { exists = true; break; }
+        }
+        if (!exists) {
+          list.unshift(claimedRecord);
+          list.sort(function(a, b) {
+            var ta = a.createTime || 0;
+            var tb = b.createTime || 0;
+            return tb - ta;
+          });
+          wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(list));
+          that.setData({ inspirations: list });
+          that.groupByStage();
+          getApp().pushAllToCloud();
+        }
+        // 从孤儿列表移除已认领的
+        var newOrphans = that.data.orphans.filter(function(item) {
+          return item._id !== id;
+        });
+        that.setData({ orphans: newOrphans });
       } else {
         wx.showToast({ title: (res && res.message) || '认领失败', icon: 'none' });
         // 回滚 UI
@@ -446,11 +473,37 @@ Page({
           ids: ids,
           openid: openid
         }).then(function(res) {
-          if (res && res.code === 200) {
+          if (res && res.code === 200 && res.data) {
+            var claimedRecords = res.data || [];
             wx.showToast({ title: '已认领 ' + res.claimCount + ' 条', icon: 'success' });
+            // 直接合并到列表
+            var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+            var saved = wx.getStorageSync(typePrefix + '_inspirations');
+            var list = [];
+            if (saved) {
+              try { list = JSON.parse(saved); } catch (e) { list = []; }
+            }
+            var existingIds = {};
+            for (var i = 0; i < list.length; i++) {
+              if (list[i]._id) existingIds[list[i]._id] = true;
+            }
+            for (var j = 0; j < claimedRecords.length; j++) {
+              claimedRecords[j].id = claimedRecords[j]._id;
+              if (!existingIds[claimedRecords[j]._id]) {
+                list.push(claimedRecords[j]);
+              }
+            }
+            list.sort(function(a, b) {
+              var ta = a.createTime || 0;
+              var tb = b.createTime || 0;
+              return tb - ta;
+            });
+            wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(list));
+            that.setData({ inspirations: list });
+            that.groupByStage();
+            getApp().pushAllToCloud();
             setTimeout(function() {
-              that.setData({ recoverSheetVisible: false, showRecoverEntry: false });
-              that.loadInspirations();
+              that.setData({ recoverSheetVisible: false, showRecoverEntry: false, orphans: [] });
             }, 800);
           } else {
             wx.showToast({ title: '认领失败', icon: 'none' });

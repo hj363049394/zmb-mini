@@ -71,6 +71,7 @@ async function listOrphans(event) {
 }
 
 // 认领单条孤儿记录（仅当记录无 _openid 时才认领，避免抢认他人已认领的记录）
+// 返回认领记录的完整数据，客户端直接合并到列表，避免 list 重新查询
 async function claimOne(event) {
   var openid = resolveOpenid(event);
   var { id } = event;
@@ -80,23 +81,34 @@ async function claimOne(event) {
     await ensureCollection('inspirations');
     var docRes = await db.collection('inspirations').doc(id).get();
     if (!docRes.data) return { code: 404, message: '记录不存在' };
+    var record = docRes.data;
     // 仅当记录无 _openid 时才认领（已被他人认领的记录不可抢）
-    if (docRes.data._openid && docRes.data._openid !== '' && docRes.data._openid !== null) {
-      if (docRes.data._openid !== openid) {
+    if (record._openid && record._openid !== '' && record._openid !== null) {
+      if (record._openid !== openid) {
         return { code: 403, message: '该记录已被认领' };
       }
-      return { code: 200, message: '已认领（原本就是你的）' };
+      // 已是本人记录，直接返回
+      return { code: 200, message: '已认领（原本就是你的）', data: record };
     }
-    await db.collection('inspirations').doc(id).update({
+    var updateRes = await db.collection('inspirations').doc(id).update({
       data: { _openid: openid }
     });
-    return { code: 200, message: '认领成功' };
+    // update 成功后重新查一次，确保返回带 _openid 的最新数据
+    if (updateRes.stats && updateRes.stats.updated > 0) {
+      var newRes = await db.collection('inspirations').doc(id).get();
+      record = newRes.data || record;
+      record._openid = openid;
+    } else {
+      record._openid = openid;
+    }
+    return { code: 200, message: '认领成功', data: record };
   } catch (e) {
     return { code: 500, message: e.message };
   }
 }
 
 // 批量认领（用户确认后一次认领多条）
+// 返回认领成功的记录列表，客户端直接合并到列表
 async function claimBatch(event) {
   var openid = resolveOpenid(event);
   var { ids } = event;
@@ -107,18 +119,24 @@ async function claimBatch(event) {
   try {
     await ensureCollection('inspirations');
     var claimCount = 0;
+    var claimedRecords = [];
     for (var i = 0; i < ids.length; i++) {
       try {
         var docRes = await db.collection('inspirations').doc(ids[i]).get();
         if (docRes.data && (!docRes.data._openid || docRes.data._openid === '' || docRes.data._openid === null)) {
-          await db.collection('inspirations').doc(ids[i]).update({
+          var updateRes = await db.collection('inspirations').doc(ids[i]).update({
             data: { _openid: openid }
           });
-          claimCount++;
+          if (updateRes.stats && updateRes.stats.updated > 0) {
+            claimCount++;
+            var record = docRes.data;
+            record._openid = openid;
+            claimedRecords.push(record);
+          }
         }
       } catch (e) {}
     }
-    return { code: 200, claimCount: claimCount };
+    return { code: 200, claimCount: claimCount, data: claimedRecords };
   } catch (e) {
     return { code: 500, message: e.message };
   }
