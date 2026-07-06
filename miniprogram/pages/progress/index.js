@@ -717,5 +717,12 @@ Page({
   // 跳转全量待办清单页
   goToTodoList: function() {
     wx.navigateTo({ url: '/pages/todo/index' });
+  },
+
+  onShareAppMessage: function() {
+    return {
+      title: '我在用「装明白」管理装修进度，一起装个家',
+      path: '/pages/progress/index'
+    };
   }
 });

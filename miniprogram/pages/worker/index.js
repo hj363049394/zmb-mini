@@ -124,5 +124,12 @@ Page({
       return;
     }
     wx.makePhoneCall({ phoneNumber: phone });
+  },
+
+  onShareAppMessage: function() {
+    return {
+      title: '我在用「装明白」管理装修人员，一起装个家',
+      path: '/pages/worker/index'
+    };
   }
 });

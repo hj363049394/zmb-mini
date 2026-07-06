@@ -670,5 +670,12 @@ Page({
       }
     });
     return records;
+  },
+
+  onShareAppMessage: function() {
+    return {
+      title: '我在用「装明白」管理装修记账，一起装个家',
+      path: '/pages/bookkeeping/index'
+    };
   }
 });

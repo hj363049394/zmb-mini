@@ -41,5 +41,12 @@ Page({
   goToDetail: function(e) {
     var id = e.currentTarget.dataset.id;
     wx.navigateTo({ url: '/pages/knowledge/detail?id=' + id + '&trade=' + this.data.currentTrade });
+  },
+
+  onShareAppMessage: function() {
+    return {
+      title: '「装明白」装修知识库，帮你避开装修坑',
+      path: '/pages/knowledge/index'
+    };
   }
 });

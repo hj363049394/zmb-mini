@@ -546,4 +546,11 @@ Page({
       console.log(module + " 云端数据重置失败");
     });
   },
+
+  onShareAppMessage: function() {
+    return {
+      title: '「装明白」—— 装修避坑管家，一起装个家',
+      path: '/pages/mine/index'
+    };
+  }
 });
