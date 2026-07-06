@@ -141,6 +141,83 @@ Page({
       // 加载关联吐槽
       this.loadRelatedTucao();
     }
+
+    // 修复清除缓存后验收页显示异常问题：
+    // 若本地 subStageStatus 为空，主动从 user_data 集合拉取云端数据
+    this.ensureCloudDataLoaded();
+  },
+
+  // 主动从云端 user_data 集合拉取数据，用于清除缓存后恢复验收页状态
+  ensureCloudDataLoaded: function() {
+    var that = this;
+    var decorationType = wx.getStorageSync('decoration_type') || 'rough';
+    var prefix = decorationType + '_';
+    var localStatus = wx.getStorageSync(prefix + 'subStageStatus');
+    var localHasNewModel = localStatus && typeof localStatus === 'object' && Object.keys(localStatus).length > 0;
+    if (localHasNewModel) return; // 本地已有数据，无需拉取
+
+    var app = getApp();
+    var openid = app.globalData.openid;
+
+    // login 尚未完成：注册一次性回调
+    if (!openid) {
+      console.log('[checklist.ensureCloudDataLoaded] 等待 login 完成后再拉取');
+      app.loginCallback = function() {
+        if (that._isUnloaded) return;
+        setTimeout(function() {
+          if (that._isUnloaded) return;
+          that.doPullCloudData();
+        }, 800);
+      };
+      return;
+    }
+    if (openid === 'local_dev_user' || app.globalData.cloudAvailable === false) return;
+
+    that.doPullCloudData();
+  },
+
+  // 实际执行云端数据拉取
+  doPullCloudData: function() {
+    var that = this;
+    var app = getApp();
+    var decorationType = wx.getStorageSync('decoration_type') || 'rough';
+    var prefix = decorationType + '_';
+    var localStatus = wx.getStorageSync(prefix + 'subStageStatus');
+    var localHasNewModel = localStatus && typeof localStatus === 'object' && Object.keys(localStatus).length > 0;
+    if (localHasNewModel) {
+      // 本地已有数据，重新计算 isPrepStage
+      var isPrepStage = that._isPrepStageFromStatus(localStatus);
+      if (isPrepStage !== that.data.isPrepStage) {
+        that.setData({ isPrepStage: isPrepStage, _lastDecorationType: decorationType });
+        if (!isPrepStage) {
+          that.initTradesAndStates(that.data.currentTrade);
+          that.loadChecklist();
+          that.restoreResults();
+        }
+      }
+      return;
+    }
+
+    console.log('[checklist.doPullCloudData] 本地无数据，主动从云端拉取');
+    app.callCloudFunction('sync', { action: 'pullAll' }).then(function(res) {
+      if (that._isUnloaded) return;
+      if (res && res.code === 0 && res.data) {
+        var cloudDoc = res.data;
+        app.applyCloudDataToLocal(cloudDoc);
+        // 重新计算 isPrepStage 并刷新页面
+        var newStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
+        var isPrepStage = that._isPrepStageFromStatus(newStatus);
+        that.setData({ isPrepStage: isPrepStage, _lastDecorationType: decorationType });
+        if (!isPrepStage) {
+          that.initTradesAndStates(that.data.currentTrade);
+          that.loadChecklist();
+          that.restoreResults();
+        }
+        console.log('[checklist.doPullCloudData] 云端数据已加载，重新渲染');
+      }
+    }).catch(function(err) {
+      console.log('[checklist.doPullCloudData] 拉取失败', err);
+    });
   },
 
   onUnload: function() {

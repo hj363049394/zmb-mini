@@ -74,6 +74,71 @@ Page({
     }, 1000);
     // V1.10 为已进行中但尚未生成系统待办的子阶段补生成（迁移历史数据）
     this._backfillSystemTodos();
+
+    // 修复清除缓存后进度丢失问题：
+    // 若本地 subStageStatus 为空，主动从 user_data 集合拉取云端数据
+    // （pullCloudData 异步执行，可能在页面渲染后才完成，这里补一次主动拉取）
+    this.ensureCloudDataLoaded();
+  },
+
+  // 主动从云端 user_data 集合拉取数据，用于清除缓存后恢复进度
+  ensureCloudDataLoaded: function() {
+    var that = this;
+    var type = wx.getStorageSync('decoration_type');
+    if (!type) return;
+    var prefix = (type || 'rough') + '_';
+    var localStatus = wx.getStorageSync(prefix + 'subStageStatus');
+    var localHasNewModel = localStatus && typeof localStatus === 'object' && Object.keys(localStatus).length > 0;
+    if (localHasNewModel) return; // 本地已有数据，无需拉取
+
+    var app = getApp();
+    var openid = app.globalData.openid;
+
+    // login 尚未完成：注册一次性回调，login 完成后再拉取
+    if (!openid) {
+      console.log('[ensureCloudDataLoaded] 等待 login 完成后再拉取云端数据');
+      app.loginCallback = function() {
+        if (that._isUnloaded) return;
+        // loginCallback 触发时 pullCloudData 已经开始执行，这里延迟 800ms 再兜底拉取
+        setTimeout(function() {
+          if (that._isUnloaded) return;
+          that.doPullCloudData();
+        }, 800);
+      };
+      return;
+    }
+    if (openid === 'local_dev_user' || app.globalData.cloudAvailable === false) return;
+
+    that.doPullCloudData();
+  },
+
+  // 实际执行云端数据拉取
+  doPullCloudData: function() {
+    var that = this;
+    var app = getApp();
+    var type = wx.getStorageSync('decoration_type') || 'rough';
+    var prefix = type + '_';
+    // 再次检查本地是否已有数据（可能在等待 login 期间 pullCloudData 已写入）
+    var localStatus = wx.getStorageSync(prefix + 'subStageStatus');
+    var localHasNewModel = localStatus && typeof localStatus === 'object' && Object.keys(localStatus).length > 0;
+    if (localHasNewModel) {
+      that.initProgress(type);
+      return;
+    }
+
+    console.log('[doPullCloudData] 本地无进度数据，主动从云端拉取');
+    app.callCloudFunction('sync', { action: 'pullAll' }).then(function(res) {
+      if (that._isUnloaded) return;
+      if (res && res.code === 0 && res.data) {
+        var cloudDoc = res.data;
+        app.applyCloudDataToLocal(cloudDoc);
+        var newType = wx.getStorageSync('decoration_type') || type;
+        that.initProgress(newType);
+        console.log('[doPullCloudData] 云端数据已加载，重新渲染进度');
+      }
+    }).catch(function(err) {
+      console.log('[doPullCloudData] 拉取失败', err);
+    });
   },
 
   // V1.10 历史数据迁移：为所有 in_progress 子阶段补生成系统待办
