@@ -170,6 +170,25 @@ async function pullAll(openid, event) {
       var docStr = JSON.stringify(doc);
       var docBytes = Buffer.byteLength(docStr, 'utf8');
       console.log('[pullAll] 文档大小: ' + Math.round(docBytes / 1024) + 'KB, openid:', openid);
+
+      // 字段级诊断日志（文档超 500KB 时输出每个字段大小，便于定位体积来源）
+      if (docBytes > 500 * 1024 && doc.typeData) {
+        var dTypes = Object.keys(doc.typeData);
+        for (var dti = 0; dti < dTypes.length; dti++) {
+          var dtd = doc.typeData[dTypes[dti]];
+          if (!dtd) continue;
+          var dFields = Object.keys(dtd);
+          for (var dfi = 0; dfi < dFields.length; dfi++) {
+            try {
+              var fBytes = Buffer.byteLength(JSON.stringify(dtd[dFields[dfi]]), 'utf8');
+              if (fBytes > 10 * 1024) {
+                console.log('[pullAll] typeData.' + dTypes[dti] + '.' + dFields[dfi] + ': ' + Math.round(fBytes / 1024) + 'KB');
+              }
+            } catch (fe) {}
+          }
+        }
+      }
+
       if (docBytes > 800 * 1024) {
         console.log('[pullAll] 文档过大 ' + Math.round(docBytes / 1024) + 'KB，裁剪大数组字段');
         doc = trimLargeArrays(doc);
@@ -181,10 +200,23 @@ async function pullAll(openid, event) {
           var finalStr = JSON.stringify(doc);
           var finalBytes = Buffer.byteLength(finalStr, 'utf8');
           if (finalBytes > 900 * 1024) {
-            // 三次裁剪后仍超限：返回 null，客户端使用本地数据
-            // 避免云函数响应超 1MB 导致 -501000 错误
-            console.log('[pullAll] 三次裁剪后仍 ' + Math.round(finalBytes / 1024) + 'KB，返回 null 使用本地数据');
-            return { code: 0, data: null, msg: '文档过大，使用本地数据' };
+            // 三次裁剪后仍超限：自动清理 user_data 文档（瘦身），然后返回最小数据集
+            console.log('[pullAll] 三次裁剪后仍 ' + Math.round(finalBytes / 1024) + 'KB，自动清理 user_data');
+            try {
+              await cleanLargeUserData(doc._id, doc.typeData);
+            } catch (cleanErr) {
+              console.log('[pullAll] cleanLargeUserData 失败:', cleanErr.message);
+            }
+            // 返回最小数据集（仅 globalData + globalBusinessData，typeData 清空）
+            var minimalDoc = {
+              _id: doc._id,
+              _openid: doc._openid,
+              globalData: doc.globalData || {},
+              typeData: {},
+              globalBusinessData: doc.globalBusinessData || {}
+            };
+            console.log('[pullAll] 返回最小数据集，typeData 已清空');
+            return { code: 0, data: minimalDoc, msg: '文档过大，已清理并返回最小数据' };
           }
         }
       }
@@ -235,6 +267,56 @@ async function pullAll(openid, event) {
       return { code: 0, data: null };
     }
     return { code: -1, msg: "拉取失败", err: e.message };
+  }
+}
+
+// 自动清理 user_data 文档：删除所有大字段，瘦身到合理大小
+// 在 pullAll 三次裁剪后仍超限时调用
+// 清理策略：
+//   1. 删除已知的大字段（8 个 fieldsToStrip + budgetData）
+//   2. 裁剪 completedSubs/customSubs 到 20 条
+//   3. 用字段路径更新（_.remove），避免整体覆盖
+async function cleanLargeUserData(docId, typeData) {
+  if (!docId || !typeData) return;
+  var updateData = {};
+  var types = Object.keys(typeData);
+  var fieldsToRemove = ['inspirations', 'workers', 'bookkeepingRecords', 'bookkeepingSummary',
+                        'checkResults', 'checklistResults', 'checklistCustom', 'latestReport',
+                        'budgetData'];
+  for (var i = 0; i < types.length; i++) {
+    var type = types[i];
+    var td = typeData[type];
+    if (!td) continue;
+
+    // 删除大字段
+    for (var f = 0; f < fieldsToRemove.length; f++) {
+      if (td[fieldsToRemove[f]] !== undefined) {
+        updateData['typeData.' + type + '.' + fieldsToRemove[f]] = _.remove();
+      }
+    }
+
+    // 裁剪 completedSubs/customSubs 到 20 条
+    if (td.completedSubs && Array.isArray(td.completedSubs) && td.completedSubs.length > 20) {
+      updateData['typeData.' + type + '.completedSubs'] = td.completedSubs.slice(0, 20);
+    }
+    if (td.customSubs && Array.isArray(td.customSubs) && td.customSubs.length > 20) {
+      updateData['typeData.' + type + '.customSubs'] = td.customSubs.slice(0, 20);
+    }
+  }
+
+  if (Object.keys(updateData).length === 0) {
+    console.log('[cleanLargeUserData] 无字段可清理');
+    return;
+  }
+
+  try {
+    var res = await db.collection("user_data").doc(docId).update({ data: updateData });
+    console.log('[cleanLargeUserData] 清理完成, docId:', docId,
+      '清理字段数:', Object.keys(updateData).length,
+      'updated:', res.stats ? res.stats.updated : 'unknown');
+  } catch (e) {
+    console.log('[cleanLargeUserData] 清理失败:', e.message);
+    throw e;
   }
 }
 
