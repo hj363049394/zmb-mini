@@ -1,0 +1,9 @@
+{
+  "name": "diagnoseWorkerSync",
+  "version": "1.0.0",
+  "description": "诊断工人数据同步问题",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
