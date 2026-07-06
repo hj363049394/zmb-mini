@@ -557,5 +557,14 @@ Page({
 
   goProgress: function() {
     wx.switchTab({ url: '/pages/progress/index' });
+  },
+
+  // 分享到朋友圈
+  onShareTimeline: function() {
+    var s = this.data.summary;
+    return {
+      title: this.data.trade + '验收报告 - 通过' + s.passed + '项/共' + s.total + '项',
+      query: ''
+    };
   }
 });

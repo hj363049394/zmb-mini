@@ -172,5 +172,21 @@ Page({
         console.log('工人信息同步失败', err);
       });
     }
+  },
+
+  // 分享给朋友
+  onShareAppMessage: function() {
+    return {
+      title: '我在用「装明白」管理装修人员，一起装个家',
+      path: '/pages/worker/index'
+    };
+  },
+
+  // 分享到朋友圈
+  onShareTimeline: function() {
+    return {
+      title: '我在用「装明白」管理装修人员，一起装个家',
+      query: ''
+    };
   }
 });

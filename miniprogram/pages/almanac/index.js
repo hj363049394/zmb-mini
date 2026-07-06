@@ -448,5 +448,21 @@ Page({
   },
 
   // 空方法，阻止事件冒泡
-  noop: function () {}
+  noop: function () {},
+
+  // 分享给朋友
+  onShareAppMessage: function() {
+    return {
+      title: '「装明白」装修黄历，挑个好日子开工',
+      path: '/pages/almanac/index'
+    };
+  },
+
+  // 分享到朋友圈
+  onShareTimeline: function() {
+    return {
+      title: '「装明白」装修黄历，挑个好日子开工',
+      query: ''
+    };
+  }
 });

@@ -552,5 +552,13 @@ Page({
       title: '「装明白」—— 装修避坑管家，一起装个家',
       path: '/pages/mine/index'
     };
+  },
+
+  // 分享到朋友圈
+  onShareTimeline: function() {
+    return {
+      title: '「装明白」—— 装修避坑管家，一起装个家',
+      query: ''
+    };
   }
 });

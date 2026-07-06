@@ -199,5 +199,21 @@ Page({
       wx.showToast({ title: '保存成功', icon: 'success' });
       setTimeout(function () { wx.navigateBack(); }, 1500);
     }
+  },
+
+  // 分享给朋友
+  onShareAppMessage: function() {
+    return {
+      title: '我在用「装明白」管理装修预算，一起装个家',
+      path: '/pages/bookkeeping/index'
+    };
+  },
+
+  // 分享到朋友圈
+  onShareTimeline: function() {
+    return {
+      title: '我在用「装明白」管理装修预算，一起装个家',
+      query: ''
+    };
   }
 });

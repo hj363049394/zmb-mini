@@ -724,5 +724,13 @@ Page({
       title: '我在用「装明白」管理装修进度，一起装个家',
       path: '/pages/progress/index'
     };
+  },
+
+  // 分享到朋友圈
+  onShareTimeline: function() {
+    return {
+      title: '我在用「装明白」管理装修进度，一起装个家',
+      query: ''
+    };
   }
 });

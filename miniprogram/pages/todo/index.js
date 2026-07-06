@@ -482,5 +482,21 @@ Page({
 
   onUnload: function() {
     this._isUnloaded = true;
+  },
+
+  // 分享给朋友
+  onShareAppMessage: function() {
+    return {
+      title: '我在用「装明白」管理装修待办，一起装个家',
+      path: '/pages/todo/index'
+    };
+  },
+
+  // 分享到朋友圈
+  onShareTimeline: function() {
+    return {
+      title: '我在用「装明白」管理装修待办，一起装个家',
+      query: ''
+    };
   }
 });

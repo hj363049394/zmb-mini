@@ -276,5 +276,21 @@ Page({
       wx.showToast({ title: errMsg, icon: 'none', duration: 3000 })
       that.setData({ submitting: false })
     })
+  },
+
+  // 分享给朋友
+  onShareAppMessage: function() {
+    return {
+      title: '来「装明白」社区，和装友一起避坑交流',
+      path: '/pages/tucao/index'
+    };
+  },
+
+  // 分享到朋友圈
+  onShareTimeline: function() {
+    return {
+      title: '来「装明白」社区，和装友一起避坑交流',
+      query: ''
+    };
   }
 })

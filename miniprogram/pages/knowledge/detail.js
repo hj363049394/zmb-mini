@@ -26,5 +26,21 @@ Page({
         }
       }
     }
+  },
+
+  // 分享给朋友
+  onShareAppMessage: function() {
+    return {
+      title: '「装明白」装修知识库，帮你避开装修坑',
+      path: '/pages/knowledge/index'
+    };
+  },
+
+  // 分享到朋友圈
+  onShareTimeline: function() {
+    return {
+      title: '「装明白」装修知识库，帮你避开装修坑',
+      query: ''
+    };
   }
 });

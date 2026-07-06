@@ -197,5 +197,21 @@ Page({
     } else {
       getApp().pushAllToCloud();
     }
+  },
+
+  // 分享给朋友
+  onShareAppMessage: function() {
+    return {
+      title: '我在用「装明白」收集装修灵感图，一起装个家',
+      path: '/pages/inspiration/index'
+    };
+  },
+
+  // 分享到朋友圈
+  onShareTimeline: function() {
+    return {
+      title: '我在用「装明白」收集装修灵感图，一起装个家',
+      query: ''
+    };
   }
 });

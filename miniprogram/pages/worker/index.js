@@ -131,5 +131,13 @@ Page({
       title: '我在用「装明白」管理装修人员，一起装个家',
       path: '/pages/worker/index'
     };
+  },
+
+  // 分享到朋友圈
+  onShareTimeline: function() {
+    return {
+      title: '我在用「装明白」管理装修人员，一起装个家',
+      query: ''
+    };
   }
 });

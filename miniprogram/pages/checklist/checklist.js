@@ -960,5 +960,21 @@ Page({
         }
       }
     });
+  },
+
+  // 分享给朋友
+  onShareAppMessage: function() {
+    return {
+      title: '「装明白」装修验收清单，帮你避开装修坑',
+      path: '/pages/checklist/checklist'
+    };
+  },
+
+  // 分享到朋友圈
+  onShareTimeline: function() {
+    return {
+      title: '「装明白」装修验收清单，帮你避开装修坑',
+      query: ''
+    };
   }
 });

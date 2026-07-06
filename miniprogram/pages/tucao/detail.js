@@ -384,5 +384,21 @@ Page({
       current: url,
       urls: this.data.post.images || [url]
     })
+  },
+
+  // 分享给朋友
+  onShareAppMessage: function() {
+    return {
+      title: '来「装明白」社区，和装友一起避坑交流',
+      path: '/pages/tucao/index'
+    };
+  },
+
+  // 分享到朋友圈
+  onShareTimeline: function() {
+    return {
+      title: '来「装明白」社区，和装友一起避坑交流',
+      query: ''
+    };
   }
 })
