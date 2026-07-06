@@ -102,18 +102,15 @@ App({
 
   // ========== 全量数据同步 ==========
 
-  // 从云端拉取全量数据到本地（启动时调用）
   pullCloudData: function () {
     var self = this;
     var openid = self.globalData.openid;
-    if (!openid || openid === "local_dev_user") return;
+    if (!openid || openid === "local_dev_user") return Promise.resolve();
 
-    // 判断本地是否有数据
     var localHasData = !!wx.getStorageSync("decoration_type");
 
-    self.callCloudFunction("sync", { action: "pullAll" }).then(function (res) {
+    return self.callCloudFunction("sync", { action: "pullAll" }).then(function (res) {
       if (res.code !== 0 || !res.data) {
-        // 云端无数据，如果本地有数据则推送上去
         if (localHasData) {
           console.log("云端无数据，推送本地数据到云端");
           self.pushAllToCloud();
@@ -123,19 +120,15 @@ App({
 
       var cloudDoc = res.data;
 
-      // 云端有数据：判断是否需要拉取
       if (localHasData) {
-        // 本地和云端都有数据 → 云端优先（云端是上次同步的最新版本）
         console.log("本地和云端都有数据，使用云端数据覆盖本地");
       } else {
-        // 本地无数据，云端有数据 → 拉取（新设备场景）
         console.log("本地无数据，从云端拉取");
       }
 
       self.applyCloudDataToLocal(cloudDoc);
     }).catch(function (err) {
       console.log("云端数据拉取失败，使用本地数据", err);
-      // 拉取失败时，如果本地有数据，尝试推送
       if (localHasData) {
         self.pushAllToCloud();
       }

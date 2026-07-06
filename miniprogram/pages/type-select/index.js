@@ -52,8 +52,9 @@ Page({
     var type = this.data.selectedType;
 
     // 只保存装修类型，不设置 currentStageIndex/currentSubIndex/progress_start_date
+    // 不调用 pushAllToCloud：避免把空数据推到云端覆盖原有数据
+    // 云端数据由 app.js 的 pullCloudData 在登录后自动拉取
     wx.setStorageSync('decoration_type', type);
-    getApp().pushAllToCloud();
 
     // 跳转进度首页（新用户进入前期准备阶段，可看到"我已开工，快速设置进度"入口）
     wx.reLaunch({

@@ -70,23 +70,51 @@ async function pullAll(openid) {
   }
 }
 
-// 推送所有数据
+function deepMerge(target, source) {
+  if (!source) return target || {};
+  if (!target) return source;
+  var result = {};
+  for (var key in target) {
+    result[key] = target[key];
+  }
+  for (var key in source) {
+    if (typeof source[key] === 'object' && source[key] !== null && !Array.isArray(source[key])) {
+      result[key] = deepMerge(target[key], source[key]);
+    } else {
+      result[key] = source[key];
+    }
+  }
+  return result;
+}
+
 async function pushAll(openid, data) {
   if (!data) return { code: -1, msg: "无数据" };
 
   try {
     var existing = await db.collection("user_data").where({ _openid: openid }).get();
 
-    var doc = {
-      globalData: data.globalData || {},
-      typeData: data.typeData || {},
-      updated_at: db.serverDate()
-    };
+    var incomingGlobal = data.globalData || {};
+    var incomingTypeData = data.typeData || {};
 
+    var doc;
     if (existing.data.length > 0) {
-      await db.collection("user_data").doc(existing.data[0]._id).update({ data: doc });
+      var existingDoc = existing.data[0];
+      var mergedGlobal = deepMerge(existingDoc.globalData || {}, incomingGlobal);
+      var mergedTypeData = deepMerge(existingDoc.typeData || {}, incomingTypeData);
+
+      doc = {
+        globalData: mergedGlobal,
+        typeData: mergedTypeData,
+        updated_at: db.serverDate()
+      };
+      await db.collection("user_data").doc(existingDoc._id).update({ data: doc });
     } else {
-      doc.created_at = db.serverDate();
+      doc = {
+        globalData: incomingGlobal,
+        typeData: incomingTypeData,
+        created_at: db.serverDate(),
+        updated_at: db.serverDate()
+      };
       await db.collection("user_data").add({ data: doc });
     }
 
