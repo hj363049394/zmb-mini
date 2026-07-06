@@ -28,65 +28,20 @@ Page({
   loadWorkers: function() {
     var that = this;
     var app = getApp();
-    var openid = app.globalData.openid;
-    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
 
-    if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
-      // 收集本地记录的 _id，用于精准认领自己的孤儿记录
-      var localSaved = wx.getStorageSync(typePrefix + '_workers');
-      var localList = [];
-      if (localSaved) {
-        try { localList = JSON.parse(localSaved); } catch (e) { localList = []; }
-      }
-      var localIds = [];
-      for (var k = 0; k < localList.length; k++) {
-        if (localList[k]._id) localIds.push(localList[k]._id);
-      }
+    // 统一走 user_data 同步：先显示本地数据，再 pullCloudData 刷新
+    // 理由：workers 集合从未创建，worker 云函数 list 从未返回数据
+    // user_data.typeData.workers 是唯一数据源，pullCloudData 会把云端数据同步到本地
+    that.loadLocalWorkers();
 
-      app.callCloudFunction('worker', {
-        action: 'list',
-        openid: openid,
-        localIds: localIds
-      }).then(function(res) {
+    // 拉取云端最新数据，完成后刷新本地显示
+    if (app.globalData.openid && app.globalData.openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
+      app.pullCloudData().then(function() {
         if (that._isUnloaded) return;
-        if (res && res.code === 200 && res.data) {
-          var list = res.data.map(function(item) {
-            item.id = item._id;
-            return item;
-          });
-          // 多端合并：保留本地独有项（未同步到云端的工人）
-          // 修复场景：B端本地新增了工人但还没pushAll，云端list返回只有A端的工人
-          // 直接覆盖会导致B端本地新增的工人从UI消失
-          var localOnlyItems = localList.filter(function(localItem) {
-            if (!localItem._id) return true; // 本地新增未同步
-            for (var i = 0; i < list.length; i++) {
-              if (list[i]._id === localItem._id) return false;
-            }
-            return true; // 本地有_id但云端没有，保留
-          });
-          var mergedList = list.concat(localOnlyItems);
-          // 按 createTime 降序（新添加的在前）
-          mergedList.sort(function(a, b) {
-            var ta = a.createTime || 0;
-            var tb = b.createTime || 0;
-            return tb - ta;
-          });
-          that.setData({ workers: mergedList });
-          that.filterWorkers();
-          wx.setStorageSync(typePrefix + '_workers', JSON.stringify(mergedList));
-          // P2-B 修复：云端拉取后回推 user_data，确保跨设备同步链路完整
-          // 否则本地新增但未上传 user_data 的工人不会出现在其他设备
-          app.pushAllToCloud();
-        } else {
-          that.loadLocalWorkers();
-        }
-      }).catch(function(err) {
-        if (that._isUnloaded) return;
-        console.log('云端加载工人失败，使用本地数据', err);
         that.loadLocalWorkers();
+      }).catch(function(err) {
+        console.log('工人页面拉取云端数据失败', err);
       });
-    } else {
-      that.loadLocalWorkers();
     }
   },
 
@@ -101,6 +56,12 @@ Page({
         list = [];
       }
     }
+    // 按 createTime 降序（新添加的在前）
+    list.sort(function(a, b) {
+      var ta = a.createTime || 0;
+      var tb = b.createTime || 0;
+      return tb - ta;
+    });
     this.setData({ workers: list });
     this.filterWorkers();
   },

@@ -236,52 +236,9 @@ Page({
       }
       list.unshift(newWorker);
       wx.setStorageSync(typePrefix + '_workers', JSON.stringify(list));
+      // 统一走 user_data 同步（pull-merge-push），不再调用 worker 云函数 add
+      // 理由：workers 集合从未创建，worker 云函数 add 从未成功；user_data 已有 workers 字段
       getApp().pushAllToCloud();
-
-      var app = getApp();
-      var openid = app.globalData.openid;
-      if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
-        app.callCloudFunction('worker', {
-          action: 'add',
-          openid: openid,
-          data: {
-            type: newWorker.type,
-            name: newWorker.name,
-            trade: newWorker.trade,
-            phone: newWorker.phone,
-            source: newWorker.source,
-            price: newWorker.price,
-            note: newWorker.note,
-            images: newWorker.images,
-            rating: newWorker.rating,
-            status: newWorker.status,
-            stages: newWorker.stages
-          }
-        }).then(function(res) {
-          console.log('信息已同步到云端', res);
-          if (res && res.code === 200 && res.data && res.data._id) {
-            var savedWorkers = wx.getStorageSync(typePrefix + '_workers');
-            var workerList = [];
-            if (savedWorkers) {
-              try {
-                workerList = JSON.parse(savedWorkers);
-              } catch (e) {
-                workerList = [];
-              }
-            }
-            for (var i = 0; i < workerList.length; i++) {
-              if (workerList[i].id === newWorker.id) {
-                workerList[i]._id = res.data._id;
-                break;
-              }
-            }
-            wx.setStorageSync(typePrefix + '_workers', JSON.stringify(workerList));
-            getApp().pushAllToCloud();
-          }
-        }).catch(function(err) {
-          console.log('信息同步失败', err);
-        });
-      }
 
       that.setData({ saving: false });
       wx.showToast({ title: '保存成功', icon: 'success' });

@@ -260,28 +260,29 @@ test('inspiration/detail.js 包含 createTime 兜底链', function () {
     'detail.js 应显示"未知时间"作为兜底');
 });
 
-test('worker/index.js 包含本地独有项合并逻辑', function () {
+test('worker/index.js 统一走 user_data 同步（不再有 localOnlyItems）', function () {
   var content = fs.readFileSync('./miniprogram/pages/worker/index.js', 'utf8');
-  assert.ok(content.indexOf('localOnlyItems') > -1,
-    'worker/index.js 应有 localOnlyItems 变量');
-  assert.ok(content.indexOf('if (!localItem._id) return true') > -1,
-    'worker/index.js 应保留无_id的本地新增项');
-  assert.ok(content.indexOf('mergedList = list.concat(localOnlyItems)') > -1,
-    'worker/index.js 应合并本地独有项');
+  // 不再调用 worker 云函数 list
+  assert.ok(content.indexOf("callCloudFunction('worker'") === -1,
+    'worker/index.js 不应再调用 worker 云函数');
+  // 改为 pullCloudData 拉取 user_data
+  assert.ok(content.indexOf('app.pullCloudData()') > -1,
+    'worker/index.js 应调用 pullCloudData 拉取 user_data');
 });
 
-test('worker/index.js 保留 createTime 降序排序', function () {
+test('worker/index.js loadLocalWorkers 按 createTime 降序排序', function () {
   var content = fs.readFileSync('./miniprogram/pages/worker/index.js', 'utf8');
-  assert.ok(content.indexOf('mergedList.sort') > -1,
-    'worker/index.js 应对合并结果排序');
+  assert.ok(content.indexOf('sort') > -1,
+    'loadLocalWorkers 应有排序');
   assert.ok(content.indexOf('tb - ta') > -1,
-    'worker/index.js 应按 createTime 降序');
+    '应按 createTime 降序');
 });
 
-test('worker/index.js 仍调用 pushAllToCloud（不影响方案K）', function () {
+test('worker/index.js loadWorkers 不再调用 pushAllToCloud（由 pullCloudData 统一处理）', function () {
   var content = fs.readFileSync('./miniprogram/pages/worker/index.js', 'utf8');
-  assert.ok(content.indexOf('app.pushAllToCloud()') > -1,
-    'worker/index.js 应仍调用 pushAllToCloud（不影响方案K同步链路）');
+  // loadWorkers 改为 pullCloudData（内部会触发 pull-merge-push）
+  assert.ok(content.indexOf('app.pullCloudData()') > -1,
+    'worker/index.js 通过 pullCloudData 统一同步（不影响方案K）');
 });
 
 // ==================== 测试组4: 完整多端场景模拟 ====================
@@ -344,27 +345,19 @@ test('完整场景：B端换设备后加载工人页面', function () {
 // ==================== 测试组5: 不影响方案K验证 ====================
 console.log('\n📦 测试组5: 不影响方案K验证');
 
-test('worker/index.js 修改后 pushAllToCloud 链路完整', function () {
+test('worker/index.js 修改后 user_data 同步链路完整', function () {
   var content = fs.readFileSync('./miniprogram/pages/worker/index.js', 'utf8');
 
-  // 验证关键链路：云端list → 合并 → setData → setStorageSync → pushAllToCloud
-  var idxList = content.indexOf('res.data.map');
-  var idxMerge = content.indexOf('localOnlyItems');
-  var idxSetData = content.indexOf('that.setData({ workers: mergedList })');
-  var idxStorage = content.indexOf("wx.setStorageSync(typePrefix + '_workers', JSON.stringify(mergedList))");
-  var idxPush = content.indexOf('app.pushAllToCloud()');
+  // 验证关键链路：loadLocalWorkers → pullCloudData → loadLocalWorkers 刷新
+  var idxLoadLocal1 = content.indexOf('that.loadLocalWorkers()');
+  var idxPull = content.indexOf('app.pullCloudData()');
+  var idxLoadLocal2 = content.lastIndexOf('that.loadLocalWorkers()');
 
-  assert.ok(idxList > -1, '包含云端list处理');
-  assert.ok(idxMerge > -1, '包含合并逻辑');
-  assert.ok(idxSetData > -1, '包含setData更新UI');
-  assert.ok(idxStorage > -1, '包含setStorageSync更新本地');
-  assert.ok(idxPush > -1, '包含pushAllToCloud同步到云端');
-
-  // 验证顺序
-  assert.ok(idxList < idxMerge, 'list处理在合并之前');
-  assert.ok(idxMerge < idxSetData, '合并在setData之前');
-  assert.ok(idxSetData < idxStorage, 'setData在setStorageSync之前');
-  assert.ok(idxStorage < idxPush, 'setStorageSync在pushAllToCloud之前');
+  assert.ok(idxLoadLocal1 > -1, '包含首次 loadLocalWorkers 快速显示');
+  assert.ok(idxPull > -1, '包含 pullCloudData 拉取云端');
+  assert.ok(idxLoadLocal2 > -1, '包含 pullCloudData 完成后 loadLocalWorkers 刷新');
+  assert.ok(idxLoadLocal1 < idxPull, '先 loadLocalWorkers 再 pullCloudData');
+  assert.ok(idxPull < idxLoadLocal2, 'pullCloudData 完成后再 loadLocalWorkers');
 });
 
 test('inspiration/detail.js 修改不影响其他字段处理', function () {

@@ -105,20 +105,8 @@ Page({
             return item.id !== id;
           });
           wx.setStorageSync(typePrefix + '_workers', JSON.stringify(list));
+          // 统一走 user_data 同步，不再调用 worker 云函数 delete
           getApp().pushAllToCloud();
-
-          var app = getApp();
-          var openid = app.globalData.openid;
-          if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
-            app.callCloudFunction('worker', {
-              action: 'delete',
-              id: id
-            }).then(function(res) {
-              console.log('工人信息已从云端删除', res);
-            }).catch(function(err) {
-              console.log('云端删除失败', err);
-            });
-          }
 
           wx.showToast({ title: '已删除', icon: 'success' });
           setTimeout(function() {
@@ -157,25 +145,8 @@ Page({
       }
     }
     wx.setStorageSync(typePrefix + '_workers', JSON.stringify(list));
+    // 统一走 user_data 同步，不再调用 worker 云函数 update
     getApp().pushAllToCloud();
-
-    var app = getApp();
-    var openid = app.globalData.openid;
-    if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
-      app.callCloudFunction('worker', {
-        action: 'update',
-        id: worker.id,
-        data: {
-          rating: worker.rating,
-          status: worker.status,
-          ratedAt: worker.ratedAt || null
-        }
-      }).then(function(res) {
-        console.log('工人信息已同步到云端', res);
-      }).catch(function(err) {
-        console.log('工人信息同步失败', err);
-      });
-    }
   },
 
   // 分享给朋友
