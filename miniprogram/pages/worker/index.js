@@ -32,9 +32,21 @@ Page({
     var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
 
     if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
+      // 收集本地记录的 _id，用于精准认领自己的孤儿记录
+      var localSaved = wx.getStorageSync(typePrefix + '_workers');
+      var localList = [];
+      if (localSaved) {
+        try { localList = JSON.parse(localSaved); } catch (e) { localList = []; }
+      }
+      var localIds = [];
+      for (var k = 0; k < localList.length; k++) {
+        if (localList[k]._id) localIds.push(localList[k]._id);
+      }
+
       app.callCloudFunction('worker', {
         action: 'list',
-        openid: openid
+        openid: openid,
+        localIds: localIds
       }).then(function(res) {
         if (that._isUnloaded) return;
         if (res && res.code === 200 && res.data) {

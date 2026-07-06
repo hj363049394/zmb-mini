@@ -37,40 +37,39 @@ exports.main = async (event, context) => {
       return await getInspirationDetail(event);
     case 'update':
       return await updateInspiration(event);
+    case 'claimMine':
+      return await claimMine(event);
+    case 'unclaimNonLocal':
+      return await unclaimNonLocal(event);
     default:
       return { code: 400, message: '未知操作' };
   }
 };
 
-// 列表：查当前用户记录 + 认领无 _openid 的历史孤儿记录
-// 背景：早期 add 未写入 _openid，导致记录无主，list 查不到
-// 修复策略：list 时自动把无 _openid 的记录认领给当前用户，确保历史数据可见
+// 列表：查当前用户记录
+// localIds：客户端本地已知的 _id 列表，用于精准认领自己的孤儿记录（旧 add 未写 _openid）
+// 仅认领 localIds 中且无 _openid 的记录，绝不批量认领所有孤儿（避免认领他人数据）
 async function listInspirations(event) {
   var openid = resolveOpenid(event);
   if (!openid) return { code: 401, message: '未获取到用户身份' };
   try {
     await ensureCollection('inspirations');
 
-    // 认领无 _openid 的历史孤儿记录（一次性迁移，认领后该用户后续 list 不再触发）
-    try {
-      var orphans = await db.collection('inspirations')
-        .where(_.or([{ _openid: _.exists(false) }, { _openid: '' }, { _openid: null }]))
-        .limit(100)
-        .get();
-      if (orphans.data && orphans.data.length > 0) {
-        for (var i = 0; i < orphans.data.length; i++) {
-          try {
-            await db.collection('inspirations').doc(orphans.data[i]._id).update({
+    // 按客户端提供的本地 _id 列表精准认领孤儿记录
+    var localIds = event.localIds || [];
+    if (localIds.length > 0) {
+      for (var i = 0; i < localIds.length; i++) {
+        try {
+          var docRes = await db.collection('inspirations').doc(localIds[i]).get();
+          if (docRes.data && (!docRes.data._openid || docRes.data._openid === '' || docRes.data._openid === null)) {
+            await db.collection('inspirations').doc(localIds[i]).update({
               data: { _openid: openid }
             });
-          } catch (e) {
-            console.log('认领孤儿记录失败:', orphans.data[i]._id, e.message);
           }
+        } catch (e) {
+          // 单条认领失败忽略
         }
-        console.log('已认领孤儿记录数:', orphans.data.length);
       }
-    } catch (claimErr) {
-      console.log('认领孤儿记录查询失败（可忽略）:', claimErr.message);
     }
 
     // 查当前用户的全部记录
@@ -79,6 +78,63 @@ async function listInspirations(event) {
       .orderBy('createTime', 'desc')
       .get();
     return { code: 200, data: res.data };
+  } catch (e) {
+    return { code: 500, message: e.message };
+  }
+}
+
+// 清理误认领：将当前用户 openid 下、但不在 localIds 中的记录的 _openid 清空
+// 用于修复之前批量认领所有孤儿记录导致的"显示所有人数据"问题
+// 安全性：仅当 localIds 非空时执行；localIds 中的记录保留，其余清空 _openid
+async function unclaimNonLocal(event) {
+  var openid = resolveOpenid(event);
+  var localIds = event.localIds || [];
+  if (!openid) return { code: 401, message: '未获取到用户身份' };
+  if (localIds.length === 0) return { code: 400, message: '需提供 localIds' };
+  try {
+    await ensureCollection('inspirations');
+    var res = await db.collection('inspirations').where({ _openid: openid }).limit(100).get();
+    var localIdSet = {};
+    for (var i = 0; i < localIds.length; i++) localIdSet[localIds[i]] = true;
+    var unclaimCount = 0;
+    for (var j = 0; j < res.data.length; j++) {
+      var docId = res.data[j]._id;
+      if (!localIdSet[docId]) {
+        try {
+          await db.collection('inspirations').doc(docId).update({
+            data: { _openid: '' }
+          });
+          unclaimCount++;
+        } catch (e) {}
+      }
+    }
+    return { code: 200, unclaimCount: unclaimCount };
+  } catch (e) {
+    return { code: 500, message: e.message };
+  }
+}
+
+// 批量认领：仅认领 localIds 中无 _openid 的记录（与 list 内置逻辑相同，独立暴露供手动调用）
+async function claimMine(event) {
+  var openid = resolveOpenid(event);
+  var localIds = event.localIds || [];
+  if (!openid) return { code: 401, message: '未获取到用户身份' };
+  if (localIds.length === 0) return { code: 400, message: '需提供 localIds' };
+  try {
+    await ensureCollection('inspirations');
+    var claimCount = 0;
+    for (var i = 0; i < localIds.length; i++) {
+      try {
+        var docRes = await db.collection('inspirations').doc(localIds[i]).get();
+        if (docRes.data && (!docRes.data._openid || docRes.data._openid === '' || docRes.data._openid === null)) {
+          await db.collection('inspirations').doc(localIds[i]).update({
+            data: { _openid: openid }
+          });
+          claimCount++;
+        }
+      } catch (e) {}
+    }
+    return { code: 200, claimCount: claimCount };
   } catch (e) {
     return { code: 500, message: e.message };
   }

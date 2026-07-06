@@ -50,9 +50,34 @@ Page({
     that.loadLocalInspirations();
 
     if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
-      app.callCloudFunction('inspiration', {
-        action: 'list',
-        openid: openid
+      // 收集本地记录的 _id，用于精准认领自己的孤儿记录 + 清理误认领的他人记录
+      var localSaved = wx.getStorageSync(typePrefix + '_inspirations');
+      var localList = [];
+      if (localSaved) {
+        try { localList = JSON.parse(localSaved); } catch (e) { localList = []; }
+      }
+      var localIds = [];
+      for (var k = 0; k < localList.length; k++) {
+        if (localList[k]._id) localIds.push(localList[k]._id);
+      }
+
+      // 先清理：将云端误认领的他人记录（有自己 _openid 但不在 localIds 中）的 _openid 清空
+      // 修复之前批量认领所有孤儿记录导致的"显示所有人数据"问题
+      var cleanupPromise = Promise.resolve();
+      if (localIds.length > 0) {
+        cleanupPromise = app.callCloudFunction('inspiration', {
+          action: 'unclaimNonLocal',
+          openid: openid,
+          localIds: localIds
+        }).catch(function() { return null; });
+      }
+
+      cleanupPromise.then(function() {
+        return app.callCloudFunction('inspiration', {
+          action: 'list',
+          openid: openid,
+          localIds: localIds
+        });
       }).then(function(res) {
         if (that._isUnloaded) return;
         if (res && res.code === 200 && res.data) {
