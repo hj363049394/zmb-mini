@@ -1,11 +1,15 @@
 const cloud = require("wx-server-sdk");
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
+const _ = db.command;
 
 /**
  * 全量数据同步云函数
  * 支持 pullAll（拉取所有数据）和 pushAll（推送所有数据）
  * 数据存储在 user_data 集合中，每个用户一个文档
+ *
+ * 修复历史：云函数 admin 身份 add 不自动注入 _openid，旧数据可能缺失该字段
+ * pullAll 增加孤儿记录认领逻辑：按 _openid 查不到时，认领无 _openid 的记录
  */
 
 // 确保 user_data 集合存在
@@ -54,12 +58,34 @@ async function hasData(openid) {
 }
 
 // 拉取所有数据
+// 1. 先按 _openid 精准查
+// 2. 查不到时，查所有无 _openid 的孤儿记录并认领（修复历史 add 缺 _openid 的 bug）
 async function pullAll(openid) {
   try {
+    // 1. 按 _openid 精准查
     var res = await db.collection("user_data").where({ _openid: openid }).get();
     if (res.data.length > 0) {
       return { code: 0, data: res.data[0] };
     }
+
+    // 2. 查不到：检查是否有无 _openid 的孤儿记录（历史 bug 产生）
+    //    用 _.or 查询：_openid 不存在 / 空串 / null
+    var orphansRes = await db.collection("user_data").where(
+      _.or([{ _openid: _.exists(false) }, { _openid: '' }, { _openid: null }])
+    ).get();
+
+    if (orphansRes.data.length > 0) {
+      // 认领第一条孤儿记录
+      var orphan = orphansRes.data[0];
+      await db.collection("user_data").doc(orphan._id).update({
+        data: { _openid: openid }
+      });
+      console.log('[pullAll] 认领孤儿记录:', orphan._id, '→ openid:', openid);
+      // 重新查询返回认领后的数据
+      var claimedRes = await db.collection("user_data").doc(orphan._id).get();
+      return { code: 0, data: claimedRes.data };
+    }
+
     return { code: 0, data: null };
   } catch (e) {
     if (e.errCode === -502005 || (e.message && e.message.indexOf("NOT_EXIST") > -1)) {
@@ -109,7 +135,9 @@ async function pushAll(openid, data) {
       };
       await db.collection("user_data").doc(existingDoc._id).update({ data: doc });
     } else {
+      // 新建文档：手动写入 _openid（云函数 admin 身份 add 不自动注入）
       doc = {
+        _openid: openid,
         globalData: incomingGlobal,
         typeData: incomingTypeData,
         created_at: db.serverDate(),
@@ -124,6 +152,7 @@ async function pushAll(openid, data) {
       await ensureCollection();
       try {
         var doc2 = {
+          _openid: openid,
           globalData: data.globalData || {},
           typeData: data.typeData || {},
           created_at: db.serverDate(),
