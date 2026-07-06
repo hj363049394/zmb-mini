@@ -517,6 +517,8 @@ Page({
           for (var b = 0; b < bkTypes.length; b++) {
             wx.removeStorageSync(bkTypes[b] + "_bookkeepingRecords");
             wx.removeStorageSync(bkTypes[b] + "_bookkeepingSummary");
+            // 按装修类型分键清理预算数据
+            wx.removeStorageSync(bkTypes[b] + "_budgetData");
           }
           // 兼容旧版本
           wx.removeStorageSync("bookkeepingRecords");

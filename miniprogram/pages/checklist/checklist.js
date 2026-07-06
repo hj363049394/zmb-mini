@@ -993,6 +993,8 @@ Page({
     try { customList = JSON.parse(customItemsStr); } catch (e) { customList = []; }
     customList.push({ id: customId, name: name, priority: priority });
     wx.setStorageSync(prefix + 'checklist_custom_' + trade, JSON.stringify(customList));
+    // 自定义验收项已写入本地，同步到云端
+    getApp().pushAllToCloud();
     this.loadChecklist();
     this.restoreResults();
     wx.showToast({ title: '已添加', icon: 'success' });
@@ -1023,6 +1025,8 @@ Page({
           try { customList = JSON.parse(customItemsStr); } catch (e) { customList = []; }
           var newList = customList.filter(function(item) { return item.id !== itemId; });
           wx.setStorageSync(prefix + 'checklist_custom_' + trade, JSON.stringify(newList));
+          // 自定义验收项删除后已写入本地，同步到云端
+          getApp().pushAllToCloud();
           // 清除该自定义项的勾选状态
           var results = that.data.results;
           if (results[itemId]) { delete results[itemId]; }

@@ -47,7 +47,8 @@ Page({
   },
 
   loadLocalData: function () {
-    var budgetData = wx.getStorageSync("budgetData");
+    // 按装修类型分键读取预算数据，与 collectAllLocalData 同步链路保持一致
+    var budgetData = wx.getStorageSync((wx.getStorageSync('decoration_type') || 'rough') + "_budgetData");
     if (!budgetData || !budgetData.stageBudgets) return;
 
     var trades = [];

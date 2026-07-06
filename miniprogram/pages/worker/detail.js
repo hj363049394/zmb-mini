@@ -80,6 +80,8 @@ Page({
   },
 
   deleteWorker: function() {
+    // 修复 typePrefix 作用域 bug：与 loadWorker 一致，不带尾下划线
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
     var that = this;
     var worker = that.data.worker;
     var typeLabel = worker.type === 'merchant' ? '商家信息' : '工人信息';
@@ -136,6 +138,8 @@ Page({
   },
 
   saveWorker: function() {
+    // 修复 typePrefix 作用域 bug：与 loadWorker 一致，不带尾下划线
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
     var worker = this.data.worker;
     var saved = wx.getStorageSync(typePrefix + '_workers');
     var list = [];

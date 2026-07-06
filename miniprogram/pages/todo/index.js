@@ -302,6 +302,8 @@ Page({
     var checkStatus = this.data.todoCheckStatus || {};
     checkStatus[key] = !checkStatus[key];
     wx.setStorageSync('todoCheckStatus', checkStatus);
+    // 本地勾选状态已写入，同步到云端
+    getApp().pushAllToCloud();
     this.setData({ todoCheckStatus: checkStatus });
     this._renderList();
   },

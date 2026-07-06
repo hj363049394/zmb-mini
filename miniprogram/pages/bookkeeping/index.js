@@ -125,8 +125,8 @@ Page({
     // Calculate stage statistics
     this.calcStageStats(records);
 
-    // Load budget data from unified storage
-    var savedBudget = wx.getStorageSync('budgetData');
+    // Load budget data from unified storage（按装修类型分键）
+    var savedBudget = wx.getStorageSync(typePrefix + '_budgetData');
     if (savedBudget && savedBudget.totalBudget > 0) {
       var totalSpent = this.data.total;
       var remain = savedBudget.totalBudget - totalSpent;
@@ -165,8 +165,8 @@ Page({
         var data = { today: res.today, month: res.month, total: res.total };
         self.setData(data);
         wx.setStorageSync(typePrefix + "_bookkeepingSummary", data);
-        // Recalculate budget with updated total
-        var savedBudget = wx.getStorageSync('budgetData');
+        // Recalculate budget with updated total（按装修类型分键）
+        var savedBudget = wx.getStorageSync(typePrefix + '_budgetData');
         if (savedBudget && savedBudget.totalBudget > 0) {
           var totalSpent = res.total || 0;
           self.setData({
@@ -215,7 +215,8 @@ Page({
   calcStageStats: function (records) {
     var type = wx.getStorageSync('decoration_type') || 'rough';
     var stages = stagesData.getStages(type);
-    var savedBudget = wx.getStorageSync('budgetData');
+    // 按装修类型分键读取预算数据，与 collectAllLocalData 同步链路保持一致
+    var savedBudget = wx.getStorageSync(type + '_budgetData');
     var stageBudgets = (savedBudget && savedBudget.stageBudgets) || {};
     var OTHER_KEY = '_other';
 

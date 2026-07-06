@@ -115,6 +115,8 @@ Page({
   // 保存家庭成员
   saveFamilyMembers: function () {
     wx.setStorageSync('almanac_family_members', this.data.familyMembers);
+    // 家庭成员已写入本地，同步到云端
+    getApp().pushAllToCloud();
   },
 
   // 显示添加成员弹窗

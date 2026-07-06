@@ -139,6 +139,7 @@ App({
   applyCloudDataToLocal: function (cloudDoc) {
     var globalData = cloudDoc.globalData || {};
     var typeData = cloudDoc.typeData || {};
+    var globalBusinessData = cloudDoc.globalBusinessData || {};
 
     // 写入全局数据
     if (globalData.decoration_type) {
@@ -188,6 +189,12 @@ App({
           wx.setStorageSync(type + "checklist_results_" + trades[j], td.checklistResults[trades[j]]);
         }
       }
+      if (td.checklistCustom) {
+        var customTrades = Object.keys(td.checklistCustom);
+        for (var k = 0; k < customTrades.length; k++) {
+          wx.setStorageSync(type + "_checklist_custom_" + customTrades[k], td.checklistCustom[customTrades[k]]);
+        }
+      }
       if (td.latestReport) {
         wx.setStorageSync(type + "latest_report", td.latestReport);
       }
@@ -206,6 +213,14 @@ App({
       if (td.inspirations) {
         wx.setStorageSync(type + "_inspirations", typeof td.inspirations === "string" ? td.inspirations : JSON.stringify(td.inspirations));
       }
+    }
+
+    // 写入全局业务数据（跨装修类型共享）
+    if (globalBusinessData.todoCheckStatus) {
+      wx.setStorageSync("todoCheckStatus", globalBusinessData.todoCheckStatus);
+    }
+    if (globalBusinessData.almanacFamilyMembers) {
+      wx.setStorageSync("almanac_family_members", globalBusinessData.almanacFamilyMembers);
     }
 
     // 标记已同步
@@ -294,6 +309,18 @@ App({
       }
       if (hasChecklist) td.checklistResults = checklistResults;
 
+      // 自定义验收项（按工种存储，跨设备同步）
+      var checklistCustom = {};
+      var hasCustom = false;
+      for (var j2 = 0; j2 < trades.length; j2++) {
+        var cu = wx.getStorageSync(type + "_checklist_custom_" + trades[j2]);
+        if (cu) {
+          checklistCustom[trades[j2]] = cu;
+          hasCustom = true;
+        }
+      }
+      if (hasCustom) td.checklistCustom = checklistCustom;
+
       var latestReport = wx.getStorageSync(type + "latest_report");
       if (latestReport) td.latestReport = latestReport;
 
@@ -329,9 +356,18 @@ App({
       }
     }
 
+    // 全局业务数据（跨装修类型共享，不按 type 分类）
+    var globalBusinessData = {};
+    var todoCheckStatus = wx.getStorageSync("todoCheckStatus");
+    if (todoCheckStatus) globalBusinessData.todoCheckStatus = todoCheckStatus;
+
+    var almanacFamilyMembers = wx.getStorageSync("almanac_family_members");
+    if (almanacFamilyMembers) globalBusinessData.almanacFamilyMembers = almanacFamilyMembers;
+
     return {
       globalData: globalData,
-      typeData: typeData
+      typeData: typeData,
+      globalBusinessData: globalBusinessData
     };
   },
 

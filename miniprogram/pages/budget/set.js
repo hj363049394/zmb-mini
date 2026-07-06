@@ -24,8 +24,8 @@ Page({
       };
     });
 
-    // Load saved budget data
-    var savedBudget = wx.getStorageSync('budgetData');
+    // Load saved budget data（按装修类型分键）
+    var savedBudget = wx.getStorageSync(type + '_budgetData');
     if (savedBudget && savedBudget.totalBudget) {
       this.setData({ totalBudget: savedBudget.totalBudget });
       if (savedBudget.stageBudgets) {
@@ -184,18 +184,27 @@ Page({
       }).then(function (res) {
         if (self._isUnloaded) return;
         if (res.code === 0) {
-          wx.setStorageSync("budgetData", budgetData);
+          // 按装修类型分键写入本地，保证 user_data 同步链路（collectAllLocalData）能命中
+          wx.setStorageSync(self.data.decorationType + "_budgetData", budgetData);
+          // 同步本地数据到云端 user_data
+          getApp().pushAllToCloud();
           wx.showToast({ title: '保存成功', icon: 'success' });
           setTimeout(function () { wx.navigateBack(); }, 1500);
         }
       }).catch(function () {
         if (self._isUnloaded) return;
-        wx.setStorageSync("budgetData", budgetData);
+        // 按装修类型分键写入本地，保证 user_data 同步链路（collectAllLocalData）能命中
+        wx.setStorageSync(self.data.decorationType + "_budgetData", budgetData);
+        // 同步本地数据到云端 user_data
+        getApp().pushAllToCloud();
         wx.showToast({ title: '已保存到本地', icon: 'none' });
         setTimeout(function () { wx.navigateBack(); }, 1500);
       });
     } else {
-      wx.setStorageSync("budgetData", budgetData);
+      // 按装修类型分键写入本地，保证 user_data 同步链路（collectAllLocalData）能命中
+      wx.setStorageSync(this.data.decorationType + "_budgetData", budgetData);
+      // 同步本地数据到云端 user_data
+      getApp().pushAllToCloud();
       wx.showToast({ title: '保存成功', icon: 'success' });
       setTimeout(function () { wx.navigateBack(); }, 1500);
     }
