@@ -189,9 +189,7 @@ Page({
         action: 'delete',
         id: cloudId
       }).then(function(r) {
-        if (r && r.code === 200) {
-          getApp().pushAllToCloud();
-        } else {
+        if (!r || r.code !== 200) {
           console.log('云端删除失败', r);
         }
       }).catch(function(err) {

@@ -12,16 +12,17 @@ const _ = db.command;
  * pullAll 增加孤儿记录认领逻辑：按 _openid 查不到时，认领无 _openid 的记录
  */
 
-// 确保 user_data 集合存在
-async function ensureCollection() {
+// 确保集合存在（支持自定义集合名，默认 user_data）
+async function ensureCollection(collectionName) {
+  var name = collectionName || "user_data";
   try {
-    await db.collection("user_data").count();
+    await db.collection(name).count();
   } catch (e) {
     if (e.errCode === -502005 || (e.message && e.message.indexOf("NOT_EXIST") > -1)) {
       try {
-        await db.createCollection("user_data");
+        await db.createCollection(name);
       } catch (err) {
-        console.error("创建集合失败:", err);
+        console.error("创建集合 " + name + " 失败:", err);
       }
     }
   }
@@ -142,13 +143,20 @@ async function pullAll(openid, event) {
       .get();
     if (res.data.length > 0) {
       var doc = res.data[0];
-      // 检查文档大小，超 500KB 时裁剪大数组字段（inspirations/workers/bookkeepingRecords）
-      // 阈值设为 500KB，留足余量避免云函数响应超 1MB 限制
+      // 剥离 inspirations（由 inspiration 云函数独立管理，避免 user_data 文档过大超 1MB）
+      if (doc.typeData) {
+        var types = Object.keys(doc.typeData);
+        for (var i = 0; i < types.length; i++) {
+          if (doc.typeData[types[i]] && doc.typeData[types[i]].inspirations) {
+            delete doc.typeData[types[i]].inspirations;
+          }
+        }
+      }
+      // 保留 trimLargeArrays 作为兜底（workers/bookkeepingRecords 极端情况下仍可能超限）
       var docStr = JSON.stringify(doc);
       if (docStr.length > 500 * 1024) {
         console.log('[pullAll] 文档过大 ' + Math.round(docStr.length / 1024) + 'KB，裁剪大数组字段');
         doc = trimLargeArrays(doc);
-        // 裁剪后再次检查，仍超限则进行二次激进裁剪
         var afterStr = JSON.stringify(doc);
         if (afterStr.length > 500 * 1024) {
           console.log('[pullAll] 裁剪后仍 ' + Math.round(afterStr.length / 1024) + 'KB，二次激进裁剪');
@@ -332,6 +340,14 @@ async function pushAll(openid, data) {
     var incomingGlobal = data.globalData || {};
     var incomingTypeData = data.typeData || {};
     var incomingBusiness = data.globalBusinessData || {};
+
+    // 剥离 inspirations（由 inspiration 云函数独立管理，避免存回 user_data 导致文档膨胀）
+    var iTypes = Object.keys(incomingTypeData);
+    for (var ii = 0; ii < iTypes.length; ii++) {
+      if (incomingTypeData[iTypes[ii]] && incomingTypeData[iTypes[ii]].inspirations) {
+        delete incomingTypeData[iTypes[ii]].inspirations;
+      }
+    }
 
     var doc;
     if (existing.data.length > 0) {

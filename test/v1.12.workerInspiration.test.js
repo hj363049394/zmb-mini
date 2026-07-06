@@ -372,6 +372,86 @@ test('inspiration/detail.js 修改不影响其他字段处理', function () {
     '仍调用 setData');
 });
 
+// ==================== 测试组6: 灵感图独立集合 + _openid 正确性验证 ====================
+console.log('\n📦 测试组6: 灵感图独立集合 + _openid 正确性验证');
+
+test('sync 云函数不再包含 inspirations_data 相关代码', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  assert.strictEqual(content.indexOf('inspirations_data'), -1,
+    'sync 云函数不应再引用 inspirations_data 集合');
+  assert.strictEqual(content.indexOf('pullInspirations'), -1,
+    'sync 云函数不应再包含 pullInspirations');
+  assert.strictEqual(content.indexOf('pushInspirations'), -1,
+    'sync 云函数不应再包含 pushInspirations');
+});
+
+test('sync 云函数 pushAll 新建分支写入 _openid', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  assert.ok(content.indexOf('_openid: openid') > -1,
+    'pushAll 新建分支必须手动写 _openid（避免孤儿）');
+});
+
+test('sync 云函数 pullAll/pushAll 剥离 inspirations（避免 user_data 膨胀）', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  assert.ok(content.indexOf('delete doc.typeData[types[i]].inspirations') > -1,
+    'pullAll 应剥离 inspirations');
+  assert.ok(content.indexOf('delete incomingTypeData[iTypes[ii]].inspirations') > -1,
+    'pushAll 应剥离 inspirations');
+});
+
+test('app.js 不再包含 pushInspirationsToCloud/pullInspirationsFromCloud', function () {
+  var content = fs.readFileSync('./miniprogram/app.js', 'utf8');
+  assert.strictEqual(content.indexOf('pushInspirationsToCloud'), -1,
+    'app.js 不应再包含 pushInspirationsToCloud');
+  assert.strictEqual(content.indexOf('pullInspirationsFromCloud'), -1,
+    'app.js 不应再包含 pullInspirationsFromCloud');
+});
+
+test('app.js collectAllLocalData/applyCloudDataToLocal/mergeCloudToLocalDeep 剥离 inspirations', function () {
+  var content = fs.readFileSync('./miniprogram/app.js', 'utf8');
+  assert.ok(content.indexOf('// var inspirations = wx.getStorageSync') > -1,
+    'collectAllLocalData 应注释掉 inspirations 收集');
+  assert.ok(content.indexOf('// if (td.inspirations)') > -1,
+    'applyCloudDataToLocal 应注释掉 inspirations 写回');
+});
+
+test('inspiration 云函数 add 写入 _openid（避免孤儿）', function () {
+  var content = fs.readFileSync('./cloudfunctions/inspiration/index.js', 'utf8');
+  var addIdx = content.indexOf('async function addInspiration');
+  assert.ok(addIdx > -1, '包含 addInspiration 函数');
+  var addSection = content.substring(addIdx, addIdx + 500);
+  assert.ok(addSection.indexOf('_openid: openid') > -1,
+    'inspiration 云函数 add 必须写 _openid');
+});
+
+test('inspiration 页面不再调用 pushInspirationsToCloud', function () {
+  var files = [
+    './miniprogram/pages/inspiration/add.js',
+    './miniprogram/pages/inspiration/index.js',
+    './miniprogram/pages/inspiration/detail.js'
+  ];
+  for (var i = 0; i < files.length; i++) {
+    var content = fs.readFileSync(files[i], 'utf8');
+    assert.strictEqual(content.indexOf('pushInspirationsToCloud'), -1,
+      files[i] + ' 不应再调用 pushInspirationsToCloud');
+  }
+});
+
+test('inspiration 页面仍通过 inspiration 云函数同步', function () {
+  var addContent = fs.readFileSync('./miniprogram/pages/inspiration/add.js', 'utf8');
+  assert.ok(addContent.indexOf("callCloudFunction('inspiration'") > -1,
+    'add.js 仍通过 inspiration 云函数同步');
+  var indexContent = fs.readFileSync('./miniprogram/pages/inspiration/index.js', 'utf8');
+  assert.ok(indexContent.indexOf("callCloudFunction('inspiration'") > -1,
+    'index.js 仍通过 inspiration 云函数同步');
+});
+
+test('user 云函数 login 写入 _openid（方案K 核心）', function () {
+  var content = fs.readFileSync('./cloudfunctions/user/index.js', 'utf8');
+  assert.ok(content.indexOf('_openid: openid') > -1,
+    'user 云函数 login 必须写 _openid（避免 users 集合孤儿）');
+});
+
 // ==================== 总结 ====================
 console.log('\n=========================================');
 console.log('📊 测试结果: ' + passed + ' 通过, ' + failed + ' 失败');

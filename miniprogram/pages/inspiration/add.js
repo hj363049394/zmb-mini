@@ -299,7 +299,6 @@ Page({
           }
         }
         wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(editList));
-        getApp().pushAllToCloud();
 
         that.setData({ saving: false });
         wx.showToast({ title: '修改成功', icon: 'success' });
@@ -381,7 +380,6 @@ Page({
               }
             }
             wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(inspList));
-            getApp().pushAllToCloud();
           }
         }).catch(function(err) {
           console.log('灵感图同步失败', err);

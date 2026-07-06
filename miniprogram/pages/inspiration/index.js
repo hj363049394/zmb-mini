@@ -168,7 +168,6 @@ Page({
           that.setData({ inspirations: mergedList });
           that.groupByStage();
           wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(mergedList));
-          getApp().pushAllToCloud();
         }
       }).catch(function(err) {
         if (that._isUnloaded) return;
@@ -351,16 +350,12 @@ Page({
         action: 'delete',
         id: cloudId
       }).then(function(r) {
-        if (r && r.code === 200) {
-          getApp().pushAllToCloud();
-        } else {
+        if (!r || r.code !== 200) {
           console.log('云端删除失败', r);
         }
       }).catch(function(err) {
         console.log('云端删除失败', err);
       });
-    } else {
-      getApp().pushAllToCloud();
     }
   },
 
@@ -486,7 +481,6 @@ Page({
           wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(list));
           that.setData({ inspirations: list });
           that.groupByStage();
-          getApp().pushAllToCloud();
         }
         // 从孤儿列表移除已认领的
         var newOrphans = that.data.orphans.filter(function(it) {

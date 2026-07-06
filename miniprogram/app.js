@@ -303,9 +303,8 @@ App({
       if (td.workers) {
         wx.setStorageSync(type + "_workers", typeof td.workers === "string" ? td.workers : JSON.stringify(td.workers));
       }
-      if (td.inspirations) {
-        wx.setStorageSync(type + "_inspirations", typeof td.inspirations === "string" ? td.inspirations : JSON.stringify(td.inspirations));
-      }
+      // inspirations 不通过 user_data 同步，由 inspiration 云函数独立管理（inspirations 集合）
+      // if (td.inspirations) { ... }
     }
 
     // 写入全局业务数据（跨装修类型共享）
@@ -452,15 +451,8 @@ App({
         var mergedWorkers = mergeArrayById(localWorkersArr || [], td.workers);
         wx.setStorageSync(type + "_workers", JSON.stringify(mergedWorkers));
       }
-      if (td.inspirations) {
-        var localInsp = wx.getStorageSync(type + "_inspirations");
-        var localInspArr = localInsp;
-        if (typeof localInsp === "string") {
-          try { localInspArr = JSON.parse(localInsp); } catch (e) { localInspArr = []; }
-        }
-        var mergedInsp = mergeArrayById(localInspArr || [], td.inspirations);
-        wx.setStorageSync(type + "_inspirations", JSON.stringify(mergedInsp));
-      }
+      // inspirations 不通过 user_data 合并，由 inspiration 云函数独立管理（inspirations 集合）
+      // if (td.inspirations) { ... }
 
       // 对象类字段：递归合并（双方子键都保留）
       if (td.subStageStatus) {
@@ -631,14 +623,10 @@ App({
         }
       }
 
-      var inspirations = wx.getStorageSync(type + "_inspirations");
-      if (inspirations) {
-        try {
-          td.inspirations = typeof inspirations === "string" ? JSON.parse(inspirations) : inspirations;
-        } catch (e) {
-          td.inspirations = inspirations;
-        }
-      }
+      // inspirations 不通过 user_data 同步，由 inspiration 云函数独立管理（inspirations 集合）
+      // 避免 user_data 单文档过大导致云函数响应超 1MB
+      // var inspirations = wx.getStorageSync(type + "_inspirations");
+      // td.inspirations = ...
 
       if (Object.keys(td).length > 0) {
         typeData[type] = td;
