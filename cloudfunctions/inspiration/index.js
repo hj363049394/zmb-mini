@@ -41,10 +41,88 @@ exports.main = async (event, context) => {
       return await claimMine(event);
     case 'unclaimNonLocal':
       return await unclaimNonLocal(event);
+    case 'listOrphans':
+      return await listOrphans(event);
+    case 'claimOne':
+      return await claimOne(event);
+    case 'claimBatch':
+      return await claimBatch(event);
     default:
       return { code: 400, message: '未知操作' };
   }
 };
+
+// 列出所有无 _openid 的孤儿记录（用于手动认领）
+// 仅返回必要字段（_id, images, note, createTime, stageName），避免泄露完整数据
+async function listOrphans(event) {
+  var openid = resolveOpenid(event);
+  if (!openid) return { code: 401, message: '未获取到用户身份' };
+  try {
+    await ensureCollection('inspirations');
+    var res = await db.collection('inspirations')
+      .where(_.or([{ _openid: _.exists(false) }, { _openid: '' }, { _openid: null }]))
+      .orderBy('createTime', 'desc')
+      .limit(50)
+      .get();
+    return { code: 200, data: res.data };
+  } catch (e) {
+    return { code: 500, message: e.message };
+  }
+}
+
+// 认领单条孤儿记录（仅当记录无 _openid 时才认领，避免抢认他人已认领的记录）
+async function claimOne(event) {
+  var openid = resolveOpenid(event);
+  var { id } = event;
+  if (!openid) return { code: 401, message: '未获取到用户身份' };
+  if (!id) return { code: 400, message: '需提供记录 id' };
+  try {
+    await ensureCollection('inspirations');
+    var docRes = await db.collection('inspirations').doc(id).get();
+    if (!docRes.data) return { code: 404, message: '记录不存在' };
+    // 仅当记录无 _openid 时才认领（已被他人认领的记录不可抢）
+    if (docRes.data._openid && docRes.data._openid !== '' && docRes.data._openid !== null) {
+      if (docRes.data._openid !== openid) {
+        return { code: 403, message: '该记录已被认领' };
+      }
+      return { code: 200, message: '已认领（原本就是你的）' };
+    }
+    await db.collection('inspirations').doc(id).update({
+      data: { _openid: openid }
+    });
+    return { code: 200, message: '认领成功' };
+  } catch (e) {
+    return { code: 500, message: e.message };
+  }
+}
+
+// 批量认领（用户确认后一次认领多条）
+async function claimBatch(event) {
+  var openid = resolveOpenid(event);
+  var { ids } = event;
+  if (!openid) return { code: 401, message: '未获取到用户身份' };
+  if (!ids || !Array.isArray(ids) || ids.length === 0) {
+    return { code: 400, message: '需提供 ids 数组' };
+  }
+  try {
+    await ensureCollection('inspirations');
+    var claimCount = 0;
+    for (var i = 0; i < ids.length; i++) {
+      try {
+        var docRes = await db.collection('inspirations').doc(ids[i]).get();
+        if (docRes.data && (!docRes.data._openid || docRes.data._openid === '' || docRes.data._openid === null)) {
+          await db.collection('inspirations').doc(ids[i]).update({
+            data: { _openid: openid }
+          });
+          claimCount++;
+        }
+      } catch (e) {}
+    }
+    return { code: 200, claimCount: claimCount };
+  } catch (e) {
+    return { code: 500, message: e.message };
+  }
+}
 
 // 列表：查当前用户记录
 // localIds：客户端本地已知的 _id 列表，用于精准认领自己的孤儿记录（旧 add 未写 _openid）

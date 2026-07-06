@@ -54,6 +54,52 @@
     <text class="empty-state-text">还没有灵感图，点击上方按钮添加</text>
   </view>
 
+  <!-- 找回历史灵感图入口（数据丢失时显示） -->
+  <view class="recover-entry" wx:if="{{showRecoverEntry}}" bindtap="loadOrphans">
+    <text class="recover-entry-icon">🔄</text>
+    <text class="recover-entry-text">找回历史灵感图</text>
+    <text class="recover-entry-arrow">›</text>
+  </view>
+
+  <!-- 找回历史灵感图弹窗 -->
+  <view class="action-mask {{recoverSheetVisible ? 'show' : ''}}" bindtap="closeRecoverSheet" catchtouchmove="noop"></view>
+  <view class="action-sheet recover-sheet {{recoverSheetVisible ? 'show' : ''}}">
+    <view class="sheet-handle"></view>
+    <view class="recover-header">
+      <view class="recover-title">找回历史灵感图</view>
+      <view class="recover-desc">以下灵感图因历史数据问题未显示，确认是你上传的请点击"认领"</view>
+    </view>
+
+    <scroll-view scroll-y class="recover-list" wx:if="{{orphans.length > 0}}">
+      <view class="recover-item" wx:for="{{orphans}}" wx:key="_id">
+        <view class="recover-item-thumb" style="background-image:url('{{item.images[0]}}');"></view>
+        <view class="recover-item-meta">
+          <view class="recover-item-note">{{item.note || '未填写备注'}}</view>
+          <view class="recover-item-info">
+            <text>{{item.stageName || '未分类'}}</text>
+            <text wx:if="{{item.images.length}}">· {{item.images.length}}张图</text>
+          </view>
+        </view>
+        <view class="recover-item-btn {{item._claimed ? 'claimed' : ''}}" data-id="{{item._id}}" bindtap="claimOneOrphan">
+          {{item._claimed ? '已认领' : '认领'}}
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="recover-empty" wx:if="{{orphans.length === 0 && !recoverLoading}}">
+      <text>没有可找回的历史灵感图</text>
+    </view>
+    <view class="recover-loading" wx:if="{{recoverLoading}}">
+      <text>加载中...</text>
+    </view>
+
+    <view class="recover-actions" wx:if="{{orphans.length > 0}}">
+      <view class="recover-btn-all" bindtap="claimAllOrphans">全部认领</view>
+      <view class="sheet-cancel" bindtap="closeRecoverSheet">关闭</view>
+    </view>
+    <view class="sheet-cancel" wx:if="{{orphans.length === 0 && !recoverLoading}}" bindtap="closeRecoverSheet">关闭</view>
+  </view>
+
   <!-- 自定义操作抽屉（替代 wx.showActionSheet） -->
   <view class="action-mask {{actionSheetVisible ? 'show' : ''}}" bindtap="closeActionSheet" catchtouchmove="noop"></view>
   <view class="action-sheet {{actionSheetVisible ? 'show' : ''}} {{deleteConfirmVisible ? 'hide' : ''}}">
