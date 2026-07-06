@@ -18,7 +18,9 @@ Page({
     orphans: [],
     // 认领大图二次确认
     claimConfirmVisible: false,
-    claimConfirmItem: null
+    claimConfirmItem: null,
+    // 悬浮按钮组
+    fabExpanded: false
   },
 
   onLoad: function() {
@@ -372,6 +374,21 @@ Page({
   // 关闭找回弹窗
   closeRecoverSheet: function() {
     this.setData({ recoverSheetVisible: false });
+  },
+
+  // 悬浮按钮组
+  toggleFab: function() {
+    this.setData({ fabExpanded: !this.data.fabExpanded });
+  },
+
+  onFabAdd: function() {
+    this.setData({ fabExpanded: false });
+    this.addInspiration();
+  },
+
+  onFabRecover: function() {
+    this.setData({ fabExpanded: false });
+    this.loadOrphans();
   },
 
   // 点击认领按钮：打开大图二次确认弹窗
