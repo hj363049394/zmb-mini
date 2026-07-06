@@ -132,7 +132,8 @@ async function hasData(openid) {
 // 1. 先按 _openid 精准查
 // 2. 查不到时，仅当客户端传入 localDocId（本地缓存的历史文档 id）才认领该特定文档
 //    避免盲认领他人数据（参照 worker/index.js 的 localIds 安全模式）
-// 3. 文档过大时（超 800KB）裁剪大数组字段，避免云函数响应超 1MB 限制
+// 3. 文档过大时（超 800KB 字节）裁剪大数组字段，避免云函数响应超 1MB 限制
+//    关键：用 Buffer.byteLength 计算字节数（中文字符占 3 字节，string.length 会低估）
 async function pullAll(openid, event) {
   try {
     // 1. 按 _openid 精准查（按 updated_at 降序，取最新的一条）
@@ -152,14 +153,17 @@ async function pullAll(openid, event) {
           }
         }
       }
-      // 保留 trimLargeArrays 作为兜底（workers/bookkeepingRecords 极端情况下仍可能超限）
+      // trimLargeArrays 兜底：workers/bookkeepingRecords 极端情况下仍可能超限
+      // 用 Buffer.byteLength 精确计算字节数（中文字符占 3 字节，string.length 会低估）
       var docStr = JSON.stringify(doc);
-      if (docStr.length > 500 * 1024) {
-        console.log('[pullAll] 文档过大 ' + Math.round(docStr.length / 1024) + 'KB，裁剪大数组字段');
+      var docBytes = Buffer.byteLength(docStr, 'utf8');
+      if (docBytes > 800 * 1024) {
+        console.log('[pullAll] 文档过大 ' + Math.round(docBytes / 1024) + 'KB，裁剪大数组字段');
         doc = trimLargeArrays(doc);
         var afterStr = JSON.stringify(doc);
-        if (afterStr.length > 500 * 1024) {
-          console.log('[pullAll] 裁剪后仍 ' + Math.round(afterStr.length / 1024) + 'KB，二次激进裁剪');
+        var afterBytes = Buffer.byteLength(afterStr, 'utf8');
+        if (afterBytes > 800 * 1024) {
+          console.log('[pullAll] 裁剪后仍 ' + Math.round(afterBytes / 1024) + 'KB，二次激进裁剪');
           doc = trimLargeArraysAggressive(doc);
         }
       }
@@ -213,12 +217,12 @@ async function pullAll(openid, event) {
   }
 }
 
-// 裁剪大数组字段：文档过大时，保留每个数组的最新 50 条，避免云函数响应超 1MB
+// 裁剪大数组字段：文档过大时，保留每个数组的最新 30 条，避免云函数响应超 1MB
 // 优先裁剪 inspirations（含图片 fileID 体积大），其次 workers，最后 bookkeepingRecords
 function trimLargeArrays(doc) {
   if (!doc || !doc.typeData) return doc;
   var types = Object.keys(doc.typeData);
-  var MAX = 50;
+  var MAX = 30;
   for (var i = 0; i < types.length; i++) {
     var td = doc.typeData[types[i]];
     if (!td) continue;

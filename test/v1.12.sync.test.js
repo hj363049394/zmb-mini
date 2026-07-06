@@ -16,6 +16,7 @@
  */
 
 var assert = require('assert');
+var fs = require('fs');
 
 // ========== 模拟 wx 存储 ==========
 var mockStorage = {};
@@ -736,6 +737,46 @@ test('12.2 login 已完成时 addLoginCallback 立即触发', function () {
 
   assert.ok(called, 'login 已完成应立即触发');
   assert.strictEqual(loginCallbacks.length, 0, '不应加入数组');
+});
+
+// ========== pullAll 文档大小判断修复（中文字节数） ==========
+console.log('\n📦 pullAll 文档大小判断修复（中文字节数）');
+
+test('pullAll 用 Buffer.byteLength 计算字节数（非 string.length）', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  assert.ok(content.indexOf('Buffer.byteLength(docStr') > -1,
+    'pullAll 应使用 Buffer.byteLength 精确计算字节数');
+  assert.ok(content.indexOf("'utf8'") > -1,
+    '应指定 utf8 编码');
+});
+
+test('pullAll 阈值改为 800KB（字节，留余量）', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  assert.ok(content.indexOf('800 * 1024') > -1,
+    '阈值应为 800KB 字节（留 200KB 余量给响应封装）');
+  // 不应再用 string.length 判断（中文字符占 3 字节会低估）
+  assert.strictEqual(content.indexOf('docStr.length > 500 * 1024'), -1,
+    '不应再用 string.length 判断文档大小');
+});
+
+test('trimLargeArrays 裁剪数量从 50 降到 30', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  var trimIdx = content.indexOf('function trimLargeArrays');
+  var trimSection = content.substring(trimIdx, trimIdx + 300);
+  assert.ok(trimSection.indexOf('MAX = 30') > -1,
+    'trimLargeArrays 应裁剪到 30 条（更激进）');
+});
+
+test('sync 云函数 package.json 配置 timeout', function () {
+  var pkg = JSON.parse(fs.readFileSync('./cloudfunctions/sync/package.json', 'utf8'));
+  assert.ok(pkg.timeout >= 20,
+    'sync 云函数应配置 timeout >= 20 秒（pull-merge-push 串行调用需要更多时间）');
+});
+
+test('inspiration 云函数 package.json 配置 timeout', function () {
+  var pkg = JSON.parse(fs.readFileSync('./cloudfunctions/inspiration/package.json', 'utf8'));
+  assert.ok(pkg.timeout >= 20,
+    'inspiration 云函数应配置 timeout >= 20 秒（方案M 迁移可能遍历多条数据）');
 });
 
 // ========== 输出结果 ==========
