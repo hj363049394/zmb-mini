@@ -131,12 +131,24 @@ async function hasData(openid) {
 // 1. 先按 _openid 精准查
 // 2. 查不到时，仅当客户端传入 localDocId（本地缓存的历史文档 id）才认领该特定文档
 //    避免盲认领他人数据（参照 worker/index.js 的 localIds 安全模式）
+// 3. 文档过大时（超 800KB）裁剪大数组字段，避免云函数响应超 1MB 限制
 async function pullAll(openid, event) {
   try {
-    // 1. 按 _openid 精准查
-    var res = await db.collection("user_data").where({ _openid: openid }).get();
+    // 1. 按 _openid 精准查（按 updated_at 降序，取最新的一条）
+    var res = await db.collection("user_data")
+      .where({ _openid: openid })
+      .orderBy('updated_at', 'desc')
+      .limit(1)
+      .get();
     if (res.data.length > 0) {
-      return { code: 0, data: res.data[0] };
+      var doc = res.data[0];
+      // 检查文档大小，超 800KB 时裁剪大数组字段（inspirations/workers/bookkeepingRecords）
+      var docStr = JSON.stringify(doc);
+      if (docStr.length > 800 * 1024) {
+        console.log('[pullAll] 文档过大 ' + Math.round(docStr.length / 1024) + 'KB，裁剪大数组字段');
+        doc = trimLargeArrays(doc);
+      }
+      return { code: 0, data: doc };
     }
 
     // 2. 查不到：仅当客户端传入 localDocId 时，认领该特定文档
@@ -184,6 +196,35 @@ async function pullAll(openid, event) {
     }
     return { code: -1, msg: "拉取失败", err: e.message };
   }
+}
+
+// 裁剪大数组字段：文档过大时，保留每个数组的最新 50 条，避免云函数响应超 1MB
+// 优先裁剪 inspirations（含图片 fileID 体积大），其次 workers，最后 bookkeepingRecords
+function trimLargeArrays(doc) {
+  if (!doc || !doc.typeData) return doc;
+  var types = Object.keys(doc.typeData);
+  var MAX = 50;
+  for (var i = 0; i < types.length; i++) {
+    var td = doc.typeData[types[i]];
+    if (!td) continue;
+    // 按 createTime 降序后取前 50 条
+    if (td.inspirations && Array.isArray(td.inspirations) && td.inspirations.length > MAX) {
+      td.inspirations = td.inspirations.slice().sort(function (a, b) {
+        var ta = a.createTime || 0; var tb = b.createTime || 0; return tb - ta;
+      }).slice(0, MAX);
+    }
+    if (td.workers && Array.isArray(td.workers) && td.workers.length > MAX) {
+      td.workers = td.workers.slice().sort(function (a, b) {
+        var ta = a.createTime || 0; var tb = b.createTime || 0; return tb - ta;
+      }).slice(0, MAX);
+    }
+    if (td.bookkeepingRecords && Array.isArray(td.bookkeepingRecords) && td.bookkeepingRecords.length > MAX) {
+      td.bookkeepingRecords = td.bookkeepingRecords.slice().sort(function (a, b) {
+        var ta = a.createTime || 0; var tb = b.createTime || 0; return tb - ta;
+      }).slice(0, MAX);
+    }
+  }
+  return doc;
 }
 
 function deepMerge(target, source) {
