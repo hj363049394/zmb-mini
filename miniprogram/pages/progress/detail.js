@@ -360,6 +360,8 @@ Page({
       }
     });
     wx.setStorageSync('todoCheckStatus', checkStatus);
+    // P2-A 修复：推送 globalBusinessData.todoCheckStatus 到云端
+    getApp().pushAllToCloud();
   },
 
   // V1.10 僵尸待办清理：子阶段标记 completed 时，批量 done 该子阶段 pending 系统待办（仅 next_prepare）

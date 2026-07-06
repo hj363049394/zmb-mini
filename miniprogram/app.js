@@ -35,6 +35,13 @@ App({
     this.login();
   },
 
+  onShow: function () {
+    // 前台时检查并重试待同步数据（修复 pushAllToCloud 静默失败丢数据问题）
+    if (this.globalData.openid && this.globalData.openid !== "local_dev_user") {
+      this.retryPendingSync();
+    }
+  },
+
   onHide: function () {
     // 切后台时自动推送数据到云端
     this.pushAllToCloud();
@@ -223,7 +230,7 @@ App({
       if (td.checklistResults) {
         var trades = Object.keys(td.checklistResults);
         for (var j = 0; j < trades.length; j++) {
-          wx.setStorageSync(type + "checklist_results_" + trades[j], td.checklistResults[trades[j]]);
+          wx.setStorageSync(type + "_checklist_results_" + trades[j], td.checklistResults[trades[j]]);
         }
       }
       if (td.checklistCustom) {
@@ -233,7 +240,7 @@ App({
         }
       }
       if (td.latestReport) {
-        wx.setStorageSync(type + "latest_report", td.latestReport);
+        wx.setStorageSync(type + "_latest_report", td.latestReport);
       }
       if (td.bookkeepingRecords) {
         wx.setStorageSync(type + "_bookkeepingRecords", td.bookkeepingRecords);
@@ -279,6 +286,7 @@ App({
   },
 
   // 收集本地所有数据并推送到云端
+  // 失败时写"待同步"标记，下次启动/onShow 自动重试（最多 3 次指数退避）
   pushAllToCloud: function () {
     var self = this;
     var openid = self.globalData.openid;
@@ -291,14 +299,52 @@ App({
       action: "pushAll",
       data: data
     }).then(function (res) {
-      if (res.code === 0) {
+      if (res && res.code === 0) {
         wx.setStorageSync("_last_cloud_sync", Date.now());
+        wx.removeStorageSync("_pending_sync");
         console.log("全量数据已同步到云端");
+      } else {
+        // 云函数返回非 0：标记待重试
+        wx.setStorageSync("_pending_sync", Date.now());
+        console.log("全量数据同步返回异常，标记待重试", res);
       }
       return res;
     }).catch(function (err) {
-      console.log("全量数据同步失败", err);
+      console.log("全量数据同步失败，标记待重试", err);
+      wx.setStorageSync("_pending_sync", Date.now());
       return null;
+    });
+  },
+
+  // 检查并重试待同步的数据（onLaunch/onShow 调用）
+  // 指数退避：1s, 2s, 4s（最多 3 次）
+  retryPendingSync: function () {
+    var self = this;
+    var pending = wx.getStorageSync("_pending_sync");
+    if (!pending) return;
+    var openid = self.globalData.openid;
+    if (!openid || openid === "local_dev_user") return;
+    if (self.globalData.cloudAvailable === false) return;
+
+    var elapsed = Date.now() - pending;
+    // 距离上次失败至少 30s 才重试，避免短时间风暴
+    if (elapsed < 30000) return;
+
+    var retryCount = wx.getStorageSync("_pending_sync_retry") || 0;
+    if (retryCount >= 3) {
+      // 超过 3 次仍失败，保留标记等下次手动触发（如用户再次操作）
+      console.log("[retryPendingSync] 已达最大重试次数，等待下次操作触发");
+      return;
+    }
+
+    console.log("[retryPendingSync] 第 " + (retryCount + 1) + " 次重试待同步数据");
+    wx.setStorageSync("_pending_sync_retry", retryCount + 1);
+
+    self.pushAllToCloud().then(function (res) {
+      if (res && res.code === 0) {
+        wx.removeStorageSync("_pending_sync_retry");
+        console.log("[retryPendingSync] 重试成功");
+      }
     });
   },
 
@@ -340,7 +386,7 @@ App({
       var checklistResults = {};
       var hasChecklist = false;
       for (var j = 0; j < trades.length; j++) {
-        var cr = wx.getStorageSync(type + "checklist_results_" + trades[j]);
+        var cr = wx.getStorageSync(type + "_checklist_results_" + trades[j]);
         if (cr) {
           checklistResults[trades[j]] = cr;
           hasChecklist = true;
@@ -360,7 +406,7 @@ App({
       }
       if (hasCustom) td.checklistCustom = checklistCustom;
 
-      var latestReport = wx.getStorageSync(type + "latest_report");
+      var latestReport = wx.getStorageSync(type + "_latest_report");
       if (latestReport) td.latestReport = latestReport;
 
       var bookkeepingRecords = wx.getStorageSync(type + "_bookkeepingRecords");

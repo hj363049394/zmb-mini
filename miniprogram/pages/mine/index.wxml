@@ -144,8 +144,8 @@
 
   <view class="reset-mask" wx:if="{{showResetPanel}}" bindtap="onHideReset">
     <view class="reset-panel" catchtap="onNoop">
-      <view class="reset-panel-title">重置数据</view>
-      <view class="reset-panel-desc">选择要清除的数据，操作不可恢复</view>
+      <view class="reset-panel-title">清除数据</view>
+      <view class="reset-panel-desc">将同时清除本地和云端数据，操作不可恢复</view>
       <view class="reset-options">
         <view class="reset-option {{resetDetect ? 'active' : ''}}" bindtap="onToggleResetDetect">
           <view class="reset-check">{{resetDetect ? '✅' : '⬜'}}</view>
@@ -171,7 +171,7 @@
       </view>
       <view class="reset-panel-btns">
         <button class="reset-cancel-btn" bindtap="onHideReset">取消</button>
-        <button class="reset-confirm-btn" bindtap="onConfirmReset">确认重置</button>
+        <button class="reset-confirm-btn" bindtap="onConfirmReset">确认清除</button>
       </view>
     </view>
   </view>

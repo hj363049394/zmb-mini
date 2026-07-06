@@ -20,12 +20,22 @@ function runLocalMigration() {
     console.error('[stageMigration] budgetData key 迁移异常', e);
   }
 
+  // checklist_results_ / latest_report key 修正迁移：不受 STAGES_VERSION 限制
+  // 旧版本 app.js 写错了 key（少一个下划线），导致验收结果/最新报告无法跨设备同步
+  // 此函数将错误的脏 key 数据迁回正确 key，并清理脏 key
+  var checklistKeyMigrated = false;
+  try {
+    checklistKeyMigrated = migrateChecklistWrongKeys();
+  } catch (e) {
+    console.error('[stageMigration] checklist key 修正迁移异常', e);
+  }
+
   var currentVersion = stagesData.STAGES_VERSION;
   var storedVersion = wx.getStorageSync('stages_migration_version') || '';
-  if (storedVersion === currentVersion) return keyMigrated;
+  if (storedVersion === currentVersion) return (keyMigrated || checklistKeyMigrated);
 
   var types = ['rough', 'second', 'partial', 'luxury'];
-  var changed = keyMigrated;
+  var changed = keyMigrated || checklistKeyMigrated;
 
   // 记账记录 / 灵感图 按装修类型隔离存储（type 前缀）
   for (var i = 0; i < types.length; i++) {
@@ -40,6 +50,54 @@ function runLocalMigration() {
   if (changed) {
     console.log('[stageMigration] 本地数据已迁移到 STAGES_VERSION=' + currentVersion);
   }
+  return changed;
+}
+
+// 历史脏 key 迁移：修正 app.js 旧版本写错的 checklist_results_/latest_report key
+// 旧版本（V1.12 前）app.js 写入 'roughchecklist_results_水电'（少下划线）
+// 新版本写入 'rough_checklist_results_水电'（正确）
+// 此函数将脏 key 数据合并到正确 key，再清理脏 key
+function migrateChecklistWrongKeys() {
+  var types = ['rough', 'second', 'partial', 'luxury'];
+  var trades = ['水电', '防水', '瓦工', '木工', '油漆', '安装', '拆改', '保洁', '通风', '软装',
+                '局部拆除', '成品保护', '原有设施评估', '墙面翻新', '灯具更换', '卫浴更换', '家具选购'];
+  var changed = false;
+
+  for (var i = 0; i < types.length; i++) {
+    var type = types[i];
+
+    // 1. checklist_results_{trade}
+    for (var j = 0; j < trades.length; j++) {
+      var wrongKey = type + 'checklist_results_' + trades[j];
+      var rightKey = type + '_checklist_results_' + trades[j];
+      var wrongData = wx.getStorageSync(wrongKey);
+      if (wrongData) {
+        var rightData = wx.getStorageSync(rightKey);
+        // 正确 key 已有数据时不覆盖，仅清脏 key
+        if (!rightData) {
+          wx.setStorageSync(rightKey, wrongData);
+          console.log('[stageMigration] checklist_results 迁移:', wrongKey, '→', rightKey);
+        }
+        wx.removeStorageSync(wrongKey);
+        changed = true;
+      }
+    }
+
+    // 2. latest_report
+    var wrongReportKey = type + 'latest_report';
+    var rightReportKey = type + '_latest_report';
+    var wrongReport = wx.getStorageSync(wrongReportKey);
+    if (wrongReport) {
+      var rightReport = wx.getStorageSync(rightReportKey);
+      if (!rightReport) {
+        wx.setStorageSync(rightReportKey, wrongReport);
+        console.log('[stageMigration] latest_report 迁移:', wrongReportKey, '→', rightReportKey);
+      }
+      wx.removeStorageSync(wrongReportKey);
+      changed = true;
+    }
+  }
+
   return changed;
 }
 

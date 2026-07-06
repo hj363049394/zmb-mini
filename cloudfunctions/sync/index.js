@@ -38,10 +38,80 @@ exports.main = async (event, context) => {
       return await pushAll(openid, event.data);
     case "hasData":
       return await hasData(openid);
+    case "resetUserData":
+      return await resetUserData(openid, event.modules);
     default:
       return { code: -1, msg: "未知操作" };
   }
 };
+
+// 重置 user_data 文档中的指定模块字段
+// modules: ['progress'] / ['checklist'] / ['bookkeeping'] / ['all']
+// 采用"清空标记"策略：将对应字段置为空对象 {}，而非删除字段
+async function resetUserData(openid, modules) {
+  if (!openid) return { code: -1, msg: "无 openid" };
+  if (!modules || !modules.length) return { code: -1, msg: "无 modules" };
+
+  try {
+    var existing = await db.collection("user_data").where({ _openid: openid }).get();
+    if (existing.data.length === 0) {
+      return { code: 0, msg: "无数据可重置" };
+    }
+    var doc = existing.data[0];
+    var updateData = { updated_at: db.serverDate() };
+
+    for (var i = 0; i < modules.length; i++) {
+      var mod = modules[i];
+      if (mod === 'progress') {
+        // 清进度相关字段
+        if (doc.globalData) {
+          updateData['globalData.currentStageIndex'] = 0;
+          updateData['globalData.currentSubIndex'] = 0;
+          // progress_start_date 不清，保留开工日期记忆
+        }
+        // 清各 type 的进度字段
+        var types = ['rough', 'second', 'partial', 'luxury'];
+        for (var t = 0; t < types.length; t++) {
+          updateData['typeData.' + types[t] + '.subStageStatus'] = {};
+          updateData['typeData.' + types[t] + '.completedSubs'] = [];
+          updateData['typeData.' + types[t] + '.customSubs'] = [];
+        }
+      } else if (mod === 'checklist') {
+        // 清验收相关字段
+        var types2 = ['rough', 'second', 'partial', 'luxury'];
+        for (var t2 = 0; t2 < types2.length; t2++) {
+          updateData['typeData.' + types2[t2] + '.checkResults'] = {};
+          updateData['typeData.' + types2[t2] + '.checklistResults'] = {};
+          updateData['typeData.' + types2[t2] + '.checklistCustom'] = {};
+          updateData['typeData.' + types2[t2] + '.latestReport'] = null;
+        }
+      } else if (mod === 'bookkeeping') {
+        // 清记账+预算字段
+        var types3 = ['rough', 'second', 'partial', 'luxury'];
+        for (var t3 = 0; t3 < types3.length; t3++) {
+          updateData['typeData.' + types3[t3] + '.bookkeepingRecords'] = [];
+          updateData['typeData.' + types3[t3] + '.bookkeepingSummary'] = {};
+          updateData['typeData.' + types3[t3] + '.budgetData'] = null;
+        }
+      } else if (mod === 'all') {
+        // 整个文档清空（保留 _openid）
+        updateData = {
+          globalData: {},
+          typeData: {},
+          globalBusinessData: {},
+          updated_at: db.serverDate()
+        };
+        break;
+      }
+    }
+
+    await db.collection("user_data").doc(doc._id).update({ data: updateData });
+    console.log('[resetUserData] 已重置模块:', modules, 'for openid:', openid);
+    return { code: 0, msg: "重置成功" };
+  } catch (e) {
+    return { code: -1, msg: "重置失败", err: e.message };
+  }
+}
 
 // 检查云端是否有用户数据
 async function hasData(openid) {
@@ -124,13 +194,45 @@ function deepMerge(target, source) {
     result[key] = target[key];
   }
   for (var key in source) {
-    if (typeof source[key] === 'object' && source[key] !== null && !Array.isArray(source[key])) {
+    if (Array.isArray(source[key])) {
+      // 数组按 _id/id 去重合并：source 优先级高（覆盖同 id 的 target 项）
+      result[key] = mergeArrayById(target[key] || [], source[key]);
+    } else if (typeof source[key] === 'object' && source[key] !== null) {
       result[key] = deepMerge(target[key], source[key]);
     } else {
       result[key] = source[key];
     }
   }
   return result;
+}
+
+// 数组按 _id/id 去重合并：合并 target 和 source，同 id 项以 source 为准
+// 用于 workers / inspirations / bookkeepingRecords 等数组字段，避免按索引合并错乱
+function mergeArrayById(targetArr, sourceArr) {
+  if (!targetArr || !targetArr.length) return sourceArr || [];
+  if (!sourceArr || !sourceArr.length) return targetArr;
+  var merged = [];
+  var idMap = {};  // id → 在 merged 中的索引
+
+  // 先放 target
+  for (var i = 0; i < targetArr.length; i++) {
+    var id = targetArr[i]._id || targetArr[i].id || ('__idx_' + i);
+    merged.push(targetArr[i]);
+    idMap[id] = merged.length - 1;
+  }
+  // 再用 source 覆盖/追加
+  for (var j = 0; j < sourceArr.length; j++) {
+    var sid = sourceArr[j]._id || sourceArr[j].id;
+    if (sid && idMap[sid] !== undefined) {
+      // 同 id 项：source 覆盖 target（深合并）
+      merged[idMap[sid]] = deepMerge(merged[idMap[sid]], sourceArr[j]);
+    } else {
+      // 新项追加
+      merged.push(sourceArr[j]);
+      if (sid) idMap[sid] = merged.length - 1;
+    }
+  }
+  return merged;
 }
 
 async function pushAll(openid, data) {
@@ -141,16 +243,19 @@ async function pushAll(openid, data) {
 
     var incomingGlobal = data.globalData || {};
     var incomingTypeData = data.typeData || {};
+    var incomingBusiness = data.globalBusinessData || {};
 
     var doc;
     if (existing.data.length > 0) {
       var existingDoc = existing.data[0];
       var mergedGlobal = deepMerge(existingDoc.globalData || {}, incomingGlobal);
       var mergedTypeData = deepMerge(existingDoc.typeData || {}, incomingTypeData);
+      var mergedBusiness = deepMerge(existingDoc.globalBusinessData || {}, incomingBusiness);
 
       doc = {
         globalData: mergedGlobal,
         typeData: mergedTypeData,
+        globalBusinessData: mergedBusiness,
         updated_at: db.serverDate()
       };
       await db.collection("user_data").doc(existingDoc._id).update({ data: doc });
@@ -160,6 +265,7 @@ async function pushAll(openid, data) {
         _openid: openid,
         globalData: incomingGlobal,
         typeData: incomingTypeData,
+        globalBusinessData: incomingBusiness,
         created_at: db.serverDate(),
         updated_at: db.serverDate()
       };
@@ -175,6 +281,7 @@ async function pushAll(openid, data) {
           _openid: openid,
           globalData: data.globalData || {},
           typeData: data.typeData || {},
+          globalBusinessData: data.globalBusinessData || {},
           created_at: db.serverDate(),
           updated_at: db.serverDate()
         };

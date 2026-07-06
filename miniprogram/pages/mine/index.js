@@ -477,24 +477,35 @@ Page({
 
     var self = this;
     wx.showModal({
-      title: "确认重置",
-      content: "将清除「" + names.join("、") + "」的所有数据，此操作不可恢复，确认继续？",
+      title: "确认清除",
+      content: "将清除「" + names.join("、") + "」的本地和云端数据，此操作不可恢复，确认继续？",
       confirmColor: "#ff6b35",
       success: function (res) {
         if (!res.confirm) return;
+
+        // 收集要清的模块（用于 user_data 文档清空）
+        var userDataModules = [];
 
         if (d.resetDetect) {
           var types = ['rough', 'second', 'partial', 'luxury'];
           for (var t = 0; t < types.length; t++) {
             wx.removeStorageSync(types[t] + "_checkResults");
-            wx.removeStorageSync(types[t] + "_checkResults"); // result page key
+            // 修复 bug：原代码重复删 _checkResults，应为 _checklist_results（验收结果汇总）
             var trades = ["水电", "防水", "瓦工", "木工", "油漆", "安装", "局部拆除", "成品保护", "原有设施评估", "墙面翻新", "灯具更换", "卫浴更换", "家具选购"];
             for (var i = 0; i < trades.length; i++) {
               wx.removeStorageSync(types[t] + '_checklist_results_' + trades[i]);
               wx.removeStorageSync(types[t] + '_checklist_report_' + trades[i]);
+              // 同时清理旧版本错位的脏 key（migrateChecklistWrongKeys 的兜底）
+              wx.removeStorageSync(types[t] + 'checklist_results_' + trades[i]);
             }
             wx.removeStorageSync(types[t] + '_latest_report');
+            wx.removeStorageSync(types[t] + 'latest_report'); // 清理旧脏 key
             wx.removeStorageSync(types[t] + '_completedSubs');
+            // 清自定义验收项
+            var customTrades = ["水电", "防水", "瓦工", "木工", "油漆", "安装", "拆改", "保洁", "通风", "软装"];
+            for (var ci = 0; ci < customTrades.length; ci++) {
+              wx.removeStorageSync(types[t] + '_checklist_custom_' + customTrades[ci]);
+            }
           }
           // 兼容旧版本无前缀的key
           wx.removeStorageSync("checkResults");
@@ -503,13 +514,22 @@ Page({
             wx.removeStorageSync("checklist_" + oldTrades[k]);
           }
           self.resetCloudData("checklist");
+          userDataModules.push('checklist');
         }
 
         if (d.resetProgress) {
           wx.removeStorageSync("currentStage");
           wx.removeStorageSync("currentStageIndex");
           wx.removeStorageSync("currentSubIndex");
+          // 清各 type 的进度字段（user_data 文档内的进度数据）
+          var progTypes = ['rough', 'second', 'partial', 'luxury'];
+          for (var pi = 0; pi < progTypes.length; pi++) {
+            wx.removeStorageSync(progTypes[pi] + '_subStageStatus');
+            wx.removeStorageSync(progTypes[pi] + '_completedSubs');
+            wx.removeStorageSync(progTypes[pi] + '_custom_subs');
+          }
           self.resetCloudData("progress");
+          userDataModules.push('progress');
         }
 
         if (d.resetBookkeeping) {
@@ -526,11 +546,41 @@ Page({
           wx.removeStorageSync("budgetData");
           self.resetCloudData("bookkeeping");
           self.resetCloudData("budget");
+          userDataModules.push('bookkeeping');
+        }
+
+        // 关键修复：同步清空 user_data 文档中对应模块字段（避免云端旧数据下次被拉回本地）
+        // sync.resetUserData 采用"清空标记"策略，将对应字段置为空对象
+        if (userDataModules.length > 0) {
+          self.resetUserDataDoc(userDataModules);
         }
 
         self.setData({ showResetPanel: false });
-        wx.showToast({ title: "重置成功", icon: "success" });
+        wx.showToast({ title: "清除成功", icon: "success" });
+        // 体验优化：清除后立即刷新页面档案字段（原需切 Tab 才更新）
+        setTimeout(function () {
+          if (!self._isUnloaded) self.loadLocalProfile();
+        }, 500);
       },
+    });
+  },
+
+  // 重置 user_data 文档中的指定模块字段（避免云端旧数据下次启动被拉回）
+  resetUserDataDoc: function (modules) {
+    var app = getApp();
+    var openid = app.globalData.openid;
+    if (!openid || openid === "local_dev_user" || app.globalData.cloudAvailable === false) return;
+
+    app.callCloudFunction("sync", {
+      action: "resetUserData",
+      modules: modules
+    }).then(function (res) {
+      console.log("[resetUserDataDoc] user_data 文档已清空模块:", modules, res);
+    }).catch(function (err) {
+      console.log("[resetUserDataDoc] user_data 清空失败，标记待重试", err);
+      // 失败时标记待同步，下次启动 retryPendingSync 会重试 pushAll
+      // 但 pushAll 是 deepMerge，不会清空已删字段，所以这里需要单独标记
+      wx.setStorageSync("_pending_reset", { modules: modules, ts: Date.now() });
     });
   },
 

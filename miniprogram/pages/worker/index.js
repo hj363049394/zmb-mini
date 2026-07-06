@@ -57,6 +57,9 @@ Page({
           that.setData({ workers: list });
           that.filterWorkers();
           wx.setStorageSync(typePrefix + '_workers', JSON.stringify(list));
+          // P2-B 修复：云端拉取后回推 user_data，确保跨设备同步链路完整
+          // 否则本地新增但未上传 user_data 的工人不会出现在其他设备
+          app.pushAllToCloud();
         } else {
           that.loadLocalWorkers();
         }

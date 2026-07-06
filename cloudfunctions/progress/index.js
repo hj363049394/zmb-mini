@@ -4,6 +4,9 @@ var db = cloud.database();
 
 exports.main = async (event, context) => {
   var { action, data } = event;
+  // 兼容性修复：mine/index.js resetCloudData 传的是 type:"resetData"
+  // 而本云函数 dispatch 用的是 action，这里统一兼容
+  if (!action && event.type) action = event.type;
 
   switch (action) {
     case 'getProgress':
@@ -16,10 +19,28 @@ exports.main = async (event, context) => {
       return await syncAllData(event);
     case 'getAllData':
       return await getAllData(event);
+    case 'resetData':
+      return await resetData(event);
     default:
       return { code: 400, message: '未知操作' };
   }
 };
+
+// 重置当前用户的进度数据（stage_progress 集合）
+async function resetData(event) {
+  var { openid } = event;
+  if (!openid) return { code: 400, message: '缺少 openid' };
+  try {
+    var res = await db.collection('stage_progress').where({ openid: openid }).get();
+    for (var i = 0; i < res.data.length; i++) {
+      await db.collection('stage_progress').doc(res.data[i]._id).remove();
+    }
+    return { code: 200, message: '重置成功' };
+  } catch (e) {
+    if (e.errCode === -502005) return { code: 200, message: '无数据' };
+    return { code: 500, message: e.message };
+  }
+}
 
 async function getProgress(event) {
   var { openid } = event;

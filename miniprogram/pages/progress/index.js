@@ -82,6 +82,7 @@ Page({
   },
 
   // 主动从云端 user_data 集合拉取数据，用于清除缓存后恢复进度
+  // P1-B 修复：本地有数据时也需定期拉取云端最新（超过 30 分钟强制刷新）
   ensureCloudDataLoaded: function() {
     var that = this;
     var type = wx.getStorageSync('decoration_type');
@@ -89,7 +90,14 @@ Page({
     var prefix = (type || 'rough') + '_';
     var localStatus = wx.getStorageSync(prefix + 'subStageStatus');
     var localHasNewModel = localStatus && typeof localStatus === 'object' && Object.keys(localStatus).length > 0;
-    if (localHasNewModel) return; // 本地已有数据，无需拉取
+
+    // P1-B: 本地有数据时检查上次同步时间，超过 30 分钟强制拉取
+    if (localHasNewModel) {
+      var lastSync = wx.getStorageSync('_last_cloud_sync') || 0;
+      var elapsed = Date.now() - lastSync;
+      if (elapsed < 30 * 60 * 1000) return; // 30 分钟内已同步，跳过
+      console.log('[ensureCloudDataLoaded] 距上次同步超 30 分钟，强制拉取云端最新');
+    }
 
     var app = getApp();
     var openid = app.globalData.openid;
