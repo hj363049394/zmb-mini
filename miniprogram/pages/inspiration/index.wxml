@@ -72,7 +72,10 @@
 
     <scroll-view scroll-y class="recover-list" wx:if="{{orphans.length > 0}}">
       <view class="recover-item" wx:for="{{orphans}}" wx:key="_id">
-        <view class="recover-item-thumb" style="background-image:url('{{item.images[0]}}');"></view>
+        <view class="recover-item-thumb">
+          <image wx:if="{{item.images.length > 0}}" class="recover-item-img" src="{{item.images[0]}}" mode="aspectFill"></image>
+          <view wx:else class="recover-item-placeholder">📷</view>
+        </view>
         <view class="recover-item-meta">
           <view class="recover-item-note">{{item.note || '未填写备注'}}</view>
           <view class="recover-item-info">
