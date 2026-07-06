@@ -739,33 +739,8 @@ test('12.2 login 已完成时 addLoginCallback 立即触发', function () {
   assert.strictEqual(loginCallbacks.length, 0, '不应加入数组');
 });
 
-// ========== pullAll 文档大小判断修复（中文字节数） ==========
-console.log('\n📦 pullAll 文档大小判断修复（中文字节数）');
-
-test('pullAll 用 Buffer.byteLength 计算字节数（非 string.length）', function () {
-  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
-  assert.ok(content.indexOf('Buffer.byteLength(docStr') > -1,
-    'pullAll 应使用 Buffer.byteLength 精确计算字节数');
-  assert.ok(content.indexOf("'utf8'") > -1,
-    '应指定 utf8 编码');
-});
-
-test('pullAll 阈值改为 800KB（字节，留余量）', function () {
-  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
-  assert.ok(content.indexOf('800 * 1024') > -1,
-    '阈值应为 800KB 字节（留 200KB 余量给响应封装）');
-  // 不应再用 string.length 判断（中文字符占 3 字节会低估）
-  assert.strictEqual(content.indexOf('docStr.length > 500 * 1024'), -1,
-    '不应再用 string.length 判断文档大小');
-});
-
-test('trimLargeArrays 裁剪数量从 50 降到 30', function () {
-  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
-  var trimIdx = content.indexOf('function trimLargeArrays');
-  var trimSection = content.substring(trimIdx, trimIdx + 300);
-  assert.ok(trimSection.indexOf('MAX = 30') > -1,
-    'trimLargeArrays 应裁剪到 30 条（更激进）');
-});
+// ========== 云函数 timeout 配置 ==========
+console.log('\n📦 云函数 timeout 配置');
 
 test('sync 云函数 package.json 配置 timeout', function () {
   var pkg = JSON.parse(fs.readFileSync('./cloudfunctions/sync/package.json', 'utf8'));
@@ -777,6 +752,128 @@ test('inspiration 云函数 package.json 配置 timeout', function () {
   var pkg = JSON.parse(fs.readFileSync('./cloudfunctions/inspiration/package.json', 'utf8'));
   assert.ok(pkg.timeout >= 20,
     'inspiration 云函数应配置 timeout >= 20 秒（方案M 迁移可能遍历多条数据）');
+});
+
+// ========== 测试组N: 方案N user_data 全拆分验证 ==========
+console.log('\n📦 测试组N: 方案N user_data 全拆分验证');
+
+test('N.1 sync 云函数包含 6 个新 action（pullProgress/pushProgress/pullBudget/pushBudget/pullMisc/pushMisc）', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  var actions = ['pullProgress', 'pushProgress', 'pullBudget', 'pushBudget', 'pullMisc', 'pushMisc'];
+  for (var i = 0; i < actions.length; i++) {
+    assert.ok(content.indexOf('case "' + actions[i] + '"') > -1,
+      'sync 云函数应包含 action: ' + actions[i]);
+  }
+});
+
+test('N.2 sync 云函数包含 3 个 migrate 函数（migrateProgressFromUserData/migrateBudgetFromUserData/migrateMiscFromUserData）', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  var migrates = ['migrateProgressFromUserData', 'migrateBudgetFromUserData', 'migrateMiscFromUserData'];
+  for (var i = 0; i < migrates.length; i++) {
+    assert.ok(content.indexOf('async function ' + migrates[i]) > -1,
+      'sync 云函数应包含函数: ' + migrates[i]);
+  }
+});
+
+test('N.3 sync 云函数不再包含旧的裁剪逻辑（trimLargeArrays/cleanLargeUserData/fieldsToStrip）', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  assert.strictEqual(content.indexOf('function trimLargeArrays'), -1,
+    'sync 云函数不应再包含 trimLargeArrays');
+  assert.strictEqual(content.indexOf('cleanLargeUserData'), -1,
+    'sync 云函数不应再包含 cleanLargeUserData');
+  assert.strictEqual(content.indexOf('fieldsToStrip'), -1,
+    'sync 云函数不应再包含 fieldsToStrip');
+});
+
+test('N.4 progress_data 集合：pushProgress 新建分支写 _openid', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  var pushIdx = content.indexOf('async function pushProgress');
+  assert.ok(pushIdx > -1, '应包含 pushProgress 函数');
+  var pushSection = content.substring(pushIdx, pushIdx + 1500);
+  assert.ok(pushSection.indexOf('progress_data') > -1, '应操作 progress_data 集合');
+  var addIdx = pushSection.indexOf('db.collection("progress_data").add');
+  assert.ok(addIdx > -1, 'pushProgress 应有新建分支');
+  var addSection = pushSection.substring(addIdx, addIdx + 300);
+  assert.ok(addSection.indexOf('_openid: openid') > -1,
+    'pushProgress 新建分支应写 _openid（避免孤儿）');
+});
+
+test('N.5 budget_data 集合：pushBudget 新建分支写 _openid', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  var pushIdx = content.indexOf('async function pushBudget');
+  assert.ok(pushIdx > -1, '应包含 pushBudget 函数');
+  var pushSection = content.substring(pushIdx, pushIdx + 1500);
+  assert.ok(pushSection.indexOf('budget_data') > -1, '应操作 budget_data 集合');
+  var addIdx = pushSection.indexOf('db.collection("budget_data").add');
+  assert.ok(addIdx > -1, 'pushBudget 应有新建分支');
+  var addSection = pushSection.substring(addIdx, addIdx + 300);
+  assert.ok(addSection.indexOf('_openid: openid') > -1,
+    'pushBudget 新建分支应写 _openid（避免孤儿）');
+});
+
+test('N.6 misc_data 集合：pushMisc 新建分支写 _openid', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  var pushIdx = content.indexOf('async function pushMisc');
+  assert.ok(pushIdx > -1, '应包含 pushMisc 函数');
+  var pushSection = content.substring(pushIdx, pushIdx + 1500);
+  assert.ok(pushSection.indexOf('misc_data') > -1, '应操作 misc_data 集合');
+  var addIdx = pushSection.indexOf('db.collection("misc_data").add');
+  assert.ok(addIdx > -1, 'pushMisc 应有新建分支');
+  var addSection = pushSection.substring(addIdx, addIdx + 300);
+  assert.ok(addSection.indexOf('_openid: openid') > -1,
+    'pushMisc 新建分支应写 _openid（避免孤儿）');
+});
+
+test('N.7 pullAll 聚合调用三个子函数（Promise.all + pullProgress + pullBudget + pullMisc）', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  var pullAllIdx = content.indexOf('async function pullAll');
+  assert.ok(pullAllIdx > -1, '应包含 pullAll 函数');
+  var pullAllSection = content.substring(pullAllIdx, pullAllIdx + 1500);
+  assert.ok(pullAllSection.indexOf('Promise.all') > -1,
+    'pullAll 应使用 Promise.all 并行调用');
+  assert.ok(pullAllSection.indexOf('pullProgress') > -1,
+    'pullAll 应调用 pullProgress');
+  assert.ok(pullAllSection.indexOf('pullBudget') > -1,
+    'pullAll 应调用 pullBudget');
+  assert.ok(pullAllSection.indexOf('pullMisc') > -1,
+    'pullAll 应调用 pullMisc');
+});
+
+test('N.8 pushAll 聚合调用三个子函数（Promise.all + pushProgress + pushBudget + pushMisc）', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  var pushAllIdx = content.indexOf('async function pushAll');
+  assert.ok(pushAllIdx > -1, '应包含 pushAll 函数');
+  var pushAllSection = content.substring(pushAllIdx, pushAllIdx + 2000);
+  assert.ok(pushAllSection.indexOf('Promise.all') > -1,
+    'pushAll 应使用 Promise.all 并行调用');
+  assert.ok(pushAllSection.indexOf('pushProgress') > -1,
+    'pushAll 应调用 pushProgress');
+  assert.ok(pushAllSection.indexOf('pushBudget') > -1,
+    'pushAll 应调用 pushBudget');
+  assert.ok(pushAllSection.indexOf('pushMisc') > -1,
+    'pushAll 应调用 pushMisc');
+});
+
+test('N.9 hasData 检查 progress_data（不再只查 user_data）', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  var hasDataIdx = content.indexOf('async function hasData');
+  assert.ok(hasDataIdx > -1, '应包含 hasData 函数');
+  var hasDataSection = content.substring(hasDataIdx, hasDataIdx + 1500);
+  assert.ok(hasDataSection.indexOf('progress_data') > -1,
+    'hasData 应检查 progress_data 集合（不再只查 user_data）');
+});
+
+test('N.10 resetUserData 操作三个新集合', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  var resetIdx = content.indexOf('async function resetUserData');
+  assert.ok(resetIdx > -1, '应包含 resetUserData 函数');
+  var resetSection = content.substring(resetIdx, resetIdx + 3000);
+  assert.ok(resetSection.indexOf('progress_data') > -1,
+    'resetUserData 应操作 progress_data 集合');
+  assert.ok(resetSection.indexOf('budget_data') > -1,
+    'resetUserData 应操作 budget_data 集合');
+  assert.ok(resetSection.indexOf('misc_data') > -1,
+    'resetUserData 应操作 misc_data 集合');
 });
 
 // ========== 输出结果 ==========

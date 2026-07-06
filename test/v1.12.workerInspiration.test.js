@@ -395,15 +395,17 @@ test('sync 云函数 pushAll 新建分支写入 _openid', function () {
     'pushAll 新建分支必须手动写 _openid（避免孤儿）');
 });
 
-test('sync 云函数 pullAll/pushAll 剥离 inspirations（避免 user_data 膨胀）', function () {
+test('sync 云函数 方案N 不再需要剥离 inspirations（user_data 已拆分为 3 集合）', function () {
   var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
-  // pullAll 和 pushAll 都通过 fieldsToStrip 统一剥离 inspirations（与 workers 等共用剥离循环）
-  assert.ok(content.indexOf("'inspirations'") > -1,
-    'pullAll/pushAll 应在剥离字段中包含 inspirations');
-  assert.ok(content.indexOf('fieldsToStrip') > -1,
-    'pullAll 应通过 fieldsToStrip 剥离 inspirations');
-  assert.ok(content.indexOf('fieldsToStripPush') > -1,
-    'pushAll 应通过 fieldsToStripPush 剥离 inspirations');
+  // 方案N：user_data 已拆分为 progress_data/budget_data/misc_data 三个独立集合
+  // 三个集合均不包含 inspirations 字段，无需 fieldsToStrip 剥离逻辑
+  assert.strictEqual(content.indexOf('fieldsToStrip'), -1,
+    '方案N 已移除 fieldsToStrip（不再需要剥离逻辑）');
+  assert.strictEqual(content.indexOf('fieldsToStripPush'), -1,
+    '方案N 已移除 fieldsToStripPush');
+  // inspirations 始终由 inspiration 云函数独立管理，sync 云函数不直接操作 inspirations 集合
+  assert.strictEqual(content.indexOf("db.collection('inspirations')"), -1,
+    'sync 云函数不应直接操作 inspirations 集合（由 inspiration 云函数管理）');
 });
 
 test('app.js 不再包含 pushInspirationsToCloud/pullInspirationsFromCloud', function () {
@@ -651,16 +653,16 @@ test('四个云函数的 listAll/list 都触发 migrateFromUserData', function (
     'checklist 4 个 listAll + 1 个函数定义必须调用 migrateFromUserData，实际 ' + clMigrateCount);
 });
 
-test('sync 云函数 fieldsToStrip 包含所有 8 个字段', function () {
+test('sync 云函数 方案N 包含三个新集合（progress_data/budget_data/misc_data）', function () {
   var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
-  var fieldsToStripIdx = content.indexOf('fieldsToStrip');
-  assert.ok(fieldsToStripIdx > -1, 'sync 云函数必须有 fieldsToStrip 数组');
-  var fieldsSection = content.substring(fieldsToStripIdx, fieldsToStripIdx + 300);
-  var requiredFields = ['inspirations', 'workers', 'bookkeepingRecords', 'bookkeepingSummary',
-                        'checkResults', 'checklistResults', 'checklistCustom', 'latestReport'];
-  for (var i = 0; i < requiredFields.length; i++) {
-    assert.ok(fieldsSection.indexOf("'" + requiredFields[i] + "'") > -1,
-      'fieldsToStrip 必须包含 ' + requiredFields[i]);
+  // 方案N：user_data 已拆分为 3 个独立集合，原 fieldsToStrip 裁剪逻辑已移除
+  assert.strictEqual(content.indexOf('fieldsToStrip'), -1,
+    '方案N 已移除 fieldsToStrip 裁剪逻辑');
+  // 验证 3 个新集合均被 sync 云函数操作
+  var collections = ['progress_data', 'budget_data', 'misc_data'];
+  for (var i = 0; i < collections.length; i++) {
+    assert.ok(content.indexOf('db.collection("' + collections[i] + '")') > -1,
+      'sync 云函数必须操作 ' + collections[i] + ' 集合');
   }
 });
 
