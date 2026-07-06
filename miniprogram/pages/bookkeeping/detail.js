@@ -412,8 +412,6 @@ Page({
     if (found) {
       wx.setStorageSync(typePrefix + '_bookkeepingRecords', records);
       this.recalcSummary(records, typePrefix);
-      // 本地数据更新完成后，推送到云端同步
-      getApp().pushAllToCloud();
     }
 
     // 更新云端数据
@@ -428,7 +426,8 @@ Page({
         category: updatedRecord.category,
         sub_stage_id: updatedRecord.sub_stage_id,
         date: updatedRecord.date,
-        note: updatedRecord.note
+        note: updatedRecord.note,
+        images: updatedRecord.images
       }).then(function (res) {
         console.log('云端更新成功:', res);
       }).catch(function (err) {
@@ -481,8 +480,6 @@ Page({
     });
     wx.setStorageSync(typePrefix + '_bookkeepingRecords', newRecords);
     this.recalcSummary(newRecords, typePrefix);
-    // 本地数据删除完成后，推送到云端同步
-    getApp().pushAllToCloud();
 
     // 删除云端数据
     if (app.globalData.openid && app.globalData.cloudAvailable !== false) {

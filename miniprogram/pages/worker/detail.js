@@ -15,6 +15,7 @@ Page({
   },
 
   loadWorker: function(id) {
+    var self = this;
     var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
     var saved = wx.getStorageSync(typePrefix + '_workers');
     var list = [];
@@ -27,13 +28,40 @@ Page({
     }
     var worker = null;
     for (var i = 0; i < list.length; i++) {
-      if (list[i].id === id) {
+      if (list[i]._id === id || list[i].id === id) {
         worker = list[i];
         break;
       }
     }
     if (worker) {
       this.setData({ worker: worker });
+      return;
+    }
+
+    // 本地未找到，从云端加载
+    var app = getApp();
+    if (app.globalData.openid && app.globalData.openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
+      app.callCloudFunction('worker', {
+        action: 'detail',
+        id: id,
+        openid: app.globalData.openid
+      }).then(function(res) {
+        if (self._isUnloaded) return;
+        if (res.code === 200 && res.data) {
+          // 同步 id 字段，便于本地匹配
+          res.data.id = res.data._id;
+          self.setData({ worker: res.data });
+        } else {
+          wx.showToast({ title: '记录不存在', icon: 'none' });
+          setTimeout(function() { wx.navigateBack(); }, 1000);
+        }
+      }).catch(function(err) {
+        if (self._isUnloaded) return;
+        console.error('加载工人详情失败:', err);
+        wx.showToast({ title: '加载失败', icon: 'none' });
+      });
+    } else {
+      wx.showToast({ title: '记录不存在', icon: 'none' });
     }
   },
 
@@ -92,6 +120,7 @@ Page({
       success: function(res) {
         if (res.confirm) {
           var id = worker.id;
+          var cloudId = (worker && worker._id) ? worker._id : id;
           var saved = wx.getStorageSync(typePrefix + '_workers');
           var list = [];
           if (saved) {
@@ -102,16 +131,32 @@ Page({
             }
           }
           list = list.filter(function(item) {
-            return item.id !== id;
+            return item._id !== id && item.id !== id;
           });
           wx.setStorageSync(typePrefix + '_workers', JSON.stringify(list));
-          // 统一走 user_data 同步，不再调用 worker 云函数 delete
-          getApp().pushAllToCloud();
 
           wx.showToast({ title: '已删除', icon: 'success' });
           setTimeout(function() {
+            if (that._isUnloaded) return;
             wx.navigateBack();
           }, 1000);
+
+          // 云端删除（失败仅打日志，不回滚本地；下次 loadWorkers 会重新从云端拉取）
+          var app = getApp();
+          var openid = app.globalData.openid;
+          if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false && worker._id) {
+            app.callCloudFunction('worker', {
+              action: 'delete',
+              id: cloudId,
+              openid: openid
+            }).then(function(r) {
+              if (!r || r.code !== 200) {
+                console.log('云端删除失败', r);
+              }
+            }).catch(function(err) {
+              console.log('云端删除失败', err);
+            });
+          }
         }
       }
     });
@@ -139,14 +184,42 @@ Page({
       }
     }
     for (var i = 0; i < list.length; i++) {
-      if (list[i].id === worker.id) {
+      if (list[i]._id === worker._id || list[i].id === worker.id) {
         list[i] = worker;
         break;
       }
     }
     wx.setStorageSync(typePrefix + '_workers', JSON.stringify(list));
-    // 统一走 user_data 同步，不再调用 worker 云函数 update
-    getApp().pushAllToCloud();
+
+    // 异步更新云端（失败仅打日志，不回滚本地）
+    var app = getApp();
+    var openid = app.globalData.openid;
+    if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false && worker._id) {
+      app.callCloudFunction('worker', {
+        action: 'update',
+        id: worker._id,
+        openid: openid,
+        data: {
+          rating: worker.rating,
+          ratedAt: worker.ratedAt,
+          status: worker.status,
+          name: worker.name,
+          trade: worker.trade,
+          phone: worker.phone,
+          source: worker.source,
+          price: worker.price,
+          note: worker.note,
+          images: worker.images,
+          stages: worker.stages
+        }
+      }).then(function(res) {
+        if (!res || res.code !== 200) {
+          console.log('云端更新失败', res);
+        }
+      }).catch(function(err) {
+        console.log('云端更新失败', err);
+      });
+    }
   },
 
   // 分享给朋友

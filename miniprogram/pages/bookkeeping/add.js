@@ -312,8 +312,8 @@ Page({
       }).then(function (res) {
         if (self._isUnloaded) return;
         if (res.code === 0) {
-          // 同步保存到本地存储（用于软装清单花费聚合）
-          self.saveToLocal(recordData);
+          // 同步保存到本地存储（用于软装清单花费聚合），并用云端 _id 回填本地记录
+          self.saveToLocal(recordData, res.record_id);
           wx.showToast({ title: '保存成功', icon: 'success' });
           setTimeout(function () { wx.navigateBack(); }, 1500);
         }
@@ -326,10 +326,10 @@ Page({
     }
   },
 
-  saveToLocal: function (recordData) {
+  saveToLocal: function (recordData, cloudId) {
     var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
     var records = wx.getStorageSync(typePrefix + '_bookkeepingRecords') || [];
-    records.unshift({
+    var record = {
       id: 'book_' + Date.now(),
       amount: recordData.amount,
       stage: recordData.stage,
@@ -341,9 +341,11 @@ Page({
       sfItemId: recordData.sfItemId || '',
       images: recordData.images || [],
       created_at: new Date().toISOString()
-    });
+    };
+    // 用云端 _id 回填本地记录，保证后续 update/delete/认领 能匹配云端记录
+    if (cloudId) record._id = cloudId;
+    records.unshift(record);
     wx.setStorageSync(typePrefix + '_bookkeepingRecords', records);
-    getApp().pushAllToCloud();
     wx.showToast({ title: '保存成功', icon: 'success' });
     setTimeout(function () { wx.navigateBack(); }, 1500);
   }

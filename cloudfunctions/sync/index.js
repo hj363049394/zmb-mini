@@ -48,7 +48,8 @@ exports.main = async (event, context) => {
 
 // 重置 user_data 文档中的指定模块字段
 // modules: ['progress'] / ['checklist'] / ['bookkeeping'] / ['all']
-// 采用"清空标记"策略：将对应字段置为空对象 {}，而非删除字段
+// 注意：checklist/bookkeeping 模块已拆分到独立集合，这里仅清 user_data 残留字段
+//       独立集合的清理由对应云函数的 resetData 负责（checklist.resetData / bookkeeping.resetData）
 async function resetUserData(openid, modules) {
   if (!openid) return { code: -1, msg: "无 openid" };
   if (!modules || !modules.length) return { code: -1, msg: "无 modules" };
@@ -78,7 +79,7 @@ async function resetUserData(openid, modules) {
           updateData['typeData.' + types[t] + '.customSubs'] = [];
         }
       } else if (mod === 'checklist') {
-        // 清验收相关字段
+        // checklist 已拆分到独立集合，这里仅清 user_data 残留的历史字段
         var types2 = ['rough', 'second', 'partial', 'luxury'];
         for (var t2 = 0; t2 < types2.length; t2++) {
           updateData['typeData.' + types2[t2] + '.checkResults'] = {};
@@ -87,7 +88,7 @@ async function resetUserData(openid, modules) {
           updateData['typeData.' + types2[t2] + '.latestReport'] = null;
         }
       } else if (mod === 'bookkeeping') {
-        // 清记账+预算字段
+        // bookkeeping 已拆分到独立集合，这里仅清 user_data 残留的历史字段 + budgetData
         var types3 = ['rough', 'second', 'partial', 'luxury'];
         for (var t3 = 0; t3 < types3.length; t3++) {
           updateData['typeData.' + types3[t3] + '.bookkeepingRecords'] = [];
@@ -144,17 +145,26 @@ async function pullAll(openid, event) {
       .get();
     if (res.data.length > 0) {
       var doc = res.data[0];
-      // 剥离 inspirations（由 inspiration 云函数独立管理，避免 user_data 文档过大超 1MB）
+      // 剥离已拆分到独立集合的字段（避免 user_data 文档过大超 1MB）
+      // - inspirations → inspiration 云函数
+      // - workers → worker 云函数
+      // - bookkeepingRecords/bookkeepingSummary → bookkeeping 云函数
+      // - checkResults/checklistResults/checklistCustom/latestReport → checklist 云函数
       if (doc.typeData) {
         var types = Object.keys(doc.typeData);
+        var fieldsToStrip = ['inspirations', 'workers', 'bookkeepingRecords', 'bookkeepingSummary',
+                             'checkResults', 'checklistResults', 'checklistCustom', 'latestReport'];
         for (var i = 0; i < types.length; i++) {
-          if (doc.typeData[types[i]] && doc.typeData[types[i]].inspirations) {
-            delete doc.typeData[types[i]].inspirations;
+          var td = doc.typeData[types[i]];
+          if (!td) continue;
+          for (var f = 0; f < fieldsToStrip.length; f++) {
+            if (td[fieldsToStrip[f]] !== undefined) {
+              delete td[fieldsToStrip[f]];
+            }
           }
         }
       }
-      // trimLargeArrays 兜底：workers/bookkeepingRecords 极端情况下仍可能超限
-      // 用 Buffer.byteLength 精确计算字节数（中文字符占 3 字节，string.length 会低估）
+      // trimLargeArrays 兜底：极端情况下仍可能超限（保留作防护）
       var docStr = JSON.stringify(doc);
       var docBytes = Buffer.byteLength(docStr, 'utf8');
       if (docBytes > 800 * 1024) {
@@ -345,11 +355,21 @@ async function pushAll(openid, data) {
     var incomingTypeData = data.typeData || {};
     var incomingBusiness = data.globalBusinessData || {};
 
-    // 剥离 inspirations（由 inspiration 云函数独立管理，避免存回 user_data 导致文档膨胀）
+    // 剥离已拆分到独立集合的字段（避免存回 user_data 导致文档膨胀）
+    // - inspirations → inspiration 云函数
+    // - workers → worker 云函数
+    // - bookkeepingRecords/bookkeepingSummary → bookkeeping 云函数
+    // - checkResults/checklistResults/checklistCustom/latestReport → checklist 云函数
     var iTypes = Object.keys(incomingTypeData);
+    var fieldsToStripPush = ['inspirations', 'workers', 'bookkeepingRecords', 'bookkeepingSummary',
+                             'checkResults', 'checklistResults', 'checklistCustom', 'latestReport'];
     for (var ii = 0; ii < iTypes.length; ii++) {
-      if (incomingTypeData[iTypes[ii]] && incomingTypeData[iTypes[ii]].inspirations) {
-        delete incomingTypeData[iTypes[ii]].inspirations;
+      var itd = incomingTypeData[iTypes[ii]];
+      if (!itd) continue;
+      for (var ff = 0; ff < fieldsToStripPush.length; ff++) {
+        if (itd[fieldsToStripPush[ff]] !== undefined) {
+          delete itd[fieldsToStripPush[ff]];
+        }
       }
     }
 

@@ -260,14 +260,16 @@ test('inspiration/detail.js 包含 createTime 兜底链', function () {
     'detail.js 应显示"未知时间"作为兜底');
 });
 
-test('worker/index.js 统一走 user_data 同步（不再有 localOnlyItems）', function () {
+test('worker/index.js 调用 worker 云函数 list（不再调 pullCloudData）', function () {
   var content = fs.readFileSync('./miniprogram/pages/worker/index.js', 'utf8');
-  // 不再调用 worker 云函数 list
-  assert.ok(content.indexOf("callCloudFunction('worker'") === -1,
-    'worker/index.js 不应再调用 worker 云函数');
-  // 改为 pullCloudData 拉取 user_data
-  assert.ok(content.indexOf('app.pullCloudData()') > -1,
-    'worker/index.js 应调用 pullCloudData 拉取 user_data');
+  // 调用 worker 云函数 list（workers 已拆分到独立集合）
+  assert.ok(content.indexOf("callCloudFunction('worker'") > -1,
+    'worker/index.js 应调用 worker 云函数 list');
+  assert.ok(content.indexOf('action: \'list\'') > -1,
+    'worker/index.js 应有 worker list action');
+  // 不再调用 pullCloudData（workers 不再通过 user_data 同步）
+  assert.ok(content.indexOf('app.pullCloudData()') === -1,
+    'worker/index.js 不应再调用 pullCloudData');
 });
 
 test('worker/index.js loadLocalWorkers 按 createTime 降序排序', function () {
@@ -278,11 +280,13 @@ test('worker/index.js loadLocalWorkers 按 createTime 降序排序', function ()
     '应按 createTime 降序');
 });
 
-test('worker/index.js loadWorkers 不再调用 pushAllToCloud（由 pullCloudData 统一处理）', function () {
+test('worker/index.js loadWorkers 调用 worker 云函数 list（不再调 pullCloudData）', function () {
   var content = fs.readFileSync('./miniprogram/pages/worker/index.js', 'utf8');
-  // loadWorkers 改为 pullCloudData（内部会触发 pull-merge-push）
-  assert.ok(content.indexOf('app.pullCloudData()') > -1,
-    'worker/index.js 通过 pullCloudData 统一同步（不影响方案K）');
+  // loadWorkers 调用 worker 云函数 list（不再调 pullCloudData）
+  assert.ok(content.indexOf("callCloudFunction('worker'") > -1,
+    'worker/index.js 通过 worker 云函数 list 同步');
+  assert.ok(content.indexOf('app.pullCloudData()') === -1,
+    'worker/index.js 不应再调用 pullCloudData');
 });
 
 // ==================== 测试组4: 完整多端场景模拟 ====================
@@ -345,19 +349,19 @@ test('完整场景：B端换设备后加载工人页面', function () {
 // ==================== 测试组5: 不影响方案K验证 ====================
 console.log('\n📦 测试组5: 不影响方案K验证');
 
-test('worker/index.js 修改后 user_data 同步链路完整', function () {
+test('worker/index.js loadWorkers 同步链路：loadLocalWorkers → worker 云函数 list', function () {
   var content = fs.readFileSync('./miniprogram/pages/worker/index.js', 'utf8');
 
-  // 验证关键链路：loadLocalWorkers → pullCloudData → loadLocalWorkers 刷新
-  var idxLoadLocal1 = content.indexOf('that.loadLocalWorkers()');
-  var idxPull = content.indexOf('app.pullCloudData()');
-  var idxLoadLocal2 = content.lastIndexOf('that.loadLocalWorkers()');
+  // 验证关键链路：loadLocalWorkers 快速显示本地 → worker 云函数 list 拉取云端 → 合并刷新
+  var idxLoadLocal = content.indexOf('that.loadLocalWorkers()');
+  var idxList = content.indexOf("callCloudFunction('worker'");
 
-  assert.ok(idxLoadLocal1 > -1, '包含首次 loadLocalWorkers 快速显示');
-  assert.ok(idxPull > -1, '包含 pullCloudData 拉取云端');
-  assert.ok(idxLoadLocal2 > -1, '包含 pullCloudData 完成后 loadLocalWorkers 刷新');
-  assert.ok(idxLoadLocal1 < idxPull, '先 loadLocalWorkers 再 pullCloudData');
-  assert.ok(idxPull < idxLoadLocal2, 'pullCloudData 完成后再 loadLocalWorkers');
+  assert.ok(idxLoadLocal > -1, '包含 loadLocalWorkers 快速显示本地数据');
+  assert.ok(idxList > -1, '包含 worker 云函数 list 拉取云端');
+  assert.ok(idxLoadLocal < idxList, '先 loadLocalWorkers 再调 worker 云函数 list');
+  // 不再调用 pullCloudData（workers 已拆分到独立集合）
+  assert.ok(content.indexOf('app.pullCloudData()') === -1,
+    '不再调用 pullCloudData（workers 不再通过 user_data 同步）');
 });
 
 test('inspiration/detail.js 修改不影响其他字段处理', function () {
@@ -393,10 +397,13 @@ test('sync 云函数 pushAll 新建分支写入 _openid', function () {
 
 test('sync 云函数 pullAll/pushAll 剥离 inspirations（避免 user_data 膨胀）', function () {
   var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
-  assert.ok(content.indexOf('delete doc.typeData[types[i]].inspirations') > -1,
-    'pullAll 应剥离 inspirations');
-  assert.ok(content.indexOf('delete incomingTypeData[iTypes[ii]].inspirations') > -1,
-    'pushAll 应剥离 inspirations');
+  // pullAll 和 pushAll 都通过 fieldsToStrip 统一剥离 inspirations（与 workers 等共用剥离循环）
+  assert.ok(content.indexOf("'inspirations'") > -1,
+    'pullAll/pushAll 应在剥离字段中包含 inspirations');
+  assert.ok(content.indexOf('fieldsToStrip') > -1,
+    'pullAll 应通过 fieldsToStrip 剥离 inspirations');
+  assert.ok(content.indexOf('fieldsToStripPush') > -1,
+    'pushAll 应通过 fieldsToStripPush 剥离 inspirations');
 });
 
 test('app.js 不再包含 pushInspirationsToCloud/pullInspirationsFromCloud', function () {
@@ -409,10 +416,12 @@ test('app.js 不再包含 pushInspirationsToCloud/pullInspirationsFromCloud', fu
 
 test('app.js collectAllLocalData/applyCloudDataToLocal/mergeCloudToLocalDeep 剥离 inspirations', function () {
   var content = fs.readFileSync('./miniprogram/app.js', 'utf8');
-  assert.ok(content.indexOf('// var inspirations = wx.getStorageSync') > -1,
-    'collectAllLocalData 应注释掉 inspirations 收集');
+  // collectAllLocalData/applyCloudDataToLocal 通过注释说明 inspirations 已拆分到 inspiration 云函数
+  assert.ok(content.indexOf('inspirations → inspiration 云函数') > -1,
+    'collectAllLocalData/applyCloudDataToLocal 应注释说明 inspirations 已拆分');
+  // mergeCloudToLocalDeep 不合并 inspirations（注释掉合并逻辑）
   assert.ok(content.indexOf('// if (td.inspirations)') > -1,
-    'applyCloudDataToLocal 应注释掉 inspirations 写回');
+    'mergeCloudToLocalDeep 应注释掉 inspirations 合并');
 });
 
 test('inspiration 云函数 add 写入 _openid（避免孤儿）', function () {

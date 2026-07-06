@@ -28,19 +28,93 @@ Page({
   loadWorkers: function() {
     var that = this;
     var app = getApp();
+    var openid = app.globalData.openid;
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
 
-    // 统一走 user_data 同步：先显示本地数据，再 pullCloudData 刷新
-    // 理由：workers 集合从未创建，worker 云函数 list 从未返回数据
-    // user_data.typeData.workers 是唯一数据源，pullCloudData 会把云端数据同步到本地
+    // 先立即显示本地数据，避免云端加载期间空白
     that.loadLocalWorkers();
 
-    // 拉取云端最新数据，完成后刷新本地显示
-    if (app.globalData.openid && app.globalData.openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
-      app.pullCloudData().then(function() {
+    if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
+      // 收集本地记录的 _id，用于精准认领自己的孤儿记录 + 清理误认领的他人记录
+      var localSaved = wx.getStorageSync(typePrefix + '_workers');
+      var localList = [];
+      if (localSaved) {
+        try { localList = JSON.parse(localSaved); } catch (e) { localList = []; }
+      }
+      var localIds = [];
+      for (var k = 0; k < localList.length; k++) {
+        if (localList[k]._id) localIds.push(localList[k]._id);
+      }
+
+      // 先清理：将云端误认领的他人记录（有自己 _openid 但不在 localIds 中）的 _openid 清空
+      // 修复之前批量认领所有孤儿记录导致的"显示所有人数据"问题
+      var cleanupPromise = Promise.resolve();
+      if (localIds.length > 0) {
+        cleanupPromise = app.callCloudFunction('worker', {
+          action: 'unclaimNonLocal',
+          openid: openid,
+          localIds: localIds
+        }).catch(function() { return null; });
+      }
+
+      cleanupPromise.then(function() {
+        return app.callCloudFunction('worker', {
+          action: 'list',
+          openid: openid,
+          localIds: localIds,
+          type: typePrefix
+        });
+      }).then(function(res) {
         if (that._isUnloaded) return;
-        that.loadLocalWorkers();
+        if (res && res.code === 200 && res.data) {
+          var cloudList = res.data.map(function(item) {
+            item.id = item._id;
+            return item;
+          });
+
+          // 合并：保留本地未同步到云端的项（无 _id 的为本地新增/编辑，云端还没拉到）
+          // 避免保存后立即返回列表页时，云端 list 返回旧数据覆盖刚写入的本地新数据
+          var localSavedMerge = wx.getStorageSync(typePrefix + '_workers');
+          var localListMerge = [];
+          if (localSavedMerge) {
+            try { localListMerge = JSON.parse(localSavedMerge); } catch (e) { localListMerge = []; }
+          }
+          var localOnlyItems = localListMerge.filter(function(localItem) {
+            // 本地有 _id 但云端已删的项也会被过滤掉（以云端为准）
+            if (!localItem._id) return true; // 本地新增未同步
+            // 检查云端是否还存在这条
+            for (var i = 0; i < cloudList.length; i++) {
+              if (cloudList[i]._id === localItem._id) return false;
+            }
+            // 本地有 _id 但云端没有 —— 可能是云端删除未同步回本地，保守起见保留
+            return true;
+          });
+
+          // 合并：云端全量 + 本地独有项（去重 by _id）
+          var mergedList = cloudList.slice();
+          var cloudIds = {};
+          for (var i = 0; i < cloudList.length; i++) {
+            if (cloudList[i]._id) cloudIds[cloudList[i]._id] = true;
+          }
+          for (var j = 0; j < localOnlyItems.length; j++) {
+            if (localOnlyItems[j]._id && cloudIds[localOnlyItems[j]._id]) continue;
+            mergedList.push(localOnlyItems[j]);
+          }
+
+          // 按 createTime 降序
+          mergedList.sort(function(a, b) {
+            var ta = a.createTime || 0;
+            var tb = b.createTime || 0;
+            return tb - ta;
+          });
+
+          that.setData({ workers: mergedList });
+          that.filterWorkers();
+          wx.setStorageSync(typePrefix + '_workers', JSON.stringify(mergedList));
+        }
       }).catch(function(err) {
-        console.log('工人页面拉取云端数据失败', err);
+        if (that._isUnloaded) return;
+        console.log('云端加载工人失败，使用本地数据', err);
       });
     }
   },

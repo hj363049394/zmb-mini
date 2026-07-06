@@ -1,6 +1,6 @@
 /**
- * V1.12 worker 统一 user_data 同步单元测试
- * 验证 worker 页面去掉 worker 云函数调用后，统一走 user_data 同步
+ * V1.12 worker 独立集合同步单元测试
+ * 验证 worker 页面通过 worker 云函数独立同步（workers 已从 user_data 拆分到独立 workers 集合）
  *
  * 运行方式: node test/v1.12.workerUserData.test.js
  */
@@ -23,50 +23,48 @@ function test(name, fn) {
   }
 }
 
-// ==================== 测试组1: worker/add.js 不再调用 worker 云函数 ====================
-console.log('\n📦 测试组1: worker/add.js 不再调用 worker 云函数');
+// ==================== 测试组1: worker/add.js 调用 worker 云函数 add ====================
+console.log('\n📦 测试组1: worker/add.js 调用 worker 云函数 add');
 
-test('add.js 不包含 worker 云函数 add 调用', function () {
+test('add.js 调用 worker 云函数 add（workers 已拆分到独立集合）', function () {
   var content = fs.readFileSync('./miniprogram/pages/worker/add.js', 'utf8');
-  assert.ok(content.indexOf("callCloudFunction('worker'") === -1,
-    'add.js 不应再调用 worker 云函数');
-  assert.ok(content.indexOf('action: \'add\'') === -1 || content.indexOf("callCloudFunction('worker'") === -1,
-    'add.js 不应再有 worker add action');
+  assert.ok(content.indexOf("callCloudFunction('worker'") > -1,
+    'add.js 应调用 worker 云函数');
+  assert.ok(content.indexOf('action: \'add\'') > -1,
+    'add.js 应有 worker add action');
 });
 
-test('add.js 仍保留本地保存 + pushAllToCloud', function () {
+test('add.js 保留本地保存，不再调用 pushAllToCloud（workers 已拆分）', function () {
   var content = fs.readFileSync('./miniprogram/pages/worker/add.js', 'utf8');
   assert.ok(content.indexOf('wx.setStorageSync(typePrefix + \'_workers\'') > -1,
     'add.js 应仍保存本地');
-  assert.ok(content.indexOf('getApp().pushAllToCloud()') > -1,
-    'add.js 应仍调用 pushAllToCloud');
+  assert.ok(content.indexOf('getApp().pushAllToCloud()') === -1,
+    'add.js 不应再调用 pushAllToCloud（workers 已拆分）');
 });
 
-// ==================== 测试组2: worker/index.js 不再调用 worker 云函数 ====================
-console.log('\n📦 测试组2: worker/index.js 不再调用 worker 云函数');
+// ==================== 测试组2: worker/index.js 调用 worker 云函数 list ====================
+console.log('\n📦 测试组2: worker/index.js 调用 worker 云函数 list');
 
-test('index.js 不包含 worker 云函数 list 调用', function () {
+test('index.js 调用 worker 云函数 list（不再调 pullCloudData）', function () {
   var content = fs.readFileSync('./miniprogram/pages/worker/index.js', 'utf8');
-  assert.ok(content.indexOf("callCloudFunction('worker'") === -1,
-    'index.js 不应再调用 worker 云函数');
-  assert.ok(content.indexOf('action: \'list\'') === -1 || content.indexOf("callCloudFunction('worker'") === -1,
-    'index.js 不应再有 worker list action');
+  assert.ok(content.indexOf("callCloudFunction('worker'") > -1,
+    'index.js 应调用 worker 云函数');
+  assert.ok(content.indexOf('action: \'list\'') > -1,
+    'index.js 应有 worker list action');
 });
 
-test('index.js loadWorkers 改为 loadLocalWorkers + pullCloudData', function () {
+test('index.js loadWorkers 调用 worker 云函数 list（不再调 pullCloudData）', function () {
   var content = fs.readFileSync('./miniprogram/pages/worker/index.js', 'utf8');
 
   // 验证 loadWorkers 调用 loadLocalWorkers
   assert.ok(content.indexOf('that.loadLocalWorkers()') > -1,
     'loadWorkers 应调用 loadLocalWorkers');
 
-  // 验证 loadWorkers 调用 app.pullCloudData
-  assert.ok(content.indexOf('app.pullCloudData()') > -1,
-    'loadWorkers 应调用 pullCloudData 拉取云端');
-
-  // 验证 pullCloudData 完成后刷新
-  assert.ok(content.indexOf('that.loadLocalWorkers()') > -1,
-    'pullCloudData 完成后应重新 loadLocalWorkers');
+  // 验证 loadWorkers 调用 worker 云函数 list（不再调 pullCloudData）
+  assert.ok(content.indexOf('action: \'list\'') > -1,
+    'loadWorkers 应调用 worker 云函数 list');
+  assert.ok(content.indexOf('app.pullCloudData()') === -1,
+    'loadWorkers 不应再调用 pullCloudData（workers 已拆分到独立集合）');
 });
 
 test('index.js loadLocalWorkers 按 createTime 降序排序', function () {
@@ -80,16 +78,18 @@ test('index.js loadLocalWorkers 按 createTime 降序排序', function () {
   assert.ok(loadLocalBody.indexOf('tb - ta') > -1, '应按 createTime 降序');
 });
 
-// ==================== 测试组3: worker/detail.js 不再调用 worker 云函数 ====================
-console.log('\n📦 测试组3: worker/detail.js 不再调用 worker 云函数');
+// ==================== 测试组3: worker/detail.js 调用 worker 云函数 update/delete ====================
+console.log('\n📦 测试组3: worker/detail.js 调用 worker 云函数 update/delete');
 
-test('detail.js 不包含 worker 云函数 delete 调用', function () {
+test('detail.js 调用 worker 云函数 update/delete（不再调 pushAllToCloud）', function () {
   var content = fs.readFileSync('./miniprogram/pages/worker/detail.js', 'utf8');
-  assert.ok(content.indexOf("callCloudFunction('worker'") === -1,
-    'detail.js 不应再调用 worker 云函数');
+  assert.ok(content.indexOf("callCloudFunction('worker'") > -1,
+    'detail.js 应调用 worker 云函数');
+  assert.ok(content.indexOf('action: \'delete\'') > -1,
+    'detail.js 应有 worker delete action');
 });
 
-test('detail.js deleteWorker 仍保留本地删除 + pushAllToCloud', function () {
+test('detail.js deleteWorker 保留本地删除，不再调用 pushAllToCloud（workers 已拆分）', function () {
   var content = fs.readFileSync('./miniprogram/pages/worker/detail.js', 'utf8');
 
   // 验证本地删除逻辑
@@ -97,32 +97,56 @@ test('detail.js deleteWorker 仍保留本地删除 + pushAllToCloud', function (
     'deleteWorker 应仍过滤本地数据');
   assert.ok(content.indexOf('wx.setStorageSync(typePrefix + \'_workers\'') > -1,
     'deleteWorker 应仍保存本地');
-  assert.ok(content.indexOf('getApp().pushAllToCloud()') > -1,
-    'deleteWorker 应仍调用 pushAllToCloud');
+  assert.ok(content.indexOf('getApp().pushAllToCloud()') === -1,
+    'deleteWorker 不应再调用 pushAllToCloud（workers 已拆分）');
 });
 
-test('detail.js saveWorker 仍保留本地更新 + pushAllToCloud', function () {
+test('detail.js saveWorker 保留本地更新，不再调用 pushAllToCloud（workers 已拆分）', function () {
   var content = fs.readFileSync('./miniprogram/pages/worker/detail.js', 'utf8');
 
   // 验证本地更新逻辑
   assert.ok(content.indexOf('list[i] = worker') > -1,
     'saveWorker 应仍更新本地数据');
-  assert.ok(content.indexOf('getApp().pushAllToCloud()') > -1,
-    'saveWorker 应仍调用 pushAllToCloud');
+  assert.ok(content.indexOf('getApp().pushAllToCloud()') === -1,
+    'saveWorker 不应再调用 pushAllToCloud（workers 已拆分）');
 });
 
 // ==================== 测试组4: 数据同步链路完整性 ====================
 console.log('\n📦 测试组4: 数据同步链路完整性');
 
-test('worker 页面统一走 user_data 同步链路', function () {
+test('worker 页面统一走 worker 云函数同步链路（不再走 user_data）', function () {
   var addContent = fs.readFileSync('./miniprogram/pages/worker/add.js', 'utf8');
   var indexContent = fs.readFileSync('./miniprogram/pages/worker/index.js', 'utf8');
   var detailContent = fs.readFileSync('./miniprogram/pages/worker/detail.js', 'utf8');
 
-  // 所有操作都通过 pushAllToCloud 同步
-  assert.ok(addContent.indexOf('pushAllToCloud') > -1, 'add 通过 pushAllToCloud 同步');
-  assert.ok(indexContent.indexOf('pullCloudData') > -1, 'index 通过 pullCloudData 拉取');
-  assert.ok(detailContent.indexOf('pushAllToCloud') > -1, 'detail 通过 pushAllToCloud 同步');
+  // 所有操作都通过 worker 云函数同步（不再通过 pushAllToCloud/pullCloudData）
+  assert.ok(addContent.indexOf("callCloudFunction('worker'") > -1, 'add 通过 worker 云函数 add 同步');
+  assert.ok(addContent.indexOf('pushAllToCloud') === -1, 'add 不再通过 pushAllToCloud 同步');
+  assert.ok(indexContent.indexOf("callCloudFunction('worker'") > -1, 'index 通过 worker 云函数 list 拉取');
+  assert.ok(indexContent.indexOf('app.pullCloudData()') === -1, 'index 不再通过 pullCloudData 拉取');
+  assert.ok(detailContent.indexOf("callCloudFunction('worker'") > -1, 'detail 通过 worker 云函数 update/delete 同步');
+  assert.ok(detailContent.indexOf('pushAllToCloud') === -1, 'detail 不再通过 pushAllToCloud 同步');
+});
+
+test('app.js collectAllLocalData 不应再收集 workers（已拆分到 worker 云函数）', function () {
+  var content = fs.readFileSync('./miniprogram/app.js', 'utf8');
+  var collectStart = content.indexOf('collectAllLocalData: function ()');
+  var collectEnd = content.indexOf('syncProgressToCloud: function');
+  var collectBody = content.substring(collectStart, collectEnd);
+  // workers 已拆分到独立集合，collectAllLocalData 不再收集 workers
+  assert.ok(collectBody.indexOf('_workers') === -1,
+    'collectAllLocalData 不应再收集 workers');
+});
+
+test('sync 云函数 pullAll/pushAll 不应再处理 workers（已拆分到 worker 云函数）', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  // workers 在 fieldsToStrip 中被剥离（pullAll 和 pushAll 都剥离）
+  assert.ok(content.indexOf("'workers'") > -1,
+    'sync 云函数应在剥离字段列表中包含 workers');
+  assert.ok(content.indexOf('fieldsToStrip') > -1,
+    'pullAll 应通过 fieldsToStrip 剥离 workers');
+  assert.ok(content.indexOf('fieldsToStripPush') > -1,
+    'pushAll 应通过 fieldsToStripPush 剥离 workers');
 });
 
 test('不影响 inspiration 页面（inspiration 仍用自己的云函数）', function () {
@@ -296,22 +320,24 @@ test('worker 云函数文件仍存在（可选删除，不阻塞功能）', func
 // ==================== 测试组7: 代码质量验证 ====================
 console.log('\n📦 测试组7: 代码质量验证');
 
-test('worker/add.js 代码精简（去掉云函数调用后）', function () {
+test('worker/add.js 通过 worker 云函数 add 同步（含 _id 回填）', function () {
   var content = fs.readFileSync('./miniprogram/pages/worker/add.js', 'utf8');
-  // 不应再有云函数 add 的回调嵌套
-  assert.ok(content.indexOf('信息已同步到云端') === -1,
-    '不应再有"信息已同步到云端"日志');
-  assert.ok(content.indexOf('信息同步失败') === -1,
-    '不应再有"信息同步失败"日志');
+  // workers 已拆分到独立集合，add.js 调用 worker 云函数 add 同步
+  assert.ok(content.indexOf("callCloudFunction('worker'") > -1,
+    'add.js 应调用 worker 云函数');
+  // 用云端 _id 回填本地记录，保证删除/更新时能匹配云端记录
+  assert.ok(content.indexOf('res.data._id') > -1,
+    'add.js 应回填云端 _id 到本地记录');
 });
 
-test('worker/index.js 代码精简（去掉云函数调用后）', function () {
+test('worker/index.js 通过 worker 云函数 list 同步（含 localIds 精准认领）', function () {
   var content = fs.readFileSync('./miniprogram/pages/worker/index.js', 'utf8');
-  // 不应再有云函数 list 的回调嵌套
-  assert.ok(content.indexOf('云端加载工人失败') === -1,
-    '不应再有"云端加载工人失败"日志');
-  assert.ok(content.indexOf('localIds') === -1,
-    '不应再有 localIds 变量（认领机制不再需要）');
+  // workers 已拆分到独立集合，index.js 调用 worker 云函数 list 同步
+  assert.ok(content.indexOf("callCloudFunction('worker'") > -1,
+    'index.js 应调用 worker 云函数');
+  // localIds 用于精准认领自己的孤儿记录（保留，不是认领所有孤儿）
+  assert.ok(content.indexOf('localIds') > -1,
+    'index.js 应保留 localIds 用于精准认领');
 });
 
 test('worker/detail.js 代码精简（去掉云函数调用后）', function () {

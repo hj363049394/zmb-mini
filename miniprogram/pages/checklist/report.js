@@ -59,16 +59,18 @@ Page({
     this._isUnloaded = true;
   },
 
-  // 从云端加载历史报告
+  // 从云端加载历史报告（通过 getLatestReport，按 openid + type 读取 latest_reports 集合）
   _loadReportFromCloud: function(trade, typePrefix) {
     var that = this;
     that.setData({ loading: true });
     wx.showLoading({ title: '加载报告中...' });
 
+    // typePrefix 形如 'rough_'，去掉末尾下划线得到装修类型
+    var decorationType = (typePrefix && typePrefix.slice(0, -1)) || 'rough';
     var app = getApp();
     app.callCloudFunction('checklist', {
-      type: 'getReport',
-      trade: trade
+      type: 'getLatestReport',
+      decorationType: decorationType
     }).then(function(res) {
       if (that._isUnloaded) return;
       wx.hideLoading();
@@ -76,37 +78,20 @@ Page({
 
       if (res && res.code === 0 && res.data) {
         var cloudData = res.data;
+        // latest_reports 集合已存储完整快照，直接映射即可
         var reportData = {
-          trade: cloudData.trade,
-          check_mode: cloudData.check_mode,
-          report_date: cloudData.report_date,
+          trade: cloudData.trade || trade,
+          check_mode: cloudData.check_mode || '',
+          report_date: cloudData.report_date || '',
           summary: cloudData.summary || {},
-          items: [],
-          results: {},
-          problemPhotos: {},
-          problemRemarks: {}
+          items: cloudData.items || [],
+          results: cloudData.results || {},
+          problemPhotos: cloudData.problemPhotos || {},
+          problemRemarks: cloudData.problemRemarks || {}
         };
-
-        var problemItems = cloudData.problem_items || [];
-        for (var i = 0; i < problemItems.length; i++) {
-          var pi = problemItems[i];
-          reportData.items.push({ id: pi.item_id, name: pi.name });
-          reportData.results[pi.item_id] = 'problem';
-          if (pi.note) reportData.problemRemarks[pi.item_id] = pi.note;
-          if (pi.photos) reportData.problemPhotos[pi.item_id] = pi.photos;
-        }
-
-        // 还原不确定项（云端历史报告兼容：uncertain_items 可能不存在）
-        var uncertainItems = cloudData.uncertain_items || [];
-        for (var j = 0; j < uncertainItems.length; j++) {
-          var ui = uncertainItems[j];
-          reportData.items.push({ id: ui.item_id, name: ui.name });
-          reportData.results[ui.item_id] = 'uncertain';
-          if (ui.note) reportData.problemRemarks[ui.item_id] = ui.note;
-          if (ui.photos) reportData.problemPhotos[ui.item_id] = ui.photos;
-        }
-
-        wx.setStorageSync(typePrefix + 'checklist_report_' + trade, reportData);
+        // 缓存到本地（用返回报告的实际 trade 作为 key，确保缓存准确）
+        var cacheTrade = cloudData.trade || trade;
+        wx.setStorageSync(typePrefix + 'checklist_report_' + cacheTrade, reportData);
         that._renderReport(reportData);
       } else {
         wx.showToast({ title: '暂无验收报告', icon: 'none' });

@@ -286,10 +286,37 @@ var softFurnishingData = {
     records.unshift(record);
     wx.setStorageSync(typePrefix + '_bookkeepingRecords', records);
 
-    // 同步到云端
+    // 同步到云端 bookkeeping 集合（不再走 user_data 同步链路）
     var app = getApp();
-    if (app && app.pushAllToCloud) {
-      app.pushAllToCloud();
+    var openid = app && app.globalData ? app.globalData.openid : '';
+    if (app && openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
+      app.callCloudFunction('bookkeeping', {
+        type: 'add',
+        openid: openid,
+        amount: record.amount,
+        stage: record.stage,
+        stage_id: '',
+        category: record.category,
+        sub_stage_id: '',
+        date: record.date,
+        note: record.note,
+        images: record.images,
+        sfItemId: record.sfItemId
+      }).then(function (res) {
+        // 用云端 _id 回填本地记录，保证后续 update/delete/认领 能匹配云端记录
+        if (res && res.code === 0 && res.record_id) {
+          var savedRecords = wx.getStorageSync(typePrefix + '_bookkeepingRecords') || [];
+          for (var i = 0; i < savedRecords.length; i++) {
+            if (savedRecords[i].id === record.id) {
+              savedRecords[i]._id = res.record_id;
+              break;
+            }
+          }
+          wx.setStorageSync(typePrefix + '_bookkeepingRecords', savedRecords);
+        }
+      }).catch(function (err) {
+        console.log('软装快捷记账云端同步失败:', err);
+      });
     }
 
     return record;

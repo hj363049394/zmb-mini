@@ -3,6 +3,17 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 var db = cloud.database();
 var _ = db.command;
 
+// 确保集合存在（不存在则创建），解决 DATABASE_COLLECTION_NOT_EXIST 错误
+async function ensureCollection(name) {
+  try {
+    await db.collection(name).count();
+  } catch (e) {
+    if (e.errCode === -502005 || (e.message && e.message.indexOf('NOT_EXIST') > -1)) {
+      try { await db.createCollection(name); } catch (c) {}
+    }
+  }
+}
+
 // 获取真实 openid：优先 event 传入，缺失时从云函数上下文取（防伪造）
 function resolveOpenid(event) {
   if (event.openid && event.openid !== 'local_dev_user') return event.openid;
@@ -24,23 +35,88 @@ exports.main = async (event, context) => {
       return await updateWorker(event);
     case 'delete':
       return await deleteWorker(event);
+    case 'detail':
+      return await getWorkerDetail(event);
     case 'claimMine':
       return await claimMine(event);
     case 'unclaimNonLocal':
       return await unclaimNonLocal(event);
+    case 'listOrphans':
+      return await listOrphans(event);
+    case 'claimOne':
+      return await claimOne(event);
     default:
       return { code: 400, message: '未知操作' };
   }
 };
 
+// 列出所有无 _openid 的孤儿记录（用于手动认领）
+// 仅返回必要字段（_id, type, decorationType, name, trade, phone, createTime），避免泄露完整数据
+async function listOrphans(event) {
+  var openid = resolveOpenid(event);
+  if (!openid) return { code: 401, message: '未获取到用户身份' };
+  try {
+    await ensureCollection('workers');
+    var res = await db.collection('workers')
+      .where(_.or([{ _openid: _.exists(false) }, { _openid: '' }, { _openid: null }]))
+      .orderBy('createTime', 'desc')
+      .limit(50)
+      .get();
+    return { code: 200, data: res.data };
+  } catch (e) {
+    return { code: 500, message: e.message };
+  }
+}
+
+// 认领单条孤儿记录（仅当记录无 _openid 时才认领，避免抢认他人已认领的记录）
+// 返回认领记录的完整数据，客户端直接合并到列表，避免 list 重新查询
+async function claimOne(event) {
+  var openid = resolveOpenid(event);
+  var { id } = event;
+  if (!openid) return { code: 401, message: '未获取到用户身份' };
+  if (!id) return { code: 400, message: '需提供记录 id' };
+  try {
+    await ensureCollection('workers');
+    var docRes = await db.collection('workers').doc(id).get();
+    if (!docRes.data) return { code: 404, message: '记录不存在' };
+    var record = docRes.data;
+    // 仅当记录无 _openid 时才认领（已被他人认领的记录不可抢）
+    if (record._openid && record._openid !== '' && record._openid !== null) {
+      if (record._openid !== openid) {
+        return { code: 403, message: '该记录已被认领' };
+      }
+      // 已是本人记录，直接返回
+      return { code: 200, message: '已认领（原本就是你的）', data: record };
+    }
+    var updateRes = await db.collection('workers').doc(id).update({
+      data: { _openid: openid }
+    });
+    // update 成功后重新查一次，确保返回带 _openid 的最新数据
+    if (updateRes.stats && updateRes.stats.updated > 0) {
+      var newRes = await db.collection('workers').doc(id).get();
+      record = newRes.data || record;
+      record._openid = openid;
+    } else {
+      record._openid = openid;
+    }
+    return { code: 200, message: '认领成功', data: record };
+  } catch (e) {
+    return { code: 500, message: e.message };
+  }
+}
+
 // 列表：查当前用户记录
-// localIds：客户端本地已知的 _id 列表，用于精准认领自己的孤儿记录
+// localIds：客户端本地已知的 _id 列表，用于精准认领自己的孤儿记录（旧 add 未写 _openid）
 // 仅认领 localIds 中且无 _openid 的记录，绝不批量认领所有孤儿（避免认领他人数据）
+// type：装修类型过滤（rough/second/partial/luxury），按 decorationType 字段过滤
+// 方案M：list 末尾增加 migrateFromUserData 调用，一次性迁移清理 user_data 里的历史 workers
 async function listWorkers(event) {
   var openid = resolveOpenid(event);
   if (!openid) return { code: 401, message: '未获取到用户身份' };
   try {
-    // 按客户端提供的本地 _id 列表精准认领孤儿记录
+    await ensureCollection('workers');
+
+    // 1. 按客户端提供的本地 _id 列表精准认领孤儿记录（保持不变，不影响认领功能）
     var localIds = event.localIds || [];
     if (localIds.length > 0) {
       for (var i = 0; i < localIds.length; i++) {
@@ -57,23 +133,174 @@ async function listWorkers(event) {
       }
     }
 
+    // 2. 查当前用户的记录，支持 type 过滤（按装修类型 decorationType 过滤）
+    var queryCond = { _openid: openid };
+    if (event.type) {
+      queryCond.decorationType = event.type;
+    }
     var res = await db.collection('workers')
-      .where({ _openid: openid })
+      .where(queryCond)
       .orderBy('createTime', 'desc')
       .get();
-    return { code: 200, data: res.data };
+    var cloudList = res.data;
+
+    // 3. 方案M：从 user_data 迁移历史 workers（一次性清理，避免文档膨胀）
+    //    放在认领+查询之后，不影响认领逻辑；迁移失败不影响 list 主流程
+    try {
+      var migratedRecords = await migrateFromUserData(openid, cloudList);
+      if (migratedRecords.length > 0) {
+        // 迁移会处理所有装修类型的 workers，但本列表仅返回当前 type 的记录
+        var filteredMigrated = migratedRecords;
+        if (event.type) {
+          filteredMigrated = migratedRecords.filter(function (r) {
+            return r.decorationType === event.type;
+          });
+        }
+        if (filteredMigrated.length > 0) {
+          cloudList = cloudList.concat(filteredMigrated);
+          cloudList.sort(function (a, b) {
+            var ta = a.createTime || 0; var tb = b.createTime || 0; return tb - ta;
+          });
+        }
+      }
+    } catch (e) {
+      console.log('[list] 迁移 user_data workers 失败:', e.message);
+    }
+
+    return { code: 200, data: cloudList };
   } catch (e) {
     return { code: 500, message: e.message };
   }
 }
 
+// 方案M：从 user_data 迁移历史 workers 到 workers 集合（一次性清理）
+// 背景：方案A 将 workers 从 user_data 剥离，但历史数据仍留在 user_data.typeData.*.workers
+//       （deepMerge 不删除 key），导致文档持续膨胀。本函数在 list 时一次性迁移清理。
+// 触发时机：list 调用时，在 localIds 认领 + 按 _openid 查询之后
+// 逻辑：
+//   1. 查 user_data.typeData.*.workers 是否有数据
+//   2. 对每条数据，检查 workers 集合是否已有对应 _id 副本
+//   3. 没有副本的，add 到 workers 集合（带 _openid + decorationType，避免孤儿）
+//   4. 全部处理成功后，从 user_data 删除 workers 字段（避免文档膨胀）
+// 安全性：迁移失败时不删除 user_data 数据，下次 list 时重试；不影响认领功能
+// 幂等性：迁移后 user_data 里没有 workers，下次 list 不再触发
+async function migrateFromUserData(openid, existingCloudList) {
+  try {
+    var userDataRes = await db.collection('user_data').where({ _openid: openid }).limit(1).get();
+    if (!userDataRes.data || userDataRes.data.length === 0) return [];
+    var userDataDoc = userDataRes.data[0];
+    if (!userDataDoc.typeData) return [];
+
+    // 收集 user_data 里所有 workers + 记录哪些 type 有 workers
+    // 保留 decorationType 信息（来自 typeData 的 key），便于 listWorkers 按 type 过滤
+    var types = Object.keys(userDataDoc.typeData);
+    var allWorkers = [];
+    var typesWithWorkers = [];
+    for (var i = 0; i < types.length; i++) {
+      var td = userDataDoc.typeData[types[i]];
+      if (td && td.workers && Array.isArray(td.workers) && td.workers.length > 0) {
+        for (var w = 0; w < td.workers.length; w++) {
+          var workerItem = Object.assign({}, td.workers[w]);
+          workerItem._decorationType = types[i];
+          allWorkers.push(workerItem);
+        }
+        typesWithWorkers.push(types[i]);
+      }
+    }
+    if (allWorkers.length === 0) return [];
+
+    // 收集已有云端 _id（避免重复迁移）
+    var existingIds = {};
+    for (var j = 0; j < existingCloudList.length; j++) {
+      if (existingCloudList[j]._id) existingIds[existingCloudList[j]._id] = true;
+    }
+
+    // 迁移没有副本的数据到 workers 集合（带 _openid + decorationType）
+    var migratedRecords = [];
+    var allSuccess = true;
+    for (var k = 0; k < allWorkers.length; k++) {
+      var item = allWorkers[k];
+      // 已有副本（_id 匹配），跳过
+      if (item._id && existingIds[item._id]) continue;
+
+      try {
+        var addRes = await db.collection('workers').add({
+          data: {
+            _openid: openid,
+            type: item.type || 'worker',
+            decorationType: item._decorationType || '',
+            name: item.name || '',
+            trade: item.trade || '',
+            phone: item.phone || '',
+            source: item.source || '',
+            price: item.price || '',
+            note: item.note || '',
+            images: item.images || [],
+            rating: item.rating || 0,
+            status: item.status || 'candidate',
+            stages: item.stages || [],
+            createTime: item.createTime || Date.now()
+          }
+        });
+        var newRecord = {
+          _id: addRes._id,
+          _openid: openid,
+          type: item.type || 'worker',
+          decorationType: item._decorationType || '',
+          name: item.name || '',
+          trade: item.trade || '',
+          phone: item.phone || '',
+          source: item.source || '',
+          price: item.price || '',
+          note: item.note || '',
+          images: item.images || [],
+          rating: item.rating || 0,
+          status: item.status || 'candidate',
+          stages: item.stages || [],
+          createTime: item.createTime || Date.now()
+        };
+        migratedRecords.push(newRecord);
+        existingIds[addRes._id] = true;
+      } catch (e) {
+        console.log('[migrate] 迁移单条失败:', e.message);
+        allSuccess = false;
+      }
+    }
+
+    // 全部处理成功后，从 user_data 删除 workers 字段（避免文档膨胀）
+    // 注意：即使所有数据都有副本（未迁移），也要删除 user_data 里的 workers 字段（清理历史数据）
+    if (allSuccess && typesWithWorkers.length > 0) {
+      try {
+        var updateData = {};
+        for (var t = 0; t < typesWithWorkers.length; t++) {
+          updateData['typeData.' + typesWithWorkers[t] + '.workers'] = _.remove();
+        }
+        await db.collection('user_data').doc(userDataDoc._id).update({ data: updateData });
+        console.log('[migrate] 已清理 user_data workers, openid:', openid,
+          '迁移条数:', migratedRecords.length,
+          '已有副本跳过:', allWorkers.length - migratedRecords.length);
+      } catch (e) {
+        console.log('[migrate] 清理 user_data 失败:', e.message);
+      }
+    }
+
+    return migratedRecords;
+  } catch (e) {
+    console.log('[migrateFromUserData] 异常:', e.message);
+    return [];
+  }
+}
+
 // 清理误认领：将当前用户 openid 下、但不在 localIds 中的记录的 _openid 清空
+// 用于修复之前批量认领所有孤儿记录导致的"显示所有人数据"问题
+// 安全性：仅当 localIds 非空时执行；localIds 中的记录保留，其余清空 _openid
 async function unclaimNonLocal(event) {
   var openid = resolveOpenid(event);
   var localIds = event.localIds || [];
   if (!openid) return { code: 401, message: '未获取到用户身份' };
   if (localIds.length === 0) return { code: 400, message: '需提供 localIds' };
   try {
+    await ensureCollection('workers');
     var res = await db.collection('workers').where({ _openid: openid }).limit(100).get();
     var localIdSet = {};
     for (var i = 0; i < localIds.length; i++) localIdSet[localIds[i]] = true;
@@ -95,13 +322,14 @@ async function unclaimNonLocal(event) {
   }
 }
 
-// 批量认领：仅认领 localIds 中无 _openid 的记录
+// 批量认领：仅认领 localIds 中无 _openid 的记录（与 list 内置逻辑相同，独立暴露供手动调用）
 async function claimMine(event) {
   var openid = resolveOpenid(event);
   var localIds = event.localIds || [];
   if (!openid) return { code: 401, message: '未获取到用户身份' };
   if (localIds.length === 0) return { code: 400, message: '需提供 localIds' };
   try {
+    await ensureCollection('workers');
     var claimCount = 0;
     for (var i = 0; i < localIds.length; i++) {
       try {
@@ -126,10 +354,12 @@ async function addWorker(event) {
   var openid = resolveOpenid(event);
   if (!openid) return { code: 401, message: '未获取到用户身份' };
   try {
+    await ensureCollection('workers');
     var res = await db.collection('workers').add({
       data: {
         _openid: openid,
         type: data.type || 'worker',
+        decorationType: data.decorationType || '',
         name: data.name,
         trade: data.trade,
         phone: data.phone,
@@ -155,6 +385,7 @@ async function updateWorker(event) {
   var openid = resolveOpenid(event);
   if (!openid) return { code: 401, message: '未获取到用户身份' };
   try {
+    await ensureCollection('workers');
     var docRes = await db.collection('workers').doc(id).get();
     if (!docRes.data) return { code: 404, message: '记录不存在' };
     // 权限校验：_openid 匹配，或记录为孤儿（无 _openid）
@@ -179,6 +410,7 @@ async function deleteWorker(event) {
   var openid = resolveOpenid(event);
   if (!openid) return { code: 401, message: '未获取到用户身份' };
   try {
+    await ensureCollection('workers');
     var docRes = await db.collection('workers').doc(id).get();
     if (!docRes.data) return { code: 404, message: '记录不存在' };
     // 权限校验：_openid 匹配，或记录为孤儿（无 _openid）
@@ -187,6 +419,33 @@ async function deleteWorker(event) {
     }
     await db.collection('workers').doc(id).remove();
     return { code: 200, message: '已删除' };
+  } catch (e) {
+    return { code: 500, message: e.message };
+  }
+}
+
+// 详情：仅本人可查，孤儿记录允许查看并认领
+async function getWorkerDetail(event) {
+  var { id } = event;
+  var openid = resolveOpenid(event);
+  if (!openid) return { code: 401, message: '未获取到用户身份' };
+  try {
+    await ensureCollection('workers');
+    var res = await db.collection('workers').doc(id).get();
+    if (!res.data) return { code: 404, message: '记录不存在' };
+    // 权限校验：_openid 匹配，或记录为孤儿（无 _openid，允许查看并认领）
+    if (res.data._openid && res.data._openid !== openid) {
+      return { code: 403, message: '无权查看' };
+    }
+    // 认领孤儿记录
+    if (!res.data._openid) {
+      try {
+        await db.collection('workers').doc(id).update({ data: { _openid: openid } });
+      } catch (e) {
+        console.log('认领孤儿记录失败:', id, e.message);
+      }
+    }
+    return { code: 200, data: res.data };
   } catch (e) {
     return { code: 500, message: e.message };
   }

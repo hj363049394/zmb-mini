@@ -405,6 +405,9 @@ Page({
           });
         }
       } catch (e) {}
+    } else {
+      // 本地无自定义项缓存，从云端 checklist_custom 集合拉取（异步）
+      this._loadCustomFromCloud(trade);
     }
 
     var coreItems = items.filter(function(item) {
@@ -414,6 +417,32 @@ Page({
     this.setData({ items: items, coreItems: coreItems });
     this.filterItems();
     this.calcSummary();
+  },
+
+  // 从云端拉取 checklistCustom 并写入本地缓存（离线兜底）
+  _loadCustomFromCloud: function(trade) {
+    var that = this;
+    var app = getApp();
+    var openid = app.globalData.openid;
+    var decorationType = wx.getStorageSync('decoration_type') || 'rough';
+    if (!openid || openid === 'local_dev_user' || app.globalData.cloudAvailable === false) return;
+    app.callCloudFunction('checklist', {
+      type: 'getChecklistCustom',
+      decorationType: decorationType,
+      trade: trade
+    }).then(function(res) {
+      if (that._isUnloaded) return;
+      if (res && res.code === 0 && res.data && res.data.items) {
+        var prefix = that.getStorageKeyPrefix();
+        wx.setStorageSync(prefix + 'checklist_custom_' + trade, JSON.stringify(res.data.items));
+        // 仅当当前工种仍一致时重新加载（避免竞态）
+        if (that.data.currentTrade === trade) {
+          that.loadChecklist();
+        }
+      }
+    }).catch(function(err) {
+      console.log('[_loadCustomFromCloud] 拉取失败', err);
+    });
   },
 
   // 获取当前装修类型的存储key前缀
@@ -464,9 +493,54 @@ Page({
       } catch (e) {
         // ignore parse errors
       }
+      // 恢复数据后重新加载items，确保照片等数据正确绑定到验收项上
+      this.loadChecklist();
+      return;
     }
-    // 恢复数据后重新加载items，确保照片等数据正确绑定到验收项上
-    this.loadChecklist();
+    // 本地无数据，从云端 checklist_results 集合拉取（按 openid + type + trade）
+    this._restoreResultsFromCloud(trade);
+  },
+
+  // 从云端拉取 checklistResults 并恢复到本地（离线兜底）
+  _restoreResultsFromCloud: function(trade) {
+    var that = this;
+    var app = getApp();
+    var openid = app.globalData.openid;
+    var decorationType = wx.getStorageSync('decoration_type') || 'rough';
+    if (!openid || openid === 'local_dev_user' || app.globalData.cloudAvailable === false) {
+      that.loadChecklist();
+      return;
+    }
+    app.callCloudFunction('checklist', {
+      type: 'getChecklistResults',
+      decorationType: decorationType,
+      trade: trade
+    }).then(function(res) {
+      if (that._isUnloaded) return;
+      if (res && res.code === 0 && res.data) {
+        var parsed = {
+          results: res.data.results || {},
+          problemPhotos: res.data.problemPhotos || {},
+          problemRemarks: res.data.problemRemarks || {}
+        };
+        var prefix = that.getStorageKeyPrefix();
+        wx.setStorageSync(prefix + 'checklist_results_' + trade, JSON.stringify(parsed));
+        // 仅当当前工种仍一致时恢复（避免竞态：用户已切换到其它工种）
+        if (that.data.currentTrade === trade) {
+          that.setData({
+            results: parsed.results,
+            problemPhotos: parsed.problemPhotos,
+            problemRemarks: parsed.problemRemarks
+          });
+          that.loadChecklist();
+        }
+      } else {
+        that.loadChecklist();
+      }
+    }).catch(function(err) {
+      console.log('[restoreResults] 云端拉取失败', err);
+      that.loadChecklist();
+    });
   },
 
   saveResults: function() {
@@ -480,7 +554,24 @@ Page({
       problemRemarks: this.data.problemRemarks
     });
     wx.setStorageSync(prefix + 'checklist_results_' + trade, data);
-    getApp().pushAllToCloud();
+    // 同步到云端 checklist_results 集合（按 openid + type + trade 三元组）
+    var app = getApp();
+    var openid = app.globalData.openid;
+    var decorationType = this.data._lastDecorationType || wx.getStorageSync('decoration_type') || 'rough';
+    if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
+      app.callCloudFunction('checklist', {
+        type: 'saveChecklistResults',
+        decorationType: decorationType,
+        trade: trade,
+        results: this.data.results,
+        problemPhotos: this.data.problemPhotos,
+        problemRemarks: this.data.problemRemarks
+      }).then(function(res) {
+        console.log('[saveResults] checklistResults 已同步', res);
+      }).catch(function(err) {
+        console.log('[saveResults] checklistResults 同步失败', err);
+      });
+    }
   },
 
   switchMode: function(e) {
@@ -782,6 +873,8 @@ Page({
 
     // 保存报告数据到本地存储，供报告页读取（按装修类型隔离，使用快照）
     var prefix = this.getDataOwnerPrefix();
+    var decorationType = this.data._lastDecorationType || wx.getStorageSync('decoration_type') || 'rough';
+    var reportDate = this._formatDate(new Date());
     var reportData = {
       trade: snapshot.trade,
       check_mode: snapshot.check_mode,
@@ -790,10 +883,67 @@ Page({
       problemPhotos: snapshot.problemPhotos,
       problemRemarks: snapshot.problemRemarks,
       items: snapshot.items,
-      report_date: this._formatDate(new Date())
+      report_date: reportDate
     };
     wx.setStorageSync(prefix + 'latest_report', reportData);
-    getApp().pushAllToCloud();
+
+    // 构建 checkResults 汇总（与 result.js saveToLocal 结构一致），合并到本地缓存
+    var crCheckedIds = [];
+    var crUncheckedIds = [];
+    var crUncertainIds = [];
+    var crRedCount = 0, crYellowCount = 0, crGreenCount = 0;
+    var crItems = snapshot.items;
+    var crResults = snapshot.results;
+    for (var ci = 0; ci < crItems.length; ci++) {
+      var cId = crItems[ci].id;
+      var cStatus = crResults[cId];
+      if (cStatus === 'passed') crCheckedIds.push(cId);
+      else if (cStatus === 'problem') {
+        crUncheckedIds.push(cId);
+        if (crItems[ci].level === 'red') crRedCount++;
+        else if (crItems[ci].level === 'yellow') crYellowCount++;
+        else crGreenCount++;
+      }
+      else if (cStatus === 'uncertain') crUncertainIds.push(cId);
+    }
+    var allCheckResults = wx.getStorageSync(prefix + 'checkResults') || {};
+    allCheckResults[snapshot.trade] = {
+      trade: snapshot.trade,
+      uncheckedCount: snapshot.summary.problem || 0,
+      uncertainCount: snapshot.summary.uncertain || 0,
+      redCount: crRedCount,
+      yellowCount: crYellowCount,
+      greenCount: crGreenCount,
+      date: reportDate,
+      checked: crCheckedIds.join(','),
+      unchecked: crUncheckedIds.join(','),
+      uncertain: crUncertainIds.join(',')
+    };
+    wx.setStorageSync(prefix + 'checkResults', allCheckResults);
+
+    // 同步到云端独立集合（替代 pushAllToCloud，拆分 user_data 大文档）
+    var crApp = getApp();
+    var crOpenid = crApp.globalData.openid;
+    if (crOpenid && crOpenid !== 'local_dev_user' && crApp.globalData.cloudAvailable !== false) {
+      crApp.callCloudFunction('checklist', {
+        type: 'saveLatestReport',
+        decorationType: decorationType,
+        reportData: reportData
+      }).then(function(res) {
+        console.log('[saveResult] latestReport 已同步', res);
+      }).catch(function(err) {
+        console.log('[saveResult] latestReport 同步失败', err);
+      });
+      crApp.callCloudFunction('checklist', {
+        type: 'saveCheckResults',
+        decorationType: decorationType,
+        results: allCheckResults
+      }).then(function(res) {
+        console.log('[saveResult] checkResults 已同步', res);
+      }).catch(function(err) {
+        console.log('[saveResult] checkResults 同步失败', err);
+      });
+    }
 
     // 推进进度（会切换到下一工种，但报告数据已用快照保存完毕，不受影响）
     // 有问题项或不确定项说明验收未通过，不推进到下一阶段
@@ -1001,11 +1151,29 @@ Page({
     try { customList = JSON.parse(customItemsStr); } catch (e) { customList = []; }
     customList.push({ id: customId, name: name, priority: priority });
     wx.setStorageSync(prefix + 'checklist_custom_' + trade, JSON.stringify(customList));
-    // 自定义验收项已写入本地，同步到云端
-    getApp().pushAllToCloud();
+    // 同步到云端 checklist_custom 集合（按 openid + type + trade）
+    this._saveChecklistCustomToCloud(trade, customList);
     this.loadChecklist();
     this.restoreResults();
     wx.showToast({ title: '已添加', icon: 'success' });
+  },
+
+  // 同步 checklistCustom 到云端 checklist_custom 集合
+  _saveChecklistCustomToCloud: function(trade, items) {
+    var app = getApp();
+    var openid = app.globalData.openid;
+    var decorationType = this.data._lastDecorationType || wx.getStorageSync('decoration_type') || 'rough';
+    if (!openid || openid === 'local_dev_user' || app.globalData.cloudAvailable === false) return;
+    app.callCloudFunction('checklist', {
+      type: 'saveChecklistCustom',
+      decorationType: decorationType,
+      trade: trade,
+      items: items
+    }).then(function(res) {
+      console.log('[_saveChecklistCustomToCloud] 已同步', res);
+    }).catch(function(err) {
+      console.log('[_saveChecklistCustomToCloud] 同步失败', err);
+    });
   },
 
   // 关闭弹窗
@@ -1033,8 +1201,8 @@ Page({
           try { customList = JSON.parse(customItemsStr); } catch (e) { customList = []; }
           var newList = customList.filter(function(item) { return item.id !== itemId; });
           wx.setStorageSync(prefix + 'checklist_custom_' + trade, JSON.stringify(newList));
-          // 自定义验收项删除后已写入本地，同步到云端
-          getApp().pushAllToCloud();
+          // 同步到云端 checklist_custom 集合（按 openid + type + trade）
+          that._saveChecklistCustomToCloud(trade, newList);
           // 清除该自定义项的勾选状态
           var results = that.data.results;
           if (results[itemId]) { delete results[itemId]; }

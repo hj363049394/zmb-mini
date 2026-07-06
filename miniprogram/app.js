@@ -273,38 +273,15 @@ App({
       if (td.customSubs) {
         wx.setStorageSync(type + "_custom_subs", td.customSubs);
       }
-      if (td.checkResults) {
-        wx.setStorageSync(type + "_checkResults", td.checkResults);
-      }
-      if (td.checklistResults) {
-        var trades = Object.keys(td.checklistResults);
-        for (var j = 0; j < trades.length; j++) {
-          wx.setStorageSync(type + "_checklist_results_" + trades[j], td.checklistResults[trades[j]]);
-        }
-      }
-      if (td.checklistCustom) {
-        var customTrades = Object.keys(td.checklistCustom);
-        for (var k = 0; k < customTrades.length; k++) {
-          wx.setStorageSync(type + "_checklist_custom_" + customTrades[k], td.checklistCustom[customTrades[k]]);
-        }
-      }
-      if (td.latestReport) {
-        wx.setStorageSync(type + "_latest_report", td.latestReport);
-      }
-      if (td.bookkeepingRecords) {
-        wx.setStorageSync(type + "_bookkeepingRecords", td.bookkeepingRecords);
-      }
-      if (td.bookkeepingSummary) {
-        wx.setStorageSync(type + "_bookkeepingSummary", td.bookkeepingSummary);
-      }
       if (td.budgetData) {
         wx.setStorageSync(type + "_budgetData", td.budgetData);
       }
-      if (td.workers) {
-        wx.setStorageSync(type + "_workers", typeof td.workers === "string" ? td.workers : JSON.stringify(td.workers));
-      }
-      // inspirations 不通过 user_data 同步，由 inspiration 云函数独立管理（inspirations 集合）
-      // if (td.inspirations) { ... }
+      // 以下字段已拆分到独立集合，不通过 user_data 同步：
+      // - checkResults/checklistResults/checklistCustom/latestReport → checklist 云函数
+      // - bookkeepingRecords/bookkeepingSummary → bookkeeping 云函数
+      // - workers → worker 云函数
+      // - inspirations → inspiration 云函数
+      // 仅保留 budgetData 在 user_data（不含图片，体积小）
     }
 
     // 写入全局业务数据（跨装修类型共享）
@@ -438,59 +415,29 @@ App({
         var localCompleted = wx.getStorageSync(type + "_completedSubs") || [];
         wx.setStorageSync(type + "_completedSubs", mergeArrayById(localCompleted, td.completedSubs));
       }
-      if (td.bookkeepingRecords) {
-        var localRecords = wx.getStorageSync(type + "_bookkeepingRecords") || [];
-        wx.setStorageSync(type + "_bookkeepingRecords", mergeArrayById(localRecords, td.bookkeepingRecords));
-      }
-      if (td.workers) {
-        var localWorkers = wx.getStorageSync(type + "_workers");
-        var localWorkersArr = localWorkers;
-        if (typeof localWorkers === "string") {
-          try { localWorkersArr = JSON.parse(localWorkers); } catch (e) { localWorkersArr = []; }
-        }
-        var mergedWorkers = mergeArrayById(localWorkersArr || [], td.workers);
-        wx.setStorageSync(type + "_workers", JSON.stringify(mergedWorkers));
-      }
       // inspirations 不通过 user_data 合并，由 inspiration 云函数独立管理（inspirations 集合）
       // if (td.inspirations) { ... }
+      // workers/bookkeepingRecords 已拆分到独立集合，不通过 user_data 合并
+      // if (td.workers) { ... }
+      // if (td.bookkeepingRecords) { ... }
 
       // 对象类字段：递归合并（双方子键都保留）
       if (td.subStageStatus) {
         var localStatus = wx.getStorageSync(type + "_subStageStatus") || {};
         wx.setStorageSync(type + "_subStageStatus", deepMergeObj(localStatus, td.subStageStatus));
       }
-      if (td.checkResults) {
-        var localCheck = wx.getStorageSync(type + "_checkResults") || {};
-        wx.setStorageSync(type + "_checkResults", deepMergeObj(localCheck, td.checkResults));
-      }
-      if (td.checklistResults) {
-        var localChecklist = wx.getStorageSync(type + "_checklist_results_") || {};
-        var mergedChecklist = deepMergeObj(localChecklist, td.checklistResults);
-        // 按工种拆分存储
-        var trades = Object.keys(mergedChecklist);
-        for (var j = 0; j < trades.length; j++) {
-          wx.setStorageSync(type + "_checklist_results_" + trades[j], mergedChecklist[trades[j]]);
-        }
-      }
-      if (td.checklistCustom) {
-        var localCustom = wx.getStorageSync(type + "_checklist_custom_") || {};
-        var mergedCustom = deepMergeObj(localCustom, td.checklistCustom);
-        var customTrades = Object.keys(mergedCustom);
-        for (var k = 0; k < customTrades.length; k++) {
-          wx.setStorageSync(type + "_checklist_custom_" + customTrades[k], mergedCustom[customTrades[k]]);
-        }
-      }
+      // checkResults/checklistResults/checklistCustom 已拆分到 checklist 云函数独立集合，不通过 user_data 合并
+      // if (td.checkResults) { ... }
+      // if (td.checklistResults) { ... }
+      // if (td.checklistCustom) { ... }
 
       // 标量类字段：云端优先
-      if (td.latestReport) {
-        wx.setStorageSync(type + "_latest_report", td.latestReport);
-      }
-      if (td.bookkeepingSummary) {
-        wx.setStorageSync(type + "_bookkeepingSummary", td.bookkeepingSummary);
-      }
       if (td.budgetData) {
         wx.setStorageSync(type + "_budgetData", td.budgetData);
       }
+      // latestReport/bookkeepingSummary 已拆分到独立集合，不通过 user_data 合并
+      // if (td.latestReport) { ... }
+      // if (td.bookkeepingSummary) { ... }
 
       // 自定义子阶段：合并（双方都保留）
       if (td.customSubs) {
@@ -574,59 +521,15 @@ App({
       var customSubs = wx.getStorageSync(type + "_custom_subs");
       if (customSubs) td.customSubs = customSubs;
 
-      var checkResults = wx.getStorageSync(type + "_checkResults");
-      if (checkResults) td.checkResults = checkResults;
-
-      // 收集各工种的验收结果
-      var trades = ["水电", "防水", "瓦工", "木工", "油漆", "安装", "拆改", "保洁", "通风", "软装", "局部拆除", "成品保护", "原有设施评估", "墙面翻新", "灯具更换", "卫浴更换", "家具选购"];
-      var checklistResults = {};
-      var hasChecklist = false;
-      for (var j = 0; j < trades.length; j++) {
-        var cr = wx.getStorageSync(type + "_checklist_results_" + trades[j]);
-        if (cr) {
-          checklistResults[trades[j]] = cr;
-          hasChecklist = true;
-        }
-      }
-      if (hasChecklist) td.checklistResults = checklistResults;
-
-      // 自定义验收项（按工种存储，跨设备同步）
-      var checklistCustom = {};
-      var hasCustom = false;
-      for (var j2 = 0; j2 < trades.length; j2++) {
-        var cu = wx.getStorageSync(type + "_checklist_custom_" + trades[j2]);
-        if (cu) {
-          checklistCustom[trades[j2]] = cu;
-          hasCustom = true;
-        }
-      }
-      if (hasCustom) td.checklistCustom = checklistCustom;
-
-      var latestReport = wx.getStorageSync(type + "_latest_report");
-      if (latestReport) td.latestReport = latestReport;
-
-      var bookkeepingRecords = wx.getStorageSync(type + "_bookkeepingRecords");
-      if (bookkeepingRecords) td.bookkeepingRecords = bookkeepingRecords;
-
-      var bookkeepingSummary = wx.getStorageSync(type + "_bookkeepingSummary");
-      if (bookkeepingSummary) td.bookkeepingSummary = bookkeepingSummary;
-
       var budgetData = wx.getStorageSync(type + "_budgetData");
       if (budgetData) td.budgetData = budgetData;
 
-      var workers = wx.getStorageSync(type + "_workers");
-      if (workers) {
-        try {
-          td.workers = typeof workers === "string" ? JSON.parse(workers) : workers;
-        } catch (e) {
-          td.workers = workers;
-        }
-      }
-
-      // inspirations 不通过 user_data 同步，由 inspiration 云函数独立管理（inspirations 集合）
+      // 以下字段已拆分到独立集合，不通过 user_data 同步：
+      // - checkResults/checklistResults/checklistCustom/latestReport → checklist 云函数
+      // - bookkeepingRecords/bookkeepingSummary → bookkeeping 云函数
+      // - workers → worker 云函数
+      // - inspirations → inspiration 云函数
       // 避免 user_data 单文档过大导致云函数响应超 1MB
-      // var inspirations = wx.getStorageSync(type + "_inspirations");
-      // td.inspirations = ...
 
       if (Object.keys(td).length > 0) {
         typeData[type] = td;

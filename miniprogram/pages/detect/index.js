@@ -65,6 +65,7 @@ Page({
 
   onTradeTap: function (e) {
     var trade = e.currentTarget.dataset.trade;
+    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
     var allResults = wx.getStorageSync(typePrefix + "_checkResults") || {};
     var result = allResults[trade];
     if (result && result.unchecked !== undefined && result.unchecked !== "") {

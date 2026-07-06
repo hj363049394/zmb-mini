@@ -131,8 +131,8 @@ Page({
   },
 
   saveToLocal: function () {
-    var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
-    typePrefix = typePrefix + '_';
+    var decorationType = wx.getStorageSync('decoration_type') || 'rough';
+    var typePrefix = decorationType + '_';
     var allResults = wx.getStorageSync(typePrefix + "checkResults") || {};
     allResults[this.data.trade] = {
       trade: this.data.trade,
@@ -147,7 +147,20 @@ Page({
       uncertain: this.data.uncertainStr,
     };
     wx.setStorageSync(typePrefix + "checkResults", allResults);
-    getApp().pushAllToCloud();
+    // 同步到云端 check_results 集合（按 openid + type）
+    var app = getApp();
+    var openid = app.globalData.openid;
+    if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
+      app.callCloudFunction('checklist', {
+        type: 'saveCheckResults',
+        decorationType: decorationType,
+        results: allResults
+      }).then(function(res) {
+        console.log('[saveToLocal] checkResults 已同步', res);
+      }).catch(function(err) {
+        console.log('[saveToLocal] checkResults 同步失败', err);
+      });
+    }
   },
 
   onTogglePassed: function () {

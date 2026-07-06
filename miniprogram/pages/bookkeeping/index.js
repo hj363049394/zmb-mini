@@ -177,7 +177,6 @@ Page({
             budgetOver: totalSpent > savedBudget.totalBudget
           });
         }
-        getApp().pushAllToCloud();
       }
     }).catch(function () {});
 

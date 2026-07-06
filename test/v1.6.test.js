@@ -587,8 +587,9 @@ test('app.js collectAllLocalData收集所有数据类型', function() {
   assert.ok(appCode.indexOf('bookkeepingRecords') >= 0, '收集bookkeepingRecords');
   assert.ok(appCode.indexOf('bookkeepingSummary') >= 0, '收集bookkeepingSummary');
   assert.ok(appCode.indexOf('budgetData') >= 0, '收集budgetData');
-  assert.ok(appCode.indexOf('_workers') >= 0, '收集workers');
-  assert.ok(appCode.indexOf('_inspirations') >= 0, '收集inspirations');
+  // workers/inspirations 已拆分到独立云函数，不再通过 user_data 收集
+  assert.strictEqual(appCode.indexOf('_workers'), -1, '不应再收集workers（已拆分到worker云函数）');
+  assert.strictEqual(appCode.indexOf('_inspirations'), -1, '不应再收集inspirations（已拆分到inspiration云函数）');
 });
 
 test('app.js收集4种装修类型数据', function() {
@@ -607,48 +608,64 @@ test('app.js云端优先冲突策略', function() {
 
 test('app.js首次使用推送本地数据到云端', function() {
   var appCode = require('fs').readFileSync('./miniprogram/app.js', 'utf8');
-  assert.ok(appCode.indexOf('云端无数据，推送本地数据到云端') >= 0, '云端无数据时推送本地');
+  assert.ok(appCode.indexOf('云端无数据，本地数据已推送') >= 0, '云端无数据时推送本地');
 });
 
 test('所有数据修改页面都添加了pushAllToCloud调用', function() {
   var fs = require('fs');
-  var pages = [
+  // 仍通过 pushAllToCloud 同步 user_data 的页面
+  var pushAllPages = [
     'miniprogram/pages/checklist/checklist.js',
-    'miniprogram/pages/checklist/result.js',
-    'miniprogram/pages/bookkeeping/add.js',
-    'miniprogram/pages/bookkeeping/index.js',
-    'miniprogram/pages/budget/index.js',
     'miniprogram/pages/inspiration/add.js',
-    'miniprogram/pages/inspiration/index.js',
-    'miniprogram/pages/worker/add.js',
-    'miniprogram/pages/worker/detail.js',
     'miniprogram/pages/progress/detail.js',
     'miniprogram/pages/type-select/index.js'
   ];
-  pages.forEach(function(page) {
+  pushAllPages.forEach(function(page) {
     var code = fs.readFileSync(page, 'utf8');
     assert.ok(code.indexOf('pushAllToCloud') >= 0, page + ' 包含pushAllToCloud调用');
+  });
+
+  // 已拆分到独立云函数的页面（不再调用 pushAllToCloud，改为调对应云函数）
+  var refactoredPages = [
+    { page: 'miniprogram/pages/checklist/result.js', cloudFn: 'checklist' },
+    { page: 'miniprogram/pages/bookkeeping/add.js', cloudFn: 'bookkeeping' },
+    { page: 'miniprogram/pages/bookkeeping/index.js', cloudFn: 'bookkeeping' },
+    { page: 'miniprogram/pages/worker/add.js', cloudFn: 'worker' },
+    { page: 'miniprogram/pages/worker/detail.js', cloudFn: 'worker' },
+    { page: 'miniprogram/pages/inspiration/index.js', cloudFn: 'inspiration' }
+  ];
+  refactoredPages.forEach(function(item) {
+    var code = fs.readFileSync(item.page, 'utf8');
+    assert.ok(code.indexOf('pushAllToCloud') === -1, item.page + ' 不应再调用pushAllToCloud');
+    assert.ok(code.indexOf("callCloudFunction('" + item.cloudFn + "'") >= 0 ||
+             code.indexOf('callCloudFunction("' + item.cloudFn + '"') >= 0,
+             item.page + ' 应调用' + item.cloudFn + '云函数');
   });
 });
 
 test('pushAllToCloud调用覆盖所有关键数据修改点', function() {
   var fs = require('fs');
-  // checklist.js 应有3处调用（saveResults, generateReport, advanceProgress）
+  // checklist.js 已改为调 checklist 云函数，不再通过 pushAllToCloud 同步验收数据
   var checklistCode = fs.readFileSync('miniprogram/pages/checklist/checklist.js', 'utf8');
+  assert.ok(checklistCode.indexOf("callCloudFunction('checklist'") >= 0, 'checklist.js 调用 checklist 云函数');
   var checklistCount = (checklistCode.match(/pushAllToCloud/g) || []).length;
-  assert.ok(checklistCount >= 3, 'checklist.js至少3处pushAllToCloud调用，实际' + checklistCount);
+  assert.ok(checklistCount < 3, 'checklist.js不再依赖pushAllToCloud同步验收数据，实际' + checklistCount);
 
-  // worker相关应有4处（add 2 + detail 2）
+  // worker 相关已改为调 worker 云函数，不再通过 pushAllToCloud 同步
   var workerAddCode = fs.readFileSync('miniprogram/pages/worker/add.js', 'utf8');
   var workerDetailCode = fs.readFileSync('miniprogram/pages/worker/detail.js', 'utf8');
+  assert.ok(workerAddCode.indexOf("callCloudFunction('worker'") >= 0, 'worker/add.js 调用 worker 云函数');
+  assert.ok(workerDetailCode.indexOf("callCloudFunction('worker'") >= 0, 'worker/detail.js 调用 worker 云函数');
   var workerCount = (workerAddCode.match(/pushAllToCloud/g) || []).length + (workerDetailCode.match(/pushAllToCloud/g) || []).length;
-  assert.ok(workerCount >= 4, 'worker页面至少4处调用，实际' + workerCount);
+  assert.ok(workerCount === 0, 'worker页面不再调用pushAllToCloud，实际' + workerCount);
 
-  // inspiration相关应有4处（add 2 + index 2）
+  // inspiration 相关已改为调 inspiration 云函数，不再依赖 pushAllToCloud 同步
   var inspAddCode = fs.readFileSync('miniprogram/pages/inspiration/add.js', 'utf8');
   var inspIndexCode = fs.readFileSync('miniprogram/pages/inspiration/index.js', 'utf8');
+  assert.ok(inspAddCode.indexOf("callCloudFunction('inspiration'") >= 0, 'inspiration/add.js 调用 inspiration 云函数');
+  assert.ok(inspIndexCode.indexOf("callCloudFunction('inspiration'") >= 0, 'inspiration/index.js 调用 inspiration 云函数');
   var inspCount = (inspAddCode.match(/pushAllToCloud/g) || []).length + (inspIndexCode.match(/pushAllToCloud/g) || []).length;
-  assert.ok(inspCount >= 4, 'inspiration页面至少4处调用，实际' + inspCount);
+  assert.ok(inspCount < 4, 'inspiration页面不再依赖pushAllToCloud同步灵感数据，实际' + inspCount);
 });
 
 test('syncProgressToCloud兼容旧调用', function() {
@@ -662,8 +679,9 @@ test('syncProgressToCloud兼容旧调用', function() {
 
 test('applyCloudDataToLocal正确处理workers的JSON序列化（inspirations已剥离）', function() {
   var appCode = require('fs').readFileSync('./miniprogram/app.js', 'utf8');
-  // workers 写入时需要将数组转为JSON字符串
-  assert.ok(appCode.indexOf("JSON.stringify(td.workers)") >= 0, 'workers写入时JSON序列化');
+  // workers 已拆分到 worker 云函数，不再通过 user_data 序列化
+  assert.strictEqual(appCode.indexOf("JSON.stringify(td.workers)"), -1,
+    '不应再序列化workers（已拆分到worker云函数）');
   // 方案A：inspirations 不通过 user_data 同步，由 inspiration 云函数独立管理（避免文档超 1MB）
   assert.ok(appCode.indexOf('// if (td.inspirations)') >= 0, 'inspirations应已从applyCloudDataToLocal剥离');
   assert.strictEqual(appCode.indexOf("JSON.stringify(td.inspirations)"), -1,
@@ -672,10 +690,11 @@ test('applyCloudDataToLocal正确处理workers的JSON序列化（inspirations已
 
 test('collectAllLocalData正确解析workers（inspirations已剥离）', function() {
   var appCode = require('fs').readFileSync('./miniprogram/app.js', 'utf8');
-  // workers 读取时需要将JSON字符串转为数组
-  assert.ok(appCode.indexOf("JSON.parse(workers)") >= 0, 'workers读取时JSON解析');
+  // workers 已拆分到 worker 云函数，不再通过 user_data 解析
+  assert.strictEqual(appCode.indexOf("JSON.parse(workers)"), -1,
+    '不应再解析workers（已拆分到worker云函数）');
   // 方案A：inspirations 不通过 user_data 同步，由 inspiration 云函数独立管理
-  assert.ok(appCode.indexOf('// var inspirations = wx.getStorageSync') >= 0,
+  assert.ok(appCode.indexOf('inspirations → inspiration') >= 0,
     'inspirations应已从collectAllLocalData剥离');
   assert.strictEqual(appCode.indexOf("JSON.parse(inspirations)"), -1,
     '不应再从 user_data 解析 inspirations');
