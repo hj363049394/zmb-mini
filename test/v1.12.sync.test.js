@@ -1038,37 +1038,38 @@ test('O.11 方案P：分步迁移返回值是 { progress, budget, misc } 结构'
 // ========== 测试组P: 方案R 分别调用子 action 验证 ==========
 console.log('\n📦 测试组P: 方案R 分别调用子 action（彻底消除 6MB 超限）');
 
-test('P.1 sync 云函数子 action pullProgress 内部触发迁移（集合为空时调 migrateProgressStep）', function () {
+test('P.1 sync 云函数子 action pullProgress 内部触发完整迁移（集合为空时调 migrateAllFromUserData）', function () {
   var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
   var idx = content.indexOf('async function pullProgress');
   var nextFn = content.indexOf('async function pushProgress', idx);
   var section = content.substring(idx, nextFn);
-  assert.ok(section.indexOf('migrateProgressStep') > -1,
-    'pullProgress 应在集合为空时调用 migrateProgressStep 触发迁移');
+  assert.ok(section.indexOf('await migrateAllFromUserData') > -1,
+    'pullProgress 应在集合为空时调用 await migrateAllFromUserData 触发完整迁移');
   assert.ok(section.indexOf('res.data.length === 0') > -1,
     'pullProgress 应在集合为空时触发迁移');
 });
 
-test('P.2 sync 云函数子 action pullBudget 内部触发迁移（集合为空时调 migrateBudgetStep）', function () {
+test('P.2 sync 云函数子 action pullBudget 不触发迁移（迁移只在 pullProgress 触发，避免并发）', function () {
   var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
   var idx = content.indexOf('async function pullBudget');
   var nextFn = content.indexOf('async function pushBudget', idx);
   var section = content.substring(idx, nextFn);
-  assert.ok(section.indexOf('migrateBudgetStep') > -1,
-    'pullBudget 应在集合为空时调用 migrateBudgetStep 触发迁移');
-  assert.ok(section.indexOf('res.data.length === 0') > -1,
-    'pullBudget 应在集合为空时触发迁移');
+  // 检查是否有实际的 await migrate 调用（不检查注释）
+  assert.strictEqual(section.indexOf('await migrateBudgetStep'), -1,
+    'pullBudget 不应调用 migrateBudgetStep（迁移只在 pullProgress 触发）');
+  assert.strictEqual(section.indexOf('await migrateAllFromUserData'), -1,
+    'pullBudget 不应调用 migrateAllFromUserData（迁移只在 pullProgress 触发）');
 });
 
-test('P.3 sync 云函数子 action pullMisc 内部触发迁移（集合为空时调 migrateMiscStep）', function () {
+test('P.3 sync 云函数子 action pullMisc 不触发迁移（迁移只在 pullProgress 触发，避免并发）', function () {
   var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
   var idx = content.indexOf('async function pullMisc');
   var nextFn = content.indexOf('async function pushMisc', idx);
   var section = content.substring(idx, nextFn);
-  assert.ok(section.indexOf('migrateMiscStep') > -1,
-    'pullMisc 应在集合为空时调用 migrateMiscStep 触发迁移');
-  assert.ok(section.indexOf('res.data.length === 0') > -1,
-    'pullMisc 应在集合为空时触发迁移');
+  assert.strictEqual(section.indexOf('await migrateMiscStep'), -1,
+    'pullMisc 不应调用 migrateMiscStep（迁移只在 pullProgress 触发）');
+  assert.strictEqual(section.indexOf('await migrateAllFromUserData'), -1,
+    'pullMisc 不应调用 migrateAllFromUserData（迁移只在 pullProgress 触发）');
 });
 
 test('P.4 app.js pullCloudData 改为分别调用三个子 action（不再调 pullAll）', function () {
@@ -1162,6 +1163,36 @@ test('P.11 app.js 不再有对 pullAll/pushAll action 的直接调用（pullAll/
   assert.strictEqual(pushSection.indexOf("'pullAll'"), -1, 'pushAllToCloud 不应再调用 pullAll action');
   assert.strictEqual(pushSection.indexOf('"pushAll"'), -1, 'pushAllToCloud 不应再调用 pushAll action');
   assert.strictEqual(pushSection.indexOf("'pushAll'"), -1, 'pushAllToCloud 不应再调用 pushAll action');
+});
+
+test('P.12 app.js pullCloudData 先调 pullProgress 再并行 pullBudget+pullMisc（避免并发迁移）', function () {
+  var content = fs.readFileSync('./miniprogram/app.js', 'utf8');
+  var idx = content.indexOf('pullCloudData: function ()');
+  var nextFn = content.indexOf('applyCloudDataToLocal: function', idx);
+  var section = content.substring(idx, nextFn);
+  // 应包含单独的 pullProgress 调用（不是在 Promise.all 里）
+  assert.ok(section.indexOf('pullProgress') > -1, '应调用 pullProgress');
+  // 检查 pullProgress 是先单独调用（在 Promise.all 之前）
+  var pullProgressIdx = section.indexOf('pullProgress');
+  var promiseAllIdx = section.indexOf('Promise.all');
+  assert.ok(pullProgressIdx > -1 && promiseAllIdx > -1, '应有 pullProgress 和 Promise.all');
+  // pullProgress 应该在 Promise.all 之前出现（先单独调 pullProgress，再 Promise.all 调 pullBudget+pullMisc）
+  assert.ok(pullProgressIdx < promiseAllIdx,
+    'pullProgress 应在 Promise.all 之前单独调用（先触发迁移，再并行拉取其他集合）');
+});
+
+test('P.13 app.js pushAllToCloud 先调 pullProgress 再并行 pullBudget+pullMisc 再并行 push（避免并发迁移）', function () {
+  var content = fs.readFileSync('./miniprogram/app.js', 'utf8');
+  var idx = content.indexOf('pushAllToCloud: function ()');
+  var nextFn = content.indexOf('collectAllLocalData: function', idx);
+  var section = content.substring(idx, nextFn);
+  // 应包含单独的 pullProgress 调用（不是在第一个 Promise.all 里）
+  var pullProgressIdx = section.indexOf('pullProgress');
+  var firstPromiseAll = section.indexOf('Promise.all');
+  assert.ok(pullProgressIdx > -1 && firstPromiseAll > -1, '应有 pullProgress 和 Promise.all');
+  // pullProgress 应该在第一个 Promise.all 之前（先单独调 pullProgress 触发迁移）
+  assert.ok(pullProgressIdx < firstPromiseAll,
+    'pullProgress 应在第一个 Promise.all 之前单独调用（先触发迁移，再并行拉取）');
 });
 
 // ========== 输出结果 ==========

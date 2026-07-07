@@ -202,9 +202,16 @@ App({
     }
 
     return prePushPromise.then(function() {
-      // 方案R：并行调用三个子 action，每个只返回一个集合（< 1MB）
+      // 方案R：先单独调 pullProgress（触发完整迁移 migrateAllFromUserData），完成后再并行 pullBudget + pullMisc
+      // 避免三个子 action 并行时各自触发迁移导致并发读 user_data
+      return self.callCloudFunction("sync", { action: "pullProgress" }).catch(function(e) {
+        console.log('[pullCloudData] pullProgress 失败', e);
+        return null;
+      });
+    }).then(function (progressRes) {
+      // pullProgress 完成后，并行拉取 budget + misc（此时迁移已完成，直接读新集合）
       return Promise.all([
-        self.callCloudFunction("sync", { action: "pullProgress" }).catch(function(e) { console.log('[pullCloudData] pullProgress 失败', e); return null; }),
+        Promise.resolve(progressRes),
         self.callCloudFunction("sync", { action: "pullBudget" }).catch(function(e) { console.log('[pullCloudData] pullBudget 失败', e); return null; }),
         self.callCloudFunction("sync", { action: "pullMisc" }).catch(function(e) { console.log('[pullCloudData] pullMisc 失败', e); return null; })
       ]);
@@ -343,29 +350,29 @@ App({
     }
   },
 
-  // 方案R：分别调用三个子 pull + 三个子 push，每个 < 1MB，彻底消除超限
-  // 流程：1.并行 pull 三个子集合 → 2.分别 merge 到本地 → 3.并行 push 三个子集合
-  // 每个子 action 内部已有 deepMerge（云端+本地合并），无需在客户端再做 pull-merge
+  // 方案R：先 pullProgress（触发完整迁移），再并行 pullBudget+pullMisc，再并行 push 三个子集合
+  // 避免三个子 action 并行时各自触发迁移导致并发读 user_data
   pushAllToCloud: function () {
     var self = this;
     var openid = self.globalData.openid;
     if (!openid || openid === "local_dev_user") return Promise.resolve();
     if (self.globalData.cloudAvailable === false) return Promise.resolve();
 
-    // 第1步：并行 pull 三个子集合（每个 < 1MB），用于本地合并
-    return Promise.all([
-      self.callCloudFunction("sync", { action: "pullProgress" }).catch(function(e) { return null; }),
-      self.callCloudFunction("sync", { action: "pullBudget" }).catch(function(e) { return null; }),
-      self.callCloudFunction("sync", { action: "pullMisc" }).catch(function(e) { return null; })
-    ]).then(function (pullResults) {
-      // 第2步：分别 merge 到本地（云端优先，避免本地旧标量覆盖云端新值）
-      var progressPull = pullResults[0];
-      var budgetPull = pullResults[1];
-      var miscPull = pullResults[2];
-
+    // 第1步：先单独调 pullProgress（触发完整迁移 migrateAllFromUserData），避免并发迁移
+    return self.callCloudFunction("sync", { action: "pullProgress" }).catch(function(e) {
+      return null;
+    }).then(function (progressPull) {
       if (progressPull && progressPull.code === 0 && progressPull.data) {
         self.mergeProgressToLocalDeep(progressPull.data);
       }
+      // 第2步：迁移完成后，并行 pull budget + misc（直接读新集合，不触发迁移）
+      return Promise.all([
+        self.callCloudFunction("sync", { action: "pullBudget" }).catch(function(e) { return null; }),
+        self.callCloudFunction("sync", { action: "pullMisc" }).catch(function(e) { return null; })
+      ]);
+    }).then(function (results) {
+      var budgetPull = results[0];
+      var miscPull = results[1];
       if (budgetPull && budgetPull.code === 0 && budgetPull.data) {
         self.mergeBudgetToLocalDeep(budgetPull.data);
       }
@@ -374,7 +381,7 @@ App({
       }
       return null;
     }).then(function () {
-      // 第3步：收集本地数据，分别 push 三个子集合（每个 < 1MB）
+      // 第3步：收集本地数据，并行 push 三个子集合（每个 < 1MB）
       var progressData = self.collectProgressData();
       var budgetData = self.collectBudgetData();
       var miscData = self.collectMiscData();
@@ -389,7 +396,7 @@ App({
       if (allOk) {
         wx.setStorageSync("_last_cloud_sync", Date.now());
         wx.removeStorageSync("_pending_sync");
-        console.log("全量数据已同步到云端（方案R: 3 pull + 3 push）");
+        console.log("全量数据已同步到云端（方案R: 1 pull + 2 pull + 3 push）");
       } else {
         wx.setStorageSync("_pending_sync", Date.now());
         console.log("部分数据同步失败，标记待重试", pushResults);
