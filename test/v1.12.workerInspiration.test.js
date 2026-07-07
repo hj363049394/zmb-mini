@@ -776,6 +776,39 @@ test('R.6 旧 bug 复现：凭 http 前缀跳过会导致 http://tmp/ 被误判'
     '旧 bug：http://tmp/ 被误判为已上传，跳过上传（这是问题根因）');
 });
 
+// ==================== 测试组S: 工人多端同步修复（unclaimNonLocal 误清 _openid） ====================
+console.log('\n📦 测试组S: 工人多端同步修复（与灵感图同构修复）');
+
+test('S.1 worker/index.js 不再调用 unclaimNonLocal（避免误清多端新增记录）', function () {
+  var content = fs.readFileSync('./miniprogram/pages/worker/index.js', 'utf8');
+  // loadWorkers 函数体
+  var start = content.indexOf('loadWorkers: function');
+  var end = content.indexOf('loadLocalWorkers: function');
+  var section = content.substring(start, end);
+  // 检查不再有 action: 'unclaimNonLocal' 的实际调用（注释中提及不算）
+  assert.strictEqual(section.indexOf("action: 'unclaimNonLocal'"), -1,
+    'worker 页面 loadWorkers 不应再调用 unclaimNonLocal（会误清多端新增记录的 _openid）');
+  assert.strictEqual(section.indexOf('action: "unclaimNonLocal"'), -1,
+    'worker 页面 loadWorkers 不应再调用 unclaimNonLocal（会误清多端新增记录的 _openid）');
+});
+
+test('S.2 worker 云函数 listWorkers 包含自动认领近期孤儿逻辑（修复已被误清的记录）', function () {
+  var content = fs.readFileSync('./cloudfunctions/worker/index.js', 'utf8');
+  var start = content.indexOf('async function listWorkers');
+  var end = content.indexOf('async function migrateFromUserData');
+  var section = content.substring(start, end);
+  assert.ok(section.indexOf('oneDayAgo') > -1,
+    'listWorkers 应有 24 小时近期孤儿判断');
+  assert.ok(section.indexOf('自动认领近期孤儿') > -1 || section.indexOf('claimedOrphans') > -1,
+    'listWorkers 应有自动认领近期孤儿的逻辑');
+});
+
+test('S.3 worker 云函数 unclaimNonLocal 仍保留（向后兼容，但前端不再调用）', function () {
+  var content = fs.readFileSync('./cloudfunctions/worker/index.js', 'utf8');
+  assert.ok(content.indexOf('async function unclaimNonLocal') > -1,
+    'unclaimNonLocal 云函数应保留（向后兼容），但前端不再调用');
+});
+
 // ==================== 总结 ====================
 console.log('\n=========================================');
 console.log('📊 测试结果: ' + passed + ' 通过, ' + failed + ' 失败');

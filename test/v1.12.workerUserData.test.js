@@ -140,13 +140,20 @@ test('app.js collectAllLocalData 不应再收集 workers（已拆分到 worker �
 
 test('sync 云函数 pullAll/pushAll 不应再处理 workers（已拆分到 worker 云函数）', function () {
   var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
-  // workers 在 fieldsToStrip 中被剥离（pullAll 和 pushAll 都剥离）
-  assert.ok(content.indexOf("'workers'") > -1,
-    'sync 云函数应在剥离字段列表中包含 workers');
-  assert.ok(content.indexOf('fieldsToStrip') > -1,
-    'pullAll 应通过 fieldsToStrip 剥离 workers');
-  assert.ok(content.indexOf('fieldsToStripPush') > -1,
-    'pushAll 应通过 fieldsToStripPush 剥离 workers');
+  // 方案N/R：sync 云函数用显式字段列表（progressFields/budgetFields）迁移，workers 不在列表中
+  // 旧 fieldsToStrip 机制已移除，workers 通过 worker 云函数独立管理
+  // 验证：sync 云函数注释中声明 workers 已拆分到 worker 云函数
+  assert.ok(content.indexOf('workers → worker 云函数') > -1,
+    'sync 云函数注释应声明 workers 已拆分到 worker 云函数');
+  // 验证：迁移字段列表中不含 workers
+  var progressFields = content.match(/progressFields\s*=\s*\[([^\]]*)\]/);
+  var budgetFields = content.match(/budgetFields\s*=\s*\[([^\]]*)\]/);
+  assert.ok(progressFields, 'sync 云函数应有 progressFields 字段列表');
+  assert.ok(budgetFields, 'sync 云函数应有 budgetFields 字段列表');
+  assert.ok(progressFields[1].indexOf('workers') === -1,
+    'progressFields 不应包含 workers');
+  assert.ok(budgetFields[1].indexOf('workers') === -1,
+    'budgetFields 不应包含 workers');
 });
 
 test('不影响 inspiration 页面（inspiration 仍用自己的云函数）', function () {

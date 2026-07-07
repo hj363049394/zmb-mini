@@ -653,10 +653,11 @@ test('app.js pushAllToCloud 包含 pull-merge-push 流程', function () {
   var content = fs.readFileSync('./miniprogram/app.js', 'utf8');
   assert.ok(content.indexOf('pull-merge-push') > -1,
     'pushAllToCloud 应有 pull-merge-push 注释');
-  assert.ok(content.indexOf('action: "pullAll"') > -1,
-    'pushAllToCloud 应先 pullAll');
-  assert.ok(content.indexOf('mergeCloudToLocalDeep') > -1,
-    'pushAllToCloud 应调用 mergeCloudToLocalDeep');
+  // 方案R：pushAllToCloud 改为分别调用三个子 action（pullProgress/pullBudget/pullMisc）
+  assert.ok(content.indexOf('action: "pullProgress"') > -1,
+    'pushAllToCloud 应先 pullProgress（方案R）');
+  assert.ok(content.indexOf('mergeProgressToLocalDeep') > -1,
+    'pushAllToCloud 应调用 mergeProgressToLocalDeep（方案R 拆分版）');
 });
 
 test('app.js 包含 mergeArrayById 和 deepMergeObj 工具函数', function () {
@@ -693,14 +694,14 @@ test('链路验证：pushAllToCloud 流程是 pull → merge → push 三步', f
   var pushEnd = content.indexOf('retryPendingSync: function ()');
   var pushBody = content.substring(pushStart, pushEnd);
 
-  // 验证三步顺序：pullAll 在前，mergeCloudToLocalDeep 在中，pushAll 在后
-  var pullIdx = pushBody.indexOf('action: "pullAll"');
-  var mergeIdx = pushBody.indexOf('mergeCloudToLocalDeep');
-  var pushIdx = pushBody.indexOf('action: "pushAll"');
+  // 方案R：验证三步顺序 pullProgress → mergeProgressToLocalDeep → pushProgress
+  var pullIdx = pushBody.indexOf('action: "pullProgress"');
+  var mergeIdx = pushBody.indexOf('mergeProgressToLocalDeep');
+  var pushIdx = pushBody.indexOf('action: "pushProgress"');
 
-  assert.ok(pullIdx > -1, '包含 pullAll');
-  assert.ok(mergeIdx > -1, '包含 mergeCloudToLocalDeep');
-  assert.ok(pushIdx > -1, '包含 pushAll');
+  assert.ok(pullIdx > -1, '包含 pullProgress（方案R）');
+  assert.ok(mergeIdx > -1, '包含 mergeProgressToLocalDeep（方案R）');
+  assert.ok(pushIdx > -1, '包含 pushProgress（方案R）');
   assert.ok(pullIdx < mergeIdx, 'pull 在 merge 之前');
   assert.ok(mergeIdx < pushIdx, 'merge 在 push 之前');
 });
