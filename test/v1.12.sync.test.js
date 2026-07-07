@@ -876,8 +876,8 @@ test('N.10 resetUserData 操作三个新集合', function () {
     'resetUserData 应操作 misc_data 集合');
 });
 
-// ========== 测试组O: 方案N 并发迁移修复验证 ==========
-console.log('\n📦 测试组O: 方案N 并发迁移修复（migrateAllFromUserData 统一迁移）');
+// ========== 测试组O: 方案P 分步迁移修复验证 ==========
+console.log('\n📦 测试组O: 方案P 分步迁移修复（migrateAllFromUserData 分步独立执行）');
 
 test('O.1 sync 云函数包含统一迁移函数 migrateAllFromUserData', function () {
   var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
@@ -916,61 +916,123 @@ test('O.4 pullMisc 不再调用 migrateMiscFromUserData（避免并发读 user_d
     'pullMisc 不应再调用 migrateMiscFromUserData（已移到 pullAll 统一处理）');
 });
 
-test('O.5 pullAll 在三个集合都为空时触发 migrateAllFromUserData', function () {
+test('O.5 pullAll 在任一集合为空时触发 migrateAllFromUserData（方案P 按需触发）', function () {
   var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
   var pullAllIdx = content.indexOf('async function pullAll');
   assert.ok(pullAllIdx > -1, '应包含 pullAll 函数');
   var pullAllSection = content.substring(pullAllIdx, pullAllIdx + 2500);
   assert.ok(pullAllSection.indexOf('migrateAllFromUserData') > -1,
     'pullAll 应调用 migrateAllFromUserData 统一迁移');
-  assert.ok(pullAllSection.indexOf('allEmpty') > -1,
-    'pullAll 应有 allEmpty 判断（只在三个集合都为空时迁移）');
+  // 方案P：不再使用 allEmpty（三集合都空才迁移），改为任一为空就迁移
+  assert.strictEqual(pullAllSection.indexOf('allEmpty'), -1,
+    'pullAll 不应使用 allEmpty 判断（方案P 改为任一为空就迁移，避免部分失败遗漏）');
+  assert.ok(pullAllSection.indexOf('progressEmpty') > -1,
+    'pullAll 应有 progressEmpty 判断');
+  assert.ok(pullAllSection.indexOf('budgetEmpty') > -1,
+    'pullAll 应有 budgetEmpty 判断');
+  assert.ok(pullAllSection.indexOf('miscEmpty') > -1,
+    'pullAll 应有 miscEmpty 判断');
 });
 
-test('O.6 migrateAllFromUserData 只读一次 user_data（不应在内部多次 .collection(\'user_data\').where）', function () {
+test('O.6 migrateAllFromUserData 只读一次 user_data（缓存到内存，三步共用）', function () {
   var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
   var idx = content.indexOf('async function migrateAllFromUserData');
   assert.ok(idx > -1, '应包含 migrateAllFromUserData 函数');
-  var nextFn = content.indexOf('// ==================== 向后兼容', idx);
+  // 截取到下一个函数（migrateProgressStep）
+  var nextFn = content.indexOf('async function migrateProgressStep', idx);
   var section = content.substring(idx, nextFn > -1 ? nextFn : idx + 5000);
   // 统计 user_data where 查询次数（应该只有 1 次读取）
   var readCount = (section.match(/db\.collection\(['"]user_data['"]\)\.where/g) || []).length;
   assert.ok(readCount === 1,
     'migrateAllFromUserData 应只读一次 user_data（实际读取 ' + readCount + ' 次）');
-  // 删除字段用的是 doc().update，不应再 where 查询
-  var removeCount = (section.match(/db\.collection\(['"]user_data['"]\)\.doc/g) || []).length;
-  assert.ok(removeCount === 1,
-    'migrateAllFromUserData 应只 update 一次 user_data（实际 ' + removeCount + ' 次）');
 });
 
-test('O.7 migrateAllFromUserData 一次性处理 progress/budget/misc 三类数据', function () {
+test('O.7 方案P：包含三个独立的分步迁移函数（migrateProgressStep/migrateBudgetStep/migrateMiscStep）', function () {
   var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
-  var idx = content.indexOf('async function migrateAllFromUserData');
-  var nextFn = content.indexOf('// ==================== 向后兼容', idx);
-  var section = content.substring(idx, nextFn > -1 ? nextFn : idx + 5000);
-  // 三类数据都应该被处理
-  assert.ok(section.indexOf('progress_data') > -1, '应处理 progress_data');
-  assert.ok(section.indexOf('budget_data') > -1, '应处理 budget_data');
-  assert.ok(section.indexOf('misc_data') > -1, '应处理 misc_data');
-  // 字段分析应包含所有需要迁移的字段
-  assert.ok(section.indexOf('completedSubs') > -1, '应处理 completedSubs');
-  assert.ok(section.indexOf('subStageStatus') > -1, '应处理 subStageStatus');
-  assert.ok(section.indexOf('customSubs') > -1, '应处理 customSubs');
-  assert.ok(section.indexOf('budgetData') > -1, '应处理 budgetData');
-  assert.ok(section.indexOf('bookkeepingSummary') > -1, '应处理 bookkeepingSummary');
-  assert.ok(section.indexOf('todoCheckStatus') > -1, '应处理 todoCheckStatus');
-  assert.ok(section.indexOf('almanacFamilyMembers') > -1, '应处理 almanacFamilyMembers');
+  assert.ok(content.indexOf('async function migrateProgressStep') > -1,
+    '应包含 migrateProgressStep 函数（方案P 分步迁移）');
+  assert.ok(content.indexOf('async function migrateBudgetStep') > -1,
+    '应包含 migrateBudgetStep 函数（方案P 分步迁移）');
+  assert.ok(content.indexOf('async function migrateMiscStep') > -1,
+    '应包含 migrateMiscStep 函数（方案P 分步迁移）');
 });
 
-test('O.8 migrateAllFromUserData 从 user_data 删除已迁移字段（避免重复迁移）', function () {
+test('O.8 方案P：migrateAllFromUserData 调用三个分步函数（独立 try/catch，任一失败不影响其他）', function () {
   var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
   var idx = content.indexOf('async function migrateAllFromUserData');
-  var nextFn = content.indexOf('// ==================== 向后兼容', idx);
+  var nextFn = content.indexOf('// 步骤1', idx);
   var section = content.substring(idx, nextFn > -1 ? nextFn : idx + 5000);
-  assert.ok(section.indexOf('_.remove()') > -1,
-    'migrateAllFromUserData 应使用 _.remove() 删除已迁移字段');
-  assert.ok(section.indexOf('removeData') > -1,
-    '应构建 removeData 删除字段');
+  assert.ok(section.indexOf('migrateProgressStep') > -1, '应调用 migrateProgressStep');
+  assert.ok(section.indexOf('migrateBudgetStep') > -1, '应调用 migrateBudgetStep');
+  assert.ok(section.indexOf('migrateMiscStep') > -1, '应调用 migrateMiscStep');
+  // 每步都应有独立的 try/catch
+  var tryCount = (section.match(/try \{/g) || []).length;
+  assert.ok(tryCount >= 3,
+    '应有至少 3 个 try/catch（每步独立，实际 ' + tryCount + ' 个）');
+});
+
+test('O.9 方案P：每个分步函数独立删除 user_data 已迁移字段（独立提交）', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+
+  // migrateProgressStep 应有自己的 removeData + update
+  var pIdx = content.indexOf('async function migrateProgressStep');
+  var pNext = content.indexOf('async function migrateBudgetStep', pIdx);
+  var pSection = content.substring(pIdx, pNext);
+  assert.ok(pSection.indexOf('removeData') > -1, 'migrateProgressStep 应构建 removeData');
+  assert.ok(pSection.indexOf('_.remove()') > -1, 'migrateProgressStep 应使用 _.remove() 删除字段');
+  assert.ok(pSection.indexOf("db.collection('user_data').doc") > -1, 'migrateProgressStep 应 update user_data');
+
+  // migrateBudgetStep 应有自己的 removeData + update
+  var bIdx = content.indexOf('async function migrateBudgetStep');
+  var bNext = content.indexOf('async function migrateMiscStep', bIdx);
+  var bSection = content.substring(bIdx, bNext);
+  assert.ok(bSection.indexOf('removeData') > -1, 'migrateBudgetStep 应构建 removeData');
+  assert.ok(bSection.indexOf('_.remove()') > -1, 'migrateBudgetStep 应使用 _.remove() 删除字段');
+  assert.ok(bSection.indexOf("db.collection('user_data').doc") > -1, 'migrateBudgetStep 应 update user_data');
+
+  // migrateMiscStep 应有自己的 removeData + update
+  var mIdx = content.indexOf('async function migrateMiscStep');
+  var mNext = content.indexOf('// ==================== 向后兼容', mIdx);
+  var mSection = content.substring(mIdx, mNext > -1 ? mNext : mIdx + 3000);
+  assert.ok(mSection.indexOf('removeData') > -1, 'migrateMiscStep 应构建 removeData');
+  assert.ok(mSection.indexOf('_.remove()') > -1, 'migrateMiscStep 应使用 _.remove() 删除字段');
+  assert.ok(mSection.indexOf("db.collection('user_data').doc") > -1, 'migrateMiscStep 应 update user_data');
+});
+
+test('O.10 方案P：分步函数处理所有需要迁移的字段', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+
+  // migrateProgressStep 应处理 globalData + completedSubs/subStageStatus/customSubs
+  var pIdx = content.indexOf('async function migrateProgressStep');
+  var pNext = content.indexOf('async function migrateBudgetStep', pIdx);
+  var pSection = content.substring(pIdx, pNext);
+  assert.ok(pSection.indexOf('globalData') > -1, 'migrateProgressStep 应处理 globalData');
+  assert.ok(pSection.indexOf('completedSubs') > -1, '应处理 completedSubs');
+  assert.ok(pSection.indexOf('subStageStatus') > -1, '应处理 subStageStatus');
+  assert.ok(pSection.indexOf('customSubs') > -1, '应处理 customSubs');
+
+  // migrateBudgetStep 应处理 budgetData/bookkeepingSummary
+  var bIdx = content.indexOf('async function migrateBudgetStep');
+  var bNext = content.indexOf('async function migrateMiscStep', bIdx);
+  var bSection = content.substring(bIdx, bNext);
+  assert.ok(bSection.indexOf('budgetData') > -1, '应处理 budgetData');
+  assert.ok(bSection.indexOf('bookkeepingSummary') > -1, '应处理 bookkeepingSummary');
+
+  // migrateMiscStep 应处理 todoCheckStatus/almanacFamilyMembers
+  var mIdx = content.indexOf('async function migrateMiscStep');
+  var mNext = content.indexOf('// ==================== 向后兼容', mIdx);
+  var mSection = content.substring(mIdx, mNext > -1 ? mNext : mIdx + 3000);
+  assert.ok(mSection.indexOf('todoCheckStatus') > -1, '应处理 todoCheckStatus');
+  assert.ok(mSection.indexOf('almanacFamilyMembers') > -1, '应处理 almanacFamilyMembers');
+});
+
+test('O.11 方案P：分步迁移返回值是 { progress, budget, misc } 结构', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  var idx = content.indexOf('async function migrateAllFromUserData');
+  var nextFn = content.indexOf('// 步骤1', idx);
+  var section = content.substring(idx, nextFn > -1 ? nextFn : idx + 5000);
+  assert.ok(section.indexOf('{ progress: false, budget: false, misc: false }') > -1,
+    'migrateAllFromUserData 应返回 { progress, budget, misc } 结构');
 });
 
 // ========== 输出结果 ==========
