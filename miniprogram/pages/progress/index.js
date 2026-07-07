@@ -155,33 +155,36 @@ Page({
     });
   },
 
-  // 历史数据迁移：为所有 completed 子阶段补生成系统待办（next_prepare）
-  // 修订：系统待办生成时机从"子阶段开始时"改为"子阶段完成时"，此函数为 completed 子阶段补生成
+  // 历史数据迁移：为每个阶段的"最后一个 completed 子阶段"补生成系统待办（next_prepare）
+  // 规则：每阶段只取最后一个 completed 子阶段（前面的已被后续子阶段消化）
   // 按 category 检查 next_prepare 是否缺失，缺则补，generate 内部按 title 去重，幂等安全
   _backfillSystemTodos: function() {
     var subStageStatus = this.data.subStageStatus;
     if (!subStageStatus) return;
     var stages = stagesData.getStages(this.data.decorationType || 'rough');
 
-    // 收集所有 completed 子阶段
+    // 每阶段只取最后一个 completed 子阶段
     var toBackfill = [];
     for (var si = 0; si < stages.length; si++) {
       var stage = stages[si];
       var subs = stage.sub_stages || [];
-      for (var sj = 0; sj < subs.length; sj++) {
-        var sub = subs[sj];
-        if (subStageStatus[sub.id] === 'completed') {
-          var details = subStageDetails[sub.id];
-          if (details && details.next_prepare && details.next_prepare.length > 0) {
-            toBackfill.push({
-              stage_id: stage.id,
-              stage_name: stage.name,
-              sub_id: sub.id,
-              sub_name: sub.name,
-              details: details
-            });
-          }
+      var lastCompletedSub = null;
+      for (var k = subs.length - 1; k >= 0; k--) {
+        if ((subStageStatus[subs[k].id] || 'pending') === 'completed') {
+          lastCompletedSub = subs[k];
+          break;
         }
+      }
+      if (!lastCompletedSub) continue;
+      var details = subStageDetails[lastCompletedSub.id];
+      if (details && details.next_prepare && details.next_prepare.length > 0) {
+        toBackfill.push({
+          stage_id: stage.id,
+          stage_name: stage.name,
+          sub_id: lastCompletedSub.id,
+          sub_name: lastCompletedSub.name,
+          details: details
+        });
       }
     }
 
@@ -578,13 +581,32 @@ Page({
       // 获取子阶段状态，用于过滤 next_prepare 待办的显示条件
       var type = wx.getStorageSync('decoration_type') || 'rough';
       var subStageStatus = wx.getStorageSync(type + '_subStageStatus') || {};
+      // 计算每个大阶段的"最后一个 completed 子阶段 id"
+      // 规则：next_prepare 只显示最后一个 completed 子阶段的（前面的已被后续子阶段消化）
+      var stages = stagesData.getStages(type);
+      var lastCompletedSubByStage = {};  // stage_id -> last_completed_sub_id
+      stages.forEach(function(stage) {
+        var subs = stage.sub_stages || [];
+        for (var k = subs.length - 1; k >= 0; k--) {
+          if ((subStageStatus[subs[k].id] || 'pending') === 'completed') {
+            lastCompletedSubByStage[stage.id] = subs[k].id;
+            break;
+          }
+        }
+      });
       // mini 只显示业主要做的：next_prepare + custom（白名单），不含 what_to_do（师傅施工）
-      // next_prepare 系统待办只在所属子阶段 completed 时才显示（已完成该阶段，开始准备下一步）
+      // next_prepare 系统待办：仅当所属子阶段是其所在阶段的"最后一个 completed 子阶段"时才显示
       var ownerTodos = list.filter(function(t) {
         if (t.category !== 'next_prepare' && t.category !== 'custom') return false;
-        // next_prepare 系统待办：仅当所属子阶段 completed 时才显示
         if (t.category === 'next_prepare' && t.sub_stage_id) {
-          if (subStageStatus[t.sub_stage_id] !== 'completed') return false;
+          // 找到该子阶段所属的 stage_id
+          var stageId = t.stage_id;
+          if (!stageId) {
+            // 历史数据无 stage_id，回退到"子阶段 completed 即显示"
+            return subStageStatus[t.sub_stage_id] === 'completed';
+          }
+          // 仅当所属子阶段是其阶段的最后一个 completed 子阶段时才显示
+          return lastCompletedSubByStage[stageId] === t.sub_stage_id;
         }
         return true;
       });
