@@ -23,7 +23,7 @@
           <text class="stage-toggle {{collapsedStages[group.stage_id] ? '' : 'expanded'}}">›</text>
           <text class="stage-name">{{group.stage_name}}</text>
           <view class="stage-count-badge" wx:if="{{group.totalCount > 0}}">{{group.doneCount}}/{{group.totalCount}}</view>
-          <view class="stage-status-badge {{group.hasInProgress ? 'active' : ''}}">{{group.hasInProgress ? '进行中' : '待开始'}}</view>
+          <view class="stage-status-badge {{group.allCompleted ? 'completed' : (group.hasInProgress ? 'active' : '')}}">{{group.allCompleted ? '已完成' : (group.hasInProgress ? '进行中' : '待开始')}}</view>
         </view>
       </view>
 

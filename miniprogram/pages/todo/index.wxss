@@ -128,6 +128,11 @@
   color: #92400E;
 }
 
+.stage-status-badge.completed {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
 /* 待办项卡片 */
 .todo-item {
   display: flex;

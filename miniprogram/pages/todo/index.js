@@ -147,7 +147,7 @@ Page({
         var isPending = status === 'pending';
         var checkStatus = that.data.todoCheckStatus || {};
 
-        // 我要准备：进行中=可勾选待办；未开始=虚拟可勾选；已完成=只读参考
+        // 我要准备：进行中=可勾选待办；未开始=虚拟可勾选；已完成=不显示（待办清单只展示待办）
         var prepTodos = isInProgress ? sortTodos(prepIndex[sub.id] || []) : [];
         var prepVirtual = (isPending && details.next_prepare.length > 0)
           ? details.next_prepare.map(function(text, idx) {
@@ -155,9 +155,7 @@ Page({
               return { text: text, checkKey: key, checked: !!checkStatus[key] };
             })
           : [];
-        var prepRef = (isCompleted && details.next_prepare.length > 0)
-          ? details.next_prepare.map(function(text) { return { text: text }; })
-          : [];
+        var prepRef = [];
 
         if (prepTodos.length === 0 && prepRef.length === 0 && prepVirtual.length === 0) return;
 
@@ -202,7 +200,8 @@ Page({
         subGroups: subGroups,
         doneCount: stageDone,
         totalCount: stageTotal,
-        hasInProgress: subGroups.some(function(g) { return g.isInProgress; })
+        hasInProgress: subGroups.some(function(g) { return g.isInProgress; }),
+        allCompleted: subGroups.length > 0 && subGroups.every(function(g) { return g.isCompleted; })
       });
     });
 
