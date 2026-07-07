@@ -81,9 +81,7 @@ async function pullProgress(openid) {
   if (!openid) return { code: -1, msg: "无 openid" };
   try {
     await ensureCollection("progress_data");
-    // 方案M：迁移 user_data 历史数据
-    await migrateProgressFromUserData(openid);
-
+    // 注意：migrate 已移到 pullAll 的 migrateAllFromUserData 统一处理，避免并发读 user_data
     var res = await db.collection("progress_data").where({ _openid: openid }).limit(1).get();
     if (res.data.length > 0) {
       var doc = res.data[0];
@@ -231,8 +229,7 @@ async function pullBudget(openid) {
   if (!openid) return { code: -1, msg: "无 openid" };
   try {
     await ensureCollection("budget_data");
-    await migrateBudgetFromUserData(openid);
-
+    // 注意：migrate 已移到 pullAll 的 migrateAllFromUserData 统一处理
     var res = await db.collection("budget_data").where({ _openid: openid }).limit(1).get();
     if (res.data.length > 0) {
       var doc = res.data[0];
@@ -345,8 +342,7 @@ async function pullMisc(openid) {
   if (!openid) return { code: -1, msg: "无 openid" };
   try {
     await ensureCollection("misc_data");
-    await migrateMiscFromUserData(openid);
-
+    // 注意：migrate 已移到 pullAll 的 migrateAllFromUserData 统一处理，避免并发读 user_data
     var res = await db.collection("misc_data").where({ _openid: openid }).limit(1).get();
     if (res.data.length > 0) {
       var doc = res.data[0];
@@ -449,12 +445,199 @@ async function migrateMiscFromUserData(openid) {
   }
 }
 
+// ==================== 统一迁移（只读一次 user_data）====================
+// 解决方案N的并发迁移问题：pullAll 的 Promise.all 会让三个子函数各自 migrate，
+// 导致同时读 user_data 4MB 三次 + 三个并发 update 冲突，引发超时和响应超限。
+// 本函数只读一次 user_data，一次性迁移所有数据到三个新集合。
+
+async function migrateAllFromUserData(openid) {
+  if (!openid) return false;
+  try {
+    var userDataRes = await db.collection('user_data').where({ _openid: openid }).limit(1).get();
+    if (!userDataRes.data || userDataRes.data.length === 0) return false;
+    var userDataDoc = userDataRes.data[0];
+
+    var progressFields = ['completedSubs', 'subStageStatus', 'customSubs'];
+    var budgetFields = ['budgetData', 'bookkeepingSummary'];
+
+    // ===== 分析 user_data 中需要迁移的字段 =====
+    var hasGlobalData = userDataDoc.globalData && Object.keys(userDataDoc.globalData).length > 0;
+    var hasTodo = userDataDoc.globalBusinessData && userDataDoc.globalBusinessData.todoCheckStatus !== undefined;
+    var hasFamily = userDataDoc.globalBusinessData && userDataDoc.globalBusinessData.almanacFamilyMembers !== undefined;
+
+    var hasProgressTypeData = false;
+    var hasBudgetTypeData = false;
+    var mergedProgressTypeData = {};
+    var mergedBudgetTypeData = {};
+    var typesWithData = []; // 记录哪些 type 有需要迁移的字段，用于后续删除
+
+    if (userDataDoc.typeData) {
+      var types = Object.keys(userDataDoc.typeData);
+      for (var i = 0; i < types.length; i++) {
+        var td = userDataDoc.typeData[types[i]];
+        if (!td) continue;
+        var pTd = {};
+        var bTd = {};
+        var typeHasData = false;
+        for (var pf = 0; pf < progressFields.length; pf++) {
+          if (td[progressFields[pf]] !== undefined) {
+            pTd[progressFields[pf]] = td[progressFields[pf]];
+            hasProgressTypeData = true;
+            typeHasData = true;
+          }
+        }
+        for (var bf = 0; bf < budgetFields.length; bf++) {
+          if (td[budgetFields[bf]] !== undefined) {
+            bTd[budgetFields[bf]] = td[budgetFields[bf]];
+            hasBudgetTypeData = true;
+            typeHasData = true;
+          }
+        }
+        if (typeHasData) {
+          if (Object.keys(pTd).length > 0) mergedProgressTypeData[types[i]] = pTd;
+          if (Object.keys(bTd).length > 0) mergedBudgetTypeData[types[i]] = bTd;
+          typesWithData.push(types[i]);
+        }
+      }
+    }
+
+    var nothingToMigrate = !hasGlobalData && !hasProgressTypeData && !hasBudgetTypeData && !hasTodo && !hasFamily;
+    if (nothingToMigrate) return false;
+
+    // ===== 一次性写入三个新集合（并行 add/update，但读 user_data 只发生一次）=====
+    await ensureCollection('progress_data');
+    await ensureCollection('budget_data');
+    await ensureCollection('misc_data');
+
+    var migrateOps = [];
+
+    // progress_data：globalData + typeData.{progressFields}
+    if (hasGlobalData || hasProgressTypeData) {
+      migrateOps.push((async function() {
+        var existing = await db.collection('progress_data').where({ _openid: openid }).limit(1).get();
+        var mergedGlobal = hasGlobalData ? (userDataDoc.globalData || {}) : {};
+        if (existing.data.length > 0) {
+          var pDoc = existing.data[0];
+          var finalGlobal = deepMerge(pDoc.globalData || {}, mergedGlobal);
+          var finalTypeData = deepMerge(pDoc.typeData || {}, mergedProgressTypeData);
+          await db.collection('progress_data').doc(pDoc._id).update({
+            data: { globalData: finalGlobal, typeData: finalTypeData, updated_at: db.serverDate() }
+          });
+        } else {
+          await db.collection('progress_data').add({
+            data: {
+              _openid: openid,
+              globalData: mergedGlobal,
+              typeData: mergedProgressTypeData,
+              created_at: db.serverDate(),
+              updated_at: db.serverDate()
+            }
+          });
+        }
+      })());
+    }
+
+    // budget_data：typeData.{budgetFields}
+    if (hasBudgetTypeData) {
+      migrateOps.push((async function() {
+        var existing = await db.collection('budget_data').where({ _openid: openid }).limit(1).get();
+        if (existing.data.length > 0) {
+          var bDoc = existing.data[0];
+          var finalTypeData = deepMerge(bDoc.typeData || {}, mergedBudgetTypeData);
+          await db.collection('budget_data').doc(bDoc._id).update({
+            data: { typeData: finalTypeData, updated_at: db.serverDate() }
+          });
+        } else {
+          await db.collection('budget_data').add({
+            data: {
+              _openid: openid,
+              typeData: mergedBudgetTypeData,
+              created_at: db.serverDate(),
+              updated_at: db.serverDate()
+            }
+          });
+        }
+      })());
+    }
+
+    // misc_data：todoCheckStatus + almanacFamilyMembers
+    if (hasTodo || hasFamily) {
+      migrateOps.push((async function() {
+        var existing = await db.collection('misc_data').where({ _openid: openid }).limit(1).get();
+        var todoCheckStatus = hasTodo ? (userDataDoc.globalBusinessData.todoCheckStatus || {}) : {};
+        var almanacFamilyMembers = hasFamily ? (userDataDoc.globalBusinessData.almanacFamilyMembers || []) : [];
+        if (existing.data.length > 0) {
+          var mDoc = existing.data[0];
+          var finalTodo = hasTodo ? deepMerge(mDoc.todoCheckStatus || {}, todoCheckStatus) : (mDoc.todoCheckStatus || {});
+          var finalFamily = hasFamily ? mergeArrayById(mDoc.almanacFamilyMembers || [], almanacFamilyMembers) : (mDoc.almanacFamilyMembers || []);
+          await db.collection('misc_data').doc(mDoc._id).update({
+            data: { todoCheckStatus: finalTodo, almanacFamilyMembers: finalFamily, updated_at: db.serverDate() }
+          });
+        } else {
+          await db.collection('misc_data').add({
+            data: {
+              _openid: openid,
+              todoCheckStatus: todoCheckStatus,
+              almanacFamilyMembers: almanacFamilyMembers,
+              created_at: db.serverDate(),
+              updated_at: db.serverDate()
+            }
+          });
+        }
+      })());
+    }
+
+    await Promise.all(migrateOps);
+
+    // ===== 一次性从 user_data 删除所有已迁移字段 =====
+    var removeData = { updated_at: db.serverDate() };
+    if (hasGlobalData) removeData['globalData'] = _.remove();
+    if (hasTodo) removeData['globalBusinessData.todoCheckStatus'] = _.remove();
+    if (hasFamily) removeData['globalBusinessData.almanacFamilyMembers'] = _.remove();
+    for (var t = 0; t < typesWithData.length; t++) {
+      for (var pf = 0; pf < progressFields.length; pf++) {
+        removeData['typeData.' + typesWithData[t] + '.' + progressFields[pf]] = _.remove();
+      }
+      for (var bf = 0; bf < budgetFields.length; bf++) {
+        removeData['typeData.' + typesWithData[t] + '.' + budgetFields[bf]] = _.remove();
+      }
+    }
+    await db.collection('user_data').doc(userDataDoc._id).update({ data: removeData });
+    console.log('[migrateAll] 统一迁移完成, openid:', openid,
+      'progress:', (hasGlobalData || hasProgressTypeData),
+      'budget:', hasBudgetTypeData,
+      'misc:', (hasTodo || hasFamily));
+    return true;
+  } catch (e) {
+    console.log('[migrateAll] 异常:', e.message);
+    return false;
+  }
+}
+
 // ==================== 向后兼容：pullAll/pushAll 聚合 ====================
 // 内部并行调用三个子函数，返回合并后的数据（格式与旧 user_data 一致）
 
 async function pullAll(openid, event) {
   if (!openid) return { code: -1, msg: "无 openid" };
   try {
+    // 方案N修复：先检查三个新集合是否都为空，若是则触发统一迁移（只读一次 user_data）
+    // 避免子函数并发 migrate 导致同时读 user_data 多次 + 并发 update 冲突
+    await ensureCollection("progress_data");
+    await ensureCollection("budget_data");
+    await ensureCollection("misc_data");
+    var isEmptyCheck = await Promise.all([
+      db.collection("progress_data").where({ _openid: openid }).limit(1).get(),
+      db.collection("budget_data").where({ _openid: openid }).limit(1).get(),
+      db.collection("misc_data").where({ _openid: openid }).limit(1).get()
+    ]);
+    var allEmpty = isEmptyCheck[0].data.length === 0 &&
+                   isEmptyCheck[1].data.length === 0 &&
+                   isEmptyCheck[2].data.length === 0;
+    if (allEmpty) {
+      console.log('[pullAll] 三个新集合都为空，触发统一迁移 from user_data, openid:', openid);
+      await migrateAllFromUserData(openid);
+    }
+
     // 并行拉取三个集合
     var results = await Promise.all([
       pullProgress(openid),
