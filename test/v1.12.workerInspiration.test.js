@@ -478,7 +478,7 @@ test('migrateFromUserData 在 list 末尾调用（认领逻辑之后）', functi
   var content = fs.readFileSync('./cloudfunctions/inspiration/index.js', 'utf8');
   var listIdx = content.indexOf('async function listInspirations');
   assert.ok(listIdx > -1, '包含 listInspirations 函数');
-  var listSection = content.substring(listIdx, listIdx + 2000);
+  var listSection = content.substring(listIdx, listIdx + 3500);
 
   // 验证调用顺序：localIds 认领 → 按 _openid 查询 → migrateFromUserData
   var claimIdx = listSection.indexOf('精准认领孤儿记录');
@@ -677,6 +677,38 @@ test('app.js collectAllLocalData 不再收集 8 个字段', function () {
     assert.strictEqual(collectSection.indexOf(removedFields[i]), -1,
       'collectAllLocalData 不应再收集 ' + removedFields[i]);
   }
+});
+
+// ==================== 测试组Q: 灵感图多端同步修复（unclaimNonLocal 误清问题） ====================
+console.log('\n📦 测试组Q: 灵感图多端同步修复（unclaimNonLocal 误清 _openid）');
+
+test('Q.1 inspiration/index.js 不再调用 unclaimNonLocal（避免误清多端新增记录）', function () {
+  var content = fs.readFileSync('./miniprogram/pages/inspiration/index.js', 'utf8');
+  var idx = content.indexOf('loadCloudInspirations');
+  if (idx === -1) idx = 0;
+  var section = content.substring(idx, idx + 3000);
+  assert.strictEqual(section.indexOf('unclaimNonLocal'), -1,
+    '前端不应再调用 unclaimNonLocal（会误清多端新增记录的 _openid）');
+});
+
+test('Q.2 inspiration 云函数 listInspirations 包含自动认领近期孤儿逻辑（修复已被误清的记录）', function () {
+  var content = fs.readFileSync('./cloudfunctions/inspiration/index.js', 'utf8');
+  var idx = content.indexOf('async function listInspirations');
+  var nextFn = content.indexOf('async function migrateFromUserData', idx);
+  var section = content.substring(idx, nextFn);
+  // 应有自动认领近期孤儿的逻辑
+  assert.ok(section.indexOf('oneDayAgo') > -1 || section.indexOf('24 * 60 * 60 * 1000') > -1,
+    'listInspirations 应有 24 小时内近期孤儿判断逻辑');
+  assert.ok(section.indexOf('orphanRes') > -1 || section.indexOf('orphan') > -1,
+    'listInspirations 应有查询孤儿记录的逻辑');
+  assert.ok(section.indexOf('claimedOrphans') > -1,
+    'listInspirations 应有自动认领孤儿的逻辑');
+});
+
+test('Q.3 inspiration 云函数 unclaimNonLocal 仍保留（向后兼容，但前端不再调用）', function () {
+  var content = fs.readFileSync('./cloudfunctions/inspiration/index.js', 'utf8');
+  assert.ok(content.indexOf('async function unclaimNonLocal') > -1,
+    'unclaimNonLocal 云函数应保留（向后兼容），但前端不再调用');
 });
 
 // ==================== 总结 ====================

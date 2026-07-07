@@ -93,7 +93,7 @@ Page({
     that.loadLocalInspirations();
 
     if (openid && openid !== 'local_dev_user' && app.globalData.cloudAvailable !== false) {
-      // 收集本地记录的 _id，用于精准认领自己的孤儿记录 + 清理误认领的他人记录
+      // 收集本地记录的 _id，用于精准认领自己的孤儿记录
       var localSaved = wx.getStorageSync(typePrefix + '_inspirations');
       var localList = [];
       if (localSaved) {
@@ -104,23 +104,14 @@ Page({
         if (localList[k]._id) localIds.push(localList[k]._id);
       }
 
-      // 先清理：将云端误认领的他人记录（有自己 _openid 但不在 localIds 中）的 _openid 清空
-      // 修复之前批量认领所有孤儿记录导致的"显示所有人数据"问题
-      var cleanupPromise = Promise.resolve();
-      if (localIds.length > 0) {
-        cleanupPromise = app.callCloudFunction('inspiration', {
-          action: 'unclaimNonLocal',
-          openid: openid,
-          localIds: localIds
-        }).catch(function() { return null; });
-      }
+      // 注意：已移除 unclaimNonLocal 调用
+      // 该逻辑会误清多端新增记录的 _openid（A 端新增，B 端 localIds 不含该 _id，导致 _openid 被清空变孤儿）
+      // 历史误认领问题已通过 list 内置的 localIds 精准认领 + claimMine 手动认领解决
 
-      cleanupPromise.then(function() {
-        return app.callCloudFunction('inspiration', {
-          action: 'list',
-          openid: openid,
-          localIds: localIds
-        });
+      app.callCloudFunction('inspiration', {
+        action: 'list',
+        openid: openid,
+        localIds: localIds
       }).then(function(res) {
         if (that._isUnloaded) return;
         if (res && res.code === 200 && res.data) {

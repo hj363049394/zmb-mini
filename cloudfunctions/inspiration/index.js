@@ -176,6 +176,44 @@ async function listInspirations(event) {
       .get();
     var cloudList = res.data;
 
+    // 2.5 自动认领近期孤儿（修复 unclaimNonLocal 误清的记录）
+    // 查询 24 小时内无 _openid 的孤儿，自动认领到当前用户
+    // 安全性：只认领 24 小时内的，避免认领真正的历史孤儿（历史孤儿仍走手动认领）
+    try {
+      var oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
+      var orphanRes = await db.collection('inspirations')
+        .where(_.and([
+          _.or([{ _openid: _.exists(false) }, { _openid: '' }, { _openid: null }]),
+          _.gt('createTime', oneDayAgo)
+        ]))
+        .orderBy('createTime', 'desc')
+        .limit(50)
+        .get();
+      if (orphanRes.data && orphanRes.data.length > 0) {
+        var claimedOrphans = [];
+        for (var oi = 0; oi < orphanRes.data.length; oi++) {
+          try {
+            await db.collection('inspirations').doc(orphanRes.data[oi]._id).update({
+              data: { _openid: openid }
+            });
+            orphanRes.data[oi]._openid = openid;
+            claimedOrphans.push(orphanRes.data[oi]);
+          } catch (e) {
+            // 单条认领失败忽略
+          }
+        }
+        if (claimedOrphans.length > 0) {
+          console.log('[list] 自动认领近期孤儿:', claimedOrphans.length, '条');
+          cloudList = cloudList.concat(claimedOrphans);
+          cloudList.sort(function (a, b) {
+            var ta = a.createTime || 0; var tb = b.createTime || 0; return tb - ta;
+          });
+        }
+      }
+    } catch (e) {
+      console.log('[list] 自动认领近期孤儿失败:', e.message);
+    }
+
     // 3. 方案M：从 user_data 迁移历史 inspirations（一次性清理，避免文档膨胀）
     //    放在认领+查询之后，不影响认领逻辑；迁移失败不影响 list 主流程
     try {
