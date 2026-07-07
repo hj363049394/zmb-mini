@@ -184,6 +184,7 @@ App({
 
   // ========== 全量数据同步 ==========
 
+  // 方案R：分别调用三个子 action（pullProgress/pullBudget/pullMisc），每个返回 < 1MB，彻底消除超限
   pullCloudData: function () {
     var self = this;
     var openid = self.globalData.openid;
@@ -192,7 +193,6 @@ App({
     var localHasData = !!wx.getStorageSync("decoration_type");
 
     // 关键修复：pull 前先推送本地数据，确保本地最新数据已上行
-    // 避免 pull 覆盖本地未同步的新数据（启动竞态、后台被杀场景）
     var prePushPromise = Promise.resolve();
     if (localHasData) {
       prePushPromise = self.pushAllToCloud().catch(function(err) {
@@ -202,16 +202,49 @@ App({
     }
 
     return prePushPromise.then(function() {
-      return self.callCloudFunction("sync", { action: "pullAll" });
-    }).then(function (res) {
-      if (res.code !== 0 || !res.data) {
+      // 方案R：并行调用三个子 action，每个只返回一个集合（< 1MB）
+      return Promise.all([
+        self.callCloudFunction("sync", { action: "pullProgress" }).catch(function(e) { console.log('[pullCloudData] pullProgress 失败', e); return null; }),
+        self.callCloudFunction("sync", { action: "pullBudget" }).catch(function(e) { console.log('[pullCloudData] pullBudget 失败', e); return null; }),
+        self.callCloudFunction("sync", { action: "pullMisc" }).catch(function(e) { console.log('[pullCloudData] pullMisc 失败', e); return null; })
+      ]);
+    }).then(function (results) {
+      var progressRes = results[0];
+      var budgetRes = results[1];
+      var miscRes = results[2];
+
+      // 合并为旧 user_data 格式（在客户端合并，不占用云函数响应限制）
+      var cloudDoc = { globalData: {}, typeData: {}, globalBusinessData: {} };
+      var hasAny = false;
+
+      if (progressRes && progressRes.code === 0 && progressRes.data) {
+        cloudDoc.globalData = progressRes.data.globalData || {};
+        cloudDoc.typeData = progressRes.data.typeData || {};
+        hasAny = true;
+      }
+      if (budgetRes && budgetRes.code === 0 && budgetRes.data) {
+        var bTypeData = budgetRes.data.typeData || {};
+        var bTypes = Object.keys(bTypeData);
+        for (var i = 0; i < bTypes.length; i++) {
+          if (!cloudDoc.typeData[bTypes[i]]) cloudDoc.typeData[bTypes[i]] = {};
+          var bTd = bTypeData[bTypes[i]];
+          if (bTd.budgetData) cloudDoc.typeData[bTypes[i]].budgetData = bTd.budgetData;
+          if (bTd.bookkeepingSummary) cloudDoc.typeData[bTypes[i]].bookkeepingSummary = bTd.bookkeepingSummary;
+        }
+        hasAny = true;
+      }
+      if (miscRes && miscRes.code === 0 && miscRes.data) {
+        if (miscRes.data.todoCheckStatus) cloudDoc.globalBusinessData.todoCheckStatus = miscRes.data.todoCheckStatus;
+        if (miscRes.data.almanacFamilyMembers) cloudDoc.globalBusinessData.almanacFamilyMembers = miscRes.data.almanacFamilyMembers;
+        hasAny = true;
+      }
+
+      if (!hasAny) {
         if (localHasData) {
           console.log("云端无数据，本地数据已推送");
         }
         return;
       }
-
-      var cloudDoc = res.data;
 
       if (localHasData) {
         console.log("本地和云端都有数据，使用云端数据覆盖本地（本地已预推送）");
@@ -310,52 +343,141 @@ App({
     }
   },
 
-  // 收集本地所有数据并推送到云端
-  // 方案2：pull-merge-push（彻底解决多端同步冲突）
-  // 流程：1.先 pull 云端最新 → 2.云端合并到本地(标量云端优先/数组合并) → 3.push 合并后的数据
-  // 解决场景：A 端改进度后，B 端未拉取就操作记账，旧 pushAll 会让 B 的旧进度覆盖 A 的新进度
+  // 方案R：分别调用三个子 pull + 三个子 push，每个 < 1MB，彻底消除超限
+  // 流程：1.并行 pull 三个子集合 → 2.分别 merge 到本地 → 3.并行 push 三个子集合
+  // 每个子 action 内部已有 deepMerge（云端+本地合并），无需在客户端再做 pull-merge
   pushAllToCloud: function () {
     var self = this;
     var openid = self.globalData.openid;
     if (!openid || openid === "local_dev_user") return Promise.resolve();
     if (self.globalData.cloudAvailable === false) return Promise.resolve();
 
-    // 方案2：pull-merge-push（彻底解决多端同步冲突）
-    // 第1步：先 pull 云端最新数据（失败时降级为直接 push，保证本地数据能推上去）
-    return self.callCloudFunction("sync", { action: "pullAll" }).then(function (pullRes) {
-      // 第2步：云端有数据时，合并到本地（云端优先，避免本地旧标量覆盖云端新值）
-      if (pullRes && pullRes.code === 0 && pullRes.data) {
-        self.mergeCloudToLocalDeep(pullRes.data);
+    // 第1步：并行 pull 三个子集合（每个 < 1MB），用于本地合并
+    return Promise.all([
+      self.callCloudFunction("sync", { action: "pullProgress" }).catch(function(e) { return null; }),
+      self.callCloudFunction("sync", { action: "pullBudget" }).catch(function(e) { return null; }),
+      self.callCloudFunction("sync", { action: "pullMisc" }).catch(function(e) { return null; })
+    ]).then(function (pullResults) {
+      // 第2步：分别 merge 到本地（云端优先，避免本地旧标量覆盖云端新值）
+      var progressPull = pullResults[0];
+      var budgetPull = pullResults[1];
+      var miscPull = pullResults[2];
+
+      if (progressPull && progressPull.code === 0 && progressPull.data) {
+        self.mergeProgressToLocalDeep(progressPull.data);
       }
-      return null; // 继续 push
-    }).catch(function (pullErr) {
-      // pullAll 失败（如响应超限）：降级处理，跳过 merge，直接 push
-      // 这样保证本地数据能推到云端，不至于两端各自独立
-      console.log("[pushAllToCloud] pullAll 失败，降级为直接 push", pullErr && pullErr.errMsg ? pullErr.errMsg : pullErr);
+      if (budgetPull && budgetPull.code === 0 && budgetPull.data) {
+        self.mergeBudgetToLocalDeep(budgetPull.data);
+      }
+      if (miscPull && miscPull.code === 0 && miscPull.data) {
+        self.mergeMiscToLocalDeep(miscPull.data);
+      }
       return null;
     }).then(function () {
-      // 第3步：收集本地数据，push 到云端
-      var data = self.collectAllLocalData();
-      return self.callCloudFunction("sync", {
-        action: "pushAll",
-        data: data
-      });
-    }).then(function (res) {
-      if (res && res.code === 0) {
+      // 第3步：收集本地数据，分别 push 三个子集合（每个 < 1MB）
+      var progressData = self.collectProgressData();
+      var budgetData = self.collectBudgetData();
+      var miscData = self.collectMiscData();
+
+      return Promise.all([
+        self.callCloudFunction("sync", { action: "pushProgress", data: progressData }).catch(function(e) { return { code: -1, err: e }; }),
+        self.callCloudFunction("sync", { action: "pushBudget", data: budgetData }).catch(function(e) { return { code: -1, err: e }; }),
+        self.callCloudFunction("sync", { action: "pushMisc", data: miscData }).catch(function(e) { return { code: -1, err: e }; })
+      ]);
+    }).then(function (pushResults) {
+      var allOk = pushResults[0].code === 0 && pushResults[1].code === 0 && pushResults[2].code === 0;
+      if (allOk) {
         wx.setStorageSync("_last_cloud_sync", Date.now());
         wx.removeStorageSync("_pending_sync");
-        console.log("全量数据已同步到云端（pull-merge-push）");
+        console.log("全量数据已同步到云端（方案R: 3 pull + 3 push）");
       } else {
-        // 云函数返回非 0：标记待重试
         wx.setStorageSync("_pending_sync", Date.now());
-        console.log("全量数据同步返回异常，标记待重试", res);
+        console.log("部分数据同步失败，标记待重试", pushResults);
       }
-      return res;
+      return { code: allOk ? 0 : -1, results: pushResults };
     }).catch(function (err) {
       console.log("全量数据同步失败，标记待重试", err);
       wx.setStorageSync("_pending_sync", Date.now());
       return null;
     });
+  },
+
+  // 方案R：拆分 mergeCloudToLocalDeep 为三个子函数（每个集合独立合并）
+  mergeProgressToLocalDeep: function (progressData) {
+    var globalData = progressData.globalData || {};
+    var typeData = progressData.typeData || {};
+
+    // 标量：云端优先
+    if (globalData.decoration_type) {
+      if (!wx.getStorageSync("decoration_type")) {
+        wx.setStorageSync("decoration_type", globalData.decoration_type);
+      }
+    }
+    if (globalData.currentStageIndex !== undefined) {
+      wx.setStorageSync("currentStageIndex", globalData.currentStageIndex);
+    }
+    if (globalData.currentSubIndex !== undefined) {
+      wx.setStorageSync("currentSubIndex", globalData.currentSubIndex);
+    }
+    if (globalData.progress_start_date) {
+      wx.setStorageSync("progress_start_date", globalData.progress_start_date);
+    }
+    if (globalData.prep_completed_items) {
+      var localPrep = wx.getStorageSync("prep_completed_items") || [];
+      wx.setStorageSync("prep_completed_items", mergeArrayById(localPrep, globalData.prep_completed_items));
+    }
+    if (globalData.sf_completed_items) {
+      var localSf = wx.getStorageSync("sf_completed_items") || [];
+      wx.setStorageSync("sf_completed_items", mergeArrayById(localSf, globalData.sf_completed_items));
+    }
+    if (globalData.sf_custom_items) {
+      var localSfCustom = wx.getStorageSync("sf_custom_items") || {};
+      wx.setStorageSync("sf_custom_items", deepMergeObj(localSfCustom, globalData.sf_custom_items));
+    }
+
+    // 各类型数据
+    var types = ["rough", "second", "partial", "luxury"];
+    for (var i = 0; i < types.length; i++) {
+      var type = types[i];
+      var td = typeData[type];
+      if (!td) continue;
+      if (td.completedSubs) {
+        var localCompleted = wx.getStorageSync(type + "_completedSubs") || [];
+        wx.setStorageSync(type + "_completedSubs", mergeArrayById(localCompleted, td.completedSubs));
+      }
+      if (td.subStageStatus) {
+        var localStatus = wx.getStorageSync(type + "_subStageStatus") || {};
+        wx.setStorageSync(type + "_subStageStatus", deepMergeObj(localStatus, td.subStageStatus));
+      }
+      if (td.customSubs) {
+        var localCustomSubs = wx.getStorageSync(type + "_custom_subs") || [];
+        wx.setStorageSync(type + "_custom_subs", mergeArrayById(localCustomSubs, td.customSubs));
+      }
+    }
+  },
+
+  mergeBudgetToLocalDeep: function (budgetData) {
+    var typeData = budgetData.typeData || {};
+    var types = ["rough", "second", "partial", "luxury"];
+    for (var i = 0; i < types.length; i++) {
+      var type = types[i];
+      var td = typeData[type];
+      if (!td) continue;
+      if (td.budgetData) {
+        wx.setStorageSync(type + "_budgetData", td.budgetData);
+      }
+    }
+  },
+
+  mergeMiscToLocalDeep: function (miscData) {
+    if (miscData.todoCheckStatus) {
+      var localTodoCheck = wx.getStorageSync("todoCheckStatus") || {};
+      wx.setStorageSync("todoCheckStatus", deepMergeObj(localTodoCheck, miscData.todoCheckStatus));
+    }
+    if (miscData.almanacFamilyMembers) {
+      var localFamily = wx.getStorageSync("almanac_family_members") || [];
+      wx.setStorageSync("almanac_family_members", mergeArrayById(localFamily, miscData.almanacFamilyMembers));
+    }
   },
 
   // 方案2核心：云端数据合并到本地（多端同步核心逻辑）
@@ -549,6 +671,57 @@ App({
       typeData: typeData,
       globalBusinessData: globalBusinessData
     };
+  },
+
+  // 方案R：收集本地进度数据（globalData + typeData.{completedSubs, subStageStatus, customSubs}）
+  collectProgressData: function () {
+    var globalData = {
+      decoration_type: wx.getStorageSync("decoration_type") || "",
+      currentStageIndex: wx.getStorageSync("currentStageIndex") || 0,
+      currentSubIndex: wx.getStorageSync("currentSubIndex") || 0,
+      progress_start_date: wx.getStorageSync("progress_start_date") || "",
+      prep_completed_items: wx.getStorageSync("prep_completed_items") || [],
+      sf_completed_items: wx.getStorageSync("sf_completed_items") || [],
+      sf_custom_items: wx.getStorageSync("sf_custom_items") || {}
+    };
+    var typeData = {};
+    var types = ["rough", "second", "partial", "luxury"];
+    for (var i = 0; i < types.length; i++) {
+      var type = types[i];
+      var td = {};
+      var completedSubs = wx.getStorageSync(type + "_completedSubs");
+      if (completedSubs) td.completedSubs = completedSubs;
+      var subStageStatus = wx.getStorageSync(type + "_subStageStatus");
+      if (subStageStatus) td.subStageStatus = subStageStatus;
+      var customSubs = wx.getStorageSync(type + "_custom_subs");
+      if (customSubs) td.customSubs = customSubs;
+      if (Object.keys(td).length > 0) typeData[type] = td;
+    }
+    return { globalData: globalData, typeData: typeData };
+  },
+
+  // 方案R：收集本地预算数据（typeData.{budgetData}）
+  collectBudgetData: function () {
+    var typeData = {};
+    var types = ["rough", "second", "partial", "luxury"];
+    for (var i = 0; i < types.length; i++) {
+      var type = types[i];
+      var budgetData = wx.getStorageSync(type + "_budgetData");
+      if (budgetData) {
+        typeData[type] = { budgetData: budgetData };
+      }
+    }
+    return { typeData: typeData };
+  },
+
+  // 方案R：收集本地杂项数据（todoCheckStatus + almanacFamilyMembers）
+  collectMiscData: function () {
+    var data = {};
+    var todoCheckStatus = wx.getStorageSync("todoCheckStatus");
+    if (todoCheckStatus) data.todoCheckStatus = todoCheckStatus;
+    var almanacFamilyMembers = wx.getStorageSync("almanac_family_members");
+    if (almanacFamilyMembers) data.almanacFamilyMembers = almanacFamilyMembers;
+    return data;
   },
 
   // 同步进度数据到云端（兼容旧调用，内部改为全量推送）

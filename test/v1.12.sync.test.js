@@ -1035,6 +1035,135 @@ test('O.11 方案P：分步迁移返回值是 { progress, budget, misc } 结构'
     'migrateAllFromUserData 应返回 { progress, budget, misc } 结构');
 });
 
+// ========== 测试组P: 方案R 分别调用子 action 验证 ==========
+console.log('\n📦 测试组P: 方案R 分别调用子 action（彻底消除 6MB 超限）');
+
+test('P.1 sync 云函数子 action pullProgress 内部触发迁移（集合为空时调 migrateProgressStep）', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  var idx = content.indexOf('async function pullProgress');
+  var nextFn = content.indexOf('async function pushProgress', idx);
+  var section = content.substring(idx, nextFn);
+  assert.ok(section.indexOf('migrateProgressStep') > -1,
+    'pullProgress 应在集合为空时调用 migrateProgressStep 触发迁移');
+  assert.ok(section.indexOf('res.data.length === 0') > -1,
+    'pullProgress 应在集合为空时触发迁移');
+});
+
+test('P.2 sync 云函数子 action pullBudget 内部触发迁移（集合为空时调 migrateBudgetStep）', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  var idx = content.indexOf('async function pullBudget');
+  var nextFn = content.indexOf('async function pushBudget', idx);
+  var section = content.substring(idx, nextFn);
+  assert.ok(section.indexOf('migrateBudgetStep') > -1,
+    'pullBudget 应在集合为空时调用 migrateBudgetStep 触发迁移');
+  assert.ok(section.indexOf('res.data.length === 0') > -1,
+    'pullBudget 应在集合为空时触发迁移');
+});
+
+test('P.3 sync 云函数子 action pullMisc 内部触发迁移（集合为空时调 migrateMiscStep）', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  var idx = content.indexOf('async function pullMisc');
+  var nextFn = content.indexOf('async function pushMisc', idx);
+  var section = content.substring(idx, nextFn);
+  assert.ok(section.indexOf('migrateMiscStep') > -1,
+    'pullMisc 应在集合为空时调用 migrateMiscStep 触发迁移');
+  assert.ok(section.indexOf('res.data.length === 0') > -1,
+    'pullMisc 应在集合为空时触发迁移');
+});
+
+test('P.4 app.js pullCloudData 改为分别调用三个子 action（不再调 pullAll）', function () {
+  var content = fs.readFileSync('./miniprogram/app.js', 'utf8');
+  var idx = content.indexOf('pullCloudData: function ()');
+  var nextFn = content.indexOf('applyCloudDataToLocal: function', idx);
+  var section = content.substring(idx, nextFn);
+  assert.ok(section.indexOf('pullProgress') > -1, '应调用 pullProgress');
+  assert.ok(section.indexOf('pullBudget') > -1, '应调用 pullBudget');
+  assert.ok(section.indexOf('pullMisc') > -1, '应调用 pullMisc');
+  assert.strictEqual(section.indexOf('"pullAll"'), -1, '不应再调用 pullAll（避免聚合超限）');
+  assert.strictEqual(section.indexOf("'pullAll'"), -1, '不应再调用 pullAll（避免聚合超限）');
+});
+
+test('P.5 app.js pushAllToCloud 改为分别调用三个子 push action（不再调 pushAll）', function () {
+  var content = fs.readFileSync('./miniprogram/app.js', 'utf8');
+  var idx = content.indexOf('pushAllToCloud: function ()');
+  // 截取到下一个顶层方法（mergeProgressToLocalDeep 是 pushAllToCloud 内部第一个子函数，改用 collectAllLocalData 作为边界）
+  var nextFn = content.indexOf('collectAllLocalData: function', idx);
+  var section = content.substring(idx, nextFn);
+  assert.ok(section.indexOf('pushProgress') > -1, '应调用 pushProgress');
+  assert.ok(section.indexOf('pushBudget') > -1, '应调用 pushBudget');
+  assert.ok(section.indexOf('pushMisc') > -1, '应调用 pushMisc');
+  assert.strictEqual(section.indexOf('"pushAll"'), -1, '不应再调用 pushAll（避免聚合超限）');
+  assert.strictEqual(section.indexOf("'pushAll'"), -1, '不应再调用 pushAll（避免聚合超限）');
+});
+
+test('P.6 app.js pushAllToCloud 仍调用三个子 pull action 用于本地合并（pull-merge-push）', function () {
+  var content = fs.readFileSync('./miniprogram/app.js', 'utf8');
+  var idx = content.indexOf('pushAllToCloud: function ()');
+  var nextFn = content.indexOf('collectAllLocalData: function', idx);
+  var section = content.substring(idx, nextFn);
+  // pushAllToCloud 内部应有 pullProgress/pullBudget/pullMisc（用于 merge）
+  assert.ok(section.indexOf('pullProgress') > -1, 'pushAllToCloud 应 pullProgress 用于本地合并');
+  assert.ok(section.indexOf('pullBudget') > -1, 'pushAllToCloud 应 pullBudget 用于本地合并');
+  assert.ok(section.indexOf('pullMisc') > -1, 'pushAllToCloud 应 pullMisc 用于本地合并');
+});
+
+test('P.7 app.js 包含三个新的 merge 子函数', function () {
+  var content = fs.readFileSync('./miniprogram/app.js', 'utf8');
+  assert.ok(content.indexOf('mergeProgressToLocalDeep: function') > -1,
+    '应有 mergeProgressToLocalDeep 函数');
+  assert.ok(content.indexOf('mergeBudgetToLocalDeep: function') > -1,
+    '应有 mergeBudgetToLocalDeep 函数');
+  assert.ok(content.indexOf('mergeMiscToLocalDeep: function') > -1,
+    '应有 mergeMiscToLocalDeep 函数');
+});
+
+test('P.8 app.js 包含三个新的 collect 子函数', function () {
+  var content = fs.readFileSync('./miniprogram/app.js', 'utf8');
+  assert.ok(content.indexOf('collectProgressData: function') > -1,
+    '应有 collectProgressData 函数');
+  assert.ok(content.indexOf('collectBudgetData: function') > -1,
+    '应有 collectBudgetData 函数');
+  assert.ok(content.indexOf('collectMiscData: function') > -1,
+    '应有 collectMiscData 函数');
+});
+
+test('P.9 progress/index.js 改为只调 pullProgress（不再调 pullAll）', function () {
+  var content = fs.readFileSync('./miniprogram/pages/progress/index.js', 'utf8');
+  var idx = content.indexOf('doPullCloudData');
+  var section = content.substring(idx, idx + 1500);
+  assert.ok(section.indexOf('pullProgress') > -1,
+    '进度页应改为调用 pullProgress（只拉取进度数据）');
+  assert.strictEqual(section.indexOf("'pullAll'"), -1, '进度页不应再调用 pullAll');
+  assert.strictEqual(section.indexOf('"pullAll"'), -1, '进度页不应再调用 pullAll');
+});
+
+test('P.10 checklist.js 改为只调 pullProgress（不再调 pullAll）', function () {
+  var content = fs.readFileSync('./miniprogram/pages/checklist/checklist.js', 'utf8');
+  var idx = content.indexOf('doPullCloudData');
+  var section = content.substring(idx, idx + 1500);
+  assert.ok(section.indexOf('pullProgress') > -1,
+    '验收页应改为调用 pullProgress（只拉取进度数据，checklist 数据由 listAllChecklistResults 拉取）');
+  assert.strictEqual(section.indexOf("'pullAll'"), -1, '验收页不应再调用 pullAll');
+  assert.strictEqual(section.indexOf('"pullAll"'), -1, '验收页不应再调用 pullAll');
+});
+
+test('P.11 app.js 不再有对 pullAll/pushAll action 的直接调用（pullAll/pushAll 云函数端保留兜底）', function () {
+  var content = fs.readFileSync('./miniprogram/app.js', 'utf8');
+  // pullCloudData 和 pushAllToCloud 内部不应再调用 pullAll/pushAll action
+  var pullIdx = content.indexOf('pullCloudData: function ()');
+  var pullEnd = content.indexOf('applyCloudDataToLocal: function', pullIdx);
+  var pullSection = content.substring(pullIdx, pullEnd);
+  assert.strictEqual(pullSection.indexOf('"pullAll"'), -1, 'pullCloudData 不应再调用 pullAll action');
+  assert.strictEqual(pullSection.indexOf("'pullAll'"), -1, 'pullCloudData 不应再调用 pullAll action');
+  var pushIdx = content.indexOf('pushAllToCloud: function ()');
+  var pushEnd = content.indexOf('collectAllLocalData: function', pushIdx);
+  var pushSection = content.substring(pushIdx, pushEnd);
+  assert.strictEqual(pushSection.indexOf('"pullAll"'), -1, 'pushAllToCloud 不应再调用 pullAll action');
+  assert.strictEqual(pushSection.indexOf("'pullAll'"), -1, 'pushAllToCloud 不应再调用 pullAll action');
+  assert.strictEqual(pushSection.indexOf('"pushAll"'), -1, 'pushAllToCloud 不应再调用 pushAll action');
+  assert.strictEqual(pushSection.indexOf("'pushAll'"), -1, 'pushAllToCloud 不应再调用 pushAll action');
+});
+
 // ========== 输出结果 ==========
 console.log('\n========================================');
 console.log('测试结果: ' + passed + ' 通过, ' + failed + ' 失败');

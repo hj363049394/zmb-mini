@@ -207,12 +207,17 @@ Page({
     }
 
     console.log('[checklist.doPullCloudData] 本地无数据，主动从云端拉取');
-    // 1. pullAll 拉取进度等 user_data 字段（checklist 字段已剥离）
-    // 2. listAllChecklistResults 触发方案M迁移 + 拉取独立集合的 checklist 数据
-    app.callCloudFunction('sync', { action: 'pullAll' }).then(function(res) {
+    // 方案R：验收页只需要 progress 的 globalData（decoration_type），只调 pullProgress（避免 pullAll 聚合超限）
+    // checklist 字段已剥离到独立集合，由下方 listAllChecklistResults 拉取
+    app.callCloudFunction('sync', { action: 'pullProgress' }).then(function(res) {
       if (that._isUnloaded) return;
       if (res && res.code === 0 && res.data) {
-        app.applyCloudDataToLocal(res.data);
+        var cloudDoc = {
+          globalData: res.data.globalData || {},
+          typeData: res.data.typeData || {},
+          globalBusinessData: {}
+        };
+        app.applyCloudDataToLocal(cloudDoc);
       }
       // 拉取独立集合的 checklist 数据（同时触发方案M迁移）
       return app.callCloudFunction('checklist', {

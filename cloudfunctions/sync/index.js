@@ -81,8 +81,20 @@ async function pullProgress(openid) {
   if (!openid) return { code: -1, msg: "无 openid" };
   try {
     await ensureCollection("progress_data");
-    // 注意：migrate 已移到 pullAll 的 migrateAllFromUserData 统一处理，避免并发读 user_data
     var res = await db.collection("progress_data").where({ _openid: openid }).limit(1).get();
+    // 方案R：集合为空时触发对应分步迁移（从 user_data 迁移 progress 字段）
+    if (res.data.length === 0) {
+      try {
+        var userDataRes = await db.collection('user_data').where({ _openid: openid }).limit(1).get();
+        if (userDataRes.data && userDataRes.data.length > 0) {
+          await migrateProgressStep(openid, userDataRes.data[0], userDataRes.data[0]._id);
+          // 迁移后重新查询
+          res = await db.collection("progress_data").where({ _openid: openid }).limit(1).get();
+        }
+      } catch (e) {
+        console.log('[pullProgress] 迁移异常:', e.message);
+      }
+    }
     if (res.data.length > 0) {
       var doc = res.data[0];
       return {
@@ -229,8 +241,19 @@ async function pullBudget(openid) {
   if (!openid) return { code: -1, msg: "无 openid" };
   try {
     await ensureCollection("budget_data");
-    // 注意：migrate 已移到 pullAll 的 migrateAllFromUserData 统一处理
     var res = await db.collection("budget_data").where({ _openid: openid }).limit(1).get();
+    // 方案R：集合为空时触发对应分步迁移（从 user_data 迁移 budget 字段）
+    if (res.data.length === 0) {
+      try {
+        var userDataRes = await db.collection('user_data').where({ _openid: openid }).limit(1).get();
+        if (userDataRes.data && userDataRes.data.length > 0) {
+          await migrateBudgetStep(openid, userDataRes.data[0], userDataRes.data[0]._id);
+          res = await db.collection("budget_data").where({ _openid: openid }).limit(1).get();
+        }
+      } catch (e) {
+        console.log('[pullBudget] 迁移异常:', e.message);
+      }
+    }
     if (res.data.length > 0) {
       var doc = res.data[0];
       return { code: 0, data: { typeData: doc.typeData || {} } };
@@ -342,8 +365,19 @@ async function pullMisc(openid) {
   if (!openid) return { code: -1, msg: "无 openid" };
   try {
     await ensureCollection("misc_data");
-    // 注意：migrate 已移到 pullAll 的 migrateAllFromUserData 统一处理，避免并发读 user_data
     var res = await db.collection("misc_data").where({ _openid: openid }).limit(1).get();
+    // 方案R：集合为空时触发对应分步迁移（从 user_data 迁移 misc 字段）
+    if (res.data.length === 0) {
+      try {
+        var userDataRes = await db.collection('user_data').where({ _openid: openid }).limit(1).get();
+        if (userDataRes.data && userDataRes.data.length > 0) {
+          await migrateMiscStep(openid, userDataRes.data[0], userDataRes.data[0]._id);
+          res = await db.collection("misc_data").where({ _openid: openid }).limit(1).get();
+        }
+      } catch (e) {
+        console.log('[pullMisc] 迁移异常:', e.message);
+      }
+    }
     if (res.data.length > 0) {
       var doc = res.data[0];
       return {

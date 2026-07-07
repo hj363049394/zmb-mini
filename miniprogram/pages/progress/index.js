@@ -135,10 +135,16 @@ Page({
     }
 
     console.log('[doPullCloudData] 本地无进度数据，主动从云端拉取');
-    app.callCloudFunction('sync', { action: 'pullAll' }).then(function(res) {
+    // 方案R：进度页只需要 progress 数据，只调 pullProgress（避免 pullAll 聚合超限）
+    app.callCloudFunction('sync', { action: 'pullProgress' }).then(function(res) {
       if (that._isUnloaded) return;
       if (res && res.code === 0 && res.data) {
-        var cloudDoc = res.data;
+        // 构造兼容的 cloudDoc 格式（progress 数据 + 空的 budget/misc）
+        var cloudDoc = {
+          globalData: res.data.globalData || {},
+          typeData: res.data.typeData || {},
+          globalBusinessData: {}
+        };
         app.applyCloudDataToLocal(cloudDoc);
         var newType = wx.getStorageSync('decoration_type') || type;
         that.initProgress(newType);
