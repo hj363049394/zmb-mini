@@ -711,6 +711,71 @@ test('Q.3 inspiration 云函数 unclaimNonLocal 仍保留（向后兼容，但�
     'unclaimNonLocal 云函数应保留（向后兼容），但前端不再调用');
 });
 
+// ==================== 测试组R: 图片上传 http 误判修复 ====================
+console.log('\n📦 测试组R: 图片上传 http 误判修复（防止本地临时路径跳过上传）');
+
+test('R.1 inspiration/add.js uploadImages 不再凭 http 前缀跳过上传', function () {
+  var content = fs.readFileSync('./miniprogram/pages/inspiration/add.js', 'utf8');
+  // 不应再有 'http' 前缀判断跳过上传（会误判微信开发者工具的 http://tmp/ 本地临时路径）
+  var uploadBlock = content.substring(content.indexOf('uploadImages'), content.indexOf('return Promise.all(uploadPromises);'));
+  assert.ok(uploadBlock.indexOf("indexOf('http')") === -1 && uploadBlock.indexOf('indexOf("http")') === -1,
+    'uploadImages 不应再用 http 前缀判断跳过上传（http://tmp/ 是本地临时路径，需上传）');
+  // 应只凭 cloud:// 前缀跳过上传
+  assert.ok(uploadBlock.indexOf("indexOf('cloud://')") > -1,
+    'uploadImages 应只凭 cloud:// 前缀判断已上传');
+});
+
+test('R.2 worker/add.js uploadImages 不再凭 http 前缀跳过上传', function () {
+  var content = fs.readFileSync('./miniprogram/pages/worker/add.js', 'utf8');
+  var uploadBlock = content.substring(content.indexOf('uploadImages'), content.indexOf('return Promise.all(uploadPromises);'));
+  assert.ok(uploadBlock.indexOf("indexOf('http')") === -1 && uploadBlock.indexOf('indexOf("http")') === -1,
+    'worker uploadImages 不应再用 http 前缀判断跳过上传');
+  assert.ok(uploadBlock.indexOf("indexOf('cloud://')") > -1,
+    'worker uploadImages 应只凭 cloud:// 前缀判断已上传');
+});
+
+test('R.3 mine/index.js 头像上传不再凭 http 前缀跳过上传', function () {
+  var content = fs.readFileSync('./miniprogram/pages/mine/index.js', 'utf8');
+  // 头像上传判断块不应再用 http 前缀跳过
+  var avatarBlock = content.substring(content.indexOf('第一步：上传新头像'), content.indexOf('avatarPromise.then'));
+  assert.ok(avatarBlock.indexOf('indexOf("http")') === -1 && avatarBlock.indexOf("indexOf('http')") === -1,
+    '头像上传不应再用 http 前缀判断跳过上传');
+  assert.ok(avatarBlock.indexOf('indexOf("cloud://")') > -1 || avatarBlock.indexOf("indexOf('cloud://')") > -1,
+    '头像上传应只凭 cloud:// 前缀判断已上传');
+});
+
+test('R.4 inspiration/add.js uploadImages 校验上传返回的 fileID 是 cloud:// 开头', function () {
+  var content = fs.readFileSync('./miniprogram/pages/inspiration/add.js', 'utf8');
+  assert.ok(content.indexOf("res.fileID.indexOf('cloud://') === 0") > -1,
+    'uploadImages 应校验返回的 fileID 是 cloud:// 开头，避免静默失败');
+});
+
+test('R.5 模拟：http://tmp/ 路径不应被判为已上传（回归测试）', function () {
+  // 复刻修复后的判断逻辑
+  function shouldSkipUpload(filePath) {
+    return filePath.indexOf('cloud://') === 0;
+  }
+  // 微信开发者工具的本地临时路径，必须上传
+  assert.strictEqual(shouldSkipUpload('http://tmp/wxabcd123.jpg'), false,
+    'http://tmp/ 是本地临时路径，不应跳过上传');
+  // 真机本地临时路径，必须上传
+  assert.strictEqual(shouldSkipUpload('wxfile://tmp_abcd123.jpg'), false,
+    'wxfile:// 是本地临时路径，不应跳过上传');
+  // 已上传到云存储的 fileID，应跳过
+  assert.strictEqual(shouldSkipUpload('cloud://env-id.xxxx/inspirations/123.jpg'), true,
+    'cloud:// 是已上传的 fileID，应跳过上传');
+});
+
+test('R.6 旧 bug 复现：凭 http 前缀跳过会导致 http://tmp/ 被误判', function () {
+  // 复刻旧的有 bug 的判断逻辑
+  function buggyShouldSkipUpload(filePath) {
+    return filePath.indexOf('cloud://') === 0 || filePath.indexOf('http') === 0;
+  }
+  // 旧逻辑会误判 http://tmp/ 为已上传，导致跳过上传 → 另一端图片不显示
+  assert.strictEqual(buggyShouldSkipUpload('http://tmp/wxabcd123.jpg'), true,
+    '旧 bug：http://tmp/ 被误判为已上传，跳过上传（这是问题根因）');
+});
+
 // ==================== 总结 ====================
 console.log('\n=========================================');
 console.log('📊 测试结果: ' + passed + ' 通过, ' + failed + ' 失败');

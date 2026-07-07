@@ -189,9 +189,12 @@ Page({
     var tempAvatar = that.data.tempAvatarUrl;
 
     // 第一步：上传新头像到云存储（若有本地临时图）
+    // 仅 cloud:// 才是已上传到云存储的 fileID，可跳过上传
+    // 注意：微信开发者工具的本地临时文件路径以 'http://tmp/' 开头，不能误判为已上传 URL，
+    // 否则会跳过上传导致另一端头像不显示 + <image> 标签把 'tmp' 当域名解析报 ERR_NAME_NOT_RESOLVED
     var avatarPromise = Promise.resolve(that.data.avatarUrl);
     var uploadedNewAvatar = false;
-    if (tempAvatar && tempAvatar.indexOf("cloud://") !== 0 && tempAvatar.indexOf("http") !== 0) {
+    if (tempAvatar && tempAvatar.indexOf("cloud://") !== 0) {
       avatarPromise = that.uploadAvatar(tempAvatar);
       uploadedNewAvatar = true;
     } else if (tempAvatar) {
@@ -304,7 +307,11 @@ Page({
       cloudPath: "avatars/" + Date.now() + "_" + Math.random().toString(36).substr(2, 9) + ".jpg",
       filePath: filePath,
     }).then(function (res) {
-      return res.fileID;
+      // 校验返回的 fileID 确实是云存储路径，避免静默失败导致另一端头像不显示
+      if (res && res.fileID && res.fileID.indexOf("cloud://") === 0) {
+        return res.fileID;
+      }
+      return Promise.reject(new Error("上传成功但 fileID 异常: " + (res && res.fileID)));
     });
   },
 

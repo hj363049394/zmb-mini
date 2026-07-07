@@ -150,7 +150,10 @@ Page({
 
     var uploadPromises = images.map(function(filePath, index) {
       return new Promise(function(resolve, reject) {
-        if (filePath.indexOf('cloud://') === 0 || filePath.indexOf('http') === 0) {
+        // 仅 cloud:// 才是已上传到云存储的 fileID，可跳过上传
+        // 注意：微信开发者工具的本地临时文件路径以 'http://tmp/' 开头，不能误判为已上传 URL，
+        // 否则会跳过上传导致另一端图片不显示 + <image> 标签把 'tmp' 当域名解析报 ERR_NAME_NOT_RESOLVED
+        if (filePath.indexOf('cloud://') === 0) {
           resolve(filePath);
           return;
         }
@@ -159,7 +162,11 @@ Page({
           cloudPath: cloudPath,
           filePath: filePath,
           success: function(res) {
-            resolve(res.fileID);
+            if (res && res.fileID && res.fileID.indexOf('cloud://') === 0) {
+              resolve(res.fileID);
+            } else {
+              reject(new Error('上传成功但 fileID 异常: ' + (res && res.fileID)));
+            }
           },
           fail: function(err) {
             reject(err);
