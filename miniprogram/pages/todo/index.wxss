@@ -382,6 +382,23 @@
   color: #166534;
 }
 
+/* 划线效果（已完成子阶段名称 + 参考项文字） */
+.completed-text {
+  text-decoration: line-through;
+  color: #A8A29E;
+}
+
+/* 恢复待办按钮 */
+.restore-btn {
+  font-size: 10px;
+  color: #2563EB;
+  padding: 2px 8px;
+  border: 1px solid #93C5FD;
+  border-radius: 10px;
+  background: #EFF6FF;
+  margin-left: 6px;
+}
+
 /* === 只读参考项（V1.10：点击跳转detail，加箭头） === */
 .ref-item {
   display: flex;

@@ -33,8 +33,9 @@
           <!-- 子阶段头 -->
           <view class="sub-group-header">
             <text class="sub-group-icon">{{sg.icon}}</text>
-            <text class="sub-group-name">{{sg.subName}}</text>
+            <text class="sub-group-name {{sg.isCompleted ? 'completed-text' : ''}}">{{sg.subName}}</text>
             <view class="sub-group-status {{sg.status}}">{{sg.statusText}}</view>
+            <view class="restore-btn" wx:if="{{sg.isCompleted}}" data-sub-id="{{sg.subId}}" catchtap="restoreSubStage">恢复待办</view>
           </view>
 
           <!-- 我要准备（可折叠） -->
@@ -82,12 +83,12 @@
                   </view>
                 </view>
               </view>
-              <!-- 只读参考（已完成子阶段，点击跳转detail） -->
+              <!-- 只读参考（已完成子阶段，带划线效果，点击跳转detail） -->
               <view class="ref-item" wx:for="{{sg.prepRef}}" wx:for-item="ref" wx:key="index"
                     data-stage-id="{{group.stage_id}}" data-sub-id="{{sg.subId}}"
                     bindtap="goToDetail">
                 <view class="ref-dot"></view>
-                <text class="ref-text">{{ref.text}}</text>
+                <text class="ref-text completed-text">{{ref.text}}</text>
                 <text class="ref-arrow">›</text>
               </view>
             </view>

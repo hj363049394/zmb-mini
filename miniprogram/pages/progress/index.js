@@ -569,14 +569,24 @@ Page({
   // 不再刷新进度环（进度环已移除，子阶段进度由时间线表达）
   // 排序规则（完整排序）：置顶 > 已逾期 > 截止临近(≤2天) > 有deadline按日期升序 > 系统生成(next_prepare) > 自定义(custom) > 无deadline按创建时间倒序
   // 今日已完成：基于 completed_at >= 今天0点统计，header 显示"今日+X"可点击查看
+  // 修复：过滤掉子阶段已 completed 的 pending 系统待办（脏数据，子阶段完成但待办未标记 done）
   loadTodoMini: function() {
     var that = this;
     todoStore.loadTodos(function(list) {
       if (that._isUnloaded) return;
       list = list || [];
+      // 获取子阶段状态，用于过滤已 completed 子阶段的脏 pending 待办
+      var type = wx.getStorageSync('decoration_type') || 'rough';
+      var subStageStatus = wx.getStorageSync(type + '_subStageStatus') || {};
       // mini 只显示业主要做的：next_prepare + custom（白名单），不含 what_to_do（师傅施工）
+      // 额外过滤：子阶段已 completed 的 next_prepare 系统待办（pending）视为脏数据，不显示
       var ownerTodos = list.filter(function(t) {
-        return t.category === 'next_prepare' || t.category === 'custom';
+        if (t.category !== 'next_prepare' && t.category !== 'custom') return false;
+        // 子阶段已完成的 next_prepare 系统待办，若仍为 pending 则是脏数据，跳过
+        if (t.category === 'next_prepare' && t.sub_stage_id && t.status !== 'done') {
+          if (subStageStatus[t.sub_stage_id] === 'completed') return false;
+        }
+        return true;
       });
       var ownerDone = 0;
       ownerTodos.forEach(function(t) { if (t.status === 'done') ownerDone++; });
