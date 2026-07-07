@@ -13,7 +13,7 @@
     </view>
   </scroll-view>
 
-  <!-- ========== 🛒 下一步准备：每阶段只显示最后一个 completed 子阶段的 next_prepare ========== -->
+  <!-- ========== 🛒 下一步准备：全量展示所有阶段所有子阶段的 next_prepare ========== -->
   <view class="todo-list" wx:if="{{stageGroups.length > 0}}">
     <view class="section-zone-title">🛒 下一步准备</view>
     <view class="stage-group" wx:for="{{stageGroups}}" wx:for-item="group" wx:key="key">
@@ -29,15 +29,19 @@
 
       <!-- 阶段内容（折叠控制） -->
       <view class="stage-content" wx:if="{{!collapsedStages[group.stage_id]}}">
-        <!-- 子阶段标识：来自哪个完成的子阶段 -->
-        <view class="sub-source-hint">
-          <text class="sub-source-icon">{{group.icon}}</text>
-          <text class="sub-source-name">{{group.lastCompletedSubName}} · 已完成</text>
-        </view>
-        <!-- 下一步准备待办列表 -->
-        <view class="section-block">
-          <view class="section-block-content">
-            <view class="todo-item {{item.status}}" wx:for="{{group.prepTodos}}" wx:for-item="item" wx:key="id"
+        <view class="sub-group" wx:for="{{group.subGroups}}" wx:for-item="sg" wx:key="key">
+          <!-- 子阶段头（可点击折叠） -->
+          <view class="sub-group-header" data-key="{{sg.subId}}_prepares" bindtap="toggleSection">
+            <text class="sub-group-icon">{{sg.icon}}</text>
+            <text class="sub-group-name {{sg.isCompleted ? 'completed-text' : ''}}">{{sg.subName}}</text>
+            <view class="sub-group-status {{sg.status}}">{{sg.statusText}}</view>
+            <text class="sub-group-count" wx:if="{{sg.subTotal > 0}}">{{sg.subDone}}/{{sg.subTotal}}</text>
+            <text class="section-toggle {{collapsedSections[sg.subId + '_prepares'] ? '' : 'expanded'}}">›</text>
+          </view>
+
+          <!-- 子阶段的下一步准备待办列表 -->
+          <view class="section-block-content" wx:if="{{!collapsedSections[sg.subId + '_prepares']}}">
+            <view class="todo-item {{item.status}}" wx:for="{{sg.prepTodos}}" wx:for-item="item" wx:key="id"
                   data-id="{{item.id}}" data-stage-id="{{item.stage_id}}" data-sub-id="{{item.sub_stage_id}}"
                   bindlongpress="onLongPress">
               <view class="todo-check {{item.status}}" catchtap="toggleDone"

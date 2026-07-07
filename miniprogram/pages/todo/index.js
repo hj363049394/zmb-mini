@@ -128,50 +128,67 @@ Page({
       return pinned.concat(pending).concat(done);
     }
 
-    // === 🛒 下一步准备：按阶段分组，每阶段只显示"最后一个 completed 子阶段"的 next_prepare ===
-    // 规则：pending/in_progress 子阶段不显示；同阶段多个 completed 时只取最后一个
-    //   （前面 completed 子阶段的准备事项已被后续子阶段消化，只有最后一个的准备才是真正要做的）
+    // === 🛒 下一步准备：全量展示所有阶段所有子阶段的 next_prepare，按子阶段顺序 ===
+    // 规则：
+    //   - 每个子阶段都显示其 next_prepare 待办（来自 todos 集合，可勾选）
+    //   - 子阶段状态徽章独立显示（pending/in_progress/completed）
+    //   - next_prepare 待办状态由用户勾选决定，不自动推断
+    //   - 已完成子阶段默认折叠，进行中/待开始默认展开
     var groups = [];
     var totalAll = 0;
     var doneAll = 0;
     stages.forEach(function(stage) {
       if (filter !== 'all' && filter !== stage.id) return;
       var subs = stage.sub_stages || [];
+      var subGroups = [];
 
-      // 找到该阶段最后一个 completed 子阶段
-      var lastCompletedSub = null;
-      for (var k = subs.length - 1; k >= 0; k--) {
-        var st = subStageStatus[subs[k].id] || 'pending';
-        if (st === 'completed') { lastCompletedSub = subs[k]; break; }
-      }
-      if (!lastCompletedSub) return;  // 该阶段无 completed 子阶段，不显示
+      subs.forEach(function(sub) {
+        var status = subStageStatus[sub.id] || 'pending';
+        var details = subStageDetails[sub.id];
+        if (!details) return;
 
-      var details = subStageDetails[lastCompletedSub.id];
-      if (!details) return;
+        var isInProgress = status === 'in_progress';
+        var isCompleted = status === 'completed';
+        var isPending = status === 'pending';
 
-      var prepTodos = sortTodos(prepIndex[lastCompletedSub.id] || []);
-      if (prepTodos.length === 0) return;  // 无待办则不显示该阶段
+        // 从 todos 集合读取该子阶段的 next_prepare 待办
+        var prepTodos = sortTodos(prepIndex[sub.id] || []);
+        if (prepTodos.length === 0) return;  // 无待办则不显示该子阶段
 
-      var subDone = prepTodos.filter(function(t){return t.status==='done';}).length;
-      totalAll += prepTodos.length;
-      doneAll += subDone;
+        var subDone = prepTodos.filter(function(t){return t.status==='done';}).length;
+        totalAll += prepTodos.length;
+        doneAll += subDone;
 
-      // 阶段状态徽章
-      var stageHasInProgress = subs.some(function(s) { return (subStageStatus[s.id]||'pending') === 'in_progress'; });
-      var stageAllCompleted = subs.length > 0 && subs.every(function(s) { return (subStageStatus[s.id]||'pending') === 'completed'; });
+        subGroups.push({
+          key: stage.id + '_' + sub.id,
+          subId: sub.id,
+          subName: sub.name,
+          icon: sub.icon || '🔨',
+          status: status,
+          statusText: isInProgress ? '进行中' : (isCompleted ? '已完成' : '未开始'),
+          isInProgress: isInProgress,
+          isCompleted: isCompleted,
+          isPending: isPending,
+          prepTodos: prepTodos,
+          subTotal: prepTodos.length,
+          subDone: subDone
+        });
+      });
+
+      if (subGroups.length === 0) return;
+
+      var stageDone = subGroups.reduce(function(s, g) { return s + g.subDone; }, 0);
+      var stageTotal = subGroups.reduce(function(s, g) { return s + g.subTotal; }, 0);
 
       groups.push({
         key: stage.id,
         stage_id: stage.id,
         stage_name: stage.name,
-        lastCompletedSubId: lastCompletedSub.id,
-        lastCompletedSubName: lastCompletedSub.name,
-        icon: lastCompletedSub.icon || '🔨',
-        prepTodos: prepTodos,
-        doneCount: subDone,
-        totalCount: prepTodos.length,
-        hasInProgress: stageHasInProgress,
-        allCompleted: stageAllCompleted
+        subGroups: subGroups,
+        doneCount: stageDone,
+        totalCount: stageTotal,
+        hasInProgress: subGroups.some(function(g) { return g.isInProgress; }),
+        allCompleted: subGroups.length > 0 && subGroups.every(function(g) { return g.isCompleted; })
       });
     });
 
@@ -216,16 +233,19 @@ Page({
     totalAll += myTodoTotal;
     doneAll += myTodoDone;
 
-    // 初始化折叠状态：默认展开（下一步准备待办通常不多，展开便于查看）
-    // 保留用户已手动操作的折叠状态，仅对新出现的 stage 初始化
+    // 初始化折叠状态：已完成子阶段默认折叠，进行中/待开始默认展开
+    // 保留用户已手动操作的折叠状态，仅对新出现的 stage/sub 初始化
     var existingStages = this.data.collapsedStages || {};
     var existingSections = this.data.collapsedSections || {};
     var collapsedStages = {};
     var collapsedSections = {};
     groups.forEach(function(g) {
-      collapsedStages[g.stage_id] = (g.stage_id in existingStages) ? existingStages[g.stage_id] : false;
-      var prepKey = g.stage_id + '_prepares';
-      collapsedSections[prepKey] = (prepKey in existingSections) ? existingSections[prepKey] : false;
+      collapsedStages[g.stage_id] = (g.stage_id in existingStages) ? existingStages[g.stage_id] : !g.hasInProgress;
+      g.subGroups.forEach(function(sg) {
+        var prepKey = sg.subId + '_prepares';
+        // 已完成子阶段默认折叠，进行中/待开始默认展开
+        collapsedSections[prepKey] = (prepKey in existingSections) ? existingSections[prepKey] : sg.isCompleted;
+      });
     });
     myTodoGroups.forEach(function(g) {
       var myTodoKey = g.stage_id + '_mytodo';

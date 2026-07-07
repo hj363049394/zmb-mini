@@ -299,8 +299,8 @@ Page({
     }
     this.setData({ status: 'in_progress', dayCount: this._calcDayCount() });
     wx.showToast({ title: '已开始', icon: 'success' });
-    // 系统待办（next_prepare）生成时机已移至子阶段完成时（onCompleteSubStage）
-    // 子阶段开始时不再生成待办，因为 next_prepare 语义是"下一步准备"，应在完成后展示
+    // 子阶段开始时生成 next_prepare 待办（待办详情页全量展示，in_progress 子阶段也需要）
+    this._generateSystemTodos();
   },
 
   // 子阶段完成时自动生成系统待办（next_prepare，语义为"下一步准备建议"）
@@ -398,52 +398,8 @@ Page({
   },
 
   // 完成当前子阶段时，删除同阶段"前面"已完成子阶段的 next_prepare 待办
-  // 语义：前面完成子阶段的准备事项已被当前子阶段消化，不再需要
-  _deletePreviousCompletedSubTodos: function() {
-    var curSubId = this.data.subId;
-    var curStageId = this.data.stageId;
-    if (!curSubId || !curStageId) return;
-    var type = wx.getStorageSync('decoration_type') || 'rough';
-    var stages = stagesData.getStages(type);
-    // 找到当前大阶段
-    var curStage = null;
-    for (var i = 0; i < stages.length; i++) {
-      if (stagesData.normalizeStageId(stages[i].id, type) === stagesData.normalizeStageId(curStageId, type)) {
-        curStage = stages[i];
-        break;
-      }
-    }
-    if (!curStage) return;
-    var subs = curStage.sub_stages || [];
-    // 找到当前子阶段在 subs 中的位置
-    var curIdx = -1;
-    for (var j = 0; j < subs.length; j++) {
-      if (subs[j].id === curSubId) { curIdx = j; break; }
-    }
-    if (curIdx < 0) return;
-    // 收集当前子阶段之前(Idx < curIdx)且 completed 的子阶段 id
-    var subStageStatus = wx.getStorageSync(type + '_subStageStatus') || {};
-    var prevCompletedSubIds = [];
-    for (var k = 0; k < curIdx; k++) {
-      if ((subStageStatus[subs[k].id] || 'pending') === 'completed') {
-        prevCompletedSubIds.push(subs[k].id);
-      }
-    }
-    if (prevCompletedSubIds.length === 0) return;
-    var allTodos = todoStore.getLocalTodos();
-    var changed = 0;
-    allTodos.forEach(function(t) {
-      if (t.type === 'system' && t.category === 'next_prepare' && t.sub_stage_id) {
-        if (prevCompletedSubIds.indexOf(t.sub_stage_id) >= 0) {
-          todoStore.deleteTodo(t.id || t._id, function() {});
-          changed++;
-        }
-      }
-    });
-    if (changed > 0) {
-      console.log('[待办清理] 完成子阶段 ' + curSubId + '，删除前面 ' + prevCompletedSubIds.length + ' 个已完成子阶段的 ' + changed + ' 条 next_prepare 待办');
-    }
-  },
+  // 【已废弃】保留所有 completed 子阶段的 next_prepare 待办，待办详情页全量展示
+  // _deletePreviousCompletedSubTodos 方法已移除
 
   // 自动把前期准备（开工准备阶段）的所有 pending 子阶段标记为已完成
   _autoCompletePrepIfPending: function() {
@@ -483,10 +439,9 @@ Page({
         if (res.confirm) {
           that._updateSubStageStatus('completed');
           that.setData({ status: 'completed' });
-          // 删除同阶段前一个 completed 子阶段的 next_prepare 待办
-          // 语义：前一个完成子阶段的准备事项已被当前子阶段消化，不再需要
-          that._deletePreviousCompletedSubTodos();
           // 系统待办（next_prepare）生成时机：子阶段完成时生成，语义为"下一步准备建议"
+          // 保留所有 completed 子阶段的 next_prepare 待办，待办详情页全量展示
+          // 不再删除前面已完成子阶段的待办（移除 _deletePreviousCompletedSubTodos）
           that._generateSystemTodos();
           wx.showToast({ title: '已完成', icon: 'success' });
         }

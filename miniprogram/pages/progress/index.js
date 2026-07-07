@@ -155,36 +155,35 @@ Page({
     });
   },
 
-  // 历史数据迁移：为每个阶段的"最后一个 completed 子阶段"补生成系统待办（next_prepare）
-  // 规则：每阶段只取最后一个 completed 子阶段（前面的已被后续子阶段消化）
+  // 历史数据迁移：为所有 completed + in_progress 子阶段补生成系统待办（next_prepare）
+  // 规则：待办详情页全量展示所有子阶段的 next_prepare，故 completed + in_progress 都需补生成
+  // pending 子阶段不生成（还没开始，不需要提前准备）
   // 按 category 检查 next_prepare 是否缺失，缺则补，generate 内部按 title 去重，幂等安全
   _backfillSystemTodos: function() {
     var subStageStatus = this.data.subStageStatus;
     if (!subStageStatus) return;
     var stages = stagesData.getStages(this.data.decorationType || 'rough');
 
-    // 每阶段只取最后一个 completed 子阶段
+    // 收集所有 completed + in_progress 子阶段
     var toBackfill = [];
     for (var si = 0; si < stages.length; si++) {
       var stage = stages[si];
       var subs = stage.sub_stages || [];
-      var lastCompletedSub = null;
-      for (var k = subs.length - 1; k >= 0; k--) {
-        if ((subStageStatus[subs[k].id] || 'pending') === 'completed') {
-          lastCompletedSub = subs[k];
-          break;
+      for (var sj = 0; sj < subs.length; sj++) {
+        var sub = subs[sj];
+        var st = subStageStatus[sub.id] || 'pending';
+        if (st === 'completed' || st === 'in_progress') {
+          var details = subStageDetails[sub.id];
+          if (details && details.next_prepare && details.next_prepare.length > 0) {
+            toBackfill.push({
+              stage_id: stage.id,
+              stage_name: stage.name,
+              sub_id: sub.id,
+              sub_name: sub.name,
+              details: details
+            });
+          }
         }
-      }
-      if (!lastCompletedSub) continue;
-      var details = subStageDetails[lastCompletedSub.id];
-      if (details && details.next_prepare && details.next_prepare.length > 0) {
-        toBackfill.push({
-          stage_id: stage.id,
-          stage_name: stage.name,
-          sub_id: lastCompletedSub.id,
-          sub_name: lastCompletedSub.name,
-          details: details
-        });
       }
     }
 
@@ -578,42 +577,102 @@ Page({
     todoStore.loadTodos(function(list) {
       if (that._isUnloaded) return;
       list = list || [];
-      // 获取子阶段状态，用于过滤 next_prepare 待办的显示条件
       var type = wx.getStorageSync('decoration_type') || 'rough';
       var subStageStatus = wx.getStorageSync(type + '_subStageStatus') || {};
-      // 计算每个大阶段的"最后一个 completed 子阶段 id"
-      // 规则：next_prepare 只显示最后一个 completed 子阶段的（前面的已被后续子阶段消化）
       var stages = stagesData.getStages(type);
-      var lastCompletedSubByStage = {};  // stage_id -> last_completed_sub_id
+
+      // ===== next_prepare mini：实时从 subStageDetails 计算，不依赖 todos 集合的增删状态 =====
+      // 规则：对每个 in_progress 子阶段，收集"上一个 completed 子阶段的 next_prepare + 自己的 next_prepare"
+      // 多个 in_progress 时按子阶段先后顺序排列，文本去重（紧挨着的进行中子阶段的上下准备会重复）
+      // todos 集合的 next_prepare 状态用于回填勾选状态（done/pending）
+      var nextPrepareMini = [];
+      var seenTitles = {};  // 文本去重
+      // 构建 sub_stage_id -> todos 的映射，用于回填勾选状态
+      var todosBySubId = {};
+      list.forEach(function(t) {
+        if (t.category === 'next_prepare' && t.sub_stage_id) {
+          if (!todosBySubId[t.sub_stage_id]) todosBySubId[t.sub_stage_id] = [];
+          todosBySubId[t.sub_stage_id].push(t);
+        }
+      });
+
+      // 遍历所有阶段，收集 in_progress 子阶段相关的准备
       stages.forEach(function(stage) {
         var subs = stage.sub_stages || [];
-        for (var k = subs.length - 1; k >= 0; k--) {
-          if ((subStageStatus[subs[k].id] || 'pending') === 'completed') {
-            lastCompletedSubByStage[stage.id] = subs[k].id;
-            break;
+        for (var i = 0; i < subs.length; i++) {
+          var sub = subs[i];
+          var status = subStageStatus[sub.id] || 'pending';
+          if (status !== 'in_progress') continue;
+          // 收集"上一个 completed 子阶段"的 next_prepare
+          for (var j = i - 1; j >= 0; j--) {
+            if ((subStageStatus[subs[j].id] || 'pending') === 'completed') {
+              var prevDetails = subStageDetails[subs[j].id];
+              if (prevDetails && prevDetails.next_prepare) {
+                prevDetails.next_prepare.forEach(function(text) {
+                  var key = String(text).trim();
+                  if (!seenTitles[key]) {
+                    seenTitles[key] = true;
+                    // 回填勾选状态：查 todos 集合
+                    var done = false;
+                    var subTodos = todosBySubId[subs[j].id] || [];
+                    for (var k = 0; k < subTodos.length; k++) {
+                      if (String(subTodos[k].title).trim() === key && subTodos[k].status === 'done') { done = true; break; }
+                    }
+                    nextPrepareMini.push({
+                      title: text,
+                      category: 'next_prepare',
+                      type: 'system',
+                      status: done ? 'done' : 'pending',
+                      sub_stage_id: subs[j].id,
+                      stage_id: stage.id,
+                      sub_stage_name: subs[j].name,
+                      stage_name: stage.name,
+                      source: 'prev_completed'
+                    });
+                  }
+                });
+              }
+              break;  // 只取最近的 completed
+            }
+          }
+          // 收集当前 in_progress 子阶段的 next_prepare
+          var curDetails = subStageDetails[sub.id];
+          if (curDetails && curDetails.next_prepare) {
+            curDetails.next_prepare.forEach(function(text) {
+              var key = String(text).trim();
+              if (!seenTitles[key]) {
+                seenTitles[key] = true;
+                var done = false;
+                var subTodos = todosBySubId[sub.id] || [];
+                for (var k = 0; k < subTodos.length; k++) {
+                  if (String(subTodos[k].title).trim() === key && subTodos[k].status === 'done') { done = true; break; }
+                }
+                nextPrepareMini.push({
+                  title: text,
+                  category: 'next_prepare',
+                  type: 'system',
+                  status: done ? 'done' : 'pending',
+                  sub_stage_id: sub.id,
+                  stage_id: stage.id,
+                  sub_stage_name: sub.name,
+                  stage_name: stage.name,
+                  source: 'current_inprogress'
+                });
+              }
+            });
           }
         }
       });
-      // mini 只显示业主要做的：next_prepare + custom（白名单），不含 what_to_do（师傅施工）
-      // next_prepare 系统待办：仅当所属子阶段是其所在阶段的"最后一个 completed 子阶段"时才显示
-      var ownerTodos = list.filter(function(t) {
-        if (t.category !== 'next_prepare' && t.category !== 'custom') return false;
-        if (t.category === 'next_prepare' && t.sub_stage_id) {
-          // 找到该子阶段所属的 stage_id
-          var stageId = t.stage_id;
-          if (!stageId) {
-            // 历史数据无 stage_id，回退到"子阶段 completed 即显示"
-            return subStageStatus[t.sub_stage_id] === 'completed';
-          }
-          // 仅当所属子阶段是其阶段的最后一个 completed 子阶段时才显示
-          return lastCompletedSubByStage[stageId] === t.sub_stage_id;
-        }
-        return true;
-      });
+
+      // ===== custom 待办从 todos 集合读取 =====
+      var customTodos = list.filter(function(t) { return t.category === 'custom'; });
+
+      // 合并 next_prepare mini + custom，统计
+      var ownerTodos = nextPrepareMini.concat(customTodos);
       var ownerDone = 0;
       ownerTodos.forEach(function(t) { if (t.status === 'done') ownerDone++; });
       var pending = ownerTodos.filter(function(t) { return t.status !== 'done'; });
-      // 完整排序后取前3条
+      // 排序后取前3条
       var sorted = that._sortTodosByUrgency(pending);
       var mini = sorted.slice(0, 3).map(function(t) {
         return {
