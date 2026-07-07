@@ -35,21 +35,19 @@
             <text class="sub-group-icon">{{sg.icon}}</text>
             <text class="sub-group-name {{sg.isCompleted ? 'completed-text' : ''}}">{{sg.subName}}</text>
             <view class="sub-group-status {{sg.status}}">{{sg.statusText}}</view>
-            <view class="restore-btn" wx:if="{{sg.isCompleted}}" data-sub-id="{{sg.subId}}" catchtap="restoreSubStage">恢复待办</view>
           </view>
 
-          <!-- 我要准备（可折叠） -->
-          <view class="section-block" wx:if="{{sg.prepTodos.length > 0 || sg.prepVirtual.length > 0 || sg.prepRef.length > 0}}">
+          <!-- 下一步准备（可折叠） -->
+          <view class="section-block" wx:if="{{sg.prepTodos.length > 0 || sg.prepVirtual.length > 0}}">
             <view class="section-block-title" data-key="{{sg.subId}}_prepares" bindtap="toggleSection">
               <text class="section-toggle {{collapsedSections[sg.subId + '_prepares'] ? '' : 'expanded'}}">›</text>
               <text class="section-block-icon">🛒</text>
-              <text class="section-block-text">我要准备</text>
+              <text class="section-block-text">下一步准备</text>
               <text class="section-block-count" wx:if="{{sg.prepTodos.length > 0}}">{{sg.prepTodos.length}}</text>
               <text class="section-block-hint" wx:elif="{{sg.prepVirtual.length > 0}}">{{sg.prepVirtDone}}/{{sg.prepVirtTotal}}</text>
-              <text class="section-block-hint" wx:else>{{sg.prepRef.length}}项参考</text>
             </view>
             <view class="section-block-content" wx:if="{{!collapsedSections[sg.subId + '_prepares']}}">
-              <!-- 可勾选待办（进行中子阶段，next_prepare 勾选框切换状态，行其余部分跳转detail） -->
+              <!-- 可勾选待办（已完成子阶段的下一步准备，勾选框切换状态，行其余部分跳转detail） -->
               <view class="todo-item {{item.status}}" wx:for="{{sg.prepTodos}}" wx:for-item="item" wx:key="id"
                     data-id="{{item.id}}" data-stage-id="{{item.stage_id}}" data-sub-id="{{item.sub_stage_id}}"
                     bindlongpress="onLongPress">
@@ -83,14 +81,7 @@
                   </view>
                 </view>
               </view>
-              <!-- 只读参考（已完成子阶段，带划线效果，点击跳转detail） -->
-              <view class="ref-item" wx:for="{{sg.prepRef}}" wx:for-item="ref" wx:key="index"
-                    data-stage-id="{{group.stage_id}}" data-sub-id="{{sg.subId}}"
-                    bindtap="goToDetail">
-                <view class="ref-dot"></view>
-                <text class="ref-text completed-text">{{ref.text}}</text>
-                <text class="ref-arrow">›</text>
-              </view>
+              <!-- 只读参考项已移除：已完成子阶段的 next_prepare 改为可勾选待办（prepTodos） -->
             </view>
           </view>
         </view>

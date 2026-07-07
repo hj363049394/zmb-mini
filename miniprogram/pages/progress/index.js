@@ -155,22 +155,22 @@ Page({
     });
   },
 
-  // V1.10 历史数据迁移：为所有 in_progress 子阶段补生成系统待办
-  // V1.10 修订：只生成 next_prepare（业主行动清单），what_to_do 不再生成待办
+  // 历史数据迁移：为所有 completed 子阶段补生成系统待办（next_prepare）
+  // 修订：系统待办生成时机从"子阶段开始时"改为"子阶段完成时"，此函数为 completed 子阶段补生成
   // 按 category 检查 next_prepare 是否缺失，缺则补，generate 内部按 title 去重，幂等安全
   _backfillSystemTodos: function() {
     var subStageStatus = this.data.subStageStatus;
     if (!subStageStatus) return;
     var stages = stagesData.getStages(this.data.decorationType || 'rough');
 
-    // 收集所有 in_progress 子阶段
+    // 收集所有 completed 子阶段
     var toBackfill = [];
     for (var si = 0; si < stages.length; si++) {
       var stage = stages[si];
       var subs = stage.sub_stages || [];
       for (var sj = 0; sj < subs.length; sj++) {
         var sub = subs[sj];
-        if (subStageStatus[sub.id] === 'in_progress') {
+        if (subStageStatus[sub.id] === 'completed') {
           var details = subStageDetails[sub.id];
           if (details && details.next_prepare && details.next_prepare.length > 0) {
             toBackfill.push({
@@ -565,26 +565,26 @@ Page({
   // ============ V1.10 业主行动清单 ============
 
   // 加载待办轻量入口（最紧迫3条 pending）+ 统计 + 今日完成数
-  // V1.10 修订：mini 只显示业主行动（next_prepare + custom），明确白名单（what_to_do 历史数据静默保留但不展示）
-  // 不再刷新进度环（进度环已移除，子阶段进度由时间线表达）
+  // 修订：mini 只显示业主行动（next_prepare + custom），明确白名单（what_to_do 历史数据静默保留但不展示）
   // 排序规则（完整排序）：置顶 > 已逾期 > 截止临近(≤2天) > 有deadline按日期升序 > 系统生成(next_prepare) > 自定义(custom) > 无deadline按创建时间倒序
   // 今日已完成：基于 completed_at >= 今天0点统计，header 显示"今日+X"可点击查看
-  // 修复：过滤掉子阶段已 completed 的 pending 系统待办（脏数据，子阶段完成但待办未标记 done）
+  // 过滤规则：next_prepare 系统待办只在子阶段 completed 时才生成与显示（语义：下一步准备建议）
+  //   - 子阶段 in_progress/pending 的 next_prepare 待办视为历史脏数据，不显示
   loadTodoMini: function() {
     var that = this;
     todoStore.loadTodos(function(list) {
       if (that._isUnloaded) return;
       list = list || [];
-      // 获取子阶段状态，用于过滤已 completed 子阶段的脏 pending 待办
+      // 获取子阶段状态，用于过滤 next_prepare 待办的显示条件
       var type = wx.getStorageSync('decoration_type') || 'rough';
       var subStageStatus = wx.getStorageSync(type + '_subStageStatus') || {};
       // mini 只显示业主要做的：next_prepare + custom（白名单），不含 what_to_do（师傅施工）
-      // 额外过滤：子阶段已 completed 的 next_prepare 系统待办（pending）视为脏数据，不显示
+      // next_prepare 系统待办只在所属子阶段 completed 时才显示（已完成该阶段，开始准备下一步）
       var ownerTodos = list.filter(function(t) {
         if (t.category !== 'next_prepare' && t.category !== 'custom') return false;
-        // 子阶段已完成的 next_prepare 系统待办，若仍为 pending 则是脏数据，跳过
-        if (t.category === 'next_prepare' && t.sub_stage_id && t.status !== 'done') {
-          if (subStageStatus[t.sub_stage_id] === 'completed') return false;
+        // next_prepare 系统待办：仅当所属子阶段 completed 时才显示
+        if (t.category === 'next_prepare' && t.sub_stage_id) {
+          if (subStageStatus[t.sub_stage_id] !== 'completed') return false;
         }
         return true;
       });

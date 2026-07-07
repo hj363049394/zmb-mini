@@ -147,17 +147,18 @@ Page({
         var isPending = status === 'pending';
         var checkStatus = that.data.todoCheckStatus || {};
 
-        // 我要准备：进行中=可勾选待办；未开始=虚拟可勾选；已完成=带划线参考项（支持恢复待办）
-        var prepTodos = isInProgress ? sortTodos(prepIndex[sub.id] || []) : [];
+        // 我要准备（下一步准备建议）：
+        // - completed 子阶段：显示可勾选待办（next_prepare 已由系统生成到 todos 集合），语义"这个阶段做完了，下面可以开始准备"
+        // - pending 子阶段：显示虚拟可勾选（本地勾选不落库），让用户提前规划
+        // - in_progress 子阶段：不显示 next_prepare（还在进行中，不该有下一步准备）
+        var prepTodos = isCompleted ? sortTodos(prepIndex[sub.id] || []) : [];
         var prepVirtual = (isPending && details.next_prepare.length > 0)
           ? details.next_prepare.map(function(text, idx) {
               var key = sub.id + '_next_prepare_' + idx;
               return { text: text, checkKey: key, checked: !!checkStatus[key] };
             })
           : [];
-        var prepRef = (isCompleted && details.next_prepare.length > 0)
-          ? details.next_prepare.map(function(text) { return { text: text }; })
-          : [];
+        var prepRef = [];
 
         if (prepTodos.length === 0 && prepRef.length === 0 && prepVirtual.length === 0) return;
 
@@ -363,35 +364,6 @@ Page({
     if (stageId && subId) {
       wx.navigateTo({ url: '/pages/progress/detail?stageId=' + stageId + '&subId=' + subId });
     }
-  },
-
-  // 恢复已完成的子阶段为待办状态（pending）
-  // 用于：用户在待办清单中把已完成的子阶段恢复成未开始，重新对待办事项进行操作
-  restoreSubStage: function(e) {
-    var subId = e.currentTarget.dataset.subId;
-    if (!subId) return;
-    var that = this;
-    wx.showModal({
-      title: '恢复待办',
-      content: '将该子阶段恢复为待办状态，相关待办事项可重新操作。确定恢复？',
-      success: function(r) {
-        if (!r.confirm) return;
-        var type = wx.getStorageSync('decoration_type') || 'rough';
-        var subStageStatus = wx.getStorageSync(type + '_subStageStatus') || {};
-        subStageStatus[subId] = 'pending';
-        wx.setStorageSync(type + '_subStageStatus', subStageStatus);
-        getApp().pushAllToCloud();
-        // 恢复该子阶段已 done 的系统待办为 pending（与 detail 页 _revertSubStageTodos 一致）
-        var allTodos = todoStore.getLocalTodos();
-        allTodos.forEach(function(t) {
-          if (t.sub_stage_id === subId && t.type === 'system' && t.category === 'next_prepare' && t.status === 'done') {
-            todoStore.updateTodo(t.id || t._id, { status: 'pending' }, function() {});
-          }
-        });
-        wx.showToast({ title: '已恢复待办', icon: 'success' });
-        that.loadTodos();
-      }
-    });
   },
 
   _formatDeadline: function(deadline) {
