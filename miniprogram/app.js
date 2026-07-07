@@ -7,17 +7,40 @@ function mergeArrayById(targetArr, sourceArr) {
   if (!sourceArr || !sourceArr.length) return targetArr;
   var merged = [];
   var idMap = {};
-  for (var i = 0; i < targetArr.length; i++) {
-    var id = targetArr[i]._id || targetArr[i].id || ('__idx_' + i);
-    merged.push(targetArr[i]);
+
+  // 判断是否为原始类型数组（字符串/数字/布尔），用值去重
+  var isPrimitiveArray = typeof targetArr[0] !== 'object' && targetArr[0] !== null;
+  if (isPrimitiveArray) {
+    var seen = {};
+    for (var i = 0; i < targetArr.length; i++) {
+      var val = String(targetArr[i]);
+      if (!seen[val]) {
+        merged.push(targetArr[i]);
+        seen[val] = true;
+      }
+    }
+    for (var j = 0; j < sourceArr.length; j++) {
+      var sVal = String(sourceArr[j]);
+      if (!seen[sVal]) {
+        merged.push(sourceArr[j]);
+        seen[sVal] = true;
+      }
+    }
+    return merged;
+  }
+
+  // 对象数组：按 _id/id 去重
+  for (var i2 = 0; i2 < targetArr.length; i2++) {
+    var id = targetArr[i2]._id || targetArr[i2].id || ('__idx_' + i2);
+    merged.push(targetArr[i2]);
     idMap[id] = merged.length - 1;
   }
-  for (var j = 0; j < sourceArr.length; j++) {
-    var sid = sourceArr[j]._id || sourceArr[j].id;
+  for (var j2 = 0; j2 < sourceArr.length; j2++) {
+    var sid = sourceArr[j2]._id || sourceArr[j2].id;
     if (sid && idMap[sid] !== undefined) {
-      merged[idMap[sid]] = deepMergeObj(merged[idMap[sid]], sourceArr[j]);
+      merged[idMap[sid]] = deepMergeObj(merged[idMap[sid]], sourceArr[j2]);
     } else {
-      merged.push(sourceArr[j]);
+      merged.push(sourceArr[j2]);
       if (sid) idMap[sid] = merged.length - 1;
     }
   }

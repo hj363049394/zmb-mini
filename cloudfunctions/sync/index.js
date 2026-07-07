@@ -41,6 +41,75 @@ async function ensureCollection(collectionName) {
   }
 }
 
+// 递归去重对象内所有数组（修复历史 mergeArrayById bug 导致的数组膨胀）
+function deduplicateArraysInObj(obj) {
+  if (!obj || typeof obj !== 'object') return obj;
+  if (Array.isArray(obj)) {
+    // 原始类型数组：按值去重
+    if (obj.length > 0 && typeof obj[0] !== 'object' && obj[0] !== null) {
+      var seen = {};
+      var deduped = [];
+      for (var i = 0; i < obj.length; i++) {
+        var val = String(obj[i]);
+        if (!seen[val]) {
+          deduped.push(obj[i]);
+          seen[val] = true;
+        }
+      }
+      return deduped;
+    }
+    // 对象数组：按 _id/id 去重
+    var idMap = {};
+    var deduped2 = [];
+    for (var j = 0; j < obj.length; j++) {
+      var id = obj[j]._id || obj[j].id || ('__idx_' + j);
+      if (idMap[id] === undefined) {
+        deduped2.push(deduplicateArraysInObj(obj[j]));
+        idMap[id] = deduped2.length - 1;
+      }
+    }
+    return deduped2;
+  }
+  // 普通对象：递归处理
+  var result = {};
+  for (var key in obj) {
+    if (obj.hasOwnProperty(key)) {
+      result[key] = deduplicateArraysInObj(obj[key]);
+    }
+  }
+  return result;
+}
+
+// 检测文档大小，如果超过阈值则去重清理并写回
+// 返回清理后的文档（或原始文档如果不需要清理）
+async function trimDocumentIfTooLarge(collectionName, doc, thresholdBytes) {
+  if (!doc) return doc;
+  var size = Buffer.byteLength(JSON.stringify(doc), 'utf8');
+  if (size <= thresholdBytes) return doc;
+
+  console.log('[trimDocument] ' + collectionName + ' 文档过大: ' + Math.round(size / 1024) + 'KB，开始去重清理');
+  var trimmed = deduplicateArraysInObj(doc);
+  var trimmedSize = Buffer.byteLength(JSON.stringify(trimmed), 'utf8');
+  console.log('[trimDocument] 去重后: ' + Math.round(trimmedSize / 1024) + 'KB');
+
+  // 写回清理后的文档
+  try {
+    var updateData = {};
+    for (var key in trimmed) {
+      if (key !== '_id' && key !== '_openid' && trimmed.hasOwnProperty(key)) {
+        updateData[key] = trimmed[key];
+      }
+    }
+    updateData.updated_at = db.serverDate();
+    await db.collection(collectionName).doc(doc._id).update({ data: updateData });
+    console.log('[trimDocument] 已写回清理后的文档');
+    return trimmed;
+  } catch (e) {
+    console.log('[trimDocument] 写回失败:', e.message);
+    return trimmed; // 返回清理后的版本，即使写回失败
+  }
+}
+
 exports.main = async (event, context) => {
   const wxContext = cloud.getWXContext();
   const openid = wxContext.OPENID;
@@ -96,6 +165,8 @@ async function pullProgress(openid) {
     }
     if (res.data.length > 0) {
       var doc = res.data[0];
+      // 自动清理：如果文档超限（> 800KB），去重数组并写回
+      doc = await trimDocumentIfTooLarge("progress_data", doc, 800 * 1024);
       return {
         code: 0,
         data: {
@@ -123,6 +194,9 @@ async function pushProgress(openid, data) {
       var existingDoc = existing.data[0];
       var mergedGlobal = deepMerge(existingDoc.globalData || {}, incomingGlobal);
       var mergedTypeData = deepMerge(existingDoc.typeData || {}, incomingTypeData);
+      // 清理可能的数组膨胀（修复历史 mergeArrayById bug）
+      mergedGlobal = deduplicateArraysInObj(mergedGlobal);
+      mergedTypeData = deduplicateArraysInObj(mergedTypeData);
       await db.collection("progress_data").doc(existingDoc._id).update({
         data: {
           globalData: mergedGlobal,
@@ -244,6 +318,8 @@ async function pullBudget(openid) {
     var res = await db.collection("budget_data").where({ _openid: openid }).limit(1).get();
     if (res.data.length > 0) {
       var doc = res.data[0];
+      // 自动清理：如果文档超限（> 800KB），去重数组并写回
+      doc = await trimDocumentIfTooLarge("budget_data", doc, 800 * 1024);
       return { code: 0, data: { typeData: doc.typeData || {} } };
     }
     return { code: 0, data: null };
@@ -263,6 +339,8 @@ async function pushBudget(openid, data) {
     if (existing.data.length > 0) {
       var existingDoc = existing.data[0];
       var mergedTypeData = deepMerge(existingDoc.typeData || {}, incomingTypeData);
+      // 清理可能的数组膨胀（修复历史 mergeArrayById bug）
+      mergedTypeData = deduplicateArraysInObj(mergedTypeData);
       await db.collection("budget_data").doc(existingDoc._id).update({
         data: { typeData: mergedTypeData, updated_at: db.serverDate() }
       });
@@ -357,6 +435,8 @@ async function pullMisc(openid) {
     var res = await db.collection("misc_data").where({ _openid: openid }).limit(1).get();
     if (res.data.length > 0) {
       var doc = res.data[0];
+      // 自动清理：如果文档超限（> 800KB），去重数组并写回
+      doc = await trimDocumentIfTooLarge("misc_data", doc, 800 * 1024);
       return {
         code: 0,
         data: {
@@ -384,6 +464,9 @@ async function pushMisc(openid, data) {
       var existingDoc = existing.data[0];
       var mergedTodo = deepMerge(existingDoc.todoCheckStatus || {}, todoCheckStatus);
       var mergedFamily = mergeArrayById(existingDoc.almanacFamilyMembers || [], almanacFamilyMembers);
+      // 清理可能的数组膨胀（修复历史 mergeArrayById bug）
+      mergedTodo = deduplicateArraysInObj(mergedTodo);
+      mergedFamily = deduplicateArraysInObj(mergedFamily);
       await db.collection("misc_data").doc(existingDoc._id).update({
         data: {
           todoCheckStatus: mergedTodo,
@@ -933,17 +1016,40 @@ function mergeArrayById(targetArr, sourceArr) {
   if (!sourceArr || !sourceArr.length) return targetArr;
   var merged = [];
   var idMap = {};
-  for (var i = 0; i < targetArr.length; i++) {
-    var id = targetArr[i]._id || targetArr[i].id || ('__idx_' + i);
-    merged.push(targetArr[i]);
+
+  // 判断是否为原始类型数组（字符串/数字/布尔），用值去重
+  var isPrimitiveArray = typeof targetArr[0] !== 'object' && targetArr[0] !== null;
+  if (isPrimitiveArray) {
+    var seen = {};
+    for (var i = 0; i < targetArr.length; i++) {
+      var val = String(targetArr[i]);
+      if (!seen[val]) {
+        merged.push(targetArr[i]);
+        seen[val] = true;
+      }
+    }
+    for (var j = 0; j < sourceArr.length; j++) {
+      var sVal = String(sourceArr[j]);
+      if (!seen[sVal]) {
+        merged.push(sourceArr[j]);
+        seen[sVal] = true;
+      }
+    }
+    return merged;
+  }
+
+  // 对象数组：按 _id/id 去重
+  for (var i2 = 0; i2 < targetArr.length; i2++) {
+    var id = targetArr[i2]._id || targetArr[i2].id || ('__idx_' + i2);
+    merged.push(targetArr[i2]);
     idMap[id] = merged.length - 1;
   }
-  for (var j = 0; j < sourceArr.length; j++) {
-    var sid = sourceArr[j]._id || sourceArr[j].id;
+  for (var j2 = 0; j2 < sourceArr.length; j2++) {
+    var sid = sourceArr[j2]._id || sourceArr[j2].id;
     if (sid && idMap[sid] !== undefined) {
-      merged[idMap[sid]] = deepMerge(merged[idMap[sid]], sourceArr[j]);
+      merged[idMap[sid]] = deepMerge(merged[idMap[sid]], sourceArr[j2]);
     } else {
-      merged.push(sourceArr[j]);
+      merged.push(sourceArr[j2]);
       if (sid) idMap[sid] = merged.length - 1;
     }
   }

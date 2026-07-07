@@ -1195,6 +1195,72 @@ test('P.13 app.js pushAllToCloud 先调 pullProgress 再并行 pullBudget+pullMi
     'pullProgress 应在第一个 Promise.all 之前单独调用（先触发迁移，再并行拉取）');
 });
 
+test('P.14 sync 云函数 mergeArrayById 对原始类型数组按值去重（不重复添加）', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  var idx = content.indexOf('function mergeArrayById');
+  var nextFn = content.indexOf('function deepMerge', idx);
+  if (nextFn === -1) nextFn = content.length;
+  var section = content.substring(idx, nextFn);
+  // 应有原始类型数组判断逻辑
+  assert.ok(section.indexOf('isPrimitiveArray') > -1 || section.indexOf('typeof targetArr[0]') > -1,
+    'mergeArrayById 应判断原始类型数组并按值去重');
+  assert.ok(section.indexOf('seen') > -1,
+    'mergeArrayById 应使用 seen 对象进行值去重');
+});
+
+test('P.15 sync 云函数 pullProgress/pullBudget/pullMisc 包含自动清理逻辑（trimDocumentIfTooLarge）', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  assert.ok(content.indexOf('trimDocumentIfTooLarge') > -1,
+    '应有 trimDocumentIfTooLarge 函数');
+  assert.ok(content.indexOf('deduplicateArraysInObj') > -1,
+    '应有 deduplicateArraysInObj 函数');
+  // pullProgress 应调用 trimDocumentIfTooLarge
+  var pIdx = content.indexOf('async function pullProgress');
+  var pEnd = content.indexOf('async function pushProgress', pIdx);
+  var pSection = content.substring(pIdx, pEnd);
+  assert.ok(pSection.indexOf('trimDocumentIfTooLarge') > -1,
+    'pullProgress 应调用 trimDocumentIfTooLarge');
+  // pullBudget 应调用 trimDocumentIfTooLarge
+  var bIdx = content.indexOf('async function pullBudget');
+  var bEnd = content.indexOf('async function pushBudget', bIdx);
+  var bSection = content.substring(bIdx, bEnd);
+  assert.ok(bSection.indexOf('trimDocumentIfTooLarge') > -1,
+    'pullBudget 应调用 trimDocumentIfTooLarge');
+  // pullMisc 应调用 trimDocumentIfTooLarge
+  var mIdx = content.indexOf('async function pullMisc');
+  var mEnd = content.indexOf('async function pushMisc', mIdx);
+  var mSection = content.substring(mIdx, mEnd);
+  assert.ok(mSection.indexOf('trimDocumentIfTooLarge') > -1,
+    'pullMisc 应调用 trimDocumentIfTooLarge');
+});
+
+test('P.16 sync 云函数 pushProgress/pushBudget/pushMisc 包含 deduplicateArraysInObj 清理', function () {
+  var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
+  // pushProgress 应调用 deduplicateArraysInObj
+  var pIdx = content.indexOf('async function pushProgress');
+  var pEnd = content.indexOf('async function migrateProgressFromUserData', pIdx);
+  var pSection = content.substring(pIdx, pEnd);
+  assert.ok(pSection.indexOf('deduplicateArraysInObj') > -1,
+    'pushProgress 应调用 deduplicateArraysInObj 清理数组膨胀');
+  // pushBudget 应调用 deduplicateArraysInObj
+  var bIdx = content.indexOf('async function pushBudget');
+  var bEnd = content.indexOf('async function migrateBudgetFromUserData', bIdx);
+  var bSection = content.substring(bIdx, bEnd);
+  assert.ok(bSection.indexOf('deduplicateArraysInObj') > -1,
+    'pushBudget 应调用 deduplicateArraysInObj 清理数组膨胀');
+});
+
+test('P.17 app.js mergeArrayById 对原始类型数组按值去重（与云函数保持一致）', function () {
+  var content = fs.readFileSync('./miniprogram/app.js', 'utf8');
+  var idx = content.indexOf('function mergeArrayById');
+  var nextFn = content.indexOf('function deepMergeObj', idx);
+  var section = content.substring(idx, nextFn);
+  assert.ok(section.indexOf('isPrimitiveArray') > -1 || section.indexOf('typeof targetArr[0]') > -1,
+    'app.js mergeArrayById 应判断原始类型数组并按值去重');
+  assert.ok(section.indexOf('seen') > -1,
+    'app.js mergeArrayById 应使用 seen 对象进行值去重');
+});
+
 // ========== 输出结果 ==========
 console.log('\n========================================');
 console.log('测试结果: ' + passed + ' 通过, ' + failed + ' 失败');
