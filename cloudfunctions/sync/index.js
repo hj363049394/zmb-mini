@@ -81,7 +81,7 @@ function deduplicateArraysInObj(obj) {
 }
 
 // 检测文档大小，如果超过阈值则去重清理并写回
-// 返回清理后的文档（或原始文档如果不需要清理）
+// 返回清理后的文档（或原始文档如果不需要清理）；清理失败或仍超限返回 null（前端用本地数据兜底）
 async function trimDocumentIfTooLarge(collectionName, doc, thresholdBytes) {
   if (!doc) return doc;
   var size = Buffer.byteLength(JSON.stringify(doc), 'utf8');
@@ -103,10 +103,15 @@ async function trimDocumentIfTooLarge(collectionName, doc, thresholdBytes) {
     updateData.updated_at = db.serverDate();
     await db.collection(collectionName).doc(doc._id).update({ data: updateData });
     console.log('[trimDocument] 已写回清理后的文档');
+    // 清理后仍超限（可能是大对象非数组膨胀），返回 null 避免响应超限
+    if (trimmedSize > thresholdBytes) {
+      console.log('[trimDocument] 清理后仍超限，返回 null');
+      return null;
+    }
     return trimmed;
   } catch (e) {
     console.log('[trimDocument] 写回失败:', e.message);
-    return trimmed; // 返回清理后的版本，即使写回失败
+    return null; // 写回失败，返回 null 避免返回大文档
   }
 }
 
@@ -165,8 +170,9 @@ async function pullProgress(openid) {
     }
     if (res.data.length > 0) {
       var doc = res.data[0];
-      // 自动清理：如果文档超限（> 800KB），去重数组并写回
-      doc = await trimDocumentIfTooLarge("progress_data", doc, 800 * 1024);
+      // 自动清理：如果文档超限（> 512KB），去重数组并写回；清理后仍超限返回 null
+      doc = await trimDocumentIfTooLarge("progress_data", doc, 512 * 1024);
+      if (!doc) return { code: 0, data: null };
       return {
         code: 0,
         data: {
@@ -197,6 +203,21 @@ async function pushProgress(openid, data) {
       // 清理可能的数组膨胀（修复历史 mergeArrayById bug）
       mergedGlobal = deduplicateArraysInObj(mergedGlobal);
       mergedTypeData = deduplicateArraysInObj(mergedTypeData);
+      // 二次检测：合并去重后仍超 512KB，强制只保留标量字段（避免写入大文档）
+      var mergedSize = Buffer.byteLength(JSON.stringify({ globalData: mergedGlobal, typeData: mergedTypeData }), 'utf8');
+      if (mergedSize > 512 * 1024) {
+        console.log('[pushProgress] 合并后仍超限(' + Math.round(mergedSize / 1024) + 'KB)，只更新标量字段');
+        var scalarOnly = {};
+        for (var sg in mergedGlobal) {
+          if (typeof mergedGlobal[sg] !== 'object' || mergedGlobal[sg] === null) {
+            scalarOnly[sg] = mergedGlobal[sg];
+          }
+        }
+        await db.collection("progress_data").doc(existingDoc._id).update({
+          data: { globalData: scalarOnly, updated_at: db.serverDate() }
+        });
+        return { code: 0, msg: "进度数据同步成功（已裁剪大字段）" };
+      }
       await db.collection("progress_data").doc(existingDoc._id).update({
         data: {
           globalData: mergedGlobal,
@@ -318,8 +339,9 @@ async function pullBudget(openid) {
     var res = await db.collection("budget_data").where({ _openid: openid }).limit(1).get();
     if (res.data.length > 0) {
       var doc = res.data[0];
-      // 自动清理：如果文档超限（> 800KB），去重数组并写回
-      doc = await trimDocumentIfTooLarge("budget_data", doc, 800 * 1024);
+      // 自动清理：如果文档超限（> 512KB），去重数组并写回；清理后仍超限返回 null
+      doc = await trimDocumentIfTooLarge("budget_data", doc, 512 * 1024);
+      if (!doc) return { code: 0, data: null };
       return { code: 0, data: { typeData: doc.typeData || {} } };
     }
     return { code: 0, data: null };
@@ -341,6 +363,12 @@ async function pushBudget(openid, data) {
       var mergedTypeData = deepMerge(existingDoc.typeData || {}, incomingTypeData);
       // 清理可能的数组膨胀（修复历史 mergeArrayById bug）
       mergedTypeData = deduplicateArraysInObj(mergedTypeData);
+      // 二次检测：合并去重后仍超 512KB，跳过本次写入（避免写入大文档）
+      var mergedSize = Buffer.byteLength(JSON.stringify({ typeData: mergedTypeData }), 'utf8');
+      if (mergedSize > 512 * 1024) {
+        console.log('[pushBudget] 合并后仍超限(' + Math.round(mergedSize / 1024) + 'KB)，跳过本次写入');
+        return { code: 0, msg: "预算数据已跳过（超限保护）" };
+      }
       await db.collection("budget_data").doc(existingDoc._id).update({
         data: { typeData: mergedTypeData, updated_at: db.serverDate() }
       });
@@ -435,8 +463,9 @@ async function pullMisc(openid) {
     var res = await db.collection("misc_data").where({ _openid: openid }).limit(1).get();
     if (res.data.length > 0) {
       var doc = res.data[0];
-      // 自动清理：如果文档超限（> 800KB），去重数组并写回
-      doc = await trimDocumentIfTooLarge("misc_data", doc, 800 * 1024);
+      // 自动清理：如果文档超限（> 512KB），去重数组并写回；清理后仍超限返回 null
+      doc = await trimDocumentIfTooLarge("misc_data", doc, 512 * 1024);
+      if (!doc) return { code: 0, data: null };
       return {
         code: 0,
         data: {
@@ -467,6 +496,12 @@ async function pushMisc(openid, data) {
       // 清理可能的数组膨胀（修复历史 mergeArrayById bug）
       mergedTodo = deduplicateArraysInObj(mergedTodo);
       mergedFamily = deduplicateArraysInObj(mergedFamily);
+      // 二次检测：合并去重后仍超 512KB，跳过本次写入（避免写入大文档）
+      var mergedSize = Buffer.byteLength(JSON.stringify({ todoCheckStatus: mergedTodo, almanacFamilyMembers: mergedFamily }), 'utf8');
+      if (mergedSize > 512 * 1024) {
+        console.log('[pushMisc] 合并后仍超限(' + Math.round(mergedSize / 1024) + 'KB)，跳过本次写入');
+        return { code: 0, msg: "杂项数据已跳过（超限保护）" };
+      }
       await db.collection("misc_data").doc(existingDoc._id).update({
         data: {
           todoCheckStatus: mergedTodo,

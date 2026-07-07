@@ -789,7 +789,7 @@ test('N.4 progress_data 集合：pushProgress 新建分支写 _openid', function
   var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
   var pushIdx = content.indexOf('async function pushProgress');
   assert.ok(pushIdx > -1, '应包含 pushProgress 函数');
-  var pushSection = content.substring(pushIdx, pushIdx + 1500);
+  var pushSection = content.substring(pushIdx, pushIdx + 2500);
   assert.ok(pushSection.indexOf('progress_data') > -1, '应操作 progress_data 集合');
   var addIdx = pushSection.indexOf('db.collection("progress_data").add');
   assert.ok(addIdx > -1, 'pushProgress 应有新建分支');
@@ -815,7 +815,7 @@ test('N.6 misc_data 集合：pushMisc 新建分支写 _openid', function () {
   var content = fs.readFileSync('./cloudfunctions/sync/index.js', 'utf8');
   var pushIdx = content.indexOf('async function pushMisc');
   assert.ok(pushIdx > -1, '应包含 pushMisc 函数');
-  var pushSection = content.substring(pushIdx, pushIdx + 1500);
+  var pushSection = content.substring(pushIdx, pushIdx + 2500);
   assert.ok(pushSection.indexOf('misc_data') > -1, '应操作 misc_data 集合');
   var addIdx = pushSection.indexOf('db.collection("misc_data").add');
   assert.ok(addIdx > -1, 'pushMisc 应有新建分支');
