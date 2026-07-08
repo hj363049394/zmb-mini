@@ -68,56 +68,180 @@
   border-radius: 10px;
 }
 
-/* === 已完成待办折叠区 === */
-.done-block {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 0.5px dashed #E7E1D8;
+/* === 状态 tab：待办 / 已完成（双卡片式，陶土橙+苔绿双色锚定） === */
+.status-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px 0;
+  background: #F9F7F4;
 }
 
-.done-block-header {
+.status-tab {
+  flex: 1;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 2px;
-}
-
-.done-block-icon {
-  font-size: 11px;
-  color: #16A34A;
-  width: 14px;
-  height: 14px;
-  line-height: 14px;
-  text-align: center;
-  border-radius: 50%;
-  background: #DCFCE7;
-}
-
-.done-block-text {
-  font-size: 12px;
-  font-weight: 700;
-  color: #166534;
-}
-
-.done-block-count {
-  font-size: 10px;
+  justify-content: center;
+  gap: 5px;
+  padding: 9px 0;
+  border-radius: 12px;
+  font-size: 13px;
   font-weight: 600;
-  color: #166534;
-  background: #DCFCE7;
-  padding: 0 6px;
-  border-radius: 8px;
+  color: #78716C;
+  background: #FFFDF9;
+  border: 0.5px solid #E7E1D8;
+  transition: all 0.25s ease;
+}
+
+.status-tab:active {
+  transform: scale(0.97);
+}
+
+.status-tab-icon {
+  font-size: 13px;
+}
+
+.status-tab-count {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: #F2EEE8;
+  color: #78716C;
   min-width: 16px;
   text-align: center;
 }
 
-.done-block-today {
-  margin-left: auto;
-  font-size: 10px;
+/* 待办选中：陶土橙（全局主色） */
+.status-tab.pending.active {
+  background: #C2410C;
+  color: #fff;
+  border-color: #C2410C;
+}
+
+.status-tab.pending.active .status-tab-count {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+/* 已完成选中：苔绿（与 todo-check.done 一致） */
+.status-tab.done.active {
+  background: #4D7C0F;
+  color: #fff;
+  border-color: #4D7C0F;
+}
+
+.status-tab.done.active .status-tab-count {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+/* === 已完成 tab：按完成时间倒序平铺视图 === */
+.done-flat-view {
+  padding-top: 4px;
+}
+
+.done-flat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 20px 8px;
+}
+
+.done-flat-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #44403C;
+}
+
+.done-flat-today {
+  font-size: 11px;
   font-weight: 700;
   color: #C2410C;
   background: #FED7AA;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+/* 今日 / 更早 分隔条 */
+.done-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px 6px;
+}
+
+.done-divider::before,
+.done-divider::after {
+  content: '';
+  flex: 1;
+  height: 0.5px;
+  background: #E7E1D8;
+}
+
+.done-divider-text {
+  font-size: 11px;
+  font-weight: 600;
+  color: #A8A29E;
+}
+
+/* 已完成平铺项 */
+.done-flat-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  background: #FFFDF9;
+  border-bottom: 0.5px solid #F2EEE8;
+}
+
+.done-flat-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.done-flat-title-text {
+  font-size: 13px;
+  color: #A8A29E;
+  text-decoration: line-through;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.done-flat-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.done-flat-source {
+  font-size: 10px;
+  color: #78716C;
+  background: #F2EEE8;
   padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.done-flat-time {
+  font-size: 10px;
+  color: #A8A29E;
+}
+
+.done-flat-item .restore-btn {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: #2563EB;
+  background: #EFF6FF;
+  padding: 4px 10px;
   border-radius: 8px;
+}
+
+.done-flat-item .restore-btn:active {
+  background: #DBEAFE;
 }
 
 /* 来源子阶段标签（目标分组下，标注待办的来源） */

@@ -1,8 +1,24 @@
 <view class="page">
-  <!-- 统计摘要（V1.10：移除完成率，待办无进度语义） -->
+  <!-- 统计摘要（全局，tab 切换不变） -->
   <view class="summary">
     <text class="summary-text">共 {{totalCount}} 项 · 已完成 {{doneCount}} 项</text>
     <view class="summary-today" wx:if="{{todayDoneCount > 0}}">🎉 今日+{{todayDoneCount}}</view>
+  </view>
+
+  <!-- 状态 tab：待办 / 已完成 -->
+  <view class="status-tabs">
+    <view class="status-tab pending {{activeStatusTab === 'pending' ? 'active' : ''}}"
+          data-tab="pending" bindtap="switchStatusTab">
+      <text class="status-tab-icon">📋</text>
+      <text class="status-tab-text">待办</text>
+      <text class="status-tab-count">{{pendingCount}}</text>
+    </view>
+    <view class="status-tab done {{activeStatusTab === 'done' ? 'active' : ''}}"
+          data-tab="done" bindtap="switchStatusTab">
+      <text class="status-tab-icon">✓</text>
+      <text class="status-tab-text">已完成</text>
+      <text class="status-tab-count">{{doneCount}}</text>
+    </view>
   </view>
 
   <!-- 阶段筛选 tabs -->
@@ -14,8 +30,8 @@
     </view>
   </scroll-view>
 
-  <!-- ========== 🛒 下一步准备：全量展示所有阶段所有子阶段的 next_prepare ========== -->
-  <view class="todo-list" wx:if="{{stageGroups.length > 0}}">
+  <!-- ========== 🛒 下一步准备：全量展示所有阶段所有子阶段的 next_prepare（仅待办 tab） ========== -->
+  <view class="todo-list" wx:if="{{activeStatusTab === 'pending' && stageGroups.length > 0}}">
     <view class="section-zone-title">🛒 下一步准备</view>
     <view class="stage-group" wx:for="{{stageGroups}}" wx:for-item="group" wx:key="key">
       <!-- 阶段头（可点击折叠） -->
@@ -66,43 +82,13 @@
                     data-stage-id="{{item.stage_id}}" data-sub-id="{{item.sub_stage_id}}">›</text>
             </view>
           </view>
-
-          <!-- 已完成待办区（默认折叠，支持恢复待办） -->
-          <view class="done-block" wx:if="{{sg.doneTodos.length > 0}}">
-            <view class="done-block-header" data-key="{{sg.subId}}_done" bindtap="toggleSection">
-              <text class="section-toggle {{collapsedSections[sg.subId + '_done'] ? '' : 'expanded'}}">›</text>
-              <text class="done-block-icon">✓</text>
-              <text class="done-block-text">已完成</text>
-              <text class="done-block-count">{{sg.doneTodos.length}}</text>
-              <view class="done-block-today" wx:if="{{sg.doneTodayCount > 0}}">今日+{{sg.doneTodayCount}}</view>
-            </view>
-            <view class="section-block-content" wx:if="{{!collapsedSections[sg.subId + '_done']}}">
-              <view class="todo-item done" wx:for="{{sg.doneTodos}}" wx:for-item="item" wx:key="id"
-                    data-id="{{item.id}}" bindlongpress="onLongPress">
-                <view class="todo-check done" catchtap="toggleDone"
-                      data-id="{{item.id}}" data-status="{{item.status}}"><text>✓</text></view>
-                <view class="todo-main">
-                  <view class="todo-title-row">
-                    <text class="todo-title done">{{item.title}}</text>
-                  </view>
-                  <view class="todo-meta">
-                    <view class="todo-tags">
-                      <view class="todo-tag cat-next_prepare">准备</view>
-                      <view class="restore-btn" catchtap="toggleDone"
-                            data-id="{{item.id}}" data-status="{{item.status}}">恢复待办</view>
-                    </view>
-                  </view>
-                </view>
-              </view>
-            </view>
-          </view>
         </view>
       </view>
     </view>
   </view>
 
-  <!-- ========== 📝 我的待办：custom 按阶段归类（不按子阶段归类） ========== -->
-  <view class="todo-list" wx:if="{{myTodoGroups.length > 0}}">
+  <!-- ========== 📝 我的待办：custom 按阶段归类（仅待办 tab） ========== -->
+  <view class="todo-list" wx:if="{{activeStatusTab === 'pending' && myTodoGroups.length > 0}}">
     <view class="section-zone-title">📝 我的待办</view>
     <view class="stage-group" wx:for="{{myTodoGroups}}" wx:for-item="group" wx:key="key">
       <!-- 阶段头（可点击折叠） -->
@@ -144,50 +130,71 @@
               </view>
             </view>
           </view>
-
-          <!-- 已完成待办区（默认折叠，支持恢复待办） -->
-          <view class="done-block" wx:if="{{group.doneTodos.length > 0}}">
-            <view class="done-block-header" data-key="{{group.stage_id}}_mydone" bindtap="toggleSection">
-              <text class="section-toggle {{collapsedSections[group.stage_id + '_mydone'] ? '' : 'expanded'}}">›</text>
-              <text class="done-block-icon">✓</text>
-              <text class="done-block-text">已完成</text>
-              <text class="done-block-count">{{group.doneTodos.length}}</text>
-              <view class="done-block-today" wx:if="{{group.todayDoneCount > 0}}">今日+{{group.todayDoneCount}}</view>
-            </view>
-            <view class="section-block-content" wx:if="{{!collapsedSections[group.stage_id + '_mydone']}}">
-              <view class="todo-item done" wx:for="{{group.doneTodos}}" wx:for-item="item" wx:key="id"
-                    data-id="{{item.id}}" bindlongpress="onLongPress">
-                <view class="todo-check done" catchtap="toggleDone"
-                      data-id="{{item.id}}" data-status="{{item.status}}"><text>✓</text></view>
-                <view class="todo-main">
-                  <view class="todo-title-row">
-                    <text class="todo-title done">{{item.title}}</text>
-                  </view>
-                  <view class="todo-meta">
-                    <view class="todo-tags">
-                      <view class="todo-tag type-custom">自定义</view>
-                      <view class="restore-btn" catchtap="toggleDone"
-                            data-id="{{item.id}}" data-status="{{item.status}}">恢复待办</view>
-                    </view>
-                  </view>
-                </view>
-              </view>
-            </view>
-          </view>
         </view>
       </view>
     </view>
   </view>
 
-  <!-- 空状态 -->
-  <view class="empty" wx:if="{{stageGroups.length === 0 && myTodoGroups.length === 0}}">
+  <!-- ========== 已完成 tab：按完成时间倒序平铺 ========== -->
+  <view class="todo-list done-flat-view" wx:if="{{activeStatusTab === 'done'}}">
+    <view class="done-flat-header" wx:if="{{doneCount > 0}}">
+      <text class="done-flat-title">已完成 {{doneCount}} 项</text>
+      <view class="done-flat-today" wx:if="{{todayDoneCount > 0}}">🎉 今日+{{todayDoneCount}}</view>
+    </view>
+
+    <!-- 今日完成 -->
+    <block wx:if="{{doneTodayList.length > 0}}">
+      <view class="done-divider"><text class="done-divider-text">今日</text></view>
+      <view class="done-flat-item" wx:for="{{doneTodayList}}" wx:for-item="item" wx:key="id"
+            data-id="{{item.id}}" data-status="{{item.status}}">
+        <view class="todo-check done"><text>✓</text></view>
+        <view class="done-flat-main">
+          <text class="done-flat-title-text">{{item.title}}</text>
+          <view class="done-flat-meta">
+            <text class="done-flat-source">{{item.sourceText}}</text>
+            <text class="done-flat-time">{{item.completedText}}</text>
+          </view>
+        </view>
+        <view class="restore-btn" catchtap="toggleDone"
+              data-id="{{item.id}}" data-status="{{item.status}}">恢复待办</view>
+      </view>
+    </block>
+
+    <!-- 更早完成 -->
+    <block wx:if="{{doneEarlierList.length > 0}}">
+      <view class="done-divider"><text class="done-divider-text">更早</text></view>
+      <view class="done-flat-item" wx:for="{{doneEarlierList}}" wx:for-item="item" wx:key="id"
+            data-id="{{item.id}}" data-status="{{item.status}}">
+        <view class="todo-check done"><text>✓</text></view>
+        <view class="done-flat-main">
+          <text class="done-flat-title-text">{{item.title}}</text>
+          <view class="done-flat-meta">
+            <text class="done-flat-source">{{item.sourceText}}</text>
+            <text class="done-flat-time">{{item.completedText}}</text>
+          </view>
+        </view>
+        <view class="restore-btn" catchtap="toggleDone"
+              data-id="{{item.id}}" data-status="{{item.status}}">恢复待办</view>
+      </view>
+    </block>
+
+    <!-- 已完成 tab 空状态 -->
+    <view class="empty" wx:if="{{doneCount === 0}}">
+      <text class="empty-icon">✓</text>
+      <text class="empty-text">暂无已完成项</text>
+      <text class="empty-hint">去待办完成一项试试</text>
+    </view>
+  </view>
+
+  <!-- 待办 tab 空状态 -->
+  <view class="empty" wx:if="{{activeStatusTab === 'pending' && stageGroups.length === 0 && myTodoGroups.length === 0}}">
     <text class="empty-icon">📝</text>
     <text class="empty-text">{{currentFilter === 'all' ? '还没有待办事项' : '该阶段暂无待办'}}</text>
     <text class="empty-hint">点击右下角按钮添加待办</text>
   </view>
 
-  <!-- 添加按钮 -->
-  <view class="fab" bindtap="openAddForm">
+  <!-- 添加按钮（仅待办 tab 显示） -->
+  <view class="fab" wx:if="{{activeStatusTab === 'pending'}}" bindtap="openAddForm">
     <text class="fab-icon">+</text>
   </view>
 
