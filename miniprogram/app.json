@@ -79,8 +79,8 @@
       {
         "pagePath": "pages/inspiration/index",
         "text": "灵感",
-        "iconPath": "images/tabbar/inspiration.svg",
-        "selectedIconPath": "images/tabbar/inspiration-active.svg"
+        "iconPath": "images/icons/examples.png",
+        "selectedIconPath": "images/icons/examples-active.png"
       },
       {
         "pagePath": "pages/checklist/checklist",
