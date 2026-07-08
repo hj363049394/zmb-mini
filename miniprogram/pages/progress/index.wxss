@@ -224,10 +224,7 @@
   align-items: baseline;
   justify-content: space-between;
   padding: 10px 18px 6px;
-  position: sticky;
-  top: 0;
-  background: linear-gradient(180deg, #F9F7F4 80%, rgba(249,247,244,0));
-  z-index: 5;
+  background: #F9F7F4;
 }
 
 .section-title {
