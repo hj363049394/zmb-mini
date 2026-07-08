@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>待办页重构 · 采购内嵌方案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F1E7;
+    --paper-2:#EFE8DA;
+    --ink:#1C1813;
+    --ink-soft:#3D352A;
+    --muted:#857968;
+    --line:#D9CFBC;
+    --amber:#C2660A;
+    --amber-soft:#FBE8CC;
+    /* 准备类型色彩系统 —— 与节点详情图例一致 */
+    --mat-bg:#E3F0E1; --mat-fg:#3A6B36; --mat-line:#B8D4B3;
+    --call-bg:#FCE8D0; --call-fg:#A8430A; --call-line:#F1C294;
+    --hand-bg:#DDE8F5; --hand-fg:#1F4E8C; --hand-line:#A8C2E5;
+    --conf-bg:#EFE3F2; --conf-fg:#6B3483; --conf-line:#D0B8DA;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Noto Sans SC',sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(194,102,10,.04) 0, transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(58,107,54,.05) 0, transparent 45%);
+    position:relative;
+  }
+  /* 纸张噪点 */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.35;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .11 0 0 0 0 .09 0 0 0 0 .07 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .stage{
+    max-width:1180px;margin:0 auto;padding:48px 28px 80px;
+    position:relative;z-index:2;
+  }
+
+  /* ===== 顶部标题区 ===== */
+  .head{
+    display:flex;align-items:flex-end;justify-content:space-between;
+    gap:32px;flex-wrap:wrap;margin-bottom:8px;
+    border-bottom:2px solid var(--ink);padding-bottom:22px;
+  }
+  .head-l{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+  .head-num{
+    font-family:'DM Mono',monospace;font-size:13px;color:var(--amber);
+    letter-spacing:.15em;
+  }
+  .head h1{
+    font-family:'Noto Serif SC',serif;font-weight:900;
+    font-size:clamp(28px,3.6vw,44px);line-height:1;margin:0;
+    letter-spacing:-.01em;
+  }
+  .head h1 em{font-style:normal;color:var(--amber);position:relative}
+  .head h1 em::after{
+    content:"";position:absolute;left:0;right:0;bottom:-4px;height:6px;
+    background:var(--amber-soft);z-index:-1;
+  }
+  .head-sub{
+    font-size:14px;color:var(--muted);max-width:420px;line-height:1.7;
+    font-weight:300;
+  }
+  .head-sub b{color:var(--ink-soft);font-weight:500}
+
+  /* ===== 对比说明带 ===== */
+  .verdict{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+    background:var(--line);border:1px solid var(--line);
+    margin:28px 0 44px;border-radius:2px;overflow:hidden;
+  }
+  .verdict div{
+    background:var(--paper);padding:18px 18px;
+  }
+  .verdict dt{
+    font-family:'DM Mono',monospace;font-size:10.5px;color:var(--muted);
+    letter-spacing:.12em;margin-bottom:6px;text-transform:uppercase;
+  }
+  .verdict dd{margin:0;font-size:13.5px;color:var(--ink-soft);line-height:1.5}
+  .verdict .ok{color:var(--mat-fg)}
+  .verdict .ok::before{content:"✓ ";font-weight:700}
+
+  /* ===== 双栏：旧 vs 新 ===== */
+  .duo{
+    display:grid;grid-template-columns:1fr 1.35fr;gap:40px;align-items:start;
+  }
+  @media(max-width:880px){.duo{grid-template-columns:1fr}}
+
+  .col-label{
+    display:flex;align-items:center;gap:10px;margin-bottom:18px;
+  }
+  .col-label .tag{
+    font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;
+    padding:4px 9px;border-radius:2px;font-weight:500;
+  }
+  .tag-old{background:#2A2118;color:#E8DBC4}
+  .tag-new{background:var(--amber);color:#fff}
+  .col-label h2{
+    font-family:'Noto Serif SC',serif;font-weight:700;font-size:19px;
+    margin:0;color:var(--ink);
+  }
+  .col-label .why{font-size:12.5px;color:var(--muted);margin-left:auto}
+
+  /* ===== 手机壳 ===== */
+  .phone{
+    background:#fff;border-radius:30px;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.6) inset,
+      0 30px 60px -22px rgba(28,24,19,.32),
+      0 8px 20px -8px rgba(28,24,19,.18);
+    border:1px solid var(--line);
+    overflow:hidden;position:relative;
+  }
+  .phone-bar{
+    height:38px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 22px;font-size:12px;color:var(--muted);
+    background:linear-gradient(180deg,#FAF6EC,#F2EBDA);
+    border-bottom:1px solid var(--line);
+    font-family:'DM Mono',monospace;letter-spacing:.05em;
+  }
+  .phone-bar .dots{display:flex;gap:5px}
+  .phone-bar .dots i{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}
+  .phone-body{padding:18px 16px 28px;max-height:720px;overflow-y:auto}
+  .phone-body::-webkit-scrollbar{width:0}
+
+  /* ===== 待办页通用 ===== */
+  .pgtitle{
+    font-family:'Noto Serif SC',serif;font-weight:700;font-size:22px;
+    margin:0 2px 14px;display:flex;align-items:baseline;gap:8px;
+  }
+  .pgtitle small{font-size:11.5px;color:var(--muted);font-weight:400;font-family:'Noto Sans SC'}
+  .stat-row{
+    display:flex;gap:8px;margin:0 2px 18px;
+  }
+  .stat-pill{
+    flex:1;background:var(--paper);border:1px solid var(--line);
+    border-radius:6px;padding:9px 11px;
+  }
+  .stat-pill b{font-family:'Noto Serif SC';font-size:18px;color:var(--ink);font-weight:700}
+  .stat-pill span{font-size:10.5px;color:var(--muted);display:block;margin-top:1px;letter-spacing:.03em}
+
+  /* 子阶段分组 */
+  .subgrp{
+    border:1px solid var(--line);border-radius:10px;
+    margin-bottom:12px;overflow:hidden;background:#fff;
+  }
+  .subgrp-head{
+    display:flex;align-items:center;gap:9px;padding:12px 13px;
+    background:linear-gradient(180deg,#FCF9F1,#F7F1E4);
+    border-bottom:1px solid var(--line);cursor:pointer;
+  }
+  .subgrp-ico{
+    width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+    font-size:15px;background:#fff;border:1px solid var(--line);flex-shrink:0;
+  }
+  .subgrp-titles{flex:1;min-width:0}
+  .subgrp-titles b{font-size:14px;font-weight:700;color:var(--ink);display:block;line-height:1.2}
+  .subgrp-titles small{font-size:10.5px;color:var(--muted);font-weight:400}
+  .subgrp-meta{font-size:10.5px;color:var(--muted);font-family:'DM Mono'}
+  .subgrp-meta b{color:var(--amber);font-weight:500}
+  .subgrp-status{
+    font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500;letter-spacing:.03em;
+  }
+  .st-pending{background:#F5EEE0;color:#8A7A60}
+  .st-prog{background:var(--amber-soft);color:var(--amber)}
+  .st-done{background:#E3F0E1;color:var(--mat-fg)}
+
+  /* 准备项 */
+  .prep-list{padding:6px 8px 10px}
+  .prep-item{
+    display:flex;align-items:flex-start;gap:10px;padding:11px 10px;
+    border-radius:8px;transition:background .15s,opacity .25s,transform .25s;
+  }
+  .prep-item:hover{background:var(--paper)}
+  .prep-check{
+    width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line);
+    flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;transition:all .15s;background:#fff;
+  }
+  .prep-item.done .prep-check{background:var(--mat-fg);border-color:var(--mat-fg)}
+  .prep-item.done .prep-check::after{content:"✓";color:#fff;font-size:12px;font-weight:700}
+  .prep-body{flex:1;min-width:0}
+  .prep-text{font-size:13.5px;color:var(--ink);line-height:1.45;font-weight:500}
+  .prep-item.done .prep-text{color:var(--muted);text-decoration:line-through;text-decoration-color:#C4B89F}
+  .prep-tags{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap;align-items:center}
+  .prep-src{font-size:10px;color:var(--muted);font-family:'DM Mono'}
+
+  /* 类型标签 —— 与节点详情图例一致 */
+  .chip{
+    font-size:10px;padding:2px 7px;border-radius:20px;font-weight:600;
+    letter-spacing:.02em;display:inline-flex;align-items:center;gap:3px;
+    border:1px solid;line-height:1.4;
+  }
+  .chip-mat{background:var(--mat-bg);color:var(--mat-fg);border-color:var(--mat-line)}
+  .chip-call{background:var(--call-bg);color:var(--call-fg);border-color:var(--call-line)}
+  .chip-hand{background:var(--hand-bg);color:var(--hand-fg);border-color:var(--hand-line)}
+  .chip-conf{background:var(--conf-bg);color:var(--conf-fg);border-color:var(--conf-line)}
+  .chip-oth{background:#F0EBE0;color:var(--muted);border-color:var(--line)}
+
+  /* ====== 新方案：过滤条 ====== */
+  .filterbar{
+    display:flex;align-items:center;gap:8px;margin:0 2px 14px;
+    padding:10px 11px;background:#fff;border:1px solid var(--line);border-radius:8px;
+  }
+  .filterbar-label{font-size:11.5px;color:var(--muted);font-weight:500;flex-shrink:0}
+  .filter-toggle{
+    display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+    padding:5px 11px 5px 7px;border-radius:20px;font-size:12px;font-weight:600;
+    border:1.5px solid var(--mat-line);background:var(--mat-bg);color:var(--mat-fg);
+    transition:all .2s;user-select:none;
+  }
+  .filter-toggle .sw{
+    width:14px;height:14px;border-radius:50%;background:var(--mat-fg);
+    display:flex;align-items:center;justify-content:center;transition:transform .2s;
+  }
+  .filter-toggle .sw::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--mat-bg)}
+  .filter-toggle.on{background:var(--mat-fg);color:#fff;border-color:var(--mat-fg)}
+  .filter-toggle.on .sw{background:#fff}
+  .filter-toggle.on .sw::after{background:var(--mat-fg)}
+  .filter-hint{font-size:10.5px;color:var(--muted);margin-left:auto;font-family:'DM Mono'}
+  .filter-hint b{color:var(--mat-fg);font-weight:500}
+
+  /* 过滤激活态：非material项淡出 */
+  .prep-item.filtered-out{
+    opacity:0;height:0;padding:0;margin:0;overflow:hidden;pointer-events:none;
+  }
+  .subgrp.filtered-empty{
+    opacity:.32;
+  }
+  .subgrp.filtered-empty .subgrp-head{filter:saturate(.3)}
+
+  /* ====== 旧方案：独立采购分区 ====== */
+  .old-purchase-zone{
+    border:1.5px solid var(--mat-line);border-radius:10px;
+    margin-bottom:14px;overflow:hidden;background:linear-gradient(180deg,#F4FAF2,#EDF5EB);
+  }
+  .old-purchase-head{
+    display:flex;align-items:center;gap:9px;padding:13px;
+    border-bottom:1px solid var(--mat-line);
+  }
+  .old-purchase-head .ico{font-size:18px}
+  .old-purchase-head b{font-size:14.5px;font-weight:700;color:var(--mat-fg)}
+  .old-purchase-head .sum{margin-left:auto;font-size:11px;color:var(--mat-fg);font-family:'DM Mono'}
+  .old-mark{
+    position:absolute;top:14px;right:14px;
+    font-family:'DM Mono';font-size:10px;color:#A8430A;
+    background:#FCE8D0;border:1px solid var(--call-line);padding:3px 8px;border-radius:3px;
+    letter-spacing:.05em;transform:rotate(3deg);z-index:5;
+  }
+  .old-purchase-item{
+    display:flex;align-items:center;gap:10px;padding:10px 13px;
+    border-bottom:1px dashed var(--mat-line);font-size:13px;
+  }
+  .old-purchase-item:last-child{border-bottom:none}
+  .old-purchase-item .sub{font-size:10px;color:var(--muted);margin-left:auto;font-family:'DM Mono'}
+
+  /* ====== 进度页对比卡 ====== */
+  .progress-mini{
+    margin-top:28px;border-top:1px dashed var(--line);padding-top:24px;
+  }
+  .progress-mini h3{
+    font-family:'Noto Serif SC';font-size:16px;margin:0 0 14px;font-weight:700;
+    display:flex;align-items:center;gap:10px;
+  }
+  .progress-mini h3 .num{font-family:'DM Mono';font-size:11px;color:var(--amber);font-weight:400}
+  .prog-duo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:560px){.prog-duo{grid-template-columns:1fr}}
+  .prog-card{
+    background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;
+  }
+  .prog-card.old{border-color:var(--call-line)}
+  .prog-card .lbl{font-size:10.5px;color:var(--muted);font-family:'DM Mono';letter-spacing:.08em;margin-bottom:8px}
+  .prog-card .lbl.bad{color:var(--call-fg)}
+  .prog-card .lbl.good{color:var(--mat-fg)}
+  .prog-row{font-size:12.5px;padding:6px 0;border-bottom:1px solid var(--paper-2);color:var(--ink-soft)}
+  .prog-row:last-child{border-bottom:none}
+  .prog-row .e{color:var(--amber)}
+  .prog-row.cut{color:var(--call-fg);text-decoration:line-through;text-decoration-color:#F1C294}
+  .prog-row.add{color:var(--mat-fg);font-weight:600}
+  .prog-row.add::before{content:"+ "}
+
+  /* ===== 底部图例/说明 ===== */
+  .legend{
+    margin-top:48px;padding:24px;border:1px solid var(--line);border-radius:8px;
+    background:repeating-linear-gradient(45deg,#FAF6EC,#FAF6EC 12px,#F4EEDF 12px,#F4EEDF 24px);
+  }
+  .legend h4{
+    font-family:'Noto Serif SC';font-size:15px;margin:0 0 14px;font-weight:700;
+  }
+  .legend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .legend-item{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--ink-soft)}
+  .legend-item code{font-family:'DM Mono';font-size:10.5px;color:var(--muted);margin-left:auto}
+
+  .footnote{
+    margin-top:32px;font-size:11.5px;color:var(--muted);line-height:1.7;
+    border-top:1px solid var(--line);padding-top:18px;
+    font-family:'Noto Sans SC';font-weight:300;
+  }
+  .footnote b{color:var(--ink-soft);font-weight:500}
+
+  /* 入场动画 */
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .subgrp{animation:rise .5s ease both}
+  .subgrp:nth-child(2){animation-delay:.08s}
+  .subgrp:nth-child(3){animation-delay:.16s}
+  .subgrp:nth-child(4){animation-delay:.24s}
+  .subgrp:nth-child(5){animation-delay:.32s}
+  .old-purchase-zone{animation:rise .5s ease both;animation-delay:.05s}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- ===== 顶部 ===== -->
+  <header class="head">
+    <div class="head-l">
+      <span class="head-num">REV / 04 · 采购归属重构</span>
+      <h1>采购<em>不该</em>是孤岛</h1>
+    </div>
+    <p class="head-sub">
+      当前"待办页内置独立采购清单分区"（方案A）在解决采购藏太深的同时，引入了
+      <b>割裂感、一致性破坏、操作路径增加</b>三个新问题。本方案回归"按子阶段统一分组"，
+      采购项以彩色标签内嵌，顶部提供"只看采购"快速过滤。
+    </p>
+  </header>
+
+  <!-- ===== 验收带 ===== -->
+  <dl class="verdict">
+    <div><dt>质疑① 进度页空间</dt><dd class="ok">成立 · 移除采购入口卡片</dd></div>
+    <div><dt>质疑② 模块割裂</dt><dd class="ok">成立 · 采购回归待办内部</dd></div>
+    <div><dt>质疑③ 操作路径</dt><dd class="ok">成立 · 单分组内一次处理</dd></div>
+    <div><dt>质疑④ 一致性</dt><dd class="ok">成立 · 与节点详情同维度</dd></div>
+  </dl>
+
+  <!-- ===== 双栏对比 ===== -->
+  <div class="duo">
+
+    <!-- ===== 旧方案 ===== -->
+    <section>
+      <div class="col-label">
+        <span class="tag tag-old">BEFORE</span>
+        <h2>独立采购分区</h2>
+        <span class="why">方案A · 当前线上</span>
+      </div>
+
+      <div class="phone">
+        <div class="phone-bar">
+          <span>9:41</span>
+          <span>待办</span>
+          <span class="dots"><i></i><i></i><i></i></span>
+        </div>
+        <div class="phone-body" style="position:relative">
+          <div class="old-mark">割裂 ✕</div>
+
+          <h3 class="pgtitle">待办 <small>采购被单独拎出</small></h3>
+          <div class="stat-row">
+            <div class="stat-pill"><b>12</b><span>待办</span></div>
+            <div class="stat-pill"><b>8</b><span>采购</b></div>
+            <div class="stat-pill"><b>3</b><span>今日完成</span></div>
+          </div>
+
+          <!-- 独立采购分区 -->
+          <div class="old-purchase-zone">
+            <div class="old-purchase-head">
+              <span class="ico">🛒</span>
+              <b>采购清单</b>
+              <span class="sum">共8项·已购2</span>
+            </div>
+            <div class="old-purchase-item">PVC线管 <span class="sub">水电</span></div>
+            <div class="old-purchase-item">4平方铜线 <span class="sub">水电</span></div>
+            <div class="old-purchase-item">PPR水管 <span class="sub">水电</span></div>
+            <div class="old-purchase-item">... 还有5项 <span class="sub">瓦工/木工</span></div>
+          </div>
+
+          <!-- 下一步准备分区 -->
+          <div class="subgrp">
+            <div class="subgrp-head">
+              <div class="subgrp-ico">💧</div>
+              <div class="subgrp-titles">
+                <b>为 水电 做准备</b>
+                <small>来自 拆改</small>
+              </div>
+              <span class="subgrp-status st-prog">进行中</span>
+            </div>
+            <div class="prep-list">
+              <div class="prep-item">
+                <div class="prep-check"></div>
+                <div class="prep-body">
+                  <div class="prep-text">约水电工现场交底</div>
+                  <div class="prep-tags"><span class="chip chip-call">📞 约人</span><span class="prep-src">拆改→水电</span></div>
+                </div>
+              </div>
+              <div class="prep-item">
+                <div class="prep-check"></div>
+                <div class="prep-body">
+                  <div class="prep-text">确认水电点位图</div>
+                  <div class="prep-tags"><span class="chip chip-conf">✓ 确认</span><span class="prep-src">拆改→水电</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p style="font-size:11px;color:var(--call-fg);padding:8px 4px;line-height:1.6;background:#FCE8D0;border-radius:6px;margin-top:6px;border:1px dashed var(--call-line)">
+            ⚠ 同一子阶段的材料(上方采购区)与约人/确认(此处)被拆到两处，用户需跨分区操作
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 新方案 ===== -->
+    <section>
+      <div class="col-label">
+        <span class="tag tag-new">AFTER</span>
+        <h2>子阶段统一分组 · 采购内嵌</h2>
+        <span class="why">方案C · 推荐</span>
+      </div>
+
+      <div class="phone">
+        <div class="phone-bar">
+          <span>9:41</span>
+          <span>待办</span>
+          <span class="dots"><i></i><i></i><i></i></span>
+        </div>
+        <div class="phone-body">
+          <h3 class="pgtitle">待办 <small>采购即待办，不割裂</small></h3>
+          <div class="stat-row">
+            <div class="stat-pill"><b>12</b><span>待办</span></div>
+            <div class="stat-pill"><b>5</b><span>今日完成</span></div>
+            <div class="stat-pill"><b>3</b><span>已逾期</span></div>
+          </div>
+
+          <!-- 过滤条：满足"跨阶段总览采购"需求 -->
+          <div class="filterbar">
+            <span class="filterbar-label">筛选</span>
+            <div class="filter-toggle" id="ftoggle" onclick="toggleFilter(this)">
+              <span class="sw"></span>
+              <span>🛒 只看采购</span>
+            </div>
+            <span class="filter-hint" id="fhint">点击仅显示采购项</span>
+          </div>
+
+          <!-- 子阶段分组1：水电（进行中）-->
+          <div class="subgrp" data-has-mat="1">
+            <div class="subgrp-head">
+              <div class="subgrp-ico">💧</div>
+              <div class="subgrp-titles">
+                <b>为 水电 做准备</b>
+                <small>来自 拆改</small>
+              </div>
+              <span class="subgrp-meta">共<b>6</b>项</span>
+              <span class="subgrp-status st-prog">进行中</span>
+            </div>
+            <div class="prep-list">
+              <!-- material 内嵌，带🛒标签 -->
+              <div class="prep-item done" data-type="mat">
+                <div class="prep-check"></div>
+                <div class="prep-body">
+                  <div class="prep-text">PVC线管</div>
+                  <div class="prep-tags"><span class="chip chip-mat">🛒 材料</span><span class="prep-src">拆改→水电</span></div>
+                </div>
+              </div>
+              <div class="prep-item done" data-type="mat">
+                <div class="prep-check"></div>
+                <div class="prep-body">
+                  <div class="prep-text">4平方铜线</div>
+                  <div class="prep-tags"><span class="chip chip-mat">🛒 材料</span><span class="prep-src">拆改→水电</span></div>
+                </div>
+              </div>
+              <div class="prep-item" data-type="mat">
+                <div class="prep-check"></div>
+                <div class="prep-body">
+                  <div class="prep-text">PPR水管</div>
+                  <div class="prep-tags"><span class="chip chip-mat">🛒 材料</span><span class="prep-src">拆改→水电</span></div>
+                </div>
+              </div>
+              <div class="prep-item" data-type="mat">
+                <div class="prep-check"></div>
+                <div class="prep-body">
+                  <div class="prep-text">空开+漏保</div>
+                  <div class="prep-tags"><span class="chip chip-mat">🛒 材料</span><span class="prep-src">拆改→水电</span></div>
+                </div>
+              </div>
+              <!-- 非material项 -->
+              <div class="prep-item" data-type="call">
+                <div class="prep-check"></div>
+                <div class="prep-body">
+                  <div class="prep-text">约水电工现场交底</div>
+                  <div class="prep-tags"><span class="chip chip-call">📞 约人</span><span class="prep-src">拆改→水电</span></div>
+                </div>
+              </div>
+              <div class="prep-item" data-type="conf">
+                <div class="prep-check"></div>
+                <div class="prep-body">
+                  <div class="prep-text">确认水电点位图</div>
+                  <div class="prep-tags"><span class="chip chip-conf">✓ 确认</span><span class="prep-src">拆改→水电</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 子阶段分组2：瓦工 -->
+          <div class="subgrp" data-has-mat="1">
+            <div class="subgrp-head">
+              <div class="subgrp-ico">🧱</div>
+              <div class="subgrp-titles">
+                <b>为 瓦工 做准备</b>
+                <small>来自 水电</small>
+              </div>
+              <span class="subgrp-meta">共<b>3</b>项</span>
+              <span class="subgrp-status st-pending">未开始</span>
+            </div>
+            <div class="prep-list">
+              <div class="prep-item" data-type="mat">
+                <div class="prep-check"></div>
+                <div class="prep-body">
+                  <div class="prep-text">水泥沙子</div>
+                  <div class="prep-tags"><span class="chip chip-mat">🛒 材料</span><span class="prep-src">水电→瓦工</span></div>
+                </div>
+              </div>
+              <div class="prep-item" data-type="mat">
+                <div class="prep-check"></div>
+                <div class="prep-body">
+                  <div class="prep-text">瓷砖（客厅+厨卫）</div>
+                  <div class="prep-tags"><span class="chip chip-mat">🛒 材料</span><span class="prep-src">水电→瓦工</span></div>
+                </div>
+              </div>
+              <div class="prep-item" data-type="call">
+                <div class="prep-check"></div>
+                <div class="prep-body">
+                  <div class="prep-text">约瓦工进场</div>
+                  <div class="prep-tags"><span class="chip chip-call">📞 约人</span><span class="prep-src">水电→瓦工</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 子阶段分组3：木工 -->
+          <div class="subgrp" data-has-mat="1">
+            <div class="subgrp-head">
+              <div class="subgrp-ico">🪵</div>
+              <div class="subgrp-titles">
+                <b>为 木工 做准备</b>
+                <small>来自 瓦工</small>
+              </div>
+              <span class="subgrp-meta">共<b>1</b>项</span>
+              <span class="subgrp-status st-pending">未开始</span>
+            </div>
+            <div class="prep-list">
+              <div class="prep-item" data-type="mat">
+                <div class="prep-check"></div>
+                <div class="prep-body">
+                  <div class="prep-text">生态板+石膏板</div>
+                  <div class="prep-tags"><span class="chip chip-mat">🛒 材料</span><span class="prep-src">瓦工→木工</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 子阶段分组4：油漆（无material，过滤时空灰） -->
+          <div class="subgrp" data-has-mat="0">
+            <div class="subgrp-head">
+              <div class="subgrp-ico">🎨</div>
+              <div class="subgrp-titles">
+                <b>为 油漆 做准备</b>
+                <small>来自 木工</small>
+              </div>
+              <span class="subgrp-meta">共<b>2</b>项</span>
+              <span class="subgrp-status st-pending">未开始</span>
+            </div>
+            <div class="prep-list">
+              <div class="prep-item" data-type="call">
+                <div class="prep-check"></div>
+                <div class="prep-body">
+                  <div class="prep-text">约油漆工</div>
+                  <div class="prep-tags"><span class="chip chip-call">📞 约人</span><span class="prep-src">木工→油漆</span></div>
+                </div>
+              </div>
+              <div class="prep-item" data-type="conf">
+                <div class="prep-check"></div>
+                <div class="prep-body">
+                  <div class="prep-text">确认墙面色号</div>
+                  <div class="prep-tags"><span class="chip chip-conf">✓ 确认</span><span class="prep-src">木工→油漆</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p style="font-size:11px;color:var(--mat-fg);padding:8px 4px;line-height:1.6;background:#E3F0E1;border-radius:6px;margin-top:6px;border:1px dashed var(--mat-line)">
+            ✓ 同一子阶段的材料/约人/确认在一个分组内，操作路径最短；关闭过滤即恢复全量
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== 进度页对比 ===== -->
+  <div class="progress-mini">
+    <h3><span class="num">02</span>进度页：移除采购卡片，时间线回归首屏</h3>
+    <div class="prog-duo">
+      <div class="prog-card old">
+        <div class="lbl bad">BEFORE · 采购入口占用首屏</div>
+        <div class="prog-row">进度环 + 当前阶段</div>
+        <div class="prog-row cut">🛒 采购清单入口卡片</div>
+        <div class="prog-row">施工时间线（被下挤）</div>
+        <div class="prog-row"><span class="e">▸</span> 首屏可见 2 个时间线节点</div>
+      </div>
+      <div class="prog-card">
+        <div class="lbl good">AFTER · 时间线回归</div>
+        <div class="prog-row">进度环 + 当前阶段</div>
+        <div class="prog-row add">施工时间线（首屏完整）</div>
+        <div class="prog-row"><span class="e">▸</span> 首屏可见 4 个时间线节点</div>
+        <div class="prog-row" style="color:var(--muted);font-size:11px">采购入口转移至待办页内</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 图例与一致性 ===== -->
+  <div class="legend">
+    <h4>类型标签 · 与节点详情图例完全一致</h4>
+    <div class="legend-grid">
+      <div class="legend-item"><span class="chip chip-mat">🛒 材料</span> 提前采购 <code>material</code></div>
+      <div class="legend-item"><span class="chip chip-call">📞 约人</span> 预约工种 <code>contact</code></div>
+      <div class="legend-item"><span class="chip chip-hand">✋ 交接</span> 现场交接 <code>handover</code></div>
+      <div class="legend-item"><span class="chip chip-conf">✓ 确认</span> 确认事项 <code>confirm</code></div>
+    </div>
+  </div>
+
+  <p class="footnote">
+    <b>设计原则：</b>同一子阶段的 next_prepare（材料/约人/交接/确认）本就是一组协同动作——
+    用户为"水电进场"做准备时，买线管、约水电工、确认点位图应一并处理。
+    按子阶段统一分组，使节点详情与待办页的<b>组织维度一致</b>，
+    "只看采购"过滤则保留跨阶段总览能力，不破坏主视图的完整性。
+  </p>
+</div>
+
+<script>
+  function toggleFilter(el){
+    const on = el.classList.toggle('on');
+    const items = document.querySelectorAll('.prep-item[data-type]');
+    const subgrps = document.querySelectorAll('.subgrp');
+    const hint = document.getElementById('fhint');
+    if(on){
+      // 只看采购：非material淡出，无material的分组整组淡出
+      let matCount = 0;
+      items.forEach(it=>{
+        if(it.dataset.type !== 'mat'){
+          it.classList.add('filtered-out');
+        }else{
+          it.classList.remove('filtered-out');
+          matCount++;
+        }
+      });
+      subgrps.forEach(sg=>{
+        if(sg.dataset.hasMat === '0') sg.classList.add('filtered-empty');
+        else sg.classList.remove('filtered-empty');
+      });
+      hint.innerHTML = '已过滤 · <b>'+matCount+'</b>项采购';
+    }else{
+      items.forEach(it=>it.classList.remove('filtered-out'));
+      subgrps.forEach(sg=>sg.classList.remove('filtered-empty'));
+      hint.textContent = '点击仅显示采购项';
+    }
+  }
+  // 初始即为"只看采购"态，展示跨阶段总览效果
+  document.addEventListener('DOMContentLoaded',()=>{
+    const hint = document.getElementById('fhint');
+    hint.textContent = '点击仅显示采购项';
+  });
+</script>
+</body>
+</html>
