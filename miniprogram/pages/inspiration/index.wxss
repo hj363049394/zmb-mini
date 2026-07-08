@@ -19,6 +19,59 @@
   font-weight: 700;
 }
 
+/* V1.14 标签筛选 */
+.tag-tabs {
+  white-space: nowrap;
+  padding: 6px 16px 10px;
+  background: #fff;
+  border-bottom: 0.5px solid #f0f0f0;
+}
+
+.tag-tab {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  margin-right: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #C2410C;
+  background: #fff0e6;
+  border-radius: 14px;
+}
+
+.tag-tab-count {
+  font-size: 9px;
+  opacity: 0.65;
+  margin-left: 3px;
+}
+
+.tag-tab.active {
+  background: #ff6b35;
+  color: #fff;
+}
+
+.tag-tab.active .tag-tab-count {
+  opacity: 0.85;
+}
+
+/* V1.14 卡片标签 */
+.insp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 3px;
+}
+
+.insp-mini-tag {
+  font-size: 9px;
+  font-weight: 500;
+  color: #C2410C;
+  background: #fff0e6;
+  padding: 1px 5px;
+  border-radius: 4px;
+  line-height: 1.5;
+}
+
 /* 内容区 */
 .inspiration-content {
   padding: 0 10px 20px;

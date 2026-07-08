@@ -1,4 +1,4 @@
-/* 自定义 TabBar - 陶土色系 + SVG 线性图标 */
+/* 自定义 TabBar - 陶土色系 + SVG 图标（V1.14 优化：实心选中态 + 胶囊背景） */
 
 .tab-bar {
   position: fixed;
@@ -24,22 +24,25 @@
   justify-content: center;
   position: relative;
   height: 56px;
-  padding-top: 6px;
+  padding-top: 5px;
   -webkit-user-select: none;
   user-select: none;
 }
 
-/* 选中状态顶部小圆点指示器 */
-.tab-dot {
-  position: absolute;
-  top: 4px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #C2410C;
-  box-shadow: 0 0 4px rgba(194, 65, 12, 0.4);
+/* V1.14 图标胶囊容器：选中态显示浅陶土橙背景，衬托实心图标 */
+.tab-icon-wrap {
+  width: 44px;
+  height: 30px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  transition: background 0.25s ease;
+}
+
+.tab-icon-wrap.active {
+  background: #FDEBD8;
 }
 
 /* 图标 */

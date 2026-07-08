@@ -15,6 +15,90 @@
   margin-bottom: 8px;
 }
 
+/* V1.14 标签输入 */
+.form-label-hint {
+  font-size: 11px;
+  font-weight: 400;
+  color: #999;
+  margin-left: 4px;
+}
+
+.tag-input-box {
+  background: #f9f9fb;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 8px 10px;
+  min-height: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.tag-selected {
+  display: inline-flex;
+  align-items: center;
+  background: #ff6b35;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 3px 6px 3px 9px;
+  border-radius: 12px;
+  line-height: 1.5;
+}
+
+.tag-selected-x {
+  font-size: 14px;
+  margin-left: 2px;
+  opacity: 0.8;
+  padding: 0 2px;
+  line-height: 1;
+}
+
+.tag-input-field {
+  flex: 1;
+  min-width: 100px;
+  font-size: 13px;
+  color: #333;
+  background: transparent;
+  border: none;
+}
+
+.tag-input-field.disabled {
+  color: #ccc;
+}
+
+.tag-suggest {
+  margin-top: 10px;
+}
+
+.tag-suggest-label {
+  font-size: 11px;
+  color: #999;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.tag-suggest-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.suggest-chip {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #ddd;
+  color: #666;
+  font-weight: 500;
+}
+
+.suggest-chip.used {
+  opacity: 0.35;
+}
+
 /* 选择器 */
 .form-picker {
   width: 100%;

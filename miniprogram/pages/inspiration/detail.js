@@ -96,6 +96,7 @@ Page({
     }
     record.stageName = stageName;
     record.images = record.images || [];
+    record.tags = Array.isArray(record.tags) ? record.tags : [];
     // 格式化时间（兜底链：createTime → updateTime → created_at → 未知时间）
     // 修复：历史/孤儿灵感图可能缺失 createTime，显示为空
     var createTime = record.createTime || record.updateTime || record.created_at;

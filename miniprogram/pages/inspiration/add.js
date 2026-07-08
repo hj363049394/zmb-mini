@@ -1,4 +1,5 @@
 var stagesData = require('../../data/stages.js');
+var inspTags = require('../../data/inspirationTags.js');
 
 Page({
   data: {
@@ -19,6 +20,11 @@ Page({
     sourceOptions: ['小红书', '抖音', '朋友推荐', '装修群', '其他'],
     sourceIndex: -1,
     source: '',
+    // V1.14：标签功能
+    tags: [],
+    tagInput: '',
+    suggestedTags: [],
+    maxTags: inspTags.MAX_TAGS,
     saving: false
   },
 
@@ -51,7 +57,9 @@ Page({
         options.push({ id: subs[j].id, name: subs[j].name, stageId: stages[i].id });
       }
     }
-    this.setData({ stageOptions: options });
+    // V1.14：初始化默认推荐标签（基于首个子阶段）
+    var defaultSuggestions = options.length > 0 ? inspTags.getTagsBySubStage(options[0].id) : inspTags.getTagsBySubStage('');
+    this.setData({ stageOptions: options, suggestedTags: defaultSuggestions });
   },
 
   // 加载待编辑记录（优先本地查找，缺失走云函数 detail）
@@ -133,7 +141,9 @@ Page({
       images: record.images ? record.images.slice() : [],
       note: record.note || '',
       sourceIndex: srcIdx,
-      source: record.source || ''
+      source: record.source || '',
+      tags: Array.isArray(record.tags) ? record.tags.slice() : [],
+      suggestedTags: inspTags.getTagsBySubStage(matched.id)
     });
   },
 
@@ -145,7 +155,8 @@ Page({
       stage: stage.id,
       stageName: stage.name,
       stageId: stage.stageId || '',
-      subStageId: stage.id || ''
+      subStageId: stage.id || '',
+      suggestedTags: inspTags.getTagsBySubStage(stage.id)
     });
   },
 
@@ -159,6 +170,40 @@ Page({
 
   bindNoteInput: function(e) {
     this.setData({ note: e.detail.value });
+  },
+
+  // ========== V1.14 标签功能 ==========
+  bindTagInput: function(e) {
+    this.setData({ tagInput: e.detail.value });
+  },
+
+  // 确认添加标签（输入框回车或点击推荐）
+  addTag: function(e) {
+    var tag = (e.currentTarget && e.currentTarget.dataset.tag) || this.data.tagInput;
+    tag = String(tag || '').trim();
+    if (!tag) return;
+    var tags = this.data.tags.slice();
+    // 去重
+    for (var i = 0; i < tags.length; i++) {
+      if (tags[i] === tag) {
+        this.setData({ tagInput: '' });
+        return;
+      }
+    }
+    if (tags.length >= this.data.maxTags) {
+      wx.showToast({ title: '最多' + this.data.maxTags + '个标签', icon: 'none' });
+      return;
+    }
+    tags.push(tag);
+    this.setData({ tags: tags, tagInput: '' });
+  },
+
+  // 移除标签
+  removeTag: function(e) {
+    var idx = e.currentTarget.dataset.index;
+    var tags = this.data.tags.slice();
+    tags.splice(idx, 1);
+    this.setData({ tags: tags });
   },
 
   chooseImage: function() {
@@ -282,7 +327,8 @@ Page({
         stageName: that.data.stageName,
         images: cloudImages,
         note: that.data.note,
-        source: that.data.source
+        source: that.data.source,
+        tags: that.data.tags.slice()
       };
 
       // 编辑模式：更新本地 + 云端
@@ -302,6 +348,7 @@ Page({
             editList[i].images = cloudImages;
             editList[i].note = newInsp.note;
             editList[i].source = newInsp.source;
+            editList[i].tags = newInsp.tags;
             editList[i].updateTime = Date.now();
             break;
           }
@@ -327,7 +374,8 @@ Page({
               stageName: newInsp.stageName,
               images: newInsp.images,
               note: newInsp.note,
-              source: newInsp.source
+              source: newInsp.source,
+              tags: newInsp.tags
             }
           }).then(function(res) {
             console.log('灵感图云端更新成功', res);
@@ -370,7 +418,8 @@ Page({
             stageName: newInsp.stageName,
             images: newInsp.images,
             note: newInsp.note,
-            source: newInsp.source
+            source: newInsp.source,
+            tags: newInsp.tags
           }
         }).then(function(res) {
           console.log('灵感图已同步到云端', res);

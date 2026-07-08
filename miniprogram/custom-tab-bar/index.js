@@ -1,7 +1,7 @@
 Component({
   data: {
     selected: 0,
-    color: '#A8A29E',
+    color: '#78716C',
     selectedColor: '#C2410C',
     list: [
       {

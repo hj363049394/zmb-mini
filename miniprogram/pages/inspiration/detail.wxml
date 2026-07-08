@@ -40,6 +40,14 @@
       <view class="note-content">{{record.note}}</view>
     </view>
 
+    <!-- V1.14 标签 -->
+    <view class="detail-tags" wx:if="{{record.tags.length > 0}}">
+      <view class="detail-tags-label">标签</view>
+      <view class="detail-tags-list">
+        <view class="detail-tag" wx:for="{{record.tags}}" wx:key="*this">{{item}}</view>
+      </view>
+    </view>
+
     <!-- 元信息 -->
     <view class="meta-section">
       <view class="meta-row">

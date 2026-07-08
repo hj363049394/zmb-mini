@@ -6,6 +6,9 @@ Page({
     stageOptions: [],
     inspirations: [],
     groupedInspirations: [],
+    // V1.14 标签筛选
+    currentTag: 'all',
+    tagOptions: [],
     // 自定义操作抽屉状态
     actionSheetVisible: false,
     deleteConfirmVisible: false,
@@ -189,12 +192,52 @@ Page({
   groupByStage: function() {
     var items = this.data.inspirations;
     var currentStage = this.data.currentStage;
+    var currentTag = this.data.currentTag;
 
-    // 阶段筛选：按 sub_stage_id 匹配，缺失 fallback 到旧 stage 字段（sub_stage_id 在迁移中未变更，直接比较即可）
+    // V1.14：先构建全量标签选项（基于阶段筛选后的全量数据，统计标签数量）
+    var stageFiltered = items;
     if (currentStage !== 'all') {
-      items = items.filter(function(item) {
+      stageFiltered = items.filter(function(item) {
         var rSubId = item.sub_stage_id || item.stage || '';
         return rSubId === currentStage;
+      });
+    }
+    // 统计标签出现次数
+    var tagCount = {};
+    var tagOrder = [];
+    for (var t = 0; t < stageFiltered.length; t++) {
+      var tags = stageFiltered[t].tags;
+      if (!Array.isArray(tags)) continue;
+      for (var u = 0; u < tags.length; u++) {
+        var tn = String(tags[u]).trim();
+        if (!tn) continue;
+        if (tagCount[tn] === undefined) {
+          tagCount[tn] = 0;
+          tagOrder.push(tn);
+        }
+        tagCount[tn]++;
+      }
+    }
+    var tagOptions = [{ id: 'all', name: '全部', count: stageFiltered.length }];
+    for (var v = 0; v < tagOrder.length; v++) {
+      tagOptions.push({ id: tagOrder[v], name: tagOrder[v], count: tagCount[tagOrder[v]] });
+    }
+    // 若当前选中的标签在新筛选结果中不存在，重置为 all
+    if (currentTag !== 'all' && tagCount[currentTag] === undefined) {
+      currentTag = 'all';
+    }
+
+    // 阶段筛选（已在 stageFiltered 完成）
+    items = stageFiltered;
+
+    // 标签筛选（AND 逻辑：阶段 AND 标签）
+    if (currentTag !== 'all') {
+      items = items.filter(function(item) {
+        if (!Array.isArray(item.tags)) return false;
+        for (var w = 0; w < item.tags.length; w++) {
+          if (String(item.tags[w]).trim() === currentTag) return true;
+        }
+        return false;
       });
     }
 
@@ -223,12 +266,19 @@ Page({
       grouped.push({ name: groupOrder[k], items: groups[groupOrder[k]] });
     }
 
-    this.setData({ groupedInspirations: grouped });
+    this.setData({ groupedInspirations: grouped, tagOptions: tagOptions, currentTag: currentTag });
   },
 
   switchStage: function(e) {
     var stage = e.currentTarget.dataset.stage;
     this.setData({ currentStage: stage });
+    this.groupByStage();
+  },
+
+  // V1.14：切换标签筛选
+  switchTag: function(e) {
+    var tag = e.currentTarget.dataset.tag;
+    this.setData({ currentTag: tag });
     this.groupByStage();
   },
 

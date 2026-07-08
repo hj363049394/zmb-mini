@@ -411,6 +411,7 @@ async function addInspiration(event) {
         images: data.images || [],
         note: data.note || '',
         source: data.source || '',
+        tags: Array.isArray(data.tags) ? data.tags : [],
         createTime: Date.now()
       }
     });
@@ -488,6 +489,7 @@ async function updateInspiration(event) {
       images: data.images || [],
       note: data.note || '',
       source: data.source || '',
+      tags: Array.isArray(data.tags) ? data.tags : [],
       updateTime: Date.now()
     };
     // 孤儿记录顺便认领

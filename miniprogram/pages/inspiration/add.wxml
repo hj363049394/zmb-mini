@@ -34,6 +34,30 @@
       <text class="form-count">{{note.length}}/50</text>
     </view>
 
+    <!-- V1.14 标签 -->
+    <view class="form-item">
+      <text class="form-label">标签 <text class="form-label-hint">选填，方便后续查找</text></text>
+      <view class="tag-input-box">
+        <view class="tag-selected" wx:for="{{tags}}" wx:key="*this">
+          {{item}}
+          <view class="tag-selected-x" data-index="{{index}}" catchtap="removeTag">×</view>
+        </view>
+        <input class="tag-input-field {{tags.length >= maxTags ? 'disabled' : ''}}"
+               placeholder="{{tags.length >= maxTags ? '已达上限' : '输入后回车添加'}}"
+               value="{{tagInput}}" bindinput="bindTagInput" bindconfirm="addTag"
+               confirm-type="done" maxlength="10" />
+      </view>
+      <view class="tag-suggest" wx:if="{{suggestedTags.length > 0 && tags.length < maxTags}}">
+        <text class="tag-suggest-label">{{stageName ? '基于「' + stageName + '」推荐' : '推荐标签'}}</text>
+        <view class="tag-suggest-chips">
+          <view class="suggest-chip {{tags.indexOf(item) >= 0 ? 'used' : ''}}"
+                wx:for="{{suggestedTags}}" wx:key="*this"
+                data-tag="{{item}}" bindtap="addTag">{{item}}</view>
+        </view>
+      </view>
+      <text class="form-count">{{tags.length}}/{{maxTags}}</text>
+    </view>
+
     <!-- 来源 -->
     <view class="form-item">
       <text class="form-label">来源</text>

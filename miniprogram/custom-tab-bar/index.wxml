@@ -7,15 +7,14 @@
     data-index="{{index}}"
     bindtap="switchTab"
   >
-    <!-- 选中状态顶部小圆点指示器 -->
-    <view class="tab-dot" wx:if="{{selected === index}}"></view>
-
-    <!-- 图标：用 image 组件渲染 SVG 文件 -->
-    <image
-      class="tab-icon"
-      src="{{selected === index ? item.iconActivePath : item.iconPath}}"
-      mode="aspectFit"
-    ></image>
+    <!-- V1.14 选中态胶囊背景：替代原顶部小圆点，衬托实心图标 -->
+    <view class="tab-icon-wrap {{selected === index ? 'active' : ''}}">
+      <image
+        class="tab-icon"
+        src="{{selected === index ? item.iconActivePath : item.iconPath}}"
+        mode="aspectFit"
+      ></image>
+    </view>
 
     <!-- 文字标签 -->
     <view class="tab-text" style="color: {{selected === index ? selectedColor : color}};">

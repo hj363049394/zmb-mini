@@ -4,6 +4,13 @@
     <view class="stage-tab {{currentStage === item.id ? 'active' : ''}}" wx:for="{{stageOptions}}" wx:key="id" data-stage="{{item.id}}" bindtap="switchStage">{{item.name}}</view>
   </scroll-view>
 
+  <!-- V1.14 标签筛选 -->
+  <scroll-view class="tag-tabs" scroll-x enable-flex wx:if="{{tagOptions.length > 1}}">
+    <view class="tag-tab {{currentTag === item.id ? 'active' : ''}}" wx:for="{{tagOptions}}" wx:key="id" data-tag="{{item.id}}" bindtap="switchTag">
+      {{item.name}}<text class="tag-tab-count">{{item.count}}</text>
+    </view>
+  </scroll-view>
+
   <!-- 瀑布流列表 -->
   <view class="inspiration-content" wx:if="{{groupedInspirations.length > 0}}">
     <view class="insp-group" wx:for="{{groupedInspirations}}" wx:key="name">
@@ -18,6 +25,9 @@
             </view>
             <view class="insp-info">
               <text class="insp-note" wx:if="{{insp.note}}">{{insp.note}}</text>
+              <view class="insp-tags" wx:if="{{insp.tags.length > 0}}">
+                <view class="insp-mini-tag" wx:for="{{insp.tags}}" wx:for-item="tag" wx:key="*this">{{tag}}</view>
+              </view>
               <view class="insp-meta">
                 <view class="source-tag" wx:if="{{insp.source}}">{{insp.source}}</view>
               </view>
@@ -33,6 +43,9 @@
             </view>
             <view class="insp-info">
               <text class="insp-note" wx:if="{{insp.note}}">{{insp.note}}</text>
+              <view class="insp-tags" wx:if="{{insp.tags.length > 0}}">
+                <view class="insp-mini-tag" wx:for="{{insp.tags}}" wx:for-item="tag" wx:key="*this">{{tag}}</view>
+              </view>
               <view class="insp-meta">
                 <view class="source-tag" wx:if="{{insp.source}}">{{insp.source}}</view>
               </view>
