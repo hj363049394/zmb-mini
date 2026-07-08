@@ -81,6 +81,16 @@
     </view>
   </view>
 
+  <!-- ========== 🛒 采购清单入口：跨阶段汇总，直达待办页采购分区 ========== -->
+  <view class="mini-section purchase-entry" catchtap="goToPurchaseList">
+    <view class="purchase-entry-icon">🛒</view>
+    <view class="purchase-entry-body">
+      <view class="purchase-entry-title">采购清单</view>
+      <view class="purchase-entry-desc">全阶段材料采购汇总，提前备货不遗漏</view>
+    </view>
+    <text class="purchase-entry-arrow">›</text>
+  </view>
+
   <!-- ========== V1.10 待办清单：轻量入口 ========== -->
   <view class="mini-section todo-section">
     <view class="mini-section-header">

@@ -98,11 +98,6 @@
         <text class="menu-label">工人信息</text>
         <text class="menu-arrow">›</text>
       </view>
-      <view class="menu-item" bindtap="onInspiration">
-        <text class="menu-icon">🖼️</text>
-        <text class="menu-label">我的灵感图</text>
-        <text class="menu-arrow">›</text>
-      </view>
       <view class="menu-item" bindtap="onMyTucao">
         <text class="menu-icon">💬</text>
         <text class="menu-label">我的吐槽</text>

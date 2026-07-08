@@ -86,7 +86,7 @@ Page({
   onShow: function() {
     // 同步自定义 TabBar 选中态
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 1 });
+      this.getTabBar().setData({ selected: 3 });
     }
     // 每次显示时重新计算tab状态（进度可能已变化）
     var decorationType = wx.getStorageSync('decoration_type') || 'rough';

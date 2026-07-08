@@ -112,7 +112,7 @@ Page({
   onShow: function() {
     // 同步自定义 TabBar 选中态
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 3 });
+      this.getTabBar().setData({ selected: 4 });
     }
     // 检查是否有跨页传递的筛选条件（来自子阶段详情页，优先按 stage_id 匹配，缺失走 stage 名）
     var app = getApp();

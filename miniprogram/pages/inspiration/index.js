@@ -29,6 +29,10 @@ Page({
   },
 
   onShow: function() {
+    // 同步自定义 TabBar 选中态
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 2 });
+    }
     this.updateRecoverEntry();
     this.loadInspirations();
   },

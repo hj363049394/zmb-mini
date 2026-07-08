@@ -71,16 +71,22 @@
         "selectedIconPath": "images/icons/progress-active.png"
       },
       {
-        "pagePath": "pages/checklist/checklist",
-        "text": "验收",
-        "iconPath": "images/icons/detect.png",
-        "selectedIconPath": "images/icons/detect-active.png"
-      },
-      {
         "pagePath": "pages/bookkeeping/index",
         "text": "记账",
         "iconPath": "images/icons/bookkeeping.png",
         "selectedIconPath": "images/icons/bookkeeping-active.png"
+      },
+      {
+        "pagePath": "pages/inspiration/index",
+        "text": "灵感",
+        "iconPath": "images/tabbar/inspiration.svg",
+        "selectedIconPath": "images/tabbar/inspiration-active.svg"
+      },
+      {
+        "pagePath": "pages/checklist/checklist",
+        "text": "验收",
+        "iconPath": "images/icons/detect.png",
+        "selectedIconPath": "images/icons/detect-active.png"
       },
       {
         "pagePath": "pages/mine/index",

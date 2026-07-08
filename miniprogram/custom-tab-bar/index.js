@@ -11,16 +11,22 @@ Component({
         iconActivePath: '/images/tabbar/progress-active.svg'
       },
       {
-        pagePath: '/pages/checklist/checklist',
-        text: '验收',
-        iconPath: '/images/tabbar/checklist.svg',
-        iconActivePath: '/images/tabbar/checklist-active.svg'
-      },
-      {
         pagePath: '/pages/bookkeeping/index',
         text: '记账',
         iconPath: '/images/tabbar/bookkeeping.svg',
         iconActivePath: '/images/tabbar/bookkeeping-active.svg'
+      },
+      {
+        pagePath: '/pages/inspiration/index',
+        text: '灵感',
+        iconPath: '/images/tabbar/inspiration.svg',
+        iconActivePath: '/images/tabbar/inspiration-active.svg'
+      },
+      {
+        pagePath: '/pages/checklist/checklist',
+        text: '验收',
+        iconPath: '/images/tabbar/checklist.svg',
+        iconActivePath: '/images/tabbar/checklist-active.svg'
       },
       {
         pagePath: '/pages/mine/index',

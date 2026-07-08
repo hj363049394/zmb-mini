@@ -15,7 +15,7 @@ Page({
     details: null,
     status: 'locked',
     dayCount: 0,
-    collapsed: { what: false, check: false, next: true },
+    collapsed: { what: false, check: false, next: false },
     // 前期准备阶段专用
     isPrep: false,
     prepSubStages: [],

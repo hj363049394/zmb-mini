@@ -991,6 +991,11 @@ Page({
     wx.navigateTo({ url: '/pages/todo/index' });
   },
 
+  // 跳转采购清单（待办页采购分区，待办页 onLoad 不需特殊参数，置顶即为采购清单）
+  goToPurchaseList: function() {
+    wx.navigateTo({ url: '/pages/todo/index?tab=purchase' });
+  },
+
   onShareAppMessage: function() {
     return {
       title: '我在用「装明白」管理装修进度，一起装个家',

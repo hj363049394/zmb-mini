@@ -26,6 +26,7 @@ Page({
     todayDoneCount: 0,
     // 状态 tab：pending=待办，done=已完成
     activeStatusTab: 'pending',
+    autoExpandPurchase: false,
     // 已完成 tab 的平铺列表（按完成时间倒序，拆分今日/更早）
     doneTodayList: [],
     doneEarlierList: [],
@@ -41,16 +42,21 @@ Page({
     }
   },
 
-  onLoad: function() {
+  onLoad: function(options) {
     var type = wx.getStorageSync('decoration_type') || 'rough';
     var stages = stagesData.getStages(type);
     var filters = [{ id: 'all', name: '全部' }];
-    var options = [];
+    var options2 = [];
     stages.forEach(function(stage) {
       filters.push({ id: stage.id, name: stage.name });
-      options.push({ id: stage.id, name: stage.name });
+      options2.push({ id: stage.id, name: stage.name });
     });
-    this.setData({ stageFilters: filters, stageOptions: options });
+    this.setData({ stageFilters: filters, stageOptions: options2 });
+    // 支持从进度页采购入口跳转：默认滚动到采购分区（采购分区已置顶，无需额外处理）
+    // 通过 autoExpandPurchase 标记初次展开采购分区
+    if (options && options.tab === 'purchase') {
+      this.setData({ autoExpandPurchase: true });
+    }
   },
 
   onShow: function() {
@@ -304,6 +310,67 @@ Page({
 
     totalAll += myTodoTotal;
     doneAll += myTodoDone;
+
+    // === 🛒 采购清单：跨阶段汇总所有 material 项（静态读取，不依赖阶段是否开始）===
+    // 用于解决"采购项藏太深""无法提前看到全阶段采购需求"
+    var checkStatus = this.data.todoCheckStatus || {};
+    var purchaseGroups = [];
+    var purchaseTotal = 0;
+    var purchaseDone = 0;
+    stages.forEach(function(stage) {
+      var groupItems = [];
+      (stage.sub_stages || []).forEach(function(sub) {
+        var details = subStageDetails[sub.id];
+        if (!details || !details.next_prepare) return;
+        details.next_prepare.forEach(function(prepItem, idx) {
+          // 仅取 material 类型；兼容对象/字符串
+          if (!prepItem || typeof prepItem !== 'object') return;
+          if (prepItem.type !== 'material') return;
+          var text = String(prepItem.text || '').trim();
+          if (!text) return;
+          // 采购项的勾选状态：优先匹配已生成的真实 todo（按标题+子阶段）
+          var done = false;
+          var realId = '';
+          var realTodo = null;
+          var subTodos = prepIndex[sub.id] || [];
+          for (var k = 0; k < subTodos.length; k++) {
+            if (String(subTodos[k].title).trim() === text) {
+              realTodo = subTodos[k];
+              realId = realTodo.id || realTodo._id || '';
+              if (realTodo.status === 'done') done = true;
+              break;
+            }
+          }
+          // 兼容本地勾选（未开始子阶段的虚拟勾选）
+          var checkKey = sub.id + '_next_prepare_' + idx;
+          if (!realId && checkStatus[checkKey]) done = true;
+          groupItems.push({
+            key: sub.id + '_mat_' + idx,
+            title: text,
+            subStageId: sub.id,
+            stageId: stage.id,
+            subStageName: sub.name,
+            stageName: stage.name,
+            status: done ? 'done' : 'pending',
+            realId: realId,
+            checkKey: realId ? '' : checkKey
+          });
+          purchaseTotal++;
+          if (done) purchaseDone++;
+        });
+      });
+      if (groupItems.length === 0) return;
+      if (filter !== 'all' && filter !== stage.id) return;
+      purchaseGroups.push({
+        key: stage.id,
+        stage_id: stage.id,
+        stage_name: stage.name,
+        items: groupItems,
+        totalCount: groupItems.length,
+        doneCount: groupItems.filter(function(i) { return i.status === 'done'; }).length
+      });
+    });
+
     var totalTodayDone = countTodayDone(doneFlatList);
     // doneFlatList 按完成时间倒序（splitTodos 内部已排，但跨来源合并后需重排）
     doneFlatList.sort(function(a, b) { return (b.completed_at || 0) - (a.completed_at || 0); });
@@ -330,10 +397,25 @@ Page({
       var myTodoKey = g.stage_id + '_mytodo';
       collapsedSections[myTodoKey] = (myTodoKey in existingSections) ? existingSections[myTodoKey] : false;
     });
+    // 采购清单分组折叠：默认折叠（轻量展示），保留用户操作
+    // 若从进度页采购入口跳转（autoExpandPurchase），则首屏展开所有采购分组
+    var autoExpand = this.data.autoExpandPurchase;
+    purchaseGroups.forEach(function(g) {
+      var purchaseKey = g.stage_id + '_purchase';
+      var defaultCollapsed = autoExpand ? false : true;
+      collapsedSections[purchaseKey] = (purchaseKey in existingSections) ? existingSections[purchaseKey] : defaultCollapsed;
+    });
+    if (autoExpand) {
+      // 仅首次生效，避免后续操作被覆盖
+      this.setData({ autoExpandPurchase: false });
+    }
 
     this.setData({
       stageGroups: groups,
       myTodoGroups: myTodoGroups,
+      purchaseGroups: purchaseGroups,
+      purchaseTotal: purchaseTotal,
+      purchaseDone: purchaseDone,
       doneTodayList: doneTodayList,
       doneEarlierList: doneEarlierList,
       pendingCount: totalAll - doneAll,
@@ -400,6 +482,29 @@ Page({
     getApp().pushAllToCloud();
     this.setData({ todoCheckStatus: checkStatus });
     this._renderList();
+  },
+
+  // 🛒 采购清单勾选：有真实 todo 则落库，无则本地勾选
+  togglePurchaseDone: function(e) {
+    var id = e.currentTarget.dataset.id;
+    var status = e.currentTarget.dataset.status;
+    var checkKey = e.currentTarget.dataset.checkKey;
+    var newStatus = status === 'done' ? 'pending' : 'done';
+    var that = this;
+    if (id) {
+      // 真实 todo：落库
+      todoStore.updateTodo(id, { status: newStatus }, function() {
+        if (!that._isUnloaded) that.loadTodos();
+      });
+    } else if (checkKey) {
+      // 虚拟项：本地勾选
+      var checkStatus = that.data.todoCheckStatus || {};
+      checkStatus[checkKey] = !checkStatus[checkKey];
+      wx.setStorageSync('todoCheckStatus', checkStatus);
+      getApp().pushAllToCloud();
+      that.setData({ todoCheckStatus: checkStatus });
+      that._renderList();
+    }
   },
 
   // 长按 → 操作菜单
