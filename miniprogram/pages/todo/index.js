@@ -145,8 +145,8 @@ Page({
     function enrichDone(t) {
       var source = '';
       if (t.category === 'custom') source = '我的待办';
-      else if (t.sub_stage_name) source = '来自' + t.sub_stage_name;
-      else if (t.stage_name) source = '来自' + t.stage_name;
+      else if (t.sub_stage_name) source = '来自' + t.sub_stage_name + '中的下一步准备';
+      else if (t.stage_name) source = '来自' + t.stage_name + '中的下一步准备';
       var completedText = '';
       if (t.completed_at) {
         var diff = todayStart - new Date(new Date(t.completed_at).setHours(0,0,0,0)).getTime();

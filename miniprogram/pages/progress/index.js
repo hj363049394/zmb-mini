@@ -685,14 +685,17 @@ Page({
       // ===== custom 待办从 todos 集合读取 =====
       var customTodos = list.filter(function(t) { return t.category === 'custom'; });
 
-      // 合并 next_prepare mini + custom，统计
-      var ownerTodos = nextPrepareMini.concat(customTodos);
+      // 重排：进行中子阶段自身的准备优先（按子阶段先后顺序），再上一个完成子阶段的准备，最后自定义
+      var curList = nextPrepareMini.filter(function(t) { return t.source === 'current_inprogress'; });
+      var prevList = nextPrepareMini.filter(function(t) { return t.source === 'prev_completed'; });
+      var orderedNextPrepare = curList.concat(prevList);
+      var sortedCustom = that._sortTodosByUrgency(customTodos);
+      var ownerTodos = orderedNextPrepare.concat(sortedCustom);
       var ownerDone = 0;
       ownerTodos.forEach(function(t) { if (t.status === 'done') ownerDone++; });
       var pending = ownerTodos.filter(function(t) { return t.status !== 'done'; });
-      // 排序后取前3条
-      var sorted = that._sortTodosByUrgency(pending);
-      var mini = sorted.slice(0, 3).map(function(t, idx) {
+      // 按子阶段先后顺序取前3条（不再按紧急度重排，保持进行中优先）
+      var mini = pending.slice(0, 3).map(function(t, idx) {
         return {
           index: idx,
           id: t.id || t._id || '',

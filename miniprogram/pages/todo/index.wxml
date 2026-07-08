@@ -72,8 +72,7 @@
                 <view class="todo-meta">
                   <text class="todo-content" wx:if="{{item.content}}">{{item.content}}</text>
                   <view class="todo-tags">
-                    <view class="todo-tag cat-next_prepare">准备</view>
-                    <view class="todo-tag source-tag" wx:if="{{sg.sourceName}}">来自{{sg.sourceName}}</view>
+                    <view class="todo-tag source-tag" wx:if="{{sg.sourceName}}">来自{{sg.sourceName}}中的下一步准备</view>
                     <view class="todo-tag deadline {{item.urgent ? 'urgent' : ''}}" wx:if="{{item.deadlineText}}">{{item.deadlineText}}</view>
                   </view>
                 </view>
