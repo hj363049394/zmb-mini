@@ -608,8 +608,17 @@ Page({
             if ((subStageStatus[subs[j].id] || 'pending') === 'completed') {
               var prevDetails = subStageDetails[subs[j].id];
               if (prevDetails && prevDetails.next_prepare) {
-                prevDetails.next_prepare.forEach(function(text) {
-                  var key = String(text).trim();
+                prevDetails.next_prepare.forEach(function(item) {
+                  // V1.11：兼容对象 {text,type} 与纯字符串
+                  var prepType = '';
+                  var titleText = '';
+                  if (item && typeof item === 'object') {
+                    titleText = String(item.text || '').trim();
+                    prepType = item.type || '';
+                  } else {
+                    titleText = String(item).trim();
+                  }
+                  var key = titleText;
                   if (!seenTitles[key]) {
                     seenTitles[key] = true;
                     // 匹配真实 todo：回填勾选状态 + 真实 id + completed_at
@@ -627,9 +636,10 @@ Page({
                     }
                     nextPrepareMini.push({
                       id: realId,
-                      title: text,
+                      title: titleText,
                       category: 'next_prepare',
                       type: 'system',
+                      prepare_type: prepType,
                       status: done ? 'done' : 'pending',
                       sub_stage_id: subs[j].id,
                       stage_id: stage.id,
@@ -647,8 +657,17 @@ Page({
           // 收集当前 in_progress 子阶段的 next_prepare
           var curDetails = subStageDetails[sub.id];
           if (curDetails && curDetails.next_prepare) {
-            curDetails.next_prepare.forEach(function(text) {
-              var key = String(text).trim();
+            curDetails.next_prepare.forEach(function(item) {
+              // V1.11：兼容对象 {text,type} 与纯字符串
+              var prepType = '';
+              var titleText = '';
+              if (item && typeof item === 'object') {
+                titleText = String(item.text || '').trim();
+                prepType = item.type || '';
+              } else {
+                titleText = String(item).trim();
+              }
+              var key = titleText;
               if (!seenTitles[key]) {
                 seenTitles[key] = true;
                 var done = false;
@@ -665,9 +684,10 @@ Page({
                 }
                 nextPrepareMini.push({
                   id: realId,
-                  title: text,
+                  title: titleText,
                   category: 'next_prepare',
                   type: 'system',
+                  prepare_type: prepType,
                   status: done ? 'done' : 'pending',
                   sub_stage_id: sub.id,
                   stage_id: stage.id,
@@ -702,6 +722,8 @@ Page({
           title: t.title,
           type: t.type || 'custom',
           category: t.category || 'custom',
+          prepare_type: t.prepare_type || '',
+          prepTypeIcon: that._prepTypeIcon(t.prepare_type),
           status: t.status,
           subStageId: t.sub_stage_id || '',
           stageId: t.stage_id || '',
@@ -879,6 +901,15 @@ Page({
     return diffDays <= 2;
   },
 
+  // V1.11：next_prepare 动作类型 → 图标（material🛒/contact📞/handover✋/confirm✓/other 空）
+  _prepTypeIcon: function(type) {
+    if (type === 'material') return '🛒';
+    if (type === 'contact') return '📞';
+    if (type === 'handover') return '✋';
+    if (type === 'confirm') return '✓';
+    return '';
+  },
+
   // 点击 mini 待办项 → 切换完成状态（乐观更新）
   // V1.10 修订：不再刷新进度环（进度环已移除），仅刷新 mini 列表
   // V1.10 修订：完成时先显示划线+toast反馈，延迟600ms再刷新让done项消失，避免"点击直接消失"的疑惑
@@ -893,6 +924,7 @@ Page({
     var stageId = e.currentTarget.dataset.stageId;
     var subStageName = e.currentTarget.dataset.subStageName;
     var stageName = e.currentTarget.dataset.stageName;
+    var prepareType = e.currentTarget.dataset.prepareType || '';
     var newStatus = status === 'done' ? 'pending' : 'done';
     var that = this;
     // 乐观更新本地 mini 列表（按 index 匹配，id 可能为空）
@@ -939,6 +971,7 @@ Page({
         title: title,
         type: 'system',
         category: 'next_prepare',
+        prepare_type: prepareType,
         stage_id: stageId || '',
         sub_stage_id: subStageId || '',
         stage_name: stageName || '',

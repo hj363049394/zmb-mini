@@ -1022,6 +1022,18 @@
   text-decoration: line-through;
 }
 
+/* V1.11：mini 待办标题行（图标 + 标题） */
+.todo-mini-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.todo-mini-prep-icon {
+  flex-shrink: 0;
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
 /* V1.10 mini 待办 body+meta 结构（标题行 + 标签行） */
 .todo-mini-body {
   flex: 1;

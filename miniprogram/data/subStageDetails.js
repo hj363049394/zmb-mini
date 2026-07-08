@@ -1,5 +1,8 @@
 // 子阶段详情数据（从 detail.js 抽取为共享模块，供 detail.js 和 todo 自动生成复用）
 // 字段：what_to_do[]（做什么）/ how_to_check[]（怎么验收）/ next_prepare[]（下一步准备）/ trade（工种名）
+// V1.11：next_prepare 项为对象 {text, type}，type 标注动作类型，用于待办标签分类
+//   type 取值：material(🛒买材料) / contact(📞约师傅) / handover(✋交接) / confirm(✓确认) / other(·其他)
+// 兼容：纯字符串仍可被下游 normalize 识别（自定义子阶段用户输入为纯字符串）
 
 var subStageDetails = {
   // ===== 开工准备 =====
@@ -20,7 +23,11 @@ var subStageDetails = {
       '面积：实测面积与合同误差≤3%',
       '裂缝：承重墙无结构裂缝，非承重墙裂缝<0.3mm'
     ],
-    next_prepare: ['预约设计师量房', '收集装修风格灵感图', '确认是否需要拆改'],
+    next_prepare: [
+      { text: '预约设计师量房', type: 'contact' },
+      { text: '收集装修风格灵感图', type: 'confirm' },
+      { text: '确认是否需要拆改', type: 'confirm' }
+    ],
     trade: '验房'
   },
   'sub_sj': {
@@ -41,7 +48,13 @@ var subStageDetails = {
       '合同：工期明确（一般90-120天），付款分3-4期，增项有书面确认',
       '图纸：所有方案有签字确认的施工图'
     ],
-    next_prepare: ['办理物业装修许可', '缴纳装修押金', '预约开工吉日', '联系施工方进场', '内嵌家电型号尺寸清单交水电工和橱柜设计师'],
+    next_prepare: [
+      { text: '办理物业装修许可', type: 'other' },
+      { text: '缴纳装修押金', type: 'other' },
+      { text: '预约开工吉日', type: 'contact' },
+      { text: '联系施工方进场', type: 'contact' },
+      { text: '内嵌家电型号尺寸清单交水电工和橱柜设计师', type: 'handover' }
+    ],
     trade: '设计'
   },
   'sub_wyb': {
@@ -59,7 +72,11 @@ var subStageDetails = {
       '垃圾清运方案已确认',
       '工人出入证已办理'
     ],
-    next_prepare: ['预约拆改/水电进场', '准备开工日现场交底', '确认材料进场时间'],
+    next_prepare: [
+      { text: '预约拆改/水电进场', type: 'contact' },
+      { text: '准备开工日现场交底', type: 'confirm' },
+      { text: '确认材料进场时间', type: 'confirm' }
+    ],
     trade: '物业报备'
   },
 
@@ -90,7 +107,12 @@ var subStageDetails = {
       '垃圾清运：现场清理干净，垃圾已运至指定地点',
       '安全防护：拆除过程中楼梯扶手、公共区域无损坏'
     ],
-    next_prepare: ['预约水电进场', '确认新水电方案', '准备水电材料', '确认砌墙材料（轻质砖/水泥/砂）'],
+    next_prepare: [
+      { text: '预约水电进场', type: 'contact' },
+      { text: '确认新水电方案', type: 'confirm' },
+      { text: '准备水电材料', type: 'material' },
+      { text: '确认砌墙材料（轻质砖/水泥/砂）', type: 'confirm' }
+    ],
     trade: '拆改'
   },
   'sub_sd': {
@@ -124,7 +146,12 @@ var subStageDetails = {
       '线管转角大弧弯，弯曲半径≥6倍管径，禁止90度直角',
       '承重墙未开横槽，线管间距≥1cm便于封槽填实'
     ],
-    next_prepare: ['预约防水施工', '确认瓷砖款式和数量', '准备地漏和门槛石', '将内嵌家电型号清单交付橱柜设计师做开槽核对'],
+    next_prepare: [
+      { text: '预约防水施工', type: 'contact' },
+      { text: '确认瓷砖款式和数量', type: 'confirm' },
+      { text: '准备地漏和门槛石', type: 'material' },
+      { text: '将内嵌家电型号清单交付橱柜设计师做开槽核对', type: 'handover' }
+    ],
     trade: '水电'
   },
   'sub_fc': {
@@ -150,9 +177,9 @@ var subStageDetails = {
       '安全配件：窗台<90cm须装护栏或限位器（开启≤10cm），高层外开窗装防坠绳'
     ],
     next_prepare: [
-      '确认卫生间防水方案和材料',
-      '预约防水施工进场',
-      '准备地漏、门槛石和防水涂料'
+      { text: '确认卫生间防水方案和材料', type: 'confirm' },
+      { text: '预约防水施工进场', type: 'contact' },
+      { text: '准备地漏、门槛石和防水涂料', type: 'material' }
     ],
     trade: '封窗'
   },
@@ -171,7 +198,11 @@ var subStageDetails = {
       '管根、地漏、阴阳角等细部处理到位无遗漏',
       '门槛石处防水已做，防止卫生间水流外溢'
     ],
-    next_prepare: ['确认瓷砖到货', '预约瓦工进场', '准备地漏和角阀'],
+    next_prepare: [
+      { text: '确认瓷砖到货', type: 'confirm' },
+      { text: '预约瓦工进场', type: 'contact' },
+      { text: '准备地漏和角阀', type: 'material' }
+    ],
     trade: '防水'
   },
   'sub_wg': {
@@ -191,7 +222,11 @@ var subStageDetails = {
       '地漏低于地面1-2mm，门槛石高于地面5mm',
       '开孔方正无崩瓷，花洒水口水平对齐误差≤1mm'
     ],
-    next_prepare: ['预约木工测量', '确认吊顶方案', '准备板材'],
+    next_prepare: [
+      { text: '预约木工测量', type: 'contact' },
+      { text: '确认吊顶方案', type: 'confirm' },
+      { text: '准备板材', type: 'material' }
+    ],
     trade: '瓦工'
   },
   'sub_blg': {
@@ -206,7 +241,10 @@ var subStageDetails = {
       '包管表面平整，与墙面过渡自然',
       '包管前确认下水管无渗漏'
     ],
-    next_prepare: ['贴砖施工', '确认瓷砖到货'],
+    next_prepare: [
+      { text: '贴砖施工', type: 'other' },
+      { text: '确认瓷砖到货', type: 'confirm' }
+    ],
     trade: '包立管'
   },
   'sub_cts': {
@@ -222,7 +260,10 @@ var subStageDetails = {
       '接缝打防霉密封胶，连续无断点',
       '石材无色差，与样品一致'
     ],
-    next_prepare: ['预约木工', '确认吊顶方案'],
+    next_prepare: [
+      { text: '预约木工', type: 'contact' },
+      { text: '确认吊顶方案', type: 'confirm' }
+    ],
     trade: '窗台石门槛石'
   },
   'sub_mf': {
@@ -238,7 +279,11 @@ var subStageDetails = {
       '无污染砖面，缝隙边缘整齐',
       '阴阳角、地漏周边等细部处理到位'
     ],
-    next_prepare: ['预约木工', '确认吊顶方案', '准备板材'],
+    next_prepare: [
+      { text: '预约木工', type: 'contact' },
+      { text: '确认吊顶方案', type: 'confirm' },
+      { text: '准备板材', type: 'material' }
+    ],
     trade: '美缝'
   },
   'sub_mg': {
@@ -258,7 +303,11 @@ var subStageDetails = {
       '窗帘盒尺寸符合单/双轨要求，木工板满铺打底',
       '射灯开孔位置准确，厨卫用耐水石膏板（绿色）'
     ],
-    next_prepare: ['预约油漆工', '确认乳胶漆色号', '准备网格布和角条'],
+    next_prepare: [
+      { text: '预约油漆工', type: 'contact' },
+      { text: '确认乳胶漆色号', type: 'confirm' },
+      { text: '准备网格布和角条', type: 'material' }
+    ],
     trade: '木工'
   },
   'sub_yq': {
@@ -277,7 +326,11 @@ var subStageDetails = {
       '阴阳角顺直，开槽处、新旧墙交接无发丝裂纹',
       '乳胶漆兑水≤10%（深色漆≤5%），无透底漏刷'
     ],
-    next_prepare: ['预约橱柜复测', '确认木门尺寸', '准备五金件'],
+    next_prepare: [
+      { text: '预约橱柜复测', type: 'contact' },
+      { text: '确认木门尺寸', type: 'confirm' },
+      { text: '准备五金件', type: 'material' }
+    ],
     trade: '油漆'
   },
 
@@ -297,7 +350,10 @@ var subStageDetails = {
       '预留检修口（如有需要）位置合理',
       '吊顶高度符合设计，不压抑'
     ],
-    next_prepare: ['预约橱柜安装', '预约灯具安装'],
+    next_prepare: [
+      { text: '预约橱柜安装', type: 'contact' },
+      { text: '预约灯具安装', type: 'contact' }
+    ],
     trade: '厨卫吊顶'
   },
   'sub_dzg': {
@@ -314,7 +370,10 @@ var subStageDetails = {
       '高柜已固定防倾倒，底部防潮到位',
       '与墙面贴合无缝隙，收边打胶整齐'
     ],
-    next_prepare: ['预约地板安装', '预约木门安装'],
+    next_prepare: [
+      { text: '预约地板安装', type: 'contact' },
+      { text: '预约木门安装', type: 'contact' }
+    ],
     trade: '定制家具安装'
   },
   'sub_cg': {
@@ -337,43 +396,72 @@ var subStageDetails = {
       '水槽下水试漏无渗漏',
       '检修口预留：内嵌冰箱背部/洗碗机下方/垃圾处理器位置预留可打开的检修口'
     ],
-    next_prepare: ['预约厨房电器安装（烟机/灶具/洗碗机/烤箱/蒸箱）', '清理安装包装垃圾', '保护台面避免划痕', '核对内嵌家电实际安装尺寸与设计清单一致性'],
+    next_prepare: [
+      { text: '预约厨房电器安装（烟机/灶具/洗碗机/烤箱/蒸箱）', type: 'contact' },
+      { text: '清理安装包装垃圾', type: 'other' },
+      { text: '保护台面避免划痕', type: 'other' },
+      { text: '核对内嵌家电实际安装尺寸与设计清单一致性', type: 'confirm' }
+    ],
     trade: '橱柜安装'
   },
   'sub_men': {
     what_to_do: ['门套定位固定', '打发泡胶填充', '门扇合页安装', '门锁调试', '打胶密封'],
     how_to_check: ['门套对角线误差≤2mm，垂直水平校正', '门扇与地面留缝8-10mm（卫生间10-15mm）', '开关顺畅能停在45°不自动开合', '合页装3个（高门必须）', '门套与墙面打防霉密封胶'],
-    next_prepare: ['锁具钥匙分类收好', '木门一周内尽量少频繁开关', '预约地板安装（先装门后铺地板）'],
+    next_prepare: [
+      { text: '锁具钥匙分类收好', type: 'other' },
+      { text: '木门一周内尽量少频繁开关', type: 'other' },
+      { text: '预约地板安装（先装门后铺地板）', type: 'contact' }
+    ],
     trade: '木门安装'
   },
   'sub_db': {
     what_to_do: ['地面基层清理', '铺设防潮膜（重叠5cm）', '地板错缝铺装', '安装踢脚线', '收边处理'],
     how_to_check: ['墙面与地板预留8-10mm伸缩缝（防起拱）', '行走无异响、无明显空鼓', '地板拼接缝隙≤0.5mm，表面平整', '踢脚线与墙面无缝隙，安装牢固'],
-    next_prepare: ['清理地板缝隙木屑，打玻璃胶收边', '通风2-3天再频繁走动', '预约开荒保洁'],
+    next_prepare: [
+      { text: '清理地板缝隙木屑，打玻璃胶收边', type: 'other' },
+      { text: '通风2-3天再频繁走动', type: 'other' },
+      { text: '预约开荒保洁', type: 'contact' }
+    ],
     trade: '地板安装'
   },
   'sub_kg': {
     what_to_do: ['接线（火线进开关零线进灯）', '固定底盒', '安装面板', '通电测试'],
     how_to_check: ['所有开关插座逐个测试通电正常', '开关控制对应正确，没有错位', '面板安装端正不歪斜，与墙面无缝隙', '卫生间插座带防溅盒'],
-    next_prepare: ['配电箱贴回路标识贴纸', '预留灯具电源线整理收好', '预约灯具安装'],
+    next_prepare: [
+      { text: '配电箱贴回路标识贴纸', type: 'other' },
+      { text: '预留灯具电源线整理收好', type: 'other' },
+      { text: '预约灯具安装', type: 'contact' }
+    ],
     trade: '开关插座安装'
   },
   'sub_dj': {
     what_to_do: ['定位开孔', '固定底座/支架', '接线', '安装灯具主体', '调试亮度'],
     how_to_check: ['吊灯必须用膨胀螺栓固定（不能只拧石膏板）', '接线牢固绝缘包裹到位', '灯具水平端正无倾斜', '所有光源点亮正常，开关控制正确'],
-    next_prepare: ['保留包装纸箱（退换备用）', '清理安装垃圾', '预约卫浴安装'],
+    next_prepare: [
+      { text: '保留包装纸箱（退换备用）', type: 'other' },
+      { text: '清理安装垃圾', type: 'other' },
+      { text: '预约卫浴安装', type: 'contact' }
+    ],
     trade: '灯具安装'
   },
   'sub_wy': {
     what_to_do: ['马桶安装（打玻璃胶固定）', '花洒龙头安装', '浴室柜安装', '下水连接', '试水'],
     how_to_check: ['马桶摆正不晃动，底部一圈打防霉胶', '所有水路接头无渗漏（观察30分钟）', '花洒出水均匀，冷热调节正常', '下水排水顺畅无堵塞、无返水'],
-    next_prepare: ['测试按键冲水正常', '配件（软管、角阀）收好', '开荒保洁前做好成品保护'],
+    next_prepare: [
+      { text: '测试按键冲水正常', type: 'confirm' },
+      { text: '配件（软管、角阀）收好', type: 'other' },
+      { text: '开荒保洁前做好成品保护', type: 'other' }
+    ],
     trade: '卫浴安装'
   },
   'sub_cl': {
     what_to_do: ['轨道/罗马杆固定', '挂窗帘布', '挂钩调节高度', '拉动测试'],
     how_to_check: ['轨道安装牢固（用膨胀螺丝，不能只用塑料塞）', '拉动窗帘顺畅无卡顿', '窗帘长度合适（落地款离地面1-2cm）', '开合到位无倾斜'],
-    next_prepare: ['清理包装垃圾', '检查窗帘挂钩牢固', '软装家具进场前做好防尘'],
+    next_prepare: [
+      { text: '清理包装垃圾', type: 'other' },
+      { text: '检查窗帘挂钩牢固', type: 'confirm' },
+      { text: '软装家具进场前做好防尘', type: 'other' }
+    ],
     trade: '窗帘安装'
   },
 
@@ -381,19 +469,31 @@ var subStageDetails = {
   'sub_bj': {
     what_to_do: ['建筑垃圾清运', '全屋顶面墙面吸尘', '玻璃门窗清洁', '橱柜内部清理', '瓷砖地面清洗'],
     how_to_check: ['玻璃内外无胶渍无水痕，透光清晰', '瓷砖缝隙无水泥残留，手摸无颗粒', '橱柜衣柜内部无灰尘和施工垃圾', '开关面板无水泥灰和油漆点', '地漏口无水泥渣堵塞'],
-    next_prepare: ['家具进场前修补墙面小磕碰', '检查美缝有无脱落及时修补', '打胶修补橱柜/卫浴缝隙'],
+    next_prepare: [
+      { text: '家具进场前修补墙面小磕碰', type: 'other' },
+      { text: '检查美缝有无脱落及时修补', type: 'other' },
+      { text: '打胶修补橱柜/卫浴缝隙', type: 'other' }
+    ],
     trade: '保洁'
   },
   'sub_tf': {
     what_to_do: ['开窗开门通风（每天8-12小时）', '衣柜抽屉全部打开', '放置活性炭/绿植辅助吸附', '风扇加速空气对流'],
     how_to_check: ['连续通风至少30天（夏季温度高可缩短）', '关闭门窗2小时后进入无明显刺鼻异味', '找CMA机构检测，甲醛≤0.1mg/m³达标'],
-    next_prepare: ['检测达标后再安排家具进场', '入住后仍保持每天通风1-2小时', '活性炭每月更换一次'],
+    next_prepare: [
+      { text: '检测达标后再安排家具进场', type: 'confirm' },
+      { text: '入住后仍保持每天通风1-2小时', type: 'other' },
+      { text: '活性炭每月更换一次', type: 'other' }
+    ],
     trade: '通风'
   },
   'sub_rz': {
     what_to_do: ['先大件后小件顺序进场（床→沙发→衣柜→饰品）', '按设计图纸定位摆放', '连接电源测试家电', '清洁软装灰尘'],
     how_to_check: ['家具尺寸与空间匹配，开门走位无碰撞', '家电安装固定牢固，功能测试正常', '墙面地面搬运过程无磕碰划痕', '风格色彩协调统一（主色调不超过3种）'],
-    next_prepare: ['做好入住前最后一次通风', '整理保存所有保修卡发票', '预约空气质量检测，达标后入住'],
+    next_prepare: [
+      { text: '做好入住前最后一次通风', type: 'other' },
+      { text: '整理保存所有保修卡发票', type: 'other' },
+      { text: '预约空气质量检测，达标后入住', type: 'contact' }
+    ],
     trade: '软装'
   },
 
@@ -401,25 +501,41 @@ var subStageDetails = {
   'sub_p_kj': {
     what_to_do: ['确定需要翻新的空间', '测量空间尺寸', '确认改造范围', '列出保留和更换清单'],
     how_to_check: ['改造范围已明确', '尺寸数据已记录', '保留项目已标注'],
-    next_prepare: ['联系施工方报价', '确认材料清单', '预约成品保护'],
+    next_prepare: [
+      { text: '联系施工方报价', type: 'contact' },
+      { text: '确认材料清单', type: 'confirm' },
+      { text: '预约成品保护', type: 'contact' }
+    ],
     trade: '开工准备'
   },
   'sub_p_fa': {
     what_to_do: ['确认局部改造方案', '选定材料和颜色', '确认水电点位调整', '确认工期和预算'],
     how_to_check: ['方案已确认签字', '材料已选定', '预算已确认'],
-    next_prepare: ['购买材料', '预约施工', '准备成品保护材料'],
+    next_prepare: [
+      { text: '购买材料', type: 'material' },
+      { text: '预约施工', type: 'contact' },
+      { text: '准备成品保护材料', type: 'material' }
+    ],
     trade: '开工准备'
   },
   'sub_p_bh': {
     what_to_do: ['保护未施工区域地面', '保护门窗和家具', '保护管线和开关', '保护下水口'],
     how_to_check: ['地面保护膜已铺设', '门窗已贴保护膜', '下水口已封堵'],
-    next_prepare: ['开始拆除施工', '确认拆除范围', '准备垃圾清运'],
+    next_prepare: [
+      { text: '开始拆除施工', type: 'other' },
+      { text: '确认拆除范围', type: 'confirm' },
+      { text: '准备垃圾清运', type: 'other' }
+    ],
     trade: '成品保护'
   },
   'sub_p_cc': {
     what_to_do: ['拆除原有瓷砖', '拆除旧洁具/橱柜', '拆除旧水电管线', '清理垃圾'],
     how_to_check: ['拆除范围正确无多拆', '承重墙未破坏', '垃圾已清运'],
-    next_prepare: ['预约水电改造', '确认新水电方案', '准备新材料'],
+    next_prepare: [
+      { text: '预约水电改造', type: 'contact' },
+      { text: '确认新水电方案', type: 'confirm' },
+      { text: '准备新材料', type: 'material' }
+    ],
     trade: '局部拆除'
   },
 
@@ -427,19 +543,31 @@ var subStageDetails = {
   'sub_l_pg': {
     what_to_do: ['检查墙面空鼓', '检查门窗密封性', '检查水电设施', '检查防水状况', '记录需改造项目'],
     how_to_check: ['墙面空鼓率≤5%', '门窗开关顺畅', '水电正常使用', '防水无渗漏'],
-    next_prepare: ['制定改造方案', '确认改造预算', '选择软装风格'],
+    next_prepare: [
+      { text: '制定改造方案', type: 'confirm' },
+      { text: '确认改造预算', type: 'confirm' },
+      { text: '选择软装风格', type: 'confirm' }
+    ],
     trade: '原有设施评估'
   },
   'sub_l_qm': {
     what_to_do: ['墙面打磨处理', '涂刷底漆', '涂刷面漆或贴墙纸', '阴阳角处理'],
     how_to_check: ['墙面平整无流挂', '颜色均匀无色差', '墙纸无气泡无翘边'],
-    next_prepare: ['安装灯具', '安装窗帘', '选购家具'],
+    next_prepare: [
+      { text: '安装灯具', type: 'contact' },
+      { text: '安装窗帘', type: 'contact' },
+      { text: '选购家具', type: 'material' }
+    ],
     trade: '墙面翻新'
   },
   'sub_l_jj': {
     what_to_do: ['测量空间尺寸', '确认家具风格和材质', '下单定制或购买成品', '验收入场安装'],
     how_to_check: ['尺寸与空间匹配', '材质与样品一致', '安装牢固无损坏'],
-    next_prepare: ['窗帘测量安装', '软装布置', '保洁入住'],
+    next_prepare: [
+      { text: '窗帘测量安装', type: 'contact' },
+      { text: '软装布置', type: 'other' },
+      { text: '保洁入住', type: 'contact' }
+    ],
     trade: '家具选购'
   },
 
@@ -472,7 +600,12 @@ var subStageDetails = {
       '养护到位：砌墙完成后养护≥3天再进行水电开槽',
       '成品保护：保留的门窗/洁具/地板无磕碰划痕，公共区域无损坏'
     ],
-    next_prepare: ['预约垃圾清运车', '确认拆除垃圾堆放点', '准备隐蔽检查工具（手电筒、空鼓锤）', '联系设计师现场确认拆改效果'],
+    next_prepare: [
+      { text: '预约垃圾清运车', type: 'contact' },
+      { text: '确认拆除垃圾堆放点', type: 'confirm' },
+      { text: '准备隐蔽检查工具（手电筒、空鼓锤）', type: 'material' },
+      { text: '联系设计师现场确认拆改效果', type: 'contact' }
+    ],
     trade: '拆改'
   },
 
@@ -497,7 +630,12 @@ var subStageDetails = {
       '时间合规：清运作业在物业允许时段内完成，无投诉',
       '下水口防护：所有地漏、下水口已封堵，无垃圾掉入堵塞'
     ],
-    next_prepare: ['预约隐蔽检查（水电管线/防水层）', '准备检查工具（手电、空鼓锤、电笔）', '通知设计师/工长到场', '准备隐蔽问题记录表'],
+    next_prepare: [
+      { text: '预约隐蔽检查（水电管线/防水层）', type: 'contact' },
+      { text: '准备检查工具（手电、空鼓锤、电笔）', type: 'material' },
+      { text: '通知设计师/工长到场', type: 'contact' },
+      { text: '准备隐蔽问题记录表', type: 'other' }
+    ],
     trade: '拆除清运'
   },
 
@@ -525,7 +663,12 @@ var subStageDetails = {
       '烟道：烟雾试验畅通，止逆阀启闭正常',
       '检查记录：所有问题已拍照存档，增项清单已书面列明并经业主签字确认'
     ],
-    next_prepare: ['整理隐蔽问题清单', '与设计师确认增项方案', '调整水电改造方案', '预约拆旧验收'],
+    next_prepare: [
+      { text: '整理隐蔽问题清单', type: 'other' },
+      { text: '与设计师确认增项方案', type: 'confirm' },
+      { text: '调整水电改造方案', type: 'confirm' },
+      { text: '预约拆旧验收', type: 'contact' }
+    ],
     trade: '隐蔽检查'
   },
 
@@ -558,7 +701,13 @@ var subStageDetails = {
       '照片存档：拆除前后对比照、隐蔽问题照、验收现场照齐全',
       '三方签字：业主、工长、设计师均已在验收单签字'
     ],
-    next_prepare: ['预约水电工进场', '确认水电材料清单并下单', '准备水电交底', '缴纳二期工程款（按合同约定）', '预约封窗测量（如需）'],
+    next_prepare: [
+      { text: '预约水电工进场', type: 'contact' },
+      { text: '确认水电材料清单并下单', type: 'material' },
+      { text: '准备水电交底', type: 'confirm' },
+      { text: '缴纳二期工程款（按合同约定）', type: 'other' },
+      { text: '预约封窗测量（如需）', type: 'contact' }
+    ],
     trade: '拆旧验收'
   }
 };

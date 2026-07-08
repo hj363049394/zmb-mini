@@ -348,8 +348,12 @@ Page({
     var checkStatus = wx.getStorageSync('todoCheckStatus') || {};
     var titlesToSync = [];
 
-    nextPrepare.forEach(function(title, idx) {
-      if (checkStatus[subId + '_next_prepare_' + idx]) titlesToSync.push(title);
+    nextPrepare.forEach(function(item, idx) {
+      if (checkStatus[subId + '_next_prepare_' + idx]) {
+        // V1.11：兼容 next_prepare 为对象 {text,type} 或纯字符串
+        var title = (item && typeof item === 'object') ? String(item.text || '').trim() : String(item).trim();
+        if (title) titlesToSync.push(title);
+      }
     });
 
     if (titlesToSync.length === 0) return;
@@ -775,11 +779,15 @@ Page({
   // 打开内容编辑弹窗
   openContentEditor: function() {
     var d = this.data.details || {};
+    // V1.11：next_prepare 兼容对象 {text,type} 与纯字符串，编辑时只取文本
+    var prepTexts = (d.next_prepare || []).map(function(item) {
+      return (item && typeof item === 'object') ? (item.text || '') : item;
+    });
     this.setData({
       showContentEditor: true,
       editWhatToDo: (d.what_to_do || []).join('\n'),
       editHowToCheck: (d.how_to_check || []).join('\n'),
-      editNextPrepare: (d.next_prepare || []).join('\n'),
+      editNextPrepare: prepTexts.join('\n'),
       editTrade: d.trade || (this.data.subStage ? this.data.subStage.name : '')
     });
   },

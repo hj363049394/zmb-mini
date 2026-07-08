@@ -102,12 +102,16 @@
             data-stage-id="{{item.stageId}}"
             data-sub-stage-name="{{item.subStageName}}"
             data-stage-name="{{item.stageName}}"
+            data-prepare-type="{{item.prepare_type}}"
             catchtap="toggleTodoDone">
         <view class="todo-mini-check {{item.status}}">
           <text wx:if="{{item.status === 'done'}}">✓</text>
         </view>
         <view class="todo-mini-body">
-          <text class="todo-mini-title {{item.status === 'done' ? 'done' : ''}}">{{item.title}}</text>
+          <view class="todo-mini-title-row">
+            <text class="todo-mini-prep-icon" wx:if="{{item.prepTypeIcon}}">{{item.prepTypeIcon}}</text>
+            <text class="todo-mini-title {{item.status === 'done' ? 'done' : ''}}">{{item.title}}</text>
+          </view>
           <view class="todo-mini-meta">
             <view class="todo-mini-tag {{item.category}}">{{item.category === 'next_prepare' ? '准备' : '自定义'}}</view>
             <view class="todo-mini-sub" wx:if="{{item.subStageName}}">{{item.subStageName}}</view>

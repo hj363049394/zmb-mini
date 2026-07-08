@@ -133,6 +133,7 @@ function addTodo(data, callback) {
     type: data.type || 'custom',
     title: String(data.title || '').trim(),
     category: data.category || 'custom',
+    prepare_type: data.prepare_type || '',
     content: data.content || '',
     priority: typeof data.priority === 'number' ? data.priority : 0,
     status: initStatus,
@@ -284,13 +285,21 @@ function generateSystemTodos(data, callback) {
     var nextPrepare = data.next_prepare || [];
     var created = 0;
     nextPrepare.forEach(function(item) {
-      var title = String(item).trim();
+      // V1.11：兼容 next_prepare 为对象 {text,type} 或纯字符串
+      var prepType = '';
+      var title = '';
+      if (item && typeof item === 'object') {
+        title = String(item.text || '').trim();
+        prepType = item.type || '';
+      } else {
+        title = String(item).trim();
+      }
       if (!title || existMap[title]) return;
       localList.push({
         _id: '', id: 'todo_local_' + now + '_' + created,
         stage_id: data.stage_id || '', sub_stage_id: data.sub_stage_id,
         stage_name: data.stage_name || '', sub_stage_name: data.sub_stage_name || '',
-        type: 'system', title: title, category: 'next_prepare', content: '',
+        type: 'system', title: title, category: 'next_prepare', prepare_type: prepType, content: '',
         priority: 0, status: 'pending', deadline: 0,
         created_at: now, completed_at: 0
       });

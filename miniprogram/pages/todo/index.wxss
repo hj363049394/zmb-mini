@@ -211,6 +211,13 @@
   text-overflow: ellipsis;
 }
 
+/* V1.11：已完成平铺标题行（图标 + 标题） */
+.done-flat-title-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .done-flat-meta {
   display: flex;
   align-items: center;
@@ -396,6 +403,13 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* V1.11：next_prepare 动作类型图标 */
+.todo-prep-icon {
+  flex-shrink: 0;
+  font-size: 13px;
+  line-height: 1.35;
 }
 
 .todo-title {

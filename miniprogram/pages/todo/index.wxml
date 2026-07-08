@@ -66,6 +66,7 @@
               <view class="todo-main" catchtap="goToDetail"
                     data-stage-id="{{item.stage_id}}" data-sub-id="{{item.sub_stage_id}}">
                 <view class="todo-title-row">
+                  <text class="todo-prep-icon" wx:if="{{item.prepTypeIcon}}">{{item.prepTypeIcon}}</text>
                   <text class="todo-title {{item.status === 'done' ? 'done' : ''}}">{{item.title}}</text>
                   <view class="todo-pin" wx:if="{{item.priority === 1}}">置顶</view>
                 </view>
@@ -116,6 +117,7 @@
               <view class="todo-check {{item.status}}"><text wx:if="{{item.status === 'done'}}">✓</text></view>
               <view class="todo-main">
                 <view class="todo-title-row">
+                  <text class="todo-prep-icon" wx:if="{{item.prepTypeIcon}}">{{item.prepTypeIcon}}</text>
                   <text class="todo-title {{item.status === 'done' ? 'done' : ''}}">{{item.title}}</text>
                   <view class="todo-pin" wx:if="{{item.priority === 1}}">置顶</view>
                 </view>
@@ -148,7 +150,10 @@
             data-id="{{item.id}}" data-status="{{item.status}}">
         <view class="todo-check done"><text>✓</text></view>
         <view class="done-flat-main">
-          <text class="done-flat-title-text">{{item.title}}</text>
+          <view class="done-flat-title-row">
+            <text class="todo-prep-icon" wx:if="{{item.prepTypeIcon}}">{{item.prepTypeIcon}}</text>
+            <text class="done-flat-title-text">{{item.title}}</text>
+          </view>
           <view class="done-flat-meta">
             <text class="done-flat-source">{{item.sourceText}}</text>
             <text class="done-flat-time">{{item.completedText}}</text>
@@ -166,7 +171,10 @@
             data-id="{{item.id}}" data-status="{{item.status}}">
         <view class="todo-check done"><text>✓</text></view>
         <view class="done-flat-main">
-          <text class="done-flat-title-text">{{item.title}}</text>
+          <view class="done-flat-title-row">
+            <text class="todo-prep-icon" wx:if="{{item.prepTypeIcon}}">{{item.prepTypeIcon}}</text>
+            <text class="done-flat-title-text">{{item.title}}</text>
+          </view>
           <view class="done-flat-meta">
             <text class="done-flat-source">{{item.sourceText}}</text>
             <text class="done-flat-time">{{item.completedText}}</text>

@@ -103,7 +103,8 @@ Page({
       return Object.assign({}, t, {
         id: t.id || t._id,
         deadlineText: that._formatDeadline(t.deadline),
-        urgent: that._isUrgent(t.deadline)
+        urgent: that._isUrgent(t.deadline),
+        prepTypeIcon: that._prepTypeIcon(t.prepare_type)
       });
     }
     // 拆分 pending(含置顶) / done 两个数组，各自排序
@@ -480,6 +481,15 @@ Page({
     d.setHours(0, 0, 0, 0);
     var diffDays = Math.round((d - now) / 86400000);
     return diffDays <= 2;
+  },
+
+  // V1.11：next_prepare 动作类型 → 图标（material🛒/contact📞/handover✋/confirm✓/other 空）
+  _prepTypeIcon: function(type) {
+    if (type === 'material') return '🛒';
+    if (type === 'contact') return '📞';
+    if (type === 'handover') return '✋';
+    if (type === 'confirm') return '✓';
+    return '';
   },
 
   _editTodo: function(id) {

@@ -421,6 +421,14 @@ page {
   flex: 1;
 }
 
+/* V1.11：next_prepare 类型图标 */
+.prep-type-icon {
+  flex-shrink: 0;
+  font-size: 13px;
+  margin-top: 1px;
+  line-height: 1.4;
+}
+
 /* === 验收标准行 === */
 .check-row {
   display: flex;

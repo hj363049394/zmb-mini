@@ -1,3 +1,22 @@
+<!-- V1.11：next_prepare 类型化展示辅助（兼容对象 {text,type} 与纯字符串） -->
+<wxs module="prep">
+module.exports = {
+  text: function(item) {
+    if (item && typeof item === 'object') return item.text || '';
+    return item + '';
+  },
+  icon: function(item) {
+    if (item && typeof item === 'object') {
+      var t = item.type;
+      if (t === 'material') return '🛒';
+      if (t === 'contact') return '📞';
+      if (t === 'handover') return '✋';
+      if (t === 'confirm') return '✓';
+    }
+    return '';
+  }
+};
+</wxs>
 <view class="page">
   <!-- ========== 前期准备阶段详情 ========== -->
   <block wx:if="{{isPrep}}">
@@ -317,7 +336,8 @@
       <view class="panel-body" wx:if="{{!collapsed.next}}">
         <view class="list-item" wx:for="{{details.next_prepare}}" wx:key="index">
           <view class="list-bullet"></view>
-          <text class="list-text">{{item}}</text>
+          <text class="prep-type-icon" wx:if="{{prep.icon(item)}}">{{prep.icon(item)}}</text>
+          <text class="list-text">{{prep.text(item)}}</text>
         </view>
       </view>
     </view>
