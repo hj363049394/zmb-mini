@@ -355,12 +355,15 @@ Page({
             realId: realId,
             checkKey: realId ? '' : checkKey
           });
-          purchaseTotal++;
-          if (done) purchaseDone++;
         });
       });
       if (groupItems.length === 0) return;
       if (filter !== 'all' && filter !== stage.id) return;
+      // 统计跟随阶段筛选（与列表展示一致）
+      groupItems.forEach(function(gi) {
+        purchaseTotal++;
+        if (gi.status === 'done') purchaseDone++;
+      });
       purchaseGroups.push({
         key: stage.id,
         stage_id: stage.id,

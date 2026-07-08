@@ -300,6 +300,7 @@ Page({
     this.setData({ status: 'in_progress', dayCount: this._calcDayCount() });
     wx.showToast({ title: '已开始', icon: 'success' });
     // 子阶段开始时生成 next_prepare 待办（待办详情页全量展示，in_progress 子阶段也需要）
+    // _generateSystemTodos 的 callback 内会调用 _syncLocalCheckToTodos 同步本地勾选
     this._generateSystemTodos();
   },
 
@@ -310,6 +311,7 @@ Page({
     var nextPrepare = details.next_prepare || [];
     if (nextPrepare.length === 0) return;
     var subStage = this.data.subStage || {};
+    var that = this;
     todoStore.generateSystemTodos({
       stage_id: this.data.stageId || '',
       sub_stage_id: this.data.subId || '',
@@ -319,6 +321,8 @@ Page({
     }, function(res) {
       if (res && res.ok) {
         console.log('已生成 ' + (res.created || 0) + ' 条系统待办（下一步准备）');
+        // 待办生成完成后，将 pending 期间的本地勾选同步到真实 todo，避免用户勾选"丢失"
+        that._syncLocalCheckToTodos(nextPrepare);
       }
     });
   },
@@ -329,6 +333,7 @@ Page({
     if (!details) return;
     var nextPrepare = details.next_prepare || [];
     if (nextPrepare.length === 0) return;
+    var that = this;
     todoStore.generateSystemTodos({
       stage_id: stage.id || '',
       sub_stage_id: sub.id || '',
@@ -338,8 +343,38 @@ Page({
     }, function(res) {
       if (res && res.ok) {
         console.log('已生成 ' + (res.created || 0) + ' 条系统待办（' + sub.name + ' 下一步准备）');
+        // 同步该子阶段 pending 期间的本地勾选到真实 todo
+        that._syncLocalCheckToTodosForSub(sub.id, nextPrepare);
       }
     });
+  },
+
+  // 为指定 subStageId 同步本地勾选（_generateSystemTodosForSub 用，subId 与当前页面 subId 可能不同）
+  _syncLocalCheckToTodosForSub: function(subId, nextPrepare) {
+    var checkStatus = wx.getStorageSync('todoCheckStatus') || {};
+    var titlesToSync = [];
+    nextPrepare.forEach(function(item, idx) {
+      var title = (item && typeof item === 'object') ? String(item.text || '').trim() : String(item).trim();
+      if (checkStatus[subId + '_next_prepare_' + idx]) titlesToSync.push(title);
+    });
+    if (titlesToSync.length === 0) return;
+    var allTodos = todoStore.getLocalTodos();
+    titlesToSync.forEach(function(title) {
+      for (var i = 0; i < allTodos.length; i++) {
+        var t = allTodos[i];
+        if (t.sub_stage_id === subId && t.type === 'system' && t.title === title && t.status !== 'done') {
+          todoStore.updateTodo(t.id || t._id, { status: 'done' }, function() {});
+          break;
+        }
+      }
+    });
+    Object.keys(checkStatus).forEach(function(key) {
+      if (key.indexOf(subId + '_') === 0) {
+        delete checkStatus[key];
+      }
+    });
+    wx.setStorageSync('todoCheckStatus', checkStatus);
+    getApp().pushAllToCloud();
   },
 
   // 方案C：子阶段转进行中时，把本地勾选状态同步到 todos 集合（仅 next_prepare）
