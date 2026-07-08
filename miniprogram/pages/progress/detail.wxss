@@ -429,6 +429,26 @@ page {
   line-height: 1.4;
 }
 
+/* V1.11：后续准备标签图例 */
+.prep-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 0 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px dashed #E7E5E4;
+}
+.prep-legend-item {
+  font-size: 11px;
+  color: #78716C;
+  display: inline-flex;
+  align-items: center;
+}
+.prep-legend-icon {
+  font-size: 12px;
+  margin-right: 2px;
+}
+
 /* === 验收标准行 === */
 .check-row {
   display: flex;

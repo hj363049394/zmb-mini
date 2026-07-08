@@ -334,6 +334,12 @@ module.exports = {
         <text class="panel-arrow {{collapsed.next ? '' : 'expanded'}}">›</text>
       </view>
       <view class="panel-body" wx:if="{{!collapsed.next}}">
+        <view class="prep-legend">
+          <text class="prep-legend-item"><text class="prep-legend-icon">🛒</text>材料</text>
+          <text class="prep-legend-item"><text class="prep-legend-icon">📞</text>约人</text>
+          <text class="prep-legend-item"><text class="prep-legend-icon">✋</text>交接</text>
+          <text class="prep-legend-item"><text class="prep-legend-icon">✓</text>确认</text>
+        </view>
         <view class="list-item" wx:for="{{details.next_prepare}}" wx:key="index">
           <view class="list-bullet"></view>
           <text class="prep-type-icon" wx:if="{{prep.icon(item)}}">{{prep.icon(item)}}</text>
