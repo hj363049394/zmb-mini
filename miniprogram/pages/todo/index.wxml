@@ -75,8 +75,7 @@
               <view class="todo-check {{item.status}}" catchtap="togglePrepItem"
                     data-id="{{item.id}}" data-status="{{item.status}}" data-check-key="{{item.checkKey}}"
                     data-is-virtual="{{item.isVirtual}}"><text wx:if="{{item.status === 'done'}}">✓</text></view>
-              <view class="todo-main" catchtap="goToDetail"
-                    data-stage-id="{{item.stage_id}}" data-sub-id="{{item.sub_stage_id}}">
+              <view class="todo-main">
                 <view class="todo-title-row">
                   <text class="todo-prep-icon" wx:if="{{item.prepTypeIcon}}">{{item.prepTypeIcon}}</text>
                   <text class="todo-title {{item.status === 'done' ? 'done' : ''}}">{{item.title}}</text>
@@ -91,8 +90,6 @@
                   </view>
                 </view>
               </view>
-              <text class="todo-arrow" catchtap="goToDetail"
-                    data-stage-id="{{item.stage_id}}" data-sub-id="{{item.sub_stage_id}}">›</text>
             </view>
           </view>
         </view>

@@ -970,6 +970,11 @@
 .plan-view-all-arrow {
   font-size: 14px;
   line-height: 1;
+  transition: transform 0.25s ease;
+}
+
+.plan-view-all-arrow.expanded {
+  transform: rotate(90deg);
 }
 
 /* === 待办清单：轻量入口 === */

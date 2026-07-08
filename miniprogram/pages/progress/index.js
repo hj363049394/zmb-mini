@@ -27,6 +27,7 @@ Page({
     // V1.10 计划中：进行中子阶段卡片（进度页最多展示2个）
     inProgressSubStages: [],
     inProgressTotal: 0,
+    planExpanded: false,
     // V1.10 业主行动清单：轻量入口（最紧迫3条 pending）
     todoMiniList: [],
     todoDoneCount: 0,
@@ -442,12 +443,9 @@ Page({
   },
 
   // V1.10 构建"计划中"进行中子阶段卡片
-  // V1.10 修订：移除 percent/进度环（待办无进度语义，子阶段进度由时间线表达）
-  // 改为 36×36 图标方块；施工状态不显示百分比
-  // 进度页最多展示2个，其余通过"查看全部"进入二级页查看
+  // V1.15 改为返回全部，wxml 根据 planExpanded 控制就地展开（前2个折叠，点击展开全部）
   _buildInProgressSubStages: function(stages, subStageStatus) {
     var cards = [];
-    var allInProgress = [];   // 所有进行中子阶段（不截断，用于统计总数）
     for (var si = 0; si < stages.length; si++) {
       var stage = stages[si];
       var subs = stage.sub_stages || [];
@@ -455,7 +453,7 @@ Page({
       for (var sj = 0; sj < subs.length; sj++) {
         var sub = subs[sj];
         if (subStageStatus[sub.id] === 'in_progress') {
-          var card = {
+          cards.push({
             key: stage.id + '_' + sub.id,
             stageId: stage.id,
             subId: sub.id,
@@ -464,14 +462,11 @@ Page({
             icon: sub.icon || stage.icon || '🔨',
             index: sj + 1,
             total: stageTotal
-          };
-          allInProgress.push(card);
-          if (cards.length < 2) cards.push(card);  // 进度页只展示前2个
+          });
         }
       }
     }
-    // 记录总数供"查看全部"使用
-    this._inProgressTotal = allInProgress.length;
+    this._inProgressTotal = cards.length;
     return cards;
   },
 
@@ -989,6 +984,11 @@ Page({
   // 跳转全量待办清单页
   goToTodoList: function() {
     wx.navigateTo({ url: '/pages/todo/index' });
+  },
+
+  // V1.15 计划中就地展开/收起
+  togglePlanExpand: function() {
+    this.setData({ planExpanded: !this.data.planExpanded });
   },
 
   onShareAppMessage: function() {

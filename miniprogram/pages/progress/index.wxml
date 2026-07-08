@@ -60,6 +60,7 @@
       <view class="mini-section-badge plan">{{inProgressTotal}}个进行中</view>
     </view>
     <view class="plan-mini-card" wx:for="{{inProgressSubStages}}" wx:key="key"
+          wx:if="{{planExpanded || index < 2}}"
           data-stage-id="{{item.stageId}}" data-sub-id="{{item.subId}}"
           bindtap="goToDetail">
       <view class="plan-icon-box">
@@ -75,9 +76,9 @@
       </view>
       <text class="plan-card-arrow">›</text>
     </view>
-    <view class="plan-view-all" wx:if="{{inProgressTotal > inProgressSubStages.length}}" catchtap="goToTodoList">
-      <text>查看全部 {{inProgressTotal}} 个进行中</text>
-      <text class="plan-view-all-arrow">›</text>
+    <view class="plan-view-all" wx:if="{{inProgressTotal > 2}}" catchtap="togglePlanExpand">
+      <text>{{planExpanded ? '收起' : '查看全部 ' + inProgressTotal + ' 个进行中'}}</text>
+      <text class="plan-view-all-arrow {{planExpanded ? 'expanded' : ''}}">›</text>
     </view>
   </view>
 

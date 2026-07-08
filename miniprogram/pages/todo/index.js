@@ -561,15 +561,6 @@ Page({
     this.setData({ collapsedSections: collapsed });
   },
 
-  // 跳转子阶段详情
-  goToDetail: function(e) {
-    var stageId = e.currentTarget.dataset.stageId;
-    var subId = e.currentTarget.dataset.subId;
-    if (stageId && subId) {
-      wx.navigateTo({ url: '/pages/progress/detail?stageId=' + stageId + '&subId=' + subId });
-    }
-  },
-
   _formatDeadline: function(deadline) {
     if (!deadline) return '';
     var now = new Date();
