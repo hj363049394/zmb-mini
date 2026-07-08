@@ -52,11 +52,11 @@
     <view class="meta-section">
       <view class="meta-row">
         <view class="meta-key"><text class="meta-icon">📅</text>创建时间</view>
-        <view class="meta-val">{{createTimeText}}</view>
+        <view class="meta-val">{{record.createTimeText}}</view>
       </view>
       <view class="meta-row" wx:if="{{record.updateTime}}">
         <view class="meta-key"><text class="meta-icon">✎</text>最后编辑</view>
-        <view class="meta-val edited">{{updateTimeText}}</view>
+        <view class="meta-val edited">{{record.updateTimeText}}</view>
       </view>
       <view class="meta-row">
         <view class="meta-key"><text class="meta-icon">🖼</text>图片数量</view>
