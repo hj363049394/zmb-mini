@@ -109,9 +109,16 @@ var subStageDetails = {
     ],
     next_prepare: [
       { text: '预约水电进场', type: 'contact' },
-      { text: '确认新水电方案', type: 'confirm' },
-      { text: '准备水电材料', type: 'material' },
-      { text: '确认砌墙材料（轻质砖/水泥/砂）', type: 'confirm' }
+      { text: '确认新水电方案（点位图+回路规划）', type: 'confirm' },
+      { text: '购买PVC线管（红色强电/蓝色弱电）', type: 'material' },
+      { text: '购买4平方国标铜线（空调/烤箱/即热热水器回路）', type: 'material' },
+      { text: '购买2.5平方国标铜线（普通插座）', type: 'material' },
+      { text: '购买1.5平方国标铜线（照明回路）', type: 'material' },
+      { text: '购买PPR冷热水管+管件（左热右冷）', type: 'material' },
+      { text: '购买空开+漏保（配电箱16A/20A/32A）', type: 'material' },
+      { text: '购买86型暗盒（开关插座底盒）', type: 'material' },
+      { text: '购买锡箔纸（强弱电交叉屏蔽）', type: 'material' },
+      { text: '确认砌墙材料已到位（轻质砖/水泥/砂/钢丝网/过梁）', type: 'confirm' }
     ],
     trade: '拆改'
   },
@@ -148,8 +155,12 @@ var subStageDetails = {
     ],
     next_prepare: [
       { text: '预约防水施工', type: 'contact' },
-      { text: '确认瓷砖款式和数量', type: 'confirm' },
-      { text: '准备地漏和门槛石', type: 'material' },
+      { text: '确认瓷砖款式和数量（墙砖/地砖）', type: 'confirm' },
+      { text: '购买防水涂料（JS聚合物/聚氨酯）', type: 'material' },
+      { text: '购买玻纤网（防水层加强）', type: 'material' },
+      { text: '购买地漏（卫生间/阳台/厨房）', type: 'material' },
+      { text: '购买门槛石（花岗岩，高于地面5mm）', type: 'material' },
+      { text: '购买窗台石（石英石）', type: 'material' },
       { text: '将内嵌家电型号清单交付橱柜设计师做开槽核对', type: 'handover' }
     ],
     trade: '水电'
@@ -179,7 +190,9 @@ var subStageDetails = {
     next_prepare: [
       { text: '确认卫生间防水方案和材料', type: 'confirm' },
       { text: '预约防水施工进场', type: 'contact' },
-      { text: '准备地漏、门槛石和防水涂料', type: 'material' }
+      { text: '购买防水涂料（JS聚合物/聚氨酯）', type: 'material' },
+      { text: '购买玻纤网+挡水条', type: 'material' },
+      { text: '购买地漏+门槛石', type: 'material' }
     ],
     trade: '封窗'
   },
@@ -199,9 +212,12 @@ var subStageDetails = {
       '门槛石处防水已做，防止卫生间水流外溢'
     ],
     next_prepare: [
-      { text: '确认瓷砖到货', type: 'confirm' },
+      { text: '确认瓷砖到货（墙砖/地砖/花砖）', type: 'confirm' },
       { text: '预约瓦工进场', type: 'contact' },
-      { text: '准备地漏和角阀', type: 'material' }
+      { text: '购买瓷砖（如未到货，含损耗5-10%）', type: 'material' },
+      { text: '购买十字卡（1.5-2mm留缝）', type: 'material' },
+      { text: '购买阳角线/海棠角配件', type: 'material' },
+      { text: '购买地漏和角阀（如未买）', type: 'material' }
     ],
     trade: '防水'
   },
@@ -224,8 +240,11 @@ var subStageDetails = {
     ],
     next_prepare: [
       { text: '预约木工测量', type: 'contact' },
-      { text: '确认吊顶方案', type: 'confirm' },
-      { text: '准备板材', type: 'material' }
+      { text: '确认吊顶方案（造型/高度/射灯位置）', type: 'confirm' },
+      { text: '购买轻钢龙骨（主骨/副骨/吊杆）', type: 'material' },
+      { text: '购买石膏板（普通区域/厨卫耐水）', type: 'material' },
+      { text: '购买木工板（窗帘盒/柜体基层，18mm）', type: 'material' },
+      { text: '购买螺丝+防锈漆', type: 'material' }
     ],
     trade: '瓦工'
   },
@@ -282,7 +301,8 @@ var subStageDetails = {
     next_prepare: [
       { text: '预约木工', type: 'contact' },
       { text: '确认吊顶方案', type: 'confirm' },
-      { text: '准备板材', type: 'material' }
+      { text: '购买轻钢龙骨+石膏板', type: 'material' },
+      { text: '购买木工板+螺丝', type: 'material' }
     ],
     trade: '美缝'
   },
@@ -305,8 +325,13 @@ var subStageDetails = {
     ],
     next_prepare: [
       { text: '预约油漆工', type: 'contact' },
-      { text: '确认乳胶漆色号', type: 'confirm' },
-      { text: '准备网格布和角条', type: 'material' }
+      { text: '确认乳胶漆色号（深色≤5%兑水）', type: 'confirm' },
+      { text: '购买墙固（界面剂）', type: 'material' },
+      { text: '购买嵌缝石膏+嵌缝带', type: 'material' },
+      { text: '购买PVC阴阳角条', type: 'material' },
+      { text: '购买玻纤网格布（防裂）', type: 'material' },
+      { text: '购买底漆+面漆（按色号）', type: 'material' },
+      { text: '购买砂纸（240-320目）', type: 'material' }
     ],
     trade: '木工'
   },
@@ -329,7 +354,8 @@ var subStageDetails = {
     next_prepare: [
       { text: '预约橱柜复测', type: 'contact' },
       { text: '确认木门尺寸', type: 'confirm' },
-      { text: '准备五金件', type: 'material' }
+      { text: '购买厨卫吊顶材料（铝扣板/龙骨/浴霸）', type: 'material' },
+      { text: '购买五金件（拉手/铰链/导轨）', type: 'material' }
     ],
     trade: '油漆'
   },
@@ -352,7 +378,8 @@ var subStageDetails = {
     ],
     next_prepare: [
       { text: '预约橱柜安装', type: 'contact' },
-      { text: '预约灯具安装', type: 'contact' }
+      { text: '预约灯具安装', type: 'contact' },
+      { text: '购买灯具（主灯/射灯/灯带）', type: 'material' }
     ],
     trade: '厨卫吊顶'
   },
@@ -372,7 +399,9 @@ var subStageDetails = {
     ],
     next_prepare: [
       { text: '预约地板安装', type: 'contact' },
-      { text: '预约木门安装', type: 'contact' }
+      { text: '预约木门安装', type: 'contact' },
+      { text: '购买地板+踢脚线+防潮膜', type: 'material' },
+      { text: '购买木门（确认尺寸到货）', type: 'material' }
     ],
     trade: '定制家具安装'
   },
@@ -398,6 +427,8 @@ var subStageDetails = {
     ],
     next_prepare: [
       { text: '预约厨房电器安装（烟机/灶具/洗碗机/烤箱/蒸箱）', type: 'contact' },
+      { text: '购买厨房电器（烟机/灶具/洗碗机/烤箱）', type: 'material' },
+      { text: '购买开关插座面板', type: 'material' },
       { text: '清理安装包装垃圾', type: 'other' },
       { text: '保护台面避免划痕', type: 'other' },
       { text: '核对内嵌家电实际安装尺寸与设计清单一致性', type: 'confirm' }
@@ -440,7 +471,8 @@ var subStageDetails = {
     next_prepare: [
       { text: '保留包装纸箱（退换备用）', type: 'other' },
       { text: '清理安装垃圾', type: 'other' },
-      { text: '预约卫浴安装', type: 'contact' }
+      { text: '预约卫浴安装', type: 'contact' },
+      { text: '购买卫浴洁具（马桶/花洒/浴室柜）', type: 'material' }
     ],
     trade: '灯具安装'
   },
@@ -450,7 +482,8 @@ var subStageDetails = {
     next_prepare: [
       { text: '测试按键冲水正常', type: 'confirm' },
       { text: '配件（软管、角阀）收好', type: 'other' },
-      { text: '开荒保洁前做好成品保护', type: 'other' }
+      { text: '开荒保洁前做好成品保护', type: 'other' },
+      { text: '购买窗帘+轨道/罗马杆', type: 'material' }
     ],
     trade: '卫浴安装'
   },
