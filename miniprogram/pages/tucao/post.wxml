@@ -98,9 +98,13 @@
   </view>
 
   <!-- 提交按钮 -->
-  <view class="submit-area">
+  <view class="submit-area" wx:if="{{tucaoEnabled}}">
     <button class="submit-btn {{submitting ? 'disabled' : ''}}" bindtap="submitPost" disabled="{{submitting}}">
       {{submitting ? '发布中...' : '发表吐槽'}}
     </button>
+  </view>
+  <!-- 功能关闭时的友好提示（审核期间暂时隐藏发表功能） -->
+  <view class="submit-area" wx:else>
+    <view class="submit-disabled-tip">🔒 吐槽功能升级中，完成后会重新开放~</view>
   </view>
 </view>

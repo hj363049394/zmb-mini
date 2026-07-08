@@ -248,3 +248,16 @@
 .submit-btn.disabled {
   opacity: 0.7;
 }
+
+/* 功能关闭时的友好提示 */
+.submit-disabled-tip {
+  width: 100%;
+  height: 48px;
+  background: #F5F0E8;
+  color: #A8A29E;
+  font-size: 14px;
+  border: 1px dashed #D6D3D1;
+  border-radius: 12px;
+  line-height: 48px;
+  text-align: center;
+}

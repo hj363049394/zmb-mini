@@ -82,10 +82,15 @@ Page({
     pHasMore: true,
     pPage: 0,
     // 下期规划公告
-    announcement: null
+    announcement: null,
+    // 吐槽功能开关（与 app.globalData.tucaoEnabled 同步，控制发帖 FAB 显隐）
+    tucaoEnabled: true
   },
 
   onLoad: function() {
+    // 读取吐槽功能开关：关闭时隐藏发帖 FAB（审核期间暂时隐藏，资质通过后置 true 恢复）
+    var tucaoEnabled = getApp().globalData.tucaoEnabled !== false;
+    this.setData({ tucaoEnabled: tucaoEnabled });
     // 根据装修类型动态获取阶段配置（含 id，用于按 stage_id 过滤）
     var decorationType = wx.getStorageSync('decoration_type') || 'rough';
     var stages = stagesData.getStages(decorationType);
@@ -453,6 +458,14 @@ Page({
   },
 
   goPost: function() {
+    // 防御：吐槽功能关闭时禁止进入发帖页（与 FAB 显隐联动，防止绕过）
+    if (getApp().globalData.tucaoEnabled === false) {
+      getApp().showFeatureComingSoon(
+        '吐槽功能升级中',
+        '「吐槽模块」正在升级为更有温度的装修人踩坑交流互助社区,完成后会重新开放,敬请期待后续版本~'
+      );
+      return;
+    }
     this.checkProfile(function(hasProfile) {
       if (hasProfile) {
         wx.navigateTo({ url: '/pages/tucao/post' })
@@ -751,11 +764,27 @@ Page({
 
   // 跳转产品吐槽发帖
   goProductPost: function() {
+    // 防御：吐槽功能关闭时禁止进入发帖页（与 FAB 显隐联动，防止绕过）
+    if (getApp().globalData.tucaoEnabled === false) {
+      getApp().showFeatureComingSoon(
+        '吐槽功能升级中',
+        '「吐槽模块」正在升级为更有温度的装修人踩坑交流互助社区,完成后会重新开放,敬请期待后续版本~'
+      );
+      return;
+    }
     wx.navigateTo({ url: '/pages/tucao/product-post' })
   },
 
   // FAB按钮：根据当前Tab跳转不同发帖页
   goPostByTab: function() {
+    // 防御：吐槽功能关闭时不响应点击（FAB 已通过 wx:if 隐藏，此处为双重保险）
+    if (getApp().globalData.tucaoEnabled === false) {
+      getApp().showFeatureComingSoon(
+        '吐槽功能升级中',
+        '「吐槽模块」正在升级为更有温度的装修人踩坑交流互助社区,完成后会重新开放,敬请期待后续版本~'
+      );
+      return;
+    }
     if (this.data.activeTab === 'renovation') {
       this.goPost()
     } else {

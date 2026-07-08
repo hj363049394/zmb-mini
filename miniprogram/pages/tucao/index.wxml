@@ -213,8 +213,8 @@
     </view>
   </block>
 
-  <!-- 发帖FAB按钮 -->
-  <view class="fab {{activeTab === 'product' ? 'indigo' : ''}}" bindtap="goPostByTab">
+  <!-- 发帖FAB按钮（吐槽功能关闭时隐藏，审核期间暂时不提供发帖入口） -->
+  <view class="fab {{activeTab === 'product' ? 'indigo' : ''}}" wx:if="{{tucaoEnabled}}" bindtap="goPostByTab">
     <text class="fab-icon">✏️</text>
   </view>
 </view>

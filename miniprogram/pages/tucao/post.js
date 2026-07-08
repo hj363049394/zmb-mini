@@ -28,10 +28,15 @@ Page({
     adviceLength: 0,
     images: [],
     isAnonymous: false,
-    submitting: false
+    submitting: false,
+    // 吐槽功能开关（与 app.globalData.tucaoEnabled 同步，控制发表按钮显隐）
+    tucaoEnabled: true
   },
 
   onLoad: function() {
+    // 读取吐槽功能开关：关闭时隐藏发表按钮（审核期间暂时隐藏，资质通过后置 true 恢复）
+    var tucaoEnabled = getApp().globalData.tucaoEnabled !== false;
+    this.setData({ tucaoEnabled: tucaoEnabled });
     // 根据装修类型动态获取阶段配置
     var decorationType = wx.getStorageSync('decoration_type') || 'rough';
     var stages = stagesData.getStages(decorationType);
@@ -115,6 +120,15 @@ Page({
 
   submitPost: function() {
     var that = this
+
+    // 防御：吐槽功能关闭时禁止提交（防止通过直接访问页面 URL 绕过入口限制）
+    if (getApp().globalData.tucaoEnabled === false) {
+      getApp().showFeatureComingSoon(
+        '吐槽功能升级中',
+        '「吐槽模块」正在升级为更有温度的装修人踩坑交流互助社区,完成后会重新开放,敬请期待后续版本~'
+      );
+      return;
+    }
 
     // 校验
     if (that.data.currentStageIndex < 0) {

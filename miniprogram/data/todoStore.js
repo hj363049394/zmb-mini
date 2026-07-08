@@ -121,6 +121,7 @@ function addTodo(data, callback) {
   var app = getApp();
   var now = Date.now();
   var localId = 'todo_local_' + now + '_' + Math.floor(Math.random() * 1000);
+  var initStatus = data.status || 'pending';
 
   var todo = {
     _id: '',
@@ -134,10 +135,11 @@ function addTodo(data, callback) {
     category: data.category || 'custom',
     content: data.content || '',
     priority: typeof data.priority === 'number' ? data.priority : 0,
-    status: data.status || 'pending',
+    status: initStatus,
     deadline: data.deadline || 0,
     created_at: now,
-    completed_at: 0
+    // 直接以 done 创建时补 completed_at，确保今日完成统计联动
+    completed_at: initStatus === 'done' ? now : 0
   };
 
   // 写入本地
@@ -155,7 +157,7 @@ function addTodo(data, callback) {
       data: payload
     }).then(function(res) {
       if (res && res.code === 200 && res.data && res.data._id) {
-        // 回写 _id
+        // 回写 _id（同步更新返回对象与本地存储，保证调用方拿到的 id 可用于后续 update）
         var all = getLocalTodos();
         for (var i = 0; i < all.length; i++) {
           if (all[i].id === localId) {
@@ -165,6 +167,8 @@ function addTodo(data, callback) {
           }
         }
         saveLocalTodos(all);
+        todo._id = res.data._id;
+        todo.id = res.data._id;
       }
       callback({ ok: true, todo: todo, cloudId: res && res.data && res.data._id });
     }).catch(function(err) {

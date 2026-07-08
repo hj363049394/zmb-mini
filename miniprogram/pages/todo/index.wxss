@@ -44,6 +44,92 @@
   color: #78716C;
 }
 
+/* 统计摘要（共 X 项 · 已完成 Y 项 + 今日+N） */
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px 6px;
+  font-size: 12px;
+  color: #78716C;
+}
+
+.summary-text {
+  font-size: 12px;
+  color: #78716C;
+}
+
+.summary-today {
+  font-size: 11px;
+  font-weight: 700;
+  color: #C2410C;
+  background: #FED7AA;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+/* === 已完成待办折叠区 === */
+.done-block {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 0.5px dashed #E7E1D8;
+}
+
+.done-block-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px;
+}
+
+.done-block-icon {
+  font-size: 11px;
+  color: #16A34A;
+  width: 14px;
+  height: 14px;
+  line-height: 14px;
+  text-align: center;
+  border-radius: 50%;
+  background: #DCFCE7;
+}
+
+.done-block-text {
+  font-size: 12px;
+  font-weight: 700;
+  color: #166534;
+}
+
+.done-block-count {
+  font-size: 10px;
+  font-weight: 600;
+  color: #166534;
+  background: #DCFCE7;
+  padding: 0 6px;
+  border-radius: 8px;
+  min-width: 16px;
+  text-align: center;
+}
+
+.done-block-today {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 700;
+  color: #C2410C;
+  background: #FED7AA;
+  padding: 1px 6px;
+  border-radius: 8px;
+}
+
+/* 来源子阶段标签（目标分组下，标注待办的来源） */
+.todo-tag.source-tag {
+  font-size: 9px;
+  font-weight: 500;
+  color: #78716C;
+  background: #F2EEE8;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
 /* V1.10 分区大标题（🛒 我要准备 / 📝 我的待办） */
 .section-zone-title {
   font-size: 15px;

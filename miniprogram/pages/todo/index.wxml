@@ -2,6 +2,7 @@
   <!-- 统计摘要（V1.10：移除完成率，待办无进度语义） -->
   <view class="summary">
     <text class="summary-text">共 {{totalCount}} 项 · 已完成 {{doneCount}} 项</text>
+    <view class="summary-today" wx:if="{{todayDoneCount > 0}}">🎉 今日+{{todayDoneCount}}</view>
   </view>
 
   <!-- 阶段筛选 tabs -->
@@ -30,10 +31,10 @@
       <!-- 阶段内容（折叠控制） -->
       <view class="stage-content" wx:if="{{!collapsedStages[group.stage_id]}}">
         <view class="sub-group" wx:for="{{group.subGroups}}" wx:for-item="sg" wx:key="key">
-          <!-- 子阶段头（可点击折叠） -->
+          <!-- 子阶段头（可点击折叠）— 目标子阶段视角："为 B 做准备" -->
           <view class="sub-group-header" data-key="{{sg.subId}}_prepares" bindtap="toggleSection">
             <text class="sub-group-icon">{{sg.icon}}</text>
-            <text class="sub-group-name {{sg.isCompleted ? 'completed-text' : ''}}">{{sg.subName}}</text>
+            <text class="sub-group-name {{sg.isCompleted ? 'completed-text' : ''}}">为{{sg.subName}}做准备</text>
             <view class="sub-group-status {{sg.status}}">{{sg.statusText}}</view>
             <text class="sub-group-count" wx:if="{{sg.subTotal > 0}}">{{sg.subDone}}/{{sg.subTotal}}</text>
             <text class="section-toggle {{collapsedSections[sg.subId + '_prepares'] ? '' : 'expanded'}}">›</text>
@@ -56,12 +57,43 @@
                   <text class="todo-content" wx:if="{{item.content}}">{{item.content}}</text>
                   <view class="todo-tags">
                     <view class="todo-tag cat-next_prepare">准备</view>
+                    <view class="todo-tag source-tag" wx:if="{{sg.sourceName}}">来自{{sg.sourceName}}</view>
                     <view class="todo-tag deadline {{item.urgent ? 'urgent' : ''}}" wx:if="{{item.deadlineText}}">{{item.deadlineText}}</view>
                   </view>
                 </view>
               </view>
               <text class="todo-arrow" catchtap="goToDetail"
                     data-stage-id="{{item.stage_id}}" data-sub-id="{{item.sub_stage_id}}">›</text>
+            </view>
+          </view>
+
+          <!-- 已完成待办区（默认折叠，支持恢复待办） -->
+          <view class="done-block" wx:if="{{sg.doneTodos.length > 0}}">
+            <view class="done-block-header" data-key="{{sg.subId}}_done" bindtap="toggleSection">
+              <text class="section-toggle {{collapsedSections[sg.subId + '_done'] ? '' : 'expanded'}}">›</text>
+              <text class="done-block-icon">✓</text>
+              <text class="done-block-text">已完成</text>
+              <text class="done-block-count">{{sg.doneTodos.length}}</text>
+              <view class="done-block-today" wx:if="{{sg.doneTodayCount > 0}}">今日+{{sg.doneTodayCount}}</view>
+            </view>
+            <view class="section-block-content" wx:if="{{!collapsedSections[sg.subId + '_done']}}">
+              <view class="todo-item done" wx:for="{{sg.doneTodos}}" wx:for-item="item" wx:key="id"
+                    data-id="{{item.id}}" bindlongpress="onLongPress">
+                <view class="todo-check done" catchtap="toggleDone"
+                      data-id="{{item.id}}" data-status="{{item.status}}"><text>✓</text></view>
+                <view class="todo-main">
+                  <view class="todo-title-row">
+                    <text class="todo-title done">{{item.title}}</text>
+                  </view>
+                  <view class="todo-meta">
+                    <view class="todo-tags">
+                      <view class="todo-tag cat-next_prepare">准备</view>
+                      <view class="restore-btn" catchtap="toggleDone"
+                            data-id="{{item.id}}" data-status="{{item.status}}">恢复待办</view>
+                    </view>
+                  </view>
+                </view>
+              </view>
             </view>
           </view>
         </view>
@@ -89,7 +121,7 @@
             <text class="section-toggle {{collapsedSections[group.stage_id + '_mytodo'] ? '' : 'expanded'}}">›</text>
             <text class="section-block-icon">📝</text>
             <text class="section-block-text">我的待办</text>
-            <text class="section-block-count" wx:if="{{group.totalCount > 0}}">{{group.totalCount}}</text>
+            <text class="section-block-count" wx:if="{{group.todos.length > 0}}">{{group.todos.length}}</text>
           </view>
           <view class="section-block-content" wx:if="{{!collapsedSections[group.stage_id + '_mytodo']}}">
             <!-- custom 待办（无跳转箭头） -->
@@ -107,6 +139,36 @@
                   <view class="todo-tags">
                     <view class="todo-tag type-custom">自定义</view>
                     <view class="todo-tag deadline {{item.urgent ? 'urgent' : ''}}" wx:if="{{item.deadlineText}}">{{item.deadlineText}}</view>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 已完成待办区（默认折叠，支持恢复待办） -->
+          <view class="done-block" wx:if="{{group.doneTodos.length > 0}}">
+            <view class="done-block-header" data-key="{{group.stage_id}}_mydone" bindtap="toggleSection">
+              <text class="section-toggle {{collapsedSections[group.stage_id + '_mydone'] ? '' : 'expanded'}}">›</text>
+              <text class="done-block-icon">✓</text>
+              <text class="done-block-text">已完成</text>
+              <text class="done-block-count">{{group.doneTodos.length}}</text>
+              <view class="done-block-today" wx:if="{{group.todayDoneCount > 0}}">今日+{{group.todayDoneCount}}</view>
+            </view>
+            <view class="section-block-content" wx:if="{{!collapsedSections[group.stage_id + '_mydone']}}">
+              <view class="todo-item done" wx:for="{{group.doneTodos}}" wx:for-item="item" wx:key="id"
+                    data-id="{{item.id}}" bindlongpress="onLongPress">
+                <view class="todo-check done" catchtap="toggleDone"
+                      data-id="{{item.id}}" data-status="{{item.status}}"><text>✓</text></view>
+                <view class="todo-main">
+                  <view class="todo-title-row">
+                    <text class="todo-title done">{{item.title}}</text>
+                  </view>
+                  <view class="todo-meta">
+                    <view class="todo-tags">
+                      <view class="todo-tag type-custom">自定义</view>
+                      <view class="restore-btn" catchtap="toggleDone"
+                            data-id="{{item.id}}" data-status="{{item.status}}">恢复待办</view>
+                    </view>
                   </view>
                 </view>
               </view>

@@ -612,13 +612,21 @@ Page({
                   var key = String(text).trim();
                   if (!seenTitles[key]) {
                     seenTitles[key] = true;
-                    // 回填勾选状态：查 todos 集合
+                    // 匹配真实 todo：回填勾选状态 + 真实 id + completed_at
                     var done = false;
+                    var realId = '';
+                    var completedAt = 0;
                     var subTodos = todosBySubId[subs[j].id] || [];
                     for (var k = 0; k < subTodos.length; k++) {
-                      if (String(subTodos[k].title).trim() === key && subTodos[k].status === 'done') { done = true; break; }
+                      if (String(subTodos[k].title).trim() === key) {
+                        realId = subTodos[k].id || subTodos[k]._id || '';
+                        completedAt = subTodos[k].completed_at || 0;
+                        if (subTodos[k].status === 'done') { done = true; }
+                        break;
+                      }
                     }
                     nextPrepareMini.push({
+                      id: realId,
                       title: text,
                       category: 'next_prepare',
                       type: 'system',
@@ -627,6 +635,7 @@ Page({
                       stage_id: stage.id,
                       sub_stage_name: subs[j].name,
                       stage_name: stage.name,
+                      completed_at: completedAt,
                       source: 'prev_completed'
                     });
                   }
@@ -643,11 +652,19 @@ Page({
               if (!seenTitles[key]) {
                 seenTitles[key] = true;
                 var done = false;
+                var realId = '';
+                var completedAt = 0;
                 var subTodos = todosBySubId[sub.id] || [];
                 for (var k = 0; k < subTodos.length; k++) {
-                  if (String(subTodos[k].title).trim() === key && subTodos[k].status === 'done') { done = true; break; }
+                  if (String(subTodos[k].title).trim() === key) {
+                    realId = subTodos[k].id || subTodos[k]._id || '';
+                    completedAt = subTodos[k].completed_at || 0;
+                    if (subTodos[k].status === 'done') { done = true; }
+                    break;
+                  }
                 }
                 nextPrepareMini.push({
+                  id: realId,
                   title: text,
                   category: 'next_prepare',
                   type: 'system',
@@ -656,6 +673,7 @@ Page({
                   stage_id: stage.id,
                   sub_stage_name: sub.name,
                   stage_name: stage.name,
+                  completed_at: completedAt,
                   source: 'current_inprogress'
                 });
               }
@@ -674,22 +692,28 @@ Page({
       var pending = ownerTodos.filter(function(t) { return t.status !== 'done'; });
       // 排序后取前3条
       var sorted = that._sortTodosByUrgency(pending);
-      var mini = sorted.slice(0, 3).map(function(t) {
+      var mini = sorted.slice(0, 3).map(function(t, idx) {
         return {
-          id: t.id || t._id,
+          index: idx,
+          id: t.id || t._id || '',
           title: t.title,
           type: t.type || 'custom',
           category: t.category || 'custom',
           status: t.status,
+          subStageId: t.sub_stage_id || '',
+          stageId: t.stage_id || '',
           subStageName: t.sub_stage_name || '',
+          stageName: t.stage_name || '',
+          completedAt: t.completed_at || 0,
           deadlineText: that._formatDeadline(t.deadline),
           urgent: that._isUrgent(t.deadline)
         };
       });
-      // 今日已完成统计：completed_at >= 今天0点
+      // 今日已完成统计：completed_at >= 今天0点（基于全量 list，与今日完成弹窗一致）
       var todayStart = that._getTodayStart();
-      var todayDone = ownerTodos.filter(function(t) {
-        return t.status === 'done' && t.completed_at && t.completed_at >= todayStart;
+      var todayDone = list.filter(function(t) {
+        return (t.category === 'next_prepare' || t.category === 'custom')
+          && t.status === 'done' && t.completed_at && t.completed_at >= todayStart;
       });
       // 如果今日完成弹窗已打开，同步刷新列表
       if (that.data.todayDoneVisible) {
@@ -855,33 +879,75 @@ Page({
   // 点击 mini 待办项 → 切换完成状态（乐观更新）
   // V1.10 修订：不再刷新进度环（进度环已移除），仅刷新 mini 列表
   // V1.10 修订：完成时先显示划线+toast反馈，延迟600ms再刷新让done项消失，避免"点击直接消失"的疑惑
+  // 修复：虚拟 next_prepare 项可能无真实 id（backfill 尚未生成），按 index 匹配乐观更新；
+  //       无 id 时直接 addTodo 以目标状态创建（addTodo 在 done 时补 completed_at，联动今日完成）
   toggleTodoDone: function(e) {
     var id = e.currentTarget.dataset.id;
     var status = e.currentTarget.dataset.status;
-    if (!id) return;
+    var idx = e.currentTarget.dataset.index;
+    var title = e.currentTarget.dataset.title;
+    var subStageId = e.currentTarget.dataset.subStageId;
+    var stageId = e.currentTarget.dataset.stageId;
+    var subStageName = e.currentTarget.dataset.subStageName;
+    var stageName = e.currentTarget.dataset.stageName;
     var newStatus = status === 'done' ? 'pending' : 'done';
     var that = this;
-    // 乐观更新本地 mini 列表（保留在列表中，显示划线样式）
-    var mini = this.data.todoMiniList.map(function(t) {
-      if (t.id === id) {
-        return Object.assign({}, t, { status: newStatus });
+    // 乐观更新本地 mini 列表（按 index 匹配，id 可能为空）
+    var now = Date.now();
+    var mini = this.data.todoMiniList.map(function(t, i) {
+      if (i == idx) {
+        return Object.assign({}, t, {
+          status: newStatus,
+          completed_at: newStatus === 'done' ? now : 0
+        });
       }
       return t;
     });
     var doneCount = this.data.todoDoneCount + (newStatus === 'done' ? 1 : -1);
-    this.setData({ todoMiniList: mini, todoDoneCount: doneCount });
+    // 今日完成联动：完成且今日 → +1；恢复且原本今日完成 → -1
+    var todayStart = this._getTodayStart();
+    var todayCount = this.data.todayDoneCount;
+    var oldItem = this.data.todoMiniList[idx] || {};
+    if (newStatus === 'done') {
+      todayCount = todayCount + 1;
+    } else if (oldItem.completed_at && oldItem.completed_at >= todayStart) {
+      todayCount = Math.max(0, todayCount - 1);
+    }
+    this.setData({
+      todoMiniList: mini,
+      todoDoneCount: Math.max(0, doneCount),
+      todayDoneCount: todayCount
+    });
     // 反馈：完成时提示"已完成"，让用户知道是勾选完成而非删除
     if (newStatus === 'done') {
       wx.showToast({ title: '已完成', icon: 'success', duration: 800 });
     }
-    // 本地先写入，云端异步同步
-    todoStore.updateTodo(id, { status: newStatus }, function() {
-      // 完成时延迟刷新，让用户看到划线效果和toast反馈；恢复时立即刷新
-      var delay = newStatus === 'done' ? 600 : 0;
-      setTimeout(function() {
-        if (!that._isUnloaded) that.loadTodoMini();
-      }, delay);
-    });
+    if (id) {
+      // 有真实 id：直接更新状态
+      todoStore.updateTodo(id, { status: newStatus }, function() {
+        var delay = newStatus === 'done' ? 600 : 0;
+        setTimeout(function() {
+          if (!that._isUnloaded) that.loadTodoMini();
+        }, delay);
+      });
+    } else {
+      // 虚拟项无真实 id：直接以目标状态创建（addTodo 会在 done 时补 completed_at，联动今日完成）
+      todoStore.addTodo({
+        title: title,
+        type: 'system',
+        category: 'next_prepare',
+        stage_id: stageId || '',
+        sub_stage_id: subStageId || '',
+        stage_name: stageName || '',
+        sub_stage_name: subStageName || '',
+        status: newStatus
+      }, function() {
+        var delay = newStatus === 'done' ? 600 : 0;
+        setTimeout(function() {
+          if (!that._isUnloaded) that.loadTodoMini();
+        }, delay);
+      });
+    }
   },
 
   // 跳转全量待办清单页
