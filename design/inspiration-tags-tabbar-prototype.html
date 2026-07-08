@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>灵感标签 + TabBar优化 · 交互方案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Nature Distilled 陶土色系 — 与 app.wxss 现有配色一致 */
+    --paper:#F9F7F4;
+    --paper-2:#F3EFE9;
+    --ink:#1a1a1a;
+    --ink-2:#333333;
+    --muted:#888;
+    --muted-2:#999;
+    --line:#E8E2D9;
+    --line-2:#D6CFC4;
+    /* 主色：与 app.wxss #ff6b35 一致（灵感页用） */
+    --primary:#ff6b35;
+    --primary-d:#e65a28;
+    --primary-soft:#fff0e6;
+    /* TabBar 陶土深色：与 custom-tab-bar #C2410C 一致 */
+    --terra:#C2410C;
+    --terra-soft:#FDEBD8;
+    --gray-icon:#A8A29E;      /* 现有未选中色 */
+    --gray-icon-new:#78716C;  /* 优化后：略深，提对比 */
+    /* 标签配色（与节点详情图例体系一致） */
+    --tag-bg:#FFF0E6; --tag-fg:#C2410C; --tag-line:#FFD9BD;
+    --tag-sel-bg:#ff6b35; --tag-sel-fg:#fff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Noto Sans SC',sans-serif;
+    background:var(--paper);
+    color:var(--ink-2);
+    min-height:100vh;
+  }
+
+  .stage{
+    max-width:1240px;margin:0 auto;padding:48px 28px 80px;
+  }
+
+  /* ===== 顶部 ===== */
+  .head{
+    border-bottom:2px solid var(--ink);padding-bottom:22px;margin-bottom:36px;
+  }
+  .head-num{
+    font-family:'DM Mono',monospace;font-size:13px;color:var(--terra);
+    letter-spacing:.15em;
+  }
+  .head h1{
+    font-family:'Noto Serif SC',serif;font-weight:900;
+    font-size:clamp(26px,3.4vw,40px);line-height:1.1;margin:8px 0 0;
+    letter-spacing:-.01em;
+  }
+  .head h1 em{font-style:normal;color:var(--primary)}
+  .head h1 em::after{
+    content:"";position:absolute;left:0;right:0;bottom:-3px;height:6px;
+    background:var(--primary-soft);z-index:-1;
+  }
+  .head-sub{
+    font-size:13.5px;color:var(--muted);max-width:680px;line-height:1.75;
+    margin-top:14px;font-weight:300;
+  }
+  .head-sub b{color:var(--ink-2);font-weight:500}
+
+  /* ===== 区块标题 ===== */
+  .blk-title{
+    font-family:'Noto Serif SC',serif;font-weight:700;font-size:20px;
+    margin:0 0 6px;display:flex;align-items:center;gap:10px;
+  }
+  .blk-title .n{
+    font-family:'DM Mono';font-size:12px;color:var(--terra);font-weight:400;
+    padding:2px 8px;border:1px solid var(--terra-soft);border-radius:3px;
+    background:var(--terra-soft);
+  }
+  .blk-desc{font-size:13px;color:var(--muted);margin-bottom:24px;line-height:1.6;font-weight:300}
+
+  /* ===== 方案评估卡 ===== */
+  .eval-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;
+    background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden;
+    margin-bottom:40px;
+  }
+  .eval-cell{background:var(--paper);padding:16px 18px}
+  .eval-cell dt{font-family:'DM Mono';font-size:10px;color:var(--muted);letter-spacing:.1em;margin-bottom:6px}
+  .eval-cell dd{margin:0;font-size:13px;color:var(--ink-2);line-height:1.5}
+  .eval-cell dd.ok{color:#3F6212;font-weight:500}
+  .eval-cell dd.ok::before{content:"✓ "}
+
+  /* ===== 双手机对比 ===== */
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-bottom:48px}
+  @media(max-width:900px){.duo{grid-template-columns:1fr}}
+  .col-label{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .tag-lbl{font-family:'DM Mono';font-size:11px;letter-spacing:.1em;padding:3px 9px;border-radius:2px;font-weight:500}
+  .tag-old{background:#2A2118;color:#E8DBC4}
+  .tag-new{background:var(--primary);color:#fff}
+  .col-label h2{font-family:'Noto Serif SC';font-weight:700;font-size:17px;margin:0}
+
+  /* 手机壳 */
+  .phone{
+    background:#fff;border-radius:28px;
+    box-shadow:0 30px 60px -22px rgba(26,26,26,.28),0 8px 20px -8px rgba(26,26,26,.15);
+    border:1px solid var(--line);overflow:hidden;
+  }
+  .phone-bar{
+    height:36px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 20px;font-size:11.5px;color:var(--muted);
+    background:linear-gradient(180deg,#FCFAF6,#F5F1EA);border-bottom:1px solid var(--line);
+    font-family:'DM Mono';
+  }
+  .phone-bar .dots{display:flex;gap:4px}
+  .phone-bar .dots i{width:8px;height:8px;border-radius:50%;background:var(--line-2)}
+  .phone-body{padding:14px 12px 20px;max-height:680px;overflow-y:auto}
+  .phone-body::-webkit-scrollbar{width:0}
+
+  /* ===== 灵感页通用 ===== */
+  .insp-title{font-size:16px;font-weight:700;color:var(--ink);margin:0 2px 12px}
+  /* 阶段筛选 tab */
+  .stage-tabs{display:flex;gap:6px;overflow-x:auto;padding:0 2px 10px;-webkit-overflow-scrolling:touch}
+  .stage-tabs::-webkit-scrollbar{display:none}
+  .stage-tab{
+    flex-shrink:0;font-size:12px;padding:5px 12px;border-radius:16px;
+    background:var(--paper-2);color:var(--muted);font-weight:500;white-space:nowrap;
+  }
+  .stage-tab.on{background:var(--primary);color:#fff;font-weight:600}
+
+  /* 标签筛选区 */
+  .tag-filter-section{margin-bottom:14px}
+  .tag-filter-head{
+    display:flex;align-items:center;gap:6px;padding:0 2px 8px;
+    font-size:11px;color:var(--muted);font-weight:500;
+  }
+  .tag-filter-head .ico{font-size:13px}
+  .tag-chips{display:flex;gap:6px;overflow-x:auto;padding:0 2px 2px;-webkit-overflow-scrolling:touch}
+  .tag-chips::-webkit-scrollbar{display:none}
+  .tag-chip{
+    flex-shrink:0;font-size:11px;padding:4px 10px;border-radius:14px;
+    background:var(--tag-bg);color:var(--tag-fg);border:1px solid var(--tag-line);
+    font-weight:500;white-space:nowrap;transition:all .15s;
+  }
+  .tag-chip.on{background:var(--tag-sel-bg);color:var(--tag-sel-fg);border-color:var(--tag-sel-bg)}
+  .tag-chip .cnt{font-size:9.5px;opacity:.7;margin-left:3px;font-family:'DM Mono'}
+
+  /* 瀑布流 */
+  .waterfall{display:flex;gap:8px}
+  .wf-col{flex:1;display:flex;flex-direction:column;gap:8px}
+  .insp-card{
+    border-radius:10px;overflow:hidden;background:#fff;
+    border:1px solid var(--line);
+  }
+  .insp-img{
+    width:100%;height:120px;background:var(--paper-2);
+    display:flex;align-items:center;justify-content:center;font-size:28px;
+  }
+  .insp-card-body{padding:7px 9px 9px}
+  .insp-note{font-size:11.5px;color:var(--ink-2);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .insp-card-tags{display:flex;gap:3px;flex-wrap:wrap;margin-top:5px}
+  .mini-tag{font-size:9px;padding:1px 5px;border-radius:8px;background:var(--tag-bg);color:var(--tag-fg);font-weight:500;line-height:1.5}
+  .insp-src{font-size:9px;color:var(--primary);margin-top:4px}
+
+  /* ===== 上传页表单 ===== */
+  .form-row{margin-bottom:16px}
+  .form-label{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:8px;display:block}
+  .form-label .req{color:var(--primary)}
+  .form-picker{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:8px;
+    padding:11px 14px;font-size:13px;color:var(--ink-2);display:flex;justify-content:space-between;align-items:center;
+  }
+  .form-picker .arrow{color:var(--muted-2)}
+  .img-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .img-thumb{aspect-ratio:1;border-radius:8px;background:var(--paper-2);display:flex;align-items:center;justify-content:center;font-size:22px;border:1px solid var(--line);position:relative}
+  .img-thumb.add{border:1.5px dashed var(--line-2);color:var(--muted);font-size:24px}
+  .img-thumb .del{position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;background:#D63031;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center}
+  .form-textarea{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:8px;
+    padding:10px 14px;font-size:13px;color:var(--ink-2);width:100%;min-height:60px;
+    font-family:inherit;resize:none;
+  }
+
+  /* 标签输入区 */
+  .tag-input-section{}
+  .tag-input-box{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:8px;
+    padding:10px 12px;min-height:44px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;
+  }
+  .tag-input-box.focus{border-color:var(--primary);background:#fff}
+  .selected-tag{
+    display:inline-flex;align-items:center;gap:4px;font-size:11.5px;
+    padding:3px 8px 3px 10px;border-radius:12px;background:var(--primary);color:#fff;font-weight:500;
+  }
+  .selected-tag .x{font-size:13px;opacity:.8;cursor:pointer;line-height:1}
+  .tag-input-field{
+    border:none;background:transparent;font-size:12.5px;outline:none;
+    flex:1;min-width:60px;color:var(--ink-2);font-family:inherit;
+  }
+  .tag-input-field::placeholder{color:var(--muted-2)}
+  .tag-suggest{margin-top:8px}
+  .tag-suggest-label{font-size:10.5px;color:var(--muted);margin-bottom:6px;font-weight:500}
+  .tag-suggest-chips{display:flex;gap:5px;flex-wrap:wrap}
+  .suggest-chip{
+    font-size:11px;padding:3px 9px;border-radius:12px;
+    background:#fff;border:1px solid var(--line-2);color:var(--muted);font-weight:500;
+    transition:all .15s;
+  }
+  .suggest-chip:active{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+  .suggest-chip.used{opacity:.35}
+  .tag-count{font-size:10px;color:var(--muted);text-align:right;margin-top:5px;font-family:'DM Mono'}
+  .tag-count.over{color:#D63031}
+
+  .save-btn{
+    background:var(--primary);color:#fff;border:none;border-radius:10px;
+    padding:13px;font-size:15px;font-weight:600;width:100%;margin-top:8px;
+  }
+
+  /* ===== TabBar 对比 ===== */
+  .tabbar-section{margin-top:12px}
+  .tabbar-demo{
+    background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    margin-bottom:24px;
+  }
+  .tabbar-demo-label{
+    padding:12px 16px;font-size:11px;font-weight:600;color:var(--muted);
+    background:var(--paper-2);border-bottom:1px solid var(--line);
+    font-family:'DM Mono';letter-spacing:.08em;
+    display:flex;align-items:center;gap:8px;
+  }
+  .tabbar-demo-label .verdict{margin-left:auto;font-size:10px;padding:2px 7px;border-radius:3px}
+  .tabbar-demo-label .verdict.bad{background:#FEE2E2;color:#991B1B}
+  .tabbar-demo-label .verdict.good{background:#ECFCCB;color:#3F6212}
+
+  /* tabbar 实体 */
+  .tabbar{
+    display:flex;align-items:flex-start;height:58px;background:#fff;
+    padding:6px 0 calc(6px + env(safe-area-inset-bottom));
+    box-shadow:0 -0.5px 0 rgba(120,113,108,.12);
+    position:relative;
+  }
+  .tabbar-item{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    position:relative;cursor:pointer;gap:3px;
+  }
+  .tabbar-item svg{width:24px;height:24px;display:block}
+  .tabbar-item .txt{font-size:10px;line-height:1;font-weight:500}
+  /* 现有：顶部小圆点 */
+  .tab-dot-old{
+    position:absolute;top:2px;left:50%;transform:translateX(-50%);
+    width:4px;height:4px;border-radius:50%;background:var(--terra);
+  }
+  /* 优化：选中项底部胶囊背景 */
+  .tabbar-item.new .tab-icon-wrap{
+    width:42px;height:26px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+    transition:background .2s;
+  }
+  .tabbar-item.new.active .tab-icon-wrap{background:var(--terra-soft)}
+  .tabbar-item.new .txt{color:var(--gray-icon-new)}
+  .tabbar-item.new.active .txt{color:var(--terra);font-weight:600}
+
+  /* 对比说明 */
+  .compare-notes{
+    display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:32px;
+  }
+  @media(max-width:600px){.compare-notes{grid-template-columns:1fr}}
+  .note-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px}
+  .note-card h4{font-family:'Noto Serif SC';font-size:14px;margin:0 0 10px;font-weight:700}
+  .note-card ul{margin:0;padding-left:18px;font-size:12px;color:var(--muted);line-height:1.8}
+  .note-card li b{color:var(--ink-2);font-weight:500}
+  .note-card.old h4{color:#991B1B}
+  .note-card.new h4{color:#3F6212}
+
+  /* 图标放大对比 */
+  .icon-zoom{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;padding:24px;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:24px}
+  .icon-pair{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .icon-pair-label{font-size:10px;color:var(--muted);font-family:'DM Mono'}
+  .icon-pair-icons{display:flex;gap:12px;align-items:center;background:var(--paper);padding:12px;border-radius:8px}
+  .icon-pair-icons svg{width:40px;height:40px}
+  .icon-pair-icons .sep{font-size:10px;color:var(--line-2)}
+
+  .footnote{
+    margin-top:36px;font-size:12px;color:var(--muted);line-height:1.7;
+    border-top:1px solid var(--line);padding-top:18px;font-weight:300;
+  }
+  .footnote b{color:var(--ink-2);font-weight:500}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- ===== 顶部 ===== -->
+  <header class="head">
+    <span class="head-num">REV / 05 · 灵感标签 + TabBar 图标优化</span>
+    <h1>标签让灵感<em>可检索</em>，图标让导航<em>更清晰</em></h1>
+    <p class="head-sub">
+      本方案包含两部分：<b>① 灵感图标签功能</b>（上传时打标签 + 列表页按标签筛选），
+      <b>② TabBar 图标优化</b>（解决灰色图标辨识度低的问题）。
+      两部分均沿用现有 <b>Nature Distilled 陶土色系</b>（#ff6b35 / #C2410C / #F9F7F4），
+      确保与现有交互、配色和谐一致。
+    </p>
+  </header>
+
+  <!-- ================================================================ -->
+  <!-- 部分1：灵感标签 -->
+  <!-- ================================================================ -->
+  <h2 class="blk-title"><span class="n">01</span>灵感图标签功能</h2>
+  <p class="blk-desc">
+    当前灵感图仅靠"阶段"分类，同阶段内的不同关注点（如水电的"管线布局/开关插座/灯具"）无法区分。
+    标签提供灵活的多维分类，与阶段筛选叠加（AND 逻辑），让用户快速找到目标灵感。
+  </p>
+
+  <dl class="eval-grid">
+    <div class="eval-cell"><dt>合理性</dt><dd class="ok">阶段分类维度不足，标签补充多维检索</dd></div>
+    <div class="eval-cell"><dt>数据模型</dt><dd>newInsp 增加 tags 数组，云函数同步，旧数据兼容</dd></div>
+    <div class="eval-cell"><dt>标签来源</dt><dd>阶段预设推荐 + 自由输入，每条≤5个</dd></div>
+    <div class="eval-cell"><dt>筛选逻辑</dt><dd>阶段 AND 标签，多标签 OR（同标签内任一命中）</dd></div>
+  </dl>
+
+  <!-- 双手机：上传页 + 列表页 -->
+  <div class="duo">
+    <!-- 上传页 -->
+    <section>
+      <div class="col-label">
+        <span class="tag-lbl tag-new">上传页</span>
+        <h2>打标签 · 推荐+自定义</h2>
+      </div>
+      <div class="phone">
+        <div class="phone-bar"><span>9:41</span><span>添加灵感</span><span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="phone-body">
+          <div class="form-row">
+            <label class="form-label">选择阶段 <span class="req">*</span></label>
+            <div class="form-picker">水电改造 <span class="arrow">›</span></div>
+          </div>
+          <div class="form-row">
+            <label class="form-label">灵感图片 <span class="req">*</span></label>
+            <div class="img-grid">
+              <div class="img-thumb">🖼️<div class="del">×</div></div>
+              <div class="img-thumb">🖼️<div class="del">×</div></div>
+              <div class="img-thumb add">+</div>
+            </div>
+          </div>
+
+          <!-- 标签输入 -->
+          <div class="form-row tag-input-section">
+            <label class="form-label">标签 <span style="font-size:10px;color:var(--muted);font-weight:400">选填，方便后续查找</span></label>
+            <div class="tag-input-box focus" id="tagbox">
+              <span class="selected-tag">管线布局 <span class="x" onclick="removeTag(this)">×</span></span>
+              <span class="selected-tag">开关插座 <span class="x" onclick="removeTag(this)">×</span></span>
+              <input class="tag-input-field" placeholder="输入后回车..." id="taginput" onkeydown="onTagKey(event)" />
+            </div>
+            <div class="tag-suggest">
+              <div class="tag-suggest-label">💡 基于「水电改造」推荐</div>
+              <div class="tag-suggest-chips" id="suggest">
+                <span class="suggest-chip used">管线布局</span>
+                <span class="suggest-chip used">开关插座</span>
+                <span class="suggest-chip" onclick="addSuggest(this)">灯具选择</span>
+                <span class="suggest-chip" onclick="addSuggest(this)">水管走线</span>
+                <span class="suggest-chip" onclick="addSuggest(this)">防水</span>
+                <span class="suggest-chip" onclick="addSuggest(this)">强弱电</span>
+              </div>
+            </div>
+            <div class="tag-count" id="tagcount">2 / 5</div>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label">备注</label>
+            <textarea class="form-textarea" placeholder="记录灵感要点...">厨房水电点位参考，岛台下方留插座</textarea>
+          </div>
+          <div class="form-row">
+            <label class="form-label">来源</label>
+            <div class="form-picker">小红书 <span class="arrow">›</span></div>
+          </div>
+          <button class="save-btn">保存灵感</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 列表页 -->
+    <section>
+      <div class="col-label">
+        <span class="tag-lbl tag-new">列表页</span>
+        <h2>标签筛选 · 叠加阶段</h2>
+      </div>
+      <div class="phone">
+        <div class="phone-bar"><span>9:41</span><span>灵感</span><span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="phone-body">
+          <h3 class="insp-title">我的灵感</h3>
+          <!-- 阶段筛选 -->
+          <div class="stage-tabs">
+            <span class="stage-tab on">全部</span>
+            <span class="stage-tab">拆改</span>
+            <span class="stage-tab">水电</span>
+            <span class="stage-tab">瓦工</span>
+            <span class="stage-tab">木工</span>
+          </div>
+          <!-- 标签筛选 -->
+          <div class="tag-filter-section">
+            <div class="tag-filter-head"><span class="ico">🏷️</span> 按标签筛选</div>
+            <div class="tag-chips">
+              <span class="tag-chip on">全部 <span class="cnt">12</span></span>
+              <span class="tag-chip">管线布局 <span class="cnt">4</span></span>
+              <span class="tag-chip on">开关插座 <span class="cnt">3</span></span>
+              <span class="tag-chip">灯具选择 <span class="cnt">2</span></span>
+              <span class="tag-chip">防水 <span class="cnt">2</span></span>
+              <span class="tag-chip">色彩搭配 <span class="cnt">1</span></span>
+            </div>
+          </div>
+          <!-- 瀑布流 -->
+          <div class="waterfall">
+            <div class="wf-col">
+              <div class="insp-card">
+                <div class="insp-img">🔌</div>
+                <div class="insp-card-body">
+                  <div class="insp-note">厨房岛台下方留插座，台面高度110cm</div>
+                  <div class="insp-card-tags">
+                    <span class="mini-tag">开关插座</span>
+                    <span class="mini-tag">管线布局</span>
+                  </div>
+                  <div class="insp-src">小红书</div>
+                </div>
+              </div>
+              <div class="insp-card">
+                <div class="insp-img">💡</div>
+                <div class="insp-card-body">
+                  <div class="insp-note">无主灯设计，轨道灯+灯带组合</div>
+                  <div class="insp-card-tags">
+                    <span class="mini-tag">灯具选择</span>
+                  </div>
+                  <div class="insp-src">抖音</div>
+                </div>
+              </div>
+            </div>
+            <div class="wf-col">
+              <div class="insp-card">
+                <div class="insp-img">🚿</div>
+                <div class="insp-card-body">
+                  <div class="insp-note">卫生间防水做到1.8米，淋浴区满刷</div>
+                  <div class="insp-card-tags">
+                    <span class="mini-tag">防水</span>
+                    <span class="mini-tag">水管走线</span>
+                  </div>
+                  <div class="insp-src">朋友推荐</div>
+                </div>
+              </div>
+              <div class="insp-card">
+                <div class="insp-img">⚡</div>
+                <div class="insp-card-body">
+                  <div class="insp-note">强弱电交叉处包锡箔纸，防干扰</div>
+                  <div class="insp-card-tags">
+                    <span class="mini-tag">管线布局</span>
+                    <span class="mini-tag">强弱电</span>
+                  </div>
+                  <div class="insp-src">装修群</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- 部分2：TabBar 图标优化 -->
+  <!-- ================================================================ -->
+  <h2 class="blk-title"><span class="n">02</span>TabBar 图标优化</h2>
+  <p class="blk-desc">
+    当前图标未选中态全是线性描边（stroke=#A8A29E, fill=none），白底上对比度低、"空心灰蒙"；
+    选中态仅改颜色，视觉差异弱。优化方案：<b>未选中线性+选中实心填充</b>的双态设计，
+    并将未选中色从 #A8A29E 调深至 #78716C 提升对比，选中项增加底部胶囊背景。
+  </p>
+
+  <dl class="eval-grid">
+    <div class="eval-cell"><dt>问题诊断</dt><dd>线性+灰色，24px下空心单薄</dd></div>
+    <div class="eval-cell"><dt>优化策略</dt><dd class="ok">未选中线性→选中实心填充</dd></div>
+    <div class="eval-cell"><dt>配色调整</dt><dd>#A8A29E → #78716C（+对比）</dd></div>
+    <div class="eval-cell"><dt>选中增强</dt><dd class="ok">底部胶囊背景 + 实心图标</dd></div>
+  </dl>
+
+  <!-- 图标放大对比 -->
+  <div class="icon-zoom">
+    <div class="icon-pair">
+      <span class="icon-pair-label">进度</span>
+      <div class="icon-pair-icons">
+        <!-- 旧：线性灰 -->
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 12H7L9 6L13 18L15 12H21" stroke="#A8A29E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3" cy="12" r="1.5" fill="#A8A29E"/><circle cx="21" cy="12" r="1.5" fill="#A8A29E"/></svg>
+        <span class="sep">→</span>
+        <!-- 新：选中实心 -->
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 12H7L9 6L13 18L15 12H21" stroke="#C2410C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3" cy="12" r="2.5" fill="#C2410C"/><circle cx="21" cy="12" r="2.5" fill="#C2410C"/></svg>
+      </div>
+    </div>
+    <div class="icon-pair">
+      <span class="icon-pair-label">记账</span>
+      <div class="icon-pair-icons">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 4H17C18.1 4 19 4.9 19 6V20L17 19L15 20L13 19L11 20L9 19L7 20L5 19V4Z" stroke="#A8A29E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 9H15M9 13H13" stroke="#A8A29E" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="sep">→</span>
+        <svg viewBox="0 0 24 24"><path d="M5 4H17C18.1 4 19 4.9 19 6V20L17 19L15 20L13 19L11 20L9 19L7 20L5 19V4Z" fill="#C2410C"/><path d="M9 9H15M9 13H13" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+    <div class="icon-pair">
+      <span class="icon-pair-label">灵感</span>
+      <div class="icon-pair-icons">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3C7.5 3 4 6.5 4 11C4 14 6 16.5 9 17.5V20C9 20.5 9.5 21 10 21H14C14.5 21 15 20.5 15 20V17.5C18 16.5 20 14 20 11C20 6.5 16.5 3 12 3Z" stroke="#A8A29E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 21H14" stroke="#A8A29E" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="sep">→</span>
+        <svg viewBox="0 0 24 24"><path d="M12 3C7.5 3 4 6.5 4 11C4 14 6 16.5 9 17.5V20C9 20.5 9.5 21 10 21H14C14.5 21 15 20.5 15 20V17.5C18 16.5 20 14 20 11C20 6.5 16.5 3 12 3Z" fill="#C2410C"/><path d="M10 21H14" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+    <div class="icon-pair">
+      <span class="icon-pair-label">验收</span>
+      <div class="icon-pair-icons">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3L4 6V12C4 16.5 7.5 20.5 12 21.5C16.5 20.5 20 16.5 20 12V6L12 3Z" stroke="#A8A29E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 12L11 14L15 10" stroke="#A8A29E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="sep">→</span>
+        <svg viewBox="0 0 24 24"><path d="M12 3L4 6V12C4 16.5 7.5 20.5 12 21.5C16.5 20.5 20 16.5 20 12V6L12 3Z" fill="#C2410C"/><path d="M9 12L11 14L15 10" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <div class="icon-pair">
+      <span class="icon-pair-label">我的</span>
+      <div class="icon-pair-icons">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#A8A29E" stroke-width="2"/><path d="M4 21C4 16.5 7.5 13 12 13C16.5 13 20 16.5 20 21" stroke="#A8A29E" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="sep">→</span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5" fill="#C2410C"/><path d="M4 21C4 16.5 7.5 13 12 13C16.5 13 20 16.5 20 21" fill="#C2410C"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- 整条 tabbar 对比 -->
+  <div class="tabbar-section">
+    <!-- 旧 -->
+    <div class="tabbar-demo">
+      <div class="tabbar-demo-label">
+        BEFORE · 现有（线性灰 + 顶部小圆点）
+        <span class="verdict bad">辨识度低</span>
+      </div>
+      <div class="tabbar">
+        <div class="tabbar-item active">
+          <div class="tab-dot-old"></div>
+          <svg viewBox="0 0 24 24" fill="none"><path d="M3 12H7L9 6L13 18L15 12H21" stroke="#C2410C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3" cy="12" r="2" fill="#C2410C"/><circle cx="21" cy="12" r="2" fill="#C2410C"/></svg>
+          <span class="txt" style="color:#C2410C;font-weight:600">进度</span>
+        </div>
+        <div class="tabbar-item">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 4H17C18.1 4 19 4.9 19 6V20L17 19L15 20L13 19L11 20L9 19L7 20L5 19V4Z" stroke="#A8A29E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 9H15M9 13H13" stroke="#A8A29E" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="txt" style="color:#A8A29E">记账</span>
+        </div>
+        <div class="tabbar-item">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3C7.5 3 4 6.5 4 11C4 14 6 16.5 9 17.5V20C9 20.5 9.5 21 10 21H14C14.5 21 15 20.5 15 20V17.5C18 16.5 20 14 20 11C20 6.5 16.5 3 12 3Z" stroke="#A8A29E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 21H14" stroke="#A8A29E" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="txt" style="color:#A8A29E">灵感</span>
+        </div>
+        <div class="tabbar-item">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3L4 6V12C4 16.5 7.5 20.5 12 21.5C16.5 20.5 20 16.5 20 12V6L12 3Z" stroke="#A8A29E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 12L11 14L15 10" stroke="#A8A29E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="txt" style="color:#A8A29E">验收</span>
+        </div>
+        <div class="tabbar-item">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#A8A29E" stroke-width="2"/><path d="M4 21C4 16.5 7.5 13 12 13C16.5 13 20 16.5 20 21" stroke="#A8A29E" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="txt" style="color:#A8A29E">我的</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 新 -->
+    <div class="tabbar-demo">
+      <div class="tabbar-demo-label">
+        AFTER · 优化（实心填充 + 底部胶囊 + 深灰 #78716C）
+        <span class="verdict good">辨识度高</span>
+      </div>
+      <div class="tabbar">
+        <div class="tabbar-item new active">
+          <div class="tab-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3 12H7L9 6L13 18L15 12H21" stroke="#C2410C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3" cy="12" r="2.5" fill="#C2410C"/><circle cx="21" cy="12" r="2.5" fill="#C2410C"/></svg>
+          </div>
+          <span class="txt">进度</span>
+        </div>
+        <div class="tabbar-item new">
+          <div class="tab-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M5 4H17C18.1 4 19 4.9 19 6V20L17 19L15 20L13 19L11 20L9 19L7 20L5 19V4Z" stroke="#78716C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 9H15M9 13H13" stroke="#78716C" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+          <span class="txt">记账</span>
+        </div>
+        <div class="tabbar-item new">
+          <div class="tab-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3C7.5 3 4 6.5 4 11C4 14 6 16.5 9 17.5V20C9 20.5 9.5 21 10 21H14C14.5 21 15 20.5 15 20V17.5C18 16.5 20 14 20 11C20 6.5 16.5 3 12 3Z" stroke="#78716C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 21H14" stroke="#78716C" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+          <span class="txt">灵感</span>
+        </div>
+        <div class="tabbar-item new">
+          <div class="tab-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3L4 6V12C4 16.5 7.5 20.5 12 21.5C16.5 20.5 20 16.5 20 12V6L12 3Z" stroke="#78716C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 12L11 14L15 10" stroke="#78716C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <span class="txt">验收</span>
+        </div>
+        <div class="tabbar-item new">
+          <div class="tab-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#78716C" stroke-width="1.8"/><path d="M4 21C4 16.5 7.5 13 12 13C16.5 13 20 16.5 20 21" stroke="#78716C" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+          <span class="txt">我的</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 对比说明 -->
+  <div class="compare-notes">
+    <div class="note-card old">
+      <h4>现有问题</h4>
+      <ul>
+        <li><b>线性空心</b>：fill=none，24px下显得单薄灰蒙</li>
+        <li><b>对比不足</b>：#A8A29E 在白底上偏淡，辨识费力</li>
+        <li><b>选中差异弱</b>：仅颜色变化，inspiration-active 描边粗细都没变</li>
+        <li><b>顶部圆点</b>：4px 太小，视觉存在感低</li>
+      </ul>
+    </div>
+    <div class="note-card new">
+      <h4>优化方案</h4>
+      <ul>
+        <li><b>选中实心</b>：active 图标改为 fill 填充 #C2410C，视觉差异强烈</li>
+        <li><b>深灰提对比</b>：未选中 #A8A29E → #78716C，可读性提升</li>
+        <li><b>底部胶囊</b>：选中项图标背景 #FDEBD8，聚焦感更强</li>
+        <li><b>移除圆点</b>：胶囊背景已足够指示选中，圆点冗余</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="footnote">
+    <b>实施说明：</b>TabBar 图标优化只需重绘 10 个 SVG 文件（images/tabbar/ 下 xxx.svg + xxx-active.svg）
+    + 调整 custom-tab-bar/index.js 的 color 为 #78716C + index.wxss 增加胶囊背景样式。
+    灵感标签需改 add.js（表单+保存）、index.js（筛选）、detail.wxml（展示）、云函数 inspiration（add/update 支持 tags 字段）。
+    两部分均<b>不改变现有配色体系</b>，完全沿用 Nature Distilled 陶土色系。
+  </p>
+</div>
+
+<script>
+  var tags = ['管线布局', '开关插座'];
+  var MAX = 5;
+  function refresh(){
+    document.getElementById('tagcount').textContent = tags.length + ' / ' + MAX;
+    document.getElementById('tagcount').classList.toggle('over', tags.length >= MAX);
+    // 更新推荐区已用状态
+    document.querySelectorAll('#suggest .suggest-chip').forEach(function(c){
+      c.classList.toggle('used', tags.indexOf(c.textContent) >= 0);
+    });
+  }
+  function addSuggest(el){
+    var t = el.textContent;
+    if (tags.length >= MAX) return;
+    if (tags.indexOf(t) >= 0) return;
+    tags.push(t);
+    var box = document.getElementById('tagbox');
+    var input = document.getElementById('taginput');
+    var tag = document.createElement('span');
+    tag.className = 'selected-tag';
+    tag.innerHTML = t + ' <span class="x" onclick="removeTag(this)">×</span>';
+    box.insertBefore(tag, input);
+    refresh();
+  }
+  function removeTag(el){
+    var t = el.parentNode.textContent.trim().replace(/\s+×$/, '');
+    tags = tags.filter(function(x){return x !== t;});
+    el.parentNode.remove();
+    refresh();
+  }
+  function onTagKey(e){
+    if (e.key === 'Enter' || e.keyCode === 13) {
+      e.preventDefault();
+      var val = e.target.value.trim();
+      if (!val) return;
+      if (tags.length >= MAX) return;
+      if (tags.indexOf(val) >= 0) { e.target.value = ''; return; }
+      tags.push(val);
+      var box = document.getElementById('tagbox');
+      var input = e.target;
+      var tag = document.createElement('span');
+      tag.className = 'selected-tag';
+      tag.innerHTML = val + ' <span class="x" onclick="removeTag(this)">×</span>';
+      box.insertBefore(tag, input);
+      e.target.value = '';
+      refresh();
+    }
+  }
+</script>
+</body>
+</html>
