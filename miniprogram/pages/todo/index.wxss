@@ -271,19 +271,76 @@
   margin-top: 4px;
 }
 
-/* 🛒 采购清单分区 */
-.purchase-zone-title {
+/* V1.13：下一步准备标题区（标题 + 只看采购过滤 toggle） */
+.prep-zone-title {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
-.purchase-summary {
-  font-size: 11.5px;
-  font-weight: 400;
+
+/* "只看采购"过滤开关 — 复用现有陶土橙配色，未选中态轻量、选中态高亮 */
+.purchase-filter {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
   color: #78716C;
+  background: #F2EEE8;
+  border: 1px solid transparent;
+  transition: all 0.2s;
 }
-.purchase-list .stage-name {
-  color: #B45309;
+
+.purchase-filter:active {
+  transform: scale(0.96);
+}
+
+.purchase-filter-icon {
+  font-size: 12px;
+  line-height: 1;
+}
+
+.purchase-filter-text {
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+/* 选中态：陶土橙（与 filter-tab.active 一致） */
+.purchase-filter.on {
+  color: #fff;
+  background: #C2410C;
+  border-color: #C2410C;
+}
+
+/* V1.13：准备项类型标签 — 与节点详情图例配色一致（材料苔绿/约人陶土/交接靛蓝/确认紫） */
+.todo-tag.prep-type {
+  font-size: 9px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  line-height: 1.6;
+}
+
+.todo-tag.prep-material {
+  background: #ECFCCB;
+  color: #3F6212;
+}
+
+.todo-tag.prep-contact {
+  background: #FED7AA;
+  color: #9A3412;
+}
+
+.todo-tag.prep-handover {
+  background: #DBEAFE;
+  color: #1E40AF;
+}
+
+.todo-tag.prep-confirm {
+  background: #F3E8FF;
+  color: #6B21A8;
 }
 
 /* === 待办列表（按阶段分组） === */

@@ -30,54 +30,16 @@
     </view>
   </scroll-view>
 
-  <!-- ========== 🛒 采购清单：跨阶段汇总所有 material 项（仅待办 tab，置顶） ========== -->
-  <view class="todo-list purchase-list" wx:if="{{activeStatusTab === 'pending' && purchaseGroups.length > 0}}">
-    <view class="section-zone-title purchase-zone-title">
-      <text>🛒 采购清单</text>
-      <view class="purchase-summary">共{{purchaseTotal}}项 · 已购{{purchaseDone}}项</view>
-    </view>
-    <view class="stage-group" wx:for="{{purchaseGroups}}" wx:for-item="group" wx:key="key">
-      <view class="stage-header" data-stage-id="{{group.stage_id}}" data-purchase="1" bindtap="toggleStage">
-        <view class="stage-header-left">
-          <text class="stage-toggle {{collapsedStages[group.stage_id] ? '' : 'expanded'}}">›</text>
-          <text class="stage-name">{{group.stage_name}}</text>
-          <view class="stage-count-badge" wx:if="{{group.totalCount > 0}}">{{group.doneCount}}/{{group.totalCount}}</view>
-        </view>
-      </view>
-      <view class="stage-content" wx:if="{{!collapsedStages[group.stage_id]}}">
-        <view class="section-block">
-          <view class="section-block-title" data-key="{{group.stage_id}}_purchase" bindtap="toggleSection">
-            <text class="section-toggle {{collapsedSections[group.stage_id + '_purchase'] ? '' : 'expanded'}}">›</text>
-            <text class="section-block-icon">🛒</text>
-            <text class="section-block-text">材料采购</text>
-            <text class="section-block-count" wx:if="{{group.items.length > 0}}">{{group.items.length}}</text>
-          </view>
-          <view class="section-block-content" wx:if="{{!collapsedSections[group.stage_id + '_purchase']}}">
-            <view class="todo-item {{item.status}}" wx:for="{{group.items}}" wx:for-item="item" wx:key="key"
-                  data-id="{{item.realId}}" data-status="{{item.status}}" data-check-key="{{item.checkKey}}"
-                  bindtap="togglePurchaseDone">
-              <view class="todo-check {{item.status}}"><text wx:if="{{item.status === 'done'}}">✓</text></view>
-              <view class="todo-main">
-                <view class="todo-title-row">
-                  <text class="todo-prep-icon">🛒</text>
-                  <text class="todo-title {{item.status === 'done' ? 'done' : ''}}">{{item.title}}</text>
-                </view>
-                <view class="todo-meta">
-                  <view class="todo-tags">
-                    <view class="todo-tag source-tag" wx:if="{{item.subStageName}}">{{item.subStageName}}</view>
-                  </view>
-                </view>
-              </view>
-            </view>
-          </view>
-        </view>
-      </view>
-    </view>
-  </view>
-
   <!-- ========== 📌 下一步准备：全量展示所有阶段所有子阶段的 next_prepare（仅待办 tab） ========== -->
+  <!-- V1.13：采购项内嵌于子阶段分组（含未开始子阶段的虚拟项），顶部提供"只看采购"过滤 -->
   <view class="todo-list" wx:if="{{activeStatusTab === 'pending' && stageGroups.length > 0}}">
-    <view class="section-zone-title">📌 下一步准备</view>
+    <view class="section-zone-title prep-zone-title">
+      <text>📌 下一步准备</text>
+      <view class="purchase-filter {{onlyPurchase ? 'on' : ''}}" catchtap="toggleOnlyPurchase">
+        <text class="purchase-filter-icon">🛒</text>
+        <text class="purchase-filter-text">{{onlyPurchase ? '采购 ' + purchaseDone + '/' + purchaseTotal : '只看采购'}}</text>
+      </view>
+    </view>
     <view class="stage-group" wx:for="{{stageGroups}}" wx:for-item="group" wx:key="key">
       <!-- 阶段头（可点击折叠） -->
       <view class="stage-header" data-stage-id="{{group.stage_id}}" bindtap="toggleStage">
@@ -103,11 +65,16 @@
 
           <!-- 子阶段的下一步准备待办列表 -->
           <view class="section-block-content" wx:if="{{!collapsedSections[sg.subId + '_prepares']}}">
-            <view class="todo-item {{item.status}}" wx:for="{{sg.prepTodos}}" wx:for-item="item" wx:key="id"
+            <!-- V1.13：onlyPurchase 开启时仅显示 material 项；虚拟项用 toggleRefDone，真实项用 toggleDone -->
+            <view class="todo-item {{item.status}} {{item.isVirtual ? 'virtual' : ''}}"
+                  wx:for="{{sg.prepTodos}}" wx:for-item="item" wx:key="id"
+                  wx:if="{{!onlyPurchase || item.prepare_type === 'material'}}"
                   data-id="{{item.id}}" data-stage-id="{{item.stage_id}}" data-sub-id="{{item.sub_stage_id}}"
                   bindlongpress="onLongPress">
-              <view class="todo-check {{item.status}}" catchtap="toggleDone"
-                    data-id="{{item.id}}" data-status="{{item.status}}"><text wx:if="{{item.status === 'done'}}">✓</text></view>
+              <!-- 虚拟项：本地勾选（不落库）；真实项：落库。小程序 catchtap 不支持动态方法名，统一走 togglePrepItem 分发 -->
+              <view class="todo-check {{item.status}}" catchtap="togglePrepItem"
+                    data-id="{{item.id}}" data-status="{{item.status}}" data-check-key="{{item.checkKey}}"
+                    data-is-virtual="{{item.isVirtual}}"><text wx:if="{{item.status === 'done'}}">✓</text></view>
               <view class="todo-main" catchtap="goToDetail"
                     data-stage-id="{{item.stage_id}}" data-sub-id="{{item.sub_stage_id}}">
                 <view class="todo-title-row">
@@ -119,6 +86,7 @@
                   <text class="todo-content" wx:if="{{item.content}}">{{item.content}}</text>
                   <view class="todo-tags">
                     <view class="todo-tag source-tag" wx:if="{{sg.sourceName}}">来自{{sg.sourceName}}中的下一步准备</view>
+                    <view class="todo-tag prep-type prep-{{item.prepare_type}}" wx:if="{{item.prepare_type}}">{{item.prepare_type === 'material' ? '材料' : (item.prepare_type === 'contact' ? '约人' : (item.prepare_type === 'handover' ? '交接' : (item.prepare_type === 'confirm' ? '确认' : '')))}}</view>
                     <view class="todo-tag deadline {{item.urgent ? 'urgent' : ''}}" wx:if="{{item.deadlineText}}">{{item.deadlineText}}</view>
                   </view>
                 </view>

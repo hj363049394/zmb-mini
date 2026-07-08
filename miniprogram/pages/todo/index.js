@@ -26,7 +26,13 @@ Page({
     todayDoneCount: 0,
     // 状态 tab：pending=待办，done=已完成
     activeStatusTab: 'pending',
+    // V1.13：采购内嵌方案 — autoExpandPurchase 改为自动开启"只看采购"过滤
     autoExpandPurchase: false,
+    // "只看采购"过滤态：开启后非 material 项隐藏，满足跨阶段总览采购需求
+    onlyPurchase: false,
+    // 采购统计（跨阶段汇总，过滤态展示用）
+    purchaseTotal: 0,
+    purchaseDone: 0,
     // 已完成 tab 的平铺列表（按完成时间倒序，拆分今日/更早）
     doneTodayList: [],
     doneEarlierList: [],
@@ -52,10 +58,9 @@ Page({
       options2.push({ id: stage.id, name: stage.name });
     });
     this.setData({ stageFilters: filters, stageOptions: options2 });
-    // 支持从进度页采购入口跳转：默认滚动到采购分区（采购分区已置顶，无需额外处理）
-    // 通过 autoExpandPurchase 标记初次展开采购分区
+    // V1.13：从进度页采购入口跳转时，自动开启"只看采购"过滤
     if (options && options.tab === 'purchase') {
-      this.setData({ autoExpandPurchase: true });
+      this.setData({ autoExpandPurchase: true, onlyPurchase: true });
     }
   },
 
@@ -201,10 +206,48 @@ Page({
       return { sub_id: '__final__', sub_name: '入住', sub_icon: '🏡', stage_id: '__final__', stage_name: '收尾准备', isFinal: true };
     }
     // 按目标阶段聚合
+    // V1.13：从未开始子阶段的 subStageDetails 静态读取 next_prepare 作为虚拟项合并进分组
+    //   使采购/约人/确认等准备项在子阶段未开始时也可见，与节点详情维度一致，消除割裂感
+    var checkStatus = this.data.todoCheckStatus || {};
     var targetByStage = {};  // key: target stage_id
     allSubs.forEach(function(s, idx) {
       var sourceTodos = prepIndex[s.sub_id] || [];
-      if (sourceTodos.length === 0) return;
+      // 合并静态 next_prepare：未生成真实 todo 的项作为虚拟待办
+      var staticPreps = [];
+      var sd = subStageDetails[s.sub_id];
+      if (sd && sd.next_prepare) {
+        sd.next_prepare.forEach(function(prepItem, pIdx) {
+          var text = (prepItem && typeof prepItem === 'object') ? String(prepItem.text || '').trim() : String(prepItem).trim();
+          if (!text) return;
+          var type = (prepItem && typeof prepItem === 'object') ? String(prepItem.type || '') : '';
+          // 已有对应真实 todo（按标题匹配）则不重复构建虚拟项
+          var hasReal = sourceTodos.some(function(rt) { return String(rt.title || '').trim() === text; });
+          if (hasReal) return;
+          var checkKey = s.sub_id + '_next_prepare_' + pIdx;
+          var isDone = checkStatus[checkKey] ? true : false;
+          staticPreps.push({
+            id: 'virtual_' + checkKey,
+            _id: '',
+            title: text,
+            status: isDone ? 'done' : 'pending',
+            prepare_type: type,
+            priority: 0,
+            deadline: 0,
+            content: '',
+            category: 'next_prepare',
+            type: 'system',
+            stage_id: s.stage_id,
+            stage_name: s.stage_name,
+            sub_stage_id: s.sub_id,
+            sub_stage_name: s.sub_name,
+            isVirtual: true,
+            checkKey: checkKey,
+            completed_at: 0
+          });
+        });
+      }
+      var merged = sourceTodos.concat(staticPreps);
+      if (merged.length === 0) return;
       var target = getTarget(idx);
       if (filter !== 'all' && filter !== target.stage_id) return;
       if (!targetByStage[target.stage_id]) {
@@ -212,13 +255,16 @@ Page({
           stage_id: target.stage_id, stage_name: target.stage_name, items: []
         };
       }
-      targetByStage[target.stage_id].items.push({ source: s, target: target, todos: sourceTodos });
+      targetByStage[target.stage_id].items.push({ source: s, target: target, todos: merged });
     });
 
     var groups = [];
     var totalAll = 0;
     var doneAll = 0;
     var doneFlatList = [];  // 已完成项全局平铺列表（已完成 tab 用，按 completed_at 倒序）
+    // V1.13：采购统计（跨阶段汇总 material 项，"只看采购"过滤态展示用）
+    var purchaseTotal = 0;
+    var purchaseDone = 0;
     var stageOrder = stages.map(function(s) { return s.id; }).concat(['__final__']);
     stageOrder.forEach(function(sid) {
       var tp = targetByStage[sid];
@@ -227,14 +273,27 @@ Page({
       tp.items.forEach(function(item) {
         var split = splitTodos(item.todos);
         if (split.pending.length === 0 && split.done.length === 0) return;
+        // V1.13：虚拟项（未开始子阶段的静态准备项）参与总数，但不计入 doneAll/doneFlatList
+        //   原因：虚拟项勾选仅本地标记，未落库；落库后（子阶段开始同步）才计入正式完成统计
+        var virDone = split.done.filter(function(t) { return t.isVirtual; }).length;
         totalAll += split.pending.length + split.done.length;
-        doneAll += split.done.length;
+        doneAll += split.done.length - virDone;
+        // 采购统计：material 类型项（含真实 todo 与虚拟项）
+        split.pending.forEach(function(t) {
+          if (t.prepare_type === 'material') purchaseTotal++;
+        });
+        split.done.forEach(function(t) {
+          if (t.prepare_type === 'material') {
+            purchaseTotal++;
+            purchaseDone++;
+          }
+        });
         var tgt = item.target;
         var tgtStatus = tgt.isFinal ? 'pending' : (subStageStatus[tgt.sub_id] || 'pending');
         var isInProgress = tgtStatus === 'in_progress';
         var isCompleted = tgtStatus === 'completed';
-        // 已完成项收集到全局 doneFlatList（时间倒序平铺）
-        split.done.forEach(function(d) { doneFlatList.push(enrichDone(d)); });
+        // 已完成项收集到全局 doneFlatList（仅真实 todo，虚拟项无完成时间不入时间线）
+        split.done.forEach(function(d) { if (!d.isVirtual) doneFlatList.push(enrichDone(d)); });
         subGroups.push({
           key: tp.stage_id + '_' + tgt.sub_id + '_' + item.source.sub_id,
           subId: tgt.sub_id,
@@ -311,69 +370,6 @@ Page({
     totalAll += myTodoTotal;
     doneAll += myTodoDone;
 
-    // === 🛒 采购清单：跨阶段汇总所有 material 项（静态读取，不依赖阶段是否开始）===
-    // 用于解决"采购项藏太深""无法提前看到全阶段采购需求"
-    var checkStatus = this.data.todoCheckStatus || {};
-    var purchaseGroups = [];
-    var purchaseTotal = 0;
-    var purchaseDone = 0;
-    stages.forEach(function(stage) {
-      var groupItems = [];
-      (stage.sub_stages || []).forEach(function(sub) {
-        var details = subStageDetails[sub.id];
-        if (!details || !details.next_prepare) return;
-        details.next_prepare.forEach(function(prepItem, idx) {
-          // 仅取 material 类型；兼容对象/字符串
-          if (!prepItem || typeof prepItem !== 'object') return;
-          if (prepItem.type !== 'material') return;
-          var text = String(prepItem.text || '').trim();
-          if (!text) return;
-          // 采购项的勾选状态：优先匹配已生成的真实 todo（按标题+子阶段）
-          var done = false;
-          var realId = '';
-          var realTodo = null;
-          var subTodos = prepIndex[sub.id] || [];
-          for (var k = 0; k < subTodos.length; k++) {
-            if (String(subTodos[k].title).trim() === text) {
-              realTodo = subTodos[k];
-              realId = realTodo.id || realTodo._id || '';
-              if (realTodo.status === 'done') done = true;
-              break;
-            }
-          }
-          // 兼容本地勾选（未开始子阶段的虚拟勾选）
-          var checkKey = sub.id + '_next_prepare_' + idx;
-          if (!realId && checkStatus[checkKey]) done = true;
-          groupItems.push({
-            key: sub.id + '_mat_' + idx,
-            title: text,
-            subStageId: sub.id,
-            stageId: stage.id,
-            subStageName: sub.name,
-            stageName: stage.name,
-            status: done ? 'done' : 'pending',
-            realId: realId,
-            checkKey: realId ? '' : checkKey
-          });
-        });
-      });
-      if (groupItems.length === 0) return;
-      if (filter !== 'all' && filter !== stage.id) return;
-      // 统计跟随阶段筛选（与列表展示一致）
-      groupItems.forEach(function(gi) {
-        purchaseTotal++;
-        if (gi.status === 'done') purchaseDone++;
-      });
-      purchaseGroups.push({
-        key: stage.id,
-        stage_id: stage.id,
-        stage_name: stage.name,
-        items: groupItems,
-        totalCount: groupItems.length,
-        doneCount: groupItems.filter(function(i) { return i.status === 'done'; }).length
-      });
-    });
-
     var totalTodayDone = countTodayDone(doneFlatList);
     // doneFlatList 按完成时间倒序（splitTodos 内部已排，但跨来源合并后需重排）
     doneFlatList.sort(function(a, b) { return (b.completed_at || 0) - (a.completed_at || 0); });
@@ -400,23 +396,14 @@ Page({
       var myTodoKey = g.stage_id + '_mytodo';
       collapsedSections[myTodoKey] = (myTodoKey in existingSections) ? existingSections[myTodoKey] : false;
     });
-    // 采购清单分组折叠：默认折叠（轻量展示），保留用户操作
-    // 若从进度页采购入口跳转（autoExpandPurchase），则首屏展开所有采购分组
-    var autoExpand = this.data.autoExpandPurchase;
-    purchaseGroups.forEach(function(g) {
-      var purchaseKey = g.stage_id + '_purchase';
-      var defaultCollapsed = autoExpand ? false : true;
-      collapsedSections[purchaseKey] = (purchaseKey in existingSections) ? existingSections[purchaseKey] : defaultCollapsed;
-    });
-    if (autoExpand) {
-      // 仅首次生效，避免后续操作被覆盖
+    // V1.13：autoExpandPurchase 首屏已通过 onlyPurchase 过滤实现，无需额外展开处理
+    if (this.data.autoExpandPurchase) {
       this.setData({ autoExpandPurchase: false });
     }
 
     this.setData({
       stageGroups: groups,
       myTodoGroups: myTodoGroups,
-      purchaseGroups: purchaseGroups,
       purchaseTotal: purchaseTotal,
       purchaseDone: purchaseDone,
       doneTodayList: doneTodayList,
@@ -488,6 +475,23 @@ Page({
   },
 
   // 🛒 采购清单勾选：有真实 todo 则落库，无则本地勾选
+  // V1.13：采购内嵌方案 — "只看采购"过滤开关
+  // 开启后非 material 项在 wxml 中通过 wx:if 隐藏，满足跨阶段总览采购需求
+  toggleOnlyPurchase: function() {
+    this.setData({ onlyPurchase: !this.data.onlyPurchase });
+  },
+
+  // V1.13：准备项勾选分发（小程序 catchtap 不支持动态方法名，统一入口）
+  // 虚拟项（未开始子阶段）→ 本地勾选 toggleRefDone；真实 todo → 落库 toggleDone
+  togglePrepItem: function(e) {
+    var isVirtual = e.currentTarget.dataset.isVirtual;
+    if (isVirtual) {
+      this.toggleRefDone(e);
+    } else {
+      this.toggleDone(e);
+    }
+  },
+
   togglePurchaseDone: function(e) {
     var id = e.currentTarget.dataset.id;
     var status = e.currentTarget.dataset.status;
