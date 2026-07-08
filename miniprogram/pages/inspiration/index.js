@@ -127,33 +127,41 @@ Page({
             return item;
           });
 
-          // 合并：保留本地未同步到云端的项（无 _id 的为本地新增/编辑，云端还没拉到）
-          // 避免保存后立即返回列表页时，云端 list 返回旧数据覆盖刚写入的本地新数据
+          // 合并：云端全量为主，本地独有项追加，本地较新项覆盖云端对应项
+          // 解决编辑保存后云端 update 异步未完成，list 返回旧数据覆盖本地 tags 等新字段的问题
           var localSaved = wx.getStorageSync(typePrefix + '_inspirations');
           var localList = [];
           if (localSaved) {
             try { localList = JSON.parse(localSaved); } catch (e) { localList = []; }
           }
-          var localOnlyItems = localList.filter(function(localItem) {
-            // 本地有 _id 但云端已删的项也会被过滤掉（以云端为准）
-            if (!localItem._id) return true; // 本地新增未同步
-            // 检查云端是否还存在这条
-            for (var i = 0; i < cloudList.length; i++) {
-              if (cloudList[i]._id === localItem._id) return false;
-            }
-            // 本地有 _id 但云端没有 —— 可能是云端删除未同步回本地，保守起见保留
-            return true;
-          });
 
-          // 合并：云端全量 + 本地独有项（去重 by _id and by local id）
           var mergedList = cloudList.slice();
-          var cloudIds = {};
+          var cloudMap = {};
           for (var i = 0; i < cloudList.length; i++) {
-            if (cloudList[i]._id) cloudIds[cloudList[i]._id] = true;
+            if (cloudList[i]._id) cloudMap[cloudList[i]._id] = i;
           }
-          for (var j = 0; j < localOnlyItems.length; j++) {
-            if (localOnlyItems[j]._id && cloudIds[localOnlyItems[j]._id]) continue;
-            mergedList.push(localOnlyItems[j]);
+
+          for (var j = 0; j < localList.length; j++) {
+            var localItem = localList[j];
+            if (!localItem._id) {
+              // 本地新增未同步，直接追加
+              mergedList.push(localItem);
+              continue;
+            }
+            var cloudIdx = cloudMap[localItem._id];
+            if (cloudIdx === undefined) {
+              // 本地有 _id 但云端没有，保留本地（可能是云端删除未同步，保守保留）
+              mergedList.push(localItem);
+              continue;
+            }
+            // 云端和本地都有：本地 updateTime 更新则用本地覆盖云端
+            // 场景：编辑保存后本地 updateTime=now，云端 update 未完成时云端 updateTime 较旧
+            var cloudItem = mergedList[cloudIdx];
+            var localTime = localItem.updateTime || localItem.createTime || 0;
+            var cloudTime = cloudItem.updateTime || cloudItem.createTime || 0;
+            if (localTime > cloudTime) {
+              mergedList[cloudIdx] = localItem;
+            }
           }
 
           // 按 createTime 降序
