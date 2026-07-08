@@ -28,10 +28,12 @@ Page({
     inProgressSubStages: [],
     inProgressTotal: 0,
     planExpanded: false,
+    planCollapsed: true,
     // V1.10 业主行动清单：轻量入口（最紧迫3条 pending）
     todoMiniList: [],
     todoDoneCount: 0,
     todoTotalCount: 0,
+    todoCollapsed: true,
     // V1.10 今日已完成（基于 completed_at >= 今天0点）
     todayDoneCount: 0,
     todayDoneVisible: false,
@@ -989,6 +991,16 @@ Page({
   // V1.15 计划中就地展开/收起
   togglePlanExpand: function() {
     this.setData({ planExpanded: !this.data.planExpanded });
+  },
+
+  // V1.15 计划中折叠/展开（整块收起）
+  togglePlanCollapsed: function() {
+    this.setData({ planCollapsed: !this.data.planCollapsed });
+  },
+
+  // V1.15 待办清单折叠/展开
+  toggleTodoCollapsed: function() {
+    this.setData({ todoCollapsed: !this.data.todoCollapsed });
   },
 
   onShareAppMessage: function() {
