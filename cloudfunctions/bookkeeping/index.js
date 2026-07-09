@@ -62,6 +62,15 @@ async function addRecord(openid, event) {
   try {
     await ensureCollection("bookkeeping");
     const { amount, category, trade, date, note, stage, stage_id, sub_stage_id, images, sfItemId } = event;
+    // created_at：批量同步历史记录时保留本地原始创建时间，新建时用服务器时间
+    var createdAt = event.created_at;
+    if (createdAt) {
+      // 本地可能是时间戳数字或字符串，统一转 Date
+      var t = new Date(createdAt);
+      createdAt = isNaN(t.getTime()) ? db.serverDate() : t;
+    } else {
+      createdAt = db.serverDate();
+    }
     const res = await db.collection("bookkeeping").add({
       data: {
         openid,
@@ -78,7 +87,7 @@ async function addRecord(openid, event) {
         brand: "",
         unit_price: 0,
         unit: "",
-        created_at: db.serverDate(),
+        created_at: createdAt,
       },
     });
     return { code: 0, msg: "保存成功", record_id: res._id };

@@ -401,7 +401,7 @@ async function addInspiration(event) {
         note: data.note || '',
         source: data.source || '',
         tags: Array.isArray(data.tags) ? data.tags : [],
-        createTime: Date.now()
+        createTime: data.createTime || Date.now()
       }
     });
     return { code: 200, data: { _id: res._id } };

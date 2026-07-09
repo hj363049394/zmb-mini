@@ -108,9 +108,79 @@ Page({
           // 写回本地缓存
           wx.setStorageSync(typePrefix + '_bookkeepingRecords', mergedList);
           self.applyFilter(mergedList, stageOptions);
+
+          // 批量上传本地离线记账记录（无 _id 的历史数据），保留原始 created_at
+          self.uploadLocalOnlyRecords(localOnlyItems, typePrefix);
         }
       }).catch(function () {});
     }
+  },
+
+  // 批量上传本地离线记账记录（无 _id 的历史记录）到云端
+  // 解决升级用户本地积累的离线记录无法通过编辑同步的问题
+  // 安全性：走 add 云函数，写入 openid，不会变成孤儿，不影响认领功能
+  // 幂等性：有 _id 的不重复上传；_uploadingLocalOnly 标志防并发
+  uploadLocalOnlyRecords: function (localOnlyItems, typePrefix) {
+    var self = this;
+    if (this._uploadingLocalOnly) return;
+    var app = getApp();
+    var openid = app.globalData.openid;
+    if (!openid || openid === 'local_dev_user' || app.globalData.cloudAvailable === false) return;
+
+    // 仅上传无 _id 的本地记录
+    var pending = [];
+    for (var i = 0; i < localOnlyItems.length; i++) {
+      if (!localOnlyItems[i]._id) pending.push(localOnlyItems[i]);
+    }
+    if (pending.length === 0) return;
+
+    this._uploadingLocalOnly = true;
+    console.log('[批量上传] 待上传本地记账记录:', pending.length, '条');
+
+    var uploadOne = function (idx) {
+      if (idx >= pending.length) {
+        self._uploadingLocalOnly = false;
+        console.log('[批量上传] 完成');
+        return;
+      }
+      var item = pending[idx];
+      app.callCloudFunction('bookkeeping', {
+        type: 'add',
+        openid: openid,
+        amount: item.amount,
+        category: item.category,
+        trade: item.trade,
+        date: item.date,
+        note: item.note || '',
+        stage: item.stage || '',
+        stage_id: item.stage_id || '',
+        sub_stage_id: item.sub_stage_id || '',
+        images: item.images || [],
+        sfItemId: item.sfItemId || '',
+        created_at: item.created_at || ''
+      }).then(function (res) {
+        if (res && res.code === 0 && res.record_id) {
+          // 回填 _id 到本地记录，保证后续编辑/删除能匹配云端
+          var curSaved = wx.getStorageSync(typePrefix + '_bookkeepingRecords');
+          var curList = [];
+          if (curSaved) { try { curList = JSON.parse(curSaved); } catch (e) { curList = []; } }
+          for (var j = 0; j < curList.length; j++) {
+            // 通过本地唯一标识匹配（无 _id 时用 amount+date+note 组合）
+            if (!curList[j]._id && curList[j].amount === item.amount &&
+                curList[j].date === item.date && curList[j].note === item.note) {
+              curList[j]._id = res.record_id;
+              break;
+            }
+          }
+          wx.setStorageSync(typePrefix + '_bookkeepingRecords', JSON.stringify(curList));
+        }
+        uploadOne(idx + 1);
+      }).catch(function (err) {
+        console.log('[批量上传] 单条失败', err);
+        uploadOne(idx + 1);
+      });
+    };
+    uploadOne(0);
   },
 
   applyFilter: function (records, stageOptions) {
