@@ -191,6 +191,46 @@ Page({
         self.setData({ records: cloudRecords.slice(0, 3) });
       }
     }).catch(function () {});
+
+    // 预算兜底拉取：本地无预算数据时，从 budgets 集合拉取并写回本地 + 补齐 budget_data 集合
+    // 修复多端不同步问题（budget_data 集合可能为空，但 budgets 集合由 set 直接 await 写入，一定有数据）
+    self.fetchBudgetFallback(app, openid, typePrefix);
+  },
+
+  // 预算兜底拉取：本地 storage 无预算时，从 budgets 集合恢复预算数据
+  // 还原为本地 budgetData 结构 {totalBudget, stageBudgets, stageDisplay}，写回本地并补齐 budget_data 集合
+  fetchBudgetFallback: function (app, openid, typePrefix) {
+    var self = this;
+    var savedBudget = wx.getStorageSync(typePrefix + '_budgetData');
+    if (savedBudget && savedBudget.totalBudget > 0) return; // 本地已有预算，无需兜底
+
+    app.callCloudFunction("budget", { type: "get", openid: openid }).then(function (res) {
+      if (self._isUnloaded) return;
+      if (res.code === 0 && res.total_budget > 0) {
+        var budgetData = {
+          totalBudget: res.total_budget,
+          stageBudgets: res.stage_budgets || {},
+          stageDisplay: res.stage_display || {}
+        };
+        // 写回本地 storage
+        wx.setStorageSync(typePrefix + '_budgetData', budgetData);
+        // 刷新预算显示
+        var totalSpent = self.data.total || 0;
+        self.setData({
+          hasBudget: true,
+          budgetTotal: budgetData.totalBudget,
+          budgetSpent: totalSpent,
+          budgetRemain: budgetData.totalBudget - totalSpent,
+          budgetPercent: budgetData.totalBudget > 0 ? Math.min(100, Math.round(totalSpent / budgetData.totalBudget * 100)) : 0,
+          budgetOver: totalSpent > budgetData.totalBudget
+        });
+        // 重算阶段统计（含预算数据）
+        var records = wx.getStorageSync(typePrefix + '_bookkeepingRecords') || [];
+        self.calcStageStats(self.formatRecords(records));
+        // 补齐 budget_data 集合，保证后续 pullCloudData 能拉到
+        app.pushAllToCloud();
+      }
+    }).catch(function () {});
   },
 
   onAddTap: function () {

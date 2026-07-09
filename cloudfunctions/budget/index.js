@@ -19,6 +19,8 @@ exports.main = async (event, context) => {
   switch (event.type) {
     case "set":
       return await setBudget(openid, event);
+    case "get":
+      return await getBudget(openid);
     case "getComparison":
       return await getComparison(openid);
     case "resetData":
@@ -69,6 +71,27 @@ async function setBudget(openid, event) {
     return { code: 0, msg: "保存成功" };
   } catch (e) {
     return { code: -1, msg: "保存失败", err: e };
+  }
+}
+
+// 返回当前用户的原始预算数据（用于多端同步兜底：当 budget_data 集合为空时，
+// 客户端可从此处拉取并还原为本地 budgetData 结构写回 storage）
+async function getBudget(openid) {
+  try {
+    const budgetRes = await db.collection("budgets").where({ openid }).get();
+    if (budgetRes.data.length === 0) {
+      return { code: 0, total_budget: 0, stage_budgets: {}, stage_display: {} };
+    }
+    const budget = budgetRes.data[0];
+    return {
+      code: 0,
+      total_budget: budget.total_budget || 0,
+      stage_budgets: budget.stage_budgets || {},
+      stage_display: budget.stage_display || {}
+    };
+  } catch (e) {
+    if (e.errCode === -502005) return { code: 0, total_budget: 0, stage_budgets: {}, stage_display: {} };
+    return { code: -1, msg: "获取预算失败", err: e };
   }
 }
 
