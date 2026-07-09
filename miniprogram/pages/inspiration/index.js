@@ -370,6 +370,55 @@ Page({
     this.deleteInspiration(id);
   },
 
+  // 释放认领：把不是自己的灵感图 _openid 清空，变回孤儿供原作者找回
+  onTapRelease: function() {
+    var that = this;
+    var id = this.data.activeActionId;
+    wx.showModal({
+      title: '释放认领',
+      content: '确认这张灵感图不是你上传的？释放后将变回待认领状态，原作者可通过"找回"功能认领。',
+      confirmText: '释放',
+      confirmColor: '#ff6b35',
+      success: function(res) {
+        if (!res.confirm) return;
+        that.setData({ actionSheetVisible: false, activeActionId: '' });
+        that.releaseInspiration(id);
+      }
+    });
+  },
+
+  releaseInspiration: function(id) {
+    var that = this;
+    var app = getApp();
+    var openid = app.globalData.openid;
+    if (!openid || openid === 'local_dev_user') {
+      wx.showToast({ title: '需登录后使用', icon: 'none' });
+      return;
+    }
+    app.callCloudFunction('inspiration', {
+      action: 'releaseClaim',
+      id: id,
+      openid: openid
+    }).then(function(r) {
+      if (r && r.code === 200) {
+        // 从列表移除
+        var list = that.data.inspirations.filter(function(item) { return item.id !== id; });
+        var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+        wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(list));
+        that.setData({ inspirations: list });
+        that.groupByStage();
+        wx.showToast({ title: '已释放', icon: 'success' });
+        // 更新找回入口（现在有孤儿了，应重新显示）
+        that.updateRecoverEntry();
+      } else {
+        wx.showToast({ title: (r && r.message) || '操作失败', icon: 'none' });
+      }
+    }).catch(function(err) {
+      console.log('释放认领失败', err);
+      wx.showToast({ title: '操作失败', icon: 'none' });
+    });
+  },
+
   deleteInspiration: function(id) {
     var that = this;
     var typePrefix = wx.getStorageSync('decoration_type') || 'rough';

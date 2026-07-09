@@ -47,6 +47,8 @@ exports.main = async (event, context) => {
       return await claimOne(event);
     case 'claimBatch':
       return await claimBatch(event);
+    case 'releaseClaim':
+      return await releaseClaim(event);
     default:
       return { code: 400, message: '未知操作' };
   }
@@ -137,6 +139,31 @@ async function claimBatch(event) {
       } catch (e) {}
     }
     return { code: 200, claimCount: claimCount, data: claimedRecords };
+  } catch (e) {
+    return { code: 500, message: e.message };
+  }
+}
+
+// 释放认领：把本人名下的记录 _openid 清空，变回孤儿供真正作者认领
+// 用于修复"自动认领近期孤儿"逻辑误认领的他人数据
+// 安全性：仅当记录 _openid === 当前用户时才允许释放
+async function releaseClaim(event) {
+  var openid = resolveOpenid(event);
+  var { id } = event;
+  if (!openid) return { code: 401, message: '未获取到用户身份' };
+  if (!id) return { code: 400, message: '需提供记录 id' };
+  try {
+    await ensureCollection('inspirations');
+    var docRes = await db.collection('inspirations').doc(id).get();
+    if (!docRes.data) return { code: 404, message: '记录不存在' };
+    // 仅当记录 _openid 是当前用户时才允许释放（不能释放他人的记录）
+    if (docRes.data._openid !== openid) {
+      return { code: 403, message: '无权操作' };
+    }
+    await db.collection('inspirations').doc(id).update({
+      data: { _openid: '' }
+    });
+    return { code: 200, message: '已释放' };
   } catch (e) {
     return { code: 500, message: e.message };
   }

@@ -171,6 +171,14 @@
         </view>
         <view class="action-arrow">›</view>
       </view>
+      <view class="sheet-action release" bindtap="onTapRelease">
+        <view class="action-icon neutral-icon">↩</view>
+        <view class="action-text">
+          <view class="action-label">这不是我的</view>
+          <view class="action-desc">释放认领，让原作者可找回</view>
+        </view>
+        <view class="action-arrow">›</view>
+      </view>
     </view>
 
     <view class="sheet-cancel" bindtap="closeActionSheet">取消</view>
