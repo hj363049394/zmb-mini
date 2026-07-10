@@ -1371,11 +1371,15 @@ body {
       <span>长按自定义抽屉+删除二次确认（V1.11.2新增）</span>
     </div>
     <!-- /V1.11.2 -->
-    <!-- V2.0 灵感广场（远期规划） -->
-    <div style="margin:8px 0 4px;padding:0 12px;font-size:10px;color:#78716C;font-weight:600;letter-spacing:0.5px;">V2.0 灵感广场（远期规划）</div>
+    <!-- V1.11 灵感Tab升级 -->
+    <div style="margin:8px 0 4px;padding:0 12px;font-size:10px;color:#78716C;font-weight:600;letter-spacing:0.5px;">V1.11 灵感Tab升级</div>
     <div class="nav-item" id="nav-square-home" onclick="showSquarePage('home')">
       <span class="nav-dot" style="background:#7C3AED;"></span>
-      <span>广场首页-案例Tab</span>
+      <span>发现·案例瀑布流</span>
+    </div>
+    <div class="nav-item" id="nav-inspiration-my" onclick="showSquarePage('my-inspiration')">
+      <span class="nav-dot" style="background:#7C3AED;"></span>
+      <span>我的灵感（升级版）</span>
     </div>
     <div class="nav-item" id="nav-square-case-detail" onclick="showSquarePage('case-detail')">
       <span class="nav-dot" style="background:#7C3AED;"></span>
@@ -1391,17 +1395,10 @@ body {
     </div>
     <div class="nav-item" id="nav-square-pitfall" onclick="showSquarePage('pitfall')">
       <span class="nav-dot" style="background:#7C3AED;"></span>
-      <span>避坑榜</span>
+      <span>避坑榜/避坑知识库</span>
     </div>
-    <div class="nav-item" id="nav-square-cost" onclick="showSquarePage('cost')">
-      <span class="nav-dot" style="background:#7C3AED;"></span>
-      <span>花费参考</span>
-    </div>
-    <div class="nav-item" id="nav-square-journal" onclick="showSquarePage('journal')">
-      <span class="nav-dot" style="background:#7C3AED;"></span>
-      <span>装修日记流</span>
-    </div>
-    <!-- /V1.11 -->
+    <div style="margin:6px 0 2px;padding:0 12px;font-size:9px;color:#A8A29E;">V1.2已移除：花费参考(移至记账页)、装修日记(移至个人档案)</div>
+    <!-- /V1.11 灵感Tab升级 -->
   </div>
 </div>
 
@@ -6424,7 +6421,7 @@ body {
         <!-- 页头 -->
         <div class="page-header" style="background:linear-gradient(135deg,#6D28D9,#7C3AED);color:#fff;padding:18px 20px 14px;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
-            <div style="font-size:18px;font-weight:700;letter-spacing:-0.3px;">灵感广场</div>
+            <div style="font-size:18px;font-weight:700;letter-spacing:-0.3px;">灵感</div>
             <div style="display:flex;gap:8px;">
               <div style="font-size:11px;padding:4px 12px;background:rgba(255,255,255,0.18);border-radius:20px;font-weight:600;cursor:pointer;">🔍</div>
               <div style="font-size:11px;padding:4px 12px;background:rgba(255,255,255,0.18);border-radius:20px;font-weight:600;cursor:pointer;">+晒</div>
@@ -6432,17 +6429,21 @@ body {
           </div>
         </div>
 
-        <!-- 子Tab栏 -->
+        <!-- 子Tab栏：[发现] [我的灵感] -->
         <div style="display:flex;gap:0;padding:0 16px;background:#fff;border-bottom:1px solid #E7E5E4;position:sticky;top:0;z-index:5;">
-          <div style="flex:1;text-align:center;padding:12px 0;font-size:13px;font-weight:700;color:#7C3AED;border-bottom:2px solid #7C3AED;">案例</div>
-          <div style="flex:1;text-align:center;padding:12px 0;font-size:13px;font-weight:500;color:#A8A29E;">吐槽</div>
-          <div style="flex:1;text-align:center;padding:12px 0;font-size:13px;font-weight:500;color:#A8A29E;">日记</div>
-          <div style="flex:1;text-align:center;padding:12px 0;font-size:13px;font-weight:500;color:#A8A29E;">避坑榜</div>
-          <div style="flex:1;text-align:center;padding:12px 0;font-size:13px;font-weight:500;color:#A8A29E;">花费</div>
+          <div style="flex:1;text-align:center;padding:12px 0;font-size:13px;font-weight:700;color:#7C3AED;border-bottom:2px solid #7C3AED;">发现</div>
+          <div style="flex:1;text-align:center;padding:12px 0;font-size:13px;font-weight:500;color:#A8A29E;">我的灵感</div>
+        </div>
+
+        <!-- 排序切换 -->
+        <div style="display:flex;gap:8px;padding:8px 16px;background:#FAFAF9;">
+          <div style="font-size:11px;padding:4px 12px;background:#7C3AED;border-radius:20px;color:#fff;font-weight:600;white-space:nowrap;">推荐</div>
+          <div style="font-size:11px;padding:4px 12px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;white-space:nowrap;">最新</div>
+          <div style="font-size:11px;padding:4px 12px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;white-space:nowrap;">最热</div>
         </div>
 
         <!-- 筛选条 -->
-        <div style="display:flex;gap:8px;padding:10px 16px;background:#FAFAF9;overflow-x:auto;">
+        <div style="display:flex;gap:8px;padding:6px 16px;background:#FAFAF9;overflow-x:auto;">
           <div style="font-size:11px;padding:5px 12px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;font-weight:500;white-space:nowrap;">阶段: 水电瓦工 ▾</div>
           <div style="font-size:11px;padding:5px 12px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;font-weight:500;white-space:nowrap;">空间: 全部 ▾</div>
           <div style="font-size:11px;padding:5px 12px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;font-weight:500;white-space:nowrap;">风格: 全部 ▾</div>
@@ -6511,16 +6512,101 @@ body {
         <!-- 设计说明 -->
         <div style="margin:0 16px 20px;padding:12px 16px;background:#F5F3FF;border:1px solid #E9D5FF;border-radius:12px;">
           <div style="font-size:11px;color:#6D28D9;line-height:1.6;">
-            <strong>📌 V1.11 广场首页-案例Tab 说明</strong><br/>
+            <strong>📌 V1.11 发现·案例瀑布流 说明</strong><br/>
             · 小红书式图片瀑布流，两列布局<br/>
-            · 卡片含：实拍照片+空间风格标签+花费耗时数据(选填)+浏览点赞<br/>
-            · 带数据卡片显示"🔥高曝光"标识(曝光加权机制)<br/>
-            · 顶部5个子Tab：案例(默认)/吐槽/日记/避坑榜/花费<br/>
-            · 筛选条按阶段/空间/风格筛选，默认按用户当前阶段
+            · 子Tab切换：[发现]（默认）[我的灵感]<br/>
+            · 排序切换：推荐/最新/最热<br/>
+            · 卡片含：实拍照片+标签+花费数据(选填)+📌收藏按钮<br/>
+            · 收藏按钮→存入"我的灵感"，打通闭环<br/>
+            · 灵感图卡片标注💡来源标识
           </div>
         </div>
       </div>
-      <!-- /V1.11 广场首页 -->
+      <!-- /V1.11 发现页 -->
+
+      <!-- ========== V1.11 我的灵感（升级版） ========== -->
+      <div class="page" id="page-my-inspiration">
+        <div class="page-header" style="background:linear-gradient(135deg,#6D28D9,#7C3AED);color:#fff;padding:18px 20px 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="font-size:18px;font-weight:700;">我的灵感</div>
+            <div style="font-size:11px;padding:4px 12px;background:rgba(255,255,255,0.18);border-radius:20px;font-weight:600;cursor:pointer;">+新增</div>
+          </div>
+        </div>
+
+        <!-- 子Tab栏（与发现页一致） -->
+        <div style="display:flex;gap:0;padding:0 16px;background:#fff;border-bottom:1px solid #E7E5E4;">
+          <div style="flex:1;text-align:center;padding:12px 0;font-size:13px;font-weight:500;color:#A8A29E;">发现</div>
+          <div style="flex:1;text-align:center;padding:12px 0;font-size:13px;font-weight:700;color:#7C3AED;border-bottom:2px solid #7C3AED;">我的灵感</div>
+        </div>
+
+        <!-- 阶段分组 -->
+        <div style="display:flex;gap:6px;padding:10px 16px;background:#FAFAF9;overflow-x:auto;">
+          <div style="font-size:11px;padding:5px 12px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;white-space:nowrap;">开工准备 (3)</div>
+          <div style="font-size:11px;padding:5px 12px;background:#7C3AED;border-radius:20px;color:#fff;font-weight:600;white-space:nowrap;">水电瓦工 (5)</div>
+          <div style="font-size:11px;padding:5px 12px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;white-space:nowrap;">木工油漆 (2)</div>
+          <div style="font-size:11px;padding:5px 12px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;white-space:nowrap;">主材安装 (4)</div>
+          <div style="font-size:11px;padding:5px 12px;background:#fff;border:1px solid #E7E5E4;border-radius:20px;color:#57534E;white-space:nowrap;">软装入住 (1)</div>
+        </div>
+
+        <div style="padding:8px 16px 20px;">
+          <!-- 灵感图网格 -->
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;">
+            <!-- 来自发现的收藏 -->
+            <div style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);position:relative;">
+              <div style="height:100px;background:linear-gradient(135deg,#CECBF6,#AFA9EC);"></div>
+              <div style="position:absolute;top:6px;left:6px;font-size:8px;padding:2px 6px;background:#7C3AED;border-radius:6px;color:#fff;font-weight:600;">来自发现</div>
+              <div style="padding:6px 8px;font-size:10px;color:#44403C;">厨房·现代简约</div>
+              <div style="padding:0 8px 6px;display:flex;gap:12px;font-size:9px;color:#A8A29E;">
+                <span>📌 收藏</span><span style="color:#7C3AED;">分享→</span>
+              </div>
+            </div>
+            <!-- 已分享到发现 -->
+            <div style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);position:relative;">
+              <div style="height:100px;background:linear-gradient(135deg,#9FE1CB,#5DCAA5);"></div>
+              <div style="position:absolute;top:6px;right:6px;font-size:8px;padding:2px 6px;background:#059669;border-radius:6px;color:#fff;font-weight:600;">已分享</div>
+              <div style="padding:6px 8px;font-size:10px;color:#44403C;">卫生间·北欧</div>
+              <div style="padding:0 8px 6px;display:flex;gap:12px;font-size:9px;color:#A8A29E;">
+                <span>👁 856</span><span style="color:#DC2626;">撤回</span>
+              </div>
+            </div>
+            <!-- 普通收藏 -->
+            <div style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+              <div style="height:100px;background:linear-gradient(135deg,#F4C0D1,#ED93B1);"></div>
+              <div style="padding:6px 8px;font-size:10px;color:#44403C;">客厅·轻奢</div>
+              <div style="padding:0 8px 6px;display:flex;gap:12px;font-size:9px;color:#A8A29E;">
+                <span>📌 收藏</span><span style="color:#7C3AED;">分享→</span>
+              </div>
+            </div>
+            <!-- 我上传的 -->
+            <div style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+              <div style="height:100px;background:linear-gradient(135deg,#FAC775,#EF9F27);"></div>
+              <div style="padding:6px 8px;font-size:10px;color:#44403C;">卧室·日式</div>
+              <div style="padding:0 8px 6px;display:flex;gap:12px;font-size:9px;color:#A8A29E;">
+                <span>我上传的</span><span style="color:#7C3AED;">分享→</span>
+              </div>
+            </div>
+            <div style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+              <div style="height:100px;background:linear-gradient(135deg,#B5D4F4,#85B7EB);"></div>
+              <div style="padding:6px 8px;font-size:10px;color:#44403C;">阳台·工业风</div>
+              <div style="padding:0 8px 6px;display:flex;gap:12px;font-size:9px;color:#A8A29E;">
+                <span>我上传的</span><span style="color:#7C3AED;">分享→</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin:0 16px 20px;padding:12px 16px;background:#F5F3FF;border:1px solid #E9D5FF;border-radius:12px;">
+          <div style="font-size:11px;color:#6D28D9;line-height:1.6;">
+            <strong>📌 我的灵感（升级版） 说明</strong><br/>
+            · 保留原有功能：拍照/上传、按阶段分组、大图浏览<br/>
+            · 新增：从发现收藏的案例标注"来自发现"标识<br/>
+            · 新增：已分享到发现的图标注"已分享"+撤回按钮<br/>
+            · 每张图可"分享到发现"（灵感图→案例瀑布流）<br/>
+            · 发现↔我的灵感双向数据流通
+          </div>
+        </div>
+      </div>
+      <!-- /我的灵感 -->
 
       <!-- ========== V1.11 案例详情页 ========== -->
       <div class="page" id="page-square-case-detail">
@@ -7002,6 +7088,7 @@ body {
 <div style="max-width:1100px;margin:24px auto;padding:14px 20px;background:#FFFDF9;border:1px solid #EDE8E2;border-radius:12px;">
   <div style="font-size:13px;color:#9A3412;line-height:1.7;">
     <strong>📌 版本更新说明</strong><br/>
+    V1.11.3（2026-07-10）：灵感Tab升级·V1.2方案落地（发现子Tab：案例瀑布流+排序切换+避坑banner+📌收藏按钮；我的灵感子Tab：保留原有功能+来自发现标识+分享/撤回；发现↔我的灵感双向闭环）<br/>
     V1.11.2（2026-07-05）：灵感图详情页（独立 detail 页+完整信息展示+编辑/删除入口+自定义抽屉二次确认）+ 列表紧凑布局（图片固定 130px+aspectFill+一屏4-6张+多图角标右上 📄）+ contentCheck 批量检测（解决多图 3 秒超时 -504003）+ 保存竞态修复（先本地后云端合并策略）+ 长按自定义抽屉重构（替代系统 wx.showActionSheet+陶土橙主题+预览头+二次确认 danger 样式）+ ensureCollection 集合自动创建（防 DATABASE_COLLECTION_NOT_EXIST）<br/>
     V1.11（2026-07-05）：灵感图编辑功能（长按 actionSheet→编辑，复用 add 页面 mode 双模式+回填表单+云端权限校验+updateTime）+ 阶段名称历史显示修复（normalizeRecordDisplay 通过 stage_id 反查当前名+历史名映射）+ 二手房翻新拆旧工程（secondStages 6阶段独立配置+拆改拆出独立阶段+拆旧验收完整内容+阶段重组迁移）<br/>
     V1.10（2026-07）：进度页改造V2（压缩进度条+统计行，新增"计划中"进行中子阶段卡片+"待办清单"轻量入口）+ 待办清单详情页（阶段筛选/三段分组/长按菜单/添加表单）<br/>
@@ -7119,6 +7206,7 @@ function showSquarePage(name) {
   document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
   var navMap = {
     'home': 'nav-square-home',
+    'my-inspiration': 'nav-inspiration-my',
     'case-detail': 'nav-square-case-detail',
     'inspiration-view': 'nav-square-inspiration-view',
     'upload': 'nav-square-upload',
@@ -7128,6 +7216,7 @@ function showSquarePage(name) {
   };
   var pageMap = {
     'home': 'page-square-home',
+    'my-inspiration': 'page-my-inspiration',
     'case-detail': 'page-square-case-detail',
     'inspiration-view': 'page-square-inspiration-view',
     'upload': 'page-square-upload',
