@@ -680,21 +680,8 @@ App({
 
       // 对象类字段：递归合并（双方子键都保留）
       if (td.subStageStatus) {
-        // V1.14 修复：subStageStatus 改为本地优先合并
-        // 原逻辑用 deepMergeObj（source/云端优先），会在 pushAllToCloud 的 pull-merge-push 流程中
-        // 用云端旧数据覆盖本地刚修改的状态（标记完成/取消开始/回退失效）
-        // 新逻辑：本地已有的 key 值保留，只补充本地没有的 key（来自其他端的修改）
         var localStatus = wx.getStorageSync(type + "_subStageStatus") || {};
-        var mergedStatus = {};
-        for (var sk in localStatus) {
-          if (localStatus.hasOwnProperty(sk)) mergedStatus[sk] = localStatus[sk];
-        }
-        for (var sk2 in td.subStageStatus) {
-          if (td.subStageStatus.hasOwnProperty(sk2) && mergedStatus[sk2] === undefined) {
-            mergedStatus[sk2] = td.subStageStatus[sk2];
-          }
-        }
-        wx.setStorageSync(type + "_subStageStatus", mergedStatus);
+        wx.setStorageSync(type + "_subStageStatus", deepMergeObj(localStatus, td.subStageStatus));
       }
       // checkResults/checklistResults/checklistCustom 已拆分到 checklist 云函数独立集合，不通过 user_data 合并
       // if (td.checkResults) { ... }
