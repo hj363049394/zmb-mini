@@ -28,6 +28,7 @@
 | V1.11 | 灵感图编辑功能（长按操作菜单+复用添加页双模式+回填表单+云端权限校验）+ 阶段名称历史显示修复（normalizeRecordDisplay 通过 stage_id 反查当前名+历史名映射）+ 二手房翻新拆旧工程（secondStages 6阶段独立配置+拆改拆出独立阶段+拆旧验收完整内容+阶段重组迁移） | ✅ 已完成 |
 | V1.11.2 | 灵感图详情页（独立 detail 页+完整信息展示+编辑/删除入口+自定义抽屉二次确认）+ 列表紧凑布局（图片固定 130px+aspectFill+一屏4-6张）+ contentCheck 批量检测（解决多图 3 秒超时 -504003）+ 保存竞态修复（先本地后云端合并策略）+ 长按自定义抽屉重构 + ensureCollection 集合自动创建 | ✅ 已完成 |
 | V1.12 | 内嵌家电提前预留引导（设计方案/水电/橱柜三阶段联动+验收清单新增内嵌家电点位核对项+软装清单家电物品补充预留时机提示+厨房清单新增烤箱蒸箱垃圾处理器） | ✅ 已完成 |
+| V1.13 | 灵感图标签体系（输入/筛选/展示/云函数）+数据归属修复（releaseClaim/localIds精准认领/unclaimNonLocal停用）+进度页布局优化（整页滚动/折叠面板/采购入口移除）+TabBar视觉优化（实心填充+胶囊背景）+预算同步兜底（fetchBudgetFallback/保存双写）+灵感图分享+编辑竞态修复+本地离线批量上传+图片上传校验修复 | ✅ 已完成 |
 
 ### 待开发版本功能规划
 
@@ -36,6 +37,7 @@
 | V2.0 | 连续打卡+装修日记+打卡海报+避坑知识扩充+社区话题 | ❌ 待开发 |
 | V2.5 | 成就系统+价格参考库+装修圈组+邀请裂变+阶段挑战 | ❌ 待开发 |
 | V3.0+ | AI装修助手+商家合作+高级版订阅+装后服务+品牌联名+视频教程 | ❌ 待开发 |
+| V1.14 | 家庭共享（家庭组管理+邀请加入微信分享卡片+邀请码兜底+进度/预算/记账共享+字段映射层utils/auth.js+families集合+users Bug修复+权限校验中间件+共享状态标识+6个补强点：邀请码生成校验/退出数据归属/记账归属人联表/自定义子阶段共享/进度合并冲突策略/onShow刷新family_id） | ❌ 待开发 |
 
 ---
 
@@ -71,6 +73,8 @@
 | V1.9 | 2026-06-25 | 统一时间线视图（移除开工准备独立页+移除"我已开工"快速设置弹窗，进度首页一套时间线展示全部阶段，用户自主选择子阶段启动/完成，支持并行执行；折叠规则：含in_progress子阶段的阶段默认展开，其他收起；type-select简化为单步选类型即进入进度页）+开工日期录入与修正（首次"开始施工"或"标记开工准备完成"时弹窗录入开工日期，默认今天可修改，解决半路接入用户工期不准；进度页统计行"已开工/天"可点击picker修正开工日期）+吐槽功能审核暂闭（tucaoEnabled配置开关+入口保留显示禁用跳转+统一友好提示） |
 | V1.10 | 2026-07-01 | 进度页改造（计划中+待办清单入口模块，把详情页藏深的 next_prepare 以轻量卡片提到首页）+ 计划与待办系统（系统待办 type=system/category=next_prepare + 自定义待办 type=custom + 阶段筛选 tabs + 折叠展开 + 方案C 未开始阶段动态读取+本地勾选+转进行中时同步 + 待办→detail 单向跳转） |
 | V1.11 | 2026-07-05 | 灵感图编辑功能（长按 actionSheet 操作菜单→编辑，复用 add 页面 mode='add'/'edit' 双模式，fillForm 通过 sub_stage_id 或 stage+stageName 双路径反查回填，云端 inspiration 新增 detail/update action + _openid 权限校验仅本人可改 + updateTime 标记编辑时间）+ 阶段名称历史显示修复（normalizeRecordDisplay 通过 stage_id + resolveNameById 反查当前名，缺失走 resolveStageIdByName 含历史名映射；list/detail/index 三处记账记录显示均接入）+ 二手房翻新拆旧工程（secondStages 6阶段独立配置，second_stage_1~6 全局唯一 second_ 前缀；新增"拆旧工程"阶段含4子阶段：拆改/拆除清运/隐蔽检查/拆旧验收，每项含 what_to_do/how_to_check/next_prepare/trade 完整内容；STAGES_VERSION v3→v4 触发数据迁移；SECOND_STAGE_REMAP+SECOND_SUB_REMAP 双映射表实现 rough_ 前缀重组为 second_ 前缀且拆改拆出独立阶段；migrateBookkeepingRecords/migrateBudgetData/migrateInspirations 三类数据均接入 second 重组逻辑；云函数 migrateStageIds 同步 second 重组并升级迁移标记 _migrated_stage_id_v4） |
+| V1.13 | 2026-07-08 | 灵感图标签体系（添加页标签输入区逗号分隔+回车确认最多5个，TAG_SUGGESTIONS 按21子阶段id预设推荐标签；列表页筛选条多标签AND逻辑筛选+清除单标签/全部清除；列表卡片mini tag最多2个+更多标识；详情页完整标签展示区；云函数 add/update 写入 tags 字段，list 按 tags 筛选，Array.isArray 兜底）+ 数据归属修复（inspiration 详情页"这不是我的"按钮调 releaseClaim 清空 _openid 释放认领；inspiration/worker/bookkeeping list 带 localIds 参数仅认领本地有的孤儿记录避免误清多端新增；停用 unclaimNonLocal 保留 releaseClaim 主动释放）+ 进度页布局优化（废弃 timeline-wrap 独立滚动区改为整页滚动解决嵌套滚动区挤压；计划中/待办清单整块可折叠默认收起前2个始终显示就地展开不跳转；进度页不再显示独立采购入口卡片采购功能内嵌待办页"只看采购"过滤）+ TabBar 视觉优化（实心填充 iconActivePath+胶囊背景 tab-icon-wrap #FDEBD8+图标上浮1px+文字加粗+移除顶部小圆点）+ 预算同步兜底（记账页 onShow 时若本地无预算从 budgets 集合拉取兜底还原为本地 budgetData 写回本地再 pushAllToCloud 反向补齐 budget_data；budget/set.js 保存预算时先写 budgets 集合再写本地 storage 再 pushAllToCloud 同步 budget_data 保证双系统一致）+ 灵感图分享（详情页+列表页 enableShareAppMessage/enableShareTimeline）+ 编辑竞态修复（updateTime 合并策略：云端全量为主，本地独有项追加，本地较新覆盖云端）+ 本地离线批量上传（uploadLocalOnlyInspirations 走 add 云函数回填 _id 保证幂等保留 createTime）+ 图片上传校验修复（修复 http://tmp 临时路径误判+cloud:// fileID 校验） |
+| V1.14 | 2026-07-10 | 家庭共享功能交付（关键设计决策7条：不做 openid 字段强制统一改用字段映射层 utils/auth.js 封装+零数据迁移懒加载 family_id+修复 budget 云函数 users 集合 openid→_openid Bug+邀请方式微信分享卡片为主邀请码兜底+历史 user_data 无 openid 孤儿维持 cleanupOrphanUserData 清理策略不处理+V1.13 fetchBudgetFallback 已解决预算双系统同步兜底 V1.14 接入 family_id）。核心功能：字段映射层 utils/auth.js（OPENID_FIELD_MAP 集合→字段名映射表，getOpenidField/buildOwnerQuery/buildFamilyQuery/buildFamilyOrOwnerQuery/checkFamilyPermission）+ families 集合+users 新增 family_id/family_role/family_joined_at 字段+家庭组管理（创建/邀请加入方案A微信分享卡片+方案B邀请码兜底/退出解散/成员管理）+进度共享（buildFamilyOrOwnerQuery OR 查询兼容历史无 family_id 数据）+预算共享+记账协作（联表 users 查归属人头像昵称）+数据写入带 family_id+权限校验中间件（本人或同家庭可改可删）+共享状态标识（进度页/记账页/预算页显示"家庭共享中(N人)"）。6个补强点：G-1邀请码生成与校验机制（6位大写字母+数字排除易混淆字符0/O/1/I/L，31字符集31^6≈8.8亿种组合，families.invite_code 唯一索引查重，joinFamily 校验 code 存在性+成员上限≤4+当前用户未加入其他家庭组）+G-2成员退出时数据归属处理（member 退出时其在家庭组期间创建的数据 family_id 清空回归个人，owner 移除 member 同理，families.members 数组移除该 openid）+G-3记账归属人信息获取（bookkeeping list 联表 users 查 avatar/nickname 填入 owner_avatar/owner_name）+G-4自定义子阶段共享范围确认（misc_data 含 {type}_custom_subs 纳入家庭共享 pullMisc/pushMisc 接入 family_id，家人自定义子阶段对方也能看到和使用，记账/吐槽模块筛选仍不包含自定义子阶段隔离规则不变）+G-5进度数据合并冲突策略（双人同时修改 subStageStatus 合并策略 completed>in_progress>pending 取更进展状态优先同状态取 updateTime 最新，progress_start_date 取最早设置值不覆盖，自定义子阶段按 _id 合并不冲突）+G-6 onShow 刷新 family_id 一致性（app.js onShow 检查 globalData.family_id 与云端一致性，用户可能在其他设备加入/退出家庭组，不一致时重新调 user.getFamilyInfo 拉取最新 family_id/family_role 更新 globalData 和本地 storage，login 时必刷新） |
 
 ### 1.3 文档范围
 
@@ -126,6 +130,8 @@
 | pages/feedback/index | 意见反馈 | 个人中心 |
 | packageRefA/pages/reference/index | 参考资料 | 参考资料 |
 | packageRefB/pages/reference/index | 参考资料 | 参考资料 |
+| pages/family/index | 家庭组管理（创建/邀请/成员/退出/解散） | 家庭共享（V1.14） |
+| pages/family/join | 加入家庭组（分享卡片落地页+邀请码手动输入） | 家庭共享（V1.14） |
 
 ---
 
@@ -901,6 +907,112 @@ var clashMap = {
 
 ---
 
+### 3.15 家庭共享（V1.14，待开发）
+
+#### 3.15.1 功能说明
+
+支持家人共同管理装修进度、预算和记账，双方都可查看和填写，解决"一个人记账另一个人不知道"的协同问题。通过家庭组（families）+ 字段映射层（utils/auth.js）实现，不强制统一历史 openid/_openid 命名分裂，零数据迁移。
+
+#### 3.15.2 关键设计决策
+
+| 编号 | 决策 | 说明 |
+|------|------|------|
+| D-1 | 不做 openid 字段强制统一 | 历史 user_data 孤儿数据（约10万条无 _openid）无法自动找回，但 V1.13 已有本地数据回传机制保证数据不丢；openid 统一纯代码整洁性诉求，不值得冒全量迁移风险 |
+| D-2 | 采用字段映射层 utils/auth.js | 封装 openid/_openid 字段差异，业务代码无感，家庭共享功能不受历史命名分裂阻塞 |
+| D-3 | 零数据迁移 | 存量用户无感升级，历史数据懒加载 family_id（写入新数据时顺带），family_id 为空时按单用户模式查询 |
+| D-4 | 修复 users 集合 Bug | budget 云函数 setBudget/resetBudgetData 按 openid 查询 users 集合，但实际字段是 _openid，导致 total_budget 长期不同步（1行代码修复） |
+| D-5 | 邀请方式：微信分享卡片为主+邀请码兜底 | 装修是家庭决策，家人通常在微信聊天沟通，分享卡片点击即进最自然；邀请码兜底覆盖面对面/短信等非微信聊天场景 |
+| D-6 | 历史 user_data 无 openid 孤儿不处理 | V1.13 本地回传机制保证数据不丢，孤儿数据维持 cleanupOrphanUserData 清理策略 |
+| D-7 | 数据同步问题 | V1.13 fetchBudgetFallback 已解决预算双系统同步兜底；V1.14 接入 family_id，sync 云函数 pull/push 按 buildFamilyOrOwnerQuery（OR 查询）兼容历史无 family_id 数据 |
+
+#### 3.15.3 需求规格
+
+| 编号 | 需求 | 优先级 | 状态 |
+|------|------|--------|------|
+| REQ-3.15-1 | 字段映射层 utils/auth.js：OPENID_FIELD_MAP 集合→字段名映射表（bookkeeping/budgets/stage_progress/checklist×5 用 openid，其余 _openid）；getOpenidField(collection) 获取字段名；buildOwnerQuery 构造单用户查询；buildFamilyQuery 构造家庭组查询；buildFamilyOrOwnerQuery 构造"本人 OR 家庭"OR 查询（历史无 family_id 自动归入本人）；checkFamilyPermission 权限校验（本人或同家庭） | P0 | ❌ |
+| REQ-3.15-2 | families 集合（_id/owner_openid/members[]/name/invite_code/created_at）+ users 集合新增 family_id/family_role(owner/member)/family_joined_at 字段；存量用户初始化为 family_id=null 单人模式 | P0 | ❌ |
+| REQ-3.15-3 | users 集合 Bug 修复：budget 云函数 setBudget 和 resetBudgetData where 条件 openid 改为 _openid，修复 users.total_budget 长期不同步问题 | P0 | ❌ |
+| REQ-3.15-4 | 家庭组管理-创建：我的页面"家庭共享"入口；创建家庭组（输入家庭名称+自动生成6位邀请码）；创建者自动成为 owner，users 写入 family_id+family_role=owner | P0 | ❌ |
+| REQ-3.15-5 | 家庭组管理-邀请加入方案A（微信分享卡片为主）：家庭组管理页"邀请家人"按钮触发 onShareAppMessage，path=/pages/family/join?code=${invite_code}，家人点击卡片进入 join 页 onLoad(query.code) 自动调 joinFamily(code)，加入前二次确认弹窗 | P0 | ❌ |
+| REQ-3.15-6 | 家庭组管理-邀请加入方案B（邀请码兜底）：家庭组管理页显示6位邀请码文本可一键复制；join 页提供手动输入框+加入按钮；适用面对面/短信/分享卡片失败兜底 | P0 | ❌ |
+| REQ-3.15-7 | 家庭组管理-退出/解散：member 可主动退出（清空 family_id/family_role+本人创建数据 family_id 清空回归个人）；owner 可解散（所有成员 family_id 清空+families 文档删除）；二次确认弹窗 | P0 | ❌ |
+| REQ-3.15-8 | 家庭组管理-成员管理：家庭组详情页（成员列表+角色标识+加入时间）；owner 可移除 member（移除后 member family_id 清空+本人创建数据 family_id 清空回归个人）；显示邀请码供再次分享 | P1 | ❌ |
+| REQ-3.15-9 | 进度共享：进度数据查询从 buildOwnerQuery 改为 buildFamilyOrOwnerQuery；家人可查看和修改同一套进度（subStageStatus/progress_start_date/自定义子阶段）；sync 云函数 pullProgress/pushProgress 接入 family_id | P0 | ❌ |
+| REQ-3.15-10 | 预算共享：预算数据查询接入 family_id；家人共用一份预算池（totalBudget+stageBudgets）；budget 云函数 set/get 接入 family_id；fetchBudgetFallback 兜底逻辑兼容家庭组 | P0 | ❌ |
+| REQ-3.15-11 | 记账协作：记账数据查询从 where({openid}) 改为 buildFamilyOrOwnerQuery；家人双方都可记账汇总到同一账本；记账列表显示记录归属人标识（头像/昵称）；bookkeeping 云函数 list/listAll 接入 family_id | P0 | ❌ |
+| REQ-3.15-12 | 数据写入带 family_id：各云函数 add 时顺带写入 family_id（从 users 查当前用户 family_id）；历史数据不迁移；family_id 为统一字段名（不带下划线） | P0 | ❌ |
+| REQ-3.15-13 | 权限校验中间件：checkFamilyPermission 封装（查文档→按集合用对应 openid 字段判断本人→family_id 匹配判断家庭→返回是否有权限）；各云函数 update/delete 接入权限校验（本人或同家庭可改可删） | P0 | ❌ |
+| REQ-3.15-14 | 共享状态标识：进度页/记账页/预算页显示"家庭共享中(N人)"标识；记账记录显示归属人；非家庭组用户无标识（单人模式） | P1 | ❌ |
+| REQ-3.15-15 | G-1 邀请码生成与校验机制：6位大写字母+数字随机组合（排除易混淆字符0/O/1/I/L），31字符集31^6≈8.8亿种组合；创建时生成并查重（families.invite_code 唯一索引）；joinFamily 校验 code 存在性+成员上限≤4+当前用户未加入其他家庭组；首版不做过期和冷却 | P0 | ❌ |
+| REQ-3.15-16 | G-2 成员退出时数据归属处理：member 退出时其在家庭组期间创建的数据（已带 family_id）family_id 清空回归个人数据，不留在前家庭组；owner 移除 member 同理；families.members 数组移除该 openid | P0 | ❌ |
+| REQ-3.15-17 | G-3 记账归属人信息获取：bookkeeping list 返回时联表 users 查 avatar/nickname 填入 owner_avatar/owner_name；采用联表方案（数据量小，联表性能可接受） | P1 | ❌ |
+| REQ-3.15-18 | G-4 自定义子阶段共享范围确认：misc_data（sync 管理，含 {type}_custom_subs）纳入家庭共享（pullMisc/pushMisc 接入 family_id）；家人自定义子阶段对方也能看到和使用；记账/吐槽模块筛选仍不包含自定义子阶段（隔离规则不变） | P0 | ❌ |
+| REQ-3.15-19 | G-5 进度数据合并冲突策略：双人同时修改 subStageStatus 合并策略 completed>in_progress>pending（取更进展状态优先），同状态取 updateTime 最新；progress_start_date 取最早设置值不覆盖；自定义子阶段按 _id 合并（不冲突） | P0 | ❌ |
+| REQ-3.15-20 | G-6 onShow 刷新 family_id：app.js onShow 检查 globalData.family_id 与云端一致性（用户可能在其他设备加入/退出家庭组）；不一致时重新调 user.getFamilyInfo 拉取最新 family_id/family_role 更新 globalData 和本地 storage；login 时必刷新 | P1 | ❌ |
+
+#### 3.15.4 验收标准
+
+| 编号 | 验收标准 |
+|------|---------|
+| AC-3.15-1 | utils/auth.js 的 OPENID_FIELD_MAP 正确映射 8 个 openid（无下划线）集合，其余集合默认 _openid |
+| AC-3.15-2 | buildOwnerQuery('bookkeeping', openid) 返回 {openid: xxx}，buildOwnerQuery('inspirations', openid) 返回 {_openid: xxx} |
+| AC-3.15-3 | buildFamilyOrOwnerQuery 返回 OR 查询条件，历史无 family_id 的数据自动归入本人数据 |
+| AC-3.15-4 | families 集合创建后，owner 的 users 文档写入 family_id + family_role=owner + family_joined_at |
+| AC-3.15-5 | 家庭组创建时自动生成6位邀请码（大写字母+数字，排除0/O/1/I/L易混淆字符），families 文档写入 owner_openid/members/name/invite_code/created_at |
+| AC-3.15-6 | 邀请码生成时查重（families.invite_code 唯一索引），重复时重新生成直到唯一 |
+| AC-3.15-7 | 家庭组管理页"邀请家人"按钮触发 onShareAppMessage，分享卡片 path=/pages/family/join?code=${invite_code}，标题"我邀请你加入装修家庭组，一起来记账吧" |
+| AC-3.15-8 | 家人点击分享卡片进入 join 页，onLoad(query.code) 自动调 joinFamily(code)，加入前显示"加入 XX 的家庭组？"二次确认弹窗 |
+| AC-3.15-9 | 家庭组管理页显示6位邀请码文本，可一键复制到剪贴板，toast"邀请码已复制" |
+| AC-3.15-10 | join 页提供手动输入框+加入按钮，输入邀请码后点击"加入"调 joinFamily(code) |
+| AC-3.15-11 | joinFamily 校验：code 存在性（不存在 toast"邀请码无效"）+成员上限≤4（超限 toast"家庭成员已满"）+当前用户未加入其他家庭组（已加入 toast"请先退出当前家庭组"） |
+| AC-3.15-12 | 加入成功后 member 的 users 文档写入 family_id + family_role=member + family_joined_at，families.members 数组 push 当前 openid，toast 提示并跳转进度页 |
+| AC-3.15-13 | 家庭组成员上限4人，超出时拒绝加入并 toast 提示 |
+| AC-3.15-14 | member 退出后 family_id/family_role 清空，其在家庭组期间创建的数据 family_id 清空回归个人数据，families.members 数组移除该 openid，不再看到家庭共享数据 |
+| AC-3.15-15 | owner 解散家庭组后所有成员 family_id 清空+families 文档删除，所有成员数据 family_id 清空回归个人 |
+| AC-3.15-16 | owner 可在家庭组详情页移除 member，移除后 member family_id 清空+本人创建数据 family_id 清空回归个人，families.members 移除 |
+| AC-3.15-17 | 退出/解散/移除均需二次确认弹窗，避免误操作 |
+| AC-3.15-18 | budget 云函数 setBudget/resetBudgetData where 条件改为 _openid，users.total_budget 正确同步 |
+| AC-3.15-19 | 家庭组创建后，进度数据查询使用 buildFamilyOrOwnerQuery，家人可查看对方进度 |
+| AC-3.15-20 | 家人修改 subStageStatus 后，对方 pullProgress 能拉到最新进度 |
+| AC-3.15-21 | 双人同时修改同一子阶段状态时，合并策略为 completed > in_progress > pending（取更进展状态优先），同状态取 updateTime 最新 |
+| AC-3.15-22 | progress_start_date 取最早设置值不被覆盖（家人修改不影响对方已记录的开工日期） |
+| AC-3.15-23 | 家人标记子阶段完成/开始施工，对方进度页同步更新 |
+| AC-3.15-24 | 自定义子阶段（misc_data 的 {type}_custom_subs）纳入家庭共享，家人自定义的子阶段对方也能看到和使用 |
+| AC-3.15-25 | 家庭组创建后，预算数据查询接入 family_id，家人共用一份预算池 |
+| AC-3.15-26 | 家人设置/修改预算后，对方能拉到最新预算（budget set → budget_data 同步链路兼容 family_id） |
+| AC-3.15-27 | fetchBudgetFallback 兜底逻辑兼容家庭组（家庭组预算为空时从 budgets 兜底） |
+| AC-3.15-28 | 家庭组创建后，记账数据查询使用 buildFamilyOrOwnerQuery，家人双方记账汇总到同一账本 |
+| AC-3.15-29 | 记账列表显示记录归属人标识（头像+昵称，联表 users 查询），区分谁记的账 |
+| AC-3.15-30 | 记账花费汇总（总预算/已花费/剩余）包含家庭组所有成员的记账记录 |
+| AC-3.15-31 | 阶段统计按家庭组聚合，包含所有成员的记账记录 |
+| AC-3.15-32 | 各云函数 add 时顺带写入 family_id（从 users 查当前用户 family_id） |
+| AC-3.15-33 | 历史数据（无 family_id）按单用户模式查询，不自动共享给家人 |
+| AC-3.15-34 | 用户写入新数据时自动带 family_id，家人可见 |
+| AC-3.15-35 | checkFamilyPermission 校验：本人数据（按集合 openid 字段）返回 true，同家庭数据（family_id 匹配）返回 true，他人数据返回 false |
+| AC-3.15-36 | 云函数 update/delete 接入 checkFamilyPermission，家人可改可删家庭共享数据 |
+| AC-3.15-37 | 非家庭组用户（family_id=null）查询走单用户模式，功能与 V1.13 一致，无影响 |
+| AC-3.15-38 | 进度页/记账页/预算页显示"家庭共享中(N人)"标识 |
+| AC-3.15-39 | 非家庭组用户无共享标识（单人模式） |
+| AC-3.15-40 | 存量用户升级 V1.14 后无感知（family_id=null，单用户模式），需主动创建/加入家庭组才启用共享 |
+| AC-3.15-41 | app.js login 时拉取 family_id/family_role 存入 globalData 和本地 storage |
+| AC-3.15-42 | app.js onShow 检查 globalData.family_id 与云端一致性，用户在其他设备加入/退出家庭组后，本端 onShow 时能拉到最新 family_id 并更新 |
+| AC-3.15-43 | 家庭组详情页显示成员列表（头像+昵称+角色 owner/member+加入时间）和邀请码 |
+
+#### 3.15.5 暂缓功能
+
+| 功能 | 暂缓原因 |
+|------|---------|
+| openid 字段强制统一 | 风险极高（8集合全量迁移），收益纯代码整洁性，改用字段映射层封装，远期时机成熟再统一 |
+| 预算双系统合并 | budgets/budget_data 双系统保留，fetchBudgetFallback 继续兜底，合并无功能收益 |
+| 字段级时间戳冲突解决 | 家庭共享首版用 updateTime 全量合并兜底+subStageStatus 策略，双人同时编辑同一记录概率极低 |
+| user_data 孤儿清理 | 约10万条无 _openid 的 user_data 孤儿为冷数据，不影响功能，维持 cleanupOrphanUserData 清理策略 |
+| 小程序码图片邀请 | 需云函数生成+云存储+下载，增加复杂度；首版用微信分享卡片+邀请码组合覆盖微信场景，后续补充 |
+| 邀请码过期与冷却机制 | 首版不做过期和冷却（装修家庭组2-3人风险低），后续观察再加 |
+| 验收结果共享 | V1.14 仅共享进度/预算/记账，验收结果共享（checklist×5集合）暂缓至 V1.15 |
+| 灵感图共享 | V1.14 灵感图仅本人可见，家庭灵感图共享暂缓至 V1.15 |
+
+---
+
 ## 四、数据需求
 
 ### 4.1 云数据库集合
@@ -915,6 +1027,8 @@ var clashMap = {
 | announcements | 下期规划公告（V1.8，始终一条活跃记录） | 所有用户可读，仅管理员可写 |
 | config | 管理员配置（V1.8，admin_config记录存储adminOpenids白名单） | 所有用户可读，仅管理员可写 |
 | feedback | 意见反馈 | 仅创建者可写 |
+| families | 家庭组数据（V1.14，_id/owner_openid/members[]/name/invite_code/created_at，invite_code 唯一索引） | 所有成员可读，仅 owner 可写 |
+| users | 用户资料（V1.14 新增 family_id/family_role/family_joined_at 字段） | 仅创建者可读写 |
 
 ### 4.2 云函数
 
@@ -927,6 +1041,10 @@ var clashMap = {
 | getTucaoReplyCount | 获取吐槽回应数量（管理员权限） | 吐槽墙 |
 | productTucao | 产品吐槽帖子CRUD+点赞+官方回音（管理员权限判断） | 产品吐槽（V1.8） |
 | bookkeeping | 记账记录CRUD（增删改查+图片管理） | 记账 |
+| user | 用户资料+家庭组管理（V1.14，login/getProfile/updateProfile + createFamily/joinFamily/leaveFamily/dismissFamily/getFamilyInfo/removeMember/regenerateInviteCode） | 用户身份+家庭共享 |
+| sync | 全量数据同步（V1.14，pullProgress/pushProgress/pullBudget/pushBudget/pullMisc/pushMisc 接入 family_id，buildFamilyOrOwnerQuery OR 查询兼容历史无 family_id 数据） | 数据同步+家庭共享 |
+| budget | 预算管理（V1.14，set/get/getComparison/resetData，setBudget/resetBudgetData 修复 openid→_openid Bug，set/get 接入 family_id） | 预算+家庭共享 |
+| todo | 待办管理（V1.14，add 写入 family_id+补充 update/delete 权限校验修复安全隐患） | 待办清单 |
 
 ### 4.3 本地存储Key
 
@@ -944,10 +1062,39 @@ var clashMap = {
 | userProfile | 用户资料 | 用户身份 |
 | workers | 工人数据 | 工人管理 |
 | inspirations | 灵感图数据 | 灵感图 |
+| family_id | 家庭组ID（V1.14，从 users 集合拉取存入 globalData 和本地 storage，为空表示单人模式） | 家庭共享 |
+| family_role | 家庭组角色（V1.14，owner/member，从 users 集合拉取存入 globalData 和本地 storage） | 家庭共享 |
 
 ---
 
 ## 五、后续版本需求规划
+
+### 5.0 V1.14 — 家庭共享（功能交付版）
+
+> 详细需求规格与验收标准见 3.15 家庭共享章节
+
+| 编号 | 需求 | 优先级 | 状态 |
+|------|------|--------|------|
+| REQ-V1.14-1 | 字段映射层 utils/auth.js（OPENID_FIELD_MAP+buildOwnerQuery/buildFamilyQuery/buildFamilyOrOwnerQuery/checkFamilyPermission） | P0 | ❌ |
+| REQ-V1.14-2 | families 集合+users 新增 family_id/family_role/family_joined_at 字段 | P0 | ❌ |
+| REQ-V1.14-3 | users 集合 Bug 修复（budget 云函数 openid→_openid） | P0 | ❌ |
+| REQ-V1.14-4 | 家庭组管理-创建（输入家庭名称+自动生成6位邀请码+创建者成为 owner） | P0 | ❌ |
+| REQ-V1.14-5 | 家庭组管理-邀请加入方案A微信分享卡片为主（onShareAppMessage+join 页 onLoad 自动 joinFamily） | P0 | ❌ |
+| REQ-V1.14-6 | 家庭组管理-邀请加入方案B邀请码兜底（6位邀请码复制+手动输入） | P0 | ❌ |
+| REQ-V1.14-7 | 家庭组管理-退出/解散（member 退出+owner 解散+本人创建数据 family_id 清空回归个人） | P0 | ❌ |
+| REQ-V1.14-8 | 家庭组管理-成员管理（成员列表+owner 移除 member） | P1 | ❌ |
+| REQ-V1.14-9 | 进度共享（buildFamilyOrOwnerQuery+sync 接入 family_id） | P0 | ❌ |
+| REQ-V1.14-10 | 预算共享（budget set/get 接入 family_id+fetchBudgetFallback 兼容） | P0 | ❌ |
+| REQ-V1.14-11 | 记账协作（buildFamilyOrOwnerQuery+联表 users 查归属人） | P0 | ❌ |
+| REQ-V1.14-12 | 数据写入带 family_id（各云函数 add 顺带写入） | P0 | ❌ |
+| REQ-V1.14-13 | 权限校验中间件（checkFamilyPermission+update/delete 接入） | P0 | ❌ |
+| REQ-V1.14-14 | 共享状态标识（进度页/记账页/预算页显示"家庭共享中(N人)"） | P1 | ❌ |
+| REQ-V1.14-15 | G-1 邀请码生成与校验机制（6位31字符集+查重+joinFamily 校验） | P0 | ❌ |
+| REQ-V1.14-16 | G-2 成员退出时数据归属处理（family_id 清空回归个人） | P0 | ❌ |
+| REQ-V1.14-17 | G-3 记账归属人信息获取（联表 users 查 avatar/nickname） | P1 | ❌ |
+| REQ-V1.14-18 | G-4 自定义子阶段共享范围确认（misc_data 接入 family_id） | P0 | ❌ |
+| REQ-V1.14-19 | G-5 进度数据合并冲突策略（completed>in_progress>pending+updateTime 最新） | P0 | ❌ |
+| REQ-V1.14-20 | G-6 onShow 刷新 family_id 一致性（app.js onShow 检查+login 必刷新） | P1 | ❌ |
 
 ### 5.1 V2.0 — 激励与留存
 
