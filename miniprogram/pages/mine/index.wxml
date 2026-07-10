@@ -93,6 +93,14 @@
   <view class="menu-section">
     <view class="section-title">功能入口</view>
     <view class="card menu-card">
+      <view class="menu-item" bindtap="onFamilyShare">
+        <text class="menu-icon">🏠</text>
+        <text class="menu-label">家庭共享</text>
+        <text wx:if="{{familyCount > 0}}" class="menu-badge">{{familyCount}}人</text>
+        <text wx:else class="menu-badge inactive">未开启</text>
+        <view wx:if="{{familyBadge}}" class="menu-badge-dot"></view>
+        <text class="menu-arrow">›</text>
+      </view>
       <view class="menu-item" bindtap="onWorker">
         <text class="menu-icon">👷</text>
         <text class="menu-label">工人信息</text>
@@ -111,14 +119,6 @@
       <view class="menu-item" bindtap="onBudgetSet">
         <text class="menu-icon">💰</text>
         <text class="menu-label">预算设置</text>
-        <text class="menu-arrow">›</text>
-      </view>
-      <view class="menu-item" bindtap="onFamilyShare">
-        <text class="menu-icon">🏠</text>
-        <text class="menu-label">家庭共享</text>
-        <text wx:if="{{familyCount > 0}}" class="menu-badge">{{familyCount}}人</text>
-        <text wx:else class="menu-badge inactive">未开启</text>
-        <view wx:if="{{familyBadge}}" class="menu-badge-dot"></view>
         <text class="menu-arrow">›</text>
       </view>
       <view class="menu-item" bindtap="onFeedback">

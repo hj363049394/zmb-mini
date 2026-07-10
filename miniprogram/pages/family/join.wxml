@@ -22,6 +22,8 @@
              placeholder="6位字母数字"
              placeholder-class="code-placeholder"
              value="{{code}}"
+             adjust-position="{{true}}"
+             cursor-spacing="40"
              bindinput="onCodeInput" />
       <view class="code-tip">邀请码由户主在家庭组管理页生成，不含 0/1/I/L/O</view>
     </view>

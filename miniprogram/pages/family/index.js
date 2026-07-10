@@ -366,7 +366,7 @@ Page({
     var self = this;
     wx.showModal({
       title: "退出家庭组",
-      content: "退出后，你创建的数据将回归个人账户，不再与家庭成员共享。确定退出？",
+      content: "退出后，记账、预算、灵感图等数据将回归个人账户。\n\n注意：装修进度数据在家庭组期间可能已与家人共享合并，退出后如发现进度与退出前不一致，请在进度页面手动调整。",
       confirmColor: "#e64340",
       success: function (res) {
         if (!res.confirm) return;
