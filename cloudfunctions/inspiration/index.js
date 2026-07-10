@@ -390,9 +390,17 @@ async function addInspiration(event) {
   if (!openid) return { code: 401, message: '未获取到用户身份' };
   try {
     await ensureCollection('inspirations');
+    // V1.14：拉取 family_id 实现家庭组共享
+    var familyId = '';
+    try {
+      var userRes = await db.collection('users').where({ _openid: openid }).limit(1).get();
+      if (userRes.data.length > 0) familyId = userRes.data[0].family_id || '';
+    } catch (e) {}
     var res = await db.collection('inspirations').add({
       data: {
         _openid: openid,
+        // V1.14：家庭共享字段
+        family_id: familyId || '',
         stage: data.stage || '',
         stage_id: data.stage_id || '',
         sub_stage_id: data.sub_stage_id || '',

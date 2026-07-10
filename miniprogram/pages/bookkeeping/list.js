@@ -256,6 +256,8 @@ Page({
   },
 
   formatRecords: function (records) {
+    var app = getApp();
+    var currentOpenid = app.globalData.openid;
     records.forEach(function (r) {
       // 规范化阶段/子阶段显示名（历史旧名 → 当前名，保证改名后显示一致）
       stagesData.normalizeRecordDisplay(r);
@@ -277,6 +279,8 @@ Page({
           r.dateDisplay = r.date;
         }
       }
+      // V1.14 G-3：家庭共享记账归属人显示（非本人记录才显示）
+      r.showOwner = !r.is_self && !!r.owner_name && r._openid !== currentOpenid;
     });
     return records;
   }

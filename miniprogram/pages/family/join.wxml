@@ -1,0 +1,42 @@
+<view class="join-page">
+  <view class="join-header">
+    <view class="join-icon">🏠</view>
+    <view class="join-title">加入家庭组</view>
+    <view class="join-desc">输入 6 位邀请码，与家人共享装修数据</view>
+  </view>
+
+  <!-- 已加入提示 -->
+  <view class="already-joined" wx:if="{{hasFamily}}">
+    <view class="aj-title">你已在一个家庭组中</view>
+    <view class="aj-desc">请先退出当前家庭组，再使用新的邀请码加入</view>
+    <view class="aj-btn" bindtap="onBack">返回</view>
+  </view>
+
+  <!-- 输入邀请码 -->
+  <block wx:else>
+    <view class="code-input-wrap">
+      <view class="code-label">邀请码</view>
+      <input class="code-input"
+             type="text"
+             maxlength="6"
+             placeholder="6位字母数字"
+             placeholder-class="code-placeholder"
+             value="{{inputCode}}"
+             bindinput="onCodeInput" />
+      <view class="code-tip">邀请码由户主在家庭组管理页生成，不含 0/1/I/L/O</view>
+    </view>
+
+    <view class="join-btn {{loading ? 'disabled' : ''}}" bindtap="onJoin">
+      {{loading ? '加入中...' : '加入家庭组'}}
+    </view>
+
+    <view class="join-tips">
+      <view class="tip-title">加入后你将共享：</view>
+      <view class="tip-item">• 装修进度（多人协作跟踪）</view>
+      <view class="tip-item">• 记账明细（全家记账汇总）</view>
+      <view class="tip-item">• 预算数据（一份预算全家可见）</view>
+      <view class="tip-item">• 待办清单（业主行动协同）</view>
+      <view class="tip-warn">退出家庭组后，你创建的数据将回归个人账户</view>
+    </view>
+  </block>
+</view>

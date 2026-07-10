@@ -1,0 +1,116 @@
+<view class="family-page">
+  <!-- 加载中 -->
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <view class="loading-text">加载中...</view>
+  </view>
+
+  <!-- 未加入家庭组 -->
+  <block wx:elif="{{!hasFamily}}">
+    <view class="empty-wrap">
+      <view class="empty-icon">🏠</view>
+      <view class="empty-title">家庭共享</view>
+      <view class="empty-desc">创建家庭组，与家人一起管理装修进度、记账和预算</view>
+      <view class="empty-desc-sub">最多支持 6 位成员，数据实时共享</view>
+
+      <view class="action-btn primary" bindtap="onShowCreate">创建家庭组</view>
+      <view class="action-btn secondary" bindtap="onJoinFamily">加入家庭组</view>
+
+      <view class="feature-list">
+        <view class="feature-item">
+          <view class="feature-icon">📊</view>
+          <view class="feature-text">进度共享：多人协作跟踪装修进度</view>
+        </view>
+        <view class="feature-item">
+          <view class="feature-icon">💰</view>
+          <view class="feature-text">记账共享：全家记账一目了然</view>
+        </view>
+        <view class="feature-item">
+          <view class="feature-icon">📋</view>
+          <view class="feature-text">预算共享：一份预算全家可见</view>
+        </view>
+        <view class="feature-item">
+          <view class="feature-icon">✅</view>
+          <view class="feature-text">待办共享：业主行动清单协同</view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 已加入家庭组 -->
+  <block wx:else>
+    <view class="family-card">
+      <view class="family-header">
+        <view class="family-name">{{familyInfo.name}}</view>
+        <view class="family-role-tag {{isOwner ? 'owner' : 'member'}}">
+          {{isOwner ? '户主' : '成员'}}
+        </view>
+      </view>
+
+      <!-- 邀请码区 -->
+      <view class="invite-section">
+        <view class="invite-label">邀请码</view>
+        <view class="invite-code-row">
+          <view class="invite-code">{{familyInfo.invite_code}}</view>
+          <view class="invite-actions">
+            <view class="invite-btn" bindtap="onCopyCode">复制</view>
+            <button class="invite-btn share-btn" open-type="share">邀请</button>
+            <view class="invite-btn" wx:if="{{isOwner}}" bindtap="onRegenerateCode">刷新</view>
+          </view>
+        </view>
+        <view class="invite-tip">将邀请码发给家人，或在微信中直接邀请加入</view>
+      </view>
+    </view>
+
+    <!-- 成员列表 -->
+    <view class="members-card">
+      <view class="section-title">家庭成员 ({{familyInfo.members.length}}/6)</view>
+      <view class="member-list">
+        <view class="member-item" wx:for="{{familyInfo.members}}" wx:key="openid">
+          <image class="member-avatar" src="{{item.avatarUrl || '/images/avatar.png'}}" mode="aspectFill"></image>
+          <view class="member-info">
+            <view class="member-name">
+              {{item.nickName || '未设置昵称'}}
+              <text wx:if="{{item.openid === currentOpenid}}" class="self-tag">我</text>
+            </view>
+            <view class="member-role">{{item.role === 'owner' ? '户主' : '成员'}}</view>
+          </view>
+          <view class="member-action"
+                wx:if="{{isOwner && item.openid !== currentOpenid}}"
+                data-openid="{{item.openid}}"
+                data-name="{{item.nickName}}"
+                bindtap="onRemoveMember">移除</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 操作区 -->
+    <view class="actions-card">
+      <view class="action-row leave" wx:if="{{!isOwner}}" bindtap="onLeaveFamily">
+        <view class="action-row-text">退出家庭组</view>
+        <view class="action-row-arrow">›</view>
+      </view>
+      <view class="action-row dismiss" wx:if="{{isOwner}}" bindtap="onDismissFamily">
+        <view class="action-row-text">解散家庭组</view>
+        <view class="action-row-arrow">›</view>
+      </view>
+    </view>
+
+    <view class="footer-tip">
+      退出或解散后，本人创建的数据将回归个人账户，不再共享
+    </view>
+  </block>
+
+  <!-- 创建家庭组弹窗 -->
+  <view class="modal-mask" wx:if="{{showCreatePanel}}" bindtap="onHideCreate">
+    <view class="modal-content" catchtap="">
+      <view class="modal-title">创建家庭组</view>
+      <view class="modal-desc">给家庭组起个名字（可后续修改）</view>
+      <input class="modal-input" placeholder="如：我家、王先生家" maxlength="20"
+             value="{{createName}}" bindinput="onNameInput" />
+      <view class="modal-actions">
+        <view class="modal-btn cancel" bindtap="onHideCreate">取消</view>
+        <view class="modal-btn confirm" bindtap="onCreateFamily">创建</view>
+      </view>
+    </view>
+  </view>
+</view>

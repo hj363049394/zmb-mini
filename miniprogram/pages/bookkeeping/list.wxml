@@ -25,7 +25,13 @@
           <text class="record-cat-tag">{{item.category}}</text>
           <text class="record-note-text">{{item.note || '无备注'}}</text>
         </view>
-        <view class="record-date">{{item.dateDisplay || item.date}}</view>
+        <view class="record-bottom-row">
+          <text class="record-date">{{item.dateDisplay || item.date}}</text>
+          <view class="record-owner" wx:if="{{item.showOwner}}">
+            <image wx:if="{{item.owner_avatar}}" class="record-owner-avatar" src="{{item.owner_avatar}}" mode="aspectFill"></image>
+            <text class="record-owner-name">{{item.owner_name}}</text>
+          </view>
+        </view>
       </view>
       <view class="record-amount">-¥{{item.amount}}</view>
     </view>

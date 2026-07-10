@@ -1,3 +1,31 @@
+/* V1.14 家庭共享标签 */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.family-share-tag {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 10px;
+  padding: 4px 10px;
+  background: linear-gradient(135deg, #C2410C 0%, #EA580C 100%);
+  border-radius: 20px;
+  color: #FFF;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(194, 65, 12, 0.25);
+}
+
+.family-share-tag-icon {
+  font-size: 11px;
+}
+
+.family-share-tag-text {
+  font-size: 10px;
+}
+
 .summary-card {
   margin: 0 16px 12px;
   background: linear-gradient(135deg, #7C2D12 0%, #B45309 100%);
@@ -125,6 +153,38 @@
   font-size: 12px;
   color: #999;
   margin-top: 2px;
+}
+
+/* V1.14 G-3 记账归属人显示 */
+.record-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.record-owner {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.record-owner-avatar {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.record-owner-name {
+  font-size: 11px;
+  color: #A8A29E;
+  max-width: 80px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .record-amount {

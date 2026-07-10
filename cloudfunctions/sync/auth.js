@@ -1,0 +1,115 @@
+/**
+ * 字段映射层 + 家庭共享工具（V1.14 家庭共享）
+ * 云函数侧副本：供 sync 云函数 require
+ */
+
+var OPENID_FIELD_MAP = {
+  users: '_openid',
+  progress_data: '_openid',
+  budget_data: '_openid',
+  misc_data: '_openid',
+  inspirations: '_openid',
+  workers: '_openid',
+  feedback: '_openid',
+  tucao_posts: '_openid',
+  tucao_replies: '_openid',
+  tucao_useful: '_openid',
+  user_data: '_openid',
+  todos: '_openid',
+  families: '_openid',
+  bookkeeping: 'openid',
+  budgets: 'openid',
+  stage_progress: 'openid',
+  checklist_results: 'openid',
+  checklist_custom: 'openid',
+  latest_reports: 'openid',
+  check_results: 'openid',
+  inspection_reports: 'openid'
+};
+
+function getOpenidField(collection) {
+  return OPENID_FIELD_MAP[collection] || 'openid';
+}
+
+function buildOwnerQuery(collection, openid) {
+  var field = getOpenidField(collection);
+  var q = {};
+  q[field] = openid;
+  return q;
+}
+
+function buildFamilyQuery(familyId) {
+  if (!familyId) return {};
+  return { family_id: familyId };
+}
+
+function buildFamilyOrOwnerQuery(collection, openid, familyId, _) {
+  var field = getOpenidField(collection);
+  var ownerCond = {};
+  ownerCond[field] = openid;
+  if (!familyId) return ownerCond;
+  var familyCond = { family_id: familyId };
+  if (_ && _.or) {
+    return _.or(ownerCond, familyCond);
+  }
+  return ownerCond;
+}
+
+function checkPermission(doc, openid, familyId) {
+  if (!doc) return { allowed: false, reason: 'not_exist' };
+  if (familyId && doc.family_id === familyId) {
+    return { allowed: true, reason: 'family' };
+  }
+  var docOpenid = doc._openid || doc.openid;
+  if (docOpenid === openid) {
+    return { allowed: true, reason: 'owner' };
+  }
+  return { allowed: false, reason: 'no_permission' };
+}
+
+var FAMILY_ROLE = { OWNER: 'owner', MEMBER: 'member' };
+var INVITE_CODE_CHARS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+var INVITE_CODE_LENGTH = 6;
+
+function generateInviteCode() {
+  var code = '';
+  for (var i = 0; i < INVITE_CODE_LENGTH; i++) {
+    code += INVITE_CODE_CHARS.charAt(Math.floor(Math.random() * INVITE_CODE_CHARS.length));
+  }
+  return code;
+}
+
+function isValidInviteCode(code) {
+  if (!code || typeof code !== 'string') return false;
+  if (code.length !== INVITE_CODE_LENGTH) return false;
+  var upper = code.toUpperCase();
+  for (var i = 0; i < upper.length; i++) {
+    if (INVITE_CODE_CHARS.indexOf(upper.charAt(i)) === -1) return false;
+  }
+  return true;
+}
+
+function normalizeInviteCode(code) {
+  if (!code) return '';
+  return String(code).toUpperCase().replace(/\s/g, '');
+}
+
+var FAMILY_MAX_MEMBERS = 6;
+function isFamilyFull(memberCount) { return memberCount >= FAMILY_MAX_MEMBERS; }
+
+module.exports = {
+  OPENID_FIELD_MAP: OPENID_FIELD_MAP,
+  FAMILY_ROLE: FAMILY_ROLE,
+  FAMILY_MAX_MEMBERS: FAMILY_MAX_MEMBERS,
+  INVITE_CODE_CHARS: INVITE_CODE_CHARS,
+  INVITE_CODE_LENGTH: INVITE_CODE_LENGTH,
+  getOpenidField: getOpenidField,
+  buildOwnerQuery: buildOwnerQuery,
+  buildFamilyQuery: buildFamilyQuery,
+  buildFamilyOrOwnerQuery: buildFamilyOrOwnerQuery,
+  checkPermission: checkPermission,
+  generateInviteCode: generateInviteCode,
+  isValidInviteCode: isValidInviteCode,
+  normalizeInviteCode: normalizeInviteCode,
+  isFamilyFull: isFamilyFull
+};

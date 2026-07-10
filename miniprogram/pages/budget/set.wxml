@@ -1,4 +1,10 @@
 <view class="container">
+  <!-- V1.14 家庭共享状态提示 -->
+  <view class="family-share-hint" wx:if="{{familyShared}}">
+    <text class="family-share-icon">🏠</text>
+    <text class="family-share-text">家庭共享预算：家庭成员共用此预算，任何成员的记账都会计入</text>
+  </view>
+
   <!-- Total Budget -->
   <view class="total-budget-area">
     <view class="form-label">总预算（元）</view>

@@ -40,6 +40,35 @@
   letter-spacing: 0.3px;
 }
 
+.navbar-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* V1.14 家庭共享徽标 */
+.navbar-family-badge {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 10px;
+  padding: 4px 10px;
+  background: linear-gradient(135deg, #C2410C 0%, #EA580C 100%);
+  border-radius: 20px;
+  color: #FFF;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  box-shadow: 0 2px 6px rgba(194, 65, 12, 0.25);
+}
+
+.navbar-family-icon {
+  font-size: 11px;
+}
+
+.navbar-family-text {
+  font-size: 10px;
+}
+
 /* === V1.10 进度概览卡（融合进度条+统计行，节省垂直空间） === */
 .progress-overview {
   margin: 8px 16px 0;

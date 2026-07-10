@@ -1,7 +1,18 @@
 var cloud = require('wx-server-sdk');
+var auth = require('./auth.js');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 var db = cloud.database();
 var _ = db.command;
+
+// V1.14：查询当前用户的 family_id
+async function getUserFamilyId(openid) {
+  if (!openid) return '';
+  try {
+    var res = await db.collection('users').where({ _openid: openid }).limit(1).get();
+    if (res.data.length > 0) return res.data[0].family_id || '';
+  } catch (e) {}
+  return '';
+}
 
 exports.main = async (event, context) => {
   var openid = event.openid || (cloud.getWXContext && cloud.getWXContext().OPENID);
@@ -25,10 +36,18 @@ exports.main = async (event, context) => {
 };
 
 // 拉取用户全部待办：按 priority desc → status asc → deadline asc 排序
+// V1.14：家庭组共享 - 查询本人+家庭组成员的待办
 async function listTodos(openid) {
   try {
+    var familyId = await getUserFamilyId(openid);
+    var query;
+    if (familyId) {
+      query = auth.buildFamilyOrOwnerQuery('todos', openid, familyId, _);
+    } else {
+      query = { _openid: openid };
+    }
     var res = await db.collection('todos')
-      .where({ _openid: openid })
+      .where(query)
       .orderBy('priority', 'desc')
       .orderBy('status', 'asc')
       .orderBy('deadline', 'asc')
@@ -40,15 +59,19 @@ async function listTodos(openid) {
 }
 
 // 新增待办（系统/自定义）
+// V1.14：add 时写入 family_id 实现家庭组共享
 async function addTodo(openid, data) {
   if (!data || !data.title || !String(data.title).trim()) {
     return { code: 400, message: '待办标题不能为空' };
   }
   try {
     var now = Date.now();
+    var familyId = await getUserFamilyId(openid);
     var res = await db.collection('todos').add({
       data: {
         _openid: openid,
+        // V1.14：家庭共享字段
+        family_id: familyId || '',
         stage_id: data.stage_id || '',
         sub_stage_id: data.sub_stage_id || '',
         stage_name: data.stage_name || '',
@@ -72,11 +95,20 @@ async function addTodo(openid, data) {
 }
 
 // 更新待办：状态/优先级/截止日期/标题/内容
+// V1.14：补充家庭组权限校验（原代码无校验，存在越权风险）
 async function updateTodo(openid, id, data) {
   if (!id || !data) {
     return { code: 400, message: '参数缺失' };
   }
   try {
+    // V1.14：权限校验 - 本人 OR 家庭组成员可修改
+    var existingRes = await db.collection('todos').doc(id).get();
+    var familyId = await getUserFamilyId(openid);
+    var perm = auth.checkPermission(existingRes.data, openid, familyId);
+    if (!perm.allowed) {
+      return { code: 403, message: '无权修改此待办' };
+    }
+
     var updateData = {};
     if (typeof data.title === 'string') updateData.title = data.title.trim();
     if (typeof data.content === 'string') updateData.content = data.content;
@@ -102,11 +134,19 @@ async function updateTodo(openid, id, data) {
 }
 
 // 删除待办
+// V1.14：补充家庭组权限校验（原代码无校验，存在越权风险）
 async function deleteTodo(openid, id) {
   if (!id) {
     return { code: 400, message: '参数缺失' };
   }
   try {
+    // V1.14：权限校验 - 本人 OR 家庭组成员可删除
+    var existingRes = await db.collection('todos').doc(id).get();
+    var familyId = await getUserFamilyId(openid);
+    var perm = auth.checkPermission(existingRes.data, openid, familyId);
+    if (!perm.allowed) {
+      return { code: 403, message: '无权删除此待办' };
+    }
     await db.collection('todos').doc(id).remove();
     return { code: 200, message: '已删除' };
   } catch (e) {
@@ -140,6 +180,8 @@ async function generateTodos(openid, data) {
     var now = Date.now();
     var toCreate = [];
     var nextPrepare = data.next_prepare || [];
+    // V1.14：拉取 family_id
+    var familyId = await getUserFamilyId(openid);
 
     nextPrepare.forEach(function(item) {
       // V1.11：兼容 next_prepare 为对象 {text,type} 或纯字符串
@@ -154,6 +196,8 @@ async function generateTodos(openid, data) {
       if (!title || existingTitles[title]) return;
       toCreate.push({
         _openid: openid,
+        // V1.14：家庭共享字段
+        family_id: familyId || '',
         stage_id: data.stage_id || '',
         sub_stage_id: subStageId,
         stage_name: data.stage_name || '',

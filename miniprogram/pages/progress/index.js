@@ -37,7 +37,9 @@ Page({
     // V1.10 今日已完成（基于 completed_at >= 今天0点）
     todayDoneCount: 0,
     todayDoneVisible: false,
-    todayDoneList: []
+    todayDoneList: [],
+    // V1.14 家庭共享状态
+    familyShared: false
   },
 
   onLoad: function() {
@@ -57,6 +59,8 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 0 });
     }
+    // V1.14：刷新家庭共享状态
+    this.setData({ familyShared: !!getApp().globalData.family_id });
     var type = wx.getStorageSync('decoration_type');
     if (type) {
       this.initProgress(type);
@@ -545,6 +549,11 @@ Page({
 
   goToInspiration: function() {
     wx.navigateTo({ url: '/pages/inspiration/index' });
+  },
+
+  // V1.14：点击家庭共享徽标 → 跳转家庭组管理页
+  onFamilyBadgeTap: function() {
+    wx.navigateTo({ url: '/pages/family/index' });
   },
 
   goToWorker: function() {

@@ -5,10 +5,14 @@ Page({
     totalBudget: '',
     stageGroups: [],   // [{name: '水电瓦工', icon: '🏗️', subStages: [{name: '拆改', budget: 0}, ...]}]
     totalSubBudget: 0,
-    decorationType: 'rough'
+    decorationType: 'rough',
+    // V1.14 家庭共享状态
+    familyShared: false
   },
 
   onLoad: function () {
+    // V1.14：读取家庭共享状态
+    this.setData({ familyShared: !!getApp().globalData.family_id });
     var type = wx.getStorageSync('decoration_type') || 'rough';
     var stages = stagesData.getStages(type);
 

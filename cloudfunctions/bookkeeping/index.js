@@ -1,4 +1,5 @@
 const cloud = require("wx-server-sdk");
+const auth = require("./auth.js");
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 const _ = db.command;
@@ -13,9 +14,39 @@ async function ensureCollection(name) {
   }
 }
 
+// V1.14：查询当前用户的 family_id（从 users 集合）
+async function getUserFamilyId(openid) {
+  if (!openid) return "";
+  try {
+    var res = await db.collection("users").where({ _openid: openid }).limit(1).get();
+    if (res.data.length > 0) {
+      return res.data[0].family_id || "";
+    }
+  } catch (e) {}
+  return "";
+}
+
+// V1.14 G-3：批量查询家庭组成员的归属人信息（nickName/avatarUrl）
+// 返回 { openid: { nickName, avatarUrl } }
+async function getFamilyMemberInfo(familyId) {
+  var memberMap = {};
+  if (!familyId) return memberMap;
+  try {
+    var famRes = await db.collection("families").doc(familyId).get();
+    if (famRes.data && famRes.data.members) {
+      for (var i = 0; i < famRes.data.members.length; i++) {
+        var m = famRes.data.members[i];
+        memberMap[m.openid] = {
+          nickName: m.nickName || "",
+          avatarUrl: m.avatarUrl || ""
+        };
+      }
+    }
+  } catch (e) {}
+  return memberMap;
+}
+
 // 认领孤儿记录：客户端本地已知 _id 列表中的记录若无 openid 则认领为本人
-// 参照 inspiration 云函数 listInspirations 的 localIds 逻辑
-// 注意：bookkeeping 集合用 openid（无下划线），保持不变
 async function claimOrphans(openid, localIds) {
   if (!openid || !localIds || !Array.isArray(localIds) || localIds.length === 0) return;
   for (var i = 0; i < localIds.length; i++) {
@@ -65,15 +96,20 @@ async function addRecord(openid, event) {
     // created_at：批量同步历史记录时保留本地原始创建时间，新建时用服务器时间
     var createdAt = event.created_at;
     if (createdAt) {
-      // 本地可能是时间戳数字或字符串，统一转 Date
       var t = new Date(createdAt);
       createdAt = isNaN(t.getTime()) ? db.serverDate() : t;
     } else {
       createdAt = db.serverDate();
     }
+
+    // V1.14：拉取 family_id（若有家庭组则记账写入 family_id 实现共享）
+    var familyId = await getUserFamilyId(openid);
+
     const res = await db.collection("bookkeeping").add({
       data: {
         openid,
+        // V1.14：家庭共享字段
+        family_id: familyId || "",
         amount: Number(amount),
         category,
         trade,
@@ -96,20 +132,46 @@ async function addRecord(openid, event) {
   }
 }
 
+// V1.14：list 接入家庭组共享 - OR 查询本人+家庭组成员的记账
+// G-3：联表查询归属人信息（owner_name/owner_avatar）
 async function listRecords(openid, event) {
   try {
     const { page = 1, page_size = 20, localIds } = event;
-    // 先按客户端提供的本地 _id 列表精准认领孤儿记录（旧 add 未写 openid 的情况）
+    // 先按客户端提供的本地 _id 列表精准认领孤儿记录
     if (localIds && Array.isArray(localIds) && localIds.length > 0) {
       await claimOrphans(openid, localIds);
     }
     // 方案M：迁移 user_data 里的历史 bookkeepingRecords 到 bookkeeping 集合
     var migrated = await migrateFromUserData(openid, []);
+
+    // V1.14：构造家庭组 OR 查询
+    var familyId = await getUserFamilyId(openid);
+    var query;
+    if (familyId) {
+      query = auth.buildFamilyOrOwnerQuery("bookkeeping", openid, familyId, _);
+    } else {
+      query = { openid: openid };
+    }
+
     const skip = (page - 1) * page_size;
-    const countRes = await db.collection("bookkeeping").where({ openid }).count();
-    const res = await db.collection("bookkeeping").where({ openid }).orderBy("created_at", "desc").skip(skip).limit(page_size).get();
-    // 迁移成功的新记录合并到 list 前面（按 created_at desc 已排序）
+    const countRes = await db.collection("bookkeeping").where(query).count();
+    const res = await db.collection("bookkeeping").where(query).orderBy("created_at", "desc").skip(skip).limit(page_size).get();
+    // 迁移成功的新记录合并到 list 前面
     var mergedList = migrated.concat(res.data);
+
+    // V1.14 G-3：填充归属人信息（owner_name/owner_avatar）
+    if (familyId) {
+      var memberMap = await getFamilyMemberInfo(familyId);
+      for (var i = 0; i < mergedList.length; i++) {
+        var ownerOpenid = mergedList[i].openid;
+        if (memberMap[ownerOpenid]) {
+          mergedList[i].owner_name = memberMap[ownerOpenid].nickName;
+          mergedList[i].owner_avatar = memberMap[ownerOpenid].avatarUrl;
+          mergedList[i].is_self = (ownerOpenid === openid);
+        }
+      }
+    }
+
     return { code: 0, total: countRes.total + migrated.length, list: mergedList };
   } catch (e) {
     if (e.errCode === -502005) return { code: 0, total: 0, list: [] };
@@ -118,7 +180,7 @@ async function listRecords(openid, event) {
 }
 
 // listAll：不分页，返回当前用户全部记录，用于本地缓存同步
-// 同样支持 localIds 精准认领孤儿记录
+// V1.14：接入家庭组共享 + G-3 联表归属人
 async function listAllRecords(openid, event) {
   try {
     const { localIds } = event || {};
@@ -128,8 +190,32 @@ async function listAllRecords(openid, event) {
     await ensureCollection("bookkeeping");
     // 方案M：迁移 user_data 里的历史 bookkeepingRecords 到 bookkeeping 集合
     var migrated = await migrateFromUserData(openid, []);
-    const res = await db.collection("bookkeeping").where({ openid }).orderBy("created_at", "desc").get();
+
+    // V1.14：构造家庭组 OR 查询
+    var familyId = await getUserFamilyId(openid);
+    var query;
+    if (familyId) {
+      query = auth.buildFamilyOrOwnerQuery("bookkeeping", openid, familyId, _);
+    } else {
+      query = { openid: openid };
+    }
+
+    const res = await db.collection("bookkeeping").where(query).orderBy("created_at", "desc").get();
     var mergedList = migrated.concat(res.data);
+
+    // V1.14 G-3：填充归属人信息
+    if (familyId) {
+      var memberMap = await getFamilyMemberInfo(familyId);
+      for (var i = 0; i < mergedList.length; i++) {
+        var ownerOpenid = mergedList[i].openid;
+        if (memberMap[ownerOpenid]) {
+          mergedList[i].owner_name = memberMap[ownerOpenid].nickName;
+          mergedList[i].owner_avatar = memberMap[ownerOpenid].avatarUrl;
+          mergedList[i].is_self = (ownerOpenid === openid);
+        }
+      }
+    }
+
     return { code: 0, total: mergedList.length, list: mergedList };
   } catch (e) {
     if (e.errCode === -502005) return { code: 0, total: 0, list: [] };
@@ -138,9 +224,6 @@ async function listAllRecords(openid, event) {
 }
 
 // 方案M：一次性迁移清理 user_data 里的历史 bookkeepingRecords
-// 参照 inspiration/worker 云函数的 migrateFromUserData 实现
-// 注意：bookkeeping 集合用 openid（无下划线），与 user_data 的 _openid 不同
-//       查询 user_data 时用 _openid，写入 bookkeeping 集合时用 openid
 async function migrateFromUserData(openid, existingCloudList) {
   try {
     var userDataRes = await db.collection('user_data').where({ _openid: openid }).limit(1).get();
@@ -148,7 +231,6 @@ async function migrateFromUserData(openid, existingCloudList) {
     var userDataDoc = userDataRes.data[0];
     if (!userDataDoc.typeData) return [];
 
-    // 收集 user_data 里所有 bookkeepingRecords + 记录哪些 type 有数据
     var types = Object.keys(userDataDoc.typeData);
     var allRecords = [];
     var typesWithRecords = [];
@@ -165,22 +247,21 @@ async function migrateFromUserData(openid, existingCloudList) {
     }
     if (allRecords.length === 0) return [];
 
-    // 收集已有云端 _id（避免重复迁移）
     var existingIds = {};
     for (var j = 0; j < existingCloudList.length; j++) {
       if (existingCloudList[j]._id) existingIds[existingCloudList[j]._id] = true;
     }
 
-    // 迁移没有副本的数据到 bookkeeping 集合（带 openid）
+    // V1.14：迁移时也带上 family_id
+    var familyId = await getUserFamilyId(openid);
+
     var migratedRecords = [];
     var allSuccess = true;
     for (var k = 0; k < allRecords.length; k++) {
       var item = allRecords[k];
-      // 已有副本（_id 匹配），跳过
       if (item._id && existingIds[item._id]) continue;
 
       try {
-        // 解析日期：本地存储的 date 可能是字符串 "YYYY-MM-DD" 或 ISO string
         var parsedDate;
         try {
           parsedDate = item.date ? new Date(item.date) : new Date();
@@ -190,6 +271,7 @@ async function migrateFromUserData(openid, existingCloudList) {
         var addRes = await db.collection('bookkeeping').add({
           data: {
             openid: openid,
+            family_id: familyId || "",
             amount: Number(item.amount) || 0,
             category: item.category || '',
             trade: item.trade || '',
@@ -209,6 +291,7 @@ async function migrateFromUserData(openid, existingCloudList) {
         var newRecord = {
           _id: addRes._id,
           openid: openid,
+          family_id: familyId || "",
           amount: Number(item.amount) || 0,
           category: item.category || '',
           trade: item.trade || '',
@@ -229,7 +312,6 @@ async function migrateFromUserData(openid, existingCloudList) {
       }
     }
 
-    // 全部处理成功后，从 user_data 删除 bookkeepingRecords + bookkeepingSummary 字段
     if (allSuccess && typesWithRecords.length > 0) {
       try {
         var updateData = {};
@@ -238,9 +320,6 @@ async function migrateFromUserData(openid, existingCloudList) {
           updateData['typeData.' + typesWithRecords[t] + '.bookkeepingSummary'] = _.remove();
         }
         await db.collection('user_data').doc(userDataDoc._id).update({ data: updateData });
-        console.log('[migrate] 已清理 user_data bookkeepingRecords, openid:', openid,
-          '迁移条数:', migratedRecords.length,
-          '已有副本跳过:', allRecords.length - migratedRecords.length);
       } catch (e) {
         console.log('[migrate] 清理 user_data 失败:', e.message);
       }
@@ -253,12 +332,21 @@ async function migrateFromUserData(openid, existingCloudList) {
   }
 }
 
+// V1.14：summary 接入家庭组共享 - 统计家庭组所有成员的记账
 async function getSummary(openid) {
   try {
+    var familyId = await getUserFamilyId(openid);
+    var query;
+    if (familyId) {
+      query = auth.buildFamilyOrOwnerQuery("bookkeeping", openid, familyId, _);
+    } else {
+      query = { openid: openid };
+    }
+
     const now = new Date();
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-    const allRes = await db.collection("bookkeeping").where({ openid }).get();
+    const allRes = await db.collection("bookkeeping").where(query).get();
     let today = 0, month = 0, total = 0;
     const by_trade = {};
     for (const record of allRes.data) {
@@ -279,6 +367,7 @@ async function getSummary(openid) {
 
 async function resetBookkeepingData(openid) {
   try {
+    // V1.14：仅重置本人记账（家庭组其他成员的不动）
     const res = await db.collection("bookkeeping").where({ openid }).get();
     for (let i = 0; i < res.data.length; i++) {
       await db.collection("bookkeeping").doc(res.data[i]._id).remove();
@@ -290,28 +379,34 @@ async function resetBookkeepingData(openid) {
   }
 }
 
+// V1.14：detail 接入家庭组权限校验
 async function getDetail(openid, event) {
   try {
     const { recordId } = event;
     if (!recordId) return { code: -1, msg: "缺少recordId" };
     const res = await db.collection("bookkeeping").doc(recordId).get();
-    if (res.data && res.data.openid === openid) {
+    var familyId = await getUserFamilyId(openid);
+    var perm = auth.checkPermission(res.data, openid, familyId);
+    if (perm.allowed) {
       return { code: 0, data: res.data };
     }
-    return { code: -1, msg: "记录不存在" };
+    return { code: -1, msg: "无权查看" };
   } catch (e) {
     return { code: -1, msg: "查询失败", err: e };
   }
 }
 
+// V1.14：update 接入家庭组权限校验
 async function updateRecord(openid, event) {
   try {
     const { recordId, amount, category, trade, date, note, stage, stage_id, sub_stage_id, images } = event;
     if (!recordId) return { code: -1, msg: "缺少recordId" };
 
-    // 验证记录属于当前用户
+    // V1.14：权限校验 - 本人 OR 家庭组成员可修改
     const existing = await db.collection("bookkeeping").doc(recordId).get();
-    if (!existing.data || existing.data.openid !== openid) {
+    var familyId = await getUserFamilyId(openid);
+    var perm = auth.checkPermission(existing.data, openid, familyId);
+    if (!perm.allowed) {
       return { code: -1, msg: "无权修改" };
     }
 
@@ -324,7 +419,6 @@ async function updateRecord(openid, event) {
     if (stage !== undefined) updateData.stage = stage;
     if (stage_id !== undefined) updateData.stage_id = stage_id;
     if (sub_stage_id !== undefined) updateData.sub_stage_id = sub_stage_id;
-    // 修复：images 字段也需要更新（编辑图片后云端 images 不变的问题）
     if (images !== undefined) updateData.images = images;
 
     await db.collection("bookkeeping").doc(recordId).update({
@@ -337,14 +431,17 @@ async function updateRecord(openid, event) {
   }
 }
 
+// V1.14：delete 接入家庭组权限校验
 async function deleteRecord(openid, event) {
   try {
     const { recordId } = event;
     if (!recordId) return { code: -1, msg: "缺少recordId" };
 
-    // 验证记录属于当前用户
+    // V1.14：权限校验 - 本人 OR 家庭组成员可删除
     const existing = await db.collection("bookkeeping").doc(recordId).get();
-    if (!existing.data || existing.data.openid !== openid) {
+    var familyId = await getUserFamilyId(openid);
+    var perm = auth.checkPermission(existing.data, openid, familyId);
+    if (!perm.allowed) {
       return { code: -1, msg: "无权删除" };
     }
 

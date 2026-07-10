@@ -402,9 +402,17 @@ async function addWorker(event) {
   if (!openid) return { code: 401, message: '未获取到用户身份' };
   try {
     await ensureCollection('workers');
+    // V1.14：拉取 family_id 实现家庭组共享
+    var familyId = '';
+    try {
+      var userRes = await db.collection('users').where({ _openid: openid }).limit(1).get();
+      if (userRes.data.length > 0) familyId = userRes.data[0].family_id || '';
+    } catch (e) {}
     var res = await db.collection('workers').add({
       data: {
         _openid: openid,
+        // V1.14：家庭共享字段
+        family_id: familyId || '',
         type: data.type || 'worker',
         decorationType: data.decorationType || '',
         name: data.name,

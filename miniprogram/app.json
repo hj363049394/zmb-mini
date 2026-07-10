@@ -32,7 +32,9 @@
     "pages/tucao/product-post",
     "pages/tucao/product-detail",
     "pages/bookkeeping/share-preview",
-    "pages/todo/index"
+    "pages/todo/index",
+    "pages/family/index",
+    "pages/family/join"
   ],
   "subpackages": [
     {

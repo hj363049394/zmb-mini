@@ -2,7 +2,13 @@
   <!-- ========== 统一进度视图（V1.9：移除前期准备独立页，一套时间线走到底） ========== -->
   <view class="navbar">
     <text class="navbar-title">装修进度</text>
-    <view class="navbar-badge">{{typeName}}</view>
+    <view class="navbar-badges">
+      <view class="navbar-family-badge" wx:if="{{familyShared}}" catchtap="onFamilyBadgeTap">
+        <text class="navbar-family-icon">🏠</text>
+        <text class="navbar-family-text">家庭共享</text>
+      </view>
+      <view class="navbar-badge">{{typeName}}</view>
+    </view>
   </view>
 
   <!-- ========== V1.10 进度概览卡（融合进度条+统计行） ========== -->

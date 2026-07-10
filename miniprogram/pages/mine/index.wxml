@@ -113,6 +113,13 @@
         <text class="menu-label">预算设置</text>
         <text class="menu-arrow">›</text>
       </view>
+      <view class="menu-item" bindtap="onFamilyShare">
+        <text class="menu-icon">🏠</text>
+        <text class="menu-label">家庭共享</text>
+        <text wx:if="{{familyCount > 0}}" class="menu-badge">{{familyCount}}人</text>
+        <text wx:else class="menu-badge inactive">未开启</text>
+        <text class="menu-arrow">›</text>
+      </view>
       <view class="menu-item" bindtap="onFeedback">
         <text class="menu-icon">📝</text>
         <text class="menu-label">意见反馈</text>

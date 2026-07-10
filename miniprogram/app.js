@@ -79,6 +79,16 @@ App({
       console.error('[stageMigration] 本地迁移异常', e);
     }
 
+    // V1.14：从本地存储恢复 family_id（登录后会从云端拉取最新值覆盖）
+    try {
+      var savedFamilyId = wx.getStorageSync("family_id");
+      var savedFamilyRole = wx.getStorageSync("family_role");
+      if (savedFamilyId) {
+        this.globalData.family_id = savedFamilyId;
+        this.globalData.family_role = savedFamilyRole || "";
+      }
+    } catch (e) {}
+
     if (!wx.cloud) {
       console.error("请使用 2.2.3 或以上的基础库以使用云能力");
       this.globalData.openid = "local_dev_user";
@@ -111,6 +121,8 @@ App({
       // 方案1：回前台时主动拉取云端最新数据，让多端变更尽快同步到本地
       // 避免用户基于旧数据操作导致多端冲突丢数据
       this.pullCloudData();
+      // V1.14 G-6：刷新 family_id 一致性（用户可能在其他端加入/退出家庭组）
+      this.refreshFamilyId();
     }
   },
 
@@ -149,7 +161,15 @@ App({
         if (res.result && res.result.openid) {
           self.globalData.openid = res.result.openid;
           self.globalData.isNew = res.result.isNew;
-          console.log("登录成功，openid:", res.result.openid);
+          // V1.14：存 family_id/family_role 到 globalData + 本地
+          self.globalData.family_id = res.result.family_id || "";
+          self.globalData.family_role = res.result.family_role || "";
+          self.globalData.family_joined_at = res.result.family_joined_at || 0;
+          try {
+            wx.setStorageSync("family_id", self.globalData.family_id);
+            wx.setStorageSync("family_role", self.globalData.family_role);
+          } catch (e) {}
+          console.log("登录成功，openid:", res.result.openid, "family_id:", self.globalData.family_id);
           // 登录成功后，从云端拉取数据同步到本地
           self.pullCloudData();
           // 触发所有订阅的回调（支持多页面订阅）
@@ -171,6 +191,53 @@ App({
         self._notifyLoginCallbacks({ openid: "local_dev_user", isNew: true });
       },
     });
+  },
+
+  // V1.14 G-6：刷新 family_id 一致性（用户可能在其他端加入/退出家庭组）
+  // 通过 getProfile 拉取最新的 family_id/family_role，发现变化时更新本地 + 触发数据重拉
+  refreshFamilyId: function () {
+    var self = this;
+    if (!this.globalData.openid || this.globalData.openid === "local_dev_user") return;
+    if (this.globalData.cloudAvailable === false) return;
+    if (this._refreshingFamilyId) return; // 防重入
+    this._refreshingFamilyId = true;
+
+    this.callCloudFunction("user", { type: "getProfile", openid: this.globalData.openid }).then(function (res) {
+      self._refreshingFamilyId = false;
+      if (res.code === 0 && res.data) {
+        var newFamilyId = res.data.family_id || "";
+        var newRole = res.data.family_role || "";
+        var oldFamilyId = self.globalData.family_id || "";
+        // family_id 发生变化（加入/退出/被移除/被解散）
+        if (newFamilyId !== oldFamilyId) {
+          console.log("[refreshFamilyId] family_id 变化:", oldFamilyId, "→", newFamilyId);
+          self.globalData.family_id = newFamilyId;
+          self.globalData.family_role = newRole;
+          self.globalData.family_joined_at = res.data.family_joined_at || 0;
+          try {
+            wx.setStorageSync("family_id", newFamilyId);
+            wx.setStorageSync("family_role", newRole);
+          } catch (e) {}
+          // family_id 变化后重新拉取云端数据（共享范围变了）
+          self.pullCloudData();
+        }
+      }
+    }).catch(function () {
+      self._refreshingFamilyId = false;
+    });
+  },
+
+  // V1.14：家庭组状态变更后调用（创建/加入/退出/解散/移除后）
+  // 更新 globalData + 本地存储，并触发数据重拉
+  updateFamilyState: function (familyId, familyRole) {
+    this.globalData.family_id = familyId || "";
+    this.globalData.family_role = familyRole || "";
+    try {
+      wx.setStorageSync("family_id", this.globalData.family_id);
+      wx.setStorageSync("family_role", this.globalData.family_role);
+    } catch (e) {}
+    // family_id 变化后重新拉取云端数据（共享范围变了）
+    this.pullCloudData();
   },
 
   // ========== 登录回调订阅机制（支持多页面订阅） ==========
@@ -857,6 +924,10 @@ App({
     // 吐槽功能开关：审核通过后改为 true 即可恢复所有吐槽入口与发表功能
     // 关闭时(false)：3 处入口弹友好提示不跳转；发帖 FAB、发表吐槽/提交吐槽按钮均隐藏；submit 提交被防御拦截
     // 恢复时还需同步修改：app.json 的 tabBar.list、custom-tab-bar/index.js 的 list、mine/index.js 的 selected 索引
-    tucaoEnabled: false
+    tucaoEnabled: false,
+    // V1.14：家庭共享字段（懒加载，login 时从云端拉取）
+    family_id: "",
+    family_role: "",
+    family_joined_at: 0
   },
 });

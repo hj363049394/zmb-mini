@@ -112,6 +112,37 @@
   color: #A8A29E;
 }
 
+/* V1.14 G-3 记账归属人显示 */
+.record-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.record-owner {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.record-owner-avatar {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.record-owner-name {
+  font-size: 11px;
+  color: #A8A29E;
+  max-width: 80px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .record-amount {
   font-size: 16px;
   font-weight: 700;

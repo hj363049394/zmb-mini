@@ -1,8 +1,10 @@
 const cloud = require("wx-server-sdk");
+const auth = require("./auth.js");
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
+const _ = db.command;
 
-const COLLECTIONS = ["users", "bookkeeping", "budgets", "checklist_results", "tucao_posts", "tucao_replies", "tucao_useful"];
+const COLLECTIONS = ["users", "bookkeeping", "budgets", "checklist_results", "tucao_posts", "tucao_replies", "tucao_useful", "families"];
 
 async function ensureCollection(name) {
   try {
@@ -36,10 +38,27 @@ exports.main = async (event, context) => {
       return await getProfile(openid);
     case "updateProfile":
       return await updateProfile(openid, event);
+    // V1.14 家庭共享：7 个家庭组 action
+    case "createFamily":
+      return await createFamily(openid, event);
+    case "joinFamily":
+      return await joinFamily(openid, event);
+    case "leaveFamily":
+      return await leaveFamily(openid);
+    case "dismissFamily":
+      return await dismissFamily(openid);
+    case "getFamilyInfo":
+      return await getFamilyInfo(openid);
+    case "removeMember":
+      return await removeMember(openid, event);
+    case "regenerateInviteCode":
+      return await regenerateInviteCode(openid);
     default:
       return { code: -1, msg: "未知操作" };
   }
 };
+
+// ==================== 登录 / 资料 ====================
 
 async function login(openid) {
   try {
@@ -56,20 +75,33 @@ async function login(openid) {
           tier: "",
           current_stage: 1,
           total_budget: 0,
+          // V1.14：家庭共享字段（懒加载，默认无家庭组）
+          family_id: "",
+          family_role: "",
+          family_joined_at: 0,
           created_at: db.serverDate(),
           updated_at: db.serverDate(),
         },
       });
-      return { openid, isNew: true };
+      // V1.14：返回 family_id（新建用户无家庭组）
+      return { openid, isNew: true, family_id: "", family_role: "" };
     }
-    return { openid, isNew: false };
+    // V1.14：返回 family_id/family_role（懒加载，老用户字段不存在则返回空）
+    const user = res.data[0];
+    return {
+      openid,
+      isNew: false,
+      family_id: user.family_id || "",
+      family_role: user.family_role || "",
+      family_joined_at: user.family_joined_at || 0
+    };
   } catch (e) {
     if (e.errCode === -502005 || (e.message && e.message.indexOf("NOT_EXIST") > -1)) {
       await ensureAllCollections();
       try {
         await db.collection("users").add({
           data: {
-            _openid: openid,  // 修复 Bug：重试分支同样必须写 _openid
+            _openid: openid,
             nickName: "",
             avatarUrl: "",
             city: "杭州",
@@ -78,11 +110,14 @@ async function login(openid) {
             tier: "",
             current_stage: 1,
             total_budget: 0,
+            family_id: "",
+            family_role: "",
+            family_joined_at: 0,
             created_at: db.serverDate(),
             updated_at: db.serverDate(),
           },
         });
-        return { openid, isNew: true };
+        return { openid, isNew: true, family_id: "", family_role: "" };
       } catch (retryErr) {
         return { code: -1, msg: "登录失败(重试)", err: retryErr };
       }
@@ -132,5 +167,455 @@ async function updateProfile(openid, event) {
       }
     }
     return { code: -1, msg: "保存失败", err: e };
+  }
+}
+
+// ==================== V1.14 家庭共享 ====================
+// families 集合文档结构：
+// {
+//   _openid: owner_openid,      // 户主 openid（云函数 admin add 需手动写）
+//   owner_openid: owner_openid, // 户主 openid（冗余字段，便于查询）
+//   name: "我家",                // 家庭组名称
+//   invite_code: "ABC234",       // 6 位邀请码（31 字符集，排除易混淆字符）
+//   members: [                   // 成员列表
+//     { openid, nickName, avatarUrl, role, joined_at }
+//   ],
+//   created_at, updated_at
+// }
+// users 集合新增字段：family_id, family_role, family_joined_at
+
+// 创建家庭组（自动成为户主）
+async function createFamily(openid, event) {
+  try {
+    await ensureCollection("families");
+    // 校验：是否已加入其他家庭组
+    const userRes = await db.collection("users").where({ _openid: openid }).get();
+    if (userRes.data.length === 0) {
+      return { code: -1, msg: "用户不存在，请重新登录" };
+    }
+    const user = userRes.data[0];
+    if (user.family_id) {
+      return { code: -1, msg: "你已在一个家庭组中，请先退出后再创建" };
+    }
+
+    var name = (event && event.name) ? String(event.name).trim().slice(0, 20) : "我的家庭";
+    // 生成唯一邀请码（重试 5 次防冲突）
+    var inviteCode = "";
+    for (var i = 0; i < 5; i++) {
+      var candidate = auth.generateInviteCode();
+      var conflict = await db.collection("families").where({ invite_code: candidate }).count();
+      if (conflict.total === 0) {
+        inviteCode = candidate;
+        break;
+      }
+    }
+    if (!inviteCode) {
+      return { code: -1, msg: "邀请码生成失败，请重试" };
+    }
+
+    var now = db.serverDate();
+    var nowMs = Date.now();
+    // 创建家庭组文档
+    var familyRes = await db.collection("families").add({
+      data: {
+        _openid: openid,           // admin add 手动写
+        owner_openid: openid,
+        name: name,
+        invite_code: inviteCode,
+        members: [{
+          openid: openid,
+          nickName: user.nickName || "",
+          avatarUrl: user.avatarUrl || "",
+          role: auth.FAMILY_ROLE.OWNER,
+          joined_at: nowMs
+        }],
+        created_at: now,
+        updated_at: now
+      }
+    });
+
+    // 更新 users：写入 family_id/family_role/family_joined_at
+    await db.collection("users").where({ _openid: openid }).update({
+      data: {
+        family_id: familyRes._id,
+        family_role: auth.FAMILY_ROLE.OWNER,
+        family_joined_at: nowMs,
+        updated_at: now
+      }
+    });
+
+    return {
+      code: 0,
+      msg: "家庭组创建成功",
+      data: {
+        family_id: familyRes._id,
+        invite_code: inviteCode,
+        name: name,
+        role: auth.FAMILY_ROLE.OWNER
+      }
+    };
+  } catch (e) {
+    return { code: -1, msg: "创建家庭组失败", err: e.message || String(e) };
+  }
+}
+
+// 加入家庭组（通过邀请码）
+async function joinFamily(openid, event) {
+  try {
+    var code = auth.normalizeInviteCode(event && event.invite_code);
+    if (!auth.isValidInviteCode(code)) {
+      return { code: -1, msg: "邀请码格式不正确（6 位字母数字，不含 0/1/I/L/O）" };
+    }
+
+    // 校验：是否已加入其他家庭组
+    const userRes = await db.collection("users").where({ _openid: openid }).get();
+    if (userRes.data.length === 0) {
+      return { code: -1, msg: "用户不存在，请重新登录" };
+    }
+    const user = userRes.data[0];
+    if (user.family_id) {
+      return { code: -1, msg: "你已在一个家庭组中，请先退出后再加入" };
+    }
+
+    // 查询家庭组
+    const familyRes = await db.collection("families").where({ invite_code: code }).get();
+    if (familyRes.data.length === 0) {
+      return { code: -1, msg: "邀请码无效或家庭组不存在" };
+    }
+    const family = familyRes.data[0];
+
+    // 校验：是否已在成员列表（防重复）
+    var alreadyIn = (family.members || []).some(function(m) { return m.openid === openid; });
+    if (alreadyIn) {
+      return { code: -1, msg: "你已是该家庭成员" };
+    }
+
+    // 校验：成员数上限
+    if (auth.isFamilyFull((family.members || []).length)) {
+      return { code: -1, msg: "家庭组成员已满（上限 " + auth.FAMILY_MAX_MEMBERS + " 人）" };
+    }
+
+    var nowMs = Date.now();
+    var newMember = {
+      openid: openid,
+      nickName: user.nickName || "",
+      avatarUrl: user.avatarUrl || "",
+      role: auth.FAMILY_ROLE.MEMBER,
+      joined_at: nowMs
+    };
+
+    // 加入家庭组：families.members 添加 + users 写 family_id
+    await db.collection("families").doc(family._id).update({
+      data: {
+        members: _.push(newMember),
+        updated_at: db.serverDate()
+      }
+    });
+    await db.collection("users").where({ _openid: openid }).update({
+      data: {
+        family_id: family._id,
+        family_role: auth.FAMILY_ROLE.MEMBER,
+        family_joined_at: nowMs,
+        updated_at: db.serverDate()
+      }
+    });
+
+    return {
+      code: 0,
+      msg: "加入家庭组成功",
+      data: {
+        family_id: family._id,
+        name: family.name,
+        role: auth.FAMILY_ROLE.MEMBER
+      }
+    };
+  } catch (e) {
+    return { code: -1, msg: "加入家庭组失败", err: e.message || String(e) };
+  }
+}
+
+// 退出家庭组（户主不能直接退出，需先解散或转让）
+async function leaveFamily(openid) {
+  try {
+    const userRes = await db.collection("users").where({ _openid: openid }).get();
+    if (userRes.data.length === 0) {
+      return { code: -1, msg: "用户不存在" };
+    }
+    const user = userRes.data[0];
+    if (!user.family_id) {
+      return { code: -1, msg: "你不在任何家庭组中" };
+    }
+
+    const familyRes = await db.collection("families").doc(user.family_id).get();
+    if (!familyRes.data) {
+      // 家庭组已被解散，清理 users 残留字段
+      await clearUserFamilyFields(openid);
+      return { code: 0, msg: "家庭组已解散，已清理残留信息" };
+    }
+    const family = familyRes.data;
+
+    // 户主不能直接退出
+    if (family.owner_openid === openid) {
+      return { code: -1, msg: "户主不能直接退出，请先解散家庭组或转让户主" };
+    }
+
+    // G-2 退出数据归属：本人创建的数据 family_id 清空，回归个人
+    await clearFamilyIdOnOwnedData(openid, user.family_id);
+
+    // 从成员列表移除
+    var newMembers = (family.members || []).filter(function(m) { return m.openid !== openid; });
+    await db.collection("families").doc(user.family_id).update({
+      data: {
+        members: newMembers,
+        updated_at: db.serverDate()
+      }
+    });
+
+    // 清理 users 字段
+    await clearUserFamilyFields(openid);
+
+    return { code: 0, msg: "已退出家庭组" };
+  } catch (e) {
+    return { code: -1, msg: "退出家庭组失败", err: e.message || String(e) };
+  }
+}
+
+// 解散家庭组（仅户主）
+async function dismissFamily(openid) {
+  try {
+    const userRes = await db.collection("users").where({ _openid: openid }).get();
+    if (userRes.data.length === 0) {
+      return { code: -1, msg: "用户不存在" };
+    }
+    const user = userRes.data[0];
+    if (!user.family_id) {
+      return { code: -1, msg: "你不在任何家庭组中" };
+    }
+    if (user.family_role !== auth.FAMILY_ROLE.OWNER) {
+      return { code: -1, msg: "仅户主可解散家庭组" };
+    }
+
+    const familyRes = await db.collection("families").doc(user.family_id).get();
+    if (!familyRes.data) {
+      await clearUserFamilyFields(openid);
+      return { code: 0, msg: "家庭组已不存在" };
+    }
+    const family = familyRes.data;
+
+    // G-2 解散数据归属：所有成员的本人创建数据 family_id 清空，回归个人
+    var members = family.members || [];
+    for (var i = 0; i < members.length; i++) {
+      try {
+        await clearFamilyIdOnOwnedData(members[i].openid, user.family_id);
+        await clearUserFamilyFields(members[i].openid);
+      } catch (e) {
+        console.log("[dismissFamily] 清理成员失败:", members[i].openid, e.message);
+      }
+    }
+
+    // 删除家庭组文档
+    await db.collection("families").doc(user.family_id).remove();
+
+    return { code: 0, msg: "家庭组已解散" };
+  } catch (e) {
+    return { code: -1, msg: "解散家庭组失败", err: e.message || String(e) };
+  }
+}
+
+// 获取家庭组信息（含成员列表 + 当前用户角色）
+async function getFamilyInfo(openid) {
+  try {
+    const userRes = await db.collection("users").where({ _openid: openid }).get();
+    if (userRes.data.length === 0) {
+      return { code: -1, msg: "用户不存在" };
+    }
+    const user = userRes.data[0];
+    if (!user.family_id) {
+      return { code: 0, data: null, msg: "未加入家庭组" };
+    }
+
+    const familyRes = await db.collection("families").doc(user.family_id).get();
+    if (!familyRes.data) {
+      // 家庭组已被解散，清理残留
+      await clearUserFamilyFields(openid);
+      return { code: 0, data: null, msg: "家庭组已解散" };
+    }
+    const family = familyRes.data;
+
+    return {
+      code: 0,
+      data: {
+        family_id: family._id,
+        name: family.name,
+        invite_code: family.invite_code,
+        owner_openid: family.owner_openid,
+        members: family.members || [],
+        current_openid: openid,
+        current_role: user.family_role || "",
+        created_at: family.created_at
+      }
+    };
+  } catch (e) {
+    return { code: -1, msg: "获取家庭组信息失败", err: e.message || String(e) };
+  }
+}
+
+// 移除成员（仅户主可移除普通成员，不能移除自己）
+async function removeMember(openid, event) {
+  try {
+    var targetOpenid = event && event.member_openid;
+    if (!targetOpenid) {
+      return { code: -1, msg: "缺少成员 openid" };
+    }
+    if (targetOpenid === openid) {
+      return { code: -1, msg: "不能移除自己，请使用退出或解散功能" };
+    }
+
+    const userRes = await db.collection("users").where({ _openid: openid }).get();
+    if (userRes.data.length === 0) {
+      return { code: -1, msg: "用户不存在" };
+    }
+    const user = userRes.data[0];
+    if (!user.family_id) {
+      return { code: -1, msg: "你不在任何家庭组中" };
+    }
+    if (user.family_role !== auth.FAMILY_ROLE.OWNER) {
+      return { code: -1, msg: "仅户主可移除成员" };
+    }
+
+    const familyRes = await db.collection("families").doc(user.family_id).get();
+    if (!familyRes.data) {
+      return { code: -1, msg: "家庭组不存在" };
+    }
+    const family = familyRes.data;
+
+    // 校验目标是否在家庭组
+    var targetInFamily = (family.members || []).some(function(m) { return m.openid === targetOpenid; });
+    if (!targetInFamily) {
+      return { code: -1, msg: "该成员不在你的家庭组中" };
+    }
+
+    // G-2 移除数据归属：被移除成员本人创建的数据 family_id 清空，回归个人
+    await clearFamilyIdOnOwnedData(targetOpenid, user.family_id);
+
+    // 从成员列表移除
+    var newMembers = (family.members || []).filter(function(m) { return m.openid !== targetOpenid; });
+    await db.collection("families").doc(user.family_id).update({
+      data: {
+        members: newMembers,
+        updated_at: db.serverDate()
+      }
+    });
+
+    // 清理被移除成员的 users 字段
+    await clearUserFamilyFields(targetOpenid);
+
+    return { code: 0, msg: "成员已移除" };
+  } catch (e) {
+    return { code: -1, msg: "移除成员失败", err: e.message || String(e) };
+  }
+}
+
+// 重新生成邀请码（仅户主）
+async function regenerateInviteCode(openid) {
+  try {
+    const userRes = await db.collection("users").where({ _openid: openid }).get();
+    if (userRes.data.length === 0) {
+      return { code: -1, msg: "用户不存在" };
+    }
+    const user = userRes.data[0];
+    if (!user.family_id) {
+      return { code: -1, msg: "你不在任何家庭组中" };
+    }
+    if (user.family_role !== auth.FAMILY_ROLE.OWNER) {
+      return { code: -1, msg: "仅户主可重新生成邀请码" };
+    }
+
+    // 生成新邀请码（重试 5 次防冲突）
+    var newCode = "";
+    for (var i = 0; i < 5; i++) {
+      var candidate = auth.generateInviteCode();
+      var conflict = await db.collection("families").where({ invite_code: candidate }).count();
+      if (conflict.total === 0) {
+        newCode = candidate;
+        break;
+      }
+    }
+    if (!newCode) {
+      return { code: -1, msg: "邀请码生成失败，请重试" };
+    }
+
+    await db.collection("families").doc(user.family_id).update({
+      data: {
+        invite_code: newCode,
+        updated_at: db.serverDate()
+      }
+    });
+
+    return { code: 0, msg: "邀请码已更新", data: { invite_code: newCode } };
+  } catch (e) {
+    return { code: -1, msg: "更新邀请码失败", err: e.message || String(e) };
+  }
+}
+
+// ==================== 内部辅助函数 ====================
+
+// 清理 users 集合的家庭组字段
+async function clearUserFamilyFields(openid) {
+  try {
+    await db.collection("users").where({ _openid: openid }).update({
+      data: {
+        family_id: "",
+        family_role: "",
+        family_joined_at: 0,
+        updated_at: db.serverDate()
+      }
+    });
+  } catch (e) {
+    console.log("[clearUserFamilyFields] 失败:", openid, e.message);
+  }
+}
+
+// G-2 数据归属处理：本人创建的数据 family_id 清空，回归个人
+// 遍历所有需要 family_id 的集合，把本人 openid 创建且 family_id 匹配的文档 family_id 清空
+async function clearFamilyIdOnOwnedData(openid, familyId) {
+  if (!openid || !familyId) return;
+  // 需要清空 family_id 的集合列表（按字段映射层定义）
+  var collections = [
+    "bookkeeping",     // openid（无下划线）
+    "budgets",         // openid
+    "progress_data",   // _openid
+    "budget_data",     // _openid
+    "misc_data",       // _openid
+    "inspirations",    // _openid
+    "workers",         // _openid
+    "todos",           // _openid
+    "checklist_results"// openid
+  ];
+  for (var i = 0; i < collections.length; i++) {
+    try {
+      var coll = collections[i];
+      var field = auth.getOpenidField(coll);
+      var query = {};
+      query[field] = openid;
+      query.family_id = familyId;
+      // 查询本人创建且属于此家庭组的文档
+      var owned = await db.collection(coll).where(query).get();
+      if (owned.data && owned.data.length > 0) {
+        // 批量清空 family_id
+        for (var j = 0; j < owned.data.length; j++) {
+          try {
+            await db.collection(coll).doc(owned.data[j]._id).update({
+              data: { family_id: "" }
+            });
+          } catch (e) {
+            // 单条失败忽略
+          }
+        }
+        console.log("[clearFamilyIdOnOwnedData]", coll, "清理", owned.data.length, "条");
+      }
+    } catch (e) {
+      // 集合不存在或查询失败忽略
+    }
   }
 }

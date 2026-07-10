@@ -1,4 +1,5 @@
 const cloud = require("wx-server-sdk");
+const auth = require("./auth.js");
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 const _ = db.command;
@@ -39,6 +40,125 @@ async function ensureCollection(collectionName) {
       }
     }
   }
+}
+
+// V1.14：查询当前用户的 family_id（从 users 集合）
+async function getUserFamilyId(openid) {
+  if (!openid) return "";
+  try {
+    var res = await db.collection("users").where({ _openid: openid }).limit(1).get();
+    if (res.data.length > 0) {
+      return res.data[0].family_id || "";
+    }
+  } catch (e) {}
+  return "";
+}
+
+// V1.14 G-5：subStageStatus 合并策略
+// 状态优先级：completed > in_progress > pending
+var STATUS_PRIORITY = { completed: 3, in_progress: 2, pending: 1 };
+
+function mergeSubStageStatus(target, source) {
+  if (!target) return source || {};
+  if (!source) return target;
+  var merged = {};
+  for (var key in target) {
+    if (target.hasOwnProperty(key)) merged[key] = target[key];
+  }
+  for (var key2 in source) {
+    if (!source.hasOwnProperty(key2)) continue;
+    if (merged[key2] === undefined) {
+      merged[key2] = source[key2];
+    } else {
+      var targetPriority = STATUS_PRIORITY[merged[key2]] || 0;
+      var sourcePriority = STATUS_PRIORITY[source[key2]] || 0;
+      // 取优先级高的状态（completed > in_progress > pending）
+      if (sourcePriority > targetPriority) {
+        merged[key2] = source[key2];
+      }
+    }
+  }
+  return merged;
+}
+
+// V1.14 G-5：进度数据合并（家庭组多成员进度合并）
+// 合并 typeData 的 completedSubs（并集）、subStageStatus（按优先级）、customSubs（并集）
+// globalData 合并：progress_start_date 取最早值
+function mergeFamilyProgress(selfData, familyDataList) {
+  if (!familyDataList || familyDataList.length === 0) return selfData;
+  var mergedGlobal = (selfData && selfData.globalData) ? JSON.parse(JSON.stringify(selfData.globalData)) : {};
+  var mergedTypeData = (selfData && selfData.typeData) ? JSON.parse(JSON.stringify(selfData.typeData)) : {};
+
+  for (var i = 0; i < familyDataList.length; i++) {
+    var famData = familyDataList[i];
+    if (!famData) continue;
+
+    // globalData 合并：progress_start_date 取最早值
+    if (famData.globalData) {
+      if (famData.globalData.progress_start_date) {
+        var existingDate = mergedGlobal.progress_start_date;
+        var famDate = famData.globalData.progress_start_date;
+        if (!existingDate || famDate < existingDate) {
+          mergedGlobal.progress_start_date = famDate;
+        }
+      }
+      // 其他标量字段：保留本人值，不覆盖
+    }
+
+    // typeData 合并：按装修类型合并 completedSubs/subStageStatus/customSubs
+    if (famData.typeData) {
+      for (var typeKey in famData.typeData) {
+        if (!famData.typeData.hasOwnProperty(typeKey)) continue;
+        var famTd = famData.typeData[typeKey] || {};
+        var selfTd = mergedTypeData[typeKey] || {};
+        // completedSubs 取并集（数组去重）
+        var selfCompleted = selfTd.completedSubs || [];
+        var famCompleted = famTd.completedSubs || [];
+        var completedSet = {};
+        for (var c1 = 0; c1 < selfCompleted.length; c1++) {
+          completedSet[selfCompleted[c1]] = true;
+        }
+        for (var c2 = 0; c2 < famCompleted.length; c2++) {
+          completedSet[famCompleted[c2]] = true;
+        }
+        var mergedCompleted = Object.keys(completedSet);
+
+        // subStageStatus 按优先级合并
+        var mergedStatus = mergeSubStageStatus(selfTd.subStageStatus, famTd.subStageStatus);
+
+        // customSubs 取并集（按 _id/id 去重）
+        var selfCustom = selfTd.customSubs || [];
+        var famCustom = famTd.customSubs || [];
+        var customMap = {};
+        var mergedCustom = [];
+        for (var s1 = 0; s1 < selfCustom.length; s1++) {
+          var sid = selfCustom[s1]._id || selfCustom[s1].id || ('__idx_' + s1);
+          if (customMap[sid] === undefined) {
+            mergedCustom.push(selfCustom[s1]);
+            customMap[sid] = mergedCustom.length - 1;
+          }
+        }
+        for (var s2 = 0; s2 < famCustom.length; s2++) {
+          var fid = famCustom[s2]._id || famCustom[s2].id;
+          if (fid && customMap[fid] !== undefined) {
+            // 已存在，深度合并
+            mergedCustom[customMap[fid]] = deepMerge(mergedCustom[customMap[fid]], famCustom[s2]);
+          } else {
+            mergedCustom.push(famCustom[s2]);
+            if (fid) customMap[fid] = mergedCustom.length - 1;
+          }
+        }
+
+        mergedTypeData[typeKey] = {
+          completedSubs: mergedCompleted,
+          subStageStatus: mergedStatus,
+          customSubs: mergedCustom
+        };
+      }
+    }
+  }
+
+  return { globalData: mergedGlobal, typeData: mergedTypeData };
 }
 
 // 递归去重对象内所有数组（修复历史 mergeArrayById bug 导致的数组膨胀）
@@ -168,18 +288,49 @@ async function pullProgress(openid) {
         console.log('[pullProgress] 迁移异常:', e.message);
       }
     }
+
+    var selfData = null;
     if (res.data.length > 0) {
       var doc = res.data[0];
       // 自动清理：如果文档超限（> 512KB），去重数组并写回；清理后仍超限返回 null
       doc = await trimDocumentIfTooLarge("progress_data", doc, 512 * 1024);
-      if (!doc) return { code: 0, data: null };
-      return {
-        code: 0,
-        data: {
+      if (doc) {
+        selfData = {
           globalData: doc.globalData || {},
           typeData: doc.typeData || {}
+        };
+      }
+    }
+
+    // V1.14：家庭组共享进度合并
+    // 拉取家庭组其他成员的 progress_data，按 G-5 合并策略合并
+    var familyId = await getUserFamilyId(openid);
+    if (familyId) {
+      try {
+        // 查询家庭组中所有 family_id 匹配的进度文档（排除本人）
+        var famQuery = auth.buildFamilyOrOwnerQuery("progress_data", openid, familyId, _);
+        var famRes = await db.collection("progress_data").where(famQuery).get();
+        var familyDataList = [];
+        for (var i = 0; i < famRes.data.length; i++) {
+          var famDoc = famRes.data[i];
+          // 排除本人文档（已在 selfData 中）
+          if (famDoc._openid === openid) continue;
+          familyDataList.push({
+            globalData: famDoc.globalData || {},
+            typeData: famDoc.typeData || {}
+          });
         }
-      };
+        if (familyDataList.length > 0) {
+          selfData = mergeFamilyProgress(selfData || { globalData: {}, typeData: {} }, familyDataList);
+          selfData.family_shared = true;
+        }
+      } catch (famErr) {
+        console.log('[pullProgress] 家庭组合并异常:', famErr.message);
+      }
+    }
+
+    if (selfData) {
+      return { code: 0, data: selfData };
     }
     return { code: 0, data: null };
   } catch (e) {
@@ -194,6 +345,9 @@ async function pushProgress(openid, data) {
     await ensureCollection("progress_data");
     var incomingGlobal = data.globalData || {};
     var incomingTypeData = data.typeData || {};
+
+    // V1.14：拉取 family_id（若有家庭组则写入 family_id 实现共享）
+    var familyId = await getUserFamilyId(openid);
 
     var existing = await db.collection("progress_data").where({ _openid: openid }).limit(1).get();
     if (existing.data.length > 0) {
@@ -214,7 +368,7 @@ async function pushProgress(openid, data) {
           }
         }
         await db.collection("progress_data").doc(existingDoc._id).update({
-          data: { globalData: scalarOnly, updated_at: db.serverDate() }
+          data: { globalData: scalarOnly, family_id: familyId || "", updated_at: db.serverDate() }
         });
         return { code: 0, msg: "进度数据同步成功（已裁剪大字段）" };
       }
@@ -222,6 +376,8 @@ async function pushProgress(openid, data) {
         data: {
           globalData: mergedGlobal,
           typeData: mergedTypeData,
+          // V1.14：同步更新 family_id（用户可能刚加入/退出家庭组）
+          family_id: familyId || "",
           updated_at: db.serverDate()
         }
       });
@@ -230,6 +386,8 @@ async function pushProgress(openid, data) {
       await db.collection("progress_data").add({
         data: {
           _openid: openid,
+          // V1.14：家庭共享字段
+          family_id: familyId || "",
           globalData: incomingGlobal,
           typeData: incomingTypeData,
           created_at: db.serverDate(),
@@ -335,7 +493,18 @@ async function pullBudget(openid) {
   if (!openid) return { code: -1, msg: "无 openid" };
   try {
     await ensureCollection("budget_data");
-    // 方案R：迁移只在 pullProgress 触发（migrateAllFromUserData），pullBudget 不触发，避免并发迁移
+    // V1.14：家庭组共享 - 优先查 family_id 匹配的预算（户主的），fallback 本人
+    var familyId = await getUserFamilyId(openid);
+    if (familyId) {
+      var famRes = await db.collection("budget_data").where({ family_id: familyId }).orderBy("updated_at", "desc").limit(1).get();
+      if (famRes.data.length > 0) {
+        var famDoc = famRes.data[0];
+        famDoc = await trimDocumentIfTooLarge("budget_data", famDoc, 512 * 1024);
+        if (!famDoc) return { code: 0, data: null };
+        return { code: 0, data: { typeData: famDoc.typeData || {}, family_shared: true } };
+      }
+    }
+    // fallback：本人预算
     var res = await db.collection("budget_data").where({ _openid: openid }).limit(1).get();
     if (res.data.length > 0) {
       var doc = res.data[0];
@@ -357,6 +526,9 @@ async function pushBudget(openid, data) {
     await ensureCollection("budget_data");
     var incomingTypeData = data.typeData || {};
 
+    // V1.14：拉取 family_id（若有家庭组则写入 family_id 实现共享）
+    var familyId = await getUserFamilyId(openid);
+
     var existing = await db.collection("budget_data").where({ _openid: openid }).limit(1).get();
     if (existing.data.length > 0) {
       var existingDoc = existing.data[0];
@@ -370,12 +542,19 @@ async function pushBudget(openid, data) {
         return { code: 0, msg: "预算数据已跳过（超限保护）" };
       }
       await db.collection("budget_data").doc(existingDoc._id).update({
-        data: { typeData: mergedTypeData, updated_at: db.serverDate() }
+        data: {
+          typeData: mergedTypeData,
+          // V1.14：同步更新 family_id
+          family_id: familyId || "",
+          updated_at: db.serverDate()
+        }
       });
     } else {
       await db.collection("budget_data").add({
         data: {
           _openid: openid,
+          // V1.14：家庭共享字段
+          family_id: familyId || "",
           typeData: incomingTypeData,
           created_at: db.serverDate(),
           updated_at: db.serverDate()

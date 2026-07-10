@@ -22,7 +22,9 @@ Page({
       postCount: 0,
       replyCount: 0,
       usefulCount: 0
-    }
+    },
+    // V1.14：家庭共享状态
+    familyCount: 0
   },
 
   onLoad: function () {
@@ -37,6 +39,8 @@ Page({
     this.loadLocalProfile();
     this.loadCloudProfile();
     this.loadTucaoStats();
+    // V1.14：加载家庭共享状态
+    this.loadFamilyStatus();
   },
 
   onUnload: function() {
@@ -427,6 +431,36 @@ Page({
 
   onBudgetSet: function () {
     wx.navigateTo({ url: "/pages/budget/index" });
+  },
+
+  // V1.14：家庭共享入口
+  onFamilyShare: function () {
+    wx.navigateTo({ url: "/pages/family/index" });
+  },
+
+  // V1.14：加载家庭共享状态（仅用于显示成员数）
+  loadFamilyStatus: function () {
+    var self = this;
+    var app = getApp();
+    if (!app.globalData.openid || app.globalData.openid === "local_dev_user") {
+      self.setData({ familyCount: 0 });
+      return;
+    }
+    if (!app.globalData.family_id) {
+      self.setData({ familyCount: 0 });
+      return;
+    }
+    // 已加入家庭组，拉取成员数
+    app.callCloudFunction("user", { type: "getFamilyInfo" }).then(function (res) {
+      if (self._isUnloaded) return;
+      if (res.code === 0 && res.data) {
+        self.setData({ familyCount: (res.data.members || []).length });
+      } else {
+        self.setData({ familyCount: 0 });
+      }
+    }).catch(function () {
+      if (!self._isUnloaded) self.setData({ familyCount: 0 });
+    });
   },
 
   onComingSoon: function () {

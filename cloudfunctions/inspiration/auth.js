@@ -1,0 +1,40 @@
+/**
+ * 字段映射层 + 家庭共享工具（V1.14 家庭共享）
+ * 云函数侧副本：供 inspiration 云函数 require
+ */
+
+var OPENID_FIELD_MAP = {
+  users: '_openid', progress_data: '_openid', budget_data: '_openid', misc_data: '_openid',
+  inspirations: '_openid', workers: '_openid', feedback: '_openid', tucao_posts: '_openid',
+  tucao_replies: '_openid', tucao_useful: '_openid', user_data: '_openid', todos: '_openid',
+  families: '_openid',
+  bookkeeping: 'openid', budgets: 'openid', stage_progress: 'openid',
+  checklist_results: 'openid', checklist_custom: 'openid', latest_reports: 'openid',
+  check_results: 'openid', inspection_reports: 'openid'
+};
+
+function getOpenidField(collection) { return OPENID_FIELD_MAP[collection] || 'openid'; }
+
+function buildFamilyOrOwnerQuery(collection, openid, familyId, _) {
+  var field = getOpenidField(collection);
+  var ownerCond = {};
+  ownerCond[field] = openid;
+  if (!familyId) return ownerCond;
+  var familyCond = { family_id: familyId };
+  if (_ && _.or) { return _.or(ownerCond, familyCond); }
+  return ownerCond;
+}
+
+function checkPermission(doc, openid, familyId) {
+  if (!doc) return { allowed: false, reason: 'not_exist' };
+  if (familyId && doc.family_id === familyId) { return { allowed: true, reason: 'family' }; }
+  var docOpenid = doc._openid || doc.openid;
+  if (docOpenid === openid) { return { allowed: true, reason: 'owner' }; }
+  return { allowed: false, reason: 'no_permission' };
+}
+
+module.exports = {
+  OPENID_FIELD_MAP: OPENID_FIELD_MAP,
+  getOpenidField: getOpenidField, buildFamilyOrOwnerQuery: buildFamilyOrOwnerQuery,
+  checkPermission: checkPermission
+};
