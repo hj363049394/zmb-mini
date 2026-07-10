@@ -7,8 +7,6 @@ Page({
     familyInfo: null,        // { family_id, name, invite_code, owner_openid, members, current_role }
     isOwner: false,
     currentOpenid: "",
-    showCreatePanel: false,
-    createName: "",
     // 分享邀请路径参数（从分享卡片进入）
     inviteCode: "",
     // V1.14 历史数据合并
@@ -213,25 +211,28 @@ Page({
     });
   },
 
-  // 显示创建家庭组面板
+  // 显示创建家庭组弹窗（用原生 showModal editable，规避 view+input 层级冲突）
   onShowCreate: function () {
-    this.setData({ showCreatePanel: true, createName: "" });
-  },
-
-  onHideCreate: function () {
-    this.setData({ showCreatePanel: false });
-  },
-
-  onNameInput: function (e) {
-    this.setData({ createName: e.detail.value });
-  },
-
-  // 创建家庭组
-  onCreateFamily: function () {
     var self = this;
-    var name = (this.data.createName || "").trim();
-    if (!name) name = "我的家庭";
+    wx.showModal({
+      title: "创建家庭组",
+      content: "",
+      editable: true,
+      placeholderText: "如：我家、王先生家",
+      confirmText: "创建",
+      cancelText: "取消",
+      success: function (res) {
+        if (!res.confirm) return;
+        var name = (res.content || "").trim();
+        if (!name) name = "我的家庭";
+        self.doCreateFamily(name);
+      }
+    });
+  },
 
+  // 执行创建家庭组
+  doCreateFamily: function (name) {
+    var self = this;
     wx.showLoading({ title: "创建中...", mask: true });
     getApp().callCloudFunction("user", {
       type: "createFamily",
@@ -242,7 +243,6 @@ Page({
         // 更新 globalData
         getApp().updateFamilyState(res.data.family_id, res.data.role);
         wx.showToast({ title: "创建成功", icon: "success" });
-        self.setData({ showCreatePanel: false });
         self.loadFamilyInfo();
         // V1.14：创建成功后引导合并历史数据
         setTimeout(function () {
