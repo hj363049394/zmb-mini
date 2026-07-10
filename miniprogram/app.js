@@ -228,7 +228,12 @@ App({
             wx.setStorageSync("family_role", newRole);
           } catch (e) {}
           // family_id 变化后重新拉取云端数据（共享范围变了）
-          self.pullCloudData();
+          // V1.14 修复：family_id 变为空（退出/被移除/解散）时跳过 prePush
+          if (!newFamilyId) {
+            self.pullCloudData(true);
+          } else {
+            self.pullCloudData();
+          }
           return true;
         }
       }
@@ -249,7 +254,13 @@ App({
       wx.setStorageSync("family_role", this.globalData.family_role);
     } catch (e) {}
     // family_id 变化后重新拉取云端数据（共享范围变了）
-    this.pullCloudData();
+    // V1.14 修复：退出/解散家庭组（familyId 为空）时跳过 prePush
+    // 避免把合并后的本地数据推送到云端覆盖本人原始数据
+    if (familyId) {
+      this.pullCloudData();
+    } else {
+      this.pullCloudData(true);
+    }
   },
 
   // ========== 登录回调订阅机制（支持多页面订阅） ==========
@@ -287,7 +298,8 @@ App({
   // ========== 全量数据同步 ==========
 
   // 方案R：分别调用三个子 action（pullProgress/pullBudget/pullMisc），每个返回 < 1MB，彻底消除超限
-  pullCloudData: function () {
+  // V1.14 修复：增加 skipPrePush 参数，退出家庭组时跳过 prePush，避免合并数据覆盖云端原始数据
+  pullCloudData: function (skipPrePush) {
     var self = this;
     var openid = self.globalData.openid;
     if (!openid || openid === "local_dev_user") return Promise.resolve();
@@ -295,8 +307,9 @@ App({
     var localHasData = !!wx.getStorageSync("decoration_type");
 
     // 关键修复：pull 前先推送本地数据，确保本地最新数据已上行
+    // V1.14 修复：skipPrePush=true 时跳过（退出家庭组场景，避免合并数据覆盖云端原始数据）
     var prePushPromise = Promise.resolve();
-    if (localHasData) {
+    if (localHasData && !skipPrePush) {
       prePushPromise = self.pushAllToCloud().catch(function(err) {
         console.log('[pullCloudData] 预推送失败，继续 pull', err);
         return null;
@@ -555,8 +568,21 @@ App({
         wx.setStorageSync(type + "_completedSubs", mergeArrayById(localCompleted, td.completedSubs));
       }
       if (td.subStageStatus) {
+        // V1.14 修复：subStageStatus 改为本地优先合并
+        // 原逻辑用 deepMergeObj（source/云端优先），会在 pushAllToCloud 的 pull-merge-push 流程中
+        // 用云端旧数据覆盖本地刚修改的状态（标记完成/取消开始/回退失效）
+        // 新逻辑：本地已有的 key 值保留，只补充本地没有的 key（来自其他端的修改）
         var localStatus = wx.getStorageSync(type + "_subStageStatus") || {};
-        wx.setStorageSync(type + "_subStageStatus", deepMergeObj(localStatus, td.subStageStatus));
+        var mergedStatus = {};
+        for (var sk in localStatus) {
+          if (localStatus.hasOwnProperty(sk)) mergedStatus[sk] = localStatus[sk];
+        }
+        for (var sk2 in td.subStageStatus) {
+          if (td.subStageStatus.hasOwnProperty(sk2) && mergedStatus[sk2] === undefined) {
+            mergedStatus[sk2] = td.subStageStatus[sk2];
+          }
+        }
+        wx.setStorageSync(type + "_subStageStatus", mergedStatus);
       }
       if (td.customSubs) {
         var localCustomSubs = wx.getStorageSync(type + "_custom_subs") || [];
@@ -654,8 +680,21 @@ App({
 
       // 对象类字段：递归合并（双方子键都保留）
       if (td.subStageStatus) {
+        // V1.14 修复：subStageStatus 改为本地优先合并
+        // 原逻辑用 deepMergeObj（source/云端优先），会在 pushAllToCloud 的 pull-merge-push 流程中
+        // 用云端旧数据覆盖本地刚修改的状态（标记完成/取消开始/回退失效）
+        // 新逻辑：本地已有的 key 值保留，只补充本地没有的 key（来自其他端的修改）
         var localStatus = wx.getStorageSync(type + "_subStageStatus") || {};
-        wx.setStorageSync(type + "_subStageStatus", deepMergeObj(localStatus, td.subStageStatus));
+        var mergedStatus = {};
+        for (var sk in localStatus) {
+          if (localStatus.hasOwnProperty(sk)) mergedStatus[sk] = localStatus[sk];
+        }
+        for (var sk2 in td.subStageStatus) {
+          if (td.subStageStatus.hasOwnProperty(sk2) && mergedStatus[sk2] === undefined) {
+            mergedStatus[sk2] = td.subStageStatus[sk2];
+          }
+        }
+        wx.setStorageSync(type + "_subStageStatus", mergedStatus);
       }
       // checkResults/checklistResults/checklistCustom 已拆分到 checklist 云函数独立集合，不通过 user_data 合并
       // if (td.checkResults) { ... }
