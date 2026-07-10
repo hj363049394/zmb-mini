@@ -715,7 +715,8 @@ Page({
         }
       }
       // V1.14 G-3：家庭共享记账归属人显示（非本人记录才显示）
-      r.showOwner = !r.is_self && !!r.owner_name && r._openid !== currentOpenid;
+      // V1.14 修复：bookkeeping 集合用 openid（无下划线），需兼容两种字段
+      r.showOwner = !r.is_self && !!r.owner_name && (r._openid || r.openid) !== currentOpenid;
     });
     return records;
   },

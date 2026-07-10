@@ -323,11 +323,14 @@ async function joinFamily(openid, event) {
       data: {
         members: _.push(newMember),
         activities: _.push({
-          type: "join",
-          openid: openid,
-          nickName: user.nickName || "",
-          detail: "加入了家庭组",
-          timestamp: nowMs
+          each: [{
+            type: "join",
+            openid: openid,
+            nickName: user.nickName || "",
+            detail: "加入了家庭组",
+            timestamp: nowMs
+          }],
+          slice: -100
         }),
         updated_at: db.serverDate()
       }
@@ -389,11 +392,14 @@ async function leaveFamily(openid) {
       data: {
         members: newMembers,
         activities: _.push({
-          type: "leave",
-          openid: openid,
-          nickName: user.nickName || "",
-          detail: "退出了家庭组",
-          timestamp: Date.now()
+          each: [{
+            type: "leave",
+            openid: openid,
+            nickName: user.nickName || "",
+            detail: "退出了家庭组",
+            timestamp: Date.now()
+          }],
+          slice: -100
         }),
         updated_at: db.serverDate()
       }
@@ -533,11 +539,14 @@ async function removeMember(openid, event) {
       data: {
         members: newMembers,
         activities: _.push({
-          type: "remove",
-          openid: targetOpenid,
-          nickName: (targetMember && targetMember.nickName) || "",
-          detail: "被移出家庭组",
-          timestamp: Date.now()
+          each: [{
+            type: "remove",
+            openid: targetOpenid,
+            nickName: (targetMember && targetMember.nickName) || "",
+            detail: "被移出家庭组",
+            timestamp: Date.now()
+          }],
+          slice: -100
         }),
         updated_at: db.serverDate()
       }
@@ -614,9 +623,9 @@ async function clearUserFamilyFields(openid) {
 
 // G-2 数据归属处理：本人创建的数据 family_id 清空，回归个人
 // 遍历所有需要 family_id 的集合，把本人 openid 创建且 family_id 匹配的文档 family_id 清空
+// V1.14 修复：分页循环清理，解决 get() 默认 20 条限制导致清理不完整
 async function clearFamilyIdOnOwnedData(openid, familyId) {
   if (!openid || !familyId) return;
-  // 需要清空 family_id 的集合列表（按字段映射层定义）
   var collections = [
     "bookkeeping",     // openid（无下划线）
     "budgets",         // openid
@@ -635,20 +644,31 @@ async function clearFamilyIdOnOwnedData(openid, familyId) {
       var query = {};
       query[field] = openid;
       query.family_id = familyId;
-      // 查询本人创建且属于此家庭组的文档
-      var owned = await db.collection(coll).where(query).get();
-      if (owned.data && owned.data.length > 0) {
+      // V1.14 修复：分页循环清理，避免 get() 默认 20 条限制
+      var batchSize = 100;
+      var skip = 0;
+      var totalCleaned = 0;
+      while (true) {
+        var owned = await db.collection(coll).where(query).skip(skip).limit(batchSize).get();
+        if (!owned.data || owned.data.length === 0) break;
         // 批量清空 family_id
         for (var j = 0; j < owned.data.length; j++) {
           try {
             await db.collection(coll).doc(owned.data[j]._id).update({
               data: { family_id: "" }
             });
+            totalCleaned++;
           } catch (e) {
             // 单条失败忽略
           }
         }
-        console.log("[clearFamilyIdOnOwnedData]", coll, "清理", owned.data.length, "条");
+        if (owned.data.length < batchSize) break;
+        skip += batchSize;
+        // 安全上限：最多清理 1000 条，防止超时
+        if (skip >= 1000) break;
+      }
+      if (totalCleaned > 0) {
+        console.log("[clearFamilyIdOnOwnedData]", coll, "清理", totalCleaned, "条");
       }
     } catch (e) {
       // 集合不存在或查询失败忽略
@@ -773,34 +793,38 @@ async function mergeHistoryToFamily(openid, event) {
     var totalMerged = 0;
 
     // 1. 批量回填 family_id（bookkeeping/inspirations/workers/todos）
+    // V1.14 修复：分页拉取，避免 limit(500) 导致超 500 条数据遗漏
     var backfillCollections = ["bookkeeping", "inspirations", "workers", "todos"];
     for (var i = 0; i < backfillCollections.length; i++) {
       var coll = backfillCollections[i];
       try {
         var field = auth.getOpenidField(coll);
-        // 查本人创建 且 family_id 不匹配当前家庭组的文档
-        // 用 OR 查询：family_id 为空 OR family_id 不等于当前
         var ownerQuery = {};
         ownerQuery[field] = openid;
-        var allRes = await db.collection(coll).where(ownerQuery).limit(500).get();
-        var toUpdate = [];
-        if (allRes.data) {
-          for (var j = 0; j < allRes.data.length; j++) {
-            if (allRes.data[j].family_id !== familyId) {
-              toUpdate.push(allRes.data[j]);
+        var updatedCount = 0;
+        var batchSize = 100;
+        var skip = 0;
+        // 分页拉取本人创建的所有文档
+        while (true) {
+          var batchRes = await db.collection(coll).where(ownerQuery).skip(skip).limit(batchSize).get();
+          if (!batchRes.data || batchRes.data.length === 0) break;
+          for (var j = 0; j < batchRes.data.length; j++) {
+            // 只处理 family_id 不匹配当前家庭组的文档（幂等）
+            if (batchRes.data[j].family_id !== familyId) {
+              try {
+                await db.collection(coll).doc(batchRes.data[j]._id).update({
+                  data: { family_id: familyId }
+                });
+                updatedCount++;
+              } catch (e) {
+                // 单条失败忽略
+              }
             }
           }
-        }
-        var updatedCount = 0;
-        for (var k = 0; k < toUpdate.length; k++) {
-          try {
-            await db.collection(coll).doc(toUpdate[k]._id).update({
-              data: { family_id: familyId }
-            });
-            updatedCount++;
-          } catch (e) {
-            // 单条失败忽略
-          }
+          if (batchRes.data.length < batchSize) break;
+          skip += batchSize;
+          // 安全上限：最多处理 1000 条，防止云函数超时
+          if (skip >= 1000) break;
         }
         mergeStats[coll] = updatedCount;
         totalMerged += updatedCount;
@@ -877,12 +901,15 @@ async function mergeHistoryToFamily(openid, event) {
       await db.collection("families").doc(familyId).update({
         data: {
           activities: _.push({
-            type: "merge",
-            openid: openid,
-            nickName: user.nickName || "",
-            detail: detail,
-            stats: mergeStats,
-            timestamp: Date.now()
+            each: [{
+              type: "merge",
+              openid: openid,
+              nickName: user.nickName || "",
+              detail: detail,
+              stats: mergeStats,
+              timestamp: Date.now()
+            }],
+            slice: -100
           }),
           updated_at: db.serverDate()
         }

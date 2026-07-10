@@ -46,6 +46,28 @@ async function getFamilyMemberInfo(familyId) {
   return memberMap;
 }
 
+// V1.14 修复：分批拉取全部记录（云函数 get() 默认只返回 100 条）
+// 解决 listAllRecords/getSummary 超 100 条静默丢失问题
+async function fetchAllRecords(query) {
+  var allData = [];
+  var batchSize = 100;
+  var skip = 0;
+  while (true) {
+    var batch = await db.collection("bookkeeping")
+      .where(query)
+      .skip(skip)
+      .limit(batchSize)
+      .get();
+    if (!batch.data || batch.data.length === 0) break;
+    allData = allData.concat(batch.data);
+    if (batch.data.length < batchSize) break;
+    skip += batchSize;
+    // 安全上限：最多拉 1000 条，防止无限循环
+    if (skip >= 1000) break;
+  }
+  return allData;
+}
+
 // 认领孤儿记录：客户端本地已知 _id 列表中的记录若无 openid 则认领为本人
 async function claimOrphans(openid, localIds) {
   if (!openid || !localIds || !Array.isArray(localIds) || localIds.length === 0) return;
@@ -200,8 +222,8 @@ async function listAllRecords(openid, event) {
       query = { openid: openid };
     }
 
-    const res = await db.collection("bookkeeping").where(query).orderBy("created_at", "desc").get();
-    var mergedList = migrated.concat(res.data);
+    const res = await fetchAllRecords(query);
+    var mergedList = migrated.concat(res);
 
     // V1.14 G-3：填充归属人信息
     if (familyId) {
@@ -212,6 +234,10 @@ async function listAllRecords(openid, event) {
           mergedList[i].owner_name = memberMap[ownerOpenid].nickName;
           mergedList[i].owner_avatar = memberMap[ownerOpenid].avatarUrl;
           mergedList[i].is_self = (ownerOpenid === openid);
+        } else {
+          // V1.14 修复：非当前成员记录补 fallback，避免前端 undefined
+          mergedList[i].is_self = (ownerOpenid === openid);
+          if (!mergedList[i].owner_name) mergedList[i].owner_name = "";
         }
       }
     }
@@ -346,10 +372,11 @@ async function getSummary(openid) {
     const now = new Date();
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-    const allRes = await db.collection("bookkeeping").where(query).get();
+    // V1.14 修复：用 fetchAllRecords 分批拉取，避免超 100 条静默丢失
+    const allData = await fetchAllRecords(query);
     let today = 0, month = 0, total = 0;
     const by_trade = {};
-    for (const record of allRes.data) {
+    for (const record of allData) {
       const amt = record.amount || 0;
       total += amt;
       const recordDate = new Date(record.created_at);

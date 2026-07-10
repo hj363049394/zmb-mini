@@ -118,11 +118,19 @@ App({
     // 前台时检查并重试待同步数据（修复 pushAllToCloud 静默失败丢数据问题）
     if (this.globalData.openid && this.globalData.openid !== "local_dev_user") {
       this.retryPendingSync();
-      // 方案1：回前台时主动拉取云端最新数据，让多端变更尽快同步到本地
-      // 避免用户基于旧数据操作导致多端冲突丢数据
-      this.pullCloudData();
-      // V1.14 G-6：刷新 family_id 一致性（用户可能在其他端加入/退出家庭组）
-      this.refreshFamilyId();
+      // V1.14 G-6：先刷新 family_id 一致性（用户可能在其他端加入/退出家庭组）
+      // 修复竞态：refreshFamilyId 完成后再决定是否 pullCloudData
+      // refreshFamilyId resolve(true)=family_id 变化已内部触发 pullCloudData
+      //              resolve(false)=未变化，这里作为兜底拉取一次最新数据
+      var self = this;
+      this.refreshFamilyId().then(function (changed) {
+        if (!changed) {
+          self.pullCloudData();
+        }
+      }).catch(function () {
+        // refreshFamilyId 失败时仍兜底拉取
+        self.pullCloudData();
+      });
     }
   },
 
@@ -195,14 +203,15 @@ App({
 
   // V1.14 G-6：刷新 family_id 一致性（用户可能在其他端加入/退出家庭组）
   // 通过 getProfile 拉取最新的 family_id/family_role，发现变化时更新本地 + 触发数据重拉
+  // 返回 Promise，resolve(true) 表示 family_id 发生变化（已触发 pullCloudData），resolve(false) 表示未变化
   refreshFamilyId: function () {
     var self = this;
-    if (!this.globalData.openid || this.globalData.openid === "local_dev_user") return;
-    if (this.globalData.cloudAvailable === false) return;
-    if (this._refreshingFamilyId) return; // 防重入
+    if (!this.globalData.openid || this.globalData.openid === "local_dev_user") return Promise.resolve(false);
+    if (this.globalData.cloudAvailable === false) return Promise.resolve(false);
+    if (this._refreshingFamilyId) return Promise.resolve(false); // 防重入
     this._refreshingFamilyId = true;
 
-    this.callCloudFunction("user", { type: "getProfile", openid: this.globalData.openid }).then(function (res) {
+    return this.callCloudFunction("user", { type: "getProfile", openid: this.globalData.openid }).then(function (res) {
       self._refreshingFamilyId = false;
       if (res.code === 0 && res.data) {
         var newFamilyId = res.data.family_id || "";
@@ -220,10 +229,13 @@ App({
           } catch (e) {}
           // family_id 变化后重新拉取云端数据（共享范围变了）
           self.pullCloudData();
+          return true;
         }
       }
+      return false;
     }).catch(function () {
       self._refreshingFamilyId = false;
+      return false;
     });
   },
 

@@ -16,13 +16,34 @@ async function ensureCollection(name) {
 
 // 查询当前用户的 family_id（从 users 集合）
 async function getUserFamilyId(openid) {
+  if (!openid) return "";
   try {
-    var res = await db.collection("users").where({ _openid: openid }).get();
+    var res = await db.collection("users").where({ _openid: openid }).limit(1).get();
     if (res.data.length > 0) {
       return res.data[0].family_id || "";
     }
   } catch (e) {}
   return "";
+}
+
+// V1.14 修复：分批拉取全部记账记录（云函数 get() 默认只返回 100 条）
+async function fetchAllBookkeeping(query) {
+  var allData = [];
+  var batchSize = 100;
+  var skip = 0;
+  while (true) {
+    var batch = await db.collection("bookkeeping")
+      .where(query)
+      .skip(skip)
+      .limit(batchSize)
+      .get();
+    if (!batch.data || batch.data.length === 0) break;
+    allData = allData.concat(batch.data);
+    if (batch.data.length < batchSize) break;
+    skip += batchSize;
+    if (skip >= 1000) break;
+  }
+  return allData;
 }
 
 exports.main = async (event, context) => {
@@ -172,8 +193,8 @@ async function getComparison(openid) {
       } else {
         bkQuery = { openid: openid };
       }
-      const bookkeepingRes = await db.collection("bookkeeping").where(bkQuery).get();
-      bookkeepingData = bookkeepingRes.data;
+      const bookkeepingRes = await fetchAllBookkeeping(bkQuery);
+      bookkeepingData = bookkeepingRes;
     } catch (e) {
       if (e.errCode !== -502005) throw e;
     }

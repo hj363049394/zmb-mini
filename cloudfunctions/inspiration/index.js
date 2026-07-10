@@ -1,4 +1,5 @@
 var cloud = require('wx-server-sdk');
+var auth = require('./auth.js');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 var db = cloud.database();
 var _ = db.command;
@@ -12,6 +13,18 @@ async function ensureCollection(name) {
       try { await db.createCollection(name); } catch (c) {}
     }
   }
+}
+
+// V1.14：查询当前用户的 family_id（从 users 集合）
+async function getUserFamilyId(openid) {
+  if (!openid) return "";
+  try {
+    var res = await db.collection('users').where({ _openid: openid }).limit(1).get();
+    if (res.data.length > 0) {
+      return res.data[0].family_id || "";
+    }
+  } catch (e) {}
+  return "";
 }
 
 // 获取真实 openid：优先 event 传入，缺失时从云函数上下文取（防伪造）
@@ -196,9 +209,16 @@ async function listInspirations(event) {
       }
     }
 
-    // 2. 查当前用户的全部记录（仅返回 _openid 匹配的，不自动认领孤儿）
+    // 2. 查当前用户的全部记录（V1.14：家庭组共享，OR 查询本人 + 家庭组成员）
+    var familyId = await getUserFamilyId(openid);
+    var listQuery;
+    if (familyId) {
+      listQuery = auth.buildFamilyOrOwnerQuery('inspirations', openid, familyId, _);
+    } else {
+      listQuery = { _openid: openid };
+    }
     var res = await db.collection('inspirations')
-      .where({ _openid: openid })
+      .where(listQuery)
       .orderBy('createTime', 'desc')
       .get();
     var cloudList = res.data;

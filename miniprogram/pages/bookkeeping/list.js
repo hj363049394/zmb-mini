@@ -161,9 +161,9 @@ Page({
       }).then(function (res) {
         if (res && res.code === 0 && res.record_id) {
           // 回填 _id 到本地记录，保证后续编辑/删除能匹配云端
+          // V1.14 修复：wx.getStorageSync 返回的已是对象/数组，不需要 JSON.parse
           var curSaved = wx.getStorageSync(typePrefix + '_bookkeepingRecords');
-          var curList = [];
-          if (curSaved) { try { curList = JSON.parse(curSaved); } catch (e) { curList = []; } }
+          var curList = Array.isArray(curSaved) ? curSaved : [];
           for (var j = 0; j < curList.length; j++) {
             // 通过本地唯一标识匹配（无 _id 时用 amount+date+note 组合）
             if (!curList[j]._id && curList[j].amount === item.amount &&
@@ -172,7 +172,7 @@ Page({
               break;
             }
           }
-          wx.setStorageSync(typePrefix + '_bookkeepingRecords', JSON.stringify(curList));
+          wx.setStorageSync(typePrefix + '_bookkeepingRecords', curList);
         }
         uploadOne(idx + 1);
       }).catch(function (err) {
@@ -280,7 +280,8 @@ Page({
         }
       }
       // V1.14 G-3：家庭共享记账归属人显示（非本人记录才显示）
-      r.showOwner = !r.is_self && !!r.owner_name && r._openid !== currentOpenid;
+      // V1.14 修复：bookkeeping 集合用 openid（无下划线），需兼容两种字段
+      r.showOwner = !r.is_self && !!r.owner_name && (r._openid || r.openid) !== currentOpenid;
     });
     return records;
   }

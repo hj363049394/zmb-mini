@@ -132,28 +132,29 @@ function mergeFamilyProgress(selfData, familyDataList) {
         var customMap = {};
         var mergedCustom = [];
         for (var s1 = 0; s1 < selfCustom.length; s1++) {
-          var sid = selfCustom[s1]._id || selfCustom[s1].id || ('__idx_' + s1);
+          var sid = selfCustom[s1]._id || selfCustom[s1].id || ('__self_idx_' + s1);
           if (customMap[sid] === undefined) {
             mergedCustom.push(selfCustom[s1]);
             customMap[sid] = mergedCustom.length - 1;
           }
         }
         for (var s2 = 0; s2 < famCustom.length; s2++) {
-          var fid = famCustom[s2]._id || famCustom[s2].id;
-          if (fid && customMap[fid] !== undefined) {
+          // 无 id 项也用兜底 key 去重，避免重复堆积
+          var fid = famCustom[s2]._id || famCustom[s2].id || ('__fam_idx_' + i + '_' + s2);
+          if (customMap[fid] !== undefined) {
             // 已存在，深度合并
             mergedCustom[customMap[fid]] = deepMerge(mergedCustom[customMap[fid]], famCustom[s2]);
           } else {
             mergedCustom.push(famCustom[s2]);
-            if (fid) customMap[fid] = mergedCustom.length - 1;
+            customMap[fid] = mergedCustom.length - 1;
           }
         }
 
-        mergedTypeData[typeKey] = {
-          completedSubs: mergedCompleted,
-          subStageStatus: mergedStatus,
-          customSubs: mergedCustom
-        };
+        // V1.14 修复：非覆盖式合并，保留 typeData 原有其他字段（如 currentStageIndex 等）
+        mergedTypeData[typeKey] = mergedTypeData[typeKey] || {};
+        mergedTypeData[typeKey].completedSubs = mergedCompleted;
+        mergedTypeData[typeKey].subStageStatus = mergedStatus;
+        mergedTypeData[typeKey].customSubs = mergedCustom;
       }
     }
   }
@@ -290,6 +291,7 @@ async function pullProgress(openid) {
     }
 
     var selfData = null;
+    var selfDocBackup = null; // V1.14：备份本人文档，用于家庭合并超限时降级
     if (res.data.length > 0) {
       var doc = res.data[0];
       // 自动清理：如果文档超限（> 512KB），去重数组并写回；清理后仍超限返回 null
@@ -299,6 +301,7 @@ async function pullProgress(openid) {
           globalData: doc.globalData || {},
           typeData: doc.typeData || {}
         };
+        selfDocBackup = { globalData: doc.globalData || {}, typeData: doc.typeData || {} };
       }
     }
 
@@ -323,6 +326,20 @@ async function pullProgress(openid) {
         if (familyDataList.length > 0) {
           selfData = mergeFamilyProgress(selfData || { globalData: {}, typeData: {} }, familyDataList);
           selfData.family_shared = true;
+          // V1.14 修复：合并后检查响应体积，防止 1M 超限
+          var mergedSize = 0;
+          try {
+            mergedSize = Buffer.byteLength(JSON.stringify(selfData));
+          } catch (e) {
+            mergedSize = 0;
+          }
+          // 阈值 800KB（留余量给外层响应结构）
+          if (mergedSize > 800 * 1024) {
+            console.log('[pullProgress] 家庭合并后体积过大:', mergedSize, '字节，降级返回本人数据');
+            // 降级：只返回本人数据，不合并家庭组数据
+            selfData = selfDocBackup;
+            if (selfData) selfData.family_merge_skipped = true;
+          }
         }
       } catch (famErr) {
         console.log('[pullProgress] 家庭组合并异常:', famErr.message);
