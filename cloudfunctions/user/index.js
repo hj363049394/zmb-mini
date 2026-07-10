@@ -159,6 +159,42 @@ async function updateProfile(openid, event) {
       .collection("users")
       .where({ _openid: openid })
       .update({ data: updateData });
+
+    // V1.14 修复：同步更新 families.members 数组中本人的 nickName/avatarUrl
+    // 否则家庭页成员列表读 members 数组会一直显示"未设置昵称"
+    try {
+      const userRes = await db.collection("users").where({ _openid: openid }).limit(1).get();
+      if (userRes.data && userRes.data.length > 0 && userRes.data[0].family_id) {
+        const familyId = userRes.data[0].family_id;
+        const famRes = await db.collection("families").doc(familyId).get();
+        if (famRes.data && Array.isArray(famRes.data.members)) {
+          var members = famRes.data.members;
+          var changed = false;
+          for (var i = 0; i < members.length; i++) {
+            if (members[i].openid === openid) {
+              if (event.nickName !== undefined && members[i].nickName !== event.nickName) {
+                members[i].nickName = event.nickName;
+                changed = true;
+              }
+              if (event.avatarUrl !== undefined && members[i].avatarUrl !== event.avatarUrl) {
+                members[i].avatarUrl = event.avatarUrl;
+                changed = true;
+              }
+              break;
+            }
+          }
+          if (changed) {
+            await db.collection("families").doc(familyId).update({
+              data: { members: members, updated_at: db.serverDate() }
+            });
+          }
+        }
+      }
+    } catch (syncErr) {
+      // 家庭组同步失败不阻塞资料保存
+      console.log("[updateProfile] 同步家庭组成员信息失败", syncErr);
+    }
+
     return { code: 0, msg: "保存成功" };
   } catch (e) {
     if (e.errCode === -502005 || (e.message && e.message.indexOf("NOT_EXIST") > -1)) {

@@ -145,7 +145,6 @@
   border-bottom: 1rpx solid #f0f0f0;
 }
 .member-item:last-child { border-bottom: none; }
-.member-item.self-item:active { background: #fafafa; }
 .member-avatar {
   width: 72rpx;
   height: 72rpx;
@@ -155,7 +154,6 @@
 }
 .member-info { flex: 1; }
 .member-name { font-size: 28rpx; color: #333; margin-bottom: 4rpx; }
-.member-name .name-tip { color: #FFB400; font-size: 28rpx; }
 .self-tag {
   display: inline-block;
   background: #FFB400;
@@ -174,11 +172,6 @@
   color: #e64340;
   font-size: 24rpx;
   border-radius: 20rpx;
-}
-.member-arrow {
-  font-size: 32rpx;
-  color: #ccc;
-  margin-left: 8rpx;
 }
 
 /* V1.14 历史数据合并 */
