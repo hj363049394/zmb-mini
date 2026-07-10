@@ -65,20 +65,28 @@
     <view class="members-card">
       <view class="section-title">家庭成员 ({{familyInfo.members.length}}/6)</view>
       <view class="member-list">
-        <view class="member-item" wx:for="{{familyInfo.members}}" wx:key="openid">
+        <view class="member-item {{item.openid === currentOpenid ? 'self-item' : ''}}"
+              wx:for="{{familyInfo.members}}" wx:key="openid"
+              data-is-self="{{item.openid === currentOpenid}}"
+              bindtap="onMemberTap">
           <image class="member-avatar" src="{{item.avatarUrl || '/images/avatar.png'}}" mode="aspectFill"></image>
           <view class="member-info">
             <view class="member-name">
-              {{item.nickName || '未设置昵称'}}
+              <block wx:if="{{item.nickName}}">{{item.nickName}}</block>
+              <block wx:elif="{{item.openid === currentOpenid}}">
+                <text class="name-tip">点击设置昵称</text>
+              </block>
+              <block wx:else>家庭成员</block>
               <text wx:if="{{item.openid === currentOpenid}}" class="self-tag">我</text>
             </view>
             <view class="member-role">{{item.role === 'owner' ? '户主' : '成员'}}</view>
           </view>
           <view class="member-action"
                 wx:if="{{isOwner && item.openid !== currentOpenid}}"
+                catchtap="onRemoveMember"
                 data-openid="{{item.openid}}"
-                data-name="{{item.nickName}}"
-                bindtap="onRemoveMember">移除</view>
+                data-name="{{item.nickName || '该成员'}}">移除</view>
+          <text wx:if="{{item.openid === currentOpenid && !item.nickName}}" class="member-arrow">›</text>
         </view>
       </view>
     </view>

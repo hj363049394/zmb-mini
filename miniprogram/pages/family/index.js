@@ -328,6 +328,20 @@ Page({
     });
   },
 
+  // 点击成员条目
+  onMemberTap: function (e) {
+    var isSelf = e.currentTarget.dataset.isSelf;
+    if (isSelf) {
+      // 点击自己的条目跳转到我的页设置昵称/头像
+      wx.switchTab({
+        url: "/pages/mine/index",
+        fail: function () {
+          wx.navigateTo({ url: "/pages/mine/index" });
+        }
+      });
+    }
+  },
+
   // 移除成员
   onRemoveMember: function (e) {
     var self = this;
