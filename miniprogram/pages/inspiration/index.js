@@ -143,6 +143,8 @@ Page({
 
           for (var j = 0; j < localList.length; j++) {
             var localItem = localList[j];
+            // 退出家庭组后清理：跳过属于其他用户的记录（家庭组期间缓存的家人数据）
+            if (localItem._openid && localItem._openid !== openid) continue;
             if (!localItem._id) {
               // 本地新增未同步，直接追加
               mergedList.push(localItem);
@@ -187,6 +189,7 @@ Page({
 
   loadLocalInspirations: function() {
     var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+    var openid = getApp().globalData.openid;
     var saved = wx.getStorageSync(typePrefix + '_inspirations');
     var list = [];
     if (saved) {
@@ -195,6 +198,12 @@ Page({
       } catch (e) {
         list = [];
       }
+    }
+    // 过滤掉属于其他用户的记录（退出家庭组后本地缓存可能残留家人数据）
+    if (openid && openid !== 'local_dev_user') {
+      list = list.filter(function(item) {
+        return !item._openid || item._openid === openid;
+      });
     }
     this.setData({ inspirations: list });
     this.groupByStage();
