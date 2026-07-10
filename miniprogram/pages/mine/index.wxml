@@ -118,6 +118,7 @@
         <text class="menu-label">家庭共享</text>
         <text wx:if="{{familyCount > 0}}" class="menu-badge">{{familyCount}}人</text>
         <text wx:else class="menu-badge inactive">未开启</text>
+        <view wx:if="{{familyBadge}}" class="menu-badge-dot"></view>
         <text class="menu-arrow">›</text>
       </view>
       <view class="menu-item" bindtap="onFeedback">

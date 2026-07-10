@@ -10,7 +10,13 @@ Page({
     showCreatePanel: false,
     createName: "",
     // 分享邀请路径参数（从分享卡片进入）
-    inviteCode: ""
+    inviteCode: "",
+    // V1.14 历史数据合并
+    mergeLoading: false,
+    mergePreview: null,      // { stats, total_pending, budget_conflict }
+    merging: false,
+    // V1.14 家庭动态
+    activities: []
   },
 
   onLoad: function (options) {
@@ -25,6 +31,7 @@ Page({
         return;
       }
     }
+    this._pendingPromptMerge = !!(options && options.prompt_merge);
     this.loadFamilyInfo();
   },
 
@@ -32,6 +39,8 @@ Page({
     if (!this.data.inviteCode) {
       this.loadFamilyInfo();
     }
+    // V1.14：进入家庭组管理页，记录查看时间戳（用于消除 mine 页红点）
+    try { wx.setStorageSync("family_badge_ts", Date.now()); } catch (e) {}
   },
 
   // 拉取家庭组信息
@@ -56,12 +65,24 @@ Page({
             isOwner: info.current_role === auth.FAMILY_ROLE.OWNER,
             currentOpenid: info.current_openid
           });
+          // V1.14：加载合并预览 + 家庭动态
+          self.loadMergePreview();
+          self.loadActivities();
+          // V1.14：从 join 页跳转过来时，触发合并引导
+          if (self._pendingPromptMerge) {
+            self._pendingPromptMerge = false;
+            setTimeout(function () {
+              self.promptMergeAfterJoin();
+            }, 500);
+          }
         } else {
           self.setData({
             loading: false,
             hasFamily: false,
             familyInfo: null,
-            isOwner: false
+            isOwner: false,
+            mergePreview: null,
+            activities: []
           });
         }
       } else {
@@ -70,6 +91,124 @@ Page({
       }
     }).catch(function () {
       self.setData({ loading: false });
+      wx.showToast({ title: "网络异常", icon: "none" });
+    });
+  },
+
+  // V1.14：加载历史数据合并预览
+  loadMergePreview: function () {
+    var self = this;
+    self.setData({ mergeLoading: true });
+    getApp().callCloudFunction("user", { type: "getMergePreview" }).then(function (res) {
+      self.setData({ mergeLoading: false });
+      if (res.code === 0 && res.data) {
+        self.setData({ mergePreview: res.data });
+      }
+    }).catch(function () {
+      self.setData({ mergeLoading: false });
+    });
+  },
+
+  // V1.14：加载家庭动态
+  loadActivities: function () {
+    var self = this;
+    getApp().callCloudFunction("user", { type: "getFamilyActivities" }).then(function (res) {
+      if (res.code === 0 && res.data && res.data.activities) {
+        var activities = res.data.activities.map(function (a) {
+          a.timeText = self.formatActivityTime(a.timestamp);
+          return a;
+        });
+        self.setData({ activities: activities });
+      }
+    }).catch(function () {});
+  },
+
+  // V1.14：格式化动态时间
+  formatActivityTime: function (timestamp) {
+    if (!timestamp) return "";
+    var now = Date.now();
+    var diff = now - timestamp;
+    if (diff < 60000) return "刚刚";
+    if (diff < 3600000) return Math.floor(diff / 60000) + " 分钟前";
+    if (diff < 86400000) return Math.floor(diff / 3600000) + " 小时前";
+    if (diff < 604800000) return Math.floor(diff / 86400000) + " 天前";
+    var d = new Date(timestamp);
+    return (d.getMonth() + 1) + "月" + d.getDate() + "日";
+  },
+
+  // V1.14：执行历史数据合并
+  onMergeHistory: function () {
+    var self = this;
+    var preview = this.data.mergePreview;
+    if (!preview || preview.total_pending === 0) return;
+
+    var budgetConflict = preview.budget_conflict;
+    var budgetChoice = "";
+
+    // 有预算冲突时先让用户选择
+    var doMerge = function (choice) {
+      budgetChoice = choice;
+      wx.showModal({
+        title: "确认合并",
+        content: "合并后你的历史数据将与家庭成员共享，确定继续？",
+        success: function (res) {
+          if (!res.confirm) return;
+          self.executeMerge(budgetChoice);
+        }
+      });
+    };
+
+    if (budgetConflict) {
+      wx.showActionSheet({
+        itemList: [
+          "使用家庭组预算（¥" + budgetConflict.family_budget + "）",
+          "用我的预算覆盖（¥" + budgetConflict.my_total_budget + "）"
+        ],
+        success: function (res) {
+          doMerge(res.tapIndex === 0 ? "family" : "mine");
+        },
+        fail: function () {
+          // 用户取消
+        }
+      });
+    } else {
+      doMerge("");
+    }
+  },
+
+  // V1.14：实际执行合并
+  executeMerge: function (budgetChoice) {
+    var self = this;
+    if (this.data.merging) return;
+    this.setData({ merging: true });
+    wx.showLoading({ title: "合并中...", mask: true });
+    getApp().callCloudFunction("user", {
+      type: "mergeHistoryToFamily",
+      budget_choice: budgetChoice
+    }).then(function (res) {
+      wx.hideLoading();
+      self.setData({ merging: false });
+      if (res.code === 0) {
+        var stats = res.data.stats || {};
+        var parts = [];
+        if (stats.bookkeeping > 0) parts.push(stats.bookkeeping + " 条记账");
+        if (stats.inspirations > 0) parts.push(stats.inspirations + " 张灵感图");
+        if (stats.workers > 0) parts.push(stats.workers + " 个工人");
+        if (stats.todos > 0) parts.push(stats.todos + " 条待办");
+        if (stats.budgets > 0) parts.push("预算");
+        var msg = parts.length > 0 ? ("已合并 " + parts.join("、")) : "合并完成";
+        wx.showToast({ title: msg, icon: "none", duration: 2500 });
+        // 刷新预览 + 动态
+        self.loadMergePreview();
+        self.loadActivities();
+        // 重新拉取云端数据（共享范围扩大了）
+        getApp().pullCloudData();
+      } else {
+        wx.showModal({ title: "合并失败", content: res.msg || "请重试", showCancel: false });
+      }
+    }).catch(function () {
+      wx.hideLoading();
+      self.setData({ merging: false });
       wx.showToast({ title: "网络异常", icon: "none" });
     });
   },
@@ -105,12 +244,45 @@ Page({
         wx.showToast({ title: "创建成功", icon: "success" });
         self.setData({ showCreatePanel: false });
         self.loadFamilyInfo();
+        // V1.14：创建成功后引导合并历史数据
+        setTimeout(function () {
+          self.promptMergeAfterJoin();
+        }, 1500);
       } else {
         wx.showModal({ title: "创建失败", content: res.msg || "请重试", showCancel: false });
       }
     }).catch(function () {
       wx.hideLoading();
       wx.showToast({ title: "网络异常", icon: "none" });
+    });
+  },
+
+  // V1.14：创建/加入成功后弹窗引导合并
+  promptMergeAfterJoin: function () {
+    var self = this;
+    // 先加载预览，有数据才弹窗
+    self.setData({ mergeLoading: true });
+    getApp().callCloudFunction("user", { type: "getMergePreview" }).then(function (res) {
+      self.setData({ mergeLoading: false });
+      if (res.code === 0 && res.data) {
+        self.setData({ mergePreview: res.data });
+        if (res.data.total_pending > 0) {
+          // 有待合并数据，弹窗引导
+          wx.showModal({
+            title: "合并历史数据",
+            content: "你有 " + res.data.total_pending + " 条历史数据（记账/工人/灵感图等），是否合并到家庭组与成员共享？",
+            confirmText: "立即合并",
+            cancelText: "稍后再说",
+            success: function (modalRes) {
+              if (modalRes.confirm) {
+                self.onMergeHistory();
+              }
+            }
+          });
+        }
+      }
+    }).catch(function () {
+      self.setData({ mergeLoading: false });
     });
   },
 

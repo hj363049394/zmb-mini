@@ -93,10 +93,18 @@ Page({
         getApp().updateFamilyState(res.data.family_id, res.data.role);
         wx.showModal({
           title: "加入成功",
-          content: "已加入「" + res.data.name + "」家庭组",
-          showCancel: false,
-          success: function () {
-            wx.redirectTo({ url: "/pages/family/index" });
+          content: "已加入「" + res.data.name + "」家庭组。是否合并你的历史数据与成员共享？",
+          confirmText: "立即合并",
+          cancelText: "稍后再说",
+          success: function (modalRes) {
+            if (modalRes.confirm) {
+              // 跳转到家庭组管理页并触发合并引导
+              wx.redirectTo({
+                url: "/pages/family/index?prompt_merge=1"
+              });
+            } else {
+              wx.redirectTo({ url: "/pages/family/index" });
+            }
           }
         });
       } else {

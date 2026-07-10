@@ -24,7 +24,8 @@ Page({
       usefulCount: 0
     },
     // V1.14：家庭共享状态
-    familyCount: 0
+    familyCount: 0,
+    familyBadge: false
   },
 
   onLoad: function () {
@@ -435,31 +436,55 @@ Page({
 
   // V1.14：家庭共享入口
   onFamilyShare: function () {
+    // V1.14：进入家庭组管理页后清除红点
+    try { wx.removeStorageSync("family_badge_ts"); } catch (e) {}
+    this.setData({ familyBadge: false });
     wx.navigateTo({ url: "/pages/family/index" });
   },
 
-  // V1.14：加载家庭共享状态（仅用于显示成员数）
+  // V1.14：加载家庭共享状态（成员数 + 动态红点）
   loadFamilyStatus: function () {
     var self = this;
     var app = getApp();
     if (!app.globalData.openid || app.globalData.openid === "local_dev_user") {
-      self.setData({ familyCount: 0 });
+      self.setData({ familyCount: 0, familyBadge: false });
       return;
     }
     if (!app.globalData.family_id) {
-      self.setData({ familyCount: 0 });
+      self.setData({ familyCount: 0, familyBadge: false });
       return;
     }
-    // 已加入家庭组，拉取成员数
+    // 已加入家庭组，拉取成员数 + 动态红点
     app.callCloudFunction("user", { type: "getFamilyInfo" }).then(function (res) {
       if (self._isUnloaded) return;
       if (res.code === 0 && res.data) {
         self.setData({ familyCount: (res.data.members || []).length });
+        // V1.14：检查家庭动态红点
+        self.checkFamilyBadge();
       } else {
-        self.setData({ familyCount: 0 });
+        self.setData({ familyCount: 0, familyBadge: false });
       }
     }).catch(function () {
-      if (!self._isUnloaded) self.setData({ familyCount: 0 });
+      if (!self._isUnloaded) self.setData({ familyCount: 0, familyBadge: false });
+    });
+  },
+
+  // V1.14：检查家庭动态红点（有新动态时显示）
+  checkFamilyBadge: function () {
+    var self = this;
+    getApp().callCloudFunction("user", { type: "getFamilyActivities" }).then(function (res) {
+      if (self._isUnloaded) return;
+      if (res.code === 0 && res.data && res.data.activities && res.data.activities.length > 0) {
+        var latestTs = res.data.activities[0].timestamp || 0;
+        var viewedTs = 0;
+        try { viewedTs = wx.getStorageSync("family_badge_ts") || 0; } catch (e) {}
+        // 最新动态时间 > 上次查看时间 → 显示红点
+        self.setData({ familyBadge: latestTs > viewedTs });
+      } else {
+        self.setData({ familyBadge: false });
+      }
+    }).catch(function () {
+      if (!self._isUnloaded) self.setData({ familyBadge: false });
     });
   },
 

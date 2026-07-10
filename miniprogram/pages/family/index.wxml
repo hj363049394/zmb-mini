@@ -83,6 +83,65 @@
       </view>
     </view>
 
+    <!-- V1.14 历史数据合并 -->
+    <view class="merge-card">
+      <view class="section-title">📦 历史数据合并</view>
+      <block wx:if="{{mergeLoading}}">
+        <view class="merge-loading">统计中...</view>
+      </block>
+      <block wx:elif="{{mergePreview}}">
+        <block wx:if="{{mergePreview.total_pending > 0}}">
+          <view class="merge-stats">
+            <view class="merge-stat-item" wx:if="{{mergePreview.stats.bookkeeping.pending > 0}}">
+              <text class="merge-stat-num">{{mergePreview.stats.bookkeeping.pending}}</text>
+              <text class="merge-stat-label">记账</text>
+            </view>
+            <view class="merge-stat-item" wx:if="{{mergePreview.stats.budgets.pending > 0}}">
+              <text class="merge-stat-num">{{mergePreview.stats.budgets.pending}}</text>
+              <text class="merge-stat-label">预算</text>
+            </view>
+            <view class="merge-stat-item" wx:if="{{mergePreview.stats.workers.pending > 0}}">
+              <text class="merge-stat-num">{{mergePreview.stats.workers.pending}}</text>
+              <text class="merge-stat-label">工人</text>
+            </view>
+            <view class="merge-stat-item" wx:if="{{mergePreview.stats.inspirations.pending > 0}}">
+              <text class="merge-stat-num">{{mergePreview.stats.inspirations.pending}}</text>
+              <text class="merge-stat-label">灵感图</text>
+            </view>
+            <view class="merge-stat-item" wx:if="{{mergePreview.stats.todos.pending > 0}}">
+              <text class="merge-stat-num">{{mergePreview.stats.todos.pending}}</text>
+              <text class="merge-stat-label">待办</text>
+            </view>
+          </view>
+          <view class="merge-desc">合并后家庭成员可查看你的历史数据</view>
+          <view class="merge-btn" bindtap="onMergeHistory">合并到家庭组</view>
+        </block>
+        <block wx:else>
+          <view class="merge-done">
+            <text class="merge-done-icon">✅</text>
+            <text class="merge-done-text">历史数据已全部合并</text>
+          </view>
+        </block>
+      </block>
+    </view>
+
+    <!-- V1.14 家庭动态 -->
+    <view class="activities-card" wx:if="{{activities.length > 0}}">
+      <view class="section-title">📢 家庭动态</view>
+      <view class="activity-list">
+        <view class="activity-item" wx:for="{{activities}}" wx:key="index">
+          <view class="activity-dot {{item.type}}"></view>
+          <view class="activity-content">
+            <view class="activity-text">
+              <text class="activity-name">{{item.nickName || '成员'}}</text>
+              <text class="activity-detail">{{item.detail}}</text>
+            </view>
+            <view class="activity-time">{{item.timeText}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
     <!-- 操作区 -->
     <view class="actions-card">
       <view class="action-row leave" wx:if="{{!isOwner}}" bindtap="onLeaveFamily">

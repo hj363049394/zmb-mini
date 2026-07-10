@@ -53,6 +53,13 @@ exports.main = async (event, context) => {
       return await removeMember(openid, event);
     case "regenerateInviteCode":
       return await regenerateInviteCode(openid);
+    // V1.14 历史数据合并：3 个 action
+    case "getMergePreview":
+      return await getMergePreview(openid);
+    case "mergeHistoryToFamily":
+      return await mergeHistoryToFamily(openid, event);
+    case "getFamilyActivities":
+      return await getFamilyActivities(openid);
     default:
       return { code: -1, msg: "未知操作" };
   }
@@ -229,6 +236,13 @@ async function createFamily(openid, event) {
           role: auth.FAMILY_ROLE.OWNER,
           joined_at: nowMs
         }],
+        activities: [{
+          type: "create",
+          openid: openid,
+          nickName: user.nickName || "",
+          detail: "创建了家庭组",
+          timestamp: nowMs
+        }],
         created_at: now,
         updated_at: now
       }
@@ -304,10 +318,17 @@ async function joinFamily(openid, event) {
       joined_at: nowMs
     };
 
-    // 加入家庭组：families.members 添加 + users 写 family_id
+    // 加入家庭组：families.members 添加 + 写入家庭动态 + users 写 family_id
     await db.collection("families").doc(family._id).update({
       data: {
         members: _.push(newMember),
+        activities: _.push({
+          type: "join",
+          openid: openid,
+          nickName: user.nickName || "",
+          detail: "加入了家庭组",
+          timestamp: nowMs
+        }),
         updated_at: db.serverDate()
       }
     });
@@ -362,11 +383,18 @@ async function leaveFamily(openid) {
     // G-2 退出数据归属：本人创建的数据 family_id 清空，回归个人
     await clearFamilyIdOnOwnedData(openid, user.family_id);
 
-    // 从成员列表移除
+    // 从成员列表移除 + 写入家庭动态
     var newMembers = (family.members || []).filter(function(m) { return m.openid !== openid; });
     await db.collection("families").doc(user.family_id).update({
       data: {
         members: newMembers,
+        activities: _.push({
+          type: "leave",
+          openid: openid,
+          nickName: user.nickName || "",
+          detail: "退出了家庭组",
+          timestamp: Date.now()
+        }),
         updated_at: db.serverDate()
       }
     });
@@ -498,11 +526,19 @@ async function removeMember(openid, event) {
     // G-2 移除数据归属：被移除成员本人创建的数据 family_id 清空，回归个人
     await clearFamilyIdOnOwnedData(targetOpenid, user.family_id);
 
-    // 从成员列表移除
+    // 从成员列表移除 + 写入家庭动态
     var newMembers = (family.members || []).filter(function(m) { return m.openid !== targetOpenid; });
+    var targetMember = (family.members || []).find(function(m) { return m.openid === targetOpenid; });
     await db.collection("families").doc(user.family_id).update({
       data: {
         members: newMembers,
+        activities: _.push({
+          type: "remove",
+          openid: targetOpenid,
+          nickName: (targetMember && targetMember.nickName) || "",
+          detail: "被移出家庭组",
+          timestamp: Date.now()
+        }),
         updated_at: db.serverDate()
       }
     });
@@ -617,5 +653,288 @@ async function clearFamilyIdOnOwnedData(openid, familyId) {
     } catch (e) {
       // 集合不存在或查询失败忽略
     }
+  }
+}
+
+// ==================== V1.14 历史数据合并 ====================
+
+// 合并范围：需要回填 family_id 的集合（不含 progress_data，因为进度走读时合并）
+var MERGE_COLLECTIONS = [
+  "bookkeeping",   // openid
+  "budgets",       // openid
+  "inspirations",  // _openid
+  "workers",       // _openid
+  "todos"          // _openid
+];
+
+// 预览待合并数据统计（用户决定是否合并前展示）
+// 返回各集合待合并条数 + 预算冲突信息
+async function getMergePreview(openid) {
+  try {
+    const userRes = await db.collection("users").where({ _openid: openid }).get();
+    if (userRes.data.length === 0) {
+      return { code: -1, msg: "用户不存在" };
+    }
+    const user = userRes.data[0];
+    if (!user.family_id) {
+      return { code: -1, msg: "未加入家庭组，无法合并" };
+    }
+    var familyId = user.family_id;
+
+    var stats = {};
+    var totalPending = 0;
+    for (var i = 0; i < MERGE_COLLECTIONS.length; i++) {
+      var coll = MERGE_COLLECTIONS[i];
+      try {
+        var field = auth.getOpenidField(coll);
+        // 待合并 = 本人创建 且 family_id 为空（或不存在）
+        var ownerQuery = {};
+        ownerQuery[field] = openid;
+        var countRes = await db.collection(coll).where(ownerQuery).count();
+        var total = countRes.total || 0;
+        // 已合并 = 本人创建 且 family_id 匹配
+        var mergedQuery = {};
+        mergedQuery[field] = openid;
+        mergedQuery.family_id = familyId;
+        var mergedRes = await db.collection(coll).where(mergedQuery).count();
+        var merged = mergedRes.total || 0;
+        var pending = total - merged;
+        if (pending < 0) pending = 0;
+        stats[coll] = { total: total, merged: merged, pending: pending };
+        totalPending += pending;
+      } catch (e) {
+        stats[coll] = { total: 0, merged: 0, pending: 0 };
+      }
+    }
+
+    // 预算冲突检测：本人有预算 + 家庭组有其他成员的预算
+    var budgetConflict = null;
+    try {
+      var myBudgetQuery = {};
+      myBudgetQuery[auth.getOpenidField("budgets")] = openid;
+      var myBudgetRes = await db.collection("budgets").where(myBudgetQuery).limit(1).get();
+      if (myBudgetRes.data && myBudgetRes.data.length > 0) {
+        // 查家庭组其他成员的预算
+        var familyBudgetRes = await db.collection("budgets").where({ family_id: familyId }).limit(10).get();
+        var othersBudgets = [];
+        if (familyBudgetRes.data) {
+          for (var b = 0; b < familyBudgetRes.data.length; b++) {
+            var bOwner = familyBudgetRes.data[b]._openid || familyBudgetRes.data[b].openid;
+            if (bOwner !== openid) {
+              othersBudgets.push({
+                owner_openid: bOwner,
+                total_budget: familyBudgetRes.data[b].total_budget || 0
+              });
+            }
+          }
+        }
+        if (othersBudgets.length > 0) {
+          budgetConflict = {
+            my_total_budget: myBudgetRes.data[0].total_budget || 0,
+            family_budget: othersBudgets[0].total_budget || 0,
+            family_budget_owner: othersBudgets[0].owner_openid
+          };
+        }
+      }
+    } catch (e) {
+      // 预算冲突检测失败忽略
+    }
+
+    return {
+      code: 0,
+      data: {
+        stats: stats,
+        total_pending: totalPending,
+        budget_conflict: budgetConflict,
+        family_id: familyId
+      }
+    };
+  } catch (e) {
+    return { code: -1, msg: "获取合并预览失败", err: e.message || String(e) };
+  }
+}
+
+// 执行历史数据合并
+// event.budget_choice: "family"（用家庭组预算）| "mine"（用我的覆盖）| "" 无冲突时不传
+async function mergeHistoryToFamily(openid, event) {
+  try {
+    const userRes = await db.collection("users").where({ _openid: openid }).get();
+    if (userRes.data.length === 0) {
+      return { code: -1, msg: "用户不存在" };
+    }
+    const user = userRes.data[0];
+    if (!user.family_id) {
+      return { code: -1, msg: "未加入家庭组，无法合并" };
+    }
+    var familyId = user.family_id;
+    var budgetChoice = (event && event.budget_choice) || "";
+
+    var mergeStats = {};
+    var totalMerged = 0;
+
+    // 1. 批量回填 family_id（bookkeeping/inspirations/workers/todos）
+    var backfillCollections = ["bookkeeping", "inspirations", "workers", "todos"];
+    for (var i = 0; i < backfillCollections.length; i++) {
+      var coll = backfillCollections[i];
+      try {
+        var field = auth.getOpenidField(coll);
+        // 查本人创建 且 family_id 不匹配当前家庭组的文档
+        // 用 OR 查询：family_id 为空 OR family_id 不等于当前
+        var ownerQuery = {};
+        ownerQuery[field] = openid;
+        var allRes = await db.collection(coll).where(ownerQuery).limit(500).get();
+        var toUpdate = [];
+        if (allRes.data) {
+          for (var j = 0; j < allRes.data.length; j++) {
+            if (allRes.data[j].family_id !== familyId) {
+              toUpdate.push(allRes.data[j]);
+            }
+          }
+        }
+        var updatedCount = 0;
+        for (var k = 0; k < toUpdate.length; k++) {
+          try {
+            await db.collection(coll).doc(toUpdate[k]._id).update({
+              data: { family_id: familyId }
+            });
+            updatedCount++;
+          } catch (e) {
+            // 单条失败忽略
+          }
+        }
+        mergeStats[coll] = updatedCount;
+        totalMerged += updatedCount;
+      } catch (e) {
+        mergeStats[coll] = 0;
+      }
+    }
+
+    // 2. 预算合并（处理冲突）
+    var budgetMerged = false;
+    try {
+      var myBudgetQuery = {};
+      myBudgetQuery[auth.getOpenidField("budgets")] = openid;
+      var myBudgetRes = await db.collection("budgets").where(myBudgetQuery).limit(1).get();
+
+      if (myBudgetRes.data && myBudgetRes.data.length > 0) {
+        var myBudget = myBudgetRes.data[0];
+        // 检查是否有家庭组其他成员的预算
+        var familyBudgetRes = await db.collection("budgets").where({ family_id: familyId }).limit(10).get();
+        var othersBudget = null;
+        if (familyBudgetRes.data) {
+          for (var b2 = 0; b2 < familyBudgetRes.data.length; b2++) {
+            var bOwner2 = familyBudgetRes.data[b2]._openid || familyBudgetRes.data[b2].openid;
+            if (bOwner2 !== openid) {
+              othersBudget = familyBudgetRes.data[b2];
+              break;
+            }
+          }
+        }
+
+        if (othersBudget) {
+          // 有冲突，按用户选择处理
+          if (budgetChoice === "mine") {
+            // 用我的覆盖：删除其他成员的预算的 family_id，我的预算回填 family_id
+            await db.collection("budgets").doc(othersBudget._id).update({
+              data: { family_id: "" }
+            });
+            await db.collection("budgets").doc(myBudget._id).update({
+              data: { family_id: familyId }
+            });
+            budgetMerged = true;
+            mergeStats.budgets = 1;
+          } else {
+            // 默认 "family"：使用家庭组预算，我的预算 family_id 留空
+            await db.collection("budgets").doc(myBudget._id).update({
+              data: { family_id: "" }
+            });
+            budgetMerged = true;
+            mergeStats.budgets = 0;
+          }
+        } else {
+          // 无冲突，直接回填
+          await db.collection("budgets").doc(myBudget._id).update({
+            data: { family_id: familyId }
+          });
+          budgetMerged = true;
+          mergeStats.budgets = 1;
+        }
+      }
+    } catch (e) {
+      mergeStats.budgets = 0;
+    }
+
+    // 3. 写入家庭动态
+    var detailParts = [];
+    if (mergeStats.bookkeeping > 0) detailParts.push(mergeStats.bookkeeping + " 条记账");
+    if (mergeStats.budgets > 0) detailParts.push("预算");
+    if (mergeStats.inspirations > 0) detailParts.push(mergeStats.inspirations + " 张灵感图");
+    if (mergeStats.workers > 0) detailParts.push(mergeStats.workers + " 个工人");
+    if (mergeStats.todos > 0) detailParts.push(mergeStats.todos + " 条待办");
+    var detail = detailParts.length > 0 ? ("共享了 " + detailParts.join("、")) : "完成了历史数据合并";
+
+    try {
+      await db.collection("families").doc(familyId).update({
+        data: {
+          activities: _.push({
+            type: "merge",
+            openid: openid,
+            nickName: user.nickName || "",
+            detail: detail,
+            stats: mergeStats,
+            timestamp: Date.now()
+          }),
+          updated_at: db.serverDate()
+        }
+      });
+    } catch (e) {
+      // 动态写入失败不影响合并主流程
+    }
+
+    return {
+      code: 0,
+      msg: "历史数据合并完成",
+      data: {
+        stats: mergeStats,
+        total_merged: totalMerged,
+        budget_merged: budgetMerged
+      }
+    };
+  } catch (e) {
+    return { code: -1, msg: "历史数据合并失败", err: e.message || String(e) };
+  }
+}
+
+// 获取家庭动态（最近 20 条）
+async function getFamilyActivities(openid) {
+  try {
+    const userRes = await db.collection("users").where({ _openid: openid }).get();
+    if (userRes.data.length === 0) {
+      return { code: -1, msg: "用户不存在" };
+    }
+    const user = userRes.data[0];
+    if (!user.family_id) {
+      return { code: 0, data: [], msg: "未加入家庭组" };
+    }
+
+    const familyRes = await db.collection("families").doc(user.family_id).get();
+    if (!familyRes.data) {
+      return { code: 0, data: [], msg: "家庭组已解散" };
+    }
+
+    var activities = familyRes.data.activities || [];
+    // 按时间倒序，取最近 20 条
+    activities.sort(function(a, b) { return (b.timestamp || 0) - (a.timestamp || 0); });
+    var recent = activities.slice(0, 20);
+
+    return {
+      code: 0,
+      data: {
+        activities: recent,
+        current_openid: openid
+      }
+    };
+  } catch (e) {
+    return { code: -1, msg: "获取家庭动态失败", err: e.message || String(e) };
   }
 }
