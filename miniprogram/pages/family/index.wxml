@@ -165,7 +165,8 @@
       <view class="modal-title">创建家庭组</view>
       <view class="modal-desc">给家庭组起个名字（可后续修改）</view>
       <input class="modal-input" placeholder="如：我家、王先生家" maxlength="20"
-             value="{{createName}}" bindinput="onNameInput" />
+             value="{{createName}}" bindinput="onNameInput" adjust-position="{{false}}"
+             confirm-type="done" bindconfirm="onCreateFamily" />
       <view class="modal-actions">
         <view class="modal-btn cancel" bindtap="onHideCreate">取消</view>
         <view class="modal-btn confirm" bindtap="onCreateFamily">创建</view>
