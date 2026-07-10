@@ -3,7 +3,6 @@ var auth = require("../../utils/auth.js");
 Page({
   data: {
     code: "",              // 用户输入的邀请码
-    inputCode: "",         // 输入框分格显示
     loading: false,
     hasFamily: false       // 用户是否已加入家庭组（前置校验）
   },
@@ -13,10 +12,7 @@ Page({
     if (options && options.code) {
       var code = auth.normalizeInviteCode(options.code);
       if (auth.isValidInviteCode(code)) {
-        this.setData({
-          code: code,
-          inputCode: this.formatCode(code)
-        });
+        this.setData({ code: code });
       }
     }
     // 校验是否已加入家庭组
@@ -26,21 +22,11 @@ Page({
     }
   },
 
-  // 分格显示（6 位邀请码每位一格）
-  formatCode: function (code) {
-    if (!code) return "";
-    var arr = code.split("");
-    return arr.join(" ");
-  },
-
   onCodeInput: function (e) {
     var raw = auth.normalizeInviteCode(e.detail.value);
     // 限制 6 位
     if (raw.length > 6) raw = raw.slice(0, 6);
-    this.setData({
-      code: raw,
-      inputCode: this.formatCode(raw)
-    });
+    this.setData({ code: raw });
   },
 
   // 加入家庭组（带二次确认）
