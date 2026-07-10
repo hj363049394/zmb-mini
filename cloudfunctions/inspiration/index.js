@@ -15,16 +15,29 @@ async function ensureCollection(name) {
   }
 }
 
-// V1.14：查询当前用户的 family_id（从 users 集合）
-async function getUserFamilyId(openid) {
-  if (!openid) return "";
+// V1.14：查询当前用户的家庭信息（family_id + 成员 openid 列表）
+async function getUserFamilyInfo(openid) {
+  if (!openid) return { familyId: "", memberOpenids: [] };
   try {
     var res = await db.collection('users').where({ _openid: openid }).limit(1).get();
-    if (res.data.length > 0) {
-      return res.data[0].family_id || "";
+    if (res.data.length > 0 && res.data[0].family_id) {
+      var familyId = res.data[0].family_id;
+      // 读取家庭成员列表
+      var memberOpenids = [];
+      try {
+        var famRes = await db.collection('families').doc(familyId).get();
+        if (famRes.data && famRes.data.members) {
+          for (var i = 0; i < famRes.data.members.length; i++) {
+            if (famRes.data.members[i].openid) {
+              memberOpenids.push(famRes.data.members[i].openid);
+            }
+          }
+        }
+      } catch (e) {}
+      return { familyId: familyId, memberOpenids: memberOpenids };
     }
   } catch (e) {}
-  return "";
+  return { familyId: "", memberOpenids: [] };
 }
 
 // 获取真实 openid：优先 event 传入，缺失时从云函数上下文取（防伪造）
@@ -192,9 +205,15 @@ async function listInspirations(event) {
   try {
     await ensureCollection('inspirations');
 
-    // 1. 按客户端提供的本地 _id 列表精准认领孤儿记录（保持不变，不影响认领功能）
+    // 1. 仅在无家庭组时，按本地 _id 精准认领自己的孤儿记录
+    // V1.14 修复：有家庭组时禁止自动认领，避免误把家庭成员的孤儿记录认成自己的
+    // （家庭共享后本地会存储家庭成员数据的 _id，这些 _id 进入 localIds 会导致误认领）
+    var familyInfo = await getUserFamilyInfo(openid);
+    var familyId = familyInfo.familyId;
+    var memberOpenids = familyInfo.memberOpenids;
+
     var localIds = event.localIds || [];
-    if (localIds.length > 0) {
+    if (!familyId && localIds.length > 0) {
       for (var i = 0; i < localIds.length; i++) {
         try {
           var docRes = await db.collection('inspirations').doc(localIds[i]).get();
@@ -209,14 +228,9 @@ async function listInspirations(event) {
       }
     }
 
-    // 2. 查当前用户的全部记录（V1.14：家庭组共享，OR 查询本人 + 家庭组成员）
-    var familyId = await getUserFamilyId(openid);
-    var listQuery;
-    if (familyId) {
-      listQuery = auth.buildFamilyOrOwnerQuery('inspirations', openid, familyId, _);
-    } else {
-      listQuery = { _openid: openid };
-    }
+    // 2. 查询：有家庭组时查所有成员的数据 + family_id 匹配的数据
+    //    无家庭组时只查本人数据
+    var listQuery = auth.buildFamilyOrOwnerQuery('inspirations', openid, familyId, _, memberOpenids);
     var res = await db.collection('inspirations')
       .where(listQuery)
       .orderBy('createTime', 'desc')
@@ -411,11 +425,8 @@ async function addInspiration(event) {
   try {
     await ensureCollection('inspirations');
     // V1.14：拉取 family_id 实现家庭组共享
-    var familyId = '';
-    try {
-      var userRes = await db.collection('users').where({ _openid: openid }).limit(1).get();
-      if (userRes.data.length > 0) familyId = userRes.data[0].family_id || '';
-    } catch (e) {}
+    var famInfo = await getUserFamilyInfo(openid);
+    var familyId = famInfo.familyId || '';
     var res = await db.collection('inspirations').add({
       data: {
         _openid: openid,

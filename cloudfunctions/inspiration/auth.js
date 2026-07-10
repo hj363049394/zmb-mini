@@ -15,14 +15,33 @@ var OPENID_FIELD_MAP = {
 
 function getOpenidField(collection) { return OPENID_FIELD_MAP[collection] || 'openid'; }
 
-function buildFamilyOrOwnerQuery(collection, openid, familyId, _) {
+// V1.14 修复：家庭组查询改为按成员 openid + family_id 联合查询
+// 原方案仅用 family_id 查询，导致加入家庭组前创建的历史数据（无 family_id）互相看不到
+// 新方案：家庭成员创建的所有数据（无论有无 family_id）都可见，加入家庭组立即可见
+// memberOpenids: 家庭成员 openid 数组（可选，不传则只查本人 + family_id）
+function buildFamilyOrOwnerQuery(collection, openid, familyId, _, memberOpenids) {
   var field = getOpenidField(collection);
-  var ownerCond = {};
-  ownerCond[field] = openid;
-  if (!familyId) return ownerCond;
-  var familyCond = { family_id: familyId };
-  if (_ && _.or) { return _.or(ownerCond, familyCond); }
-  return ownerCond;
+  if (!familyId) {
+    var soloCond = {};
+    soloCond[field] = openid;
+    return soloCond;
+  }
+  if (!_ || !_.or) {
+    var fallbackCond = {};
+    fallbackCond[field] = openid;
+    return fallbackCond;
+  }
+  var conds = [];
+  // 1. 家庭成员 openid 创建的所有数据（无论有无 family_id）
+  var memberIds = memberOpenids && memberOpenids.length > 0 ? memberOpenids : [openid];
+  for (var i = 0; i < memberIds.length; i++) {
+    var memberCond = {};
+    memberCond[field] = memberIds[i];
+    conds.push(memberCond);
+  }
+  // 2. family_id 直接匹配的数据（兜底：如历史数据已回填 family_id）
+  conds.push({ family_id: familyId });
+  return _.or.apply(null, conds);
 }
 
 function checkPermission(doc, openid, familyId) {

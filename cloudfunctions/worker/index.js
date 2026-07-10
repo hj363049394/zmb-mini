@@ -15,16 +15,28 @@ async function ensureCollection(name) {
   }
 }
 
-// V1.14：查询当前用户的 family_id（从 users 集合）
-async function getUserFamilyId(openid) {
-  if (!openid) return "";
+// V1.14：查询当前用户的家庭信息（family_id + 成员 openid 列表）
+async function getUserFamilyInfo(openid) {
+  if (!openid) return { familyId: "", memberOpenids: [] };
   try {
     var res = await db.collection('users').where({ _openid: openid }).limit(1).get();
-    if (res.data.length > 0) {
-      return res.data[0].family_id || "";
+    if (res.data.length > 0 && res.data[0].family_id) {
+      var familyId = res.data[0].family_id;
+      var memberOpenids = [];
+      try {
+        var famRes = await db.collection('families').doc(familyId).get();
+        if (famRes.data && famRes.data.members) {
+          for (var i = 0; i < famRes.data.members.length; i++) {
+            if (famRes.data.members[i].openid) {
+              memberOpenids.push(famRes.data.members[i].openid);
+            }
+          }
+        }
+      } catch (e) {}
+      return { familyId: familyId, memberOpenids: memberOpenids };
     }
   } catch (e) {}
-  return "";
+  return { familyId: "", memberOpenids: [] };
 }
 
 // 获取真实 openid：优先 event 传入，缺失时从云函数上下文取（防伪造）
@@ -129,9 +141,15 @@ async function listWorkers(event) {
   try {
     await ensureCollection('workers');
 
-    // 1. 按客户端提供的本地 _id 列表精准认领孤儿记录（保持不变，不影响认领功能）
+    // V1.14：获取家庭信息
+    var familyInfo = await getUserFamilyInfo(openid);
+    var familyId = familyInfo.familyId;
+    var memberOpenids = familyInfo.memberOpenids;
+
+    // 1. 仅在无家庭组时，按本地 _id 精准认领自己的孤儿记录
+    // 有家庭组时禁止自动认领，避免误把家庭成员的孤儿记录认成自己的
     var localIds = event.localIds || [];
-    if (localIds.length > 0) {
+    if (!familyId && localIds.length > 0) {
       for (var i = 0; i < localIds.length; i++) {
         try {
           var docRes = await db.collection('workers').doc(localIds[i]).get();
@@ -146,20 +164,14 @@ async function listWorkers(event) {
       }
     }
 
-    // 2. 查当前用户的记录，支持 type 过滤（按装修类型 decorationType 过滤）
-    // V1.14：家庭组共享，OR 查询本人 + 家庭组成员
-    var familyId = await getUserFamilyId(openid);
+    // 2. 查当前用户 + 家庭成员的记录，支持 type 过滤
+    // V1.14 修复：按成员 openid 查询，加入家庭组立即可见所有数据
+    var baseQuery = auth.buildFamilyOrOwnerQuery('workers', openid, familyId, _, memberOpenids);
     var queryCond;
-    if (familyId) {
-      queryCond = auth.buildFamilyOrOwnerQuery('workers', openid, familyId, _);
-      if (event.type) {
-        queryCond = _.and([queryCond, { decorationType: event.type }]);
-      }
+    if (event.type) {
+      queryCond = _.and([baseQuery, { decorationType: event.type }]);
     } else {
-      queryCond = { _openid: openid };
-      if (event.type) {
-        queryCond.decorationType = event.type;
-      }
+      queryCond = baseQuery;
     }
     var res = await db.collection('workers')
       .where(queryCond)
@@ -167,51 +179,49 @@ async function listWorkers(event) {
       .get();
     var cloudList = res.data;
 
-    // 2.5 自动认领近期孤儿（修复 unclaimNonLocal 误清的记录）
-    // 查询 24 小时内无 _openid 的孤儿，自动认领到当前用户
-    // 安全性：只认领 24 小时内的，避免认领真正的历史孤儿（历史孤儿仍走手动认领）
-    try {
-      var oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
-      var orphanRes = await db.collection('workers')
-        .where(_.and([
-          _.or([{ _openid: _.exists(false) }, { _openid: '' }, { _openid: null }]),
-          _.gt('createTime', oneDayAgo)
-        ]))
-        .orderBy('createTime', 'desc')
-        .limit(50)
-        .get();
-      if (orphanRes.data && orphanRes.data.length > 0) {
-        var claimedOrphans = [];
-        for (var oi = 0; oi < orphanRes.data.length; oi++) {
-          try {
-            await db.collection('workers').doc(orphanRes.data[oi]._id).update({
-              data: { _openid: openid }
-            });
-            orphanRes.data[oi]._openid = openid;
-            claimedOrphans.push(orphanRes.data[oi]);
-          } catch (e) {
-            // 单条认领失败忽略
+    // 2.5 自动认领近期孤儿（仅无家庭组时）
+    // V1.14 修复：有家庭组时禁止自动认领，避免误把对方的近期孤儿认走
+    if (!familyId) {
+      try {
+        var oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
+        var orphanRes = await db.collection('workers')
+          .where(_.and([
+            _.or([{ _openid: _.exists(false) }, { _openid: '' }, { _openid: null }]),
+            _.gt('createTime', oneDayAgo)
+          ]))
+          .orderBy('createTime', 'desc')
+          .limit(50)
+          .get();
+        if (orphanRes.data && orphanRes.data.length > 0) {
+          var claimedOrphans = [];
+          for (var oi = 0; oi < orphanRes.data.length; oi++) {
+            try {
+              await db.collection('workers').doc(orphanRes.data[oi]._id).update({
+                data: { _openid: openid }
+              });
+              orphanRes.data[oi]._openid = openid;
+              claimedOrphans.push(orphanRes.data[oi]);
+            } catch (e) {}
+          }
+          if (claimedOrphans.length > 0) {
+            console.log('[list] 自动认领近期孤儿:', claimedOrphans.length, '条');
+            var filteredClaimed = claimedOrphans;
+            if (event.type) {
+              filteredClaimed = claimedOrphans.filter(function (r) {
+                return r.decorationType === event.type;
+              });
+            }
+            if (filteredClaimed.length > 0) {
+              cloudList = cloudList.concat(filteredClaimed);
+              cloudList.sort(function (a, b) {
+                var ta = a.createTime || 0; var tb = b.createTime || 0; return tb - ta;
+              });
+            }
           }
         }
-        if (claimedOrphans.length > 0) {
-          console.log('[list] 自动认领近期孤儿:', claimedOrphans.length, '条');
-          // 按 type 过滤后合并（listWorkers 只返回当前装修类型的工人）
-          var filteredClaimed = claimedOrphans;
-          if (event.type) {
-            filteredClaimed = claimedOrphans.filter(function (r) {
-              return r.decorationType === event.type;
-            });
-          }
-          if (filteredClaimed.length > 0) {
-            cloudList = cloudList.concat(filteredClaimed);
-            cloudList.sort(function (a, b) {
-              var ta = a.createTime || 0; var tb = b.createTime || 0; return tb - ta;
-            });
-          }
-        }
+      } catch (e) {
+        console.log('[list] 自动认领近期孤儿失败:', e.message);
       }
-    } catch (e) {
-      console.log('[list] 自动认领近期孤儿失败:', e.message);
     }
 
     // 3. 方案M：从 user_data 迁移历史 workers（一次性清理，避免文档膨胀）
@@ -426,11 +436,8 @@ async function addWorker(event) {
   try {
     await ensureCollection('workers');
     // V1.14：拉取 family_id 实现家庭组共享
-    var familyId = '';
-    try {
-      var userRes = await db.collection('users').where({ _openid: openid }).limit(1).get();
-      if (userRes.data.length > 0) familyId = userRes.data[0].family_id || '';
-    } catch (e) {}
+    var famInfo = await getUserFamilyInfo(openid);
+    var familyId = famInfo.familyId || '';
     var res = await db.collection('workers').add({
       data: {
         _openid: openid,
