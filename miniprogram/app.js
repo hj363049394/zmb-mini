@@ -425,6 +425,9 @@ App({
       if (td.subStageStatus) {
         wx.setStorageSync(type + "_subStageStatus", td.subStageStatus);
       }
+      if (td.subStageUpdatedAt) {
+        wx.setStorageSync(type + "_subStageUpdatedAt", td.subStageUpdatedAt);
+      }
       if (td.customSubs) {
         wx.setStorageSync(type + "_custom_subs", td.customSubs);
       }
@@ -584,6 +587,20 @@ App({
         }
         wx.setStorageSync(type + "_subStageStatus", mergedStatus);
       }
+      if (td.subStageUpdatedAt) {
+        // 时间戳同样本地优先合并（与 subStageStatus 保持一致）
+        var localUpdated = wx.getStorageSync(type + "_subStageUpdatedAt") || {};
+        var mergedUpdated = {};
+        for (var uk in localUpdated) {
+          if (localUpdated.hasOwnProperty(uk)) mergedUpdated[uk] = localUpdated[uk];
+        }
+        for (var uk2 in td.subStageUpdatedAt) {
+          if (td.subStageUpdatedAt.hasOwnProperty(uk2) && mergedUpdated[uk2] === undefined) {
+            mergedUpdated[uk2] = td.subStageUpdatedAt[uk2];
+          }
+        }
+        wx.setStorageSync(type + "_subStageUpdatedAt", mergedUpdated);
+      }
       if (td.customSubs) {
         var localCustomSubs = wx.getStorageSync(type + "_custom_subs") || [];
         wx.setStorageSync(type + "_custom_subs", mergeArrayById(localCustomSubs, td.customSubs));
@@ -683,6 +700,10 @@ App({
         var localStatus = wx.getStorageSync(type + "_subStageStatus") || {};
         wx.setStorageSync(type + "_subStageStatus", deepMergeObj(localStatus, td.subStageStatus));
       }
+      if (td.subStageUpdatedAt) {
+        var localUpdatedDeep = wx.getStorageSync(type + "_subStageUpdatedAt") || {};
+        wx.setStorageSync(type + "_subStageUpdatedAt", deepMergeObj(localUpdatedDeep, td.subStageUpdatedAt));
+      }
       // checkResults/checklistResults/checklistCustom 已拆分到 checklist 云函数独立集合，不通过 user_data 合并
       // if (td.checkResults) { ... }
       // if (td.checklistResults) { ... }
@@ -774,6 +795,10 @@ App({
       var subStageStatus = wx.getStorageSync(type + "_subStageStatus");
       if (subStageStatus) td.subStageStatus = subStageStatus;
 
+      // 收集子阶段修改时间戳（家庭组按最新修改合并）
+      var subStageUpdatedAt = wx.getStorageSync(type + "_subStageUpdatedAt");
+      if (subStageUpdatedAt) td.subStageUpdatedAt = subStageUpdatedAt;
+
       // 收集自定义子阶段
       var customSubs = wx.getStorageSync(type + "_custom_subs");
       if (customSubs) td.customSubs = customSubs;
@@ -828,6 +853,8 @@ App({
       if (completedSubs) td.completedSubs = completedSubs;
       var subStageStatus = wx.getStorageSync(type + "_subStageStatus");
       if (subStageStatus) td.subStageStatus = subStageStatus;
+      var subStageUpdatedAt = wx.getStorageSync(type + "_subStageUpdatedAt");
+      if (subStageUpdatedAt) td.subStageUpdatedAt = subStageUpdatedAt;
       var customSubs = wx.getStorageSync(type + "_custom_subs");
       if (customSubs) td.customSubs = customSubs;
       if (Object.keys(td).length > 0) typeData[type] = td;

@@ -437,6 +437,12 @@ module.exports = {
       delete subStageStatus[id];
       wx.setStorageSync(prefix + 'subStageStatus', subStageStatus);
     }
+    // V1.14：同步删除时间戳
+    var subStageUpdatedAt = wx.getStorageSync(prefix + 'subStageUpdatedAt') || {};
+    if (subStageUpdatedAt[id]) {
+      delete subStageUpdatedAt[id];
+      wx.setStorageSync(prefix + 'subStageUpdatedAt', subStageUpdatedAt);
+    }
   },
 
   getCustomSubStage: function(type, id) {

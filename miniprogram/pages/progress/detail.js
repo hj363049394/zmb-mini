@@ -445,9 +445,11 @@ Page({
     var type = wx.getStorageSync('decoration_type') || 'rough';
     var prefix = type + '_';
     var subStageStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
+    var subStageUpdatedAt = wx.getStorageSync(prefix + 'subStageUpdatedAt') || {};
     var stages = stagesData.getStages(type);
     var prepId = stages.length > 0 ? stages[0].id : '';
     var changed = false;
+    var now = Date.now();
     for (var i = 0; i < stages.length; i++) {
       if (stages[i].id === prepId) {
         var subs = stages[i].sub_stages || [];
@@ -455,6 +457,7 @@ Page({
           var sid = subs[j].id;
           if (!subStageStatus[sid] || subStageStatus[sid] === 'pending') {
             subStageStatus[sid] = 'completed';
+            subStageUpdatedAt[sid] = now;
             changed = true;
           }
         }
@@ -463,6 +466,7 @@ Page({
     }
     if (changed) {
       wx.setStorageSync(prefix + 'subStageStatus', subStageStatus);
+      wx.setStorageSync(prefix + 'subStageUpdatedAt', subStageUpdatedAt);
       getApp().pushAllToCloud();
     }
   },
@@ -527,11 +531,16 @@ Page({
   },
 
   // 更新子阶段状态并持久化（同步云端）
+  // V1.14：同时记录 subStageUpdatedAt 时间戳，用于家庭组按最新修改合并
   _updateSubStageStatus: function(newStatus) {
     var prefix = (wx.getStorageSync('decoration_type') || 'rough') + '_';
     var subStageStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
     subStageStatus[this.data.subId] = newStatus;
     wx.setStorageSync(prefix + 'subStageStatus', subStageStatus);
+    // 记录修改时间戳，家庭组合并时按最新修改为准
+    var subStageUpdatedAt = wx.getStorageSync(prefix + 'subStageUpdatedAt') || {};
+    subStageUpdatedAt[this.data.subId] = Date.now();
+    wx.setStorageSync(prefix + 'subStageUpdatedAt', subStageUpdatedAt);
     getApp().pushAllToCloud();
   },
 
@@ -692,6 +701,8 @@ Page({
     var type = wx.getStorageSync('decoration_type') || 'rough';
     var prefix = type + '_';
     var subStageStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
+    var subStageUpdatedAt = wx.getStorageSync(prefix + 'subStageUpdatedAt') || {};
+    var now = Date.now();
     // 将前期准备阶段（开工准备阶段）的所有子阶段标记为已完成
     var stages = stagesData.getStages(type);
     var prepId = stages.length > 0 ? stages[0].id : '';
@@ -700,6 +711,7 @@ Page({
         for (var j = 0; j < stages[i].sub_stages.length; j++) {
           var sub = stages[i].sub_stages[j];
           subStageStatus[sub.id] = 'completed';
+          subStageUpdatedAt[sub.id] = now;
           // 子阶段完成时生成 next_prepare 系统待办（语义：下一步准备建议）
           this._generateSystemTodosForSub(stages[i], sub);
         }
@@ -707,6 +719,7 @@ Page({
       }
     }
     wx.setStorageSync(prefix + 'subStageStatus', subStageStatus);
+    wx.setStorageSync(prefix + 'subStageUpdatedAt', subStageUpdatedAt);
     // 清理旧模型残留数据
     wx.removeStorageSync('currentStageIndex');
     wx.removeStorageSync('currentSubIndex');

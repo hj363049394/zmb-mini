@@ -59,30 +59,58 @@ async function getUserFamilyId(openid) {
 var STATUS_PRIORITY = { completed: 3, in_progress: 2, pending: 1 };
 
 // V1.14 G-5：子阶段状态合并
-// 合并策略：本人状态优先，家人的 completed 可覆盖（completed是最终态不应回退），
-// 但家人的 in_progress 不覆盖本人的 pending（保护取消操作）
-// 场景：A取消子阶段(in_progress→pending)，B还是in_progress，合并结果应保留A的pending
-function mergeSubStageStatus(target, source) {
+// 合并策略：
+//   - 双方都有时间戳 → 取最新修改为准（家庭组共同维护，任何人可改任何状态）
+//   - 双方都无时间戳（历史数据/首次合并）→ 按优先级合并（completed > in_progress > pending）
+//   - 一方有时间戳 → 有时间戳的优先（更新过）
+function mergeSubStageStatus(target, source, targetUpdated, sourceUpdated) {
   if (!target) return source || {};
   if (!source) return target;
+  targetUpdated = targetUpdated || {};
+  sourceUpdated = sourceUpdated || {};
+
   var merged = {};
-  for (var key in target) {
-    if (target.hasOwnProperty(key)) merged[key] = target[key];
-  }
-  for (var key2 in source) {
-    if (!source.hasOwnProperty(key2)) continue;
-    if (merged[key2] === undefined) {
-      // 本人没有该子阶段状态，用家人的
-      merged[key2] = source[key2];
+  var allKeys = {};
+  for (var k in target) { if (target.hasOwnProperty(k)) allKeys[k] = true; }
+  for (var k2 in source) { if (source.hasOwnProperty(k2)) allKeys[k2] = true; }
+
+  for (var key in allKeys) {
+    if (!allKeys.hasOwnProperty(key)) continue;
+    var tVal = target[key];
+    var sVal = source[key];
+    var tTime = targetUpdated[key] || 0;
+    var sTime = sourceUpdated[key] || 0;
+
+    if (tVal === undefined && sVal !== undefined) {
+      merged[key] = sVal;
+    } else if (sVal === undefined && tVal !== undefined) {
+      merged[key] = tVal;
+    } else if (tTime === 0 && sTime === 0) {
+      // 双方都无时间戳（历史数据/首次合并）→ 按优先级合并
+      var tPri = STATUS_PRIORITY[tVal] || 0;
+      var sPri = STATUS_PRIORITY[sVal] || 0;
+      merged[key] = sPri > tPri ? sVal : tVal;
     } else {
-      // 本人已有状态：
-      // - 家人是 completed → 覆盖（completed是最终态，不应因本人取消而回退）
-      // - 家人是 in_progress → 不覆盖本人的 pending（保护本人的取消操作）
-      // - 家人是 pending → 不覆盖（本人状态优先）
-      if (source[key2] === 'completed' && merged[key2] !== 'completed') {
-        merged[key2] = source[key2];
-      }
+      // 有时间戳 → 最新修改为准
+      merged[key] = sTime > tTime ? sVal : tVal;
     }
+  }
+  return merged;
+}
+
+// V1.14：合并子阶段时间戳（取较大值，保留最新修改记录）
+function mergeSubStageUpdatedAt(target, source) {
+  target = target || {};
+  source = source || {};
+  var merged = {};
+  var allKeys = {};
+  for (var k in target) { if (target.hasOwnProperty(k)) allKeys[k] = true; }
+  for (var k2 in source) { if (source.hasOwnProperty(k2)) allKeys[k2] = true; }
+  for (var key in allKeys) {
+    if (!allKeys.hasOwnProperty(key)) continue;
+    var t = target[key] || 0;
+    var s = source[key] || 0;
+    merged[key] = Math.max(t, s);
   }
   return merged;
 }
@@ -129,8 +157,10 @@ function mergeFamilyProgress(selfData, familyDataList) {
         }
         var mergedCompleted = Object.keys(completedSet);
 
-        // subStageStatus 按优先级合并
-        var mergedStatus = mergeSubStageStatus(selfTd.subStageStatus, famTd.subStageStatus);
+        // subStageStatus 按时间戳合并（无时间戳回退优先级）
+        var mergedStatus = mergeSubStageStatus(selfTd.subStageStatus, famTd.subStageStatus, selfTd.subStageUpdatedAt, famTd.subStageUpdatedAt);
+        // subStageUpdatedAt 取较大值
+        var mergedUpdatedAt = mergeSubStageUpdatedAt(selfTd.subStageUpdatedAt, famTd.subStageUpdatedAt);
 
         // customSubs 取并集（按 _id/id 去重）
         var selfCustom = selfTd.customSubs || [];
@@ -160,6 +190,7 @@ function mergeFamilyProgress(selfData, familyDataList) {
         mergedTypeData[typeKey] = mergedTypeData[typeKey] || {};
         mergedTypeData[typeKey].completedSubs = mergedCompleted;
         mergedTypeData[typeKey].subStageStatus = mergedStatus;
+        mergedTypeData[typeKey].subStageUpdatedAt = mergedUpdatedAt;
         mergedTypeData[typeKey].customSubs = mergedCustom;
       }
     }
@@ -434,7 +465,7 @@ async function migrateProgressFromUserData(openid) {
 
     var hasGlobalData = userDataDoc.globalData && Object.keys(userDataDoc.globalData).length > 0;
     var hasTypeData = false;
-    var progressFields = ['completedSubs', 'subStageStatus', 'customSubs'];
+    var progressFields = ['completedSubs', 'subStageStatus', 'subStageUpdatedAt', 'customSubs'];
     if (userDataDoc.typeData) {
       var types = Object.keys(userDataDoc.typeData);
       for (var i = 0; i < types.length; i++) {
@@ -833,7 +864,7 @@ async function migrateAllFromUserData(openid) {
 // 步骤1：迁移 progress_data（globalData + typeData.{completedSubs, subStageStatus, customSubs}）
 // 独立提交：写 progress_data 成功后立即从 user_data 删除对应字段
 async function migrateProgressStep(openid, userDataDoc, userDocId) {
-  var progressFields = ['completedSubs', 'subStageStatus', 'customSubs'];
+  var progressFields = ['completedSubs', 'subStageStatus', 'subStageUpdatedAt', 'customSubs'];
   var hasGlobalData = userDataDoc.globalData && Object.keys(userDataDoc.globalData).length > 0;
 
   var hasProgressTypeData = false;
@@ -1086,7 +1117,7 @@ async function pushAll(openid, data) {
     // 按 type 拆分 typeData
     var incomingTypeData = data.typeData || {};
     var types = Object.keys(incomingTypeData);
-    var progressFields = ['completedSubs', 'subStageStatus', 'customSubs'];
+    var progressFields = ['completedSubs', 'subStageStatus', 'subStageUpdatedAt', 'customSubs'];
     var budgetFields = ['budgetData', 'bookkeepingSummary'];
 
     for (var i = 0; i < types.length; i++) {

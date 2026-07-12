@@ -591,6 +591,7 @@ Page({
           var progTypes = ['rough', 'second', 'partial', 'luxury'];
           for (var pi = 0; pi < progTypes.length; pi++) {
             wx.removeStorageSync(progTypes[pi] + '_subStageStatus');
+            wx.removeStorageSync(progTypes[pi] + '_subStageUpdatedAt');
             wx.removeStorageSync(progTypes[pi] + '_completedSubs');
             wx.removeStorageSync(progTypes[pi] + '_custom_subs');
           }

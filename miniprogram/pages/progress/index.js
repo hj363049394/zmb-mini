@@ -518,6 +518,9 @@ Page({
             // 本地没有新模型数据，使用云端数据（新设备场景）
             var prefix = self._getPrefix();
             wx.setStorageSync(prefix + 'subStageStatus', progress.subStageStatus);
+            if (progress.subStageUpdatedAt) {
+              wx.setStorageSync(prefix + 'subStageUpdatedAt', progress.subStageUpdatedAt);
+            }
             self.initProgress(self.data.decorationType);
           }
           // 本地已有新模型数据，不覆盖
