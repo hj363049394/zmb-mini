@@ -58,6 +58,10 @@ async function getUserFamilyId(openid) {
 // 状态优先级：completed > in_progress > pending
 var STATUS_PRIORITY = { completed: 3, in_progress: 2, pending: 1 };
 
+// V1.14 G-5：子阶段状态合并
+// 合并策略：本人状态优先，家人的 completed 可覆盖（completed是最终态不应回退），
+// 但家人的 in_progress 不覆盖本人的 pending（保护取消操作）
+// 场景：A取消子阶段(in_progress→pending)，B还是in_progress，合并结果应保留A的pending
 function mergeSubStageStatus(target, source) {
   if (!target) return source || {};
   if (!source) return target;
@@ -68,12 +72,14 @@ function mergeSubStageStatus(target, source) {
   for (var key2 in source) {
     if (!source.hasOwnProperty(key2)) continue;
     if (merged[key2] === undefined) {
+      // 本人没有该子阶段状态，用家人的
       merged[key2] = source[key2];
     } else {
-      var targetPriority = STATUS_PRIORITY[merged[key2]] || 0;
-      var sourcePriority = STATUS_PRIORITY[source[key2]] || 0;
-      // 取优先级高的状态（completed > in_progress > pending）
-      if (sourcePriority > targetPriority) {
+      // 本人已有状态：
+      // - 家人是 completed → 覆盖（completed是最终态，不应因本人取消而回退）
+      // - 家人是 in_progress → 不覆盖本人的 pending（保护本人的取消操作）
+      // - 家人是 pending → 不覆盖（本人状态优先）
+      if (source[key2] === 'completed' && merged[key2] !== 'completed') {
         merged[key2] = source[key2];
       }
     }
