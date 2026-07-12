@@ -602,10 +602,11 @@
 
 /* ========== 认领大图二次确认弹窗 ========== */
 /* 放弃基类的 flex 布局，改用块级布局：body 区域限定 max-height 内部滚动，按钮自然排列在下方 */
+/* !important 强制覆盖基类 .action-sheet 的 max-height:80vh 和 display:flex */
 .claim-confirm-sheet {
-  display: block;
-  max-height: 88vh;
-  padding: 8px 20px calc(env(safe-area-inset-bottom) + 16px);
+  display: block !important;
+  max-height: 92vh !important;
+  padding: 8px 20px calc(env(safe-area-inset-bottom) + 16px) !important;
   overflow: hidden;
 }
 
@@ -619,14 +620,14 @@
 
 /* 内容区：固定 max-height，超出内部滚动，确保下方按钮有空间 */
 .claim-confirm-body {
-  max-height: calc(80vh - 150px);
+  max-height: calc(92vh - 160px);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
 
 .claim-confirm-img-wrap {
   width: 100%;
-  height: 200px;
+  height: 180px;
   background: #f5f5f5;
   border-radius: 14px;
   overflow: hidden;
