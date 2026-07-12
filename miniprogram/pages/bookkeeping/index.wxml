@@ -1,3 +1,4 @@
+<wxs src="/utils/format.wxs" module="fmt" />
 <view class="container">
   <view class="page-header">
     <view class="page-title">装修记账</view>
@@ -18,18 +19,18 @@
 
   <view class="summary-card">
   <view class="summary-title">花费汇总</view>
-  <view class="summary-total">¥{{total}}</view>
+  <view class="summary-total">¥{{fmt.money(total)}}</view>
   <view class="summary-budget-row" wx:if="{{hasBudget}}">
     <view class="summary-budget-col">
-      <view class="summary-budget-amount">¥{{budgetTotal}}</view>
+      <view class="summary-budget-amount">¥{{fmt.money(budgetTotal)}}</view>
       <view class="summary-budget-label">总预算</view>
     </view>
     <view class="summary-budget-col">
-      <view class="summary-budget-amount">¥{{budgetSpent}}</view>
+      <view class="summary-budget-amount">¥{{fmt.money(budgetSpent)}}</view>
       <view class="summary-budget-label">已花费</view>
     </view>
     <view class="summary-budget-col">
-      <view class="summary-budget-amount {{budgetRemain < 0 ? 'over' : ''}}">¥{{budgetRemain}}</view>
+      <view class="summary-budget-amount {{budgetRemain < 0 ? 'over' : ''}}">¥{{fmt.money(budgetRemain)}}</view>
       <view class="summary-budget-label">剩余</view>
     </view>
   </view>
@@ -38,11 +39,11 @@
   </view>
   <view class="summary-row">
     <view class="summary-col">
-      <view class="summary-amount">¥{{today}}</view>
+      <view class="summary-amount">¥{{fmt.money(today)}}</view>
       <view class="summary-label">今日</view>
     </view>
     <view class="summary-col">
-      <view class="summary-amount">¥{{month}}</view>
+      <view class="summary-amount">¥{{fmt.money(month)}}</view>
       <view class="summary-label">本月</view>
     </view>
   </view>
@@ -76,7 +77,7 @@
           </view>
         </view>
       </view>
-      <view class="record-amount">-¥{{item.amount}}</view>
+      <view class="record-amount">-¥{{fmt.money(item.amount)}}</view>
     </view>
   </view>
 
@@ -97,17 +98,17 @@
           <text class="stage-stat-name">{{item.name}}</text>
         </view>
         <view class="stage-stat-right" data-stage="{{item.name}}" data-stage-id="{{item.id}}" bindtap="onStageStatTap">
-          <text class="stage-stat-spent {{item.diff > 0 ? 'over' : 'under'}}">¥{{item.spent}}</text>
-          <text class="stage-stat-budget">{{item.budget > 0 ? '预算 ¥' + item.budget : ''}}</text>
+          <text class="stage-stat-spent {{item.diff > 0 ? 'over' : 'under'}}">¥{{fmt.money(item.spent)}}</text>
+          <text class="stage-stat-budget">{{item.budget > 0 ? '预算 ¥' + fmt.money(item.budget) : ''}}</text>
         </view>
       </view>
       <!-- Sub-stage details (expanded) -->
       <view class="stage-stat-subs" wx:if="{{expandedStage === item.name && item.subs.length > 0}}">
         <view class="sub-stat-row" wx:for="{{item.subs}}" wx:for-item="sub" wx:key="id" data-stage="{{item.name}}" data-stage-id="{{item.id}}" data-category="{{sub.name}}" data-sub-stage-id="{{sub.id}}" bindtap="onSubStatTap">
           <text class="sub-stat-name">{{sub.name}}</text>
-          <text class="sub-stat-spent">¥{{sub.spent}}</text>
-          <text class="sub-stat-budget">{{sub.budget > 0 ? '预算 ¥' + sub.budget : '-'}}</text>
-          <text class="sub-stat-diff {{sub.diff > 0 ? 'over' : 'under'}}">{{sub.diff > 0 ? '+' : ''}}¥{{sub.diff}}</text>
+          <text class="sub-stat-spent">¥{{fmt.money(sub.spent)}}</text>
+          <text class="sub-stat-budget">{{sub.budget > 0 ? '预算 ¥' + fmt.money(sub.budget) : '-'}}</text>
+          <text class="sub-stat-diff {{sub.diff > 0 ? 'over' : 'under'}}">{{sub.diff > 0 ? '+' : ''}}¥{{fmt.money(sub.diff)}}</text>
         </view>
       </view>
     </view>

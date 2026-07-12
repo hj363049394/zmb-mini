@@ -221,6 +221,14 @@ async function getComparison(openid) {
         spentByName[nameKey] += amt;
       }
     }
+    // V1.14：累加后截断到小数点后2位，避免浮点数精度问题
+    total_spent = Math.round(total_spent * 100) / 100;
+    Object.keys(spentById).forEach(function (k) {
+      spentById[k] = Math.round(spentById[k] * 100) / 100;
+    });
+    Object.keys(spentByName).forEach(function (k) {
+      spentByName[k] = Math.round(spentByName[k] * 100) / 100;
+    });
 
     const trades = [];
     for (const [stageId, subs] of Object.entries(stage_budgets)) {

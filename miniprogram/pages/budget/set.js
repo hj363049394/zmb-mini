@@ -106,7 +106,8 @@ Page({
         }
       }
     }
-    this.setData({ totalSubBudget: total });
+    // V1.14：累加后截断到小数点后2位，避免浮点数精度问题
+    this.setData({ totalSubBudget: Math.round(total * 100) / 100 });
   },
 
   onSmartAllocate: function () {

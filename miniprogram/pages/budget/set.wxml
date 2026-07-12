@@ -1,3 +1,4 @@
+<wxs src="/utils/format.wxs" module="fmt" />
 <view class="container">
   <!-- V1.14 家庭共享状态提示 -->
   <view class="family-share-hint" wx:if="{{familyShared}}">
@@ -34,7 +35,7 @@
   <!-- Total -->
   <view class="sub-total-bar">
     <text>子阶段合计</text>
-    <text class="sub-total-amount">¥{{totalSubBudget}}</text>
+    <text class="sub-total-amount">¥{{fmt.money(totalSubBudget)}}</text>
   </view>
 
   <!-- Smart Allocate -->

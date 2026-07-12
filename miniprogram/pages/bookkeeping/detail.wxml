@@ -1,3 +1,4 @@
+<wxs src="/utils/format.wxs" module="fmt" />
 <view class="container">
   <privacy-popup />
   <!-- 查看模式 -->
@@ -5,7 +6,7 @@
     <!-- 金额展示 -->
     <view class="amount-display">
       <view class="amount-label">支出金额</view>
-      <view class="amount-value">¥{{record.amount}}</view>
+      <view class="amount-value">¥{{fmt.money(record.amount)}}</view>
     </view>
 
     <!-- 详情信息 -->
@@ -126,7 +127,7 @@
     <view class="modal-content" catchtap="noop">
       <view class="modal-title">确认删除</view>
       <view class="modal-body">
-        确认删除这笔 <text class="highlight-amount">¥{{record.amount}}</text> 的<text class="highlight-category">{{record.category}}</text>记录？删除后无法恢复
+        确认删除这笔 <text class="highlight-amount">¥{{fmt.money(record.amount)}}</text> 的<text class="highlight-category">{{record.category}}</text>记录？删除后无法恢复
       </view>
       <view class="modal-actions">
         <view class="modal-btn modal-btn-cancel" bindtap="onCancelDelete">取消</view>

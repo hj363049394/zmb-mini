@@ -327,7 +327,8 @@ Page({
       var subItems = [];
       var stageBudget = 0;
       s.sub_stages.forEach(function (sub) {
-        var spent = (stat.subs[sub.id] && stat.subs[sub.id].spent) || 0;
+        // V1.14：累加后截断到小数点后2位，避免浮点数精度问题
+        var spent = Math.round(((stat.subs[sub.id] && stat.subs[sub.id].spent) || 0) * 100) / 100;
         // Budget lookup: 优先按 sub_stage_id（新），fallback 到 sub_stage name（旧）
         var subBudget = 0;
         if (budget[sub.id] !== undefined) {
@@ -341,16 +342,19 @@ Page({
           name: sub.name,
           spent: spent,
           budget: subBudget,
-          diff: spent - subBudget
+          diff: Math.round((spent - subBudget) * 100) / 100
         });
       });
+      // V1.14：累加后截断到小数点后2位
+      var stageTotal = Math.round(stat.total * 100) / 100;
+      stageBudget = Math.round(stageBudget * 100) / 100;
       stageStats.push({
         id: s.id,
         name: s.name,
         icon: s.icon,
-        spent: stat.total,
+        spent: stageTotal,
         budget: stageBudget,
-        diff: stat.total - stageBudget,
+        diff: Math.round((stageTotal - stageBudget) * 100) / 100,
         subs: subItems
       });
     });
@@ -358,19 +362,21 @@ Page({
     // Add "其他" if has data
     var otherStat = statsMap[OTHER_KEY];
     if (otherStat && otherStat.total > 0) {
+      var otherTotal = Math.round(otherStat.total * 100) / 100;
       var otherSubs = [];
       for (var k in otherStat.subs) {
         if (otherStat.subs[k].spent > 0) {
-          otherSubs.push({ id: k, name: otherStat.subs[k].name, spent: otherStat.subs[k].spent, budget: 0, diff: otherStat.subs[k].spent });
+          var subSpent = Math.round(otherStat.subs[k].spent * 100) / 100;
+          otherSubs.push({ id: k, name: otherStat.subs[k].name, spent: subSpent, budget: 0, diff: subSpent });
         }
       }
       stageStats.push({
         id: OTHER_KEY,
         name: '其他',
         icon: '📋',
-        spent: otherStat.total,
+        spent: otherTotal,
         budget: 0,
-        diff: otherStat.total,
+        diff: otherTotal,
         subs: otherSubs
       });
     }
@@ -675,12 +681,18 @@ Page({
   },
 
   _formatNum: function (num) {
-    num = Math.round(num);
+    // V1.14：保留小数点后2位精度，避免整数化丢失金额小数
+    num = Math.round(Number(num) * 100) / 100;
     if (num >= 10000) {
       var wan = num / 10000;
       return (wan === Math.floor(wan) ? wan.toFixed(0) : wan.toFixed(1)) + '万';
     }
-    return num.toLocaleString ? num.toLocaleString() : num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    // 整数显示无小数，非整数显示2位小数
+    if (num === Math.floor(num)) {
+      num = Math.floor(num);
+      return num.toLocaleString ? num.toLocaleString() : num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+    return num.toFixed(2);
   },
 
   // 格式化记录日期显示

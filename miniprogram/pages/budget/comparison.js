@@ -33,10 +33,12 @@ Page({
     app.callCloudFunction("budget", { type: "getComparison", openid: openid }).then(function (res) {
       if (self._isUnloaded) return;
       if (res.code === 0) {
+        // V1.14：截断到小数点后2位，避免浮点数精度问题
+        var remaining = Math.round((res.total_budget - res.total_spent) * 100) / 100;
         self.setData({
           totalBudget: res.total_budget,
           totalSpent: res.total_spent,
-          remaining: res.total_budget - res.total_spent,
+          remaining: remaining,
           trades: res.trades,
         });
       }

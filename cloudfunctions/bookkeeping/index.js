@@ -132,7 +132,7 @@ async function addRecord(openid, event) {
         openid,
         // V1.14：家庭共享字段
         family_id: familyId || "",
-        amount: Number(amount),
+        amount: Math.round(Number(amount) * 100) / 100,
         category,
         trade,
         date: new Date(date),
@@ -298,7 +298,7 @@ async function migrateFromUserData(openid, existingCloudList) {
           data: {
             openid: openid,
             family_id: familyId || "",
-            amount: Number(item.amount) || 0,
+            amount: Math.round((Number(item.amount) || 0) * 100) / 100,
             category: item.category || '',
             trade: item.trade || '',
             date: parsedDate,
@@ -318,7 +318,7 @@ async function migrateFromUserData(openid, existingCloudList) {
           _id: addRes._id,
           openid: openid,
           family_id: familyId || "",
-          amount: Number(item.amount) || 0,
+          amount: Math.round((Number(item.amount) || 0) * 100) / 100,
           category: item.category || '',
           trade: item.trade || '',
           date: parsedDate,
@@ -385,6 +385,13 @@ async function getSummary(openid) {
       if (!by_trade[record.trade]) by_trade[record.trade] = 0;
       by_trade[record.trade] += amt;
     }
+    // V1.14：累加后统一截断到小数点后2位，避免浮点数精度问题
+    total = Math.round(total * 100) / 100;
+    today = Math.round(today * 100) / 100;
+    month = Math.round(month * 100) / 100;
+    Object.keys(by_trade).forEach(function (k) {
+      by_trade[k] = Math.round(by_trade[k] * 100) / 100;
+    });
     return { code: 0, today, month, total, by_trade };
   } catch (e) {
     if (e.errCode === -502005) return { code: 0, today: 0, month: 0, total: 0, by_trade: {} };
@@ -438,7 +445,7 @@ async function updateRecord(openid, event) {
     }
 
     const updateData = {};
-    if (amount !== undefined) updateData.amount = Number(amount);
+    if (amount !== undefined) updateData.amount = Math.round(Number(amount) * 100) / 100;
     if (category !== undefined) updateData.category = category;
     if (trade !== undefined) updateData.trade = trade;
     if (date !== undefined) updateData.date = new Date(date);

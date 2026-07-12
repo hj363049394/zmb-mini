@@ -1,17 +1,18 @@
+<wxs src="/utils/format.wxs" module="fmt" />
 <view class="container">
   <view class="overview-card">
     <view class="overview-row">
       <view class="overview-col">
         <view class="overview-label">总预算</view>
-        <view class="overview-amount">¥{{totalBudget}}</view>
+        <view class="overview-amount">¥{{fmt.money(totalBudget)}}</view>
       </view>
       <view class="overview-col">
         <view class="overview-label">已花费</view>
-        <view class="overview-amount danger">¥{{totalSpent}}</view>
+        <view class="overview-amount danger">¥{{fmt.money(totalSpent)}}</view>
       </view>
       <view class="overview-col">
         <view class="overview-label">剩余</view>
-        <view class="overview-amount success">¥{{remaining}}</view>
+        <view class="overview-amount success">¥{{fmt.money(remaining)}}</view>
       </view>
     </view>
   </view>
@@ -27,8 +28,8 @@
       <view class="budget-trade">{{item.trade}}</view>
       <view class="budget-bar-wrap">
         <view class="budget-info">
-          <text>预算 ¥{{item.budget}}</text>
-          <text>实际 ¥{{item.spent}}</text>
+          <text>预算 ¥{{fmt.money(item.budget)}}</text>
+          <text>实际 ¥{{fmt.money(item.spent)}}</text>
         </view>
         <view class="progress-bar">
           <view class="progress-fill progress-{{item.status}}" style="width: {{item.percentage > 100 ? 100 : item.percentage}}%"></view>

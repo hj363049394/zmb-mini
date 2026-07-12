@@ -141,7 +141,15 @@ Page({
   },
 
   onAmountInput: function (e) {
-    this.setData({ amount: e.detail.value });
+    var val = e.detail.value;
+    // 限制小数点后最多2位
+    if (val.indexOf('.') !== -1) {
+      var parts = val.split('.');
+      if (parts[1] && parts[1].length > 2) {
+        val = parts[0] + '.' + parts[1].substring(0, 2);
+      }
+    }
+    this.setData({ amount: val });
   },
 
   onStageTap: function (e) {
@@ -244,7 +252,7 @@ Page({
     var self = this;
 
     var recordData = {
-      amount: Number(amount),
+      amount: Math.round(Number(amount) * 100) / 100,
       stage: this.data.selectedStage,
       stage_id: this.data.selectedStageId,
       category: this.data.selectedCategory,

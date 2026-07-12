@@ -1,0 +1,16 @@
+// V1.14：金额格式化 WXS 模块
+// 统一展示为小数点后2位，避免浮点数精度问题与显示不一致
+// 用法：<wxs src="/utils/format.wxs" module="fmt" />
+//      {{fmt.money(total)}}
+var money = function (num) {
+  if (num === null || num === undefined || num === '') return '0.00';
+  var n = Number(num);
+  if (isNaN(n)) return '0.00';
+  // 截断到小数点后2位
+  n = Math.round(n * 100) / 100;
+  return n.toFixed(2);
+};
+
+module.exports = {
+  money: money
+};

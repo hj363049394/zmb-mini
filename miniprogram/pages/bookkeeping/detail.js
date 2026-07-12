@@ -257,7 +257,15 @@ Page({
 
   // 编辑输入
   onEditAmountInput: function (e) {
-    this.setData({ editAmount: e.detail.value });
+    var val = e.detail.value;
+    // 限制小数点后最多2位
+    if (val.indexOf('.') !== -1) {
+      var parts = val.split('.');
+      if (parts[1] && parts[1].length > 2) {
+        val = parts[0] + '.' + parts[1].substring(0, 2);
+      }
+    }
+    this.setData({ editAmount: val });
   },
 
   onEditCategoryTap: function (e) {
@@ -380,7 +388,7 @@ Page({
   doSaveEdit: function (finalImages) {
     var updatedRecord = {
       _id: this.data.recordId,
-      amount: Number(this.data.editAmount),
+      amount: Math.round(Number(this.data.editAmount) * 100) / 100,
       stage: this.data.editStage,
       stage_id: this.data.editStageId || '',
       category: this.data.editCategory,
@@ -515,7 +523,12 @@ Page({
       if (dateOnly && dateOnly.indexOf(monthStr) === 0) monthTotal += amt;
     });
 
-    var summary = { total: total, today: todayTotal, month: monthTotal };
+    // V1.14：累加后截断到小数点后2位，避免浮点数精度问题
+    var summary = {
+      total: Math.round(total * 100) / 100,
+      today: Math.round(todayTotal * 100) / 100,
+      month: Math.round(monthTotal * 100) / 100
+    };
     wx.setStorageSync(typePrefix + '_bookkeepingSummary', summary);
   },
 

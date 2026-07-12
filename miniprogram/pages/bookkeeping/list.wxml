@@ -1,3 +1,4 @@
+<wxs src="/utils/format.wxs" module="fmt" />
 <view class="container">
   <!-- Stage filter tabs -->
   <scroll-view scroll-x class="filter-scroll">
@@ -33,7 +34,7 @@
           </view>
         </view>
       </view>
-      <view class="record-amount">-¥{{item.amount}}</view>
+      <view class="record-amount">-¥{{fmt.money(item.amount)}}</view>
     </view>
   </view>
 </view>
