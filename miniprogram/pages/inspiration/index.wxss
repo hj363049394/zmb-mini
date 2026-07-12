@@ -601,11 +601,11 @@
 }
 
 /* ========== 认领大图二次确认弹窗 ========== */
-/* 覆盖基类 .action-sheet 的固定布局，采用绝对定位让按钮固定底部、内容区可滚动 */
+/* 放弃基类的 flex 布局，改用块级布局：body 区域限定 max-height 内部滚动，按钮自然排列在下方 */
 .claim-confirm-sheet {
+  display: block;
   max-height: 88vh;
-  padding: 8px 20px 0;
-  padding-bottom: calc(env(safe-area-inset-bottom) + 16px);
+  padding: 8px 20px calc(env(safe-area-inset-bottom) + 16px);
   overflow: hidden;
 }
 
@@ -615,21 +615,18 @@
   color: #1a1a1a;
   text-align: center;
   margin-bottom: 12px;
-  flex-shrink: 0;
 }
 
-/* 内容区可滚动，吸收剩余空间，按钮始终固定底部 */
+/* 内容区：固定 max-height，超出内部滚动，确保下方按钮有空间 */
 .claim-confirm-body {
-  flex: 1 1 auto;
-  min-height: 0;
+  max-height: calc(80vh - 150px);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
 
 .claim-confirm-img-wrap {
   width: 100%;
-  height: 220px;
-  flex-shrink: 0;
+  height: 200px;
   background: #f5f5f5;
   border-radius: 14px;
   overflow: hidden;
@@ -676,7 +673,6 @@
 .claim-confirm-actions {
   display: flex;
   gap: 10px;
-  flex-shrink: 0;
   margin-top: 4px;
 }
 
