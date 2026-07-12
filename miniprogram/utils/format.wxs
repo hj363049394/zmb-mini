@@ -4,7 +4,8 @@
 //      {{fmt.money(total)}}
 var money = function (num) {
   if (num === null || num === undefined || num === '') return '0.00';
-  var n = Number(num);
+  // WXS 不支持 Number()，用 parseFloat 转换
+  var n = parseFloat(num);
   if (isNaN(n)) return '0.00';
   // 截断到小数点后2位
   n = Math.round(n * 100) / 100;

@@ -38,7 +38,8 @@ function truncateAccumulated(total) {
 // WXS money 函数（/utils/format.wxs）
 function money(num) {
   if (num === null || num === undefined || num === '') return '0.00';
-  var n = Number(num);
+  // WXS 不支持 Number()，用 parseFloat 转换
+  var n = parseFloat(num);
   if (isNaN(n)) return '0.00';
   n = Math.round(n * 100) / 100;
   return n.toFixed(2);
