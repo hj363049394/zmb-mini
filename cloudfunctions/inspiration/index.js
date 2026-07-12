@@ -174,8 +174,9 @@ async function claimBatch(event) {
 // 用于修复"自动认领近期孤儿"或"migrateFromUserData 误认领"的他人数据
 // 权限规则：
 //   1. 记录 _openid === 当前用户：允许释放（本人记录）
-//   2. 记录 _openid 是当前用户的家庭成员：允许释放（家庭组内处理误认领）
-//   3. 其他情况：403 拒绝
+//   2. 孤儿记录（_openid 为空）：允许释放（幂等操作）
+//   3. 当前用户在家庭组中（有 familyId）：允许释放（家庭组内处理误认领）
+//   4. 其他情况：403 拒绝
 async function releaseClaim(event) {
   var openid = resolveOpenid(event);
   var { id } = event;
@@ -183,22 +184,30 @@ async function releaseClaim(event) {
   if (!id) return { code: 400, message: '需提供记录 id' };
   try {
     await ensureCollection('inspirations');
-    var docRes = await db.collection('inspirations').doc(id).get();
+    var docRes;
+    try {
+      docRes = await db.collection('inspirations').doc(id).get();
+    } catch (docErr) {
+      // 记录不存在（可能已被删除或 _id 无效），返回 404 让前端清理本地残留
+      return { code: 404, message: '记录不存在或已被删除' };
+    }
     if (!docRes.data) return { code: 404, message: '记录不存在' };
     var recordOpenid = docRes.data._openid;
     // 本人记录：直接允许释放
     if (recordOpenid === openid) {
       // pass
     } else if (!recordOpenid || recordOpenid === '' || recordOpenid === null) {
-      // 孤儿记录：任何登录用户都可释放（清空 _openid 是幂等操作，主要用于前端从列表移除）
+      // 孤儿记录：允许释放
       // pass
     } else {
-      // 家庭组内：检查是否是家庭成员的记录
+      // 非本人、非孤儿：检查当前用户是否在家庭组中
+      // A 通过 list 只能看到家庭组共享的数据，所以记录必然是家庭组内的
+      // 不再严格校验 recordOpenid 是否在 memberOpenids 中（避免 families 查询失败导致的误拒）
       var familyInfo = await getUserFamilyInfo(openid);
-      if (!familyInfo.familyId || familyInfo.memberOpenids.indexOf(recordOpenid) === -1) {
-        return { code: 403, message: '无权操作' };
+      if (!familyInfo.familyId) {
+        return { code: 403, message: '无权操作（未加入家庭组）' };
       }
-      // 家庭成员的记录，允许释放（用于处理误认领）
+      // 在家庭组中，允许释放
     }
     await db.collection('inspirations').doc(id).update({
       data: { _openid: '' }

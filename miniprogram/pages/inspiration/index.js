@@ -502,6 +502,14 @@ Page({
         wx.showToast({ title: '已释放', icon: 'success' });
         // 更新找回入口（现在有孤儿了，应重新显示）
         that.updateRecoverEntry();
+      } else if (r && r.code === 404) {
+        // 记录在云端不存在（本地残留），直接从本地清理
+        var list = that.data.inspirations.filter(function(item) { return item.id !== id; });
+        var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+        wx.setStorageSync(typePrefix + '_inspirations', JSON.stringify(list));
+        that.setData({ inspirations: list });
+        that.groupByStage();
+        wx.showToast({ title: '记录已不存在，已清理', icon: 'none' });
       } else {
         wx.showToast({ title: (r && r.message) || '操作失败', icon: 'none' });
       }
