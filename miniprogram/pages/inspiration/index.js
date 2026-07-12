@@ -462,9 +462,13 @@ Page({
   onTapRelease: function() {
     var that = this;
     var id = this.data.activeActionId;
+    var isOwner = this.data.isOwner;
+    var content = isOwner
+      ? '确认这张灵感图不是你上传的？释放后将变回待认领状态，原作者可通过"找回"功能认领。'
+      : '这是家庭成员的灵感图，如果确认不是你的，释放后将变回待认领状态，可在"找回"中重新认领。';
     wx.showModal({
       title: '释放认领',
-      content: '确认这张灵感图不是你上传的？释放后将变回待认领状态，原作者可通过"找回"功能认领。',
+      content: content,
       confirmText: '释放',
       confirmColor: '#ff6b35',
       success: function(res) {

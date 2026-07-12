@@ -194,6 +194,14 @@
           <view class="action-desc">这是家庭成员的灵感图</view>
         </view>
       </view>
+      <view class="sheet-action release" wx:if="{{!isOwner}}" bindtap="onTapRelease">
+        <view class="action-icon neutral-icon">↩</view>
+        <view class="action-text">
+          <view class="action-label">这不是我的</view>
+          <view class="action-desc">释放认领，变回待认领状态</view>
+        </view>
+        <view class="action-arrow">›</view>
+      </view>
     </view>
 
     <view class="sheet-cancel" bindtap="closeActionSheet">取消</view>

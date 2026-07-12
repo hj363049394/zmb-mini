@@ -296,6 +296,36 @@ async function migrateFromUserData(openid, existingCloudList) {
     }
 
     // 迁移没有副本的数据到 workers 集合（带 _openid + decorationType）
+    // V1.14 修复：先批量查询孤儿记录（有 _id 但 _openid 为空的），认领而不是创建新记录，避免数据重复
+    var idsToCheck = [];
+    for (var k0 = 0; k0 < allWorkers.length; k0++) {
+      var item0 = allWorkers[k0];
+      if (item0._id && !existingIds[item0._id]) {
+        idsToCheck.push(item0._id);
+      }
+    }
+
+    // 批量查询这些 _id 在 workers 集合中的状态（区分孤儿 vs 已有主人）
+    var orphanMap = {};
+    if (idsToCheck.length > 0) {
+      try {
+        var checkRes = await db.collection('workers')
+          .where({ _id: _.in(idsToCheck) })
+          .limit(idsToCheck.length)
+          .get();
+        for (var m = 0; m < checkRes.data.length; m++) {
+          var rec = checkRes.data[m];
+          if (!rec._openid || rec._openid === '' || rec._openid === null) {
+            orphanMap[rec._id] = true;
+          } else {
+            existingIds[rec._id] = true; // 已有主人，跳过
+          }
+        }
+      } catch (e) {
+        console.log('[migrate] 批量查询孤儿失败:', e.message);
+      }
+    }
+
     var migratedRecords = [];
     var allSuccess = true;
     for (var k = 0; k < allWorkers.length; k++) {
@@ -303,6 +333,39 @@ async function migrateFromUserData(openid, existingCloudList) {
       // 已有副本（_id 匹配），跳过
       if (item._id && existingIds[item._id]) continue;
 
+      // V1.14 修复：如果是孤儿记录（有 _id 但 _openid 为空），认领而不是创建新记录
+      if (item._id && orphanMap[item._id]) {
+        try {
+          await db.collection('workers').doc(item._id).update({
+            data: { _openid: openid }
+          });
+          var claimedRecord = {
+            _id: item._id,
+            _openid: openid,
+            type: item.type || 'worker',
+            decorationType: item._decorationType || '',
+            name: item.name || '',
+            trade: item.trade || '',
+            phone: item.phone || '',
+            source: item.source || '',
+            price: item.price || '',
+            note: item.note || '',
+            images: item.images || [],
+            rating: item.rating || 0,
+            status: item.status || 'candidate',
+            stages: item.stages || [],
+            createTime: item.createTime || Date.now()
+          };
+          migratedRecords.push(claimedRecord);
+          existingIds[item._id] = true;
+        } catch (e) {
+          console.log('[migrate] 认领孤儿失败:', e.message);
+          allSuccess = false;
+        }
+        continue;
+      }
+
+      // 既不在 existingIds，也不是孤儿 → 创建新记录
       try {
         var addRes = await db.collection('workers').add({
           data: {

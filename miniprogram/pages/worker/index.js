@@ -71,6 +71,8 @@ Page({
             try { localListMerge = JSON.parse(localSavedMerge); } catch (e) { localListMerge = []; }
           }
           var localOnlyItems = localListMerge.filter(function(localItem) {
+            // V1.14 修复：退出家庭组后跳过家人数据（_openid 不是当前用户的）
+            if (localItem._openid && localItem._openid !== openid) return false;
             // 本地有 _id 但云端已删的项也会被过滤掉（以云端为准）
             if (!localItem._id) return true; // 本地新增未同步
             // 检查云端是否还存在这条
@@ -112,6 +114,8 @@ Page({
 
   loadLocalWorkers: function() {
     var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
+    var app = getApp();
+    var openid = app.globalData.openid;
     var saved = wx.getStorageSync(typePrefix + '_workers');
     var list = [];
     if (saved) {
@@ -120,6 +124,12 @@ Page({
       } catch (e) {
         list = [];
       }
+    }
+    // V1.14 修复：退出家庭组后过滤掉家人数据（_openid 不是当前用户的）
+    if (openid) {
+      list = list.filter(function(item) {
+        return !item._openid || item._openid === openid;
+      });
     }
     // 按 createTime 降序（新添加的在前）
     list.sort(function(a, b) {

@@ -170,9 +170,12 @@ async function claimBatch(event) {
   }
 }
 
-// 释放认领：把本人名下的记录 _openid 清空，变回孤儿供真正作者认领
-// 用于修复"自动认领近期孤儿"逻辑误认领的他人数据
-// 安全性：仅当记录 _openid === 当前用户时才允许释放
+// 释放认领：把记录的 _openid 清空，变回孤儿供真正作者认领
+// 用于修复"自动认领近期孤儿"或"migrateFromUserData 误认领"的他人数据
+// 权限规则：
+//   1. 记录 _openid === 当前用户：允许释放（本人记录）
+//   2. 记录 _openid 是当前用户的家庭成员：允许释放（家庭组内处理误认领）
+//   3. 其他情况：403 拒绝
 async function releaseClaim(event) {
   var openid = resolveOpenid(event);
   var { id } = event;
@@ -182,9 +185,20 @@ async function releaseClaim(event) {
     await ensureCollection('inspirations');
     var docRes = await db.collection('inspirations').doc(id).get();
     if (!docRes.data) return { code: 404, message: '记录不存在' };
-    // 仅当记录 _openid 是当前用户时才允许释放（不能释放他人的记录）
-    if (docRes.data._openid !== openid) {
-      return { code: 403, message: '无权操作' };
+    var recordOpenid = docRes.data._openid;
+    // 本人记录：直接允许释放
+    if (recordOpenid === openid) {
+      // pass
+    } else if (!recordOpenid || recordOpenid === '' || recordOpenid === null) {
+      // 孤儿记录：任何登录用户都可释放（清空 _openid 是幂等操作，主要用于前端从列表移除）
+      // pass
+    } else {
+      // 家庭组内：检查是否是家庭成员的记录
+      var familyInfo = await getUserFamilyInfo(openid);
+      if (!familyInfo.familyId || familyInfo.memberOpenids.indexOf(recordOpenid) === -1) {
+        return { code: 403, message: '无权操作' };
+      }
+      // 家庭成员的记录，允许释放（用于处理误认领）
     }
     await db.collection('inspirations').doc(id).update({
       data: { _openid: '' }
@@ -295,6 +309,36 @@ async function migrateFromUserData(openid, existingCloudList) {
     }
 
     // 迁移没有副本的数据到 inspirations 集合（带 _openid）
+    // V1.14 修复：先批量查询孤儿记录（有 _id 但 _openid 为空的），认领而不是创建新记录，避免数据重复
+    var idsToCheck = [];
+    for (var k0 = 0; k0 < allInspirations.length; k0++) {
+      var item0 = allInspirations[k0];
+      if (item0._id && !existingIds[item0._id]) {
+        idsToCheck.push(item0._id);
+      }
+    }
+
+    // 批量查询这些 _id 在 inspirations 集合中的状态（区分孤儿 vs 已有主人）
+    var orphanMap = {};  // _id → true（无 _openid，可认领）
+    if (idsToCheck.length > 0) {
+      try {
+        var checkRes = await db.collection('inspirations')
+          .where({ _id: _.in(idsToCheck) })
+          .limit(idsToCheck.length)
+          .get();
+        for (var m = 0; m < checkRes.data.length; m++) {
+          var rec = checkRes.data[m];
+          if (!rec._openid || rec._openid === '' || rec._openid === null) {
+            orphanMap[rec._id] = true;
+          } else {
+            existingIds[rec._id] = true; // 已有主人，跳过
+          }
+        }
+      } catch (e) {
+        console.log('[migrate] 批量查询孤儿失败:', e.message);
+      }
+    }
+
     var migratedRecords = [];
     var allSuccess = true;
     for (var k = 0; k < allInspirations.length; k++) {
@@ -302,6 +346,34 @@ async function migrateFromUserData(openid, existingCloudList) {
       // 已有副本（_id 匹配），跳过
       if (item._id && existingIds[item._id]) continue;
 
+      // V1.14 修复：如果是孤儿记录（有 _id 但 _openid 为空），认领而不是创建新记录
+      if (item._id && orphanMap[item._id]) {
+        try {
+          await db.collection('inspirations').doc(item._id).update({
+            data: { _openid: openid }
+          });
+          var claimedRecord = {
+            _id: item._id,
+            _openid: openid,
+            stage: item.stage || '',
+            stage_id: item.stage_id || '',
+            sub_stage_id: item.sub_stage_id || item.stage || '',
+            stageName: item.stageName || '',
+            images: item.images || [],
+            note: item.note || '',
+            source: item.source || '',
+            createTime: item.createTime || Date.now()
+          };
+          migratedRecords.push(claimedRecord);
+          existingIds[item._id] = true;
+        } catch (e) {
+          console.log('[migrate] 认领孤儿失败:', e.message);
+          allSuccess = false;
+        }
+        continue;
+      }
+
+      // 既不在 existingIds，也不是孤儿 → 创建新记录
       try {
         var addRes = await db.collection('inspirations').add({
           data: {
