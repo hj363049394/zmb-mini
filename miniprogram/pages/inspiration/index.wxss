@@ -236,6 +236,16 @@
   z-index: 101;
   padding: 8px 16px calc(env(safe-area-inset-bottom) + 24px);
   padding-bottom: 24px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.sheet-actions {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .action-sheet.show {
@@ -395,6 +405,22 @@
 .neutral-icon {
   background: #f5f5f5;
   color: #5c5c5c;
+}
+
+.family-icon {
+  background: #f0fdf4;
+  color: #16a34a;
+}
+
+.view-icon {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.sheet-action.family-shared {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  pointer-events: none;
 }
 
 .action-text {

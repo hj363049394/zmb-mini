@@ -155,7 +155,7 @@
 
     <!-- 操作项 -->
     <view class="sheet-actions">
-      <view class="sheet-action edit" bindtap="onTapEdit">
+      <view class="sheet-action edit" wx:if="{{isOwner}}" bindtap="onTapEdit">
         <view class="action-icon edit-icon">✎</view>
         <view class="action-text">
           <view class="action-label">编辑灵感图</view>
@@ -163,7 +163,15 @@
         </view>
         <view class="action-arrow">›</view>
       </view>
-      <view class="sheet-action danger" bindtap="onTapDelete">
+      <view class="sheet-action view-only" wx:if="{{!isOwner}}" bindtap="onTapEdit">
+        <view class="action-icon view-icon">👁</view>
+        <view class="action-text">
+          <view class="action-label">查看详情</view>
+          <view class="action-desc">查看灵感图详情</view>
+        </view>
+        <view class="action-arrow">›</view>
+      </view>
+      <view class="sheet-action danger" wx:if="{{isOwner}}" bindtap="onTapDelete">
         <view class="action-icon danger-icon">🗑</view>
         <view class="action-text">
           <view class="action-label danger-label">删除</view>
@@ -171,13 +179,20 @@
         </view>
         <view class="action-arrow">›</view>
       </view>
-      <view class="sheet-action release" bindtap="onTapRelease">
+      <view class="sheet-action release" wx:if="{{isOwner}}" bindtap="onTapRelease">
         <view class="action-icon neutral-icon">↩</view>
         <view class="action-text">
           <view class="action-label">这不是我的</view>
           <view class="action-desc">释放认领，让原作者可找回</view>
         </view>
         <view class="action-arrow">›</view>
+      </view>
+      <view class="sheet-action family-shared" wx:if="{{!isOwner}}">
+        <view class="action-icon family-icon">👨‍👩‍👧</view>
+        <view class="action-text">
+          <view class="action-label">家人共享</view>
+          <view class="action-desc">这是家庭成员的灵感图</view>
+        </view>
       </view>
     </view>
 

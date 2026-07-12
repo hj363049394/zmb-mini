@@ -14,6 +14,7 @@ Page({
     deleteConfirmVisible: false,
     activeActionId: '',
     activeInspiration: null,
+    isOwner: true,
     // 找回历史灵感图
     showRecoverEntry: false,
     orphansCount: 0,
@@ -403,11 +404,14 @@ Page({
       }
     }
     if (!record) return;
+    var openid = getApp().globalData.openid;
+    var isOwner = !record._openid || record._openid === openid || openid === 'local_dev_user';
     this.setData({
       actionSheetVisible: true,
       deleteConfirmVisible: false,
       activeActionId: id,
-      activeInspiration: record
+      activeInspiration: record,
+      isOwner: isOwner
     });
   },
 
