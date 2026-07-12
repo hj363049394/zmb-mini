@@ -482,6 +482,28 @@ Page({
     if (!openid || app.globalData.cloudAvailable === false) return;
 
     var self = this;
+    // V1.14修复：有家庭组时用sync.pullProgress（含家庭合并），无家庭组时用progress.getProgress（本人数据）
+    // 解决B加入家庭组后A切换tabbar回来看不到合并进度的问题（progress.getProgress无家庭合并逻辑）
+    var hasFamily = !!app.globalData.family_id;
+    if (hasFamily) {
+      app.callCloudFunction('sync', { action: 'pullProgress' }).then(function(res) {
+        if (self._isUnloaded) return;
+        if (res && res.code === 0 && res.data) {
+          // 构造cloudDoc格式，用applyCloudDataToLocal合并到本地（deepMergeObj保留双方数据）
+          var cloudDoc = {
+            globalData: res.data.globalData || {},
+            typeData: res.data.typeData || {},
+            globalBusinessData: {}
+          };
+          app.applyCloudDataToLocal(cloudDoc);
+          self.initProgress(self.data.decorationType);
+        }
+      }).catch(function(err) {
+        console.log('家庭组进度拉取失败，使用本地数据', err);
+      });
+      return;
+    }
+    // 无家庭组：原逻辑（只拉本人数据）
     app.callCloudFunction('progress', { action: 'getProgress', openid: openid }).then(function(res) {
       if (self._isUnloaded) return;
       if (res && res.code === 200 && res.data) {
