@@ -235,8 +235,7 @@
   transform: translateY(110%);
   transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 1001;
-  padding: 8px 16px calc(env(safe-area-inset-bottom) + 24px);
-  padding-bottom: 24px;
+  padding: 8px 16px calc(56px + env(safe-area-inset-bottom) + 16px);
   max-height: 80vh;
   display: flex;
   flex-direction: column;
@@ -602,9 +601,10 @@
 }
 
 /* ========== 认领大图二次确认弹窗 ========== */
+/* padding-bottom 含 TabBar 高度(56px)，按钮推到 TabBar 上方避免被遮挡 */
 .claim-confirm-sheet {
   max-height: 88vh;
-  padding: 8px 20px calc(env(safe-area-inset-bottom) + 16px);
+  padding: 8px 20px calc(56px + env(safe-area-inset-bottom) + 16px);
   overflow: hidden;
 }
 
