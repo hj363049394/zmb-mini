@@ -206,6 +206,7 @@
 }
 
 /* ========== 自定义底部抽屉（替代 wx.showActionSheet） ========== */
+/* z-index 必须 > 自定义 TabBar 的 999，否则底部按钮被 TabBar 遮挡 */
 .action-mask {
   position: fixed;
   left: 0;
@@ -215,7 +216,7 @@
   background: rgba(20, 20, 20, 0);
   pointer-events: none;
   transition: background 320ms ease;
-  z-index: 100;
+  z-index: 1000;
 }
 
 .action-mask.show {
@@ -233,7 +234,7 @@
   box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.12), 0 -2px 8px rgba(0, 0, 0, 0.04);
   transform: translateY(110%);
   transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
-  z-index: 101;
+  z-index: 1001;
   padding: 8px 16px calc(env(safe-area-inset-bottom) + 24px);
   padding-bottom: 24px;
   max-height: 80vh;
@@ -601,12 +602,9 @@
 }
 
 /* ========== 认领大图二次确认弹窗 ========== */
-/* 放弃基类的 flex 布局，改用块级布局：body 区域限定 max-height 内部滚动，按钮自然排列在下方 */
-/* !important 强制覆盖基类 .action-sheet 的 max-height:80vh 和 display:flex */
 .claim-confirm-sheet {
-  display: block !important;
-  max-height: 92vh !important;
-  padding: 8px 20px calc(env(safe-area-inset-bottom) + 16px) !important;
+  max-height: 88vh;
+  padding: 8px 20px calc(env(safe-area-inset-bottom) + 16px);
   overflow: hidden;
 }
 
@@ -616,18 +614,21 @@
   color: #1a1a1a;
   text-align: center;
   margin-bottom: 12px;
+  flex-shrink: 0;
 }
 
-/* 内容区：固定 max-height，超出内部滚动，确保下方按钮有空间 */
+/* 内容区可滚动，吸收剩余空间，按钮始终固定底部 */
 .claim-confirm-body {
-  max-height: calc(92vh - 160px);
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
 
 .claim-confirm-img-wrap {
   width: 100%;
-  height: 180px;
+  height: 200px;
+  flex-shrink: 0;
   background: #f5f5f5;
   border-radius: 14px;
   overflow: hidden;
@@ -669,11 +670,13 @@
   margin-bottom: 12px;
   line-height: 1.5;
   text-align: center;
+  flex-shrink: 0;
 }
 
 .claim-confirm-actions {
   display: flex;
   gap: 10px;
+  flex-shrink: 0;
   margin-top: 4px;
 }
 
