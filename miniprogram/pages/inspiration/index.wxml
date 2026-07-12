@@ -117,17 +117,19 @@
   <view class="action-sheet claim-confirm-sheet {{claimConfirmVisible ? 'show' : ''}}">
     <view class="sheet-handle"></view>
     <view class="claim-confirm-title">请仔细确认这是你上传的灵感图</view>
-    <view class="claim-confirm-img-wrap" wx:if="{{claimConfirmItem}}">
-      <image class="claim-confirm-img" src="{{claimConfirmItem.images[0]}}" mode="aspectFit"></image>
-    </view>
-    <view class="claim-confirm-meta" wx:if="{{claimConfirmItem}}">
-      <view class="claim-confirm-note">{{claimConfirmItem.note || '未填写备注'}}</view>
-      <view class="claim-confirm-info">
-        <text>{{claimConfirmItem.stageName || '未分类'}}</text>
-        <text wx:if="{{claimConfirmItem.images.length}}">· 共 {{claimConfirmItem.images.length}} 张图</text>
+    <view class="claim-confirm-body">
+      <view class="claim-confirm-img-wrap" wx:if="{{claimConfirmItem}}">
+        <image class="claim-confirm-img" src="{{claimConfirmItem.images[0]}}" mode="aspectFit"></image>
       </view>
+      <view class="claim-confirm-meta" wx:if="{{claimConfirmItem}}">
+        <view class="claim-confirm-note">{{claimConfirmItem.note || '未填写备注'}}</view>
+        <view class="claim-confirm-info">
+          <text>{{claimConfirmItem.stageName || '未分类'}}</text>
+          <text wx:if="{{claimConfirmItem.images.length}}">· 共 {{claimConfirmItem.images.length}} 张图</text>
+        </view>
+      </view>
+      <view class="claim-confirm-warning">⚠️ 认领他人灵感图会导致原作者数据丢失，请务必确认</view>
     </view>
-    <view class="claim-confirm-warning">⚠️ 认领他人灵感图会导致原作者数据丢失，请务必确认</view>
     <view class="claim-confirm-actions">
       <view class="claim-confirm-cancel" bindtap="closeClaimConfirm">再看看</view>
       <view class="claim-confirm-btn" bindtap="confirmClaimOrphan">这是我的，认领</view>

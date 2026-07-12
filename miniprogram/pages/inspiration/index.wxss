@@ -601,10 +601,12 @@
 }
 
 /* ========== 认领大图二次确认弹窗 ========== */
+/* 覆盖基类 .action-sheet 的固定布局，采用绝对定位让按钮固定底部、内容区可滚动 */
 .claim-confirm-sheet {
-  padding: 8px 20px calc(env(safe-area-inset-bottom) + 24px);
-  padding-bottom: calc(env(safe-area-inset-bottom) + 24px);
   max-height: 88vh;
+  padding: 8px 20px 0;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 16px);
+  overflow: hidden;
 }
 
 .claim-confirm-title {
@@ -616,11 +618,16 @@
   flex-shrink: 0;
 }
 
+/* 内容区可滚动，吸收剩余空间，按钮始终固定底部 */
+.claim-confirm-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .claim-confirm-img-wrap {
   width: 100%;
-  flex: 1 1 auto;
-  max-height: 300px;
-  min-height: 160px;
+  height: 220px;
   background: #f5f5f5;
   border-radius: 14px;
   overflow: hidden;
@@ -637,7 +644,6 @@
 
 .claim-confirm-meta {
   margin-bottom: 10px;
-  flex-shrink: 0;
 }
 
 .claim-confirm-note {
@@ -663,13 +669,13 @@
   margin-bottom: 12px;
   line-height: 1.5;
   text-align: center;
-  flex-shrink: 0;
 }
 
 .claim-confirm-actions {
   display: flex;
   gap: 10px;
   flex-shrink: 0;
+  margin-top: 4px;
 }
 
 .claim-confirm-cancel {
