@@ -54,22 +54,6 @@ async function getUserFamilyId(openid) {
   return "";
 }
 
-// V1.14.1：查询当前用户的 family_id + family_joined_at
-// family_joined_at 用于 mergeFamilyProgress 中过滤"加入家庭组前的 pending"状态
-async function getUserFamilyInfo(openid) {
-  if (!openid) return { family_id: "", family_joined_at: 0 };
-  try {
-    var res = await db.collection("users").where({ _openid: openid }).limit(1).get();
-    if (res.data.length > 0) {
-      return {
-        family_id: res.data[0].family_id || "",
-        family_joined_at: res.data[0].family_joined_at || 0
-      };
-    }
-  } catch (e) {}
-  return { family_id: "", family_joined_at: 0 };
-}
-
 // V1.14 G-5：subStageStatus 合并策略
 // 状态优先级：completed > in_progress > pending
 var STATUS_PRIORITY = { completed: 3, in_progress: 2, pending: 1 };
@@ -79,8 +63,6 @@ var STATUS_PRIORITY = { completed: 3, in_progress: 2, pending: 1 };
 //   - 双方都有时间戳 → 取最新修改为准（家庭组共同维护，任何人可改任何状态）
 //   - 双方都无时间戳（历史数据/首次合并）→ 按优先级合并（completed > in_progress > pending）
 //   - 一方有时间戳 → 有时间戳的优先（更新过）
-// V1.14.1："加入家庭组前的 pending 过滤"由 mergeFamilyProgress 中 selfFamilyJoinedAt 参数处理
-//   此函数只负责纯粹的按时间戳/优先级合并，不再包含 skipTargetPending 逻辑
 function mergeSubStageStatus(target, source, targetUpdated, sourceUpdated) {
   if (!target) return source || {};
   if (!source) return target;
@@ -136,47 +118,10 @@ function mergeSubStageUpdatedAt(target, source) {
 // V1.14 G-5：进度数据合并（家庭组多成员进度合并）
 // 合并 typeData 的 completedSubs（并集）、subStageStatus（按优先级）、customSubs（并集）
 // globalData 合并：progress_start_date 取最早值
-// V1.14.1 新增 selfFamilyJoinedAt 参数：
-//   过滤本人加入家庭组前的 pending 状态（时间戳 < family_joined_at）
-//   场景：C 加入前水电=pending(t=1000)，加入后 joined_at=2000，A/B 水电=in_progress(t=800)
-//   原逻辑：C 的 pending(t=1000) 时间戳更新 → 保留 pending（错误，水电进度不同步）
-//   新逻辑：C 的 pending(t=1000) < joined_at(2000) → 移除，A/B 的 in_progress 正常同步
-//   不影响"加入后主动取消"：加入后的 pending(t=2500) >= joined_at(2000) → 保留
-function mergeFamilyProgress(selfData, familyDataList, selfFamilyJoinedAt) {
+function mergeFamilyProgress(selfData, familyDataList) {
   if (!familyDataList || familyDataList.length === 0) return selfData;
   var mergedGlobal = (selfData && selfData.globalData) ? JSON.parse(JSON.stringify(selfData.globalData)) : {};
   var mergedTypeData = (selfData && selfData.typeData) ? JSON.parse(JSON.stringify(selfData.typeData)) : {};
-
-  // V1.14.1：清除本人加入家庭组前的 pending 状态
-  // 这些 pending 是加入前初始化创建的（时间戳 < family_joined_at），不代表主动操作意图
-  // 清除后，家庭组的 in_progress/completed 可以正常同步
-  if (selfFamilyJoinedAt) {
-    for (var jt in mergedTypeData) {
-      if (!mergedTypeData.hasOwnProperty(jt)) continue;
-      var jtd = mergedTypeData[jt];
-      if (!jtd || !jtd.subStageStatus) continue;
-      var jStatus = jtd.subStageStatus;
-      var jUpdated = jtd.subStageUpdatedAt || {};
-      var jChanged = false;
-      for (var jKey in jStatus) {
-        if (!jStatus.hasOwnProperty(jKey)) continue;
-        if (jStatus[jKey] === 'pending') {
-          var jTime = jUpdated[jKey] || 0;
-          // 只清除有时间戳且时间戳早于加入时间的 pending
-          // 无时间戳的 pending 由后续优先级合并自然处理（pending < in_progress）
-          if (jTime && jTime < selfFamilyJoinedAt) {
-            delete jStatus[jKey];
-            delete jUpdated[jKey];
-            jChanged = true;
-          }
-        }
-      }
-      if (jChanged) {
-        jtd.subStageStatus = jStatus;
-        jtd.subStageUpdatedAt = jUpdated;
-      }
-    }
-  }
 
   for (var i = 0; i < familyDataList.length; i++) {
     var famData = familyDataList[i];
@@ -399,10 +344,7 @@ async function pullProgress(openid) {
 
     // V1.14：家庭组共享进度合并
     // 拉取家庭组其他成员的 progress_data，按 G-5 合并策略合并
-    // V1.14.1：同时获取 family_joined_at，用于过滤本人加入前的 pending 状态
-    var familyInfo = await getUserFamilyInfo(openid);
-    var familyId = familyInfo.family_id;
-    var familyJoinedAt = familyInfo.family_joined_at;
+    var familyId = await getUserFamilyId(openid);
     if (familyId) {
       try {
         // 查询家庭组中所有 family_id 匹配的进度文档（排除本人）
@@ -419,7 +361,7 @@ async function pullProgress(openid) {
           });
         }
         if (familyDataList.length > 0) {
-          selfData = mergeFamilyProgress(selfData || { globalData: {}, typeData: {} }, familyDataList, familyJoinedAt);
+          selfData = mergeFamilyProgress(selfData || { globalData: {}, typeData: {} }, familyDataList);
           selfData.family_shared = true;
           // V1.14 修复：合并后检查响应体积，防止 1M 超限
           var mergedSize = 0;

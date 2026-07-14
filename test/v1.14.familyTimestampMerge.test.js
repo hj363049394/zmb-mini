@@ -7,7 +7,6 @@
  * - mergeSubStageStatus: 无时间戳回退优先级合并（历史数据/首次合并）
  * - mergeSubStageUpdatedAt: 时间戳取较大值
  * - mergeFamilyProgress: 端到端家庭组进度合并
- * - mergeFamilyProgress: family_joined_at 过滤加入前 pending（V1.14.1 核心）
  * - A取消子阶段后B的in_progress不覆盖A的pending（核心场景）
  * - 历史数据兼容（无时间戳按优先级）
  */
@@ -257,37 +256,8 @@ test('多子阶段混合场景', function () {
 console.log('\n📦 测试组6: 端到端 mergeFamilyProgress 模拟');
 
 // 模拟 mergeFamilyProgress 的核心逻辑（简化版，只测 subStageStatus + subStageUpdatedAt）
-// V1.14.1: 增加 selfFamilyJoinedAt 参数，过滤加入家庭组前的 pending
-function simulateFamilyMerge(selfData, familyDataList, selfFamilyJoinedAt) {
+function simulateFamilyMerge(selfData, familyDataList) {
   var mergedTypeData = JSON.parse(JSON.stringify(selfData.typeData || {}));
-
-  // V1.14.1：清除本人加入家庭组前的 pending（时间戳 < family_joined_at）
-  if (selfFamilyJoinedAt) {
-    for (var jt in mergedTypeData) {
-      if (!mergedTypeData.hasOwnProperty(jt)) continue;
-      var jtd = mergedTypeData[jt];
-      if (!jtd || !jtd.subStageStatus) continue;
-      var jStatus = jtd.subStageStatus;
-      var jUpdated = jtd.subStageUpdatedAt || {};
-      var jChanged = false;
-      for (var jKey in jStatus) {
-        if (!jStatus.hasOwnProperty(jKey)) continue;
-        if (jStatus[jKey] === 'pending') {
-          var jTime = jUpdated[jKey] || 0;
-          if (jTime && jTime < selfFamilyJoinedAt) {
-            delete jStatus[jKey];
-            delete jUpdated[jKey];
-            jChanged = true;
-          }
-        }
-      }
-      if (jChanged) {
-        jtd.subStageStatus = jStatus;
-        jtd.subStageUpdatedAt = jUpdated;
-      }
-    }
-  }
-
   for (var i = 0; i < familyDataList.length; i++) {
     var famData = familyDataList[i];
     if (!famData || !famData.typeData) continue;
@@ -473,171 +443,6 @@ test('家人有本人没有的子阶段 → 补充进来', function () {
 });
 
 
-console.log('\n📦 测试组8: V1.14.1 family_joined_at 过滤加入前 pending');
-
-test('C加入前pending(t=1000) + joined_at=2000 + A/B的in_progress(t=800) → in_progress', function () {
-  // 核心场景：C加入家庭组前水电=pending（时间戳比A/B新），加入后应同步A/B的in_progress
-  var selfData = {
-    typeData: {
-      rough: {
-        subStageStatus: { sub_001: 'pending' },
-        subStageUpdatedAt: { sub_001: 1000 }
-      }
-    }
-  };
-  var familyDataList = [{
-    typeData: {
-      rough: {
-        subStageStatus: { sub_001: 'in_progress' },
-        subStageUpdatedAt: { sub_001: 800 }
-      }
-    }
-  }];
-  var result = simulateFamilyMerge(selfData, familyDataList, 2000);
-  assert.strictEqual(result.typeData.rough.subStageStatus.sub_001, 'in_progress', '加入前pending被过滤，家人in_progress同步');
-});
-
-test('C加入前pending(t=1000) + joined_at=2000 + A/B的completed(t=800) → completed', function () {
-  var selfData = {
-    typeData: {
-      rough: {
-        subStageStatus: { sub_001: 'pending' },
-        subStageUpdatedAt: { sub_001: 1000 }
-      }
-    }
-  };
-  var familyDataList = [{
-    typeData: {
-      rough: {
-        subStageStatus: { sub_001: 'completed' },
-        subStageUpdatedAt: { sub_001: 800 }
-      }
-    }
-  }];
-  var result = simulateFamilyMerge(selfData, familyDataList, 2000);
-  assert.strictEqual(result.typeData.rough.subStageStatus.sub_001, 'completed', '加入前pending被过滤，家人completed同步');
-});
-
-test('C加入后主动取消pending(t=2500) + joined_at=2000 + A/B的in_progress(t=800) → pending', function () {
-  // 加入后主动取消：pending时间戳 > joined_at，应保留
-  var selfData = {
-    typeData: {
-      rough: {
-        subStageStatus: { sub_001: 'pending' },
-        subStageUpdatedAt: { sub_001: 2500 }
-      }
-    }
-  };
-  var familyDataList = [{
-    typeData: {
-      rough: {
-        subStageStatus: { sub_001: 'in_progress' },
-        subStageUpdatedAt: { sub_001: 800 }
-      }
-    }
-  }];
-  var result = simulateFamilyMerge(selfData, familyDataList, 2000);
-  assert.strictEqual(result.typeData.rough.subStageStatus.sub_001, 'pending', '加入后主动取消的pending应保留');
-});
-
-test('C的pending无时间戳 + joined_at=2000 + A/B的in_progress(t=800) → in_progress', function () {
-  // 无时间戳的pending不被过滤，由后续优先级合并自然处理（pending < in_progress）
-  var selfData = {
-    typeData: {
-      rough: {
-        subStageStatus: { sub_001: 'pending' },
-        subStageUpdatedAt: {}
-      }
-    }
-  };
-  var familyDataList = [{
-    typeData: {
-      rough: {
-        subStageStatus: { sub_001: 'in_progress' },
-        subStageUpdatedAt: { sub_001: 800 }
-      }
-    }
-  }];
-  var result = simulateFamilyMerge(selfData, familyDataList, 2000);
-  assert.strictEqual(result.typeData.rough.subStageStatus.sub_001, 'in_progress', '无时间戳pending由优先级合并处理');
-});
-
-test('无family_joined_at（老用户/0值）→ 不过滤，按原逻辑合并', function () {
-  var selfData = {
-    typeData: {
-      rough: {
-        subStageStatus: { sub_001: 'pending' },
-        subStageUpdatedAt: { sub_001: 1000 }
-      }
-    }
-  };
-  var familyDataList = [{
-    typeData: {
-      rough: {
-        subStageStatus: { sub_001: 'in_progress' },
-        subStageUpdatedAt: { sub_001: 800 }
-      }
-    }
-  }];
-  // 不传 selfFamilyJoinedAt
-  var result = simulateFamilyMerge(selfData, familyDataList);
-  assert.strictEqual(result.typeData.rough.subStageStatus.sub_001, 'pending', '无joined_at时按时间戳合并，本人pending保留');
-});
-
-test('完整场景：C只有开工准备completed，其他pending；A/B有拆改completed+水电in_progress', function () {
-  // 用户报告的完整场景
-  // C: 开工准备=completed(t=500), 拆改=pending(t=1000), 水电=pending(t=1000), 瓦工=pending(t=1000)
-  // A/B: 开工准备=completed(t=800), 拆改=completed(t=900), 水电=in_progress(t=800), 瓦工=pending(t=700)
-  // joined_at=2000
-  // 预期: 开工准备=completed, 拆改=completed, 水电=in_progress, 瓦工=pending
-  var selfData = {
-    typeData: {
-      rough: {
-        subStageStatus: { sub_001: 'completed', sub_002: 'pending', sub_003: 'pending', sub_004: 'pending' },
-        subStageUpdatedAt: { sub_001: 500, sub_002: 1000, sub_003: 1000, sub_004: 1000 }
-      }
-    }
-  };
-  var familyDataList = [{
-    typeData: {
-      rough: {
-        subStageStatus: { sub_001: 'completed', sub_002: 'completed', sub_003: 'in_progress', sub_004: 'pending' },
-        subStageUpdatedAt: { sub_001: 800, sub_002: 900, sub_003: 800, sub_004: 700 }
-      }
-    }
-  }];
-  var result = simulateFamilyMerge(selfData, familyDataList, 2000);
-  assert.strictEqual(result.typeData.rough.subStageStatus.sub_001, 'completed', '开工准备=completed');
-  assert.strictEqual(result.typeData.rough.subStageStatus.sub_002, 'completed', '拆改=completed（C的pending被过滤，A/B的completed同步）');
-  assert.strictEqual(result.typeData.rough.subStageStatus.sub_003, 'in_progress', '水电=in_progress（C的pending被过滤，A/B的in_progress同步）');
-  assert.strictEqual(result.typeData.rough.subStageStatus.sub_004, 'pending', '瓦工=pending（双方都是pending）');
-});
-
-test('C的completed/in_progress不被过滤（只过滤pending）', function () {
-  // C的completed/in_progress时间戳 < joined_at，但不会被过滤（只过滤pending）
-  // C的时间戳比家人新 → 合并后C的值保留
-  var selfData = {
-    typeData: {
-      rough: {
-        subStageStatus: { sub_001: 'completed', sub_002: 'in_progress' },
-        subStageUpdatedAt: { sub_001: 1500, sub_002: 1600 }
-      }
-    }
-  };
-  var familyDataList = [{
-    typeData: {
-      rough: {
-        subStageStatus: { sub_001: 'pending', sub_002: 'pending' },
-        subStageUpdatedAt: { sub_001: 800, sub_002: 800 }
-      }
-    }
-  }];
-  var result = simulateFamilyMerge(selfData, familyDataList, 2000);
-  assert.strictEqual(result.typeData.rough.subStageStatus.sub_001, 'completed', 'C的completed保留（未被过滤）');
-  assert.strictEqual(result.typeData.rough.subStageStatus.sub_002, 'in_progress', 'C的in_progress保留（未被过滤）');
-});
-
-
 // ========== 测试报告 ==========
 console.log('\n' + '='.repeat(60));
 console.log('测试结论报告');
@@ -654,14 +459,12 @@ if (failed === 0) {
   console.log('  5. 边界情况: 空值/同毫秒/多子阶段混合（4个用例）');
   console.log('  6. 端到端 mergeFamilyProgress 模拟（4个用例）');
   console.log('  7. 回归测试: 原有功能不受影响（3个用例）');
-  console.log('  8. V1.14.1 family_joined_at 过滤加入前 pending（7个用例）');
   console.log('\n业务逻辑一致性:');
   console.log('  ✅ 家庭组共同维护，任何人可改任何状态（不保护completed）');
   console.log('  ✅ 按最新修改为准，数据最终一致');
   console.log('  ✅ 历史数据首次合并按优先级，逐步建立时间戳');
   console.log('  ✅ 无家庭组场景不受影响');
   console.log('  ✅ 不同装修类型互不干扰');
-  console.log('  ✅ V1.14.1: 加入前pending被过滤，加入后主动取消保留');
 } else {
   console.log('\n❌ 有 ' + failed + ' 个测试失败');
   process.exit(1);
