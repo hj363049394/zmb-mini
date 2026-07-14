@@ -293,6 +293,10 @@ App({
           if (!newFamilyId) {
             self.pullCloudData(true);
           } else {
+            // V1.14.1 修复：加入家庭组时，清除本人 pending 状态
+            if (!oldFamilyId) {
+              self._clearPendingBeforeJoin();
+            }
             self.pullCloudData();
           }
           return true;
@@ -308,12 +312,18 @@ App({
   // V1.14：家庭组状态变更后调用（创建/加入/退出/解散/移除后）
   // 更新 globalData + 本地存储，并触发数据重拉
   updateFamilyState: function (familyId, familyRole) {
+    var oldFamilyId = this.globalData.family_id || "";
     this.globalData.family_id = familyId || "";
     this.globalData.family_role = familyRole || "";
     try {
       wx.setStorageSync("family_id", this.globalData.family_id);
       wx.setStorageSync("family_role", this.globalData.family_role);
     } catch (e) {}
+    // V1.14.1 修复：加入家庭组时，清除本人 pending 状态
+    // 避免 C 的旧 pending（带时间戳）阻止家庭组 in_progress/completed 状态同步
+    if (!oldFamilyId && familyId) {
+      this._clearPendingBeforeJoin();
+    }
     // family_id 变化后重新拉取云端数据（共享范围变了）
     // V1.14 修复：退出/解散家庭组（familyId 为空）时跳过 prePush
     // 避免把合并后的本地数据推送到云端覆盖本人原始数据
@@ -321,6 +331,31 @@ App({
       this.pullCloudData();
     } else {
       this.pullCloudData(true);
+    }
+  },
+
+  // V1.14.1：加入家庭组前清除本人 pending 状态
+  // pending 是"未开始"的默认状态，不代表主动操作意图
+  // 清除后，家庭组的 in_progress/completed 可以正常同步
+  // 保留 completed/in_progress（本人有效进度）
+  _clearPendingBeforeJoin: function () {
+    var types = ["rough", "second", "partial", "luxury"];
+    for (var i = 0; i < types.length; i++) {
+      var type = types[i];
+      var subStageStatus = wx.getStorageSync(type + "_subStageStatus") || {};
+      var subStageUpdatedAt = wx.getStorageSync(type + "_subStageUpdatedAt") || {};
+      var changed = false;
+      for (var key in subStageStatus) {
+        if (subStageStatus.hasOwnProperty(key) && subStageStatus[key] === 'pending') {
+          delete subStageStatus[key];
+          delete subStageUpdatedAt[key];
+          changed = true;
+        }
+      }
+      if (changed) {
+        wx.setStorageSync(type + "_subStageStatus", subStageStatus);
+        wx.setStorageSync(type + "_subStageUpdatedAt", subStageUpdatedAt);
+      }
     }
   },
 
