@@ -69,67 +69,6 @@ function deepMergeObj(target, source) {
   return result;
 }
 
-// V1.14.1：子阶段状态按时间戳合并（与 sync 云函数 mergeSubStageStatus 逻辑一致）
-// 解决"本地优先"导致家人修改的进度无法同步到本地的问题
-// 策略：
-//   - 本地时间戳 > 云端时间戳 → 本地刚修改，保留本地（防 pull-merge-push 自覆盖）
-//   - 本地时间戳 < 云端时间戳 → 家人修改更新，用云端（同步家人进度）
-//   - 时间戳相等 → 保留本地
-//   - 双方都无时间戳（历史数据）→ 按优先级合并（completed > in_progress > pending）
-//   - 一方有时间戳 → 有时间戳的优先
-var SUB_STATUS_PRIORITY = { completed: 3, in_progress: 2, pending: 1 };
-function mergeSubStageStatusByTimestamp(localStatus, cloudStatus, localUpdated, cloudUpdated) {
-  localStatus = localStatus || {};
-  cloudStatus = cloudStatus || {};
-  localUpdated = localUpdated || {};
-  cloudUpdated = cloudUpdated || {};
-
-  var merged = {};
-  var allKeys = {};
-  for (var k in localStatus) { if (localStatus.hasOwnProperty(k)) allKeys[k] = true; }
-  for (var k2 in cloudStatus) { if (cloudStatus.hasOwnProperty(k2)) allKeys[k2] = true; }
-
-  for (var key in allKeys) {
-    if (!allKeys.hasOwnProperty(key)) continue;
-    var lVal = localStatus[key];
-    var cVal = cloudStatus[key];
-    var lTime = localUpdated[key] || 0;
-    var cTime = cloudUpdated[key] || 0;
-
-    if (lVal === undefined && cVal !== undefined) {
-      merged[key] = cVal;
-    } else if (cVal === undefined && lVal !== undefined) {
-      merged[key] = lVal;
-    } else if (lTime === 0 && cTime === 0) {
-      // 双方都无时间戳（历史数据）→ 按优先级合并
-      var lPri = SUB_STATUS_PRIORITY[lVal] || 0;
-      var cPri = SUB_STATUS_PRIORITY[cVal] || 0;
-      merged[key] = cPri > lPri ? cVal : lVal;
-    } else {
-      // 有时间戳 → 最新修改为准（相等时保留本地）
-      merged[key] = cTime > lTime ? cVal : lVal;
-    }
-  }
-  return merged;
-}
-
-// V1.14.1：合并子阶段时间戳（取较大值，保留最新修改记录）
-function mergeSubStageUpdatedAtMap(localUpdated, cloudUpdated) {
-  localUpdated = localUpdated || {};
-  cloudUpdated = cloudUpdated || {};
-  var merged = {};
-  var allKeys = {};
-  for (var k in localUpdated) { if (localUpdated.hasOwnProperty(k)) allKeys[k] = true; }
-  for (var k2 in cloudUpdated) { if (cloudUpdated.hasOwnProperty(k2)) allKeys[k2] = true; }
-  for (var key in allKeys) {
-    if (!allKeys.hasOwnProperty(key)) continue;
-    var l = localUpdated[key] || 0;
-    var c = cloudUpdated[key] || 0;
-    merged[key] = Math.max(l, c);
-  }
-  return merged;
-}
-
 App({
   onLaunch: function () {
     // stage_id 全局唯一化本地数据迁移（幂等，按 STAGES_VERSION 标记触发）
@@ -632,22 +571,34 @@ App({
         wx.setStorageSync(type + "_completedSubs", mergeArrayById(localCompleted, td.completedSubs));
       }
       if (td.subStageStatus) {
-        // V1.14.1 修复：subStageStatus 改为按时间戳合并（与服务端 mergeSubStageStatus 逻辑一致）
-        // V1.14 的"本地优先"策略会导致家人修改的进度无法同步到本地
-        // （C加入家庭组后，本地已有的旧状态会保留，不同步家人更新的状态）
-        // 正确策略：按时间戳比较，最新修改为准；双方都无时间戳回退优先级合并
+        // V1.14 修复：subStageStatus 改为本地优先合并
+        // 原逻辑用 deepMergeObj（source/云端优先），会在 pushAllToCloud 的 pull-merge-push 流程中
+        // 用云端旧数据覆盖本地刚修改的状态（标记完成/取消开始/回退失效）
+        // 新逻辑：本地已有的 key 值保留，只补充本地没有的 key（来自其他端的修改）
         var localStatus = wx.getStorageSync(type + "_subStageStatus") || {};
-        var localUpdated = wx.getStorageSync(type + "_subStageUpdatedAt") || {};
-        var mergedStatus = mergeSubStageStatusByTimestamp(
-          localStatus, td.subStageStatus,
-          localUpdated, td.subStageUpdatedAt || {}
-        );
+        var mergedStatus = {};
+        for (var sk in localStatus) {
+          if (localStatus.hasOwnProperty(sk)) mergedStatus[sk] = localStatus[sk];
+        }
+        for (var sk2 in td.subStageStatus) {
+          if (td.subStageStatus.hasOwnProperty(sk2) && mergedStatus[sk2] === undefined) {
+            mergedStatus[sk2] = td.subStageStatus[sk2];
+          }
+        }
         wx.setStorageSync(type + "_subStageStatus", mergedStatus);
       }
       if (td.subStageUpdatedAt) {
-        // 时间戳取较大值（保留最新修改记录）
-        var localUpdatedMap = wx.getStorageSync(type + "_subStageUpdatedAt") || {};
-        var mergedUpdated = mergeSubStageUpdatedAtMap(localUpdatedMap, td.subStageUpdatedAt);
+        // 时间戳同样本地优先合并（与 subStageStatus 保持一致）
+        var localUpdated = wx.getStorageSync(type + "_subStageUpdatedAt") || {};
+        var mergedUpdated = {};
+        for (var uk in localUpdated) {
+          if (localUpdated.hasOwnProperty(uk)) mergedUpdated[uk] = localUpdated[uk];
+        }
+        for (var uk2 in td.subStageUpdatedAt) {
+          if (td.subStageUpdatedAt.hasOwnProperty(uk2) && mergedUpdated[uk2] === undefined) {
+            mergedUpdated[uk2] = td.subStageUpdatedAt[uk2];
+          }
+        }
         wx.setStorageSync(type + "_subStageUpdatedAt", mergedUpdated);
       }
       if (td.customSubs) {
