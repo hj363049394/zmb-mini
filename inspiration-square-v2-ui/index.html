@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>装明白 · 灵感广场 V2.0 UI 效果图</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e9eef5 100%);
+    color: #1a1a1a;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+  .page-header {
+    text-align: center;
+    max-width: 1400px;
+    margin: 0 auto 50px;
+  }
+  .page-header h1 {
+    font-size: 32px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+  }
+  .page-header p {
+    font-size: 15px;
+    color: #6b7280;
+    line-height: 1.6;
+  }
+  .page-header .meta {
+    display: inline-flex;
+    gap: 16px;
+    margin-top: 16px;
+    font-size: 13px;
+    color: #9ca3af;
+  }
+  .page-header .meta span {
+    padding: 4px 12px;
+    background: rgba(255,255,255,0.7);
+    border-radius: 100px;
+    border: 1px solid rgba(0,0,0,0.05);
+  }
+
+  .screens-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding-bottom: 60px;
+  }
+
+  .screen-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .screen-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 6px;
+  }
+  .screen-desc {
+    font-size: 12px;
+    color: #9ca3af;
+    margin-bottom: 18px;
+    text-align: center;
+    max-width: 280px;
+    line-height: 1.5;
+  }
+
+  /* 手机外框 */
+  .phone {
+    width: 300px;
+    height: 620px;
+    background: #fff;
+    border-radius: 36px;
+    box-shadow:
+      0 0 0 11px #1a1a1a,
+      0 0 0 13px #2d2d2d,
+      0 25px 60px -15px rgba(0,0,0,0.25),
+      0 10px 30px -10px rgba(0,0,0,0.15);
+    overflow: hidden;
+    position: relative;
+    transition: transform 0.3s ease;
+  }
+  .phone:hover {
+    transform: translateY(-4px);
+  }
+  .phone::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 26px;
+    background: #1a1a1a;
+    border-radius: 0 0 16px 16px;
+    z-index: 100;
+  }
+
+  .status-bar {
+    height: 36px;
+    padding: 10px 22px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1a1a1a;
+  }
+  .status-bar .icons {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+  .status-bar .icons svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .screen-content {
+    height: calc(100% - 36px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: #f7f7f7;
+  }
+
+  /* 顶部导航 */
+  .top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px 12px;
+    background: #fff;
+  }
+  .top-nav .title {
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .top-nav .action {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #f3f4f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6b7280;
+    font-size: 18px;
+  }
+
+  /* 子 Tab */
+  .sub-tabs {
+    display: flex;
+    background: #fff;
+    padding: 0 16px 12px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .sub-tab {
+    flex: 1;
+    text-align: center;
+    padding: 8px 0;
+    font-size: 14px;
+    color: #9ca3af;
+    position: relative;
+    cursor: pointer;
+  }
+  .sub-tab.active {
+    color: #1a1a1a;
+    font-weight: 600;
+  }
+  .sub-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 3px;
+    background: #2563eb;
+    border-radius: 2px;
+  }
+
+  /* 排序筛选条 */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    background: #fff;
+    border-bottom: 1px solid #f0f0f0;
+    overflow-x: auto;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-chip {
+    padding: 5px 12px;
+    border-radius: 100px;
+    font-size: 12px;
+    background: #f3f4f6;
+    color: #6b7280;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .filter-chip.active {
+    background: #eff6ff;
+    color: #2563eb;
+    font-weight: 500;
+  }
+
+  /* 滚动区 */
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+  }
+  .scroll-area::-webkit-scrollbar { width: 0; }
+
+  /* 瀑布流 */
+  .waterfall {
+    column-count: 2;
+    column-gap: 10px;
+  }
+  .case-card {
+    break-inside: avoid;
+    margin-bottom: 10px;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .case-img {
+    width: 100%;
+    display: block;
+    position: relative;
+  }
+  .case-img img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .case-tag {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(0,0,0,0.6);
+    color: #fff;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .case-tag.official { background: rgba(37,99,235,0.9); }
+  .case-tag.inspiration { background: rgba(180,120,40,0.9); }
+  .case-info {
+    padding: 8px 10px 10px;
+  }
+  .case-tags {
+    font-size: 12px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 3px;
+  }
+  .case-meta {
+    font-size: 10px;
+    color: #9ca3af;
+    margin-bottom: 5px;
+  }
+  .case-data {
+    font-size: 11px;
+    color: #6b7280;
+    margin-bottom: 6px;
+  }
+  .case-stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: #9ca3af;
+  }
+  .case-stats .actions {
+    display: flex;
+    gap: 10px;
+  }
+  .case-stats .actions span {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  /* 吐槽列表 */
+  .tucao-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .tucao-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+  .tucao-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tucao-stage {
+    font-size: 10px;
+    padding: 2px 8px;
+    background: #fef6ec;
+    color: #b7791f;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  .tucao-type {
+    font-size: 10px;
+    padding: 2px 8px;
+    background: #fee2e2;
+    color: #dc2626;
+    border-radius: 4px;
+  }
+  .tucao-status {
+    font-size: 10px;
+    padding: 2px 6px;
+    background: #dcfce7;
+    color: #16a34a;
+    border-radius: 4px;
+  }
+  .tucao-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+  .tucao-content {
+    font-size: 12px;
+    color: #6b7280;
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+  .tucao-advice {
+    background: #f0fdf4;
+    border-left: 3px solid #16a34a;
+    padding: 6px 10px;
+    font-size: 11px;
+    color: #15803d;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .tucao-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: #9ca3af;
+  }
+  .tucao-footer .actions {
+    display: flex;
+    gap: 14px;
+  }
+  .tucao-footer .actions span {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  /* 我的灵感 */
+  .inspiration-group {
+    margin-bottom: 18px;
+  }
+  .group-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .group-title .count {
+    font-size: 11px;
+    color: #9ca3af;
+    font-weight: 400;
+  }
+  .insp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .insp-item {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f3f4f6;
+  }
+  .insp-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .insp-item .from-case {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    background: rgba(37,99,235,0.9);
+    color: #fff;
+    font-size: 8px;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  .insp-item .publish-btn {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.6);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+  }
+
+  /* TabBar */
+  .tabbar {
+    height: 56px;
+    background: #fff;
+    border-top: 1px solid #f0f0f0;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding-bottom: 4px;
+  }
+  .tabbar-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: #9ca3af;
+    font-size: 10px;
+  }
+  .tabbar-item.active {
+    color: #2563eb;
+  }
+  .tabbar-item .icon {
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  /* 案例详情 */
+  .detail-hero {
+    width: 100%;
+    height: 240px;
+    position: relative;
+    overflow: hidden;
+  }
+  .detail-hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .detail-hero .pager {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background: rgba(0,0,0,0.5);
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 100px;
+  }
+  .detail-body {
+    padding: 16px;
+    background: #fff;
+  }
+  .detail-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .detail-tag {
+    font-size: 11px;
+    padding: 3px 10px;
+    background: #f3f4f6;
+    color: #374151;
+    border-radius: 100px;
+  }
+  .detail-data-row {
+    display: flex;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0f0;
+    margin-bottom: 12px;
+  }
+  .data-item {
+    flex: 1;
+    text-align: center;
+  }
+  .data-item .val {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1a1a1a;
+  }
+  .data-item .label {
+    font-size: 10px;
+    color: #9ca3af;
+    margin-top: 2px;
+  }
+  .detail-note {
+    font-size: 13px;
+    color: #374151;
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+  .verified-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: #16a34a;
+    background: #f0fdf4;
+    padding: 4px 10px;
+    border-radius: 100px;
+    margin-bottom: 12px;
+  }
+  .related-links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .related-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: #f9fafb;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #374151;
+  }
+  .related-link .arrow {
+    color: #9ca3af;
+  }
+
+  /* 发布表单 */
+  .form-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    background: #fff;
+  }
+  .form-area::-webkit-scrollbar { width: 0; }
+  .form-group {
+    margin-bottom: 18px;
+  }
+  .form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .form-label .required {
+    color: #dc2626;
+    font-size: 12px;
+  }
+  .form-label .prefilled {
+    font-size: 10px;
+    color: #2563eb;
+    background: #eff6ff;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 400;
+  }
+  .form-input,
+  .form-select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #1a1a1a;
+    background: #fff;
+  }
+  .form-input.prefilled-input {
+    background: #f0f7ff;
+    border-color: #bfdbfe;
+    color: #1e40af;
+  }
+  .photo-upload {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .photo-item {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+    background: #f3f4f6;
+  }
+  .photo-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .photo-item.prefilled::after {
+    content: '已带入';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(37,99,235,0.85);
+    color: #fff;
+    font-size: 9px;
+    text-align: center;
+    padding: 2px 0;
+  }
+  .photo-add {
+    aspect-ratio: 1;
+    border: 1.5px dashed #d1d5db;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #9ca3af;
+    font-size: 11px;
+    gap: 4px;
+  }
+  .photo-add .plus {
+    font-size: 22px;
+    line-height: 1;
+  }
+  .submit-btn {
+    width: 100%;
+    padding: 12px;
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 12px;
+  }
+  .form-hint {
+    font-size: 11px;
+    color: #9ca3af;
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  /* 阶段推荐模块 */
+  .stage-recommend {
+    margin: 12px;
+    background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+    border-radius: 12px;
+    padding: 14px;
+    border: 1px solid #dbeafe;
+  }
+  .stage-recommend .sr-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1e40af;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .stage-recommend .sr-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sr-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .sr-item .sr-type {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  .sr-type.case { background: #eff6ff; color: #2563eb; }
+  .sr-type.tucao { background: #fef6ec; color: #b7791f; }
+  .sr-type.check { background: #f0fdf4; color: #16a34a; }
+  .sr-item .sr-text {
+    flex: 1;
+    color: #374151;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sr-item .sr-arrow {
+    color: #9ca3af;
+    font-size: 14px;
+  }
+
+  /* 进度页场景入口 */
+  .stage-entry {
+    margin: 12px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .stage-entry .se-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 4px;
+  }
+  .stage-entry .se-desc {
+    font-size: 11px;
+    color: #9ca3af;
+    margin-bottom: 10px;
+  }
+  .stage-entry .se-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-weight: 500;
+  }
+
+  /* 页脚说明 */
+  .page-footer {
+    text-align: center;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    color: #9ca3af;
+    font-size: 12px;
+    line-height: 1.6;
+    border-top: 1px solid rgba(0,0,0,0.06);
+  }
+
+  @media (max-width: 768px) {
+    .screens-grid {
+      grid-template-columns: 1fr;
+      gap: 60px;
+    }
+    body { padding: 20px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>装明白 · 灵感广场 V2.0 UI 效果图</h1>
+  <p>基于 V2.0 产品需求方案书的界面设计，展示案例 / 吐槽 / 我的灵感三 Tab、场景化发布入口、阶段化推荐等核心功能</p>
+  <div class="meta">
+    <span>版本 V2.0</span>
+    <span>目标版本 V1.15</span>
+    <span>2026-07-23</span>
+  </div>
+</div>
+
+<div class="screens-grid">
+
+  <!-- 屏幕1：案例瀑布流 -->
+  <div class="screen-card">
+    <div class="screen-label">案例 · 瀑布流首屏</div>
+    <div class="screen-desc">默认首屏，两列瀑布流展示案例，支持排序与筛选，官方案例与用户实拍通过标签区分</div>
+    <div class="phone">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="icons">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21l-1.5-1.4C5 14.5 2 11.7 2 8.5 2 6 4 4 6.5 4c1.5 0 3 .7 4 2 1-1.3 2.5-2 4-2C19 4 21 6 21 8.5c0 3.2-3 6-8.5 11.1L12 21z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.8-1-3.3-2.5-4v8c1.5-.7 2.5-2.2 2.5-4z"/></svg>
+        </div>
+      </div>
+      <div class="screen-content">
+        <div class="top-nav">
+          <div class="title">灵感</div>
+          <div class="action">+</div>
+        </div>
+        <div class="sub-tabs">
+          <div class="sub-tab active">案例</div>
+          <div class="sub-tab">吐槽</div>
+          <div class="sub-tab">我的灵感</div>
+        </div>
+        <div class="filter-bar">
+          <div class="filter-chip active">推荐</div>
+          <div class="filter-chip">最新</div>
+          <div class="filter-chip">最热</div>
+          <div class="filter-chip">空间</div>
+          <div class="filter-chip">风格</div>
+          <div class="filter-chip">阶段</div>
+        </div>
+        <div class="scroll-area">
+          <div class="waterfall">
+            <div class="case-card">
+              <div class="case-img">
+                <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&q=80" alt="厨房">
+                <div class="case-tag official">官方</div>
+              </div>
+              <div class="case-info">
+                <div class="case-tags">厨房·现代简约</div>
+                <div class="case-meta">毛坯房·主材安装·杭州</div>
+                <div class="case-data">¥18,000 · 8天 · 8㎡</div>
+                <div class="case-stats">
+                  <span>👁 2.1k</span>
+                  <div class="actions">
+                    <span>📌</span>
+                    <span>👍</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="case-card">
+              <div class="case-img">
+                <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&q=80" alt="客厅">
+              </div>
+              <div class="case-info">
+                <div class="case-tags">客厅·北欧风</div>
+                <div class="case-meta">毛坯房·软装·上海</div>
+                <div class="case-data">¥32,000 · 15天 · 25㎡</div>
+                <div class="case-stats">
+                  <span>👁 1.5k</span>
+                  <div class="actions">
+                    <span>📌</span>
+                    <span>👍</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="case-card">
+              <div class="case-img">
+                <img src="https://images.unsplash.com/photo-1600210492493-0946911123ea?w=400&q=80" alt="卫生间">
+                <div class="case-tag inspiration">💡灵感参考</div>
+              </div>
+              <div class="case-info">
+                <div class="case-tags">卫生间·日式</div>
+                <div class="case-meta">毛坯房·水电·北京</div>
+                <div class="case-data">¥8,500 · 5天 · 4㎡</div>
+                <div class="case-stats">
+                  <span>👁 890</span>
+                  <div class="actions">
+                    <span>📌</span>
+                    <span>👍</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="case-card">
+              <div class="case-img">
+                <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400&q=80" alt="卧室">
+              </div>
+              <div class="case-info">
+                <div class="case-tags">卧室·现代简约</div>
+                <div class="case-meta">毛坯房·木工·成都</div>
+                <div class="case-data">¥12,000 · 6天 · 15㎡</div>
+                <div class="case-stats">
+                  <span>👁 1.2k</span>
+                  <div class="actions">
+                    <span>📌</span>
+                    <span>👍</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tabbar-item"><span class="icon">📊</span>进度</div>
+          <div class="tabbar-item"><span class="icon">💰</span>记账</div>
+          <div class="tabbar-item active"><span class="icon">💡</span>灵感</div>
+          <div class="tabbar-item"><span class="icon">✓</span>验收</div>
+          <div class="tabbar-item"><span class="icon">👤</span>我的</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 屏幕2：吐槽列表 -->
+  <div class="screen-card">
+    <div class="screen-label">吐槽 · 现有功能入口迁移</div>
+    <div class="screen-desc">保留现有吐槽墙完整设计：装修吐槽+产品吐槽双Tab、阶段→子阶段→坑类型三级筛选、避坑建议区块、有用+回应互动，仅做入口迁移</div>
+    <div class="phone">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="icons">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21l-1.5-1.4C5 14.5 2 11.7 2 8.5 2 6 4 4 6.5 4c1.5 0 3 .7 4 2 1-1.3 2.5-2 4-2C19 4 21 6 21 8.5c0 3.2-3 6-8.5 11.1L12 21z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.8-1-3.3-2.5-4v8c1.5-.7 2.5-2.2 2.5-4z"/></svg>
+        </div>
+      </div>
+      <div class="screen-content">
+        <div class="top-nav">
+          <div class="title">灵感</div>
+          <div class="action">+</div>
+        </div>
+        <div class="sub-tabs">
+          <div class="sub-tab">案例</div>
+          <div class="sub-tab active">吐槽</div>
+          <div class="sub-tab">我的灵感</div>
+        </div>
+        <!-- 现有吐槽墙双Tab：装修吐槽 + 产品吐槽 -->
+        <div style="display:flex;background:#fff;border-bottom:1px solid #f0f0f0">
+          <div style="flex:1;text-align:center;padding:10px 0;font-size:13px;font-weight:600;color:#F97316;border-bottom:2px solid #F97316">装修吐槽</div>
+          <div style="flex:1;text-align:center;padding:10px 0;font-size:13px;color:#999">产品吐槽</div>
+        </div>
+        <!-- 阶段筛选 -->
+        <div class="filter-bar" style="padding:8px 12px">
+          <div class="filter-chip active">全部</div>
+          <div class="filter-chip">水电</div>
+          <div class="filter-chip">瓦工</div>
+          <div class="filter-chip">木工</div>
+          <div class="filter-chip">主材</div>
+        </div>
+        <!-- 子阶段 + 坑类型 -->
+        <div class="filter-bar" style="padding:0 12px 8px;gap:6px">
+          <div class="filter-chip" style="font-size:11px;background:#fef6ec;color:#b7791f">水电改造</div>
+          <div class="filter-chip" style="font-size:11px">🏷️ 材料坑</div>
+          <div class="filter-chip" style="font-size:11px">施工坑</div>
+          <div class="filter-chip" style="font-size:11px">最新</div>
+          <div class="filter-chip" style="font-size:11px">🔥最热</div>
+        </div>
+        <div class="scroll-area">
+          <div class="tucao-card">
+            <div class="tucao-header">
+              <div class="tucao-tags">
+                <span class="tucao-stage">水电</span>
+                <span class="tucao-type">施工坑</span>
+              </div>
+            </div>
+            <div class="tucao-content" style="font-size:13px;color:#1a1a1a;margin-bottom:6px">装修时水管打压测试没注意，入住半年后发现接头渗水，墙体发霉，返工花了大几千...</div>
+            <div class="tucao-advice">💡 避坑建议：打压必须保压30分钟以上，压力降不超过0.05MPa，最好拍照留存</div>
+            <div class="tucao-footer">
+              <span>🎭 匿名用户 · 2天前</span>
+              <div class="actions">
+                <span>👍 89 有用</span>
+                <span>💬 23 回应</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="tucao-card">
+            <div class="tucao-header">
+              <div class="tucao-tags">
+                <span class="tucao-stage">瓦工</span>
+                <span class="tucao-type">施工坑</span>
+              </div>
+            </div>
+            <div class="tucao-content" style="font-size:13px;color:#1a1a1a;margin-bottom:6px">铺贴完一周后敲击发现空鼓率超20%，瓦工说是瓷砖质量问题，厂家说是施工问题...</div>
+            <div class="tucao-advice">💡 避坑建议：验收时用空鼓锤逐块敲击，空鼓率超5%可要求返工，签约前明确责任条款</div>
+            <div class="tucao-footer">
+              <span>🎭 匿名用户 · 5天前</span>
+              <div class="actions">
+                <span>👍 156 有用</span>
+                <span>💬 42 回应</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="tucao-card">
+            <div class="tucao-header">
+              <div class="tucao-tags">
+                <span class="tucao-stage">主材安装</span>
+                <span class="tucao-type">材料坑</span>
+              </div>
+            </div>
+            <div class="tucao-content" style="font-size:13px;color:#1a1a1a;margin-bottom:6px">定制橱柜时师傅量错尺寸，做好后装不上，退货来回三个月，工期严重拖延...</div>
+            <div class="tucao-footer">
+              <span>🎭 匿名用户 · 1周前</span>
+              <div class="actions">
+                <span>👍 67 有用</span>
+                <span>💬 15 回应</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tabbar-item"><span class="icon">📊</span>进度</div>
+          <div class="tabbar-item"><span class="icon">💰</span>记账</div>
+          <div class="tabbar-item active"><span class="icon">💡</span>灵感</div>
+          <div class="tabbar-item"><span class="icon">✓</span>验收</div>
+          <div class="tabbar-item"><span class="icon">👤</span>我的</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 屏幕3：我的灵感 -->
+  <div class="screen-card">
+    <div class="screen-label">我的灵感 · 个人收藏</div>
+    <div class="screen-desc">保留原有按阶段分组功能，新增"来自案例"标识和"发到案例"按钮，打通收藏与发布闭环</div>
+    <div class="phone">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="icons">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21l-1.5-1.4C5 14.5 2 11.7 2 8.5 2 6 4 4 6.5 4c1.5 0 3 .7 4 2 1-1.3 2.5-2 4-2C19 4 21 6 21 8.5c0 3.2-3 6-8.5 11.1L12 21z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.8-1-3.3-2.5-4v8c1.5-.7 2.5-2.2 2.5-4z"/></svg>
+        </div>
+      </div>
+      <div class="screen-content">
+        <div class="top-nav">
+          <div class="title">灵感</div>
+          <div class="action">+</div>
+        </div>
+        <div class="sub-tabs">
+          <div class="sub-tab">案例</div>
+          <div class="sub-tab">吐槽</div>
+          <div class="sub-tab active">我的灵感</div>
+        </div>
+        <div class="scroll-area">
+          <div class="inspiration-group">
+            <div class="group-title">水电阶段 <span class="count">6 张</span></div>
+            <div class="insp-grid">
+              <div class="insp-item">
+                <img src="https://images.unsplash.com/photo-1581094794329-c8112a89af12?w=200&q=80" alt="">
+                <div class="from-case">来自案例</div>
+                <div class="publish-btn">→</div>
+              </div>
+              <div class="insp-item">
+                <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&q=80" alt="">
+                <div class="publish-btn">→</div>
+              </div>
+              <div class="insp-item">
+                <img src="https://images.unsplash.com/photo-1607400201515-c2c41c07d307?w=200&q=80" alt="">
+                <div class="publish-btn">→</div>
+              </div>
+            </div>
+          </div>
+          <div class="inspiration-group">
+            <div class="group-title">瓦工阶段 <span class="count">4 张</span></div>
+            <div class="insp-grid">
+              <div class="insp-item">
+                <img src="https://images.unsplash.com/photo-1582281298055-e25b84a30b0b?w=200&q=80" alt="">
+                <div class="from-case">来自案例</div>
+                <div class="publish-btn">→</div>
+              </div>
+              <div class="insp-item">
+                <img src="https://images.unsplash.com/photo-1604147706283-d7119b5b822c?w=200&q=80" alt="">
+                <div class="publish-btn">→</div>
+              </div>
+              <div class="insp-item">
+                <img src="https://images.unsplash.com/photo-1564540583246-934409427776?w=200&q=80" alt="">
+                <div class="publish-btn">→</div>
+              </div>
+            </div>
+          </div>
+          <div class="inspiration-group">
+            <div class="group-title">主材安装 <span class="count">8 张</span></div>
+            <div class="insp-grid">
+              <div class="insp-item">
+                <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=200&q=80" alt="">
+                <div class="publish-btn">→</div>
+              </div>
+              <div class="insp-item">
+                <img src="https://images.unsplash.com/photo-1600210492493-0946911123ea?w=200&q=80" alt="">
+                <div class="from-case">来自案例</div>
+                <div class="publish-btn">→</div>
+              </div>
+              <div class="insp-item">
+                <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=200&q=80" alt="">
+                <div class="publish-btn">→</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tabbar-item"><span class="icon">📊</span>进度</div>
+          <div class="tabbar-item"><span class="icon">💰</span>记账</div>
+          <div class="tabbar-item active"><span class="icon">💡</span>灵感</div>
+          <div class="tabbar-item"><span class="icon">✓</span>验收</div>
+          <div class="tabbar-item"><span class="icon">👤</span>我的</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 屏幕4：案例详情 -->
+  <div class="screen-card">
+    <div class="screen-label">案例详情 · 含关联跳转</div>
+    <div class="screen-desc">照片轮播+标签+数据行，含验收记录的案例展示可信标识，底部关联跳转到验收清单和相关吐槽</div>
+    <div class="phone">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="icons">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21l-1.5-1.4C5 14.5 2 11.7 2 8.5 2 6 4 4 6.5 4c1.5 0 3 .7 4 2 1-1.3 2.5-2 4-2C19 4 21 6 21 8.5c0 3.2-3 6-8.5 11.1L12 21z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.8-1-3.3-2.5-4v8c1.5-.7 2.5-2.2 2.5-4z"/></svg>
+        </div>
+      </div>
+      <div class="screen-content">
+        <div class="top-nav">
+          <div class="action">‹</div>
+          <div class="title" style="font-size:15px">案例详情</div>
+          <div class="action">⋯</div>
+        </div>
+        <div class="detail-hero">
+          <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&q=80" alt="厨房">
+          <div class="pager">1/4</div>
+        </div>
+        <div class="detail-body" style="overflow-y:auto;flex:1">
+          <div class="detail-tags">
+            <span class="detail-tag">厨房</span>
+            <span class="detail-tag">现代简约</span>
+            <span class="detail-tag">毛坯房</span>
+            <span class="detail-tag">主材安装</span>
+          </div>
+          <div class="verified-badge">✓ 含验收记录</div>
+          <div class="detail-data-row">
+            <div class="data-item">
+              <div class="val">¥18k</div>
+              <div class="label">花费</div>
+            </div>
+            <div class="data-item">
+              <div class="val">8天</div>
+              <div class="label">耗时</div>
+            </div>
+            <div class="data-item">
+              <div class="val">8㎡</div>
+              <div class="label">面积</div>
+            </div>
+          </div>
+          <div class="detail-note">
+            厨房做了U型布局，最大化操作台面。橱柜选了吸塑门板，性价比高。水槽用大单槽，洗锅方便。验收时重点关注了台面平整度和五金顺滑度。
+          </div>
+          <div class="related-links">
+            <div class="related-link">
+              <span>📋 查看该阶段验收清单</span>
+              <span class="arrow">›</span>
+            </div>
+            <div class="related-link">
+              <span>💬 该阶段相关吐槽（12条）</span>
+              <span class="arrow">›</span>
+            </div>
+          </div>
+          <div style="height:16px"></div>
+          <div style="display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #f0f0f0;font-size:12px;color:#6b7280">
+            <span>👁 2.1k</span>
+            <span>📌 收藏</span>
+            <span>👍 有用 (156)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 屏幕5：案例发布表单（场景化带入） -->
+  <div class="screen-card">
+    <div class="screen-label">案例发布 · 场景化带入</div>
+    <div class="screen-desc">从进度阶段详情页进入，自动带入阶段、装修类型等字段，用户只补充缺失信息，降低发布门槛</div>
+    <div class="phone">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="icons">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21l-1.5-1.4C5 14.5 2 11.7 2 8.5 2 6 4 4 6.5 4c1.5 0 3 .7 4 2 1-1.3 2.5-2 4-2C19 4 21 6 21 8.5c0 3.2-3 6-8.5 11.1L12 21z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.8-1-3.3-2.5-4v8c1.5-.7 2.5-2.2 2.5-4z"/></svg>
+        </div>
+      </div>
+      <div class="screen-content">
+        <div class="top-nav">
+          <div class="action">‹</div>
+          <div class="title" style="font-size:15px">发布案例</div>
+          <div class="action"></div>
+        </div>
+        <div class="form-area">
+          <div class="form-group">
+            <div class="form-label">照片 <span class="required">*</span></div>
+            <div class="photo-upload">
+              <div class="photo-item prefilled">
+                <img src="https://images.unsplash.com/photo-1581094794329-c8112a89af12?w=200&q=80" alt="">
+              </div>
+              <div class="photo-item prefilled">
+                <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&q=80" alt="">
+              </div>
+              <div class="photo-add">
+                <span class="plus">+</span>
+                <span>添加</span>
+              </div>
+            </div>
+            <div class="form-hint">已从进度阶段带入2张照片，可继续添加（1-6张）</div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">空间类型 <span class="required">*</span> <span class="prefilled">已带入</span></div>
+            <select class="form-select prefilled-input">
+              <option>厨房</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">装修风格 <span class="required">*</span></div>
+            <select class="form-select">
+              <option>请选择风格</option>
+              <option>现代简约</option>
+              <option>北欧风</option>
+              <option>日式</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">当前阶段 <span class="prefilled">已带入</span></div>
+            <input class="form-input prefilled-input" value="主材安装 · 橱柜安装" readonly>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">装修类型 <span class="prefilled">已带入</span></div>
+            <input class="form-input prefilled-input" value="毛坯房" readonly>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">花费（选填）</div>
+            <input class="form-input" placeholder="¥ 请输入花费">
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">说说这一阶段（选填）</div>
+            <input class="form-input" placeholder="分享你的装修心得...">
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">隐私</div>
+            <div style="display:flex;gap:10px;font-size:12px;color:#6b7280">
+              <label><input type="radio" checked> 匿名发布</label>
+              <label><input type="radio"> 显示昵称</label>
+            </div>
+          </div>
+
+          <button class="submit-btn">发布案例</button>
+          <div class="form-hint" style="text-align:center;margin-top:8px">每天最多发布3条 · 内容将经过安全检测</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 屏幕6：进度页阶段推荐 -->
+  <div class="screen-card">
+    <div class="screen-label">进度页 · 阶段化推荐入口</div>
+    <div class="screen-desc">在进度首页或阶段详情增加"本阶段大家都在看"模块，用户切换阶段推荐内容同步变化，自然导流到灵感广场</div>
+    <div class="phone">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="icons">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21l-1.5-1.4C5 14.5 2 11.7 2 8.5 2 6 4 4 6.5 4c1.5 0 3 .7 4 2 1-1.3 2.5-2 4-2C19 4 21 6 21 8.5c0 3.2-3 6-8.5 11.1L12 21z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.8-1-3.3-2.5-4v8c1.5-.7 2.5-2.2 2.5-4z"/></svg>
+        </div>
+      </div>
+      <div class="screen-content">
+        <div class="top-nav">
+          <div class="title">装修进度</div>
+          <div class="action">⋯</div>
+        </div>
+        <div class="scroll-area" style="padding:12px">
+          <div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.05)">
+            <div style="font-size:12px;color:#9ca3af;margin-bottom:6px">当前阶段</div>
+            <div style="font-size:18px;font-weight:600;color:#1a1a1a;margin-bottom:4px">主材安装</div>
+            <div style="font-size:12px;color:#6b7280">橱柜安装 · 进行中</div>
+            <div style="height:6px;background:#f3f4f6;border-radius:3px;margin:10px 0 4px;overflow:hidden">
+              <div style="width:60%;height:100%;background:linear-gradient(90deg,#2563eb,#3b82f6);border-radius:3px"></div>
+            </div>
+            <div style="font-size:10px;color:#9ca3af">总体进度 60%</div>
+          </div>
+
+          <div class="stage-entry">
+            <div class="se-title">📸 晒晒这一阶段</div>
+            <div class="se-desc">分享你的主材安装成果，帮助同阶段业主</div>
+            <div class="se-btn">发布案例 →</div>
+          </div>
+
+          <div class="stage-recommend">
+            <div class="sr-title">🎯 本阶段大家都在看</div>
+            <div class="sr-items">
+              <div class="sr-item">
+                <span class="sr-type case">案例</span>
+                <span class="sr-text">主材安装·现代简约厨房</span>
+                <span class="sr-arrow">›</span>
+              </div>
+              <div class="sr-item">
+                <span class="sr-type case">案例</span>
+                <span class="sr-text">橱柜定制全过程记录</span>
+                <span class="sr-arrow">›</span>
+              </div>
+              <div class="sr-item">
+                <span class="sr-type case">案例</span>
+                <span class="sr-text">8㎡小厨房收纳设计</span>
+                <span class="sr-arrow">›</span>
+              </div>
+              <div class="sr-item">
+                <span class="sr-type tucao">吐槽</span>
+                <span class="sr-text">橱柜尺寸量错退货折腾</span>
+                <span class="sr-arrow">›</span>
+              </div>
+              <div class="sr-item">
+                <span class="sr-type tucao">吐槽</span>
+                <span class="sr-text">定制周期拖延怎么办</span>
+                <span class="sr-arrow">›</span>
+              </div>
+              <div class="sr-item">
+                <span class="sr-type check">验收</span>
+                <span class="sr-text">主材安装验收重点清单</span>
+                <span class="sr-arrow">›</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tabbar-item active"><span class="icon">📊</span>进度</div>
+          <div class="tabbar-item"><span class="icon">💰</span>记账</div>
+          <div class="tabbar-item"><span class="icon">💡</span>灵感</div>
+          <div class="tabbar-item"><span class="icon">✓</span>验收</div>
+          <div class="tabbar-item"><span class="icon">👤</span>我的</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="page-footer">
+  <p>装明白 · 灵感广场 V2.0 UI 效果图</p>
+  <p style="margin-top:6px">本效果图展示 V2.0 产品需求方案书中的核心界面设计，实际开发以方案书为准</p>
+</div>
+
+</body>
+</html>
