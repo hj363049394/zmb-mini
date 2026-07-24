@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "知识详情"
+  "navigationBarTitleText": "知识详情",
+  "usingComponents": {
+    "download-panel": "/components/download-panel/index"
+  }
 }

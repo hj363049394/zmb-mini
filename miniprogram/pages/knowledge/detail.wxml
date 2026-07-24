@@ -1,34 +1,39 @@
 <view class="container">
   <!-- 标题区 -->
   <view class="detail-header">
-    <view class="priority-tag {{item.priority}}-tag">{{item.priority === 'core' ? '核心必检' : item.priority === 'important' ? '重要' : '可选'}}</view>
-    <view class="detail-title">{{item.title}}</view>
+    <view class="priority-tag {{priority}}-tag" wx:if="{{priority}}">{{priorityLabel}}</view>
+    <view class="detail-title">{{title}}</view>
   </view>
 
-  <!-- 问题描述 -->
-  <view class="detail-section" wx:if="{{item.common_problem}}">
+  <!-- 内容区块（支持 text / list 两种类型） -->
+  <view class="detail-section {{sec.highlight ? 'section-core' : ''}}" wx:for="{{sections}}" wx:for-item="sec" wx:key="label">
     <view class="section-label">
-      <text class="section-icon">⚠️</text>
-      <text>常见问题</text>
+      <text class="section-icon">{{sec.icon}}</text>
+      <text>{{sec.label}}</text>
     </view>
-    <view class="section-content">{{item.common_problem}}</view>
+    <block wx:if="{{sec.type === 'text'}}">
+      <view class="section-content">{{sec.content}}</view>
+    </block>
+    <block wx:else>
+      <view class="section-list">
+        <view class="section-list-item" wx:for="{{sec.content}}" wx:for-item="line" wx:key="*this">
+          <text class="list-bullet">·</text>
+          <text class="list-text">{{line}}</text>
+        </view>
+      </view>
+    </block>
   </view>
 
-  <!-- 验收方法 -->
-  <view class="detail-section" wx:if="{{item.inspect_method}}">
-    <view class="section-label">
-      <text class="section-icon">🔍</text>
-      <text>验收方法</text>
+  <!-- 下载入口 -->
+  <view class="download-entry" bindtap="onDownload" wx:if="{{product}}">
+    <view class="dl-icon">📥</view>
+    <view class="dl-info">
+      <view class="dl-title">下载完整资料</view>
+      <view class="dl-desc">{{product.desc}}</view>
     </view>
-    <view class="section-content">{{item.inspect_method}}</view>
+    <view class="dl-action">免费下载 ›</view>
   </view>
 
-  <!-- 核心原因（仅core项显示） -->
-  <view class="detail-section section-core" wx:if="{{item.priority === 'core' && item.why_core}}">
-    <view class="section-label">
-      <text class="section-icon">🔴</text>
-      <text>为什么是核心项</text>
-    </view>
-    <view class="section-content">{{item.why_core}}</view>
-  </view>
+  <!-- 下载面板组件 -->
+  <download-panel id="downloadPanel"></download-panel>
 </view>
