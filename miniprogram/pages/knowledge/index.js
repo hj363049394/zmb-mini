@@ -1,5 +1,6 @@
 var knowledgeCategories = require('../../data/knowledgeCategories.js');
 var knowledgeProducts = require('../../data/knowledgeProducts.js');
+var favorite = require('../../utils/favorite.js');
 
 Page({
   data: {
@@ -8,7 +9,9 @@ Page({
     totalPoints: 0,
     totalCategories: 18,
     // 顶部搜索
-    keyword: ''
+    keyword: '',
+    // 收藏数量（角标）
+    favCount: 0
   },
 
   onLoad: function () {
@@ -19,6 +22,8 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: -1 });
     }
+    // 刷新收藏角标
+    this.setData({ favCount: favorite.count() });
   },
 
   // 构建3组分类数据
@@ -106,6 +111,11 @@ Page({
   // 我的下载
   goToMyDownloads: function () {
     wx.navigateTo({ url: '/pages/knowledge/my-downloads/index' });
+  },
+
+  // 我的收藏
+  goToFavorites: function () {
+    wx.navigateTo({ url: '/pages/knowledge/favorites/index' });
   },
 
   // 全量合集下载

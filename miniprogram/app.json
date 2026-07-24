@@ -23,6 +23,7 @@
     "pages/knowledge/category",
     "pages/knowledge/list",
     "pages/knowledge/my-downloads/index",
+    "pages/knowledge/favorites/index",
     "pages/profile/edit",
     "pages/budget/index",
     "pages/budget/set",

@@ -6,6 +6,10 @@
       <text class="kb-brand-name">明白 · 知识库</text>
     </view>
     <view class="kb-topbar-actions">
+      <view class="kb-icon-btn" bindtap="goToFavorites">
+        <text class="kb-icon-text">♥</text>
+        <view class="kb-icon-badge" wx:if="{{favCount > 0}}">{{favCount > 99 ? '99+' : favCount}}</view>
+      </view>
       <view class="kb-icon-btn" bindtap="goToMyDownloads">
         <text class="kb-icon-text">📂</text>
       </view>

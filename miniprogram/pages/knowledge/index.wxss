@@ -51,6 +51,7 @@
 }
 
 .kb-icon-btn {
+  position: relative;
   width: 36px;
   height: 36px;
   display: flex;
@@ -60,8 +61,31 @@
   background: transparent;
 }
 
+.kb-icon-btn:active {
+  background: rgba(0,0,0,0.05);
+}
+
 .kb-icon-text {
   font-size: 18px;
+}
+
+/* 收藏角标 */
+.kb-icon-badge {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  background: var(--kb-danger);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+  border-radius: 8px;
+  border: 1.5px solid var(--kb-bg);
+  box-sizing: content-box;
 }
 
 /* —— 搜索条 —— */

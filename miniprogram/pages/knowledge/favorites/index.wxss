@@ -1,0 +1,234 @@
+@import "/styles/knowledge-tokens.wxss";
+
+.kb-page {
+  min-height: 100vh;
+  background: var(--kb-bg);
+  background-image: radial-gradient(circle at 1px 1px, rgba(0,0,0,0.012) 1px, transparent 0);
+  background-size: 3px 3px;
+  padding-bottom: 32px;
+}
+
+/* —— 顶部统计 —— */
+.kb-fav-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--kb-line);
+}
+
+.kb-fav-header-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(214, 40, 40, 0.08);
+  color: var(--kb-danger);
+  font-size: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kb-fav-header-info {
+  flex: 1;
+}
+
+.kb-fav-header-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--kb-ink);
+  font-family: "Songti SC", "Source Han Serif SC", serif;
+}
+
+.kb-fav-header-desc {
+  font-size: 12px;
+  color: var(--kb-pencil);
+  margin-top: 4px;
+}
+
+/* —— 分组列表 —— */
+.kb-fav-groups {
+  padding: 16px 20px 0;
+}
+
+.kb-fav-group {
+  margin-bottom: 24px;
+}
+
+.kb-fav-group-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 10px;
+}
+
+.kb-fav-group-bar {
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.kb-fav-group-icon {
+  font-size: 15px;
+}
+
+.kb-fav-group-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--kb-ink);
+  flex: 1;
+}
+
+.kb-fav-group-count {
+  font-size: 11px;
+  color: var(--kb-pencil);
+  background: var(--kb-bg-card);
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--kb-line);
+}
+
+.kb-fav-group-body {
+  background: var(--kb-bg-card);
+  border: 1px solid var(--kb-line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* —— 收藏项 —— */
+.kb-fav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--kb-line);
+}
+
+.kb-fav-item:last-child {
+  border-bottom: none;
+}
+
+.kb-fav-item:active {
+  background: rgba(0,0,0,0.02);
+}
+
+.kb-fav-item-no {
+  width: 22px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--kb-pencil-light);
+  font-family: "DIN Alternate", "Helvetica Neue", sans-serif;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.kb-fav-item-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.kb-fav-item-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--kb-ink);
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kb-fav-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.kb-fav-item-archive {
+  font-size: 10px;
+  color: var(--kb-pencil);
+  font-family: "DIN Alternate", "Helvetica Neue", sans-serif;
+  background: rgba(0,0,0,0.03);
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.kb-fav-item-time {
+  font-size: 11px;
+  color: var(--kb-pencil-light);
+}
+
+.kb-fav-item-remove {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+
+.kb-fav-item-remove:active {
+  background: rgba(214, 40, 40, 0.1);
+}
+
+.kb-fav-remove-icon {
+  font-size: 12px;
+  color: var(--kb-pencil-light);
+}
+
+/* —— 空状态 —— */
+.kb-empty {
+  padding: 100px 40px 80px;
+  text-align: center;
+}
+
+.kb-empty-icon {
+  font-size: 64px;
+  color: var(--kb-pencil-light);
+  display: block;
+  margin-bottom: 20px;
+  line-height: 1;
+}
+
+.kb-empty-text {
+  display: block;
+  font-size: 15px;
+  color: var(--kb-ink-soft);
+  margin-bottom: 8px;
+}
+
+.kb-empty-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--kb-pencil);
+  margin-bottom: 24px;
+}
+
+.kb-empty-btn {
+  display: inline-block;
+  padding: 10px 28px;
+  background: var(--kb-primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 22px;
+}
+
+.kb-empty-btn:active {
+  opacity: 0.85;
+}
+
+/* —— 底部提示 —— */
+.kb-fav-footer {
+  padding: 16px 20px 0;
+  text-align: center;
+}
+
+.kb-fav-footer-text {
+  font-size: 11px;
+  color: var(--kb-pencil-light);
+}

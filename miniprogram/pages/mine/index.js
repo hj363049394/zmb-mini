@@ -1,4 +1,5 @@
 var stagesData = require("../../data/stages.js");
+var favorite = require("../../utils/favorite.js");
 
 Page({
   data: {
@@ -25,7 +26,9 @@ Page({
     },
     // V1.14：家庭共享状态
     familyCount: 0,
-    familyBadge: false
+    familyBadge: false,
+    // 知识库收藏数量
+    favCount: 0
   },
 
   onLoad: function () {
@@ -42,6 +45,8 @@ Page({
     this.loadTucaoStats();
     // V1.14：加载家庭共享状态
     this.loadFamilyStatus();
+    // 刷新知识库收藏数量
+    this.setData({ favCount: favorite.count() });
   },
 
   onUnload: function() {
@@ -348,6 +353,10 @@ Page({
 
   onKnowledge: function () {
     wx.navigateTo({ url: "/pages/knowledge/index" });
+  },
+
+  onFavorites: function () {
+    wx.navigateTo({ url: "/pages/knowledge/favorites/index" });
   },
 
   onWorker: function () {
