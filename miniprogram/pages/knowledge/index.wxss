@@ -47,6 +47,7 @@
 
 .kb-topbar-actions {
   display: flex;
+  align-items: center;
   gap: 4px;
 }
 
@@ -67,6 +68,30 @@
 
 .kb-icon-text {
   font-size: 18px;
+}
+
+.kb-topbar-dl-btn {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 10px;
+  background: var(--kb-primary);
+  border-radius: 16px;
+  flex-shrink: 0;
+}
+
+.kb-topbar-dl-btn:active {
+  opacity: 0.85;
+}
+
+.kb-topbar-dl-icon {
+  font-size: 13px;
+}
+
+.kb-topbar-dl-text {
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
 }
 
 /* 收藏角标 */
@@ -290,16 +315,21 @@
   overflow: hidden;
 }
 
-/* —— 全量合集CTA —— */
+/* —— 全量合集CTA（悬浮固定） —— */
 .kb-all-cta {
-  margin: 8px 20px 24px;
+  position: fixed;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
   background: var(--kb-ink);
   border-radius: 12px;
-  padding: 16px 18px;
+  padding: 14px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  z-index: 100;
 }
 
 .kb-all-cta-left {
@@ -340,6 +370,15 @@
   padding: 8px 16px;
   border-radius: 16px;
   flex-shrink: 0;
+}
+
+.kb-all-cta-btn:active {
+  opacity: 0.85;
+}
+
+/* —— 底部占位 —— */
+.kb-bottom-placeholder {
+  height: 80px;
 }
 
 /* —— 页脚 —— */

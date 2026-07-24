@@ -13,6 +13,10 @@
       <view class="kb-icon-btn" bindtap="goToMyDownloads">
         <text class="kb-icon-text">📂</text>
       </view>
+      <view class="kb-topbar-dl-btn" bindtap="onDownloadAll">
+        <text class="kb-topbar-dl-icon">📄</text>
+        <text class="kb-topbar-dl-text">合集</text>
+      </view>
     </view>
   </view>
 
@@ -40,7 +44,7 @@
       </view>
       <view class="kb-stat-divider"></view>
       <view class="kb-stat">
-        <text class="kb-stat-num">PDF</text>
+        <text class="kb-stat-num">{{totalProducts}}</text>
         <text class="kb-stat-label">可下载</text>
       </view>
     </view>
@@ -74,16 +78,19 @@
     </block>
   </view>
 
-  <!-- 全量合集下载（底部CTA） -->
-  <view class="kb-all-cta" bindtap="onDownloadAll">
-    <view class="kb-all-cta-left">
+  <!-- 底部占位（避免内容被悬浮栏遮挡） -->
+  <view class="kb-bottom-placeholder"></view>
+
+  <!-- 全量合集下载（悬浮固定） -->
+  <view class="kb-all-cta">
+    <view class="kb-all-cta-left" bindtap="onDownloadAll">
       <text class="kb-all-cta-icon">📦</text>
       <view class="kb-all-cta-text">
         <view class="kb-all-cta-title">全知识库合集</view>
         <view class="kb-all-cta-desc">18大类全部资料 · 离线随时查阅</view>
       </view>
     </view>
-    <view class="kb-all-cta-btn">免费下载</view>
+    <view class="kb-all-cta-btn" bindtap="onDownloadAll">免费下载</view>
   </view>
 
   <view class="kb-footer">

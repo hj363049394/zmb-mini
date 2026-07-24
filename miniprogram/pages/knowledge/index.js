@@ -8,6 +8,7 @@ Page({
     groups: [],
     totalPoints: 0,
     totalCategories: 18,
+    totalProducts: 0,
     // 顶部搜索
     keyword: '',
     // 收藏数量（角标）
@@ -88,7 +89,7 @@ Page({
       };
     });
 
-    this.setData({ groups: groups, totalPoints: total });
+    this.setData({ groups: groups, totalPoints: total, totalProducts: knowledgeProducts.length });
   },
 
   // 点击分类 → 进入该分类知识点列表
