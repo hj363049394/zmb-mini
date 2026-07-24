@@ -1,0 +1,25 @@
+<!-- 知识库PDF下载面板组件（免费版） -->
+<view class="download-panel-mask {{showPanel ? 'show' : ''}}" bindtap="onMaskTap" wx:if="{{showPanel}}">
+  <view class="download-panel" catchtap="noop">
+    <view class="dp-header">
+      <text class="dp-icon">📥</text>
+      <view class="dp-titles">
+        <view class="dp-title">下载完整资料</view>
+        <view class="dp-subtitle">{{productName || '知识库资料'}}</view>
+      </view>
+    </view>
+
+    <view class="dp-desc">
+      <view class="dp-desc-item">📄 完整PDF文档，离线随时查看</view>
+      <view class="dp-desc-item">📋 涵盖该分类全部知识点</view>
+      <view class="dp-desc-item">💰 当前免费下载</view>
+    </view>
+
+    <view class="dp-actions">
+      <button class="dp-btn-cancel" bindtap="hide">取消</button>
+      <button class="dp-btn-download {{downloading ? 'disabled' : ''}}" bindtap="onDownload" loading="{{downloading}}" disabled="{{downloading}}">
+        {{downloading ? '下载中...' : '免费下载'}}
+      </button>
+    </view>
+  </view>
+</view>
