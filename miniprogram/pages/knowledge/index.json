@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "避坑知识库"
+  "navigationBarTitleText": "避坑知识库",
+  "usingComponents": {
+    "download-panel": "/components/download-panel/index"
+  }
 }

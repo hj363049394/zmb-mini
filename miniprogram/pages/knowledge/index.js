@@ -12,7 +12,9 @@ Page({
       '油漆': '🎨',
       '安装': '🔧'
     },
-    items: []
+    items: [],
+    // 当前工种对应的下载商品信息（用于工种级下载）
+    currentProduct: null
   },
 
   onLoad: function() {
@@ -31,7 +33,15 @@ Page({
         why_core: item.why_core
       };
     });
-    this.setData({ currentTrade: trade, items: knowledgeItems });
+
+    // 工种→分类ID映射（工种验收标准大类为 categoryId=1，所有工种共用同一商品）
+    var currentProduct = {
+      id: 'knowledge_cat_1',
+      name: '工种验收标准完整资料',
+      categoryId: 1
+    };
+
+    this.setData({ currentTrade: trade, items: knowledgeItems, currentProduct: currentProduct });
   },
 
   switchTrade: function(e) {
@@ -41,6 +51,42 @@ Page({
   goToDetail: function(e) {
     var id = e.currentTarget.dataset.id;
     wx.navigateTo({ url: '/pages/knowledge/detail?id=' + id + '&trade=' + this.data.currentTrade });
+  },
+
+  // 跳转到全部分类页（18大类）
+  goToCategory: function() {
+    wx.navigateTo({ url: '/pages/knowledge/category' });
+  },
+
+  // 跳转到我的下载页
+  goToMyDownloads: function() {
+    wx.navigateTo({ url: '/pages/knowledge/my-downloads/index' });
+  },
+
+  // 显示工种级下载面板
+  onDownloadTrade: function() {
+    var panel = this.selectComponent('#downloadPanel');
+    if (panel) {
+      panel.setData({
+        productId: this.data.currentProduct.id,
+        productName: this.data.currentProduct.name,
+        categoryId: this.data.currentProduct.categoryId
+      });
+      panel.show();
+    }
+  },
+
+  // 显示全量合集下载面板
+  onDownloadAll: function() {
+    var panel = this.selectComponent('#downloadPanel');
+    if (panel) {
+      panel.setData({
+        productId: 'knowledge_all',
+        productName: '全知识库合集（18大类）',
+        categoryId: 0
+      });
+      panel.show();
+    }
   },
 
   onShareAppMessage: function() {

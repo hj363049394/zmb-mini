@@ -29,4 +29,47 @@
     <text class="empty-state-icon">📚</text>
     <text class="empty-state-text">暂无该工种的知识内容</text>
   </view>
+
+  <!-- 工种级下载入口 -->
+  <view class="download-entry trade-download" bindtap="onDownloadTrade" wx:if="{{items.length > 0}}">
+    <view class="dl-icon">📥</view>
+    <view class="dl-info">
+      <view class="dl-title">{{currentTrade}}工种完整资料</view>
+      <view class="dl-desc">含全部验收标准 + 避坑要点</view>
+    </view>
+    <view class="dl-action">免费下载 ›</view>
+  </view>
+
+  <!-- 全部18大类入口 -->
+  <view class="category-entry" bindtap="goToCategory">
+    <view class="cat-icon">🗂️</view>
+    <view class="cat-info">
+      <view class="cat-title">全部知识库分类</view>
+      <view class="cat-desc">18大类装修知识，一站式查阅</view>
+    </view>
+    <view class="cat-arrow">›</view>
+  </view>
+
+  <!-- 全量合集下载入口 -->
+  <view class="download-entry all-download" bindtap="onDownloadAll">
+    <view class="dl-icon">📦</view>
+    <view class="dl-info">
+      <view class="dl-title">全知识库合集（推荐）</view>
+      <view class="dl-desc">18大类全部资料，一站式下载</view>
+    </view>
+    <view class="dl-action">免费下载 ›</view>
+  </view>
+
+  <!-- 我的下载入口 -->
+  <view class="my-downloads-entry" bindtap="goToMyDownloads">
+    <view class="md-icon">📂</view>
+    <view class="md-info">
+      <view class="md-title">我的下载</view>
+      <view class="md-desc">查看已下载的资料</view>
+    </view>
+    <view class="md-arrow">›</view>
+  </view>
+
+  <!-- 下载面板组件 -->
+  <download-panel id="downloadPanel"></download-panel>
 </view>
