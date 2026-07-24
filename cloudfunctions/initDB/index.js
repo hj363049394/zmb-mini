@@ -24,18 +24,22 @@ exports.main = async (event, context) => {
 
   for (const name of COLLECTIONS) {
     try {
-      await db.collection(name).count();
-      results.push({ collection: name, status: "exists" });
+      await db.createCollection(name);
+      results.push({ collection: name, status: "created" });
     } catch (e) {
-      if (e.errCode === -1) {
-        try {
-          await db.createCollection(name);
-          results.push({ collection: name, status: "created" });
-        } catch (createErr) {
-          results.push({ collection: name, status: "create_failed", error: createErr.message });
-        }
-      } else {
+      // -501001 / -1 / 集合已存在 等错误码都视为已存在
+      var errMsg = e.errMsg || e.message || '';
+      var errCode = e.errCode;
+      if (
+        errCode === -501001 ||
+        errCode === -1 ||
+        errMsg.indexOf('collection already exists') > -1 ||
+        errMsg.indexOf('已存在') > -1 ||
+        errMsg.indexOf('exist') > -1
+      ) {
         results.push({ collection: name, status: "exists" });
+      } else {
+        results.push({ collection: name, status: "create_failed", error: errMsg, errCode: errCode });
       }
     }
   }
