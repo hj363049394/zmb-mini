@@ -2,7 +2,7 @@
   <!-- 顶部统计 -->
   <view class="kb-fav-header">
     <view class="kb-fav-header-icon">
-      <view class="kb-bm kb-bm-lg active"></view>
+      <view class="kb-heart kb-heart-lg active"></view>
     </view>
     <view class="kb-fav-header-info">
       <view class="kb-fav-header-title">我的知识库收藏</view>
@@ -12,7 +12,7 @@
 
   <!-- 空状态 -->
   <view class="kb-empty" wx:if="{{totalCount === 0}}">
-    <view class="kb-bm kb-bm-xl"></view>
+    <view class="kb-heart kb-heart-xl"></view>
     <text class="kb-empty-text">还没有收藏任何知识点</text>
     <text class="kb-empty-sub">在详情页点击「收藏」即可保存到这里</text>
     <view class="kb-empty-btn" bindtap="goToKnowledge">去知识库看看</view>

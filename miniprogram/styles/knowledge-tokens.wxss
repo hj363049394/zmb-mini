@@ -50,23 +50,50 @@ page {
   --kb-bar: 3px;
 }
 
-/* —— 收藏书签图标（CSS 绘制，替代心形） —— */
-/* 设计理念：书签 = 在专业手册中标记重要页面，契合纸感杂志风格 */
-.kb-bm {
+/* —— 收藏心形图标（CSS 绘制，精致双叶心） —— */
+/* 设计：两个圆角矩形 + 旋转组合成心形，比 emoji 更精致统一 */
+.kb-heart {
+  position: relative;
   display: inline-block;
-  width: 14px;
-  height: 18px;
-  background: #D1CCC3;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
-  -webkit-clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
-  transition: background 0.2s ease;
+  width: 18px;
+  height: 16px;
   vertical-align: middle;
+  transition: transform 0.2s ease;
 }
-.kb-bm.active {
-  background: var(--kb-primary);
+.kb-heart::before,
+.kb-heart::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 10px;
+  height: 14px;
+  border-radius: 5px 5px 0 0;
+  background: #C7C3BA;
+  transition: background 0.2s ease;
+}
+.kb-heart::before {
+  left: 4px;
+  transform: rotate(-45deg);
+  transform-origin: 0 100%;
+}
+.kb-heart::after {
+  left: 4px;
+  transform: rotate(45deg);
+  transform-origin: 100% 100%;
+}
+.kb-heart.active::before,
+.kb-heart.active::after {
+  background: var(--kb-danger);
+}
+.kb-heart.active {
+  transform: scale(1.08);
 }
 /* 尺寸变体 */
-.kb-bm-sm { width: 12px; height: 16px; }
-.kb-bm-md { width: 16px; height: 20px; }
-.kb-bm-lg { width: 26px; height: 34px; }
-.kb-bm-xl { width: 52px; height: 68px; }
+.kb-heart-sm { width: 15px; height: 13px; }
+.kb-heart-sm::before, .kb-heart-sm::after { width: 8px; height: 12px; }
+.kb-heart-md { width: 20px; height: 18px; }
+.kb-heart-md::before, .kb-heart-md::after { width: 11px; height: 16px; }
+.kb-heart-lg { width: 30px; height: 27px; }
+.kb-heart-lg::before, .kb-heart-lg::after { width: 17px; height: 24px; }
+.kb-heart-xl { width: 56px; height: 50px; }
+.kb-heart-xl::before, .kb-heart-xl::after { width: 32px; height: 44px; }

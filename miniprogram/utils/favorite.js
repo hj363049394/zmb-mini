@@ -342,6 +342,35 @@ function getGroupedByCategory() {
   return order.map(function (k) { return groups[k]; });
 }
 
+// 清理历史 tip_ 开头的逐条要点收藏记录（已废弃该功能）
+// 同时清理云端对应记录，返回清理数量
+function cleanupTipRecords() {
+  var list = getAll();
+  var remain = [];
+  var removedKeys = [];
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].source === 'tip') {
+      removedKeys.push(list[i].key);
+    } else {
+      remain.push(list[i]);
+    }
+  }
+  if (removedKeys.length === 0) return 0;
+  saveLocal(remain);
+  // 异步清理云端
+  if (isCloudAvailable()) {
+    removedKeys.forEach(function (favKey) {
+      callCloud({
+        type: 'remove',
+        openid: getOpenid(),
+        favKey: favKey
+      }).catch(function () {});
+    });
+  }
+  console.log('[favorite] 清理历史 tip 记录:', removedKeys.length, '条');
+  return removedKeys.length;
+}
+
 module.exports = {
   getAll: getAll,
   isFavorited: isFavorited,
@@ -377,5 +406,6 @@ module.exports = {
   },
   syncFromCloud: syncFromCloud,
   removeAll: removeAll,
-  getGroupedByCategory: getGroupedByCategory
+  getGroupedByCategory: getGroupedByCategory,
+  cleanupTipRecords: cleanupTipRecords
 };

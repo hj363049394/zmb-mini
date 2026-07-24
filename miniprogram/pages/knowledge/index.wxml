@@ -7,7 +7,7 @@
     </view>
     <view class="kb-topbar-actions">
       <view class="kb-icon-btn" bindtap="goToFavorites">
-        <view class="kb-bm active"></view>
+        <view class="kb-heart active"></view>
         <view class="kb-icon-badge" wx:if="{{favCount > 0}}">{{favCount > 99 ? '99+' : favCount}}</view>
       </view>
       <view class="kb-icon-btn" bindtap="goToMyDownloads">

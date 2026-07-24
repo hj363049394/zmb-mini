@@ -252,25 +252,13 @@
 .kb-tip-item {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 10px;
   padding: 12px 16px;
   border-bottom: 1px solid var(--kb-line);
 }
 
 .kb-tip-item:last-child {
   border-bottom: none;
-}
-
-.kb-tip-item:active {
-  background: rgba(0,0,0,0.02);
-}
-
-.kb-tip-text-wrap {
-  flex: 1;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  min-width: 0;
 }
 
 .kb-tip-num {
@@ -288,21 +276,6 @@
   color: var(--kb-ink-soft);
   line-height: 1.6;
   flex: 1;
-}
-
-.kb-tip-fav {
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  transition: background 0.15s;
-}
-
-.kb-tip-fav:active {
-  background: var(--kb-primary-soft);
 }
 
 /* —— 底部固定栏：收藏 + 下载 —— */
@@ -345,8 +318,8 @@
 }
 
 .kb-bb-fav.active {
-  border-color: var(--kb-primary);
-  background: var(--kb-primary-soft);
+  border-color: var(--kb-danger);
+  background: rgba(214, 40, 40, 0.06);
 }
 
 .kb-bb-fav-text {
@@ -356,7 +329,7 @@
 }
 
 .kb-bb-fav.active .kb-bb-fav-text {
-  color: var(--kb-primary);
+  color: var(--kb-danger);
   font-weight: 600;
 }
 

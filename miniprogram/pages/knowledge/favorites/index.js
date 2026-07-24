@@ -11,7 +11,12 @@ Page({
 
   onLoad: function () {
     this.buildCatMetaMap();
+    // 清理历史 tip_ 逐条收藏记录（该功能已废弃）
+    var cleaned = favorite.cleanupTipRecords();
     this.loadData();
+    if (cleaned > 0) {
+      wx.showToast({ title: '已清理' + cleaned + '条过期收藏', icon: 'none', duration: 2000 });
+    }
   },
 
   onShow: function () {
@@ -70,6 +75,15 @@ Page({
   // 跳转详情
   goToDetail: function (e) {
     var ds = e.currentTarget.dataset;
+    // source 合法性校验，防止历史脏数据导致跳转空白页
+    var validSources = ['checklist', 'knowledgeBase', 'subStageDetails', 'softFurnishing'];
+    if (validSources.indexOf(ds.source) === -1) {
+      wx.showToast({ title: '该收藏已失效，正在清理', icon: 'none' });
+      var self = this;
+      favorite.remove(ds.source, ds.id);
+      setTimeout(function () { self.loadData(); }, 500);
+      return;
+    }
     var url = '/pages/knowledge/detail?source=' + ds.source + '&id=' + encodeURIComponent(ds.id);
     if (ds.categoryid) url += '&categoryId=' + ds.categoryid;
     wx.navigateTo({ url: url });

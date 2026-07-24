@@ -19,8 +19,8 @@ Page({
     priorityColor: '',
     // 区块（支持折叠）
     sections: [],            // [{key, icon, label, type, content, expanded}]
-    // 避坑要点速查（原自检清单改造：每条可独立收藏）
-    tipsList: [],            // [{key, text, isFavorited}]
+    // 避坑要点速查（纯展示，不可逐条收藏）
+    tipsList: [],            // [string]
     // 整条知识点收藏
     isFavorited: false,
     // 下载商品
@@ -65,12 +65,6 @@ Page({
     // 读取收藏状态
     var favored = favorite.isFavorited(source, id);
 
-    // 构建避坑要点速查列表（每条可独立收藏）
-    var tipsList = this.buildTipsList(result.tips || [], source, id);
-    // 填充知识点标题（用于收藏时的上下文）
-    var self = this;
-    tipsList.forEach(function (t) { t.knowledgeTitle = result.title || ''; });
-
     this.setData({
       source: source,
       id: id,
@@ -82,7 +76,7 @@ Page({
       priorityLabel: this.formatPriority(result.priority),
       priorityColor: this.formatPriorityColor(result.priority),
       sections: result.sections || [],
-      tipsList: tipsList,
+      tipsList: result.tips || [],
       isFavorited: favored,
       product: product
     });
@@ -91,36 +85,10 @@ Page({
   // 从收藏列表返回时刷新状态
   onShow: function () {
     if (this.data.source && this.data.id) {
-      var self = this;
-      var tipsList = this.data.tipsList.map(function (t) {
-        t.isFavorited = favorite.isFavorited('tip', t.key);
-        t.knowledgeTitle = self.data.title;
-        return t;
-      });
       this.setData({
-        isFavorited: favorite.isFavorited(this.data.source, this.data.id),
-        tipsList: tipsList
+        isFavorited: favorite.isFavorited(this.data.source, this.data.id)
       });
     }
-  },
-
-  // 构建避坑要点速查列表
-  // 每条要点生成独立收藏 key：tip_{知识点id}_{序号}
-  buildTipsList: function (tips, source, knowledgeId) {
-    if (!tips || tips.length === 0) return [];
-    var favKeys = favorite.getFavoritedKeys();
-    return tips.map(function (tip, idx) {
-      var tipKey = knowledgeId + '_' + (idx + 1);
-      var favKey = 'tip_' + tipKey;
-      return {
-        key: tipKey,              // 简短 key（用于 wxml data）
-        favKey: favKey,           // 完整收藏 key
-        text: tip,
-        isFavorited: !!favKeys[favKey],
-        knowledgeId: knowledgeId,
-        knowledgeTitle: ''        // 后续 setData 时填充
-      };
-    });
   },
 
   formatPriority: function (priority) {
@@ -198,12 +166,10 @@ Page({
         if (it.solution) {
           sections.push({ key: 'solution', icon: '✅', label: '正确做法', type: 'text', content: it.solution, expanded: false, tone: 'success' });
         }
-        if (it.tips && it.tips.length > 0) {
-          sections.push({ key: 'tips', icon: '⚡', label: '避坑要点（' + it.tips.length + '条）', type: 'list', content: it.tips, expanded: false, tone: 'warning' });
-        }
         if (it.standard) {
           sections.push({ key: 'standard', icon: '📏', label: '相关标准', type: 'text', content: it.standard, expanded: false, tone: 'accent' });
         }
+        // tips 不再放入折叠面板，由下方「避坑要点速查」区块统一展示，避免重复
 
         return {
           title: it.title,
@@ -226,9 +192,7 @@ Page({
     if (sub.what_to_do && sub.what_to_do.length > 0) {
       sections.push({ key: 'todo', icon: '🔨', label: '施工要点（做什么）', type: 'list', content: sub.what_to_do, expanded: true, tone: 'info' });
     }
-    if (sub.how_to_check && sub.how_to_check.length > 0) {
-      sections.push({ key: 'check', icon: '🔍', label: '验收标准（怎么验收）', type: 'list', content: sub.how_to_check, expanded: false, tone: 'success' });
-    }
+    // how_to_check 不再放入折叠面板，由下方「避坑要点速查」区块统一展示，避免重复
     if (sub.next_prepare && sub.next_prepare.length > 0) {
       var nextList = sub.next_prepare.map(function (np) {
         return typeof np === 'string' ? np : np.text;
@@ -299,30 +263,6 @@ Page({
       title: nowFavored ? '已收藏，可在我的知识库收藏查看' : '已取消收藏',
       icon: 'none',
       duration: 1500
-    });
-  },
-
-  // ===== 单条避坑要点收藏切换 =====
-  toggleTipFavorite: function (e) {
-    var idx = e.currentTarget.dataset.idx;
-    var tip = this.data.tipsList[idx];
-    if (!tip) return;
-    var nowFavored = favorite.toggle({
-      source: 'tip',
-      id: tip.key,
-      title: tip.text,
-      categoryId: this.data.categoryId,
-      categoryName: this.data.categoryName + ' · ' + this.data.title,
-      archiveNo: this.data.archiveNo
-    });
-    // 局部更新该条状态
-    var tipsList = this.data.tipsList;
-    tipsList[idx].isFavorited = nowFavored;
-    this.setData({ tipsList: tipsList });
-    wx.showToast({
-      title: nowFavored ? '已收藏该要点' : '已取消收藏',
-      icon: 'none',
-      duration: 1200
     });
   },
 

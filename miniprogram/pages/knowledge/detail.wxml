@@ -42,24 +42,19 @@
     </block>
   </view>
 
-  <!-- 避坑要点速查（原自检清单改造：每条可独立收藏） -->
+  <!-- 避坑要点速查（纯展示，收藏整条知识点请用底部按钮） -->
   <view class="kb-tips-card" wx:if="{{tipsList.length > 0}}">
     <view class="kb-tips-header">
       <view class="kb-tips-header-left">
-        <text class="kb-tips-icon">🔖</text>
+        <text class="kb-tips-icon">⚡</text>
         <text class="kb-tips-title">避坑要点速查</text>
       </view>
-      <text class="kb-tips-hint">点书签收藏 · 验收时查</text>
+      <text class="kb-tips-hint">共 {{tipsList.length}} 条</text>
     </view>
     <view class="kb-tips-body">
-      <view class="kb-tip-item" wx:for="{{tipsList}}" wx:key="key" wx:for-item="tip" data-idx="{{index}}">
-        <view class="kb-tip-text-wrap">
-          <text class="kb-tip-num">{{index + 1}}</text>
-          <text class="kb-tip-text">{{tip.text}}</text>
-        </view>
-        <view class="kb-tip-fav {{tip.isFavorited ? 'active' : ''}}" catchtap="toggleTipFavorite" data-idx="{{index}}">
-          <view class="kb-bm kb-bm-sm {{tip.isFavorited ? 'active' : ''}}"></view>
-        </view>
+      <view class="kb-tip-item" wx:for="{{tipsList}}" wx:key="*this">
+        <text class="kb-tip-num">{{index + 1}}</text>
+        <text class="kb-tip-text">{{item}}</text>
       </view>
     </view>
   </view>
@@ -70,7 +65,7 @@
   <!-- 底部固定栏：收藏 + 下载 -->
   <view class="kb-bottom-bar">
     <view class="kb-bb-fav {{isFavorited ? 'active' : ''}}" bindtap="toggleFavorite">
-      <view class="kb-bm kb-bm-md {{isFavorited ? 'active' : ''}}"></view>
+      <view class="kb-heart kb-heart-md {{isFavorited ? 'active' : ''}}"></view>
       <text class="kb-bb-fav-text">{{isFavorited ? '已收藏' : '收藏'}}</text>
     </view>
     <view class="kb-bb-download" bindtap="onDownload" wx:if="{{product}}">
