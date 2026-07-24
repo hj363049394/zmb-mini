@@ -50,50 +50,32 @@ page {
   --kb-bar: 3px;
 }
 
-/* —— 收藏心形图标（CSS 绘制，精致双叶心） —— */
-/* 设计：两个圆角矩形 + 旋转组合成心形，比 emoji 更精致统一 */
+/* —— 收藏心形图标（SVG path 绘制，精致心形曲线） —— */
+/* 设计：贝塞尔曲线心形 + 激活态渐变填充 + 光泽高光 + 脉动动画 */
 .kb-heart {
-  position: relative;
   display: inline-block;
   width: 18px;
-  height: 16px;
+  height: 18px;
   vertical-align: middle;
-  transition: transform 0.2s ease;
-}
-.kb-heart::before,
-.kb-heart::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  width: 10px;
-  height: 14px;
-  border-radius: 5px 5px 0 0;
-  background: #C7C3BA;
-  transition: background 0.2s ease;
-}
-.kb-heart::before {
-  left: 4px;
-  transform: rotate(-45deg);
-  transform-origin: 0 100%;
-}
-.kb-heart::after {
-  left: 4px;
-  transform: rotate(45deg);
-  transform-origin: 100% 100%;
-}
-.kb-heart.active::before,
-.kb-heart.active::after {
-  background: var(--kb-danger);
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPScjQjhCMkE2JyBzdHJva2Utd2lkdGg9JzEuOCcgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBzdHJva2UtbGluZWpvaW49J3JvdW5kJz48cGF0aCBkPSdNMTIgMjEuMzVsLTEuNDUtMS4zMkM1LjQgMTUuMzYgMiAxMi4yOCAyIDguNSAyIDUuNDIgNC40MiAzIDcuNSAzYzEuNzQgMCAzLjQxLjgxIDQuNSAyLjA5QzEzLjA5IDMuODEgMTQuNzYgMyAxNi41IDMgMTkuNTggMyAyMiA1LjQyIDIyIDguNWMwIDMuNzgtMy40IDYuODYtOC41NSAxMS41NEwxMiAyMS4zNXonLz48L3N2Zz4=");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  transition: transform 0.25s ease;
 }
 .kb-heart.active {
-  transform: scale(1.08);
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCc+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSdnJyB4MT0nMCcgeTE9JzAnIHgyPScwJyB5Mj0nMSc+PHN0b3Agb2Zmc2V0PScwJyBzdG9wLWNvbG9yPScjRkY1QTZFJy8+PHN0b3Agb2Zmc2V0PScxJyBzdG9wLWNvbG9yPScjRDYyODI4Jy8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHBhdGggZD0nTTEyIDIxLjM1bC0xLjQ1LTEuMzJDNS40IDE1LjM2IDIgMTIuMjggMiA4LjUgMiA1LjQyIDQuNDIgMyA3LjUgM2MxLjc0IDAgMy40MS44MSA0LjUgMi4wOUMxMy4wOSAzLjgxIDE0Ljc2IDMgMTYuNSAzIDE5LjU4IDMgMjIgNS40MiAyMiA4LjVjMCAzLjc4LTMuNCA2Ljg2LTguNTUgMTEuNTRMMTIgMjEuMzV6JyBmaWxsPSd1cmwoI2cpJyBzdHJva2U9JyNCNzFDMUMnIHN0cm9rZS13aWR0aD0nMC42JyBzdHJva2UtbGluZWpvaW49J3JvdW5kJy8+PHBhdGggZD0nTTguNSA1LjRjLTEuMy4yLTIuMiAxLjEtMi41IDIuMycgc3Ryb2tlPScjZmZmJyBzdHJva2Utd2lkdGg9JzEuMycgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBmaWxsPSdub25lJyBvcGFjaXR5PScwLjYnLz48L3N2Zz4=");
+  transform: scale(1.12);
+  animation: kb-heart-beat 0.5s ease-out;
+}
+@keyframes kb-heart-beat {
+  0%   { transform: scale(0.85); }
+  45%  { transform: scale(1.22); }
+  70%  { transform: scale(1.04); }
+  100% { transform: scale(1.12); }
 }
 /* 尺寸变体 */
-.kb-heart-sm { width: 15px; height: 13px; }
-.kb-heart-sm::before, .kb-heart-sm::after { width: 8px; height: 12px; }
-.kb-heart-md { width: 20px; height: 18px; }
-.kb-heart-md::before, .kb-heart-md::after { width: 11px; height: 16px; }
-.kb-heart-lg { width: 30px; height: 27px; }
-.kb-heart-lg::before, .kb-heart-lg::after { width: 17px; height: 24px; }
-.kb-heart-xl { width: 56px; height: 50px; }
-.kb-heart-xl::before, .kb-heart-xl::after { width: 32px; height: 44px; }
+.kb-heart-sm { width: 15px; height: 15px; }
+.kb-heart-md { width: 20px; height: 20px; }
+.kb-heart-lg { width: 30px; height: 30px; }
+.kb-heart-xl { width: 56px; height: 56px; }

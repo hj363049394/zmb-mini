@@ -41,7 +41,8 @@ Page({
     } else if (source === 'knowledgeBase') {
       result = this.loadKnowledgeBaseItem(id, categoryId);
     } else if (source === 'subStageDetails') {
-      result = this.loadSubStageItem(subId);
+      // subStageDetails 的 id 与 subId 同值；收藏链路只传 id，这里兜底
+      result = this.loadSubStageItem(subId || id);
     } else if (source === 'softFurnishing') {
       result = this.loadSoftFurnishingItem(id, spaceId);
     }
@@ -107,34 +108,45 @@ Page({
   },
 
   // ===== checklist 验收项 =====
+  // trade 缺失时（如从收藏列表进入）自动遍历所有工种查找 id
   loadChecklistItem: function (id, trade, categoryId) {
-    if (!trade || !checklistData[trade]) return null;
-    var items = checklistData[trade].items;
-    for (var i = 0; i < items.length; i++) {
-      if (items[i].id === id) {
-        var it = items[i];
-        var sections = [];
-        if (it.desc) {
-          sections.push({ key: 'summary', icon: '📌', label: '一句话看懂', type: 'text', content: it.desc, expanded: true, tone: 'neutral' });
+    var tradesToSearch = [];
+    if (trade && checklistData[trade]) {
+      tradesToSearch.push(trade);
+    } else {
+      // 收藏链路未传 trade，遍历所有工种
+      for (var t in checklistData) {
+        if (checklistData.hasOwnProperty(t)) tradesToSearch.push(t);
+      }
+    }
+    for (var ti = 0; ti < tradesToSearch.length; ti++) {
+      var tradeName = tradesToSearch[ti];
+      var items = checklistData[tradeName].items;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].id === id) {
+          var it = items[i];
+          var sections = [];
+          if (it.desc) {
+            sections.push({ key: 'summary', icon: '📌', label: '一句话看懂', type: 'text', content: it.desc, expanded: true, tone: 'neutral' });
+          }
+          if (it.common_problem) {
+            sections.push({ key: 'problem', icon: '⚠️', label: '常见问题', type: 'text', content: it.common_problem, expanded: true, tone: 'danger' });
+          }
+          if (it.inspect_method) {
+            sections.push({ key: 'inspect', icon: '🔍', label: '验收方法', type: 'text', content: it.inspect_method, expanded: false, tone: 'info' });
+          }
+          if (it.priority === 'core' && it.why_core) {
+            sections.push({ key: 'why', icon: '🔴', label: '为什么是核心项', type: 'text', content: it.why_core, expanded: false, tone: 'danger' });
+          }
+          return {
+            title: it.name,
+            archiveNo: this.makeArchiveNo('KB', categoryId || 1, i + 1),
+            categoryName: tradeName + '工种验收',
+            priority: it.priority,
+            sections: sections,
+            tips: it.inspect_method ? ['已按上述方法完成验收'] : []
+          };
         }
-        if (it.common_problem) {
-          sections.push({ key: 'problem', icon: '⚠️', label: '常见问题', type: 'text', content: it.common_problem, expanded: true, tone: 'danger' });
-        }
-        if (it.inspect_method) {
-          sections.push({ key: 'inspect', icon: '🔍', label: '验收方法', type: 'text', content: it.inspect_method, expanded: false, tone: 'info' });
-        }
-        if (it.priority === 'core' && it.why_core) {
-          sections.push({ key: 'why', icon: '🔴', label: '为什么是核心项', type: 'text', content: it.why_core, expanded: false, tone: 'danger' });
-        }
-
-        return {
-          title: it.name,
-          archiveNo: this.makeArchiveNo('KB', categoryId || 1, i + 1),
-          categoryName: trade + '工种验收',
-          priority: it.priority,
-          sections: sections,
-          tips: it.inspect_method ? ['已按上述方法完成验收'] : []
-        };
       }
     }
     return null;
