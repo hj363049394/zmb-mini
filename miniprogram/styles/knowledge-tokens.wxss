@@ -1,0 +1,51 @@
+/**
+ * 装明白知识库 · 设计令牌
+ * 风格：建筑蓝图 × 纸感杂志
+ * 仅用于 knowledge 模块，不污染全局
+ */
+
+/* —— 色彩系统 —— */
+page {
+  /* 背景与文字 */
+  --kb-bg: #FDFBF7;            /* 暖砂白 · 纸感 */
+  --kb-bg-card: #FFFFFF;       /* 卡片背景 */
+  --kb-ink: #1A1A1A;           /* 墨黑 · 主文字 */
+  --kb-ink-soft: #3D3D3D;      /* 次级文字 */
+  --kb-pencil: #6B7280;        /* 铅笔灰 · 辅助文字 */
+  --kb-pencil-light: #9CA3AF;  /* 浅灰 · 占位 */
+  --kb-line: #E5E1D8;          /* 暖灰分割线 */
+
+  /* 语义色 */
+  --kb-primary: #E85D04;       /* 信号橙 · 主操作/核心 */
+  --kb-primary-soft: #FFF1E6;  /* 橙浅底 */
+  --kb-danger: #D62828;        /* 警示红 · 问题 */
+  --kb-danger-soft: #FFE8E8;   /* 红浅底 */
+  --kb-success: #2D6A4F;       /* 通过绿 · 正确做法 */
+  --kb-success-soft: #E8F3EE;  /* 绿浅底 */
+  --kb-accent: #1D3557;        /* 深蓝 · 标准引用 */
+
+  /* 字号（模块化比例 1.25） */
+  --kb-fs-display: 22px;       /* 大标题 */
+  --kb-fs-h1: 18px;            /* 页面标题 */
+  --kb-fs-h2: 16px;            /* 区块标题 */
+  --kb-fs-body: 15px;          /* 正文 */
+  --kb-fs-body-sm: 14px;       /* 小正文 */
+  --kb-fs-caption: 12px;       /* 辅助说明 */
+  --kb-fs-mono: 13px;          /* 数值/编号 */
+
+  /* 间距（8px基准） */
+  --kb-sp-1: 4px;
+  --kb-sp-2: 8px;
+  --kb-sp-3: 12px;
+  --kb-sp-4: 16px;
+  --kb-sp-5: 24px;
+  --kb-sp-6: 32px;
+
+  /* 圆角 */
+  --kb-radius-sm: 6px;
+  --kb-radius: 10px;
+  --kb-radius-lg: 14px;
+
+  /* 色条宽度 */
+  --kb-bar: 3px;
+}

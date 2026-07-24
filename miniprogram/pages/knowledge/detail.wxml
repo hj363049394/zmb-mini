@@ -1,39 +1,77 @@
-<view class="container">
-  <!-- 标题区 -->
-  <view class="detail-header">
-    <view class="priority-tag {{priority}}-tag" wx:if="{{priority}}">{{priorityLabel}}</view>
-    <view class="detail-title">{{title}}</view>
+<view class="kb-page">
+  <!-- 面包屑 + 档案编号 -->
+  <view class="kb-detail-meta">
+    <view class="kb-breadcrumb" wx:if="{{categoryName}}">
+      <text class="kb-crumb">{{categoryName}}</text>
+      <text class="kb-crumb-sep">/</text>
+      <text class="kb-crumb-current">详情</text>
+    </view>
+    <view class="kb-archive-no">{{archiveNo}}</view>
   </view>
 
-  <!-- 内容区块（支持 text / list 两种类型） -->
-  <view class="detail-section {{sec.highlight ? 'section-core' : ''}}" wx:for="{{sections}}" wx:for-item="sec" wx:key="label">
-    <view class="section-label">
-      <text class="section-icon">{{sec.icon}}</text>
-      <text>{{sec.label}}</text>
+  <!-- 标题区 -->
+  <view class="kb-detail-title-wrap">
+    <view class="kb-detail-title">{{title}}</view>
+    <view class="kb-detail-priority" wx:if="{{priorityLabel}}" style="color:{{priorityColor}};border-color:{{priorityColor}};">
+      {{priorityLabel}}
     </view>
-    <block wx:if="{{sec.type === 'text'}}">
-      <view class="section-content">{{sec.content}}</view>
-    </block>
-    <block wx:else>
-      <view class="section-list">
-        <view class="section-list-item" wx:for="{{sec.content}}" wx:for-item="line" wx:key="*this">
-          <text class="list-bullet">·</text>
-          <text class="list-text">{{line}}</text>
+  </view>
+
+  <!-- 内容区块（折叠面板） -->
+  <view class="kb-sections">
+    <block wx:for="{{sections}}" wx:key="key" wx:for-item="sec">
+      <view class="kb-section kb-tone-{{sec.tone}}">
+        <view class="kb-section-bar"></view>
+        <view class="kb-section-header" data-key="{{sec.key}}" bindtap="toggleSection">
+          <view class="kb-section-label-wrap">
+            <text class="kb-section-icon">{{sec.icon}}</text>
+            <text class="kb-section-label">{{sec.label}}</text>
+          </view>
+          <text class="kb-section-toggle {{sec.expanded ? 'expanded' : ''}}">{{sec.expanded ? '收起' : '展开'}}</text>
         </view>
+        <block wx:if="{{sec.expanded}}">
+          <view class="kb-section-body" wx:if="{{sec.type === 'text'}}">{{sec.content}}</view>
+          <view class="kb-section-list" wx:else>
+            <view class="kb-list-line" wx:for="{{sec.content}}" wx:for-item="line" wx:for-index="li" wx:key="*this">
+              <text class="kb-list-num">{{li + 1}}</text>
+              <text class="kb-list-text">{{line}}</text>
+            </view>
+          </view>
+        </block>
       </view>
     </block>
   </view>
 
-  <!-- 下载入口 -->
-  <view class="download-entry" bindtap="onDownload" wx:if="{{product}}">
-    <view class="dl-icon">📥</view>
-    <view class="dl-info">
-      <view class="dl-title">下载完整资料</view>
-      <view class="dl-desc">{{product.desc}}</view>
+  <!-- 自检清单 -->
+  <view class="kb-checklist" wx:if="{{checklist.length > 0}}">
+    <view class="kb-checklist-header">
+      <text class="kb-checklist-icon">📋</text>
+      <text class="kb-checklist-title">自检清单</text>
+      <text class="kb-checklist-hint">勾选后自动保存</text>
     </view>
-    <view class="dl-action">免费下载 ›</view>
+    <view class="kb-checklist-body">
+      <view class="kb-check-item" wx:for="{{checklist}}" wx:key="index" data-idx="{{index}}" bindtap="toggleCheck">
+        <view class="kb-check-box {{item.checked ? 'checked' : ''}}">{{item.checked ? '✓' : ''}}</view>
+        <text class="kb-check-text {{item.checked ? 'done' : ''}}">{{item.text}}</text>
+      </view>
+    </view>
   </view>
 
-  <!-- 下载面板组件 -->
+  <!-- 底部占位 -->
+  <view class="kb-bottom-placeholder" wx:if="{{product}}"></view>
+
+  <!-- 底部固定下载栏 -->
+  <view class="kb-bottom-bar" wx:if="{{product}}">
+    <view class="kb-bb-info">
+      <text class="kb-bb-icon">📄</text>
+      <view class="kb-bb-text">
+        <view class="kb-bb-title">{{product.name}}</view>
+        <view class="kb-bb-desc">完整PDF · 离线查阅</view>
+      </view>
+    </view>
+    <view class="kb-bb-btn" bindtap="onDownload">免费下载</view>
+  </view>
+
+  <!-- 下载面板 -->
   <download-panel id="downloadPanel"></download-panel>
 </view>

@@ -1,84 +1,143 @@
-.container {
+@import "/styles/knowledge-tokens.wxss";
+
+.kb-page {
   min-height: 100vh;
-  background: #f5f6f8;
-  padding-bottom: 24px;
+  background: var(--kb-bg);
+  background-image: radial-gradient(circle at 1px 1px, rgba(0,0,0,0.012) 1px, transparent 0);
+  background-size: 3px 3px;
 }
 
-/* 分类头部 */
-.cat-header {
-  padding: 20px 16px;
+/* —— 列表头部 —— */
+.kb-list-header {
   display: flex;
   align-items: center;
   gap: 12px;
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--kb-line);
 }
 
-.cat-icon {
-  font-size: 36px;
+.kb-list-header-icon {
+  font-size: 32px;
   flex-shrink: 0;
 }
 
-.cat-info {
+.kb-list-header-info {
   flex: 1;
+  min-width: 0;
 }
 
-.cat-name {
+.kb-list-header-name {
   font-size: 18px;
   font-weight: 700;
-  color: #1a1a1a;
+  color: var(--kb-ink);
+  font-family: "Songti SC", "Source Han Serif SC", serif;
+  letter-spacing: 0.5px;
 }
 
-.cat-count {
+.kb-list-header-desc {
   font-size: 12px;
-  color: #999;
-  margin-top: 3px;
+  color: var(--kb-pencil);
+  margin-top: 4px;
 }
 
-/* 知识点列表 */
+.kb-list-header-count {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.kb-lh-num {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--kb-primary);
+  font-family: "DIN Alternate", "Helvetica Neue", sans-serif;
+}
+
+.kb-lh-label {
+  font-size: 11px;
+  color: var(--kb-pencil);
+}
+
+.kb-search-header {
+  border-bottom: 1px solid var(--kb-line);
+}
+
+/* —— 列表内过滤 —— */
+.kb-filter-wrap {
+  padding: 12px 20px;
+}
+
+.kb-filter-input {
+  background: var(--kb-bg-card);
+  border: 1px solid var(--kb-line);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  color: var(--kb-ink);
+}
+
+/* —— 知识点列表 —— */
 .kb-list {
-  padding: 12px 16px;
+  padding: 4px 0 0;
 }
 
-.kb-item {
-  background: #fff;
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 10px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+.kb-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--kb-line);
+  background: transparent;
 }
 
-.kb-item-header {
+.kb-list-item:active {
+  background: rgba(0,0,0,0.02);
+}
+
+.kb-li-no {
+  font-size: 13px;
+  color: var(--kb-pencil-light);
+  font-family: "DIN Alternate", "Helvetica Neue", sans-serif;
+  font-weight: 600;
+  flex-shrink: 0;
+  width: 24px;
+  padding-top: 2px;
+}
+
+.kb-li-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.kb-li-title-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
-.priority-tag {
+.kb-li-tag {
   display: inline-block;
+  font-size: 10px;
+  color: var(--kb-accent);
+  background: rgba(29, 53, 87, 0.08);
   padding: 1px 6px;
   border-radius: 3px;
-  font-size: 10px;
-  font-weight: 600;
   flex-shrink: 0;
   line-height: 1.6;
 }
 
-.core-tag { background: #ffeaea; color: #D63031; border: 0.5px solid #ffcccc; }
-.important-tag { background: #fff8e1; color: #F39C12; border: 0.5px solid #ffe0b2; }
-.optional-tag { background: #f5f5f5; color: #999; border: 0.5px solid #e0e0e0; }
-.must-tag { background: #e3f2fd; color: #1976D2; border: 0.5px solid #bbdefb; }
-.recommend-tag { background: #e8f5e9; color: #388E3C; border: 0.5px solid #c8e6c9; }
-
-.kb-item-title {
+.kb-li-title {
   font-size: 15px;
   font-weight: 600;
-  color: #1a1a1a;
-  flex: 1;
+  color: var(--kb-ink);
 }
 
-.kb-item-summary {
+.kb-li-summary {
   font-size: 12px;
-  color: #888;
-  margin-top: 8px;
+  color: var(--kb-pencil);
+  margin-top: 6px;
   line-height: 1.6;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -86,73 +145,90 @@
   overflow: hidden;
 }
 
-.kb-item-footer {
-  margin-top: 10px;
-  display: flex;
-  justify-content: flex-end;
+.kb-li-arrow {
+  font-size: 18px;
+  color: var(--kb-pencil-light);
+  flex-shrink: 0;
+  padding-top: 2px;
 }
 
-.kb-item-arrow {
-  font-size: 12px;
-  color: #ff6b35;
-  font-weight: 500;
-}
-
-/* 空状态 */
-.empty-state {
-  padding: 60px 20px;
+/* —— 空状态 —— */
+.kb-empty {
+  padding: 80px 20px;
   text-align: center;
 }
 
-.empty-state-icon {
+.kb-empty-icon {
   font-size: 48px;
   display: block;
   margin-bottom: 12px;
 }
 
-.empty-state-text {
+.kb-empty-text {
   font-size: 14px;
-  color: #999;
+  color: var(--kb-pencil);
 }
 
-/* 下载入口 */
-.download-entry {
-  margin: 16px 16px;
-  background: linear-gradient(135deg, #fff5ed 0%, #fff 100%);
-  border: 1px solid #ffe0c2;
-  border-radius: 12px;
-  padding: 16px;
+/* —— 底部固定下载栏 —— */
+.kb-bottom-placeholder {
+  height: 76px;
+}
+
+.kb-bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  background: rgba(253, 251, 247, 0.96);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--kb-line);
+  z-index: 100;
 }
 
-.dl-icon {
-  font-size: 28px;
-  flex-shrink: 0;
-}
-
-.dl-info {
+.kb-bb-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   flex: 1;
   min-width: 0;
 }
 
-.dl-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: #1a1a1a;
+.kb-bb-icon {
+  font-size: 22px;
+  flex-shrink: 0;
 }
 
-.dl-desc {
-  font-size: 12px;
-  color: #999;
-  margin-top: 3px;
+.kb-bb-text {
+  flex: 1;
+  min-width: 0;
 }
 
-.dl-action {
+.kb-bb-title {
   font-size: 13px;
-  color: #ff6b35;
-  font-weight: 500;
+  font-weight: 600;
+  color: var(--kb-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kb-bb-desc {
+  font-size: 11px;
+  color: var(--kb-pencil);
+  margin-top: 2px;
+}
+
+.kb-bb-btn {
+  background: var(--kb-primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 22px;
+  border-radius: 22px;
   flex-shrink: 0;
 }

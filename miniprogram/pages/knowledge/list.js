@@ -10,18 +10,35 @@ Page({
     categoryId: 0,
     categoryName: '',
     categoryIcon: '',
-    categoryColor: '#ff6b35',
+    categoryColor: '#E85D04',
+    categoryDesc: '',
     dataSource: '',
+    // 列表
     items: [],
+    filteredItems: [],
+    // 搜索
+    keyword: '',
+    isSearchMode: false,
     // 下载商品
-    product: null
+    product: null,
+    // 序号补零
+    totalCount: 0
   },
 
   onLoad: function (options) {
+    // 支持 categoryId 浏览 或 keyword 搜索
+    if (options.keyword) {
+      this.initSearchMode(decodeURIComponent(options.keyword));
+      return;
+    }
+    this.initCategoryMode(options);
+  },
+
+  // 分类浏览模式
+  initCategoryMode: function (options) {
     var categoryId = parseInt(options.categoryId, 10) || 0;
     var categoryName = options.name ? decodeURIComponent(options.name) : '';
 
-    // 查找分类元数据
     var meta = null;
     for (var i = 0; i < knowledgeCategories.length; i++) {
       if (knowledgeCategories[i].id === categoryId) {
@@ -34,30 +51,85 @@ Page({
       return;
     }
 
-    // 查找下载商品
     var product = knowledgeProducts.getProductByCategory(categoryId);
-
-    // 根据数据源加载知识点列表
     var items = this.loadItems(meta);
+    // 编号补零
+    items = items.map(function (it, idx) {
+      it.no = String(idx + 1).padStart ? String(idx + 1).padStart(2, '0') : (idx + 1 < 10 ? '0' + (idx + 1) : '' + (idx + 1));
+      return it;
+    });
 
     this.setData({
       categoryId: categoryId,
       categoryName: meta.name,
       categoryIcon: meta.icon,
       categoryColor: meta.color,
+      categoryDesc: meta.desc,
       dataSource: meta.dataSource,
       items: items,
-      product: product
+      filteredItems: items,
+      product: product,
+      totalCount: items.length
     });
 
     wx.setNavigationBarTitle({ title: meta.name });
   },
 
-  // 根据数据源归一化加载知识点列表
+  // 搜索模式：跨所有大类检索
+  initSearchMode: function (keyword) {
+    var self = this;
+    var results = [];
+    knowledgeCategories.forEach(function (meta) {
+      var items = self.loadItems(meta);
+      var lowerKw = keyword.toLowerCase();
+      items.forEach(function (it) {
+        var hay = ((it.title || '') + ' ' + (it.summary || '') + ' ' + (it.trade || '')).toLowerCase();
+        if (hay.indexOf(lowerKw) !== -1) {
+          results.push({
+            id: it.id,
+            title: it.title,
+            summary: it.summary,
+            priority: it.priority,
+            trade: it.trade,
+            source: it.source,
+            categoryId: meta.id,
+            categoryName: meta.name,
+            categoryIcon: meta.icon,
+            subId: it.subId,
+            spaceId: it.spaceId
+          });
+        }
+      });
+    });
+    results = results.map(function (it, idx) {
+      it.no = String(idx + 1).padStart ? String(idx + 1).padStart(2, '0') : (idx + 1 < 10 ? '0' + (idx + 1) : '' + (idx + 1));
+      return it;
+    });
+    this.setData({
+      keyword: keyword,
+      isSearchMode: true,
+      categoryName: '搜索结果',
+      items: results,
+      filteredItems: results,
+      totalCount: results.length
+    });
+    wx.setNavigationBarTitle({ title: '搜索：' + keyword });
+  },
+
+  // 列表内二次过滤
+  onFilterInput: function (e) {
+    var kw = e.detail.value.trim().toLowerCase();
+    var filtered = kw ? this.data.items.filter(function (it) {
+      var hay = ((it.title || '') + ' ' + (it.summary || '')).toLowerCase();
+      return hay.indexOf(kw) !== -1;
+    }) : this.data.items;
+    this.setData({ keyword: e.detail.value, filteredItems: filtered });
+  },
+
+  // 数据源归一化（保留原逻辑）
   loadItems: function (meta) {
     var items = [];
     if (meta.dataSource === 'checklist') {
-      // ①工种验收标准：遍历24工种
       for (var trade in checklistData) {
         if (checklistData.hasOwnProperty(trade)) {
           var tradeItems = checklistData[trade].items || [];
@@ -74,7 +146,6 @@ Page({
         }
       }
     } else if (meta.dataSource === 'knowledgeBase') {
-      // ②-⑯大类
       var key = 'cat_' + meta.id;
       var catData = knowledgeBaseData[key];
       if (catData && catData.items) {
@@ -89,7 +160,6 @@ Page({
         });
       }
     } else if (meta.dataSource === 'subStageDetails') {
-      // ⑰施工流程与验收：按子阶段聚合
       for (var subId in subStageDetails) {
         if (subStageDetails.hasOwnProperty(subId)) {
           var sub = subStageDetails[subId];
@@ -98,25 +168,25 @@ Page({
           var checkCount = (sub.how_to_check || []).length;
           items.push({
             id: subId,
-            title: tradeName + '（' + todoCount + '项施工+' + checkCount + '项验收）',
-            summary: (sub.what_to_do || []).slice(0, 1).join('') || '',
+            title: tradeName,
+            summary: todoCount + '项施工要点 · ' + checkCount + '项验收标准',
             source: 'subStageDetails',
             subId: subId
           });
         }
       }
     } else if (meta.dataSource === 'softFurnishing') {
-      // ⑱软装采购清单：按空间+物品
       var cats = softFurnishingData.categories || [];
       cats.forEach(function (spaceCat) {
         (spaceCat.items || []).forEach(function (it) {
           items.push({
             id: it.id,
-            title: '[' + spaceCat.name + '] ' + it.name,
+            title: it.name,
             summary: it.reason || it.recommend || '',
             priority: it.priority,
             source: 'softFurnishing',
-            spaceId: spaceCat.id
+            spaceId: spaceCat.id,
+            spaceName: spaceCat.name
           });
         });
       });
@@ -124,24 +194,20 @@ Page({
     return items;
   },
 
-  // 点击知识点，跳转到详情页
+  // 跳转详情
   goToDetail: function (e) {
-    var id = e.currentTarget.dataset.id;
-    var source = e.currentTarget.dataset.source;
-    var trade = e.currentTarget.dataset.trade || '';
-    var categoryId = this.data.categoryId;
-    var subId = e.currentTarget.dataset.subid || '';
-    var spaceId = e.currentTarget.dataset.spaceid || '';
-
-    var url = '/pages/knowledge/detail?source=' + source + '&id=' + encodeURIComponent(id);
-    if (trade) url += '&trade=' + encodeURIComponent(trade);
-    if (categoryId) url += '&categoryId=' + categoryId;
-    if (subId) url += '&subId=' + encodeURIComponent(subId);
-    if (spaceId) url += '&spaceId=' + encodeURIComponent(spaceId);
+    var ds = e.currentTarget.dataset;
+    var url = '/pages/knowledge/detail?source=' + ds.source + '&id=' + encodeURIComponent(ds.id);
+    if (ds.trade) url += '&trade=' + encodeURIComponent(ds.trade);
+    if (this.data.categoryId) url += '&categoryId=' + this.data.categoryId;
+    if (ds.subid) url += '&subId=' + encodeURIComponent(ds.subid);
+    if (ds.spaceid) url += '&spaceId=' + encodeURIComponent(ds.spaceid);
+    // 搜索模式下使用 item 自身的 categoryId
+    if (ds.categoryid) url += '&categoryId=' + ds.categoryid;
     wx.navigateTo({ url: url });
   },
 
-  // 显示下载面板
+  // 底部固定栏 - 下载
   onDownload: function () {
     var panel = this.selectComponent('#downloadPanel');
     if (panel && this.data.product) {

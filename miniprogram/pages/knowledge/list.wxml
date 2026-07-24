@@ -1,43 +1,70 @@
-<view class="container">
+<view class="kb-page">
   <!-- 分类头部 -->
-  <view class="cat-header" style="background: linear-gradient(135deg, {{categoryColor}}22 0%, #fff 100%);">
-    <view class="cat-icon">{{categoryIcon}}</view>
-    <view class="cat-info">
-      <view class="cat-name">{{categoryName}}</view>
-      <view class="cat-count">共{{items.length}}个知识点</view>
+  <view class="kb-list-header" wx:if="{{!isSearchMode}}">
+    <view class="kb-list-header-icon">{{categoryIcon}}</view>
+    <view class="kb-list-header-info">
+      <view class="kb-list-header-name">{{categoryName}}</view>
+      <view class="kb-list-header-desc">{{categoryDesc}}</view>
     </view>
+    <view class="kb-list-header-count">
+      <text class="kb-lh-num">{{totalCount}}</text>
+      <text class="kb-lh-label">条</text>
+    </view>
+  </view>
+
+  <!-- 搜索模式头部 -->
+  <view class="kb-list-header kb-search-header" wx:if="{{isSearchMode}}">
+    <view class="kb-list-header-info">
+      <view class="kb-list-header-name">搜索"{{keyword}}"</view>
+      <view class="kb-list-header-desc">找到 {{totalCount}} 条相关知识点</view>
+    </view>
+  </view>
+
+  <!-- 列表内过滤（分类模式且条数>10时显示） -->
+  <view class="kb-filter-wrap" wx:if="{{!isSearchMode && totalCount > 10}}">
+    <input class="kb-filter-input" placeholder="在本分类中筛选…" value="{{keyword}}" bindinput="onFilterInput" />
   </view>
 
   <!-- 知识点列表 -->
   <view class="kb-list">
-    <view class="kb-item" wx:for="{{items}}" wx:key="id" data-id="{{item.id}}" data-source="{{item.source}}" data-trade="{{item.trade}}" data-subid="{{item.subId}}" data-spaceid="{{item.spaceId}}" bindtap="goToDetail">
-      <view class="kb-item-header">
-        <view wx:if="{{item.priority}}" class="priority-tag {{item.priority}}-tag">{{item.priority === 'core' ? '核心' : item.priority === 'important' ? '重要' : item.priority === 'must' ? '必备' : item.priority === 'recommend' ? '推荐' : '可选'}}</view>
-        <text class="kb-item-title">{{item.title}}</text>
+    <block wx:for="{{filteredItems}}" wx:key="id">
+      <view class="kb-list-item" data-id="{{item.id}}" data-source="{{item.source}}" data-trade="{{item.trade}}" data-subid="{{item.subId}}" data-spaceid="{{item.spaceId}}" data-categoryid="{{item.categoryId}}" bindtap="goToDetail">
+        <view class="kb-li-no">{{item.no}}</view>
+        <view class="kb-li-body">
+          <view class="kb-li-title-row">
+            <text wx:if="{{item.categoryName}}" class="kb-li-tag">{{item.categoryName}}</text>
+            <text wx:if="{{item.spaceName}}" class="kb-li-tag">{{item.spaceName}}</text>
+            <text wx:if="{{item.trade}}" class="kb-li-tag">{{item.trade}}</text>
+            <text class="kb-li-title">{{item.title}}</text>
+          </view>
+          <view class="kb-li-summary" wx:if="{{item.summary}}">{{item.summary}}</view>
+        </view>
+        <view class="kb-li-arrow">›</view>
       </view>
-      <view class="kb-item-summary" wx:if="{{item.summary}}">{{item.summary}}</view>
-      <view class="kb-item-footer">
-        <text class="kb-item-arrow">查看详情 ›</text>
-      </view>
-    </view>
+    </block>
   </view>
 
   <!-- 空状态 -->
-  <view class="empty-state" wx:if="{{items.length === 0}}">
-    <text class="empty-state-icon">📚</text>
-    <text class="empty-state-text">该分类暂无内容</text>
+  <view class="kb-empty" wx:if="{{filteredItems.length === 0}}">
+    <text class="kb-empty-icon">📚</text>
+    <text class="kb-empty-text">{{isSearchMode ? '没有找到相关知识点' : '该分类暂无内容'}}</text>
   </view>
 
-  <!-- 下载入口 -->
-  <view class="download-entry" bindtap="onDownload" wx:if="{{product}}">
-    <view class="dl-icon">📥</view>
-    <view class="dl-info">
-      <view class="dl-title">下载「{{categoryName}}」完整资料</view>
-      <view class="dl-desc">{{product.desc}}</view>
+  <!-- 底部占位（避免内容被固定栏遮挡） -->
+  <view class="kb-bottom-placeholder" wx:if="{{product}}"></view>
+
+  <!-- 底部固定下载栏 -->
+  <view class="kb-bottom-bar" wx:if="{{product}}">
+    <view class="kb-bb-info">
+      <text class="kb-bb-icon">📄</text>
+      <view class="kb-bb-text">
+        <view class="kb-bb-title">{{product.name}}</view>
+        <view class="kb-bb-desc">完整PDF · 离线查阅</view>
+      </view>
     </view>
-    <view class="dl-action">免费下载 ›</view>
+    <view class="kb-bb-btn" bindtap="onDownload">免费下载</view>
   </view>
 
-  <!-- 下载面板组件 -->
+  <!-- 下载面板 -->
   <download-panel id="downloadPanel"></download-panel>
 </view>

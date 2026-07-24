@@ -7,17 +7,20 @@ var knowledgeProducts = require('../../data/knowledgeProducts.js');
 
 Page({
   data: {
-    // 通用字段
-    source: '',          // checklist | knowledgeBase | subStageDetails | softFurnishing
+    source: '',
     title: '',
-    priority: '',        // core/important/optional/must/recommend
+    archiveNo: '',          // 档案编号 KB-2.3
+    categoryName: '',        // 面包屑
+    priority: '',
     priorityLabel: '',
-    // 各数据源详情内容（按区块组织，wxml按需渲染）
-    sections: [],        // [{icon, label, content, type:'text'|'list'}]
+    priorityColor: '',
+    // 区块（支持折叠）
+    sections: [],            // [{key, icon, label, type, content, expanded}]
+    // 自检清单
+    checklist: [],           // [{text, checked}]
+    checklistKey: '',        // localStorage key
     // 下载商品
-    product: null,
-    // 兼容原 checklist 详情字段（保留 item 对象，避免原 wxml 引用报错）
-    item: {}
+    product: null
   },
 
   onLoad: function (options) {
@@ -30,7 +33,7 @@ Page({
 
     var result = null;
     if (source === 'checklist') {
-      result = this.loadChecklistItem(id, trade);
+      result = this.loadChecklistItem(id, trade, categoryId);
     } else if (source === 'knowledgeBase') {
       result = this.loadKnowledgeBaseItem(id, categoryId);
     } else if (source === 'subStageDetails') {
@@ -44,7 +47,6 @@ Page({
       return;
     }
 
-    // 查找下载商品（按 categoryId）
     var product = null;
     if (categoryId) {
       product = knowledgeProducts.getProductByCategory(categoryId);
@@ -52,128 +54,173 @@ Page({
       product = knowledgeProducts.getProductByCategory(1);
     }
 
-    // 设置导航栏标题
     if (result.title) {
-      wx.setNavigationBarTitle({ title: result.title });
+      wx.setNavigationBarTitle({ title: result.title.length > 12 ? result.title.substring(0, 12) + '…' : result.title });
     }
+
+    // 构建自检清单 key
+    var checklistKey = 'kb_check_' + source + '_' + id;
 
     this.setData({
       source: source,
       title: result.title || '',
+      archiveNo: result.archiveNo || '',
+      categoryName: result.categoryName || '',
       priority: result.priority || '',
       priorityLabel: this.formatPriority(result.priority),
+      priorityColor: this.formatPriorityColor(result.priority),
       sections: result.sections || [],
-      product: product,
-      // 兼容原 checklist 详情字段
-      item: result.legacyItem || {}
+      checklist: result.checklist || [],
+      checklistKey: checklistKey,
+      product: product
     });
+
+    // 加载自检清单缓存状态
+    this.loadChecklistState();
   },
 
-  // 优先级文案
   formatPriority: function (priority) {
-    var map = {
-      core: '核心必检',
-      important: '重要',
-      optional: '可选',
-      must: '入住必备',
-      recommend: '强烈推荐'
-    };
+    var map = { core: '核心必读', important: '重要', optional: '可选', must: '入住必备', recommend: '强烈推荐' };
     return map[priority] || '';
   },
 
-  // 加载 checklist 验收项详情
-  loadChecklistItem: function (id, trade) {
+  formatPriorityColor: function (priority) {
+    var map = { core: '#D62828', important: '#E85D04', optional: '#6B7280', must: '#1D3557', recommend: '#2D6A4F' };
+    return map[priority] || '#6B7280';
+  },
+
+  // 生成档案编号
+  makeArchiveNo: function (prefix, categoryId, seq) {
+    return prefix + '-' + categoryId + '.' + (seq || 1);
+  },
+
+  // ===== checklist 验收项 =====
+  loadChecklistItem: function (id, trade, categoryId) {
     if (!trade || !checklistData[trade]) return null;
     var items = checklistData[trade].items;
     for (var i = 0; i < items.length; i++) {
       if (items[i].id === id) {
         var it = items[i];
         var sections = [];
+        if (it.desc) {
+          sections.push({ key: 'summary', icon: '📌', label: '一句话看懂', type: 'text', content: it.desc, expanded: true, tone: 'neutral' });
+        }
         if (it.common_problem) {
-          sections.push({ icon: '⚠️', label: '常见问题', content: it.common_problem, type: 'text' });
+          sections.push({ key: 'problem', icon: '⚠️', label: '常见问题', type: 'text', content: it.common_problem, expanded: true, tone: 'danger' });
         }
         if (it.inspect_method) {
-          sections.push({ icon: '🔍', label: '验收方法', content: it.inspect_method, type: 'text' });
+          sections.push({ key: 'inspect', icon: '🔍', label: '验收方法', type: 'text', content: it.inspect_method, expanded: false, tone: 'info' });
         }
         if (it.priority === 'core' && it.why_core) {
-          sections.push({ icon: '🔴', label: '为什么是核心项', content: it.why_core, type: 'text', highlight: true });
+          sections.push({ key: 'why', icon: '🔴', label: '为什么是核心项', type: 'text', content: it.why_core, expanded: false, tone: 'danger' });
         }
-        // 兼容原 wxml 字段
-        var legacyItem = {
-          id: it.id,
-          title: it.name,
-          priority: it.priority,
-          common_problem: it.common_problem,
-          inspect_method: it.inspect_method,
-          why_core: it.why_core
-        };
+        // 自检清单：基于验收方法生成
+        var checklist = [];
+        if (it.inspect_method) {
+          checklist.push({ text: '已按上述方法完成验收', checked: false });
+        }
+
         return {
           title: it.name,
+          archiveNo: this.makeArchiveNo('KB', categoryId || 1, i + 1),
+          categoryName: trade + '工种验收',
           priority: it.priority,
           sections: sections,
-          legacyItem: legacyItem
+          checklist: checklist
         };
       }
     }
     return null;
   },
 
-  // 加载 knowledgeBase 知识点详情
+  // ===== knowledgeBase 知识点 =====
   loadKnowledgeBaseItem: function (id, categoryId) {
     var key = 'cat_' + categoryId;
     var catData = knowledgeBaseData[key];
     if (!catData || !catData.items) return null;
+    // 查找分类名
+    var categoryName = '';
+    var meta = null;
+    for (var k = 0; k < knowledgeCategories.length; k++) {
+      if (knowledgeCategories[k].id === categoryId) { meta = knowledgeCategories[k]; break; }
+    }
+    categoryName = meta ? meta.name : '';
+
     for (var i = 0; i < catData.items.length; i++) {
       var it = catData.items[i];
       if (it.id === id) {
         var sections = [];
+        if (it.summary) {
+          sections.push({ key: 'summary', icon: '📌', label: '一句话看懂', type: 'text', content: it.summary, expanded: true, tone: 'neutral' });
+        }
         if (it.problem) {
-          sections.push({ icon: '⚠️', label: '常见问题', content: it.problem, type: 'text' });
+          sections.push({ key: 'problem', icon: '⚠️', label: '常见问题', type: 'text', content: it.problem, expanded: true, tone: 'danger' });
         }
         if (it.solution) {
-          sections.push({ icon: '✅', label: '正确做法', content: it.solution, type: 'text' });
+          sections.push({ key: 'solution', icon: '✅', label: '正确做法', type: 'text', content: it.solution, expanded: false, tone: 'success' });
         }
         if (it.tips && it.tips.length > 0) {
-          sections.push({ icon: '🛠️', label: '避坑要点', content: it.tips, type: 'list' });
+          sections.push({ key: 'tips', icon: '⚡', label: '避坑要点（' + it.tips.length + '条）', type: 'list', content: it.tips, expanded: false, tone: 'warning' });
         }
         if (it.standard) {
-          sections.push({ icon: '📏', label: '相关标准', content: it.standard, type: 'text', highlight: true });
+          sections.push({ key: 'standard', icon: '📏', label: '相关标准', type: 'text', content: it.standard, expanded: false, tone: 'accent' });
         }
+        // 自检清单：基于 tips 生成
+        var checklist = [];
+        if (it.tips && it.tips.length > 0) {
+          it.tips.forEach(function (tip) {
+            checklist.push({ text: tip, checked: false });
+          });
+        }
+
         return {
           title: it.title,
+          archiveNo: this.makeArchiveNo('KB', categoryId, i + 1),
+          categoryName: categoryName,
           priority: '',
-          sections: sections
+          sections: sections,
+          checklist: checklist
         };
       }
     }
     return null;
   },
 
-  // 加载 subStageDetails 子阶段详情
+  // ===== subStageDetails 子阶段 =====
   loadSubStageItem: function (subId) {
     if (!subId || !subStageDetails[subId]) return null;
     var sub = subStageDetails[subId];
     var sections = [];
     if (sub.what_to_do && sub.what_to_do.length > 0) {
-      sections.push({ icon: '🔨', label: '施工要点（做什么）', content: sub.what_to_do, type: 'list' });
+      sections.push({ key: 'todo', icon: '🔨', label: '施工要点（做什么）', type: 'list', content: sub.what_to_do, expanded: true, tone: 'info' });
     }
     if (sub.how_to_check && sub.how_to_check.length > 0) {
-      sections.push({ icon: '🔍', label: '验收标准（怎么验收）', content: sub.how_to_check, type: 'list' });
+      sections.push({ key: 'check', icon: '🔍', label: '验收标准（怎么验收）', type: 'list', content: sub.how_to_check, expanded: false, tone: 'success' });
     }
     if (sub.next_prepare && sub.next_prepare.length > 0) {
       var nextList = sub.next_prepare.map(function (np) {
         return typeof np === 'string' ? np : np.text;
       });
-      sections.push({ icon: '📋', label: '下一步准备', content: nextList, type: 'list' });
+      sections.push({ key: 'next', icon: '📋', label: '下一步准备', type: 'list', content: nextList, expanded: false, tone: 'warning' });
+    }
+    // 自检清单：基于验收标准生成
+    var checklist = [];
+    if (sub.how_to_check && sub.how_to_check.length > 0) {
+      sub.how_to_check.forEach(function (chk) {
+        checklist.push({ text: chk, checked: false });
+      });
     }
     return {
       title: sub.trade || '施工阶段',
+      archiveNo: subId,
+      categoryName: '施工流程与验收',
       priority: '',
-      sections: sections
+      sections: sections,
+      checklist: checklist
     };
   },
 
-  // 加载 softFurnishing 软装物品详情
+  // ===== softFurnishing 软装物品 =====
   loadSoftFurnishingItem: function (id, spaceId) {
     var cats = softFurnishingData.categories || [];
     for (var i = 0; i < cats.length; i++) {
@@ -184,15 +231,20 @@ Page({
           var it = items[j];
           var sections = [];
           if (it.recommend) {
-            sections.push({ icon: '💡', label: '选购建议', content: it.recommend, type: 'text' });
+            sections.push({ key: 'recommend', icon: '💡', label: '选购建议', type: 'text', content: it.recommend, expanded: true, tone: 'info' });
           }
           if (it.reason) {
-            sections.push({ icon: '📖', label: '为什么这么选', content: it.reason, type: 'text' });
+            sections.push({ key: 'reason', icon: '📖', label: '为什么这么选', type: 'text', content: it.reason, expanded: false, tone: 'neutral' });
           }
+          var checklist = [];
+          if (it.recommend) checklist.push({ text: '已按建议选购', checked: false });
           return {
-            title: '[' + cats[i].name + '] ' + it.name,
+            title: it.name,
+            archiveNo: this.makeArchiveNo('SF', cats[i].id, j + 1),
+            categoryName: cats[i].name,
             priority: it.priority,
-            sections: sections
+            sections: sections,
+            checklist: checklist
           };
         }
       }
@@ -200,7 +252,40 @@ Page({
     return null;
   },
 
-  // 显示下载面板
+  // ===== 折叠面板切换 =====
+  toggleSection: function (e) {
+    var key = e.currentTarget.dataset.key;
+    var sections = this.data.sections.map(function (s) {
+      if (s.key === key) s.expanded = !s.expanded;
+      return s;
+    });
+    this.setData({ sections: sections });
+  },
+
+  // ===== 自检清单 =====
+  loadChecklistState: function () {
+    if (!this.data.checklistKey) return;
+    var saved = wx.getStorageSync(this.data.checklistKey);
+    if (saved && Array.isArray(saved)) {
+      var checklist = this.data.checklist.map(function (item, idx) {
+        if (saved[idx] !== undefined) item.checked = saved[idx];
+        return item;
+      });
+      this.setData({ checklist: checklist });
+    }
+  },
+
+  toggleCheck: function (e) {
+    var idx = e.currentTarget.dataset.idx;
+    var checklist = this.data.checklist;
+    checklist[idx].checked = !checklist[idx].checked;
+    this.setData({ checklist: checklist });
+    // 缓存
+    var saved = checklist.map(function (it) { return it.checked; });
+    wx.setStorageSync(this.data.checklistKey, saved);
+  },
+
+  // ===== 底部固定栏下载 =====
   onDownload: function () {
     var panel = this.selectComponent('#downloadPanel');
     if (panel && this.data.product) {
@@ -213,19 +298,15 @@ Page({
     }
   },
 
-  // 分享给朋友
+  // ===== 分享 =====
   onShareAppMessage: function () {
     return {
-      title: '「装明白」装修知识库：' + (this.data.title || '避坑知识'),
+      title: '「装明白」' + (this.data.title || '装修知识'),
       path: '/pages/knowledge/index'
     };
   },
 
-  // 分享到朋友圈
   onShareTimeline: function () {
-    return {
-      title: '「装明白」装修知识库，帮你避开装修坑',
-      query: ''
-    };
+    return { title: '「装明白」装修避坑手册', query: '' };
   }
 });

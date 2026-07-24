@@ -1,75 +1,91 @@
-<view class="container">
-  <!-- 顶部说明 -->
-  <view class="header">
-    <view class="header-title">避坑知识库</view>
-    <view class="header-desc">了解装修常见坑，做个明白人</view>
-  </view>
-
-  <!-- 工种切换Tab -->
-  <scroll-view class="trade-tabs" scroll-x enable-flex>
-    <view class="trade-tab {{currentTrade === item ? 'active' : ''}}" wx:for="{{trades}}" wx:key="*this" data-trade="{{item}}" bindtap="switchTrade">{{tradeIcons[item]}} {{item}}</view>
-  </scroll-view>
-
-  <!-- 知识列表 -->
-  <view class="knowledge-list">
-    <view class="knowledge-item" wx:for="{{items}}" wx:key="id" data-id="{{item.id}}" bindtap="goToDetail">
-      <view class="item-header">
-        <view class="priority-tag {{item.priority}}-tag">{{item.priority === 'core' ? '核心' : item.priority === 'important' ? '重要' : '可选'}}</view>
-        <text class="item-title">{{item.title}}</text>
-      </view>
-      <view class="item-desc">{{item.desc}}</view>
-      <view class="item-footer">
-        <text class="item-arrow">查看详情 ›</text>
+<view class="kb-page">
+  <!-- 顶栏：logo + 搜索 + 我的下载 -->
+  <view class="kb-topbar">
+    <view class="kb-brand">
+      <text class="kb-brand-mark">装</text>
+      <text class="kb-brand-name">明白 · 知识库</text>
+    </view>
+    <view class="kb-topbar-actions">
+      <view class="kb-icon-btn" bindtap="goToMyDownloads">
+        <text class="kb-icon-text">📂</text>
       </view>
     </view>
   </view>
 
-  <!-- 空状态 -->
-  <view class="empty-state" wx:if="{{items.length === 0}}">
-    <text class="empty-state-icon">📚</text>
-    <text class="empty-state-text">暂无该工种的知识内容</text>
-  </view>
-
-  <!-- 工种级下载入口 -->
-  <view class="download-entry trade-download" bindtap="onDownloadTrade" wx:if="{{items.length > 0}}">
-    <view class="dl-icon">📥</view>
-    <view class="dl-info">
-      <view class="dl-title">{{currentTrade}}工种完整资料</view>
-      <view class="dl-desc">含全部验收标准 + 避坑要点</view>
+  <!-- 搜索条 -->
+  <view class="kb-search-wrap">
+    <view class="kb-search">
+      <text class="kb-search-icon">🔍</text>
+      <input class="kb-search-input" placeholder="搜索装修知识、验收标准、避坑要点…" placeholder-class="kb-search-ph" value="{{keyword}}" bindinput="onSearchInput" bindconfirm="onSearchConfirm" confirm-type="search" />
     </view>
-    <view class="dl-action">免费下载 ›</view>
   </view>
 
-  <!-- 全部18大类入口 -->
-  <view class="category-entry" bindtap="goToCategory">
-    <view class="cat-icon">🗂️</view>
-    <view class="cat-info">
-      <view class="cat-title">全部知识库分类</view>
-      <view class="cat-desc">18大类装修知识，一站式查阅</view>
+  <!-- 编辑式标题区 -->
+  <view class="kb-hero">
+    <view class="kb-hero-eyebrow">做装修里的明白人</view>
+    <view class="kb-hero-title">装修避坑手册</view>
+    <view class="kb-hero-stats">
+      <view class="kb-stat">
+        <text class="kb-stat-num">{{totalCategories}}</text>
+        <text class="kb-stat-label">大类</text>
+      </view>
+      <view class="kb-stat-divider"></view>
+      <view class="kb-stat">
+        <text class="kb-stat-num">{{totalPoints}}</text>
+        <text class="kb-stat-label">知识点</text>
+      </view>
+      <view class="kb-stat-divider"></view>
+      <view class="kb-stat">
+        <text class="kb-stat-num">PDF</text>
+        <text class="kb-stat-label">可下载</text>
+      </view>
     </view>
-    <view class="cat-arrow">›</view>
   </view>
 
-  <!-- 全量合集下载入口 -->
-  <view class="download-entry all-download" bindtap="onDownloadAll">
-    <view class="dl-icon">📦</view>
-    <view class="dl-info">
-      <view class="dl-title">全知识库合集（推荐）</view>
-      <view class="dl-desc">18大类全部资料，一站式下载</view>
+  <!-- 分类分组 -->
+  <view class="kb-groups">
+    <block wx:for="{{groups}}" wx:key="id" wx:for-item="group">
+      <view class="kb-group">
+        <view class="kb-group-header">
+          <view class="kb-group-title-wrap">
+            <text class="kb-group-title">{{group.title}}</text>
+            <text class="kb-group-sub">{{group.subtitle}}</text>
+          </view>
+          <view class="kb-group-line"></view>
+        </view>
+
+        <view class="kb-cat-grid">
+          <block wx:for="{{group.cats}}" wx:key="id" wx:for-item="cat">
+            <view class="kb-cat-card" data-id="{{cat.id}}" data-name="{{cat.name}}" bindtap="goToCategory">
+              <view class="kb-cat-no">{{cat.no}}</view>
+              <view class="kb-cat-icon">{{cat.icon}}</view>
+              <view class="kb-cat-name">{{cat.name}}</view>
+              <view class="kb-cat-count">{{cat.count}} 个知识点</view>
+              <view class="kb-cat-desc">{{cat.desc}}</view>
+              <view class="kb-cat-bar" style="background:{{cat.color}};"></view>
+            </view>
+          </block>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 全量合集下载（底部CTA） -->
+  <view class="kb-all-cta" bindtap="onDownloadAll">
+    <view class="kb-all-cta-left">
+      <text class="kb-all-cta-icon">📦</text>
+      <view class="kb-all-cta-text">
+        <view class="kb-all-cta-title">全知识库合集</view>
+        <view class="kb-all-cta-desc">18大类全部资料 · 离线随时查阅</view>
+      </view>
     </view>
-    <view class="dl-action">免费下载 ›</view>
+    <view class="kb-all-cta-btn">免费下载</view>
   </view>
 
-  <!-- 我的下载入口 -->
-  <view class="my-downloads-entry" bindtap="goToMyDownloads">
-    <view class="md-icon">📂</view>
-    <view class="md-info">
-      <view class="md-title">我的下载</view>
-      <view class="md-desc">查看已下载的资料</view>
-    </view>
-    <view class="md-arrow">›</view>
+  <view class="kb-footer">
+    <text class="kb-footer-text">装明白 · 让每一次验收都有据可依</text>
   </view>
 
-  <!-- 下载面板组件 -->
+  <!-- 下载面板 -->
   <download-panel id="downloadPanel"></download-panel>
 </view>

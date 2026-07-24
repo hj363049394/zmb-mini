@@ -1,5 +1,7 @@
 {
-  "navigationBarTitleText": "避坑知识库",
+  "navigationBarTitleText": "装明白·知识库",
+  "navigationBarBackgroundColor": "#FDFBF7",
+  "navigationBarTextStyle": "black",
   "usingComponents": {
     "download-panel": "../../components/download-panel/index"
   }

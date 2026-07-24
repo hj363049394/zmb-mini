@@ -1,106 +1,135 @@
-var checklistData = require('../../data/checklist.js');
+var knowledgeCategories = require('../../data/knowledgeCategories.js');
+var knowledgeProducts = require('../../data/knowledgeProducts.js');
 
 Page({
   data: {
-    currentTrade: '水电',
-    trades: ['水电', '防水', '瓦工', '木工', '油漆', '安装'],
-    tradeIcons: {
-      '水电': '💡',
-      '防水': '🚿',
-      '瓦工': '🧱',
-      '木工': '🪚',
-      '油漆': '🎨',
-      '安装': '🔧'
-    },
-    items: [],
-    // 当前工种对应的下载商品信息（用于工种级下载）
-    currentProduct: null
+    // 分组数据
+    groups: [],
+    totalPoints: 0,
+    totalCategories: 18,
+    // 顶部搜索
+    keyword: ''
   },
 
-  onLoad: function() {
-    this.loadTrade('水电');
+  onLoad: function () {
+    this.buildGroups();
   },
 
-  loadTrade: function(trade) {
-    var items = checklistData[trade] ? checklistData[trade].items : [];
-    var knowledgeItems = items.slice(0, 5).map(function(item) {
-      return {
-        id: item.id,
-        title: item.name,
-        desc: item.common_problem || item.desc,
-        priority: item.priority,
-        inspect_method: item.inspect_method,
-        why_core: item.why_core
-      };
-    });
-
-    // 工种→分类ID映射（工种验收标准大类为 categoryId=1，所有工种共用同一商品）
-    var currentProduct = {
-      id: 'knowledge_cat_1',
-      name: '工种验收标准完整资料',
-      categoryId: 1
-    };
-
-    this.setData({ currentTrade: trade, items: knowledgeItems, currentProduct: currentProduct });
-  },
-
-  switchTrade: function(e) {
-    this.loadTrade(e.currentTarget.dataset.trade);
-  },
-
-  goToDetail: function(e) {
-    var id = e.currentTarget.dataset.id;
-    wx.navigateTo({ url: '/pages/knowledge/detail?id=' + id + '&trade=' + this.data.currentTrade });
-  },
-
-  // 跳转到全部分类页（18大类）
-  goToCategory: function() {
-    wx.navigateTo({ url: '/pages/knowledge/category' });
-  },
-
-  // 跳转到我的下载页
-  goToMyDownloads: function() {
-    wx.navigateTo({ url: '/pages/knowledge/my-downloads/index' });
-  },
-
-  // 显示工种级下载面板
-  onDownloadTrade: function() {
-    var panel = this.selectComponent('#downloadPanel');
-    if (panel) {
-      panel.setData({
-        productId: this.data.currentProduct.id,
-        productName: this.data.currentProduct.name,
-        categoryId: this.data.currentProduct.categoryId
-      });
-      panel.show();
+  onShow: function () {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: -1 });
     }
   },
 
-  // 显示全量合集下载面板
-  onDownloadAll: function() {
+  // 构建3组分类数据
+  buildGroups: function () {
+    // 分组规则：
+    // 施工实战（1,17）：工种验收 + 施工流程
+    // 通用知识（2-12,15）：标准/合同/预算/材料/工期/设计/风格/环境/老房/智能/必买
+    // 进阶专题（13,14,16,18）：去家务化/翻车避坑/家庭结构/软装
+    var groupConfig = [
+      {
+        id: 'practice',
+        title: '施工实战',
+        subtitle: '盯现场 · 抓验收',
+        ids: [1, 17]
+      },
+      {
+        id: 'common',
+        title: '通用知识',
+        subtitle: '懂标准 · 防踩坑',
+        ids: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15]
+      },
+      {
+        id: 'advanced',
+        title: '进阶专题',
+        subtitle: '提品质 · 省心力',
+        ids: [13, 14, 16, 18]
+      }
+    ];
+
+    var total = 0;
+    var groups = groupConfig.map(function (g) {
+      var cats = g.ids.map(function (cid) {
+        var found = null;
+        for (var i = 0; i < knowledgeCategories.length; i++) {
+          if (knowledgeCategories[i].id === cid) {
+            found = knowledgeCategories[i];
+            break;
+          }
+        }
+        if (!found) return null;
+        total += found.count;
+        return {
+          id: found.id,
+          name: found.name,
+          icon: found.icon,
+          count: found.count,
+          desc: found.desc,
+          color: found.color,
+          // 编号 01/02 ... 18
+          no: String(found.id).padStart ? String(found.id).padStart(2, '0') : (found.id < 10 ? '0' + found.id : '' + found.id)
+        };
+      }).filter(function (c) { return c !== null; });
+      return {
+        id: g.id,
+        title: g.title,
+        subtitle: g.subtitle,
+        cats: cats
+      };
+    });
+
+    this.setData({ groups: groups, totalPoints: total });
+  },
+
+  // 点击分类 → 进入该分类知识点列表
+  goToCategory: function (e) {
+    var id = e.currentTarget.dataset.id;
+    var name = e.currentTarget.dataset.name;
+    wx.navigateTo({
+      url: '/pages/knowledge/list?categoryId=' + id + '&name=' + encodeURIComponent(name)
+    });
+  },
+
+  // 搜索（简化版：跳转列表页带关键词，由列表页过滤；此处仅占位提示）
+  onSearchInput: function (e) {
+    this.setData({ keyword: e.detail.value });
+  },
+
+  onSearchConfirm: function () {
+    if (!this.data.keyword.trim()) return;
+    wx.navigateTo({
+      url: '/pages/knowledge/list?keyword=' + encodeURIComponent(this.data.keyword.trim())
+    });
+  },
+
+  // 我的下载
+  goToMyDownloads: function () {
+    wx.navigateTo({ url: '/pages/knowledge/my-downloads/index' });
+  },
+
+  // 全量合集下载
+  onDownloadAll: function () {
     var panel = this.selectComponent('#downloadPanel');
     if (panel) {
+      var allProduct = knowledgeProducts.getProductByCategory(0);
       panel.setData({
-        productId: 'knowledge_all',
-        productName: '全知识库合集（18大类）',
+        productId: allProduct.id,
+        productName: allProduct.name,
         categoryId: 0
       });
       panel.show();
     }
   },
 
-  onShareAppMessage: function() {
+  onShareAppMessage: function () {
     return {
-      title: '「装明白」装修知识库，帮你避开装修坑',
+      title: '「装明白」装修知识库 · 做装修里的明白人',
       path: '/pages/knowledge/index'
     };
   },
 
-  // 分享到朋友圈
-  onShareTimeline: function() {
-    return {
-      title: '「装明白」装修知识库，帮你避开装修坑',
-      query: ''
-    };
+  onShareTimeline: function () {
+    return { title: '「装明白」装修知识库 · 18大类412个知识点', query: '' };
   }
 });

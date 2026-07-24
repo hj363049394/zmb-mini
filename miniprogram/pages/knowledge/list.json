@@ -1,5 +1,7 @@
 {
   "navigationBarTitleText": "知识列表",
+  "navigationBarBackgroundColor": "#FDFBF7",
+  "navigationBarTextStyle": "black",
   "usingComponents": {
     "download-panel": "../../components/download-panel/index"
   }
