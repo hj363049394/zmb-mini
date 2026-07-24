@@ -1,9 +1,7 @@
 // 知识库 PDF 下载面板组件（付费 + 广告解锁双选项版）
 // 用法：<download-panel product-id="{{product.id}}" product-name="{{product.name}}" category-id="{{product.categoryId}}" />
 var knowledgeProducts = require('../../data/knowledgeProducts.js');
-
-// 激励视频广告单元 ID（企业主体审核通过后在小程序后台创建，此处为占位）
-var REWARDED_AD_UNIT_ID = 'adunit-xxxxxxxxxxxxxxxxxx';
+var downloadConfig = require('../../config/download.js');
 
 Component({
   properties: {
@@ -20,6 +18,9 @@ Component({
     product: null,
     priceLabel: '',
     unlockMode: 'both', // 'both' / 'paid_only' / 'free'
+    // 已购状态
+    purchased: false,
+    purchasedUnlockType: null, // 'paid' / 'ad' / null
     // 广告
     rewardedAd: null,
     adLoading: false
@@ -27,7 +28,6 @@ Component({
 
   lifetimes: {
     detached: function () {
-      // 组件销毁时释放广告实例
       if (this.data.rewardedAd) {
         this.data.rewardedAd.destroy && this.data.rewardedAd.destroy();
       }
@@ -38,6 +38,8 @@ Component({
     show: function () {
       this.resolveProduct();
       this.setData({ showPanel: true });
+      // 异步检查是否已购买
+      this.checkPurchaseStatus();
     },
 
     hide: function () {
@@ -47,7 +49,7 @@ Component({
     onMaskTap: function () { this.hide(); },
     noop: function () {},
 
-    // 解析当前商品信息并设置面板展示数据
+    // 解析当前商品信息
     resolveProduct: function () {
       var pid = this.data.productId;
       var product = null;
@@ -71,9 +73,48 @@ Component({
       return pid;
     },
 
+    // 检查是否已购买/已广告解锁
+    checkPurchaseStatus: function () {
+      var pid = this.data.productId;
+      if (!pid) return;
+      var app = getApp();
+      if (app.globalData.cloudAvailable === false) return;
+
+      var self = this;
+      app.callCloudFunction('checkPurchase', { productId: pid }).then(function (res) {
+        if (res && res.success && res.purchased) {
+          self.setData({
+            purchased: true,
+            purchasedUnlockType: res.unlockType
+          });
+        } else {
+          self.setData({ purchased: false, purchasedUnlockType: null });
+        }
+      }).catch(function (err) {
+        console.warn('[download-panel] 检查购买状态失败:', err);
+      });
+    },
+
+    // ===== 已购买：直接下载 =====
+    onPurchasedDownload: function () {
+      var product = this.data.product;
+      if (!product) return;
+      var unlockType = this.data.purchasedUnlockType || 'paid';
+      var extra = {};
+      // 付费记录需要 transactionId，但 checkPurchase 没返回，这里走已购快捷通道
+      // createDownloadUrl 在 unlockType=paid 且无 transactionId 时放行（向后兼容）
+      this.doDownload(product, unlockType, extra);
+    },
+
     // ===== 付费解锁 =====
     onPaidDownload: function () {
+      // 功能开关检查
+      if (!downloadConfig.FEATURE_SWITCH.PAID_DOWNLOAD_ENABLED) {
+        wx.showToast({ title: '付费下载暂未开放', icon: 'none' });
+        return;
+      }
       if (this.data.paying) return;
+
       var product = this.data.product;
       if (!product) {
         wx.showToast({ title: '商品信息异常', icon: 'none' });
@@ -119,9 +160,9 @@ Component({
           wx.requestVirtualPayment({
             signData: orderRes.paymentParams.signData,
             signature: orderRes.paymentParams.signature,
-            mode: orderRes.paymentParams.mode || 'short_series_goods',
+            mode: orderRes.paymentParams.mode || 'normal_goods',
             success: function (payRes) {
-              resolve({ transactionId: payRes.transactionId || '', orderRes: orderRes });
+              resolve({ transactionId: payRes.transactionId || '', orderId: orderRes.orderId });
             },
             fail: function (err) {
               reject(err);
@@ -133,7 +174,7 @@ Component({
         return app.callCloudFunction('verifyVirtualPayment', {
           productId: product.id,
           transactionId: payResult.transactionId,
-          orderId: payResult.orderRes.orderId
+          orderId: payResult.orderId
         }).then(function (verifyRes) {
           if (!verifyRes || !verifyRes.success) {
             throw new Error(verifyRes && verifyRes.message || '支付校验失败');
@@ -141,13 +182,12 @@ Component({
           return payResult.transactionId;
         });
       }).then(function (transactionId) {
-        self.setData({ paying: false });
+        self.setData({ paying: false, purchased: true, purchasedUnlockType: 'paid' });
         // 第四步：获取下载链接（带付费校验）
         self.doDownload(product, 'paid', { transactionId: transactionId });
       }).catch(function (err) {
         console.error('[download-panel] 付费流程失败:', err);
         self.setData({ paying: false });
-        // 用户取消支付不算错误
         if (err && err.errMsg && err.errMsg.indexOf('cancel') > -1) {
           return;
         }
@@ -157,7 +197,13 @@ Component({
 
     // ===== 广告解锁 =====
     onAdDownload: function () {
+      // 功能开关检查
+      if (!downloadConfig.FEATURE_SWITCH.AD_UNLOCK_ENABLED) {
+        wx.showToast({ title: '广告解锁暂未开放', icon: 'none' });
+        return;
+      }
       if (this.data.adLoading) return;
+
       var product = this.data.product;
       if (!product) {
         wx.showToast({ title: '商品信息异常', icon: 'none' });
@@ -178,7 +224,6 @@ Component({
         return;
       }
 
-      // 检测激励视频能力
       if (!wx.createRewardedVideoAd) {
         wx.showModal({
           title: '暂不支持',
@@ -194,7 +239,9 @@ Component({
       // 创建/复用广告实例
       if (!this.data.rewardedAd) {
         try {
-          this.data.rewardedAd = wx.createRewardedVideoAd({ adUnitId: REWARDED_AD_UNIT_ID });
+          this.data.rewardedAd = wx.createRewardedVideoAd({
+            adUnitId: downloadConfig.REWARDED_AD_UNIT_ID
+          });
         } catch (e) {
           this.setData({ adLoading: false });
           wx.showToast({ title: '广告组件加载失败', icon: 'none' });
@@ -205,10 +252,8 @@ Component({
       var ad = this.data.rewardedAd;
       var onCloseHandler = function (res) {
         if (res && res.isEnded) {
-          // 观看完整，调云函数记录解锁
           self.recordAdAndDownload(product);
         } else {
-          // 中途关闭
           self.setData({ adLoading: false });
           wx.showModal({
             title: '未观看完整',
@@ -227,9 +272,7 @@ Component({
 
       ad.onClose && ad.onClose(onCloseHandler);
 
-      // 展示广告
       ad.show().catch(function () {
-        // 失败重试一次
         ad.load().then(function () {
           return ad.show();
         }).catch(function (err) {
@@ -253,8 +296,11 @@ Component({
           wx.showToast({ title: (res && res.message) || '广告解锁失败', icon: 'none' });
           return;
         }
-        self.setData({ adLoading: false });
-        // 获取下载链接（带广告校验）
+        self.setData({
+          adLoading: false,
+          purchased: true,
+          purchasedUnlockType: 'ad'
+        });
         self.doDownload(product, 'ad', { adToken: res.adToken });
       }).catch(function (err) {
         console.error('[download-panel] 记录广告解锁失败:', err);
@@ -284,7 +330,7 @@ Component({
           return;
         }
 
-        // 记录下载行为（异步，不阻塞）
+        // 记录下载行为（异步）
         app.callCloudFunction('recordDownload', {
           productId: product.id,
           productName: product.name
@@ -309,9 +355,8 @@ Component({
           success: function (res) {
             wx.hideLoading();
             if (res.statusCode === 200) {
-              var filePath = res.tempFilePath;
               wx.openDocument({
-                filePath: filePath,
+                filePath: res.tempFilePath,
                 fileType: 'pdf',
                 showMenu: true,
                 success: function () { resolve(); },

@@ -1,3 +1,5 @@
+var downloadConfig = require('../../../config/download.js');
+
 Page({
   data: {
     list: [],
@@ -10,7 +12,6 @@ Page({
   },
 
   onShow: function () {
-    // 每次显示时刷新（下载后返回能及时更新）
     this.loadDownloads();
   },
 
@@ -30,12 +31,16 @@ Page({
         return;
       }
       var rawList = res.list || [];
-      // 格式化展示
       var list = rawList.map(function (item) {
         return {
-          productId: item.product_id || '',
-          productName: item.product_name || '未命名资料',
-          timeText: self.formatTime(item.download_time)
+          productId: item.productId || '',
+          productName: item.productName || '未命名资料',
+          unlockType: item.unlockType || 'free', // paid / ad / free
+          unlockTypeLabel: self.formatUnlockType(item.unlockType),
+          timeText: self.formatTime(item.unlockTime || item.lastDownloadTime),
+          downloadCount: item.downloadCount || 0,
+          adToken: item.adToken || '',
+          transactionId: item.transactionId || ''
         };
       });
       self.setData({ loading: false, list: list });
@@ -45,7 +50,13 @@ Page({
     });
   },
 
-  // 格式化时间戳为可读文本
+  // 格式化解锁方式标签
+  formatUnlockType: function (type) {
+    if (type === 'paid') return '付费';
+    if (type === 'ad') return '广告解锁';
+    return '免费';
+  },
+
   formatTime: function (ts) {
     if (!ts) return '';
     var date = new Date(ts);
@@ -61,7 +72,6 @@ Page({
     return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
   },
 
-  // 下拉刷新
   onPullDownRefresh: function () {
     var self = this;
     this.loadDownloads();
@@ -70,10 +80,15 @@ Page({
     }, 500);
   },
 
-  // 点击某条记录，重新下载
+  // 重新下载（根据原始解锁方式带对应参数）
   onReDownload: function (e) {
-    var productId = e.currentTarget.dataset.productid;
-    var productName = e.currentTarget.dataset.productname;
+    var ds = e.currentTarget.dataset;
+    var productId = ds.productid;
+    var productName = ds.productname;
+    var unlockType = ds.unlocktype || 'free';
+    var adToken = ds.adtoken || '';
+    var transactionId = ds.transactionid || '';
+
     if (!productId) return;
 
     var app = getApp();
@@ -87,7 +102,15 @@ Page({
     }
 
     wx.showLoading({ title: '下载中...', mask: true });
-    app.callCloudFunction('createDownloadUrl', { productId: productId }).then(function (res) {
+
+    var params = {
+      productId: productId,
+      unlockType: unlockType
+    };
+    if (adToken) params.adToken = adToken;
+    if (transactionId) params.transactionId = transactionId;
+
+    app.callCloudFunction('createDownloadUrl', params).then(function (res) {
       wx.hideLoading();
       if (!res || !res.success || !res.url) {
         wx.showToast({ title: (res && res.message) || '获取下载链接失败', icon: 'none' });
@@ -122,7 +145,6 @@ Page({
     });
   },
 
-  // 跳回知识库首页
   goToKnowledge: function () {
     wx.navigateBack();
   }

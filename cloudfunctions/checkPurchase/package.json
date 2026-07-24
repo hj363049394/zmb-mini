@@ -1,0 +1,9 @@
+{
+  "name": "checkPurchase",
+  "version": "1.0.0",
+  "description": "检查用户是否已购买或已广告解锁某商品",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

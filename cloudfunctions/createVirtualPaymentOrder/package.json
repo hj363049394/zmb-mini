@@ -1,0 +1,9 @@
+{
+  "name": "createVirtualPaymentOrder",
+  "version": "1.0.0",
+  "description": "创建微信虚拟支付订单，生成签名参数",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

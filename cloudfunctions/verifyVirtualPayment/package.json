@@ -1,0 +1,9 @@
+{
+  "name": "verifyVirtualPayment",
+  "version": "1.0.0",
+  "description": "虚拟支付回调验签，更新订单状态为已支付",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

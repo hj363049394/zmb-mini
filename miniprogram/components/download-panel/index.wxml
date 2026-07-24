@@ -15,42 +15,63 @@
       <view class="dp-desc-item" wx:if="{{product.desc}}">{{product.desc}}</view>
     </view>
 
-    <!-- 付费解锁（主按钮，推荐） -->
-    <view class="dp-option dp-option-paid" bindtap="onPaidDownload">
-      <view class="dp-option-left">
-        <text class="dp-option-icon">💰</text>
-        <view class="dp-option-text">
-          <view class="dp-option-title">
-            {{priceLabel}} 解锁下载
-            <text class="dp-option-tag">推荐</text>
+    <!-- 已购买状态：直接下载 -->
+    <block wx:if="{{purchased}}">
+      <view class="dp-option dp-option-owned" bindtap="onPurchasedDownload">
+        <view class="dp-option-left">
+          <text class="dp-option-icon">✅</text>
+          <view class="dp-option-text">
+            <view class="dp-option-title">
+              {{purchasedUnlockType === 'paid' ? '已付费解锁' : '已通过广告解锁'}}
+            </view>
+            <view class="dp-option-sub">点击直接下载，永久有效</view>
           </view>
-          <view class="dp-option-sub">支付后永久有效，无需等待</view>
+        </view>
+        <view class="dp-option-btn {{downloading ? 'disabled' : ''}}">
+          {{downloading ? '下载中...' : '立即下载'}}
         </view>
       </view>
-      <view class="dp-option-btn {{paying ? 'disabled' : ''}}">
-        {{paying ? '处理中...' : '立即解锁'}}
-      </view>
-    </view>
+    </block>
 
-    <!-- 广告解锁（次按钮，仅 unlock=both 时显示） -->
-    <view class="dp-option dp-option-ad" bindtap="onAdDownload" wx:if="{{unlockMode === 'both'}}">
-      <view class="dp-option-left">
-        <text class="dp-option-icon">🎬</text>
-        <view class="dp-option-text">
-          <view class="dp-option-title">观看广告免费下载</view>
-          <view class="dp-option-sub">观看约 30 秒激励视频后解锁</view>
+    <!-- 未购买状态：显示付费+广告选项 -->
+    <block wx:else>
+      <!-- 付费解锁（主按钮，推荐） -->
+      <view class="dp-option dp-option-paid" bindtap="onPaidDownload">
+        <view class="dp-option-left">
+          <text class="dp-option-icon">💰</text>
+          <view class="dp-option-text">
+            <view class="dp-option-title">
+              {{priceLabel}} 解锁下载
+              <text class="dp-option-tag">推荐</text>
+            </view>
+            <view class="dp-option-sub">支付后永久有效，无需等待</view>
+          </view>
+        </view>
+        <view class="dp-option-btn {{paying ? 'disabled' : ''}}">
+          {{paying ? '处理中...' : '立即解锁'}}
         </view>
       </view>
-      <view class="dp-option-btn-ad {{adLoading ? 'disabled' : ''}}">
-        {{adLoading ? '加载中...' : '看广告'}}
-      </view>
-    </view>
 
-    <!-- 合集仅付费提示 -->
-    <view class="dp-paid-only-tip" wx:if="{{unlockMode === 'paid_only'}}">
-      <text class="dp-tip-icon">💡</text>
-      <text class="dp-tip-text">该合集内容较多，仅支持付费解锁</text>
-    </view>
+      <!-- 广告解锁（次按钮，仅 unlock=both 时显示） -->
+      <view class="dp-option dp-option-ad" bindtap="onAdDownload" wx:if="{{unlockMode === 'both'}}">
+        <view class="dp-option-left">
+          <text class="dp-option-icon">🎬</text>
+          <view class="dp-option-text">
+            <view class="dp-option-title">观看广告免费下载</view>
+            <view class="dp-option-sub">观看约 30 秒激励视频后解锁</view>
+          </view>
+        </view>
+        <view class="dp-option-btn-ad {{adLoading ? 'disabled' : ''}}">
+          {{adLoading ? '加载中...' : '看广告'}}
+        </view>
+      </view>
+
+      <!-- 合集仅付费提示 -->
+      <view class="dp-paid-only-tip" wx:if="{{unlockMode === 'paid_only'}}">
+        <text class="dp-tip-icon">💡</text>
+        <text class="dp-tip-text">该合集内容较多，仅支持付费解锁</text>
+      </view>
+    </block>
 
     <view class="dp-footer">
       <text class="dp-footer-text">支付/广告解锁后永久有效 · 可重复下载</text>

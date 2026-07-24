@@ -144,6 +144,12 @@
   margin-top: 3px;
 }
 
+/* 已购买状态（绿色高亮） */
+.dp-option-owned {
+  background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+  border: 1.5px solid #10B981;
+}
+
 /* 付费选项（主按钮，高亮） */
 .dp-option-paid {
   background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);

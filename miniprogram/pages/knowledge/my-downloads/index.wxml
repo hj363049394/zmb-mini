@@ -1,11 +1,21 @@
 <view class="container">
   <!-- 下载记录列表 -->
   <view class="dl-list" wx:if="{{list.length > 0}}">
-    <view class="dl-item" wx:for="{{list}}" wx:key="productId" data-productid="{{item.productId}}" data-productname="{{item.productName}}" bindtap="onReDownload">
+    <view class="dl-item" wx:for="{{list}}" wx:key="productId"
+      data-productid="{{item.productId}}"
+      data-productname="{{item.productName}}"
+      data-unlocktype="{{item.unlockType}}"
+      data-adtoken="{{item.adToken}}"
+      data-transactionid="{{item.transactionId}}"
+      bindtap="onReDownload">
       <view class="dl-item-icon">📄</view>
       <view class="dl-item-info">
         <view class="dl-item-name">{{item.productName}}</view>
-        <view class="dl-item-time">下载于 {{item.timeText}}</view>
+        <view class="dl-item-meta">
+          <text class="dl-item-tag dl-item-tag-{{item.unlockType}}">{{item.unlockTypeLabel}}</text>
+          <text class="dl-item-time">{{item.timeText}}</text>
+          <text class="dl-item-count" wx:if="{{item.downloadCount > 0}}">下载 {{item.downloadCount}} 次</text>
+        </view>
       </view>
       <view class="dl-item-action">重新下载 ›</view>
     </view>
