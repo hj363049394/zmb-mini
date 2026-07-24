@@ -1,0 +1,9 @@
+{
+  "name": "recordAdUnlock",
+  "version": "1.0.0",
+  "description": "记录激励视频广告解锁，含每日频率限制校验",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

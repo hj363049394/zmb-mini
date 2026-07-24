@@ -3,6 +3,7 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 
 var OSS_BASE = 'https://bucket-zmb.oss-cn-hangzhou.aliyuncs.com/knowledge/'
 
+// productId → OSS 文件 URL 映射
 var PRODUCT_FILE_MAP = {
   'knowledge_cat_1':  OSS_BASE + '%E8%A3%85%E6%98%8E%E7%99%BD%E7%9F%A5%E8%AF%86%E5%BA%93-01_%E5%B7%A5%E7%A7%8D%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86.pdf',
   'knowledge_cat_2':  OSS_BASE + '%E8%A3%85%E6%98%8E%E7%99%BD%E7%9F%A5%E8%AF%86%E5%BA%93-02_%E8%A3%85%E4%BF%AE%E6%A0%87%E5%87%86%E8%A7%84%E8%8C%83%E5%BA%93.pdf',
@@ -17,13 +18,41 @@ var PRODUCT_FILE_MAP = {
   'knowledge_cat_11': OSS_BASE + '%E8%A3%85%E6%98%8E%E7%99%BD%E7%9F%A5%E8%AF%86%E5%BA%93-11_%E8%80%81%E6%88%BF%E7%BF%BB%E6%96%B0%E4%B8%8E%E5%B1%80%E9%83%A8%E6%94%B9%E9%80%A0.pdf',
   'knowledge_cat_12': OSS_BASE + '%E8%A3%85%E6%98%8E%E7%99%BD%E7%9F%A5%E8%AF%86%E5%BA%93-12_%E6%99%BA%E8%83%BD%E5%AE%B6%E5%B1%85%E4%B8%8E%E8%AE%BE%E5%A4%87%E9%80%89%E8%B4%AD.pdf',
   'knowledge_cat_13': OSS_BASE + '%E8%A3%85%E6%98%8E%E7%99%BD%E7%9F%A5%E8%AF%86%E5%BA%93-13_%E5%8E%BB%E5%AE%B6%E5%8A%A1%E5%8C%96%E5%85%8D%E6%89%93%E7%90%86%E8%A3%85%E4%BF%AE.pdf',
-  'knowledge_cat_14': OSS_BASE + '%E8%A3%85%E6%98%8E%E7%99%BD%E7%9F%A5%E8%AF%86%E5%BA%93-14_%E8%A3%85%E4%BF%AE%E7%BF%BB%E8%BD%A6%E9%81%BF%E5%9D%91.pdf',
+  'knowledge_cat_14': OSS_BASE + '%E8%A3%85%E6%98%8E%E7%99%96%E7%99%BD%E7%9F%A5%E8%AF%86%E5%BA%93-14_%E8%A3%85%E4%BF%AE%E7%BF%BB%E8%BD%A6%E9%81%BF%E5%9D%91.pdf',
   'knowledge_cat_15': OSS_BASE + '%E8%A3%85%E6%98%8E%E7%99%BD%E7%9F%A5%E8%AF%86%E5%BA%93-15_%E8%A3%85%E4%BF%AE%E5%89%8D%E5%BF%85%E4%B9%B0%E7%89%A9%E5%93%81%E6%B8%85%E5%8D%95.pdf',
   'knowledge_cat_16': OSS_BASE + '%E8%A3%85%E6%98%8E%E7%99%BD%E7%9F%A5%E8%AF%86%E5%BA%93-16_%E4%B8%8D%E5%90%8C%E5%AE%B6%E5%BA%AD%E7%BB%93%E6%9E%84%E8%A3%85%E4%BF%AE%E5%B7%AE%E5%BC%82%E5%8C%96%E6%96%B9%E6%A1%88.pdf',
   'knowledge_cat_17': OSS_BASE + '%E8%A3%85%E6%98%8E%E7%99%BD%E7%9F%A5%E8%AF%86%E5%BA%93-17_%E6%96%BD%E5%B7%A5%E6%B5%81%E7%A8%8B%E4%B8%8E%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86.pdf',
-  'knowledge_cat_18': OSS_BASE + '%E8%A3%85%E6%98%8E%E7%99%BD%E7%9F%A5%E8%AF%86%E5%BA%93-18_%E8%BD%AF%E8%A3%85%E9%87%87%E8%B4%AD%E6%B8%85%E5%8D%95.pdf'
+  'knowledge_cat_18': OSS_BASE + '%E8%A3%85%E6%98%8E%E7%99%BD%E7%9F%A5%E8%AF%86%E5%BA%93-18_%E8%BD%AF%E8%A3%85%E9%87%87%E8%B4%AD%E6%B8%85%E5%8D%95.pdf',
+  // 全知识库合集（18 大类合并 PDF，付费/广告解锁后下载）
+  'knowledge_all':    OSS_BASE + '%E8%A3%85%E6%98%8E%E7%99%BD%E7%9F%A5%E8%AF%86%E5%BA%93-%E5%85%A8%E7%9F%A5%E8%AF%86%E5%BA%93%E5%90%88%E9%9B%86.pdf'
 }
 
+// 商品定价与解锁方式配置（amount 单位：分）
+// unlock: 'both' = 付费或广告均可；'paid_only' = 仅付费
+var PRODUCT_PRICE_MAP = {
+  'knowledge_cat_1':  { amount: 990,  unlock: 'both',      label: '9.9 元' },
+  'knowledge_cat_2':  { amount: 990,  unlock: 'both',      label: '9.9 元' },
+  'knowledge_cat_3':  { amount: 990,  unlock: 'both',      label: '9.9 元' },
+  'knowledge_cat_4':  { amount: 990,  unlock: 'both',      label: '9.9 元' },
+  'knowledge_cat_5':  { amount: 990,  unlock: 'both',      label: '9.9 元' },
+  'knowledge_cat_6':  { amount: 990,  unlock: 'both',      label: '9.9 元' },
+  'knowledge_cat_7':  { amount: 990,  unlock: 'both',      label: '9.9 元' },
+  'knowledge_cat_8':  { amount: 990,  unlock: 'both',      label: '9.9 元' },
+  'knowledge_cat_9':  { amount: 990,  unlock: 'both',      label: '9.9 元' },
+  'knowledge_cat_10': { amount: 990,  unlock: 'both',      label: '9.9 元' },
+  'knowledge_cat_11': { amount: 990,  unlock: 'both',      label: '9.9 元' },
+  'knowledge_cat_12': { amount: 990,  unlock: 'both',      label: '9.9 元' },
+  'knowledge_cat_13': { amount: 990,  unlock: 'both',      label: '9.9 元' },
+  'knowledge_cat_14': { amount: 990,  unlock: 'both',      label: '9.9 元' },
+  'knowledge_cat_15': { amount: 990,  unlock: 'both',      label: '9.9 元' },
+  'knowledge_cat_16': { amount: 990,  unlock: 'both',      label: '9.9 元' },
+  'knowledge_cat_17': { amount: 990,  unlock: 'both',      label: '9.9 元' },
+  'knowledge_cat_18': { amount: 990,  unlock: 'both',      label: '9.9 元' },
+  // 全量合集：仅付费解锁（拉高付费转化，避免广告频率耗尽）
+  'knowledge_all':    { amount: 2990, unlock: 'paid_only', label: '29.9 元' }
+}
+
+// 解锁方式：'free'（免费直下载，兼容旧逻辑）/ 'paid'（已付费）/ 'ad'（已看广告）/ 'paid_only'（合集需付费）
 exports.main = async (event, context) => {
   var productId = event.productId
   if (!productId) {
@@ -35,10 +64,88 @@ exports.main = async (event, context) => {
     return { success: false, message: '该资料暂未上传，请稍后再试' }
   }
 
+  // 价格与解锁方式
+  var priceConfig = PRODUCT_PRICE_MAP[productId] || { amount: 0, unlock: 'free', label: '免费' }
+
+  // 默认走免费下载（向后兼容旧版客户端未传 unlockType 的情况）
+  var unlockType = event.unlockType || 'free'
+
+  // 合集类资料强制要求付费解锁
+  if (priceConfig.unlock === 'paid_only') {
+    if (unlockType !== 'paid') {
+      return {
+        success: false,
+        message: '该合集仅支持付费解锁',
+        needPaid: true,
+        amount: priceConfig.amount,
+        label: priceConfig.label
+      }
+    }
+    // 付费解锁需校验 purchase_record（若客户端传了 transaction_id 则校验，否则放行让客户端先行调通）
+    if (event.transactionId) {
+      var paidOk = await verifyPurchase(productId, event.transactionId)
+      if (!paidOk) {
+        return { success: false, message: '支付校验失败，请重试' }
+      }
+    }
+  } else if (priceConfig.unlock === 'both') {
+    // 单分类资料：付费或广告均可
+    if (unlockType === 'paid') {
+      if (event.transactionId) {
+        var paidOk2 = await verifyPurchase(productId, event.transactionId)
+        if (!paidOk2) {
+          return { success: false, message: '支付校验失败，请重试' }
+        }
+      }
+    } else if (unlockType === 'ad') {
+      // 广告解锁需校验 ad_unlock_records
+      if (event.adToken) {
+        var adOk = await verifyAdUnlock(productId, event.adToken)
+        if (!adOk) {
+          return { success: false, message: '广告观看校验失败，请重试' }
+        }
+      }
+    }
+    // unlockType === 'free' 时放行（兼容旧版）
+  }
+
   return {
     success: true,
     url: fileUrl,
     productId: productId,
-    expiredAt: Date.now() + 7200000
+    expiredAt: Date.now() + 7200000,
+    price: priceConfig
+  }
+}
+
+// 校验付费记录（查询 purchase_records 集合）
+async function verifyPurchase(productId, transactionId) {
+  try {
+    var db = cloud.database()
+    var res = await db.collection('purchase_records').where({
+      product_id: productId,
+      transaction_id: transactionId,
+      status: 'paid'
+    }).limit(1).get()
+    return res.data && res.data.length > 0
+  } catch (e) {
+    console.warn('[createDownloadUrl] 校验付费记录异常:', e)
+    return false
+  }
+}
+
+// 校验广告解锁记录（查询 ad_unlock_records 集合）
+async function verifyAdUnlock(productId, adToken) {
+  try {
+    var db = cloud.database()
+    var res = await db.collection('ad_unlock_records').where({
+      product_id: productId,
+      ad_token: adToken,
+      status: 'completed'
+    }).limit(1).get()
+    return res.data && res.data.length > 0
+  } catch (e) {
+    console.warn('[createDownloadUrl] 校验广告解锁异常:', e)
+    return false
   }
 }

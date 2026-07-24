@@ -1,4 +1,4 @@
-<!-- 知识库PDF下载面板组件（免费版） -->
+<!-- 知识库PDF下载面板组件（付费+广告双选项版） -->
 <view class="download-panel-mask {{showPanel ? 'show' : ''}}" bindtap="onMaskTap" wx:if="{{showPanel}}">
   <view class="download-panel" catchtap="noop">
     <view class="dp-header">
@@ -12,14 +12,52 @@
     <view class="dp-desc">
       <view class="dp-desc-item">📄 完整PDF文档，离线随时查看</view>
       <view class="dp-desc-item">📋 涵盖该分类全部知识点</view>
-      <view class="dp-desc-item">💰 当前免费下载</view>
+      <view class="dp-desc-item" wx:if="{{product.desc}}">{{product.desc}}</view>
     </view>
 
-    <view class="dp-actions">
-      <button class="dp-btn-cancel" bindtap="hide">取消</button>
-      <button class="dp-btn-download {{downloading ? 'disabled' : ''}}" bindtap="onDownload" loading="{{downloading}}" disabled="{{downloading}}">
-        {{downloading ? '下载中...' : '免费下载'}}
-      </button>
+    <!-- 付费解锁（主按钮，推荐） -->
+    <view class="dp-option dp-option-paid" bindtap="onPaidDownload">
+      <view class="dp-option-left">
+        <text class="dp-option-icon">💰</text>
+        <view class="dp-option-text">
+          <view class="dp-option-title">
+            {{priceLabel}} 解锁下载
+            <text class="dp-option-tag">推荐</text>
+          </view>
+          <view class="dp-option-sub">支付后永久有效，无需等待</view>
+        </view>
+      </view>
+      <view class="dp-option-btn {{paying ? 'disabled' : ''}}">
+        {{paying ? '处理中...' : '立即解锁'}}
+      </view>
+    </view>
+
+    <!-- 广告解锁（次按钮，仅 unlock=both 时显示） -->
+    <view class="dp-option dp-option-ad" bindtap="onAdDownload" wx:if="{{unlockMode === 'both'}}">
+      <view class="dp-option-left">
+        <text class="dp-option-icon">🎬</text>
+        <view class="dp-option-text">
+          <view class="dp-option-title">观看广告免费下载</view>
+          <view class="dp-option-sub">观看约 30 秒激励视频后解锁</view>
+        </view>
+      </view>
+      <view class="dp-option-btn-ad {{adLoading ? 'disabled' : ''}}">
+        {{adLoading ? '加载中...' : '看广告'}}
+      </view>
+    </view>
+
+    <!-- 合集仅付费提示 -->
+    <view class="dp-paid-only-tip" wx:if="{{unlockMode === 'paid_only'}}">
+      <text class="dp-tip-icon">💡</text>
+      <text class="dp-tip-text">该合集内容较多，仅支持付费解锁</text>
+    </view>
+
+    <view class="dp-footer">
+      <text class="dp-footer-text">支付/广告解锁后永久有效 · 可重复下载</text>
+    </view>
+
+    <view class="dp-close" bindtap="hide">
+      <text class="dp-close-icon">✕</text>
     </view>
   </view>
 </view>
