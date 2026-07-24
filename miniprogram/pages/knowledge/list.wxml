@@ -1,0 +1,43 @@
+<view class="container">
+  <!-- 分类头部 -->
+  <view class="cat-header" style="background: linear-gradient(135deg, {{categoryColor}}22 0%, #fff 100%);">
+    <view class="cat-icon">{{categoryIcon}}</view>
+    <view class="cat-info">
+      <view class="cat-name">{{categoryName}}</view>
+      <view class="cat-count">共{{items.length}}个知识点</view>
+    </view>
+  </view>
+
+  <!-- 知识点列表 -->
+  <view class="kb-list">
+    <view class="kb-item" wx:for="{{items}}" wx:key="id" data-id="{{item.id}}" data-source="{{item.source}}" data-trade="{{item.trade}}" data-subid="{{item.subId}}" data-spaceid="{{item.spaceId}}" bindtap="goToDetail">
+      <view class="kb-item-header">
+        <view wx:if="{{item.priority}}" class="priority-tag {{item.priority}}-tag">{{item.priority === 'core' ? '核心' : item.priority === 'important' ? '重要' : item.priority === 'must' ? '必备' : item.priority === 'recommend' ? '推荐' : '可选'}}</view>
+        <text class="kb-item-title">{{item.title}}</text>
+      </view>
+      <view class="kb-item-summary" wx:if="{{item.summary}}">{{item.summary}}</view>
+      <view class="kb-item-footer">
+        <text class="kb-item-arrow">查看详情 ›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{items.length === 0}}">
+    <text class="empty-state-icon">📚</text>
+    <text class="empty-state-text">该分类暂无内容</text>
+  </view>
+
+  <!-- 下载入口 -->
+  <view class="download-entry" bindtap="onDownload" wx:if="{{product}}">
+    <view class="dl-icon">📥</view>
+    <view class="dl-info">
+      <view class="dl-title">下载「{{categoryName}}」完整资料</view>
+      <view class="dl-desc">{{product.desc}}</view>
+    </view>
+    <view class="dl-action">免费下载 ›</view>
+  </view>
+
+  <!-- 下载面板组件 -->
+  <download-panel id="downloadPanel"></download-panel>
+</view>
