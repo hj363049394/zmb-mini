@@ -28,7 +28,6 @@ var PRODUCT_FILE_MAP = {
 }
 
 // 商品定价与解锁方式配置（amount 单位：分）
-// unlock: 'both' = 付费或广告均可；'paid_only' = 仅付费
 var PRODUCT_PRICE_MAP = {
   'knowledge_cat_1':  { amount: 990,  unlock: 'both',      label: '9.9 元' },
   'knowledge_cat_2':  { amount: 990,  unlock: 'both',      label: '9.9 元' },
@@ -48,12 +47,13 @@ var PRODUCT_PRICE_MAP = {
   'knowledge_cat_16': { amount: 990,  unlock: 'both',      label: '9.9 元' },
   'knowledge_cat_17': { amount: 990,  unlock: 'both',      label: '9.9 元' },
   'knowledge_cat_18': { amount: 990,  unlock: 'both',      label: '9.9 元' },
-  // 全量合集：仅付费解锁（拉高付费转化，避免广告频率耗尽）
   'knowledge_all':    { amount: 2990, unlock: 'paid_only', label: '29.9 元' }
 }
 
-// 解锁方式：'free'（免费直下载，兼容旧逻辑）/ 'paid'（已付费）/ 'ad'（已看广告）/ 'paid_only'（合集需付费）
 exports.main = async (event, context) => {
+  var wxContext = cloud.getWXContext()
+  var openid = wxContext.OPENID
+
   var productId = event.productId
   if (!productId) {
     return { success: false, message: '缺少 productId' }
@@ -64,28 +64,25 @@ exports.main = async (event, context) => {
     return { success: false, message: '该资料暂未上传，请稍后再试' }
   }
 
-  // 价格与解锁方式
   var priceConfig = PRODUCT_PRICE_MAP[productId] || { amount: 0, unlock: 'free', label: '免费' }
-
-  // 默认走免费下载（向后兼容旧版客户端未传 unlockType 的情况）
   var unlockType = event.unlockType || 'free'
 
-  // 合集类资料：付费可用时仅付费；付费未开启时允许广告解锁
+  // ===== 校验解锁资格 =====
+  // 策略：优先用客户端传来的 token 校验；若未传 token，则按 openid+productId 直接查库
+  // 这样「已购直接下载」场景即使没传 token 也能通过
+
   if (priceConfig.unlock === 'paid_only') {
+    // 合集类资料
     if (unlockType === 'paid') {
-      if (event.transactionId) {
-        var paidOk = await verifyPurchase(productId, event.transactionId)
-        if (!paidOk) {
-          return { success: false, message: '支付校验失败，请重试' }
-        }
+      var paidOk = await checkPaidRecord(openid, productId, event.transactionId)
+      if (!paidOk) {
+        return { success: false, message: '支付校验失败，请重试', needPaid: true }
       }
     } else if (unlockType === 'ad') {
       // 付费未开启时，合集允许通过广告解锁
-      if (event.adToken) {
-        var adOkAll = await verifyAdUnlock(productId, event.adToken)
-        if (!adOkAll) {
-          return { success: false, message: '广告观看校验失败，请重试' }
-        }
+      var adOkAll = await checkAdRecord(openid, productId, event.adToken)
+      if (!adOkAll) {
+        return { success: false, message: '广告观看校验失败，请重新观看广告', needAd: true }
       }
     } else {
       return {
@@ -99,19 +96,14 @@ exports.main = async (event, context) => {
   } else if (priceConfig.unlock === 'both') {
     // 单分类资料：付费或广告均可
     if (unlockType === 'paid') {
-      if (event.transactionId) {
-        var paidOk2 = await verifyPurchase(productId, event.transactionId)
-        if (!paidOk2) {
-          return { success: false, message: '支付校验失败，请重试' }
-        }
+      var paidOk2 = await checkPaidRecord(openid, productId, event.transactionId)
+      if (!paidOk2) {
+        return { success: false, message: '支付校验失败，请重试' }
       }
     } else if (unlockType === 'ad') {
-      // 广告解锁需校验 ad_unlock_records
-      if (event.adToken) {
-        var adOk = await verifyAdUnlock(productId, event.adToken)
-        if (!adOk) {
-          return { success: false, message: '广告观看校验失败，请重试' }
-        }
+      var adOk = await checkAdRecord(openid, productId, event.adToken)
+      if (!adOk) {
+        return { success: false, message: '广告观看校验失败，请重新观看广告', needAd: true }
       }
     }
     // unlockType === 'free' 时放行（兼容旧版）
@@ -126,15 +118,18 @@ exports.main = async (event, context) => {
   }
 }
 
-// 校验付费记录（查询 purchase_records 集合）
-async function verifyPurchase(productId, transactionId) {
+// 校验付费记录：优先按 transactionId 校验，未传则按 openid+productId 查库
+async function checkPaidRecord(openid, productId, transactionId) {
   try {
     var db = cloud.database()
-    var res = await db.collection('purchase_records').where({
+    var query = {
       product_id: productId,
-      transaction_id: transactionId,
       status: 'paid'
-    }).limit(1).get()
+    }
+    if (openid) query._openid = openid
+    if (transactionId) query.transaction_id = transactionId
+
+    var res = await db.collection('purchase_records').where(query).limit(1).get()
     return res.data && res.data.length > 0
   } catch (e) {
     console.warn('[createDownloadUrl] 校验付费记录异常:', e)
@@ -142,18 +137,30 @@ async function verifyPurchase(productId, transactionId) {
   }
 }
 
-// 校验广告解锁记录（查询 ad_unlock_records 集合）
-async function verifyAdUnlock(productId, adToken) {
+// 校验广告解锁记录：优先按 adToken 校验，未传则按 openid+productId 查库
+async function checkAdRecord(openid, productId, adToken) {
   try {
     var db = cloud.database()
-    var res = await db.collection('ad_unlock_records').where({
+    var query = {
       product_id: productId,
-      ad_token: adToken,
       status: 'completed'
-    }).limit(1).get()
+    }
+    if (openid) query._openid = openid
+    if (adToken) query.ad_token = adToken
+
+    var res = await db.collection('ad_unlock_records').where(query).limit(1).get()
     return res.data && res.data.length > 0
   } catch (e) {
     console.warn('[createDownloadUrl] 校验广告解锁异常:', e)
     return false
   }
+}
+
+// 保留旧函数名兼容（已废弃，内部改用 checkPaidRecord/checkAdRecord）
+async function verifyPurchase(productId, transactionId) {
+  return checkPaidRecord(null, productId, transactionId)
+}
+
+async function verifyAdUnlock(productId, adToken) {
+  return checkAdRecord(null, productId, adToken)
 }

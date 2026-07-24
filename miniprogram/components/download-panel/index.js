@@ -24,6 +24,8 @@ Component({
     // 已购状态
     purchased: false,
     purchasedUnlockType: null, // 'paid' / 'ad' / null
+    purchasedAdToken: '',      // 已购广告解锁凭证
+    purchasedTransactionId: '',// 已购付费凭证
     // 广告
     rewardedAd: null,
     adLoading: false
@@ -91,12 +93,18 @@ Component({
       var self = this;
       app.callCloudFunction('checkPurchase', { productId: pid }).then(function (res) {
         if (res && res.success && res.purchased) {
-          self.setData({
+          var data = {
             purchased: true,
             purchasedUnlockType: res.unlockType
-          });
+          };
+          // 保存凭证，供「已购直接下载」使用
+          if (res.record) {
+            if (res.record.adToken) data.purchasedAdToken = res.record.adToken;
+            if (res.record.transactionId) data.purchasedTransactionId = res.record.transactionId;
+          }
+          self.setData(data);
         } else {
-          self.setData({ purchased: false, purchasedUnlockType: null });
+          self.setData({ purchased: false, purchasedUnlockType: null, purchasedAdToken: '', purchasedTransactionId: '' });
         }
       }).catch(function (err) {
         console.warn('[download-panel] 检查购买状态失败:', err);
@@ -108,9 +116,10 @@ Component({
       var product = this.data.product;
       if (!product) return;
       var unlockType = this.data.purchasedUnlockType || 'paid';
+      // 携带原始凭证，供云函数校验
       var extra = {};
-      // 付费记录需要 transactionId，但 checkPurchase 没返回，这里走已购快捷通道
-      // createDownloadUrl 在 unlockType=paid 且无 transactionId 时放行（向后兼容）
+      if (this.data.purchasedAdToken) extra.adToken = this.data.purchasedAdToken;
+      if (this.data.purchasedTransactionId) extra.transactionId = this.data.purchasedTransactionId;
       this.doDownload(product, unlockType, extra);
     },
 
