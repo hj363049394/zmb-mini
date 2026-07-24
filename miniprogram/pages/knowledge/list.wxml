@@ -39,6 +39,9 @@
           </view>
           <view class="kb-li-summary" wx:if="{{item.summary}}">{{item.summary}}</view>
         </view>
+        <view class="kb-li-fav {{item.isFavorited ? 'active' : ''}}" catchtap="toggleFavorite" data-source="{{item.source}}" data-id="{{item.id}}" data-title="{{item.title}}" data-categoryname="{{item.categoryName}}" data-categoryid="{{item.categoryId}}">
+          <text class="kb-li-fav-icon">{{item.isFavorited ? '♥' : '♡'}}</text>
+        </view>
         <view class="kb-li-arrow">›</view>
       </view>
     </block>

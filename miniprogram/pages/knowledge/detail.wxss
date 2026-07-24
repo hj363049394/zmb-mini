@@ -206,88 +206,7 @@
   font-weight: 500;
 }
 
-/* —— 自检清单 —— */
-.kb-checklist {
-  margin: 16px 20px 0;
-  background: var(--kb-bg-card);
-  border: 1px solid var(--kb-line);
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-.kb-checklist-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--kb-line);
-  background: var(--kb-primary-soft);
-}
-
-.kb-checklist-icon {
-  font-size: 15px;
-}
-
-.kb-checklist-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--kb-ink);
-  flex: 1;
-}
-
-.kb-checklist-hint {
-  font-size: 11px;
-  color: var(--kb-pencil);
-}
-
-.kb-checklist-body {
-  padding: 8px 0;
-}
-
-.kb-check-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 12px 16px;
-}
-
-.kb-check-item:active {
-  background: rgba(0,0,0,0.02);
-}
-
-.kb-check-box {
-  width: 20px;
-  height: 20px;
-  border: 1.5px solid var(--kb-pencil-light);
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  color: #fff;
-  flex-shrink: 0;
-  margin-top: 1px;
-  transition: all 0.15s;
-}
-
-.kb-check-box.checked {
-  background: var(--kb-success);
-  border-color: var(--kb-success);
-}
-
-.kb-check-text {
-  font-size: 14px;
-  color: var(--kb-ink-soft);
-  line-height: 1.6;
-  flex: 1;
-}
-
-.kb-check-text.done {
-  color: var(--kb-pencil-light);
-  text-decoration: line-through;
-}
-
-/* —— 底部固定下载栏 —— */
+/* —— 底部固定栏：收藏 + 下载 —— */
 .kb-bottom-placeholder {
   height: 76px;
 }
@@ -299,54 +218,90 @@
   bottom: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
   background: rgba(253, 251, 247, 0.96);
   backdrop-filter: blur(10px);
   border-top: 1px solid var(--kb-line);
   z-index: 100;
 }
 
-.kb-bb-info {
+/* 收藏按钮 */
+.kb-bb-fav {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  flex: 1;
-  min-width: 0;
-}
-
-.kb-bb-icon {
-  font-size: 22px;
+  justify-content: center;
+  width: 56px;
   flex-shrink: 0;
+  padding: 6px 0;
+  border-radius: 12px;
+  border: 1px solid var(--kb-line);
+  background: var(--kb-bg-card);
+  transition: all 0.15s;
 }
 
-.kb-bb-text {
-  flex: 1;
-  min-width: 0;
+.kb-bb-fav:active {
+  transform: scale(0.94);
 }
 
-.kb-bb-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--kb-ink);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.kb-bb-fav.active {
+  border-color: var(--kb-danger);
+  background: rgba(214, 40, 40, 0.06);
 }
 
-.kb-bb-desc {
-  font-size: 11px;
+.kb-bb-fav-icon {
+  font-size: 22px;
+  color: var(--kb-pencil);
+  line-height: 1;
+}
+
+.kb-bb-fav.active .kb-bb-fav-icon {
+  color: var(--kb-danger);
+}
+
+.kb-bb-fav-text {
+  font-size: 10px;
   color: var(--kb-pencil);
   margin-top: 2px;
 }
 
-.kb-bb-btn {
+.kb-bb-fav.active .kb-bb-fav-text {
+  color: var(--kb-danger);
+  font-weight: 600;
+}
+
+/* 下载按钮 */
+.kb-bb-download {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
   background: var(--kb-primary);
   color: #fff;
   font-size: 14px;
   font-weight: 600;
-  padding: 10px 22px;
   border-radius: 22px;
-  flex-shrink: 0;
+  transition: opacity 0.15s;
+}
+
+.kb-bb-download:active {
+  opacity: 0.85;
+}
+
+.kb-bb-dl-icon {
+  font-size: 16px;
+}
+
+.kb-bb-dl-text {
+  font-size: 14px;
+}
+
+.kb-bb-download.disabled {
+  background: var(--kb-bg-card);
+  color: var(--kb-pencil-light);
+  border: 1px solid var(--kb-line);
+  font-weight: 500;
 }

@@ -1,0 +1,60 @@
+<view class="kb-fav-page">
+  <!-- 顶部统计 -->
+  <view class="kb-fav-header">
+    <view class="kb-fav-stat">
+      <text class="kb-fav-num">{{totalCount}}</text>
+      <text class="kb-fav-label">个收藏</text>
+    </view>
+    <view class="kb-fav-hint" wx:if="{{totalCount > 0}}">按分类分组 · 点击查看详情</view>
+  </view>
+
+  <!-- 收藏分组列表 -->
+  <view class="kb-fav-groups" wx:if="{{totalCount > 0}}">
+    <block wx:for="{{groups}}" wx:key="categoryName" wx:for-item="group">
+      <view class="kb-fav-group">
+        <view class="kb-fav-group-header">
+          <view class="kb-fav-group-icon-wrap" style="background:{{group.color}}20;">
+            <text class="kb-fav-group-icon">{{group.icon}}</text>
+          </view>
+          <view class="kb-fav-group-info">
+            <view class="kb-fav-group-name">{{group.categoryName}}</view>
+            <view class="kb-fav-group-count">{{group.items.length}} 个收藏</view>
+          </view>
+          <view class="kb-fav-group-line" style="background:{{group.color}};"></view>
+        </view>
+
+        <view class="kb-fav-items">
+          <block wx:for="{{group.items}}" wx:key="key" wx:for-item="it">
+            <view class="kb-fav-item" data-source="{{it.source}}" data-id="{{it.id}}" data-categoryid="{{it.categoryId}}" bindtap="goToDetail">
+              <view class="kb-fav-item-no">{{it.no}}</view>
+              <view class="kb-fav-item-body">
+                <view class="kb-fav-item-title">{{it.title}}</view>
+                <view class="kb-fav-item-meta">
+                  <text class="kb-fav-item-archive" wx:if="{{it.archiveNo}}">{{it.archiveNo}}</text>
+                  <text class="kb-fav-item-time">{{it.collectedLabel}}</text>
+                </view>
+              </view>
+              <view class="kb-fav-item-del" catchtap="removeFavorite" data-source="{{it.source}}" data-id="{{it.id}}" data-title="{{it.title}}">
+                <text class="kb-fav-del-icon">✕</text>
+              </view>
+              <view class="kb-fav-item-arrow">›</view>
+            </view>
+          </block>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="kb-fav-empty" wx:if="{{totalCount === 0}}">
+    <text class="kb-fav-empty-icon">💝</text>
+    <view class="kb-fav-empty-title">还没有收藏</view>
+    <view class="kb-fav-empty-desc">在知识库详情页点击「♡ 收藏」<br/>把重要的知识点存到这里，验收时随时查阅</view>
+    <view class="kb-fav-empty-btn" bindtap="goToKnowledge">去知识库看看</view>
+  </view>
+
+  <!-- 底部说明 -->
+  <view class="kb-fav-footer" wx:if="{{totalCount > 0}}">
+    <text class="kb-fav-footer-text">收藏仅保存在本机，清除小程序缓存将丢失</text>
+  </view>
+</view>

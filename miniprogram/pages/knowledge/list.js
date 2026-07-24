@@ -4,6 +4,7 @@ var checklistData = require('../../data/checklist.js');
 var subStageDetails = require('../../data/subStageDetails.js');
 var softFurnishingData = require('../../data/softFurnishing.js');
 var knowledgeProducts = require('../../data/knowledgeProducts.js');
+var favorite = require('../../utils/favorite.js');
 
 Page({
   data: {
@@ -53,9 +54,12 @@ Page({
 
     var product = knowledgeProducts.getProductByCategory(categoryId);
     var items = this.loadItems(meta);
-    // 编号补零
+    // 编号补零 + 收藏状态
+    var favKeys = favorite.getFavoritedKeys();
     items = items.map(function (it, idx) {
       it.no = String(idx + 1).padStart ? String(idx + 1).padStart(2, '0') : (idx + 1 < 10 ? '0' + (idx + 1) : '' + (idx + 1));
+      it.favKey = it.source + '_' + it.id;
+      it.isFavorited = !!favKeys[it.favKey];
       return it;
     });
 
@@ -75,10 +79,27 @@ Page({
     wx.setNavigationBarTitle({ title: meta.name });
   },
 
+  // 返回页面时刷新收藏状态（详情页可能改动）
+  onShow: function () {
+    if (!this.data.items || this.data.items.length === 0) return;
+    var favKeys = favorite.getFavoritedKeys();
+    var items = this.data.items.map(function (it) {
+      it.isFavorited = !!favKeys[it.favKey];
+      return it;
+    });
+    var kw = (this.data.keyword || '').trim().toLowerCase();
+    var filtered = kw ? items.filter(function (it) {
+      var hay = ((it.title || '') + ' ' + (it.summary || '')).toLowerCase();
+      return hay.indexOf(kw) !== -1;
+    }) : items;
+    this.setData({ items: items, filteredItems: filtered });
+  },
+
   // 搜索模式：跨所有大类检索
   initSearchMode: function (keyword) {
     var self = this;
     var results = [];
+    var favKeys = favorite.getFavoritedKeys();
     knowledgeCategories.forEach(function (meta) {
       var items = self.loadItems(meta);
       var lowerKw = keyword.toLowerCase();
@@ -103,6 +124,8 @@ Page({
     });
     results = results.map(function (it, idx) {
       it.no = String(idx + 1).padStart ? String(idx + 1).padStart(2, '0') : (idx + 1 < 10 ? '0' + (idx + 1) : '' + (idx + 1));
+      it.favKey = it.source + '_' + it.id;
+      it.isFavorited = !!favKeys[it.favKey];
       return it;
     });
     this.setData({
@@ -205,6 +228,38 @@ Page({
     // 搜索模式下使用 item 自身的 categoryId
     if (ds.categoryid) url += '&categoryId=' + ds.categoryid;
     wx.navigateTo({ url: url });
+  },
+
+  // 列表内快捷收藏切换（不跳转详情）
+  toggleFavorite: function (e) {
+    var ds = e.currentTarget.dataset;
+    var source = ds.source;
+    var id = ds.id;
+    var title = ds.title;
+    var categoryName = ds.categoryname || this.data.categoryName;
+    var categoryId = parseInt(ds.categoryid, 10) || this.data.categoryId;
+    var nowFavored = favorite.toggle({
+      source: source,
+      id: id,
+      title: title,
+      categoryId: categoryId,
+      categoryName: categoryName
+    });
+    // 局部更新该条状态
+    var items = this.data.items.map(function (it) {
+      if (it.favKey === source + '_' + id) it.isFavorited = nowFavored;
+      return it;
+    });
+    var filtered = this.data.filteredItems.map(function (it) {
+      if (it.favKey === source + '_' + id) it.isFavorited = nowFavored;
+      return it;
+    });
+    this.setData({ items: items, filteredItems: filtered });
+    wx.showToast({
+      title: nowFavored ? '已收藏' : '已取消收藏',
+      icon: 'none',
+      duration: 1200
+    });
   },
 
   // 底部固定栏 - 下载

@@ -42,34 +42,22 @@
     </block>
   </view>
 
-  <!-- 自检清单 -->
-  <view class="kb-checklist" wx:if="{{checklist.length > 0}}">
-    <view class="kb-checklist-header">
-      <text class="kb-checklist-icon">📋</text>
-      <text class="kb-checklist-title">自检清单</text>
-      <text class="kb-checklist-hint">勾选后自动保存</text>
-    </view>
-    <view class="kb-checklist-body">
-      <view class="kb-check-item" wx:for="{{checklist}}" wx:key="index" data-idx="{{index}}" bindtap="toggleCheck">
-        <view class="kb-check-box {{item.checked ? 'checked' : ''}}">{{item.checked ? '✓' : ''}}</view>
-        <text class="kb-check-text {{item.checked ? 'done' : ''}}">{{item.text}}</text>
-      </view>
-    </view>
-  </view>
-
   <!-- 底部占位 -->
-  <view class="kb-bottom-placeholder" wx:if="{{product}}"></view>
+  <view class="kb-bottom-placeholder"></view>
 
-  <!-- 底部固定下载栏 -->
-  <view class="kb-bottom-bar" wx:if="{{product}}">
-    <view class="kb-bb-info">
-      <text class="kb-bb-icon">📄</text>
-      <view class="kb-bb-text">
-        <view class="kb-bb-title">{{product.name}}</view>
-        <view class="kb-bb-desc">完整PDF · 离线查阅</view>
-      </view>
+  <!-- 底部固定栏：收藏 + 下载 -->
+  <view class="kb-bottom-bar">
+    <view class="kb-bb-fav {{isFavorited ? 'active' : ''}}" bindtap="toggleFavorite">
+      <text class="kb-bb-fav-icon">{{isFavorited ? '♥' : '♡'}}</text>
+      <text class="kb-bb-fav-text">{{isFavorited ? '已收藏' : '收藏'}}</text>
     </view>
-    <view class="kb-bb-btn" bindtap="onDownload">免费下载</view>
+    <view class="kb-bb-download" bindtap="onDownload" wx:if="{{product}}">
+      <text class="kb-bb-dl-icon">📄</text>
+      <text class="kb-bb-dl-text">下载PDF</text>
+    </view>
+    <view class="kb-bb-download disabled" wx:else>
+      <text class="kb-bb-dl-text">暂无可下载</text>
+    </view>
   </view>
 
   <!-- 下载面板 -->

@@ -4,21 +4,23 @@ var subStageDetails = require('../../data/subStageDetails.js');
 var softFurnishingData = require('../../data/softFurnishing.js');
 var knowledgeCategories = require('../../data/knowledgeCategories.js');
 var knowledgeProducts = require('../../data/knowledgeProducts.js');
+var favorite = require('../../utils/favorite.js');
 
 Page({
   data: {
     source: '',
+    id: '',
     title: '',
     archiveNo: '',          // 档案编号 KB-2.3
     categoryName: '',        // 面包屑
+    categoryId: 0,
     priority: '',
     priorityLabel: '',
     priorityColor: '',
     // 区块（支持折叠）
     sections: [],            // [{key, icon, label, type, content, expanded}]
-    // 自检清单
-    checklist: [],           // [{text, checked}]
-    checklistKey: '',        // localStorage key
+    // 收藏
+    isFavorited: false,
     // 下载商品
     product: null
   },
@@ -58,25 +60,32 @@ Page({
       wx.setNavigationBarTitle({ title: result.title.length > 12 ? result.title.substring(0, 12) + '…' : result.title });
     }
 
-    // 构建自检清单 key
-    var checklistKey = 'kb_check_' + source + '_' + id;
+    // 读取收藏状态
+    var favored = favorite.isFavorited(source, id);
 
     this.setData({
       source: source,
+      id: id,
       title: result.title || '',
       archiveNo: result.archiveNo || '',
       categoryName: result.categoryName || '',
+      categoryId: categoryId,
       priority: result.priority || '',
       priorityLabel: this.formatPriority(result.priority),
       priorityColor: this.formatPriorityColor(result.priority),
       sections: result.sections || [],
-      checklist: result.checklist || [],
-      checklistKey: checklistKey,
+      isFavorited: favored,
       product: product
     });
+  },
 
-    // 加载自检清单缓存状态
-    this.loadChecklistState();
+  // 从收藏列表返回时刷新状态
+  onShow: function () {
+    if (this.data.source && this.data.id) {
+      this.setData({
+        isFavorited: favorite.isFavorited(this.data.source, this.data.id)
+      });
+    }
   },
 
   formatPriority: function (priority) {
@@ -114,19 +123,13 @@ Page({
         if (it.priority === 'core' && it.why_core) {
           sections.push({ key: 'why', icon: '🔴', label: '为什么是核心项', type: 'text', content: it.why_core, expanded: false, tone: 'danger' });
         }
-        // 自检清单：基于验收方法生成
-        var checklist = [];
-        if (it.inspect_method) {
-          checklist.push({ text: '已按上述方法完成验收', checked: false });
-        }
 
         return {
           title: it.name,
           archiveNo: this.makeArchiveNo('KB', categoryId || 1, i + 1),
           categoryName: trade + '工种验收',
           priority: it.priority,
-          sections: sections,
-          checklist: checklist
+          sections: sections
         };
       }
     }
@@ -165,21 +168,13 @@ Page({
         if (it.standard) {
           sections.push({ key: 'standard', icon: '📏', label: '相关标准', type: 'text', content: it.standard, expanded: false, tone: 'accent' });
         }
-        // 自检清单：基于 tips 生成
-        var checklist = [];
-        if (it.tips && it.tips.length > 0) {
-          it.tips.forEach(function (tip) {
-            checklist.push({ text: tip, checked: false });
-          });
-        }
 
         return {
           title: it.title,
           archiveNo: this.makeArchiveNo('KB', categoryId, i + 1),
           categoryName: categoryName,
           priority: '',
-          sections: sections,
-          checklist: checklist
+          sections: sections
         };
       }
     }
@@ -203,20 +198,12 @@ Page({
       });
       sections.push({ key: 'next', icon: '📋', label: '下一步准备', type: 'list', content: nextList, expanded: false, tone: 'warning' });
     }
-    // 自检清单：基于验收标准生成
-    var checklist = [];
-    if (sub.how_to_check && sub.how_to_check.length > 0) {
-      sub.how_to_check.forEach(function (chk) {
-        checklist.push({ text: chk, checked: false });
-      });
-    }
     return {
       title: sub.trade || '施工阶段',
       archiveNo: subId,
       categoryName: '施工流程与验收',
       priority: '',
-      sections: sections,
-      checklist: checklist
+      sections: sections
     };
   },
 
@@ -236,15 +223,12 @@ Page({
           if (it.reason) {
             sections.push({ key: 'reason', icon: '📖', label: '为什么这么选', type: 'text', content: it.reason, expanded: false, tone: 'neutral' });
           }
-          var checklist = [];
-          if (it.recommend) checklist.push({ text: '已按建议选购', checked: false });
           return {
             title: it.name,
             archiveNo: this.makeArchiveNo('SF', cats[i].id, j + 1),
             categoryName: cats[i].name,
             priority: it.priority,
-            sections: sections,
-            checklist: checklist
+            sections: sections
           };
         }
       }
@@ -262,27 +246,22 @@ Page({
     this.setData({ sections: sections });
   },
 
-  // ===== 自检清单 =====
-  loadChecklistState: function () {
-    if (!this.data.checklistKey) return;
-    var saved = wx.getStorageSync(this.data.checklistKey);
-    if (saved && Array.isArray(saved)) {
-      var checklist = this.data.checklist.map(function (item, idx) {
-        if (saved[idx] !== undefined) item.checked = saved[idx];
-        return item;
-      });
-      this.setData({ checklist: checklist });
-    }
-  },
-
-  toggleCheck: function (e) {
-    var idx = e.currentTarget.dataset.idx;
-    var checklist = this.data.checklist;
-    checklist[idx].checked = !checklist[idx].checked;
-    this.setData({ checklist: checklist });
-    // 缓存
-    var saved = checklist.map(function (it) { return it.checked; });
-    wx.setStorageSync(this.data.checklistKey, saved);
+  // ===== 收藏切换 =====
+  toggleFavorite: function () {
+    var nowFavored = favorite.toggle({
+      source: this.data.source,
+      id: this.data.id,
+      title: this.data.title,
+      categoryId: this.data.categoryId,
+      categoryName: this.data.categoryName,
+      archiveNo: this.data.archiveNo
+    });
+    this.setData({ isFavorited: nowFavored });
+    wx.showToast({
+      title: nowFavored ? '已收藏，可在我的收藏查看' : '已取消收藏',
+      icon: 'none',
+      duration: 1500
+    });
   },
 
   // ===== 底部固定栏下载 =====

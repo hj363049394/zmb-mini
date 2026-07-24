@@ -152,6 +152,33 @@
   padding-top: 2px;
 }
 
+/* 列表项收藏图标 */
+.kb-li-fav {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 4px;
+  border-radius: 50%;
+  transition: background 0.15s;
+}
+
+.kb-li-fav:active {
+  background: rgba(0,0,0,0.05);
+}
+
+.kb-li-fav-icon {
+  font-size: 18px;
+  color: var(--kb-pencil-light);
+  line-height: 1;
+}
+
+.kb-li-fav.active .kb-li-fav-icon {
+  color: var(--kb-danger);
+}
+
 /* —— 空状态 —— */
 .kb-empty {
   padding: 80px 20px;
