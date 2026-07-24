@@ -2,7 +2,22 @@ const cloud = require("wx-server-sdk");
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 
-const COLLECTIONS = ["users", "bookkeeping", "budgets", "checklist_results", "tucao_posts", "tucao_replies", "tucao_useful", "workers", "inspirations"];
+const COLLECTIONS = [
+  "users",
+  "bookkeeping",
+  "budgets",
+  "checklist_results",
+  "tucao_posts",
+  "tucao_replies",
+  "tucao_useful",
+  "workers",
+  "inspirations",
+  // 知识库付费下载
+  "purchase_records",
+  "ad_unlock_records",
+  "download_records",
+  "knowledge_favorites"
+];
 
 exports.main = async (event, context) => {
   const results = [];
