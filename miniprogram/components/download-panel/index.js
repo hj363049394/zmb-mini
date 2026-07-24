@@ -18,6 +18,9 @@ Component({
     product: null,
     priceLabel: '',
     unlockMode: 'both', // 'both' / 'paid_only' / 'free'
+    // 功能开关（来自 config/download.js）
+    paidEnabled: true,
+    adEnabled: true,
     // 已购状态
     purchased: false,
     purchasedUnlockType: null, // 'paid' / 'ad' / null
@@ -37,7 +40,12 @@ Component({
   methods: {
     show: function () {
       this.resolveProduct();
-      this.setData({ showPanel: true });
+      // 同步功能开关到 data，供 wxml 控制显示
+      this.setData({
+        showPanel: true,
+        paidEnabled: !!downloadConfig.FEATURE_SWITCH.PAID_DOWNLOAD_ENABLED,
+        adEnabled: !!downloadConfig.FEATURE_SWITCH.AD_UNLOCK_ENABLED
+      });
       // 异步检查是否已购买
       this.checkPurchaseStatus();
     },
@@ -209,10 +217,12 @@ Component({
         wx.showToast({ title: '商品信息异常', icon: 'none' });
         return;
       }
-      if (product.unlock === 'paid_only') {
+      if (product.unlock === 'paid_only' && downloadConfig.FEATURE_SWITCH.PAID_DOWNLOAD_ENABLED) {
+        // 付费可用时，合集仅支持付费
         wx.showToast({ title: '该合集仅支持付费解锁', icon: 'none' });
         return;
       }
+      // 付费不可用时，合集也允许走广告路径
 
       var app = getApp();
       if (app.globalData.cloudAvailable === false) {

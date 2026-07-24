@@ -33,10 +33,10 @@
       </view>
     </block>
 
-    <!-- 未购买状态：显示付费+广告选项 -->
+    <!-- 未购买状态：根据功能开关显示付费/广告选项 -->
     <block wx:else>
-      <!-- 付费解锁（主按钮，推荐） -->
-      <view class="dp-option dp-option-paid" bindtap="onPaidDownload">
+      <!-- 付费解锁（仅在付费开关开启时显示） -->
+      <view class="dp-option dp-option-paid" bindtap="onPaidDownload" wx:if="{{paidEnabled}}">
         <view class="dp-option-left">
           <text class="dp-option-icon">💰</text>
           <view class="dp-option-text">
@@ -52,12 +52,12 @@
         </view>
       </view>
 
-      <!-- 广告解锁（次按钮，仅 unlock=both 时显示） -->
-      <view class="dp-option dp-option-ad" bindtap="onAdDownload" wx:if="{{unlockMode === 'both'}}">
+      <!-- 广告解锁（广告开关开启时显示；合集在付费关闭时也显示） -->
+      <view class="dp-option dp-option-ad" bindtap="onAdDownload" wx:if="{{adEnabled && (unlockMode === 'both' || !paidEnabled)}}">
         <view class="dp-option-left">
           <text class="dp-option-icon">🎬</text>
           <view class="dp-option-text">
-            <view class="dp-option-title">观看广告免费下载</view>
+            <view class="dp-option-title">{{paidEnabled ? '观看广告免费下载' : '观看广告解锁下载'}}</view>
             <view class="dp-option-sub">观看约 30 秒激励视频后解锁</view>
           </view>
         </view>
@@ -66,8 +66,8 @@
         </view>
       </view>
 
-      <!-- 合集仅付费提示 -->
-      <view class="dp-paid-only-tip" wx:if="{{unlockMode === 'paid_only'}}">
+      <!-- 合集仅付费提示（仅在付费开启时显示） -->
+      <view class="dp-paid-only-tip" wx:if="{{unlockMode === 'paid_only' && paidEnabled}}">
         <text class="dp-tip-icon">💡</text>
         <text class="dp-tip-text">该合集内容较多，仅支持付费解锁</text>
       </view>

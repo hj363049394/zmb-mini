@@ -70,22 +70,30 @@ exports.main = async (event, context) => {
   // 默认走免费下载（向后兼容旧版客户端未传 unlockType 的情况）
   var unlockType = event.unlockType || 'free'
 
-  // 合集类资料强制要求付费解锁
+  // 合集类资料：付费可用时仅付费；付费未开启时允许广告解锁
   if (priceConfig.unlock === 'paid_only') {
-    if (unlockType !== 'paid') {
+    if (unlockType === 'paid') {
+      if (event.transactionId) {
+        var paidOk = await verifyPurchase(productId, event.transactionId)
+        if (!paidOk) {
+          return { success: false, message: '支付校验失败，请重试' }
+        }
+      }
+    } else if (unlockType === 'ad') {
+      // 付费未开启时，合集允许通过广告解锁
+      if (event.adToken) {
+        var adOkAll = await verifyAdUnlock(productId, event.adToken)
+        if (!adOkAll) {
+          return { success: false, message: '广告观看校验失败，请重试' }
+        }
+      }
+    } else {
       return {
         success: false,
-        message: '该合集仅支持付费解锁',
+        message: '该合集需要解锁后才能下载',
         needPaid: true,
         amount: priceConfig.amount,
         label: priceConfig.label
-      }
-    }
-    // 付费解锁需校验 purchase_record（若客户端传了 transaction_id 则校验，否则放行让客户端先行调通）
-    if (event.transactionId) {
-      var paidOk = await verifyPurchase(productId, event.transactionId)
-      if (!paidOk) {
-        return { success: false, message: '支付校验失败，请重试' }
       }
     }
   } else if (priceConfig.unlock === 'both') {
