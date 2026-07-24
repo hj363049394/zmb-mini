@@ -1,0 +1,33 @@
+<view class="container">
+  <!-- 下载记录列表 -->
+  <view class="dl-list" wx:if="{{list.length > 0}}">
+    <view class="dl-item" wx:for="{{list}}" wx:key="productId" data-productid="{{item.productId}}" data-productname="{{item.productName}}" bindtap="onReDownload">
+      <view class="dl-item-icon">📄</view>
+      <view class="dl-item-info">
+        <view class="dl-item-name">{{item.productName}}</view>
+        <view class="dl-item-time">下载于 {{item.timeText}}</view>
+      </view>
+      <view class="dl-item-action">重新下载 ›</view>
+    </view>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="state-box" wx:if="{{loading}}">
+    <text class="state-text">加载中...</text>
+  </view>
+
+  <!-- 云开发不可用 -->
+  <view class="state-box" wx:if="{{!loading && !cloudAvailable}}">
+    <text class="state-icon">⚠️</text>
+    <text class="state-text">云开发不可用</text>
+    <text class="state-desc">请在正式环境中使用下载功能</text>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="state-box" wx:if="{{!loading && cloudAvailable && list.length === 0}}">
+    <text class="state-icon">📂</text>
+    <text class="state-text">还没有下载记录</text>
+    <text class="state-desc">去知识库下载装修资料吧</text>
+    <view class="state-btn" bindtap="goToKnowledge">浏览知识库</view>
+  </view>
+</view>
