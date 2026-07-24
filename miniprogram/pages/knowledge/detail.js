@@ -258,7 +258,7 @@ Page({
     });
     this.setData({ isFavorited: nowFavored });
     wx.showToast({
-      title: nowFavored ? '已收藏，可在我的收藏查看' : '已取消收藏',
+      title: nowFavored ? '已收藏，可在我的知识库收藏查看' : '已取消收藏',
       icon: 'none',
       duration: 1500
     });

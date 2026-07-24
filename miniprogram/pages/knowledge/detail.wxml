@@ -48,7 +48,7 @@
   <!-- 底部固定栏：收藏 + 下载 -->
   <view class="kb-bottom-bar">
     <view class="kb-bb-fav {{isFavorited ? 'active' : ''}}" bindtap="toggleFavorite">
-      <text class="kb-bb-fav-icon">{{isFavorited ? '♥' : '♡'}}</text>
+      <view class="kb-bm kb-bm-md {{isFavorited ? 'active' : ''}}"></view>
       <text class="kb-bb-fav-text">{{isFavorited ? '已收藏' : '收藏'}}</text>
     </view>
     <view class="kb-bb-download" bindtap="onDownload" wx:if="{{product}}">

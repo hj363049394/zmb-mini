@@ -246,28 +246,18 @@
 }
 
 .kb-bb-fav.active {
-  border-color: var(--kb-danger);
-  background: rgba(214, 40, 40, 0.06);
-}
-
-.kb-bb-fav-icon {
-  font-size: 22px;
-  color: var(--kb-pencil);
-  line-height: 1;
-}
-
-.kb-bb-fav.active .kb-bb-fav-icon {
-  color: var(--kb-danger);
+  border-color: var(--kb-primary);
+  background: var(--kb-primary-soft);
 }
 
 .kb-bb-fav-text {
   font-size: 10px;
   color: var(--kb-pencil);
-  margin-top: 2px;
+  margin-top: 3px;
 }
 
 .kb-bb-fav.active .kb-bb-fav-text {
-  color: var(--kb-danger);
+  color: var(--kb-primary);
   font-weight: 600;
 }
 

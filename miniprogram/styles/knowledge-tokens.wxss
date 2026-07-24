@@ -49,3 +49,24 @@ page {
   /* 色条宽度 */
   --kb-bar: 3px;
 }
+
+/* —— 收藏书签图标（CSS 绘制，替代心形） —— */
+/* 设计理念：书签 = 在专业手册中标记重要页面，契合纸感杂志风格 */
+.kb-bm {
+  display: inline-block;
+  width: 14px;
+  height: 18px;
+  background: #D1CCC3;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  -webkit-clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  transition: background 0.2s ease;
+  vertical-align: middle;
+}
+.kb-bm.active {
+  background: var(--kb-primary);
+}
+/* 尺寸变体 */
+.kb-bm-sm { width: 12px; height: 16px; }
+.kb-bm-md { width: 16px; height: 20px; }
+.kb-bm-lg { width: 26px; height: 34px; }
+.kb-bm-xl { width: 52px; height: 68px; }

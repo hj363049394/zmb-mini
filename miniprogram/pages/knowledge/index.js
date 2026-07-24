@@ -117,7 +117,7 @@ Page({
     wx.navigateTo({ url: '/pages/knowledge/my-downloads/index' });
   },
 
-  // 我的收藏
+  // 我的知识库收藏
   goToFavorites: function () {
     wx.navigateTo({ url: '/pages/knowledge/favorites/index' });
   },

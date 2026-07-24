@@ -169,16 +169,6 @@
   background: rgba(0,0,0,0.05);
 }
 
-.kb-li-fav-icon {
-  font-size: 18px;
-  color: var(--kb-pencil-light);
-  line-height: 1;
-}
-
-.kb-li-fav.active .kb-li-fav-icon {
-  color: var(--kb-danger);
-}
-
 /* —— 空状态 —— */
 .kb-empty {
   padding: 80px 20px;

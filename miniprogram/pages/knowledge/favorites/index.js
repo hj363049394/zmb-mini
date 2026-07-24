@@ -64,7 +64,7 @@ Page({
     });
 
     this.setData({ groups: groups, totalCount: totalCount });
-    wx.setNavigationBarTitle({ title: '我的收藏' });
+    wx.setNavigationBarTitle({ title: '我的知识库收藏' });
   },
 
   // 跳转详情
