@@ -51,6 +51,6 @@
   </view>
 
   <view class="kb-fav-footer" wx:if="{{totalCount > 0}}">
-    <text class="kb-fav-footer-text">收藏内容仅保存在本机 · 清除缓存将丢失</text>
+    <text class="kb-fav-footer-text">收藏数据已云端同步 · 换设备登录不丢失</text>
   </view>
 </view>
