@@ -20,5 +20,5 @@ module.exports = [
   { id: 15, name: '装修前必买清单', icon: '🛒', count: 7, desc: '各阶段必买物品与工具', color: '#F39C12', dataSource: 'knowledgeBase' },
   { id: 16, name: '家庭结构差异方案', icon: '👨‍👩‍👧', count: 7, desc: '独居/有娃/养宠/三代同堂', color: '#9B59B6', dataSource: 'knowledgeBase' },
   { id: 17, name: '施工流程与验收', icon: '🔨', count: 35, desc: '4种类型35+子阶段', color: '#34495E', dataSource: 'subStageDetails' },
-  { id: 18, name: '软装采购清单', icon: '🛋️', count: 34, desc: '6大空间34项软装物品', color: '#E91E63', dataSource: 'softFurnishing' }
+  { id: 18, name: '软装采购清单', icon: '🛋️', count: 31, desc: '6大空间31项软装物品', color: '#E91E63', dataSource: 'softFurnishing' }
 ];

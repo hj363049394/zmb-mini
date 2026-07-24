@@ -19,7 +19,7 @@ var products = [
   { id: 'knowledge_cat_15', name: '装修前必买清单完整资料', desc: '各阶段必买物品与工具', categoryId: 15 },
   { id: 'knowledge_cat_16', name: '家庭结构差异方案完整资料', desc: '独居/有娃/养宠/三代同堂', categoryId: 16 },
   { id: 'knowledge_cat_17', name: '施工流程与验收完整资料', desc: '4种类型35+子阶段施工要点', categoryId: 17 },
-  { id: 'knowledge_cat_18', name: '软装采购清单完整资料', desc: '6大空间34项软装物品', categoryId: 18 },
+  { id: 'knowledge_cat_18', name: '软装采购清单完整资料', desc: '6大空间31项软装物品', categoryId: 18 },
   { id: 'knowledge_all', name: '全知识库合集', desc: '18大类全部资料，一站式下载', categoryId: 0 }
 ];
 
