@@ -45,8 +45,12 @@ Page({
     this.loadTucaoStats();
     // V1.14：加载家庭共享状态
     this.loadFamilyStatus();
-    // 刷新知识库收藏数量
+    // 刷新知识库收藏数量（本地即时）+ 云端同步（异步刷新）
     this.setData({ favCount: favorite.count() });
+    var self = this;
+    favorite.syncFromCloud().then(function (changed) {
+      if (changed) self.setData({ favCount: favorite.count() });
+    });
   },
 
   onUnload: function() {

@@ -16,7 +16,12 @@ Page({
 
   onShow: function () {
     // 从详情页取消收藏后返回需刷新
+    // 先用本地数据即时渲染，再异步从云端同步
     this.loadData();
+    var self = this;
+    favorite.syncFromCloud().then(function (changed) {
+      if (changed) self.loadData();
+    });
   },
 
   // 构建分类元数据映射 {id: {icon, color}}

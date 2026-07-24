@@ -22,8 +22,12 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: -1 });
     }
-    // 刷新收藏角标
+    // 刷新收藏角标（本地即时）+ 云端同步（异步刷新角标）
     this.setData({ favCount: favorite.count() });
+    var self = this;
+    favorite.syncFromCloud().then(function (changed) {
+      if (changed) self.setData({ favCount: favorite.count() });
+    });
   },
 
   // 构建3组分类数据

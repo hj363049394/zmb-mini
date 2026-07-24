@@ -82,6 +82,17 @@ Page({
   // 返回页面时刷新收藏状态（详情页可能改动）
   onShow: function () {
     if (!this.data.items || this.data.items.length === 0) return;
+    // 本地即时刷新
+    this.refreshFavState();
+    // 云端同步后再次刷新（其他端可能改动了收藏）
+    var self = this;
+    favorite.syncFromCloud().then(function (changed) {
+      if (changed) self.refreshFavState();
+    });
+  },
+
+  // 刷新列表项的收藏状态
+  refreshFavState: function () {
     var favKeys = favorite.getFavoritedKeys();
     var items = this.data.items.map(function (it) {
       it.isFavorited = !!favKeys[it.favKey];
