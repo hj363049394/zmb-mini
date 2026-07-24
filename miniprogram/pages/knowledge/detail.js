@@ -19,7 +19,9 @@ Page({
     priorityColor: '',
     // 区块（支持折叠）
     sections: [],            // [{key, icon, label, type, content, expanded}]
-    // 收藏
+    // 避坑要点速查（原自检清单改造：每条可独立收藏）
+    tipsList: [],            // [{key, text, isFavorited}]
+    // 整条知识点收藏
     isFavorited: false,
     // 下载商品
     product: null
@@ -63,6 +65,12 @@ Page({
     // 读取收藏状态
     var favored = favorite.isFavorited(source, id);
 
+    // 构建避坑要点速查列表（每条可独立收藏）
+    var tipsList = this.buildTipsList(result.tips || [], source, id);
+    // 填充知识点标题（用于收藏时的上下文）
+    var self = this;
+    tipsList.forEach(function (t) { t.knowledgeTitle = result.title || ''; });
+
     this.setData({
       source: source,
       id: id,
@@ -74,6 +82,7 @@ Page({
       priorityLabel: this.formatPriority(result.priority),
       priorityColor: this.formatPriorityColor(result.priority),
       sections: result.sections || [],
+      tipsList: tipsList,
       isFavorited: favored,
       product: product
     });
@@ -82,10 +91,36 @@ Page({
   // 从收藏列表返回时刷新状态
   onShow: function () {
     if (this.data.source && this.data.id) {
+      var self = this;
+      var tipsList = this.data.tipsList.map(function (t) {
+        t.isFavorited = favorite.isFavorited('tip', t.key);
+        t.knowledgeTitle = self.data.title;
+        return t;
+      });
       this.setData({
-        isFavorited: favorite.isFavorited(this.data.source, this.data.id)
+        isFavorited: favorite.isFavorited(this.data.source, this.data.id),
+        tipsList: tipsList
       });
     }
+  },
+
+  // 构建避坑要点速查列表
+  // 每条要点生成独立收藏 key：tip_{知识点id}_{序号}
+  buildTipsList: function (tips, source, knowledgeId) {
+    if (!tips || tips.length === 0) return [];
+    var favKeys = favorite.getFavoritedKeys();
+    return tips.map(function (tip, idx) {
+      var tipKey = knowledgeId + '_' + (idx + 1);
+      var favKey = 'tip_' + tipKey;
+      return {
+        key: tipKey,              // 简短 key（用于 wxml data）
+        favKey: favKey,           // 完整收藏 key
+        text: tip,
+        isFavorited: !!favKeys[favKey],
+        knowledgeId: knowledgeId,
+        knowledgeTitle: ''        // 后续 setData 时填充
+      };
+    });
   },
 
   formatPriority: function (priority) {
@@ -129,7 +164,8 @@ Page({
           archiveNo: this.makeArchiveNo('KB', categoryId || 1, i + 1),
           categoryName: trade + '工种验收',
           priority: it.priority,
-          sections: sections
+          sections: sections,
+          tips: it.inspect_method ? ['已按上述方法完成验收'] : []
         };
       }
     }
@@ -174,7 +210,8 @@ Page({
           archiveNo: this.makeArchiveNo('KB', categoryId, i + 1),
           categoryName: categoryName,
           priority: '',
-          sections: sections
+          sections: sections,
+          tips: it.tips || []
         };
       }
     }
@@ -203,7 +240,8 @@ Page({
       archiveNo: subId,
       categoryName: '施工流程与验收',
       priority: '',
-      sections: sections
+      sections: sections,
+      tips: sub.how_to_check || []
     };
   },
 
@@ -246,7 +284,7 @@ Page({
     this.setData({ sections: sections });
   },
 
-  // ===== 收藏切换 =====
+  // ===== 整条知识点收藏切换 =====
   toggleFavorite: function () {
     var nowFavored = favorite.toggle({
       source: this.data.source,
@@ -261,6 +299,30 @@ Page({
       title: nowFavored ? '已收藏，可在我的知识库收藏查看' : '已取消收藏',
       icon: 'none',
       duration: 1500
+    });
+  },
+
+  // ===== 单条避坑要点收藏切换 =====
+  toggleTipFavorite: function (e) {
+    var idx = e.currentTarget.dataset.idx;
+    var tip = this.data.tipsList[idx];
+    if (!tip) return;
+    var nowFavored = favorite.toggle({
+      source: 'tip',
+      id: tip.key,
+      title: tip.text,
+      categoryId: this.data.categoryId,
+      categoryName: this.data.categoryName + ' · ' + this.data.title,
+      archiveNo: this.data.archiveNo
+    });
+    // 局部更新该条状态
+    var tipsList = this.data.tipsList;
+    tipsList[idx].isFavorited = nowFavored;
+    this.setData({ tipsList: tipsList });
+    wx.showToast({
+      title: nowFavored ? '已收藏该要点' : '已取消收藏',
+      icon: 'none',
+      duration: 1200
     });
   },
 

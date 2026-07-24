@@ -206,6 +206,105 @@
   font-weight: 500;
 }
 
+/* —— 避坑要点速查（逐条可收藏） —— */
+.kb-tips-card {
+  margin: 16px 20px 0;
+  background: var(--kb-bg-card);
+  border: 1px solid var(--kb-line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.kb-tips-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--kb-primary-soft);
+  border-bottom: 1px solid var(--kb-line);
+}
+
+.kb-tips-header-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kb-tips-icon {
+  font-size: 14px;
+}
+
+.kb-tips-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--kb-ink);
+}
+
+.kb-tips-hint {
+  font-size: 11px;
+  color: var(--kb-pencil);
+}
+
+.kb-tips-body {
+  padding: 4px 0;
+}
+
+.kb-tip-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--kb-line);
+}
+
+.kb-tip-item:last-child {
+  border-bottom: none;
+}
+
+.kb-tip-item:active {
+  background: rgba(0,0,0,0.02);
+}
+
+.kb-tip-text-wrap {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.kb-tip-num {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--kb-primary);
+  font-family: "DIN Alternate", "Helvetica Neue", sans-serif;
+  flex-shrink: 0;
+  margin-top: 1px;
+  min-width: 16px;
+}
+
+.kb-tip-text {
+  font-size: 14px;
+  color: var(--kb-ink-soft);
+  line-height: 1.6;
+  flex: 1;
+}
+
+.kb-tip-fav {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background 0.15s;
+}
+
+.kb-tip-fav:active {
+  background: var(--kb-primary-soft);
+}
+
 /* —— 底部固定栏：收藏 + 下载 —— */
 .kb-bottom-placeholder {
   height: 76px;

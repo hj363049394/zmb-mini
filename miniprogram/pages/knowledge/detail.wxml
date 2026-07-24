@@ -42,6 +42,28 @@
     </block>
   </view>
 
+  <!-- 避坑要点速查（原自检清单改造：每条可独立收藏） -->
+  <view class="kb-tips-card" wx:if="{{tipsList.length > 0}}">
+    <view class="kb-tips-header">
+      <view class="kb-tips-header-left">
+        <text class="kb-tips-icon">🔖</text>
+        <text class="kb-tips-title">避坑要点速查</text>
+      </view>
+      <text class="kb-tips-hint">点书签收藏 · 验收时查</text>
+    </view>
+    <view class="kb-tips-body">
+      <view class="kb-tip-item" wx:for="{{tipsList}}" wx:key="key" wx:for-item="tip" data-idx="{{index}}">
+        <view class="kb-tip-text-wrap">
+          <text class="kb-tip-num">{{index + 1}}</text>
+          <text class="kb-tip-text">{{tip.text}}</text>
+        </view>
+        <view class="kb-tip-fav {{tip.isFavorited ? 'active' : ''}}" catchtap="toggleTipFavorite" data-idx="{{index}}">
+          <view class="kb-bm kb-bm-sm {{tip.isFavorited ? 'active' : ''}}"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
   <!-- 底部占位 -->
   <view class="kb-bottom-placeholder"></view>
 
