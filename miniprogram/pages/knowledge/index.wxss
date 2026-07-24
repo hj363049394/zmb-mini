@@ -126,3 +126,150 @@
   color: #ff6b35;
   font-weight: 500;
 }
+
+/* 空状态 */
+.empty-state {
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.empty-state-icon {
+  font-size: 48px;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.empty-state-text {
+  font-size: 14px;
+  color: #999;
+}
+
+/* 下载入口（工种级 / 全量合集） */
+.download-entry {
+  margin: 12px 16px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.download-entry.trade-download {
+  border-left: 3px solid #ff6b35;
+}
+
+.download-entry.all-download {
+  background: linear-gradient(135deg, #fff5ed 0%, #fff 100%);
+  border: 1px solid #ffe0c2;
+}
+
+.dl-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.dl-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.dl-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.dl-desc {
+  font-size: 12px;
+  color: #999;
+  margin-top: 3px;
+}
+
+.dl-action {
+  font-size: 13px;
+  color: #ff6b35;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+/* 全部分类入口 */
+.category-entry {
+  margin: 12px 16px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.cat-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.cat-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cat-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.cat-desc {
+  font-size: 12px;
+  color: #999;
+  margin-top: 3px;
+}
+
+.cat-arrow {
+  font-size: 18px;
+  color: #ccc;
+  flex-shrink: 0;
+}
+
+/* 我的下载入口 */
+.my-downloads-entry {
+  margin: 12px 16px 24px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.md-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.md-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.md-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.md-desc {
+  font-size: 12px;
+  color: #999;
+  margin-top: 3px;
+}
+
+.md-arrow {
+  font-size: 18px;
+  color: #ccc;
+  flex-shrink: 0;
+}
