@@ -62,10 +62,10 @@
       <text class="kb-bb-icon">📄</text>
       <view class="kb-bb-text">
         <view class="kb-bb-title">{{product.name}}</view>
-        <view class="kb-bb-desc">完整PDF · 离线查阅</view>
+        <view class="kb-bb-desc">离线查看 · 打印发给工长</view>
       </view>
     </view>
-    <view class="kb-bb-btn" bindtap="onDownload">免费下载</view>
+    <view class="kb-bb-btn" bindtap="onDownload">4.9 元下载</view>
   </view>
 
   <!-- 下载面板 -->

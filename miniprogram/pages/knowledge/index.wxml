@@ -90,7 +90,7 @@
         <view class="kb-all-cta-desc">18大类全部资料 · 离线随时查阅</view>
       </view>
     </view>
-    <view class="kb-all-cta-btn" bindtap="onDownloadAll">49.9 元下载</view>
+    <view class="kb-all-cta-btn" bindtap="onDownloadAll">19.9 元下载</view>
   </view>
 
   <view class="kb-footer">

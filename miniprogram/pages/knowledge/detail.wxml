@@ -70,7 +70,7 @@
     </view>
     <view class="kb-bb-download" bindtap="onDownload" wx:if="{{product}}">
       <text class="kb-bb-dl-icon">📄</text>
-      <text class="kb-bb-dl-text">下载PDF</text>
+      <text class="kb-bb-dl-text">下载完整 PDF</text>
     </view>
     <view class="kb-bb-download disabled" wx:else>
       <text class="kb-bb-dl-text">暂无可下载</text>

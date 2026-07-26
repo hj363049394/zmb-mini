@@ -32,26 +32,26 @@ var PRODUCT_FILE_MAP = {
 // 商品定价与解锁方式配置（amount 单位：分）
 // 与 miniprogram/data/knowledgeProducts.js 保持同步
 var PRODUCT_PRICE_MAP = {
-  'knowledge_cat_1':      { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
-  'knowledge_trade_all':  { amount: 2990, unlock: 'paid_only', label: '29.9 元' },
-  'knowledge_cat_2':      { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
-  'knowledge_cat_3':      { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
-  'knowledge_cat_4':      { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
-  'knowledge_cat_5':      { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
-  'knowledge_cat_6':      { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
-  'knowledge_cat_7':      { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
-  'knowledge_cat_8':      { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
-  'knowledge_cat_9':      { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
-  'knowledge_cat_10':     { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
-  'knowledge_cat_11':     { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
-  'knowledge_cat_12':     { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
-  'knowledge_cat_13':     { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
-  'knowledge_cat_14':     { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
-  'knowledge_cat_15':     { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
-  'knowledge_cat_16':     { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
-  'knowledge_cat_17':     { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
-  'knowledge_cat_18':     { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
-  'knowledge_all':        { amount: 4990, unlock: 'paid_only', label: '49.9 元' }
+  'knowledge_cat_1':      { amount: 490,  unlock: 'paid_only', label: '4.9 元' },
+  'knowledge_trade_all':  { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
+  'knowledge_cat_2':      { amount: 490,  unlock: 'paid_only', label: '4.9 元' },
+  'knowledge_cat_3':      { amount: 490,  unlock: 'paid_only', label: '4.9 元' },
+  'knowledge_cat_4':      { amount: 490,  unlock: 'paid_only', label: '4.9 元' },
+  'knowledge_cat_5':      { amount: 490,  unlock: 'paid_only', label: '4.9 元' },
+  'knowledge_cat_6':      { amount: 490,  unlock: 'paid_only', label: '4.9 元' },
+  'knowledge_cat_7':      { amount: 490,  unlock: 'paid_only', label: '4.9 元' },
+  'knowledge_cat_8':      { amount: 490,  unlock: 'paid_only', label: '4.9 元' },
+  'knowledge_cat_9':      { amount: 490,  unlock: 'paid_only', label: '4.9 元' },
+  'knowledge_cat_10':     { amount: 490,  unlock: 'paid_only', label: '4.9 元' },
+  'knowledge_cat_11':     { amount: 490,  unlock: 'paid_only', label: '4.9 元' },
+  'knowledge_cat_12':     { amount: 490,  unlock: 'paid_only', label: '4.9 元' },
+  'knowledge_cat_13':     { amount: 490,  unlock: 'paid_only', label: '4.9 元' },
+  'knowledge_cat_14':     { amount: 490,  unlock: 'paid_only', label: '4.9 元' },
+  'knowledge_cat_15':     { amount: 490,  unlock: 'paid_only', label: '4.9 元' },
+  'knowledge_cat_16':     { amount: 490,  unlock: 'paid_only', label: '4.9 元' },
+  'knowledge_cat_17':     { amount: 490,  unlock: 'paid_only', label: '4.9 元' },
+  'knowledge_cat_18':     { amount: 490,  unlock: 'paid_only', label: '4.9 元' },
+  'knowledge_all':        { amount: 1990, unlock: 'paid_only', label: '19.9 元' }
 }
 
 exports.main = async (event, context) => {
