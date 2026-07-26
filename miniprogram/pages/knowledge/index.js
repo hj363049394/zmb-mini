@@ -145,6 +145,6 @@ Page({
   },
 
   onShareTimeline: function () {
-    return { title: '「装明白」装修知识库 · 18大类412个知识点', query: '' };
+    return { title: '「装明白」装修知识库 · 18大类' + this.data.totalPoints + '个知识点', query: '' };
   }
 });

@@ -1,4 +1,4 @@
-/* 知识库PDF下载面板组件（付费+广告双选项版） */
+/* 知识库PDF下载面板组件（纯付费下载版，激励广告已移除） */
 .download-panel-mask {
   position: fixed;
   top: 0;
@@ -181,26 +181,21 @@
   background: #FED7AA;
 }
 
-/* 广告选项（次按钮，弱化） */
-.dp-option-ad {
-  background: #f8f9fa;
-  border: 1px solid #e5e7eb;
+/* 交叉推荐选项（弱化版卡片） */
+.dp-option-cross-sell {
+  background: #f0f9ff;
+  border: 1px dashed #0EA5E9;
 }
 
-.dp-option-btn-ad {
+.dp-option-btn-outline {
   background: #fff;
-  color: #666;
+  color: #0EA5E9;
   font-size: 13px;
   font-weight: 600;
   padding: 8px 14px;
   border-radius: 16px;
-  border: 1px solid #d1d5db;
+  border: 1px solid #0EA5E9;
   flex-shrink: 0;
-}
-
-.dp-option-btn-ad.disabled {
-  color: #bbb;
-  border-color: #eee;
 }
 
 /* 合集仅付费提示 */

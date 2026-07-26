@@ -1,4 +1,4 @@
-<!-- 知识库PDF下载面板组件（纯付费下载版） -->
+<!-- 知识库PDF下载面板组件（纯付费下载版，激励广告已移除） -->
 <view class="download-panel-mask {{showPanel ? 'show' : ''}}" bindtap="onMaskTap" wx:if="{{showPanel}}">
   <view class="download-panel" catchtap="noop">
     <view class="dp-header">
@@ -50,6 +50,18 @@
         <view class="dp-option-btn {{paying ? 'disabled' : ''}}">
           {{paying ? '处理中...' : '立即下载'}}
         </view>
+      </view>
+
+      <!-- 交叉推荐：全工种验收合集（仅查看工种验收标准时显示） -->
+      <view class="dp-option dp-option-cross-sell" bindtap="onCrossSellDownload" wx:if="{{crossSellProduct}}">
+        <view class="dp-option-left">
+          <text class="dp-option-icon">📦</text>
+          <view class="dp-option-text">
+            <view class="dp-option-title">{{crossSellProduct.price}} 元 全工种合集更划算</view>
+            <view class="dp-option-sub">{{crossSellProduct.desc}}</view>
+          </view>
+        </view>
+        <view class="dp-option-btn dp-option-btn-outline">查看</view>
       </view>
 
       <!-- 模拟支付提示 -->
