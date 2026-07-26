@@ -101,11 +101,6 @@
         <view wx:if="{{familyBadge}}" class="menu-badge-dot"></view>
         <text class="menu-arrow">›</text>
       </view>
-      <view class="menu-item" bindtap="onWorker">
-        <text class="menu-icon">👷</text>
-        <text class="menu-label">工人信息</text>
-        <text class="menu-arrow">›</text>
-      </view>
       <view class="menu-item" bindtap="onKnowledge">
         <text class="menu-icon">📚</text>
         <text class="menu-label">避坑知识库</text>
@@ -118,14 +113,19 @@
         <text wx:else class="menu-badge inactive">未收藏</text>
         <text class="menu-arrow">›</text>
       </view>
-      <view class="menu-item" bindtap="onMyTucao">
-        <text class="menu-icon">💬</text>
-        <text class="menu-label">我的吐槽</text>
-        <text class="menu-arrow">›</text>
-      </view>
       <view class="menu-item" bindtap="onAlmanac">
         <text class="menu-icon">🕐</text>
         <text class="menu-label">吉时查询</text>
+        <text class="menu-arrow">›</text>
+      </view>
+      <view class="menu-item" bindtap="onWorker">
+        <text class="menu-icon">👷</text>
+        <text class="menu-label">工人信息</text>
+        <text class="menu-arrow">›</text>
+      </view>
+      <view class="menu-item" bindtap="onMyTucao">
+        <text class="menu-icon">💬</text>
+        <text class="menu-label">我的吐槽</text>
         <text class="menu-arrow">›</text>
       </view>
       <view class="menu-item" bindtap="onBudgetSet">

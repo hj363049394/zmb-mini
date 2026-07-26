@@ -508,7 +508,7 @@ Page({
   onAbout: function () {
     wx.showModal({
       title: "关于装明白",
-      content: "装明白 —— 你的装修陪伴者，从头到尾不糊涂\nV1.5\n\n帮你验收避坑、跟踪进度、记好每一笔账，装修路上不再焦虑。",
+      content: "装明白 - 你的装修陪伴着，从头到尾不糊涂，帮你验收避坑、跟踪进度、记好每一笔，装修路上不在迷茫焦虑！",
       showCancel: false,
     });
   },
