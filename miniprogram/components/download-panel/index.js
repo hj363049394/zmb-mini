@@ -161,6 +161,8 @@ Component({
 
       // ===== 模拟支付模式（主体变更前测试用）=====
       if (downloadConfig.MOCK_PAYMENT_ENABLED) {
+        // 立即标记 paying，防止 checkPurchaseStatus 异步回调在确认框期间覆盖状态
+        self.setData({ paying: true });
         wx.showModal({
           title: '模拟支付确认',
           content: '【测试模式】\n确认支付 ' + product.price + ' 元下载「' + (product.name || '资料') + '」？\n\n（主体变更前模拟支付，实际不扣费）',
@@ -168,7 +170,6 @@ Component({
           cancelText: '取消',
           success: function (modalRes) {
             if (modalRes.confirm) {
-                self.setData({ paying: true });
                 // 模拟支付延迟，让用户感知"支付中"
                 wx.showLoading({ title: '支付中...', mask: true });
                 setTimeout(function () {
@@ -178,7 +179,10 @@ Component({
                   self.setData({ paying: false });
                   self.doDownload(product, 'mock', {});
                 }, 800);
-              }
+            } else {
+              // 用户取消确认，恢复 paying 状态
+              self.setData({ paying: false });
+            }
           }
         });
         return;
