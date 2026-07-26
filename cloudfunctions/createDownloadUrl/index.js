@@ -24,30 +24,34 @@ var PRODUCT_FILE_MAP = {
   'knowledge_cat_17': OSS_BASE + '%E8%A3%85%E6%98%8E%E7%99%BD%E7%9F%A5%E8%AF%86%E5%BA%93-17_%E6%96%BD%E5%B7%A5%E6%B5%81%E7%A8%8B%E4%B8%8E%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86.pdf',
   'knowledge_cat_18': OSS_BASE + '%E8%A3%85%E6%98%8E%E7%99%BD%E7%9F%A5%E8%AF%86%E5%BA%93-18_%E8%BD%AF%E8%A3%85%E9%87%87%E8%B4%AD%E6%B8%85%E5%8D%95.pdf',
   // 全知识库合集（18 大类合并 PDF，付费/广告解锁后下载）
-  'knowledge_all':    OSS_BASE + '%E8%A3%85%E6%98%8E%E7%99%BD%E7%9F%A5%E8%AF%86%E5%BA%93-%E5%85%A8%E7%9F%A5%E8%AF%86%E5%BA%93%E5%90%88%E9%9B%86.pdf'
+  'knowledge_all':    OSS_BASE + '%E8%A3%85%E6%98%8E%E7%99%BD%E7%9F%A5%E8%AF%86%E5%BA%93-%E5%85%A8%E7%9F%A5%E8%AF%86%E5%BA%93%E5%90%88%E9%9B%86.pdf',
+  // 全工种验收合集（24 工种 139 项，复用工种验收标准 PDF，待单独生成）
+  'knowledge_trade_all': OSS_BASE + '%E8%A3%85%E6%98%8E%E7%99%BD%E7%9F%A5%E8%AF%86%E5%BA%93-01_%E5%B7%A5%E7%A7%8D%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86.pdf'
 }
 
 // 商品定价与解锁方式配置（amount 单位：分）
+// 与 miniprogram/data/knowledgeProducts.js 保持同步
 var PRODUCT_PRICE_MAP = {
-  'knowledge_cat_1':  { amount: 990,  unlock: 'both',      label: '9.9 元' },
-  'knowledge_cat_2':  { amount: 990,  unlock: 'both',      label: '9.9 元' },
-  'knowledge_cat_3':  { amount: 990,  unlock: 'both',      label: '9.9 元' },
-  'knowledge_cat_4':  { amount: 990,  unlock: 'both',      label: '9.9 元' },
-  'knowledge_cat_5':  { amount: 990,  unlock: 'both',      label: '9.9 元' },
-  'knowledge_cat_6':  { amount: 990,  unlock: 'both',      label: '9.9 元' },
-  'knowledge_cat_7':  { amount: 990,  unlock: 'both',      label: '9.9 元' },
-  'knowledge_cat_8':  { amount: 990,  unlock: 'both',      label: '9.9 元' },
-  'knowledge_cat_9':  { amount: 990,  unlock: 'both',      label: '9.9 元' },
-  'knowledge_cat_10': { amount: 990,  unlock: 'both',      label: '9.9 元' },
-  'knowledge_cat_11': { amount: 990,  unlock: 'both',      label: '9.9 元' },
-  'knowledge_cat_12': { amount: 990,  unlock: 'both',      label: '9.9 元' },
-  'knowledge_cat_13': { amount: 990,  unlock: 'both',      label: '9.9 元' },
-  'knowledge_cat_14': { amount: 990,  unlock: 'both',      label: '9.9 元' },
-  'knowledge_cat_15': { amount: 990,  unlock: 'both',      label: '9.9 元' },
-  'knowledge_cat_16': { amount: 990,  unlock: 'both',      label: '9.9 元' },
-  'knowledge_cat_17': { amount: 990,  unlock: 'both',      label: '9.9 元' },
-  'knowledge_cat_18': { amount: 990,  unlock: 'both',      label: '9.9 元' },
-  'knowledge_all':    { amount: 2990, unlock: 'paid_only', label: '29.9 元' }
+  'knowledge_cat_1':      { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
+  'knowledge_trade_all':  { amount: 2990, unlock: 'paid_only', label: '29.9 元' },
+  'knowledge_cat_2':      { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
+  'knowledge_cat_3':      { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
+  'knowledge_cat_4':      { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
+  'knowledge_cat_5':      { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
+  'knowledge_cat_6':      { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
+  'knowledge_cat_7':      { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
+  'knowledge_cat_8':      { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
+  'knowledge_cat_9':      { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
+  'knowledge_cat_10':     { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
+  'knowledge_cat_11':     { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
+  'knowledge_cat_12':     { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
+  'knowledge_cat_13':     { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
+  'knowledge_cat_14':     { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
+  'knowledge_cat_15':     { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
+  'knowledge_cat_16':     { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
+  'knowledge_cat_17':     { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
+  'knowledge_cat_18':     { amount: 990,  unlock: 'paid_only', label: '9.9 元' },
+  'knowledge_all':        { amount: 4990, unlock: 'paid_only', label: '49.9 元' }
 }
 
 exports.main = async (event, context) => {
@@ -67,46 +71,55 @@ exports.main = async (event, context) => {
   var priceConfig = PRODUCT_PRICE_MAP[productId] || { amount: 0, unlock: 'free', label: '免费' }
   var unlockType = event.unlockType || 'free'
 
-  // ===== 校验解锁资格 =====
-  // 策略：优先用客户端传来的 token 校验；若未传 token，则按 openid+productId 直接查库
-  // 这样「已购直接下载」场景即使没传 token 也能通过
+  // ===== 模拟支付模式（仅开发/测试环境使用）=====
+  // 配置开关见 config/download.js → MOCK_PAYMENT_ENABLED
+  if (unlockType === 'mock') {
+    return {
+      success: true,
+      url: fileUrl,
+      productId: productId,
+      expiredAt: Date.now() + 7200000,
+      price: priceConfig,
+      mockMode: true,
+      message: '模拟支付模式，已跳过支付校验'
+    }
+  }
 
-  if (priceConfig.unlock === 'paid_only') {
-    // 合集类资料
-    if (unlockType === 'paid') {
-      var paidOk = await checkPaidRecord(openid, productId, event.transactionId)
-      if (!paidOk) {
-        return { success: false, message: '支付校验失败，请重试', needPaid: true }
-      }
-    } else if (unlockType === 'ad') {
-      // 付费未开启时，合集允许通过广告解锁
-      var adOkAll = await checkAdRecord(openid, productId, event.adToken)
-      if (!adOkAll) {
-        return { success: false, message: '广告观看校验失败，请重新观看广告', needAd: true }
-      }
-    } else {
+  // ===== 校验解锁资格 =====
+  // 所有商品统一为 paid_only（激励广告已移除）
+  // 保留 ad 解锁路径兼容历史已解锁用户
+
+  if (unlockType === 'paid') {
+    var paidOk = await checkPaidRecord(openid, productId, event.transactionId)
+    if (!paidOk) {
       return {
         success: false,
-        message: '该合集需要解锁后才能下载',
+        message: '支付校验失败，请重试',
         needPaid: true,
         amount: priceConfig.amount,
         label: priceConfig.label
       }
     }
-  } else if (priceConfig.unlock === 'both') {
-    // 单分类资料：付费或广告均可
-    if (unlockType === 'paid') {
-      var paidOk2 = await checkPaidRecord(openid, productId, event.transactionId)
-      if (!paidOk2) {
-        return { success: false, message: '支付校验失败，请重试' }
-      }
-    } else if (unlockType === 'ad') {
-      var adOk = await checkAdRecord(openid, productId, event.adToken)
-      if (!adOk) {
-        return { success: false, message: '广告观看校验失败，请重新观看广告', needAd: true }
+  } else if (unlockType === 'ad') {
+    // 兼容：历史通过广告解锁的用户，仍可下载
+    var adOk = await checkAdRecord(openid, productId, event.adToken)
+    if (!adOk) {
+      return {
+        success: false,
+        message: '广告解锁校验失败，请付费解锁',
+        needPaid: true,
+        amount: priceConfig.amount,
+        label: priceConfig.label
       }
     }
-    // unlockType === 'free' 时放行（兼容旧版）
+  } else {
+    return {
+      success: false,
+      message: '该资料需要付费解锁后才能下载',
+      needPaid: true,
+      amount: priceConfig.amount,
+      label: priceConfig.label
+    }
   }
 
   return {

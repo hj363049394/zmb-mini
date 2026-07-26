@@ -1,5 +1,10 @@
-// 知识库 PDF 下载面板组件（付费 + 广告解锁双选项版）
+// 知识库 PDF 下载面板组件（纯付费下载版）
 // 用法：<download-panel product-id="{{product.id}}" product-name="{{product.name}}" category-id="{{product.categoryId}}" />
+//
+// 支付模式：
+//   - 正式模式（MOCK_PAYMENT_ENABLED=false）：虚拟支付 → 验签 → 下载
+//   - 模拟模式（MOCK_PAYMENT_ENABLED=true）：确认框 → 直接下载（跳过支付校验）
+//   开关位于 config/download.js → MOCK_PAYMENT_ENABLED
 var knowledgeProducts = require('../../data/knowledgeProducts.js');
 var downloadConfig = require('../../config/download.js');
 
@@ -43,10 +48,13 @@ Component({
     show: function () {
       this.resolveProduct();
       // 同步功能开关到 data，供 wxml 控制显示
+      // 模拟支付模式下，强制显示付费按钮（即使虚拟支付未开通）
+      var mockMode = !!downloadConfig.MOCK_PAYMENT_ENABLED;
       this.setData({
         showPanel: true,
-        paidEnabled: !!downloadConfig.FEATURE_SWITCH.PAID_DOWNLOAD_ENABLED,
-        adEnabled: !!downloadConfig.FEATURE_SWITCH.AD_UNLOCK_ENABLED
+        paidEnabled: mockMode || !!downloadConfig.FEATURE_SWITCH.PAID_DOWNLOAD_ENABLED,
+        adEnabled: !!downloadConfig.FEATURE_SWITCH.AD_UNLOCK_ENABLED,
+        mockMode: mockMode
       });
       // 异步检查是否已购买
       this.checkPurchaseStatus();
@@ -125,11 +133,6 @@ Component({
 
     // ===== 付费解锁 =====
     onPaidDownload: function () {
-      // 功能开关检查
-      if (!downloadConfig.FEATURE_SWITCH.PAID_DOWNLOAD_ENABLED) {
-        wx.showToast({ title: '付费下载暂未开放', icon: 'none' });
-        return;
-      }
       if (this.data.paying) return;
 
       var product = this.data.product;
@@ -147,18 +150,49 @@ Component({
         return;
       }
 
+      var self = this;
+
+      // ===== 模拟支付模式（主体变更前测试用）=====
+      if (downloadConfig.MOCK_PAYMENT_ENABLED) {
+        wx.showModal({
+          title: '模拟支付确认',
+          content: '【测试模式】\n确认支付 ' + product.price + ' 元下载「' + (product.name || '资料') + '」？\n\n（主体变更前模拟支付，实际不扣费）',
+          confirmText: '确认支付',
+          cancelText: '取消',
+          success: function (modalRes) {
+            if (modalRes.confirm) {
+              self.setData({ paying: true });
+              // 模拟支付延迟，让用户感知"支付中"
+              wx.showLoading({ title: '支付中...', mask: true });
+              setTimeout(function () {
+                wx.hideLoading();
+                self.setData({ paying: false, purchased: true, purchasedUnlockType: 'mock' });
+                self.doDownload(product, 'mock', {});
+              }, 800);
+            }
+          }
+        });
+        return;
+      }
+
+      // ===== 正式虚拟支付流程 =====
+      // 功能开关检查
+      if (!downloadConfig.FEATURE_SWITCH.PAID_DOWNLOAD_ENABLED) {
+        wx.showToast({ title: '付费下载暂未开放', icon: 'none' });
+        return;
+      }
+
       // 检测虚拟支付能力
       if (!wx.requestVirtualPayment) {
         wx.showModal({
           title: '暂不支持付费',
-          content: '当前微信版本不支持虚拟支付，请升级微信版本或使用「看广告免费下载」',
+          content: '当前微信版本不支持虚拟支付，请升级微信版本',
           showCancel: false
         });
         return;
       }
 
       this.setData({ paying: true });
-      var self = this;
 
       // 第一步：创建虚拟支付订单
       app.callCloudFunction('createVirtualPaymentOrder', {
