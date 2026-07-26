@@ -165,15 +165,17 @@ Component({
           cancelText: '取消',
           success: function (modalRes) {
             if (modalRes.confirm) {
-              self.setData({ paying: true });
-              // 模拟支付延迟，让用户感知"支付中"
-              wx.showLoading({ title: '支付中...', mask: true });
-              setTimeout(function () {
-                wx.hideLoading();
-                self.setData({ paying: false, purchased: true, purchasedUnlockType: 'mock' });
-                self.doDownload(product, 'mock', {});
-              }, 800);
-            }
+                self.setData({ paying: true });
+                // 模拟支付延迟，让用户感知"支付中"
+                wx.showLoading({ title: '支付中...', mask: true });
+                setTimeout(function () {
+                  wx.hideLoading();
+                  // 不设置 purchased: true，避免 UI 跳到"已解锁"状态
+                  // 下载成功后面板自动关闭；下载失败则停留在付费按钮，用户可重试
+                  self.setData({ paying: false });
+                  self.doDownload(product, 'mock', {});
+                }, 800);
+              }
           }
         });
         return;
