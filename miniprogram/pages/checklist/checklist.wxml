@@ -366,4 +366,7 @@
   </view>
 
   <privacy-popup />
+
+  <!-- 手机号授权弹窗 -->
+  <phone-auth-modal id="phone-auth-modal"></phone-auth-modal>
 </view>

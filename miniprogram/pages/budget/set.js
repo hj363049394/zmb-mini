@@ -1,4 +1,5 @@
 var stagesData = require('../../data/stages.js');
+var phoneAuth = require('../../utils/phone-auth.js');
 
 Page({
   data: {
@@ -179,6 +180,17 @@ Page({
     var openid = app.globalData.openid;
     var self = this;
 
+    // 计算已设置预算的阶段数（用于 B4 手机号授权引导话术）
+    var budgetStageCount = 0;
+    Object.keys(stageBudgets).forEach(function (stageId) {
+      var subs = stageBudgets[stageId];
+      var hasAmount = false;
+      Object.keys(subs).forEach(function (subId) {
+        if (Number(subs[subId]) > 0) hasAmount = true;
+      });
+      if (hasAmount) budgetStageCount++;
+    });
+
     if (openid && app.globalData.cloudAvailable !== false) {
       app.callCloudFunction("budget", {
         type: "set",
@@ -194,6 +206,8 @@ Page({
           // 同步本地数据到云端 user_data
           getApp().pushAllToCloud();
           wx.showToast({ title: '保存成功', icon: 'success' });
+          // 手机号授权引导（B4预算保存）
+          phoneAuth.checkAndShow(self, 'b4_budget', { budgetStageCount: budgetStageCount });
           setTimeout(function () { wx.navigateBack(); }, 1500);
         }
       }).catch(function () {
@@ -203,6 +217,8 @@ Page({
         // 同步本地数据到云端 user_data
         getApp().pushAllToCloud();
         wx.showToast({ title: '已保存到本地', icon: 'none' });
+        // 手机号授权引导（B4预算保存）
+        phoneAuth.checkAndShow(self, 'b4_budget', { budgetStageCount: budgetStageCount });
         setTimeout(function () { wx.navigateBack(); }, 1500);
       });
     } else {
@@ -211,6 +227,8 @@ Page({
       // 同步本地数据到云端 user_data
       getApp().pushAllToCloud();
       wx.showToast({ title: '保存成功', icon: 'success' });
+      // 手机号授权引导（B4预算保存）
+      phoneAuth.checkAndShow(self, 'b4_budget', { budgetStageCount: budgetStageCount });
       setTimeout(function () { wx.navigateBack(); }, 1500);
     }
   },

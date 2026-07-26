@@ -38,6 +38,11 @@ exports.main = async (event, context) => {
       return await getProfile(openid);
     case "updateProfile":
       return await updateProfile(openid, event);
+    // 手机号绑定/解绑
+    case "bindPhone":
+      return await bindPhone(openid, event);
+    case "unbindPhone":
+      return await unbindPhone(openid);
     // V1.14 家庭共享：7 个家庭组 action
     case "createFamily":
       return await createFamily(openid, event);
@@ -91,7 +96,7 @@ async function login(openid) {
         },
       });
       // V1.14：返回 family_id（新建用户无家庭组）
-      return { openid, isNew: true, family_id: "", family_role: "" };
+      return { openid, isNew: true, family_id: "", family_role: "", isPhoneAuthorized: false, maskedPhone: "" };
     }
     // V1.14：返回 family_id/family_role（懒加载，老用户字段不存在则返回空）
     const user = res.data[0];
@@ -100,7 +105,10 @@ async function login(openid) {
       isNew: false,
       family_id: user.family_id || "",
       family_role: user.family_role || "",
-      family_joined_at: user.family_joined_at || 0
+      family_joined_at: user.family_joined_at || 0,
+      // 手机号授权状态（跨设备自动识别）
+      isPhoneAuthorized: !!user.masked_phone,
+      maskedPhone: user.masked_phone || ""
     };
   } catch (e) {
     if (e.errCode === -502005 || (e.message && e.message.indexOf("NOT_EXIST") > -1)) {
@@ -124,7 +132,7 @@ async function login(openid) {
             updated_at: db.serverDate(),
           },
         });
-        return { openid, isNew: true, family_id: "", family_role: "" };
+        return { openid, isNew: true, family_id: "", family_role: "", isPhoneAuthorized: false, maskedPhone: "" };
       } catch (retryErr) {
         return { code: -1, msg: "登录失败(重试)", err: retryErr };
       }
@@ -991,4 +999,84 @@ async function getFamilyActivities(openid) {
   } catch (e) {
     return { code: -1, msg: "获取家庭动态失败", err: e.message || String(e) };
   }
+}
+
+// ==================== 手机号绑定 / 解绑 ====================
+
+/**
+ * 绑定手机号
+ * 两种模式：
+ *   1. 正式模式（mockMode=false）：通过 cloud.getOpenData 解密 wx.getPhoneNumber 返回的 code
+ *   2. 模拟模式（mockMode=true）：直接使用传入的预设手机号（主体变更前测试用）
+ */
+async function bindPhone(openid, event) {
+  try {
+    var phone = "";
+    var maskedPhone = "";
+
+    if (event.mockMode) {
+      // 模拟模式：直接使用传入的预设号码
+      phone = event.phone || "";
+      maskedPhone = event.maskedPhone || "";
+    } else {
+      // 正式模式：通过 cloud.getOpenData 解密手机号
+      var openDataRes = await cloud.getOpenData({
+        list: [{ type: "phoneNumber", code: event.code }]
+      });
+      if (openDataRes && openDataRes.list && openDataRes.list[0] && openDataRes.list[0].data) {
+        phone = openDataRes.list[0].data.phoneNumber || "";
+        maskedPhone = maskPhone(phone);
+      } else {
+        return { success: false, message: "获取手机号失败" };
+      }
+    }
+
+    if (!phone || !maskedPhone) {
+      return { success: false, message: "手机号为空" };
+    }
+
+    // 写入 users 表
+    await db.collection("users").where({ _openid: openid }).update({
+      data: {
+        phone: phone,
+        masked_phone: maskedPhone,
+        phone_bound_at: db.serverDate(),
+        updated_at: db.serverDate()
+      }
+    });
+
+    return { success: true, maskedPhone: maskedPhone };
+  } catch (e) {
+    console.error("[bindPhone] 绑定手机号失败:", e);
+    return { success: false, message: "绑定失败: " + (e.message || String(e)) };
+  }
+}
+
+/**
+ * 解绑手机号
+ */
+async function unbindPhone(openid) {
+  try {
+    await db.collection("users").where({ _openid: openid }).update({
+      data: {
+        phone: "",
+        masked_phone: "",
+        phone_unbound_at: db.serverDate(),
+        updated_at: db.serverDate()
+      }
+    });
+
+    return { success: true };
+  } catch (e) {
+    console.error("[unbindPhone] 解绑手机号失败:", e);
+    return { success: false, message: "解绑失败: " + (e.message || String(e)) };
+  }
+}
+
+/**
+ * 手机号脱敏：138****1234
+ */
+function maskPhone(phone) {
+  if (!phone || phone.length < 7) return phone;
+  return phone.substring(0, 3) + "****" + phone.substring(7);
 }

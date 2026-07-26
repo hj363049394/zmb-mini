@@ -1,4 +1,6 @@
 {
   "component": true,
-  "usingComponents": {}
+  "usingComponents": {
+    "phone-auth-modal": "/components/phone-auth-modal/index"
+  }
 }

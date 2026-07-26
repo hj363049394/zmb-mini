@@ -99,5 +99,8 @@
   },
   "sitemapLocation": "sitemap.json",
   "style": "v2",
-  "__usePrivacyCheck__": true
+  "__usePrivacyCheck__": true,
+  "usingComponents": {
+    "phone-auth-modal": "components/phone-auth-modal/index"
+  }
 }

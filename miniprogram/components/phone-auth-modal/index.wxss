@@ -1,0 +1,93 @@
+/* 手机号授权弹窗组件 */
+.pam-mask {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.pam-mask.show { opacity: 1; }
+
+.pam-panel {
+  position: relative;
+  width: 580rpx;
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 48rpx 40rpx 32rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 8rpx 40rpx rgba(0,0,0,0.12);
+}
+
+.pam-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 32rpx;
+}
+.pam-icon { font-size: 56rpx; }
+.pam-title { font-size: 34rpx; font-weight: 700; color: #1a1a1a; margin-top: 12rpx; }
+
+.pam-body { width: 100%; margin-bottom: 32rpx; }
+.pam-message { font-size: 30rpx; color: #333; text-align: center; line-height: 1.6; }
+.pam-message-sub { font-size: 28rpx; color: #666; text-align: center; margin-top: 8rpx; }
+
+.pam-benefits {
+  margin-top: 24rpx;
+  padding: 20rpx 24rpx;
+  background: #f0fdf4;
+  border-radius: 16rpx;
+}
+.pam-benefit-item { display: flex; align-items: center; padding: 8rpx 0; }
+.pam-benefit-icon { font-size: 28rpx; margin-right: 12rpx; }
+.pam-benefit-text { font-size: 26rpx; color: #15803d; }
+
+.pam-btn-primary {
+  width: 100% !important;
+  height: 88rpx;
+  line-height: 88rpx;
+  background: #07C160;
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: 600;
+  border-radius: 44rpx;
+  border: none;
+  margin-top: 8rpx;
+}
+.pam-btn-primary::after { border: none; }
+.pam-btn-primary[loading] { opacity: 0.7; }
+
+.pam-btn-secondary {
+  margin-top: 20rpx;
+  font-size: 28rpx;
+  color: #999;
+  padding: 12rpx 40rpx;
+}
+
+.pam-mock-tip {
+  margin-top: 16rpx;
+  display: flex;
+  align-items: center;
+  padding: 12rpx 20rpx;
+  background: #FEF3C7;
+  border-radius: 12rpx;
+}
+.pam-mock-tip-icon { font-size: 24rpx; margin-right: 8rpx; }
+.pam-mock-tip-text { font-size: 22rpx; color: #92400E; }
+
+.pam-close {
+  position: absolute;
+  top: 16rpx;
+  right: 16rpx;
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pam-close-icon { font-size: 32rpx; color: #ccc; }

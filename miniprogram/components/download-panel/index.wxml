@@ -80,3 +80,4 @@
     </view>
   </view>
 </view>
+<phone-auth-modal id="phone-auth-modal"></phone-auth-modal>

@@ -10,6 +10,7 @@
 // 如需恢复：取消 onAdDownload / recordAdAndDownload 注释 + config AD_UNLOCK_ENABLED 改 true
 var knowledgeProducts = require('../../data/knowledgeProducts.js');
 var downloadConfig = require('../../config/download.js');
+var phoneAuth = require('../../utils/phone-auth.js');
 
 Component({
   properties: {
@@ -327,6 +328,9 @@ Component({
       }).then(function () {
         self.setData({ downloading: false });
         self.hide();
+        // 手机号授权引导（A4首次下载 / B5持续下载）
+        phoneAuth.checkAndShow(self, 'a4_download_first', { downloadCount: 1 });
+        phoneAuth.checkAndShow(self, 'b5_download', { downloadCount: 1 });
       }).catch(function (err) {
         console.error('[download-panel] 下载失败:', err);
         self.setData({ downloading: false });

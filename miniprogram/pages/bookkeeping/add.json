@@ -2,6 +2,7 @@
   "navigationBarTitleText": "新增记账",
   "enablePullDownRefresh": false,
   "usingComponents": {
-    "privacy-popup": "/components/privacy-popup/privacy-popup"
+    "privacy-popup": "/components/privacy-popup/privacy-popup",
+    "phone-auth-modal": "/components/phone-auth-modal/index"
   }
 }

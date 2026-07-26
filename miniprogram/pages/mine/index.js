@@ -1,5 +1,6 @@
 var stagesData = require("../../data/stages.js");
 var favorite = require("../../utils/favorite.js");
+var phoneAuth = require("../../utils/phone-auth.js");
 
 Page({
   data: {
@@ -28,7 +29,19 @@ Page({
     familyCount: 0,
     familyBadge: false,
     // 知识库收藏数量
-    favCount: 0
+    favCount: 0,
+    // 手机号授权状态
+    isPhoneAuthorized: false,
+    maskedPhone: '',
+    // C4 同步状态卡片数据
+    syncStats: {
+      billCount: 0,
+      checklistCount: 0,
+      stageName: '',
+      favCount: 0,
+      budgetStageCount: 0,
+      hasData: false
+    }
   },
 
   onLoad: function () {
@@ -51,6 +64,9 @@ Page({
     favorite.syncFromCloud().then(function (changed) {
       if (changed) self.setData({ favCount: favorite.count() });
     });
+    // 刷新手机号授权状态 + C4 同步状态卡片
+    this.loadPhoneAuthStatus();
+    this.loadSyncStats();
   },
 
   onUnload: function() {
@@ -503,6 +519,102 @@ Page({
 
   onComingSoon: function () {
     wx.showToast({ title: "该功能将在V1.2版本上线", icon: "none" });
+  },
+
+  // ===== 手机号授权 =====
+
+  loadPhoneAuthStatus: function () {
+    this.setData({
+      isPhoneAuthorized: phoneAuth.isAuthorized(),
+      maskedPhone: phoneAuth.getMaskedPhone()
+    });
+  },
+
+  loadSyncStats: function () {
+    var decorationType = wx.getStorageSync('decoration_type') || '';
+    var prefix = decorationType ? decorationType + '_' : '';
+
+    // 账单数
+    var records = wx.getStorageSync(prefix + 'bookkeepingRecords') || [];
+    var billCount = records.length;
+
+    // 验收数
+    var completedSubs = wx.getStorageSync(prefix + 'completedSubs') || [];
+    var checklistCount = completedSubs.length;
+
+    // 装修进度
+    var stageIndex = wx.getStorageSync('currentStageIndex') || 0;
+    var subIndex = wx.getStorageSync('currentSubIndex') || 0;
+    var stageName = '';
+    var types = stagesData.types;
+    for (var i = 0; i < types.length; i++) {
+      if (types[i].id === decorationType) {
+        var stages = types[i].stages || [];
+        if (stages[stageIndex]) {
+          stageName = stages[stageIndex].name || stages[stageIndex].title || '';
+        }
+        break;
+      }
+    }
+
+    // 收藏数
+    var favCount = favorite.count();
+
+    // 预算阶段数
+    var budgetData = wx.getStorageSync(prefix + 'budgetData') || {};
+    var budgetStageCount = 0;
+    if (budgetData.stages) {
+      budgetStageCount = budgetData.stages.filter(function (s) { return s.amount > 0; }).length;
+    }
+
+    var hasData = billCount > 0 || checklistCount > 0 || stageName || favCount > 0 || budgetStageCount > 0;
+
+    this.setData({
+      syncStats: {
+        billCount: billCount,
+        checklistCount: checklistCount,
+        stageName: stageName,
+        favCount: favCount,
+        budgetStageCount: budgetStageCount,
+        hasData: hasData
+      }
+    });
+  },
+
+  onBindPhone: function () {
+    if (this.data.isPhoneAuthorized) {
+      // 已授权 → 换号流程
+      var self = this;
+      wx.showModal({
+        title: '更换手机号',
+        content: '当前绑定：' + this.data.maskedPhone + '\n\n解绑后可重新绑定新号码，解绑期间数据同步功能将暂停。',
+        confirmText: '解绑重绑',
+        cancelText: '取消',
+        success: function (res) {
+          if (res.confirm) {
+            // 调用解绑
+            var app = getApp();
+            app.callCloudFunction('user', { type: 'unbindPhone' }).then(function () {
+              phoneAuth.onUnbind();
+              self.loadPhoneAuthStatus();
+              wx.showToast({ title: '已解绑', icon: 'success' });
+              // 弹出重新绑定弹窗
+              setTimeout(function () {
+                var modal = self.selectComponent('#phone-auth-modal');
+                if (modal) modal.show('c1_bind', {});
+              }, 500);
+            }).catch(function (err) {
+              console.error('[mine] 解绑手机号失败:', err);
+              wx.showToast({ title: '解绑失败', icon: 'none' });
+            });
+          }
+        }
+      });
+    } else {
+      // 未授权 → 弹出授权弹窗
+      var modal = this.selectComponent('#phone-auth-modal');
+      if (modal) modal.show('c1_bind', {});
+    }
   },
 
   onAbout: function () {

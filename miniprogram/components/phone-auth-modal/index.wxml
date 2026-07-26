@@ -1,0 +1,47 @@
+<!-- 手机号授权弹窗组件 -->
+<view class="pam-mask {{showModal ? 'show' : ''}}" bindtap="onMaskTap" wx:if="{{showModal}}">
+  <view class="pam-panel" catchtap="noop">
+    <view class="pam-header">
+      <text class="pam-icon">🔒</text>
+      <text class="pam-title">绑定手机号</text>
+    </view>
+
+    <view class="pam-body">
+      <view class="pam-message">{{message}}</view>
+      <view class="pam-message-sub">绑定手机号，数据永不丢失。</view>
+
+      <view class="pam-benefits">
+        <view class="pam-benefit-item">
+          <text class="pam-benefit-icon">✅</text>
+          <text class="pam-benefit-text">换手机、重装微信，数据还在</text>
+        </view>
+        <view class="pam-benefit-item">
+          <text class="pam-benefit-icon">✅</text>
+          <text class="pam-benefit-text">家人改了进度，你立刻知道</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 模拟授权模式：普通按钮 -->
+    <button class="pam-btn-primary" bindtap="onMockAuth" wx:if="{{mockMode}}" loading="{{authorizing}}">
+      {{authorizing ? '绑定中...' : '微信手机号一键绑定'}}
+    </button>
+
+    <!-- 正式模式：getPhoneNumber 按钮 -->
+    <button class="pam-btn-primary" open-type="getPhoneNumber" bindgetphonenumber="onGetPhoneNumber" wx:else>
+      微信手机号一键绑定
+    </button>
+
+    <view class="pam-btn-secondary" bindtap="onLater">稍后</view>
+
+    <!-- 模拟模式提示 -->
+    <view class="pam-mock-tip" wx:if="{{mockMode}}">
+      <text class="pam-mock-tip-icon">🧪</text>
+      <text class="pam-mock-tip-text">测试模式：模拟获取手机号，实际不获取真实号码</text>
+    </view>
+
+    <view class="pam-close" bindtap="onLater">
+      <text class="pam-close-icon">✕</text>
+    </view>
+  </view>
+</view>

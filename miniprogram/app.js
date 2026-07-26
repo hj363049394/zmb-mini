@@ -238,6 +238,13 @@ App({
             wx.setStorageSync("family_id", self.globalData.family_id);
             wx.setStorageSync("family_role", self.globalData.family_role);
           } catch (e) {}
+          // 同步手机号授权状态（跨设备自动识别）
+          self.globalData.isPhoneAuthorized = !!res.result.isPhoneAuthorized;
+          self.globalData.maskedPhone = res.result.maskedPhone || "";
+          try {
+            wx.setStorageSync("phone_authorized", self.globalData.isPhoneAuthorized);
+            wx.setStorageSync("phone_masked", self.globalData.maskedPhone);
+          } catch (e) {}
           console.log("登录成功，openid:", res.result.openid, "family_id:", self.globalData.family_id);
           // 登录成功后，从云端拉取数据同步到本地
           self.pullCloudData();
@@ -1045,6 +1052,9 @@ App({
     // V1.14：家庭共享字段（懒加载，login 时从云端拉取）
     family_id: "",
     family_role: "",
-    family_joined_at: 0
+    family_joined_at: 0,
+    // 手机号授权状态（从本地存储恢复，login 时从云端同步）
+    isPhoneAuthorized: false,
+    maskedPhone: ""
   },
 });

@@ -1,4 +1,5 @@
 var checklistData = require("../../data/checklist.js");
+var phoneAuth = require("../../utils/phone-auth.js");
 
 var priceEstimate = {
   sd_01: [800, 1500], sd_02: [500, 1200], sd_03: [800, 1500], sd_04: [300, 800],
@@ -111,6 +112,13 @@ Page({
     });
 
     this.saveToLocal();
+
+    // 手机号授权引导（验收完成查看结果时）
+    var decorationType = wx.getStorageSync('decoration_type') || 'rough';
+    var prefix = decorationType + '_';
+    var completedSubs = wx.getStorageSync(prefix + 'completedSubs') || [];
+    phoneAuth.checkAndShow(this, 'a2_checklist_first', { checklistCount: completedSubs.length });
+    phoneAuth.checkAndShow(this, 'b2_checklist', { checklistCount: completedSubs.length });
   },
 
   findItem: function (allItems, id) {

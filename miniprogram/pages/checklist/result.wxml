@@ -93,4 +93,7 @@
     <button class="btn-action btn-copy" bindtap="onCopyChecklist">📋复制待确认清单</button>
     <button class="btn-action btn-primary-action" bindtap="onContinueCheck">继续检测</button>
   </view>
+
+  <!-- 手机号授权弹窗 -->
+  <phone-auth-modal id="phone-auth-modal"></phone-auth-modal>
 </view>

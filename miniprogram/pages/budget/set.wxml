@@ -53,4 +53,7 @@
   <view class="bottom-action">
     <button class="btn-primary" bindtap="onSave">保存预算</button>
   </view>
+
+  <!-- 手机号授权弹窗 -->
+  <phone-auth-modal id="phone-auth-modal"></phone-auth-modal>
 </view>

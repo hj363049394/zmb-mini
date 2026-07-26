@@ -41,6 +41,26 @@
     </view>
   </view>
 
+  <!-- C4 同步状态卡片（未授权时展示） -->
+  <view class="sync-card" wx:if="{{!isPhoneAuthorized}}">
+    <view class="sync-header">
+      <text class="sync-icon">☁️</text>
+      <text class="sync-title">你的装修数据</text>
+    </view>
+    <view class="sync-body" wx:if="{{syncStats.hasData}}">
+      <view class="sync-item" wx:if="{{syncStats.billCount > 0}}">✅ 已记录 {{syncStats.billCount}} 笔账单</view>
+      <view class="sync-item" wx:if="{{syncStats.checklistCount > 0}}">✅ 已完成 {{syncStats.checklistCount}} 项验收</view>
+      <view class="sync-item" wx:if="{{syncStats.stageName}}">✅ 装修进度：{{syncStats.stageName}}</view>
+      <view class="sync-item" wx:if="{{syncStats.favCount > 0}}">✅ 已收藏 {{syncStats.favCount}} 篇知识</view>
+      <view class="sync-item" wx:if="{{syncStats.budgetStageCount > 0}}">✅ {{syncStats.budgetStageCount}} 个阶段已设预算</view>
+    </view>
+    <view class="sync-body" wx:else>
+      <view class="sync-item sync-item-empty">绑定手机号，装修数据全设备同步</view>
+    </view>
+    <view class="sync-desc">绑定手机号后，这些数据将：\n· 自动同步到你的所有设备\n· 换手机时一键找回\n· 家人修改进度你立刻能看到</view>
+    <view class="sync-btn" bindtap="onBindPhone">开启全设备同步</view>
+  </view>
+
   <view class="login-mask" wx:if="{{showLoginPanel}}" bindtap="onHideLogin">
     <view class="login-panel" catchtap="onNoop">
       <view class="login-panel-title">修改用户信息</view>
@@ -144,6 +164,13 @@
   <view class="menu-section">
     <view class="section-title">设置</view>
     <view class="card menu-card">
+      <view class="menu-item" bindtap="onBindPhone">
+        <text class="menu-icon">📱</text>
+        <text class="menu-label">{{isPhoneAuthorized ? '更换手机号' : '绑定手机号'}}</text>
+        <text wx:if="{{isPhoneAuthorized}}" class="menu-badge">{{maskedPhone}}</text>
+        <text wx:else class="menu-badge inactive">未绑定</text>
+        <text class="menu-arrow">›</text>
+      </view>
       <view class="menu-item" bindtap="onAbout">
         <text class="menu-icon">ℹ️</text>
         <text class="menu-label">关于我们</text>
@@ -192,4 +219,7 @@
   </view>
 
   <view class="version">装明白 V1.5</view>
+
+  <!-- 手机号授权弹窗 -->
+  <phone-auth-modal id="phone-auth-modal"></phone-auth-modal>
 </view>
