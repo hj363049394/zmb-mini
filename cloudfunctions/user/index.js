@@ -1003,23 +1003,47 @@ async function getFamilyActivities(openid) {
 
 // ==================== 手机号绑定 / 解绑 ====================
 
+// 服务端模拟授权总开关（与客户端 config/phone-auth.js 独立，作为服务端最终防线）
+// ⚠️ 主体变更完成后必须改为 false
+// 安全说明：
+//   - 客户端开关可被用户篡改，仅用于前端 UI 切换
+//   - 服务端开关是最终防线，false 时即使客户端传 mockMode:true 也会被忽略
+//   - 服务端 mockMode 关闭后，必须通过 cloud.getOpenData 真实解密手机号
+var SERVER_MOCK_PHONE_AUTH_ENABLED = true;
+
+// 服务端模拟授权预设号码（与客户端 MOCK_PHONE 保持一致）
+var SERVER_MOCK_PHONE = "13800008888";
+var SERVER_MOCK_MASKED_PHONE = "138****8888";
+
 /**
  * 绑定手机号
  * 两种模式：
- *   1. 正式模式（mockMode=false）：通过 cloud.getOpenData 解密 wx.getPhoneNumber 返回的 code
- *   2. 模拟模式（mockMode=true）：直接使用传入的预设手机号（主体变更前测试用）
+ *   1. 正式模式：通过 cloud.getOpenData 解密 wx.getPhoneNumber 返回的 code
+ *   2. 模拟模式：直接使用预设手机号（主体变更前测试用，受 SERVER_MOCK_PHONE_AUTH_ENABLED 控制）
+ *
+ * 安全校验链：
+ *   - 客户端 mockMode=true + 服务端开关=true  → 走模拟模式（用预设号码）
+ *   - 客户端 mockMode=true + 服务端开关=false → 强制走正式模式（要求 code）
+ *   - 客户端 mockMode=false                  → 走正式模式（要求 code）
+ *   - 模拟模式下忽略客户端传入的 phone/maskedPhone，强制使用服务端预设号码（防伪造）
  */
 async function bindPhone(openid, event) {
   try {
     var phone = "";
     var maskedPhone = "";
 
-    if (event.mockMode) {
-      // 模拟模式：直接使用传入的预设号码
-      phone = event.phone || "";
-      maskedPhone = event.maskedPhone || "";
+    // 服务端最终决策：是否允许走模拟模式
+    var allowMock = !!(SERVER_MOCK_PHONE_AUTH_ENABLED && event.mockMode);
+
+    if (allowMock) {
+      // 模拟模式：强制使用服务端预设号码（忽略客户端传入值，防伪造）
+      phone = SERVER_MOCK_PHONE;
+      maskedPhone = SERVER_MOCK_MASKED_PHONE;
     } else {
       // 正式模式：通过 cloud.getOpenData 解密手机号
+      if (!event.code) {
+        return { success: false, message: "缺少授权 code，请重新点击授权按钮" };
+      }
       var openDataRes = await cloud.getOpenData({
         list: [{ type: "phoneNumber", code: event.code }]
       });
@@ -1041,6 +1065,7 @@ async function bindPhone(openid, event) {
         phone: phone,
         masked_phone: maskedPhone,
         phone_bound_at: db.serverDate(),
+        phone_bind_mode: allowMock ? "mock" : "real", // 标记绑定模式，便于后续审计
         updated_at: db.serverDate()
       }
     });

@@ -24,6 +24,25 @@ var config = require('../config/phone-auth.js');
 
 var DAY_MS = 24 * 60 * 60 * 1000;
 
+// ==================== 场景查找 ====================
+
+/**
+ * 通过 sceneKey 查找场景定义
+ * config.SCENES 的属性名是大写（如 A1_BILL_FIRST），但调用方传入的是小写 key（如 a1_bill_first）
+ * 此函数通过 key 字段查找场景，避免属性名不匹配
+ * @param {string} sceneKey 场景 key（如 'a1_bill_first'）
+ * @returns {object|null} 场景定义对象
+ */
+function findScene(sceneKey) {
+  var scenes = config.SCENES;
+  for (var name in scenes) {
+    if (scenes.hasOwnProperty(name) && scenes[name].key === sceneKey) {
+      return scenes[name];
+    }
+  }
+  return null;
+}
+
 // ==================== 状态管理 ====================
 
 /**
@@ -84,7 +103,7 @@ function shouldShow(sceneKey) {
   // 1. 已授权 → 跳过
   if (isAuthorized()) return false;
 
-  var scene = config.SCENES[sceneKey];
+  var scene = findScene(sceneKey);
   if (!scene) return false;
 
   // C 类无限制
@@ -153,7 +172,7 @@ function recordReject() {
  * 标记 A 类场景已触发
  */
 function markSceneTriggered(sceneKey) {
-  var scene = config.SCENES[sceneKey];
+  var scene = findScene(sceneKey);
   if (scene && scene.type === 'A' && scene.storageKey) {
     wx.setStorageSync(scene.storageKey, true);
   }
@@ -166,21 +185,24 @@ function markSceneTriggered(sceneKey) {
  * @param {object} page 当前页面实例（用于 selectComponent）
  * @param {string} sceneKey 场景 key
  * @param {object} sceneData 动态数据（billCount, billAmount, checklistCount 等）
+ * @returns {boolean} 是否真正展示弹窗（false 表示已授权/冷却中/组件缺失/已被覆盖）
  */
 function checkAndShow(page, sceneKey, sceneData) {
-  if (!page || !shouldShow(sceneKey)) return;
+  if (!page || !shouldShow(sceneKey)) return false;
 
   var modal = page.selectComponent('#phone-auth-modal');
   if (!modal) {
     // 当前页面未注册 phone-auth-modal 组件，跳过
-    return;
+    return false;
   }
 
-  // 标记 A 类已触发
-  markSceneTriggered(sceneKey);
+  // 展示弹窗（show 返回 false 表示已有弹窗展示中，避免覆盖）
+  var shown = modal.show(sceneKey, sceneData || {});
+  if (!shown) return false;
 
-  // 展示弹窗
-  modal.show(sceneKey, sceneData || {});
+  // 仅在弹窗真正展示时标记 A 类已触发（避免 navigateBack 销毁页面导致 A 类被永久浪费）
+  markSceneTriggered(sceneKey);
+  return true;
 }
 
 // ==================== L1 轻提示 ====================
@@ -212,7 +234,7 @@ function dismissHint() {
  * @returns {string} 话术文本
  */
 function generateMessage(sceneKey, data) {
-  var scene = config.SCENES[sceneKey];
+  var scene = findScene(sceneKey);
   if (!scene) return '绑定手机号，装修数据全设备同步';
 
   var hasData = data && Object.keys(data).length > 0;

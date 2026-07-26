@@ -229,4 +229,7 @@
 
     <view class="footer-link" bindtap="changeType">修改装修类型</view>
   </view>
+
+  <!-- 手机号授权弹窗（消费 add.js/set.js navigateBack 后的待触发队列） -->
+  <phone-auth-modal id="phone-auth-modal"></phone-auth-modal>
 </view>

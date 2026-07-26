@@ -1,6 +1,5 @@
 var checklistData = require('../../data/checklist.js');
 var tradeStageMap = require('../../data/tradeStageMap');
-var phoneAuth = require('../../utils/phone-auth.js');
 
 Page({
   data: {
@@ -980,12 +979,7 @@ Page({
       this.advanceProgress(snapshot.trade);
     }
 
-    // 手机号授权引导（A2首次验收 / B2持续验收）
-    var completedSubs = wx.getStorageSync(prefix + 'completedSubs') || [];
-    phoneAuth.checkAndShow(this, 'a2_checklist_first', { checklistCount: completedSubs.length });
-    phoneAuth.checkAndShow(this, 'b2_checklist', { checklistCount: completedSubs.length });
-
-    // 跳转到验收总结报告页
+    // 跳转到验收总结报告页（手机号引导在 report.js onLoad 中触发）
     wx.navigateTo({
       url: '/pages/checklist/report'
     });

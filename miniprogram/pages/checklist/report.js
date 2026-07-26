@@ -34,6 +34,11 @@ Page({
       if (reportData.trade) {
         wx.setStorageSync(typePrefix + 'checklist_report_' + reportData.trade, reportData);
       }
+      // 手机号授权引导（A2首次验收 / B2持续验收）— 在报告页触发，避免 navigateTo 隐藏弹窗
+      var phoneAuth = require('../../utils/phone-auth.js');
+      var completedSubs = wx.getStorageSync(typePrefix + 'completedSubs') || [];
+      phoneAuth.checkAndShow(that, 'a2_checklist_first', { checklistCount: completedSubs.length });
+      phoneAuth.checkAndShow(that, 'b2_checklist', { checklistCount: completedSubs.length });
       return;
     }
 

@@ -1,5 +1,14 @@
 var stagesData = require('../../data/stages.js');
-var phoneAuth = require('../../utils/phone-auth.js');
+
+// 待触发手机号授权场景队列（避免在 navigateBack 前触发导致弹窗被销毁）
+// checkAndShow 改为存入 globalData._pendingPhoneAuthScenes，由 progress/index onShow 消费
+function enqueuePendingPhoneAuth(sceneKey, sceneData) {
+  var app = getApp();
+  if (!app.globalData._pendingPhoneAuthScenes) {
+    app.globalData._pendingPhoneAuthScenes = [];
+  }
+  app.globalData._pendingPhoneAuthScenes.push({ sceneKey: sceneKey, sceneData: sceneData });
+}
 
 Page({
   data: {
@@ -358,14 +367,15 @@ Page({
     wx.showToast({ title: '保存成功', icon: 'success' });
 
     // 手机号授权引导（A1首次记账 / B1持续记账）
+    // 延迟到返回主页后触发，避免 navigateBack 销毁页面导致弹窗被浪费
     var billCount = records.length;
     var billAmount = 0;
     for (var i = 0; i < billCount; i++) {
       billAmount += Number(records[i].amount) || 0;
     }
-    phoneAuth.checkAndShow(this, 'a1_bill_first', { billCount: billCount, billAmount: billAmount });
-    // 如果 A1 已触发过，checkAndShow 内部会跳过；可再触发 B1
-    phoneAuth.checkAndShow(this, 'b1_bill', { billCount: billCount, billAmount: billAmount });
+    var sceneData = { billCount: billCount, billAmount: billAmount };
+    enqueuePendingPhoneAuth('a1_bill_first', sceneData);
+    enqueuePendingPhoneAuth('b1_bill', sceneData);
 
     setTimeout(function () { wx.navigateBack(); }, 1500);
   }

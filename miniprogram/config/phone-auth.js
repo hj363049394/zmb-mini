@@ -51,6 +51,8 @@ module.exports = {
     B4_BUDGET:        { type: 'B', key: 'b4_budget' },
     B5_DOWNLOAD:      { type: 'B', key: 'b5_download' },
     B6_SHARE:         { type: 'B_hint', key: 'b6_share' },
-    B7_FAMILY:        { type: 'B_hint', key: 'b7_family' }
+    B7_FAMILY:        { type: 'B_hint', key: 'b7_family' },
+    // C 类：用户主动触发（无冷却，不记录拒绝）
+    C1_BIND:          { type: 'C', key: 'c1_bind' }
   }
 };

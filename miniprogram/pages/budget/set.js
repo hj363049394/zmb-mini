@@ -1,5 +1,14 @@
 var stagesData = require('../../data/stages.js');
-var phoneAuth = require('../../utils/phone-auth.js');
+
+// 待触发手机号授权场景队列（避免在 navigateBack 前触发导致弹窗被销毁）
+// 存入 globalData._pendingPhoneAuthScenes，由 progress/index onShow 消费
+function enqueuePendingPhoneAuth(sceneKey, sceneData) {
+  var app = getApp();
+  if (!app.globalData._pendingPhoneAuthScenes) {
+    app.globalData._pendingPhoneAuthScenes = [];
+  }
+  app.globalData._pendingPhoneAuthScenes.push({ sceneKey: sceneKey, sceneData: sceneData });
+}
 
 Page({
   data: {
@@ -206,8 +215,8 @@ Page({
           // 同步本地数据到云端 user_data
           getApp().pushAllToCloud();
           wx.showToast({ title: '保存成功', icon: 'success' });
-          // 手机号授权引导（B4预算保存）
-          phoneAuth.checkAndShow(self, 'b4_budget', { budgetStageCount: budgetStageCount });
+          // 手机号授权引导（B4预算保存）：延迟到返回主页后触发
+          enqueuePendingPhoneAuth('b4_budget', { budgetStageCount: budgetStageCount });
           setTimeout(function () { wx.navigateBack(); }, 1500);
         }
       }).catch(function () {
@@ -217,8 +226,8 @@ Page({
         // 同步本地数据到云端 user_data
         getApp().pushAllToCloud();
         wx.showToast({ title: '已保存到本地', icon: 'none' });
-        // 手机号授权引导（B4预算保存）
-        phoneAuth.checkAndShow(self, 'b4_budget', { budgetStageCount: budgetStageCount });
+        // 手机号授权引导（B4预算保存）：延迟到返回主页后触发
+        enqueuePendingPhoneAuth('b4_budget', { budgetStageCount: budgetStageCount });
         setTimeout(function () { wx.navigateBack(); }, 1500);
       });
     } else {
@@ -227,8 +236,8 @@ Page({
       // 同步本地数据到云端 user_data
       getApp().pushAllToCloud();
       wx.showToast({ title: '保存成功', icon: 'success' });
-      // 手机号授权引导（B4预算保存）
-      phoneAuth.checkAndShow(self, 'b4_budget', { budgetStageCount: budgetStageCount });
+      // 手机号授权引导（B4预算保存）：延迟到返回主页后触发
+      enqueuePendingPhoneAuth('b4_budget', { budgetStageCount: budgetStageCount });
       setTimeout(function () { wx.navigateBack(); }, 1500);
     }
   },

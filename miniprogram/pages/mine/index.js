@@ -542,30 +542,37 @@ Page({
     var completedSubs = wx.getStorageSync(prefix + 'completedSubs') || [];
     var checklistCount = completedSubs.length;
 
-    // 装修进度
-    var stageIndex = wx.getStorageSync('currentStageIndex') || 0;
-    var subIndex = wx.getStorageSync('currentSubIndex') || 0;
+    // 装修进度（使用 stagesData.getStages 获取正确阶段列表）
+    // subStageStatus 的 key 仅为 subId（与 progress/index.js、checklist.js 写入格式一致）
     var stageName = '';
-    var types = stagesData.types;
-    for (var i = 0; i < types.length; i++) {
-      if (types[i].id === decorationType) {
-        var stages = types[i].stages || [];
-        if (stages[stageIndex]) {
-          stageName = stages[stageIndex].name || stages[stageIndex].title || '';
+    var subStageStatus = wx.getStorageSync(prefix + 'subStageStatus') || {};
+    var stages = stagesData.getStages(decorationType);
+    for (var i = 0; i < stages.length; i++) {
+      var subs = stages[i].sub_stages || [];
+      for (var j = 0; j < subs.length; j++) {
+        if (subStageStatus[subs[j].id] === 'completed') {
+          stageName = stages[i].name;
+          break;
         }
-        break;
       }
+      if (stageName) break;
     }
 
     // 收藏数
     var favCount = favorite.count();
 
-    // 预算阶段数
+    // 预算阶段数（budgetData 结构为 { stageBudgets: { stageId: { subId: amount } } }）
     var budgetData = wx.getStorageSync(prefix + 'budgetData') || {};
     var budgetStageCount = 0;
-    if (budgetData.stages) {
-      budgetStageCount = budgetData.stages.filter(function (s) { return s.amount > 0; }).length;
-    }
+    var stageBudgets = budgetData.stageBudgets || {};
+    Object.keys(stageBudgets).forEach(function (stageId) {
+      var subs = stageBudgets[stageId] || {};
+      var hasAmount = false;
+      Object.keys(subs).forEach(function (subId) {
+        if (Number(subs[subId]) > 0) hasAmount = true;
+      });
+      if (hasAmount) budgetStageCount++;
+    });
 
     var hasData = billCount > 0 || checklistCount > 0 || stageName || favCount > 0 || budgetStageCount > 0;
 

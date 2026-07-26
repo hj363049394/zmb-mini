@@ -1,6 +1,7 @@
 var stagesData = require('../../data/stages.js');
 var todoStore = require('../../data/todoStore.js');
 var subStageDetails = require('../../data/subStageDetails.js');
+var phoneAuth = require('../../utils/phone-auth.js');
 
 Page({
   data: {
@@ -67,6 +68,8 @@ Page({
     }
     // V1.10 加载待办清单轻量入口（本地立即显示，云端异步刷新）
     this.loadTodoMini();
+    // 消费待触发手机号授权场景队列（由 bookkeeping/add.js、budget/set.js 在 navigateBack 前入队）
+    this._consumePendingPhoneAuthScenes();
     var that = this;
     // 清理上一次未执行的延时，避免页面切换后回调到已销毁的 webview
     if (this._cloudLoadTimer) {
@@ -86,6 +89,29 @@ Page({
     // 若本地 subStageStatus 为空，主动从 user_data 集合拉取云端数据
     // （pullCloudData 异步执行，可能在页面渲染后才完成，这里补一次主动拉取）
     this.ensureCloudDataLoaded();
+  },
+
+  // 消费待触发手机号授权场景队列
+  // 由 bookkeeping/add.js（A1/B1）、budget/set.js（B4）在 navigateBack 前入队
+  // 延迟到主页 onShow 触发，避免弹窗被 navigateBack 销毁（A1 永久浪费 / B4 反复闪烁）
+  _consumePendingPhoneAuthScenes: function() {
+    var app = getApp();
+    var scenes = app.globalData._pendingPhoneAuthScenes;
+    if (!scenes || !scenes.length) return;
+    // 清空队列（避免重复消费）
+    app.globalData._pendingPhoneAuthScenes = [];
+    var self = this;
+    // 延迟 300ms 触发，避免与 onShow 中的 setData 竞争渲染
+    setTimeout(function() {
+      if (self._isUnloaded) return;
+      // 按入队顺序逐个触发（checkAndShow 内部会处理已授权/冷却/已触发等跳过逻辑）
+      // 同一时刻仅展示一个弹窗（modal.show 已有 showModal 守卫，第二个会返回 false）
+      for (var i = 0; i < scenes.length; i++) {
+        var item = scenes[i];
+        var shown = phoneAuth.checkAndShow(self, item.sceneKey, item.sceneData || {});
+        if (shown) break; // 已展示弹窗，剩余场景等下次 onShow 或用户关闭后再触发
+      }
+    }, 300);
   },
 
   // 主动从云端 user_data 集合拉取数据，用于清除缓存后恢复进度

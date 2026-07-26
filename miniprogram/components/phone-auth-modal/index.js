@@ -21,8 +21,11 @@ Component({
      * 展示弹窗
      * @param {string} sceneKey 场景 key
      * @param {object} sceneData 动态数据
+     * @returns {boolean} 是否真正展示（false 表示已展示被跳过）
      */
     show: function (sceneKey, sceneData) {
+      // 如果弹窗已展示，不覆盖（避免 A 类被同时调用的 B 类覆盖）
+      if (this.data.showModal) return false;
       var message = phoneAuth.generateMessage(sceneKey, sceneData);
       this.setData({
         showModal: true,
@@ -30,13 +33,17 @@ Component({
         sceneKey: sceneKey,
         message: message
       });
+      return true;
     },
 
     hide: function () {
       this.setData({ showModal: false, authorizing: false });
     },
 
-    onMaskTap: function () { this.hide(); },
+    onMaskTap: function () {
+      // 点击遮罩等同于"稍后"，记录拒绝（仅 B 类场景）
+      this.onReject();
+    },
     noop: function () {},
 
     // ===== 模拟模式：确认框模拟获取手机号 =====
@@ -112,7 +119,20 @@ Component({
 
     // ===== 用户点击"稍后"或拒绝 =====
     onReject: function () {
-      phoneAuth.recordReject();
+      // 仅 B 类场景记录拒绝（A 类首次触发不记录，B_hint 无冷却，C 类用户主动触发不记录）
+      // 通过 phoneAuth 模块的 findScene 查找场景（避免 SCENES 属性名大小写不匹配）
+      var sceneKey = this.data.sceneKey;
+      var scene = null;
+      var scenes = phoneAuthConfig.SCENES;
+      for (var name in scenes) {
+        if (scenes.hasOwnProperty(name) && scenes[name].key === sceneKey) {
+          scene = scenes[name];
+          break;
+        }
+      }
+      if (scene && scene.type === 'B') {
+        phoneAuth.recordReject();
+      }
       this.hide();
     },
 

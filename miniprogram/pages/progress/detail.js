@@ -490,11 +490,7 @@ Page({
           that._generateSystemTodos();
           wx.showToast({ title: '已完成', icon: 'success' });
           // 手机号授权引导（A3首次推进进度 / B3持续推进）
-          var stageIndex = wx.getStorageSync('currentStageIndex') || 0;
-          var decorationType = wx.getStorageSync('decoration_type') || '';
-          var stageName = '';
-          var _stages = stagesData.getStages(decorationType);
-          if (_stages[stageIndex]) stageName = _stages[stageIndex].name || '';
+          var stageName = that.data.stageName || '';
           phoneAuth.checkAndShow(that, 'a3_progress_first', { stageName: stageName });
           phoneAuth.checkAndShow(that, 'b3_progress', { stageName: stageName });
         }

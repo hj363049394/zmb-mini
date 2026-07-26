@@ -150,6 +150,12 @@ App({
       }
     } catch (e) {}
 
+    // 从本地存储恢复手机号授权状态（登录后会从云端拉取最新值覆盖）
+    try {
+      this.globalData.isPhoneAuthorized = !!wx.getStorageSync("phone_authorized");
+      this.globalData.maskedPhone = wx.getStorageSync("phone_masked") || "";
+    } catch (e) {}
+
     if (!wx.cloud) {
       console.error("请使用 2.2.3 或以上的基础库以使用云能力");
       this.globalData.openid = "local_dev_user";
