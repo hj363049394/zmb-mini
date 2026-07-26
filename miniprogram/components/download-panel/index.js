@@ -106,6 +106,9 @@ Component({
 
       var self = this;
       app.callCloudFunction('checkPurchase', { productId: pid }).then(function (res) {
+        // 如果用户已开始支付或正在下载，不要覆盖当前操作状态
+        if (self.data.paying || self.data.downloading) return;
+
         if (res && res.success && res.purchased) {
           var data = {
             purchased: true,
