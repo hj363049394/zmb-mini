@@ -50,14 +50,25 @@ Component({
       // 同步功能开关到 data，供 wxml 控制显示
       // 模拟支付模式下，强制显示付费按钮（即使虚拟支付未开通）
       var mockMode = !!downloadConfig.MOCK_PAYMENT_ENABLED;
+      // 每次打开面板都重置操作状态，避免上次遗留状态或异步回调干扰
       this.setData({
         showPanel: true,
         paidEnabled: mockMode || !!downloadConfig.FEATURE_SWITCH.PAID_DOWNLOAD_ENABLED,
         adEnabled: false, // 激励广告已移除
-        mockMode: mockMode
+        mockMode: mockMode,
+        // 重置操作状态
+        purchased: false,
+        purchasedUnlockType: null,
+        purchasedTransactionId: '',
+        paying: false,
+        downloading: false
       });
-      // 异步检查是否已购买
-      this.checkPurchaseStatus();
+      // 模拟支付模式下不检查购买状态：
+      // 模拟支付不写 purchase_records，但数据库中可能有历史广告解锁记录
+      // （ad_unlock_records），会导致返回 purchased:true 干扰模拟支付流程
+      if (!mockMode) {
+        this.checkPurchaseStatus();
+      }
     },
 
     hide: function () {
