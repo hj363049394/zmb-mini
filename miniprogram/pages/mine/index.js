@@ -437,7 +437,7 @@ Page({
             var replyIds = (replyRes.data || []).map(function (r) { return r._id })
             var allTargetIds = postIds.concat(replyIds)
             return wx.cloud.database().collection("tucao_useful").where({
-              targetId: wx.cloud.database.command.in(allTargetIds)
+              targetId: wx.cloud.database().command.in(allTargetIds)
             }).count().then(function (res3) {
               that.setData({
                 tucaoStats: {
@@ -588,6 +588,16 @@ Page({
     });
   },
 
+  // 同步说明弹框（点击 ℹ️ 图标触发）
+  onShowSyncDesc: function () {
+    wx.showModal({
+      title: '数据同步说明',
+      content: '绑定手机号后，这些数据将：\n· 自动同步到你的所有设备\n· 换手机时一键找回\n· 家人修改进度你立刻能看到',
+      showCancel: false,
+      confirmText: '我知道了'
+    });
+  },
+
   onBindPhone: function () {
     if (this.data.isPhoneAuthorized) {
       // 已授权 → 换号流程
@@ -597,6 +607,7 @@ Page({
         content: '当前绑定：' + this.data.maskedPhone + '\n\n解绑后可重新绑定新号码，解绑期间数据同步功能将暂停。',
         confirmText: '解绑重绑',
         cancelText: '取消',
+
         success: function (res) {
           if (res.confirm) {
             // 调用解绑
