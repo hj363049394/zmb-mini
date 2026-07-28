@@ -44,20 +44,25 @@
   <!-- C4 同步状态卡片（未授权时展示） -->
   <view class="sync-card" wx:if="{{!isPhoneAuthorized}}">
     <view class="sync-header">
-      <text class="sync-icon">☁️</text>
-      <text class="sync-title">你的装修数据</text>
+      <view class="sync-header-left">
+        <text class="sync-icon">☁️</text>
+        <text class="sync-title">你的装修数据</text>
+      </view>
+      <text class="sync-info-icon" catchtap="onShowSyncDesc">ℹ️</text>
     </view>
     <view class="sync-body" wx:if="{{syncStats.hasData}}">
-      <view class="sync-item" wx:if="{{syncStats.billCount > 0}}">✅ 已记录 {{syncStats.billCount}} 笔账单</view>
-      <view class="sync-item" wx:if="{{syncStats.checklistCount > 0}}">✅ 已完成 {{syncStats.checklistCount}} 项验收</view>
-      <view class="sync-item" wx:if="{{syncStats.stageName}}">✅ 装修进度：{{syncStats.stageName}}</view>
-      <view class="sync-item" wx:if="{{syncStats.favCount > 0}}">✅ 已收藏 {{syncStats.favCount}} 篇知识</view>
-      <view class="sync-item" wx:if="{{syncStats.budgetStageCount > 0}}">✅ {{syncStats.budgetStageCount}} 个阶段已设预算</view>
+      <view class="sync-grid">
+        <view class="sync-item" wx:if="{{syncStats.billCount > 0}}">✅ {{syncStats.billCount}}笔账单</view>
+        <view class="sync-item" wx:if="{{syncStats.checklistCount > 0}}">✅ {{syncStats.checklistCount}}项验收</view>
+        <view class="sync-item" wx:if="{{syncStats.stageName}}">✅ {{syncStats.stageName}}</view>
+        <view class="sync-item" wx:if="{{syncStats.favCount > 0}}">✅ {{syncStats.favCount}}篇收藏</view>
+        <view class="sync-item" wx:if="{{syncStats.budgetStageCount > 0}}">✅ {{syncStats.budgetStageCount}}阶段预算</view>
+      </view>
     </view>
     <view class="sync-body" wx:else>
-      <view class="sync-item sync-item-empty">绑定手机号，装修数据全设备同步</view>
+      <view class="sync-item sync-item-empty">暂无数据，开始记录后这里会展示</view>
     </view>
-    <view class="sync-desc">绑定手机号后，这些数据将：\n· 自动同步到你的所有设备\n· 换手机时一键找回\n· 家人修改进度你立刻能看到</view>
+    <view class="sync-brief">绑定后数据自动同步到所有设备</view>
     <view class="sync-btn" bindtap="onBindPhone">开启全设备同步</view>
   </view>
 
