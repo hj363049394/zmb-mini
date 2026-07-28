@@ -287,7 +287,7 @@
 /* C4 同步状态卡片 */
 .sync-card {
   margin: 0 16px 12px;
-  padding: 20px 16px;
+  padding: 16px;
   background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
   border-radius: 12px;
   border: 1px solid #d1fae5;
@@ -295,24 +295,41 @@
 .sync-header {
   display: flex;
   align-items: center;
-  margin-bottom: 12px;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.sync-header-left {
+  display: flex;
+  align-items: center;
 }
 .sync-icon { font-size: 20px; margin-right: 8px; }
 .sync-title { font-size: 16px; font-weight: 700; color: #065f46; }
-.sync-body { margin-bottom: 10px; }
+.sync-info-icon {
+  font-size: 16px;
+  color: #10b981;
+  padding: 4px 8px;
+}
+.sync-body { margin-bottom: 8px; }
+.sync-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
 .sync-item {
   font-size: 13px;
   color: #15803d;
-  padding: 3px 0;
-  line-height: 1.6;
+  line-height: 1.5;
+  flex: 0 0 calc(50% - 6px);
+  box-sizing: border-box;
 }
-.sync-item-empty { color: #6b7280; }
-.sync-desc {
+.sync-item-empty { color: #6b7280; width: 100%; flex-basis: 100%; }
+.sync-brief {
   font-size: 12px;
   color: #6b7280;
-  line-height: 1.7;
-  margin-bottom: 12px;
-  white-space: pre-line;
+  line-height: 1.5;
+  margin-bottom: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed #d1fae5;
 }
 .sync-btn {
   text-align: center;
