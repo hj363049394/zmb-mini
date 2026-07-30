@@ -1249,6 +1249,186 @@ async function run() {
     assertEqual(page.data.submitting, false, '流程结束后 submitting 应为 false');
   });
 
+  // ---------- [13] 灵感图"发到案例"参数语义回归 ----------
+  // 回归 inspiration/detail.js onTapPublishToCase 的字段映射 BUG 修复
+  // BUG 描述：原代码 stageId/subStageId 互换、stageName 误传子阶段ID别名
+  console.log('\n[13] 灵感图"发到案例"参数语义回归（修复后）');
+
+  // 加载 inspiration/detail.js（依赖 stagesData 与 wx/getApp/Page mock）
+  // 重置 require 缓存确保重新加载
+  var insDetailPath = path.resolve(__dirname, '../miniprogram/pages/inspiration/detail.js');
+
+  // stagesData 是纯函数模块，需要 wx.getStorageSync（已注入）
+  var _inspirationDetailHolder = null;
+  var _origPage = global.Page;
+  global.Page = function (config) { _inspirationDetailHolder = config; };
+  delete require.cache[require.resolve(insDetailPath)];
+  require(insDetailPath);
+  global.Page = _origPage;
+
+  assertOk(_inspirationDetailHolder, '应捕获到 inspiration/detail Page 注册对象');
+
+  function createInsDetailPage() {
+    var page = Object.create(_inspirationDetailHolder);
+    page.data = JSON.parse(JSON.stringify(_inspirationDetailHolder.data));
+    page.setData = function (patch) {
+      Object.keys(patch).forEach(function (k) {
+        if (k.indexOf('.') > -1) {
+          var parts = k.split('.');
+          var cur = page.data;
+          for (var i = 0; i < parts.length - 1; i++) cur = cur[parts[i]];
+          cur[parts[parts.length - 1]] = patch[k];
+        } else {
+          page.data[k] = patch[k];
+        }
+      });
+    };
+    return page;
+  }
+
+  function captureNavigateUrl() {
+    var captured = null;
+    var origNav = global.wx.navigateTo;
+    global.wx.navigateTo = function (o) { captured = o.url; };
+    var origToast = global.wx.showToast;
+    global.wx.showToast = function () {};
+    return { restore: function () { global.wx.navigateTo = origNav; global.wx.showToast = origToast; }, get: function () { return captured; } };
+  }
+
+  await test('onTapPublishToCase: stageId 应为父阶段 ID（stage_id），不是子阶段', function () {
+    _globalData.openid = 'login_user';
+    _storage.decoration_type = 'rough';
+    var page = createInsDetailPage();
+    page.setData({ record: {
+      _id: 'i1', images: ['cloud://1.jpg'],
+      stage_id: 'rough_stage_2', sub_stage_id: 'sub_sd',
+      stageName: '水电', note: '测试'
+    } });
+    var cap = captureNavigateUrl();
+    try { page.onTapPublishToCase(); } finally { cap.restore(); }
+    var url = cap.get();
+    assertOk(url.indexOf('stageId=rough_stage_2') > -1, 'stageId 应为父阶段 ID rough_stage_2，实际 url: ' + url);
+    assertOk(url.indexOf('stageId=sub_sd') === -1, 'stageId 不应为子阶段 ID');
+  });
+
+  await test('onTapPublishToCase: subStageId 应为子阶段 ID（sub_stage_id）', function () {
+    _globalData.openid = 'login_user';
+    _storage.decoration_type = 'rough';
+    var page = createInsDetailPage();
+    page.setData({ record: {
+      stage_id: 'rough_stage_2', sub_stage_id: 'sub_sd', stageName: '水电'
+    } });
+    var cap = captureNavigateUrl();
+    try { page.onTapPublishToCase(); } finally { cap.restore(); }
+    var url = cap.get();
+    assertOk(url.indexOf('subStageId=sub_sd') > -1, 'subStageId 应为子阶段 ID sub_sd，实际 url: ' + url);
+    assertOk(url.indexOf('subStageId=rough_stage_2') === -1, 'subStageId 不应为父阶段 ID');
+  });
+
+  await test('onTapPublishToCase: stageName 应为父阶段名（通过 stage_id 反查），不是子阶段ID别名', function () {
+    _globalData.openid = 'login_user';
+    _storage.decoration_type = 'rough';
+    var page = createInsDetailPage();
+    // stage='sub_sd' 是旧字段别名（与 sub_stage_id 相同），不应被当作父阶段名
+    page.setData({ record: {
+      stage_id: 'rough_stage_2', sub_stage_id: 'sub_sd', stage: 'sub_sd',
+      stageName: '水电'
+    } });
+    var cap = captureNavigateUrl();
+    try { page.onTapPublishToCase(); } finally { cap.restore(); }
+    var url = cap.get();
+    // stageName 应为 stagesData.resolveNameById('rough_stage_2') 返回的父阶段名 "水电瓦工"
+    var stagesData = require('../miniprogram/data/stages.js');
+    var expectedParentName = encodeURIComponent(stagesData.resolveNameById('rough_stage_2'));
+    assertOk(url.indexOf('stageName=' + expectedParentName) > -1,
+      'stageName 应为父阶段名 ' + expectedParentName + '，实际 url: ' + url);
+    // 不应出现 stageName=sub_sd（旧 BUG 写法）
+    assertOk(url.indexOf('stageName=sub_sd') === -1, 'stageName 不应为子阶段ID sub_sd');
+  });
+
+  await test('onTapPublishToCase: subStageName 应为子阶段名（record.stageName）', function () {
+    _globalData.openid = 'login_user';
+    _storage.decoration_type = 'rough';
+    var page = createInsDetailPage();
+    page.setData({ record: {
+      stage_id: 'rough_stage_2', sub_stage_id: 'sub_sd', stageName: '水电'
+    } });
+    var cap = captureNavigateUrl();
+    try { page.onTapPublishToCase(); } finally { cap.restore(); }
+    var url = cap.get();
+    assertOk(url.indexOf('subStageName=' + encodeURIComponent('水电')) > -1,
+      'subStageName 应为子阶段名 水电，实际 url: ' + url);
+  });
+
+  await test('onTapPublishToCase: 应带 from=inspiration 与 renovationType', function () {
+    _globalData.openid = 'login_user';
+    _storage.decoration_type = 'second';
+    var page = createInsDetailPage();
+    page.setData({ record: {
+      stage_id: 'rough_stage_2', sub_stage_id: 'sub_sd', stageName: '水电'
+    } });
+    var cap = captureNavigateUrl();
+    try { page.onTapPublishToCase(); } finally { cap.restore(); }
+    var url = cap.get();
+    assertOk(url.indexOf('from=inspiration') > -1, '应带 from=inspiration');
+    assertOk(url.indexOf('renovationType=second') > -1, '应带 renovationType=second');
+  });
+
+  await test('onTapPublishToCase: 未登录提示不跳转', function () {
+    _globalData.openid = 'local_dev_user';
+    var page = createInsDetailPage();
+    page.setData({ record: { stage_id: 'rough_stage_2' } });
+    var cap = captureNavigateUrl();
+    try { page.onTapPublishToCase(); } finally { cap.restore(); }
+    assertEqual(cap.get(), null, '未登录不应触发 navigateTo');
+  });
+
+  await test('onTapPublishToCase: 无 record 直接返回不跳转', function () {
+    _globalData.openid = 'login_user';
+    var page = createInsDetailPage();
+    page.setData({ record: null });
+    var cap = captureNavigateUrl();
+    try { page.onTapPublishToCase(); } finally { cap.restore(); }
+    assertEqual(cap.get(), null);
+  });
+
+  await test('端到端：inspiration/detail → case-publish._applySceneParams 字段语义一致', function () {
+    _globalData.openid = 'login_user';
+    _storage.decoration_type = 'rough';
+    // 第一步：inspiration/detail 生成跳转 URL
+    var insPage = createInsDetailPage();
+    insPage.setData({ record: {
+      stage_id: 'rough_stage_2', sub_stage_id: 'sub_sd',
+      stageName: '水电', note: '我的笔记',
+      images: ['cloud://a.jpg', 'cloud://b.jpg']
+    } });
+    var cap = captureNavigateUrl();
+    try { insPage.onTapPublishToCase(); } finally { cap.restore(); }
+    var url = cap.get();
+    assertOk(url, '应生成跳转 URL');
+
+    // 第二步：解析 query 字符串为 options 对象（模拟 onLoad 接收）
+    var queryStr = url.split('?')[1];
+    var options = {};
+    queryStr.split('&').forEach(function (kv) {
+      var idx = kv.indexOf('=');
+      var k = kv.substring(0, idx);
+      var v = decodeURIComponent(kv.substring(idx + 1));
+      options[k] = v;
+    });
+
+    // 第三步：用 options 创建 case-publish 页面，验证字段语义
+    var pubPage = createPublishPage(options);
+    assertEqual(pubPage.data.fromSource, 'inspiration');
+    assertEqual(pubPage.data.contentType, 'inspiration');
+    assertEqual(pubPage.data.stageId, 'rough_stage_2', 'case-publish 接收的 stageId 应为父阶段 ID');
+    assertEqual(pubPage.data.subStageId, 'sub_sd', 'case-publish 接收的 subStageId 应为子阶段 ID');
+    assertEqual(pubPage.data.stageName, '水电瓦工', 'case-publish 接收的 stageName 应为父阶段名');
+    assertEqual(pubPage.data.subStageName, '水电', 'case-publish 接收的 subStageName 应为子阶段名');
+    assertEqual(pubPage.data.userNote, '我的笔记');
+    assertEqual(pubPage.data.photos.length, 2);
+  });
+
   // ---------- 总结 ----------
   console.log('\n========== 测试结果 ==========');
   console.log('  通过: ' + passed + ' / 失败: ' + failed);

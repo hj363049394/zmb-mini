@@ -140,6 +140,11 @@ Page({
   },
 
   // V2.0 L-01：发到案例（跳转案例发布表单，自动带出图片和阶段信息）
+  // 字段语义对齐 case-publish._applySceneParams 与 progress/detail.goToPublishCase：
+  //   stageId      ← record.stage_id       （父阶段 ID）
+  //   subStageId   ← record.sub_stage_id   （子阶段 ID）
+  //   stageName    ← 反查 stage_id 得到父阶段名
+  //   subStageName ← record.stageName      （子阶段名，fillRecord 已通过 sub_stage_id 反查规范化）
   onTapPublishToCase: function() {
     var record = this.data.record;
     if (!record) return;
@@ -154,21 +159,26 @@ Page({
     if (record.images && record.images.length > 0) {
       params.push('images=' + encodeURIComponent(JSON.stringify(record.images)));
     }
-    if (record.sub_stage_id) {
-      params.push('stageId=' + encodeURIComponent(record.sub_stage_id));
-    }
+    // 父阶段 ID + 名称
     if (record.stage_id) {
-      params.push('subStageId=' + encodeURIComponent(record.stage_id));
+      params.push('stageId=' + encodeURIComponent(record.stage_id));
+      var parentName = stagesData.resolveNameById(record.stage_id);
+      if (parentName) {
+        params.push('stageName=' + encodeURIComponent(parentName));
+      }
+    }
+    // 子阶段 ID + 名称
+    if (record.sub_stage_id) {
+      params.push('subStageId=' + encodeURIComponent(record.sub_stage_id));
     }
     if (record.stageName) {
       params.push('subStageName=' + encodeURIComponent(record.stageName));
     }
-    if (record.stage) {
-      params.push('stageName=' + encodeURIComponent(record.stage));
-    }
     if (record.note) {
       params.push('note=' + encodeURIComponent(record.note));
     }
+    var renovationType = wx.getStorageSync('decoration_type') || 'rough';
+    params.push('renovationType=' + encodeURIComponent(renovationType));
     wx.navigateTo({ url: '/pages/square/case-publish?' + params.join('&') });
   },
 
