@@ -1,0 +1,10 @@
+{
+  "name": "square",
+  "version": "1.0.0",
+  "description": "灵感广场 V2.0 云函数：案例发布、列表、收藏、有用标记",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  },
+  "timeout": 20
+}
