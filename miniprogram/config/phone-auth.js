@@ -2,24 +2,23 @@
  * 手机号授权功能配置
  *
  * 当前状态：
- *   🧪 模拟授权已启用（MOCK_PHONE_AUTH_ENABLED=true，开发测试用）
- *   ⏸ 正式授权待配置（主体变更后改为 false，使用 wx.getPhoneNumber）
+ *   ✅ 正式授权已启用（MOCK_PHONE_AUTH_ENABLED=false，使用 wx.getPhoneNumber）
+ *   🧪 模拟授权已关闭（主体变更完成，企业主体已支持 getPhoneNumber 接口）
  *
- * 主体变更完成后，需完成：
- *   1. 将 MOCK_PHONE_AUTH_ENABLED 改为 false
- *   2. 确认小程序后台已开通「获取手机号」接口权限
- *   3. 无需改其他代码，phone-auth-modal 组件会自动切换到正式模式
+ * 历史说明：
+ *   主体变更前为个人主体，无法使用 wx.getPhoneNumber，曾用模拟模式测试全流程
+ *   主体变更后切换为正式模式，组件会自动调用 wx.getPhoneNumber 获取真实手机号
  */
 
 module.exports = {
-  // ===== 模拟授权模式（主体变更前测试用）=====
+  // ===== 模拟授权模式（主体变更前测试用，现已关闭）=====
   // 主体变更前无法使用 wx.getPhoneNumber（需企业主体），开启此开关后：
   //   - 授权按钮正常显示
   //   - 点击后弹出确认框模拟获取手机号（使用预设号码 138****8888）
   //   - 确认后调用云函数 bindPhone（mock 模式）写入 users 表
   //   - 全流程体验与正式授权一致，仅不获取真实手机号
-  // ⚠️ 主体变更后务必改为 false
-  MOCK_PHONE_AUTH_ENABLED: true,
+  // ✅ 主体变更已完成，关闭模拟模式，启用正式授权
+  MOCK_PHONE_AUTH_ENABLED: false,
 
   // 模拟授权时使用的预设手机号
   MOCK_PHONE: '13800008888',

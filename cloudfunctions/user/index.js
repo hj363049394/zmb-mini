@@ -1009,7 +1009,8 @@ async function getFamilyActivities(openid) {
 //   - 客户端开关可被用户篡改，仅用于前端 UI 切换
 //   - 服务端开关是最终防线，false 时即使客户端传 mockMode:true 也会被忽略
 //   - 服务端 mockMode 关闭后，必须通过 cloud.getOpenData 真实解密手机号
-var SERVER_MOCK_PHONE_AUTH_ENABLED = true;
+// ✅ 主体变更已完成（企业主体），关闭服务端 mock 模式，强制走真实手机号解密
+var SERVER_MOCK_PHONE_AUTH_ENABLED = false;
 
 // 服务端模拟授权预设号码（与客户端 MOCK_PHONE 保持一致）
 var SERVER_MOCK_PHONE = "13800008888";

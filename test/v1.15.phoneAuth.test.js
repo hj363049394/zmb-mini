@@ -68,8 +68,8 @@ console.log('\n========== 手机号授权功能单元测试 ==========\n');
 
 console.log('[1] 配置完整性');
 
-test('MOCK_PHONE_AUTH_ENABLED 默认为 true（开发模式）', function () {
-  assertEqual(config.MOCK_PHONE_AUTH_ENABLED, true);
+test('MOCK_PHONE_AUTH_ENABLED 默认为 false（正式模式，主体变更后切换）', function () {
+  assertEqual(config.MOCK_PHONE_AUTH_ENABLED, false);
 });
 
 test('冷却档位为 9 档递增：3-5-7-15-20-30-60-90-180', function () {
