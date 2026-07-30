@@ -12,6 +12,9 @@
     "pages/inspiration/index",
     "pages/inspiration/add",
     "pages/inspiration/detail",
+    "pages/square/index",
+    "pages/square/case-detail",
+    "pages/square/case-publish",
     "pages/worker/index",
     "pages/worker/add",
     "pages/worker/detail",
@@ -78,7 +81,7 @@
         "selectedIconPath": "images/icons/bookkeeping-active.png"
       },
       {
-        "pagePath": "pages/inspiration/index",
+        "pagePath": "pages/square/index",
         "text": "灵感",
         "iconPath": "images/icons/examples.png",
         "selectedIconPath": "images/icons/examples-active.png"

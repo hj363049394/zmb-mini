@@ -1,0 +1,176 @@
+<view class="cp-page">
+  <!-- 顶部提示 -->
+  <view class="cp-tip-bar" wx:if="{{fromSource}}">
+    <text class="cp-tip-icon">💡</text>
+    <text class="cp-tip-text">
+      {{fromSource === 'inspiration' ? '已从灵感图带入图片和标签' :
+        fromSource === 'progress' ? '已带入当前阶段信息' :
+        fromSource === 'checklist' ? '已带入验收照片和阶段' :
+        fromSource === 'softFurnishing' ? '已带入软装花费' : '已带入部分信息'}}
+    </text>
+  </view>
+
+  <!-- 照片区 -->
+  <view class="cp-section">
+    <view class="cp-label">
+      <text class="cp-label-text">案例照片</text>
+      <text class="cp-label-required">*</text>
+      <text class="cp-label-count">{{localPhotos.length}}/{{maxPhotos}}</text>
+    </view>
+    <view class="cp-photo-grid">
+      <view class="cp-photo-item" wx:for="{{localPhotos}}" wx:key="*this">
+        <image class="cp-photo-img" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreviewPhoto"></image>
+        <view class="cp-photo-del" data-index="{{index}}" catchtap="onDeletePhoto">×</view>
+      </view>
+      <view class="cp-photo-add" wx:if="{{localPhotos.length < maxPhotos}}" bindtap="onChoosePhoto">
+        <text class="cp-photo-add-icon">＋</text>
+        <text class="cp-photo-add-text">添加照片</text>
+      </view>
+    </view>
+    <view class="cp-hint">最多 {{maxPhotos}} 张，建议横屏拍摄，突出空间效果</view>
+  </view>
+
+  <!-- 必填：空间类型 -->
+  <view class="cp-section">
+    <view class="cp-label">
+      <text class="cp-label-text">空间类型</text>
+      <text class="cp-label-required">*</text>
+    </view>
+    <view class="cp-picker-row" bindtap="openSpacePicker">
+      <text class="cp-picker-value {{space ? '' : 'placeholder'}}">{{space || '请选择空间类型'}}</text>
+      <text class="cp-picker-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 必填：装修风格 -->
+  <view class="cp-section">
+    <view class="cp-label">
+      <text class="cp-label-text">装修风格</text>
+      <text class="cp-label-required">*</text>
+    </view>
+    <view class="cp-picker-row" bindtap="openStylePicker">
+      <text class="cp-picker-value {{style ? '' : 'placeholder'}}">{{style || '请选择装修风格'}}</text>
+      <text class="cp-picker-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 必填：装修类型 -->
+  <view class="cp-section">
+    <view class="cp-label">
+      <text class="cp-label-text">装修类型</text>
+      <text class="cp-label-required">*</text>
+    </view>
+    <view class="cp-picker-row" bindtap="openRenoPicker">
+      <text class="cp-picker-value {{renovationType ? '' : 'placeholder'}}">
+        {{renovationType === 'rough' ? '毛坯房' : renovationType === 'second' ? '二手房' : renovationType === 'partial' ? '局部改造' : renovationType === 'luxury' ? '精装房' : '请选择装修类型'}}
+      </text>
+      <text class="cp-picker-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 阶段关联（场景化带入，只读展示） -->
+  <view class="cp-section cp-section-readonly" wx:if="{{stageName}}">
+    <view class="cp-label">
+      <text class="cp-label-text">关联阶段</text>
+    </view>
+    <view class="cp-readonly-row">
+      <text class="cp-readonly-text">{{stageName}}{{subStageName ? ' · ' + subStageName : ''}}</text>
+    </view>
+  </view>
+
+  <!-- 选填：数据行 -->
+  <view class="cp-section">
+    <view class="cp-label">
+      <text class="cp-label-text">装修数据</text>
+      <text class="cp-label-optional">选填</text>
+    </view>
+    <view class="cp-input-grid">
+      <view class="cp-input-item">
+        <text class="cp-input-label">花费 (元)</text>
+        <input class="cp-input" type="digit" placeholder="如 18000" value="{{cost}}" bindinput="onInputCost" />
+      </view>
+      <view class="cp-input-item">
+        <text class="cp-input-label">耗时 (天)</text>
+        <input class="cp-input" type="digit" placeholder="如 8" value="{{duration}}" bindinput="onInputDuration" />
+      </view>
+      <view class="cp-input-item">
+        <text class="cp-input-label">面积 (㎡)</text>
+        <input class="cp-input" type="digit" placeholder="如 8" value="{{spaceArea}}" bindinput="onInputSpaceArea" />
+      </view>
+    </view>
+  </view>
+
+  <!-- 选填：文字说明 -->
+  <view class="cp-section">
+    <view class="cp-label">
+      <text class="cp-label-text">业主说</text>
+      <text class="cp-label-optional">选填</text>
+      <text class="cp-label-count">{{userNote.length}}/{{maxNoteLength}}</text>
+    </view>
+    <textarea class="cp-textarea" placeholder="说说这次的装修心得、踩过的坑、推荐的设计..." maxlength="{{maxNoteLength}}" value="{{userNote}}" bindinput="onInputNote" auto-height></textarea>
+  </view>
+
+  <!-- 内容类型 -->
+  <view class="cp-section cp-switch-row">
+    <view class="cp-switch-info">
+      <text class="cp-switch-title">标记为灵感参考</text>
+      <text class="cp-switch-desc">非本人实拍，来自网络或他人案例</text>
+    </view>
+    <switch checked="{{contentType === 'inspiration'}}" bindchange="onToggleContentType" color="#C2410C" />
+  </view>
+
+  <!-- 匿名开关 -->
+  <view class="cp-section cp-switch-row">
+    <view class="cp-switch-info">
+      <text class="cp-switch-title">匿名发布</text>
+      <text class="cp-switch-desc">不展示昵称，保护隐私</text>
+    </view>
+    <switch checked="{{isAnonymous}}" bindchange="onToggleAnonymous" color="#C2410C" />
+  </view>
+
+  <!-- 验收记录标识（场景化带入） -->
+  <view class="cp-section cp-section-readonly" wx:if="{{hasInspectionRecord}}">
+    <view class="cp-inspection-tag">✓ 含验收记录（增强可信度）</view>
+  </view>
+
+  <!-- 底部按钮 -->
+  <view class="cp-bottom-bar">
+    <button class="cp-btn cp-btn-cancel" bindtap="onCancel">取消</button>
+    <button class="cp-btn cp-btn-submit {{submitting ? 'disabled' : ''}}" bindtap="onSubmit">
+      {{submitting ? '发布中...' : '发布案例'}}
+    </button>
+  </view>
+
+  <!-- 空间类型选择器 -->
+  <view class="cp-mask {{showSpacePicker ? 'show' : ''}}" bindtap="closePicker" catchtouchmove="noop"></view>
+  <view class="cp-sheet {{showSpacePicker ? 'show' : ''}}">
+    <view class="cp-sheet-handle"></view>
+    <view class="cp-sheet-title">选择空间类型</view>
+    <view class="cp-sheet-options">
+      <view class="cp-sheet-option {{space === item ? 'active' : ''}}" wx:for="{{spaceOptions}}" wx:key="*this" data-value="{{item}}" bindtap="onSelectSpace">{{item}}</view>
+    </view>
+    <view class="cp-sheet-cancel" bindtap="closePicker">取消</view>
+  </view>
+
+  <!-- 装修风格选择器 -->
+  <view class="cp-mask {{showStylePicker ? 'show' : ''}}" bindtap="closePicker" catchtouchmove="noop"></view>
+  <view class="cp-sheet {{showStylePicker ? 'show' : ''}}">
+    <view class="cp-sheet-handle"></view>
+    <view class="cp-sheet-title">选择装修风格</view>
+    <view class="cp-sheet-options">
+      <view class="cp-sheet-option {{style === item ? 'active' : ''}}" wx:for="{{styleOptions}}" wx:key="*this" data-value="{{item}}" bindtap="onSelectStyle">{{item}}</view>
+    </view>
+    <view class="cp-sheet-cancel" bindtap="closePicker">取消</view>
+  </view>
+
+  <!-- 装修类型选择器 -->
+  <view class="cp-mask {{showRenoPicker ? 'show' : ''}}" bindtap="closePicker" catchtouchmove="noop"></view>
+  <view class="cp-sheet {{showRenoPicker ? 'show' : ''}}">
+    <view class="cp-sheet-handle"></view>
+    <view class="cp-sheet-title">选择装修类型</view>
+    <view class="cp-sheet-options">
+      <view class="cp-sheet-option {{renovationType === item.id ? 'active' : ''}}" wx:for="{{renovationOptions}}" wx:key="id" data-value="{{item.id}}" bindtap="onSelectReno">{{item.name}}</view>
+    </view>
+    <view class="cp-sheet-cancel" bindtap="closePicker">取消</view>
+  </view>
+</view>

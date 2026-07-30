@@ -17,7 +17,7 @@ Component({
         iconActivePath: '/images/tabbar/bookkeeping-active.svg'
       },
       {
-        pagePath: '/pages/inspiration/index',
+        pagePath: '/pages/square/index',
         text: '灵感',
         iconPath: '/images/tabbar/inspiration.svg',
         iconActivePath: '/images/tabbar/inspiration-active.svg'

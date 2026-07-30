@@ -1,0 +1,320 @@
+/**
+ * 灵感广场 V2.0 - 案例发布页
+ *
+ * 功能：
+ *   1. 必填：空间类型 / 装修风格 / 照片（1-6 张）
+ *   2. 选填：花费 / 耗时 / 面积 / 文字说明
+ *   3. 隐私：默认匿名，可选展示昵称
+ *   4. 场景化入口带入数据：从灵感图 / 进度 / 验收 / 软装清单进入时自动填充字段
+ *   5. 内容安全检测由云函数 publishCase 完成
+ *
+ * URL 参数（场景化入口）：
+ *   - from=inspiration&images=xxx&stageId=xxx&stageName=xxx&subStageId=xxx&subStageName=xxx&space=xxx&style=xxx&note=xxx
+ *   - from=progress&stageId=xxx&stageName=xxx&subStageId=xxx&subStageName=xxx&renovationType=xxx
+ *   - from=checklist&stageId=xxx&stageName=xxx&images=xxx&hasInspectionRecord=1
+ *   - from=softFurnishing&space=xxx&cost=xxx
+ */
+
+var app = getApp();
+
+var SPACE_OPTIONS = ['客厅', '卧室', '厨房', '卫生间', '阳台', '书房', '玄关', '餐厅'];
+var STYLE_OPTIONS = ['现代简约', '北欧', '日式', '中式', '美式', '工业风', '轻奢', '原木风'];
+var RENOVATION_OPTIONS = [
+  { id: 'rough', name: '毛坯房' },
+  { id: 'second', name: '二手房' },
+  { id: 'partial', name: '局部改造' },
+  { id: 'luxury', name: '精装房' }
+];
+var MAX_PHOTOS = 6;
+var MAX_NOTE_LENGTH = 500;
+
+Page({
+  data: {
+    // 表单字段
+    space: '',
+    style: '',
+    renovationType: '',
+    photos: [],          // cloud:// fileIDs
+    localPhotos: [],     // 本地临时路径（用于预览）
+    cost: '',
+    duration: '',
+    spaceArea: '',
+    userNote: '',
+    isAnonymous: true,
+    contentType: 'real_case', // real_case / inspiration
+    // 阶段关联（场景化带入）
+    stageId: '',
+    stageName: '',
+    subStageId: '',
+    subStageName: '',
+    hasInspectionRecord: false,
+    // 选项数据
+    spaceOptions: SPACE_OPTIONS,
+    styleOptions: STYLE_OPTIONS,
+    renovationOptions: RENOVATION_OPTIONS,
+    maxPhotos: MAX_PHOTOS,
+    maxNoteLength: MAX_NOTE_LENGTH,
+    // UI 状态
+    submitting: false,
+    // 来源标识
+    fromSource: '',
+    // 弹窗
+    showSpacePicker: false,
+    showStylePicker: false,
+    showRenoPicker: false
+  },
+
+  onLoad: function (options) {
+    if (!options) options = {};
+    this._applySceneParams(options);
+
+    // 登录校验
+    var openid = app.globalData.openid;
+    if (!openid || openid === 'local_dev_user') {
+      wx.showToast({ title: '请先登录后再发布', icon: 'none' });
+      setTimeout(function () { wx.navigateBack(); }, 1200);
+      return;
+    }
+
+    // 装修类型默认值：从本地存储读
+    if (!this.data.renovationType) {
+      var t = wx.getStorageSync('decoration_type') || 'rough';
+      this.setData({ renovationType: t });
+    }
+  },
+
+  // 应用场景化入口参数
+  _applySceneParams: function (options) {
+    var patch = {};
+    if (options.from) patch.fromSource = options.from;
+
+    // 灵感图发布：图片可直接带入
+    if (options.images) {
+      try {
+        var imgs = JSON.parse(decodeURIComponent(options.images));
+        if (Array.isArray(imgs) && imgs.length > 0) {
+          patch.photos = imgs.slice(0, MAX_PHOTOS);
+          patch.localPhotos = imgs.slice(0, MAX_PHOTOS);
+          // 从灵感图发到案例 → contentType 标记为 inspiration
+          if (options.from === 'inspiration') {
+            patch.contentType = 'inspiration';
+          }
+        }
+      } catch (e) {}
+    }
+
+    if (options.stageId) patch.stageId = decodeURIComponent(options.stageId);
+    if (options.stageName) patch.stageName = decodeURIComponent(options.stageName);
+    if (options.subStageId) patch.subStageId = decodeURIComponent(options.subStageId);
+    if (options.subStageName) patch.subStageName = decodeURIComponent(options.subStageName);
+    if (options.space) patch.space = decodeURIComponent(options.space);
+    if (options.style) patch.style = decodeURIComponent(options.style);
+    if (options.renovationType) patch.renovationType = decodeURIComponent(options.renovationType);
+    if (options.note) patch.userNote = decodeURIComponent(options.note);
+    if (options.cost) patch.cost = decodeURIComponent(options.cost);
+    if (options.hasInspectionRecord === '1') patch.hasInspectionRecord = true;
+
+    if (Object.keys(patch).length > 0) {
+      this.setData(patch);
+    }
+  },
+
+  // ========== 图片选择 ==========
+  onChoosePhoto: function () {
+    var self = this;
+    if (this.data.photos.length >= MAX_PHOTOS) {
+      wx.showToast({ title: '最多上传 ' + MAX_PHOTOS + ' 张', icon: 'none' });
+      return;
+    }
+    var remain = MAX_PHOTOS - this.data.photos.length;
+    wx.chooseMedia({
+      count: remain,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      sizeType: ['compressed'],
+      success: function (res) {
+        var newFiles = res.tempFiles || [];
+        var newLocalList = newFiles.map(function (f) { return f.tempFilePath; });
+        var allLocal = self.data.localPhotos.concat(newLocalList).slice(0, MAX_PHOTOS);
+        self.setData({ localPhotos: allLocal });
+      }
+    });
+  },
+
+  // 预览图片
+  onPreviewPhoto: function (e) {
+    var idx = e.currentTarget.dataset.index;
+    wx.previewImage({
+      current: this.data.localPhotos[idx],
+      urls: this.data.localPhotos
+    });
+  },
+
+  // 删除图片
+  onDeletePhoto: function (e) {
+    var idx = e.currentTarget.dataset.index;
+    var localPhotos = this.data.localPhotos.slice();
+    var photos = this.data.photos.slice();
+    localPhotos.splice(idx, 1);
+    photos.splice(idx, 1);
+    this.setData({ localPhotos: localPhotos, photos: photos });
+  },
+
+  // ========== 表单输入 ==========
+  onInputCost: function (e) {
+    this.setData({ cost: e.detail.value });
+  },
+  onInputDuration: function (e) {
+    this.setData({ duration: e.detail.value });
+  },
+  onInputSpaceArea: function (e) {
+    this.setData({ spaceArea: e.detail.value });
+  },
+  onInputNote: function (e) {
+    var val = e.detail.value || '';
+    if (val.length > MAX_NOTE_LENGTH) val = val.slice(0, MAX_NOTE_LENGTH);
+    this.setData({ userNote: val });
+  },
+
+  // 匿名开关
+  onToggleAnonymous: function (e) {
+    this.setData({ isAnonymous: e.detail.value });
+  },
+
+  // 内容类型切换（实拍 / 灵感参考）
+  onToggleContentType: function (e) {
+    var val = e.detail.value;
+    this.setData({ contentType: val ? 'inspiration' : 'real_case' });
+  },
+
+  // 选择器弹窗
+  openSpacePicker: function () { this.setData({ showSpacePicker: true }); },
+  openStylePicker: function () { this.setData({ showStylePicker: true }); },
+  openRenoPicker: function () { this.setData({ showRenoPicker: true }); },
+  closePicker: function () {
+    this.setData({ showSpacePicker: false, showStylePicker: false, showRenoPicker: false });
+  },
+  noop: function () {},
+
+  onSelectSpace: function (e) {
+    this.setData({ space: e.currentTarget.dataset.value, showSpacePicker: false });
+  },
+  onSelectStyle: function (e) {
+    this.setData({ style: e.currentTarget.dataset.value, showStylePicker: false });
+  },
+  onSelectReno: function (e) {
+    this.setData({ renovationType: e.currentTarget.dataset.value, showRenoPicker: false });
+  },
+
+  // ========== 上传图片 ==========
+  _uploadPhotos: function () {
+    var self = this;
+    var localPhotos = this.data.localPhotos;
+    // 已经是 cloud:// 的直接复用
+    var cloudOnes = [];
+    var localOnes = [];
+    for (var i = 0; i < localPhotos.length; i++) {
+      if (localPhotos[i].indexOf('cloud://') === 0) {
+        cloudOnes.push(localPhotos[i]);
+      } else {
+        localOnes.push(localPhotos[i]);
+      }
+    }
+
+    if (localOnes.length === 0) {
+      return Promise.resolve(cloudOnes);
+    }
+
+    var openid = app.globalData.openid || 'anonymous';
+    var folder = 'square/' + openid + '/' + Date.now();
+    var uploadTasks = localOnes.map(function (filePath) {
+      var ext = filePath.split('.').pop() || 'jpg';
+      var cloudPath = folder + '_' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+      return wx.cloud.uploadFile({ cloudPath: cloudPath, filePath: filePath })
+        .then(function (res) { return res.fileID; });
+    });
+    return Promise.all(uploadTasks).then(function (newCloudIds) {
+      return cloudOnes.concat(newCloudIds);
+    });
+  },
+
+  // ========== 提交发布 ==========
+  onSubmit: function () {
+    var self = this;
+    if (this.data.submitting) return;
+
+    // 表单校验
+    if (this.data.localPhotos.length === 0) {
+      wx.showToast({ title: '请至少上传 1 张照片', icon: 'none' });
+      return;
+    }
+    if (this.data.localPhotos.length > MAX_PHOTOS) {
+      wx.showToast({ title: '最多上传 ' + MAX_PHOTOS + ' 张', icon: 'none' });
+      return;
+    }
+    if (!this.data.space) {
+      wx.showToast({ title: '请选择空间类型', icon: 'none' });
+      return;
+    }
+    if (!this.data.style) {
+      wx.showToast({ title: '请选择装修风格', icon: 'none' });
+      return;
+    }
+    if (!this.data.renovationType) {
+      wx.showToast({ title: '请选择装修类型', icon: 'none' });
+      return;
+    }
+
+    this.setData({ submitting: true });
+    wx.showLoading({ title: '发布中...', mask: true });
+
+    this._uploadPhotos().then(function (cloudIds) {
+      var payload = {
+        action: 'publishCase',
+        openid: app.globalData.openid,
+        photos: cloudIds,
+        photos_thumb: cloudIds, // 一期不强制生成缩略图，复用原图
+        space: self.data.space,
+        style: self.data.style,
+        renovationType: self.data.renovationType,
+        contentType: self.data.contentType,
+        isAnonymous: self.data.isAnonymous,
+        hasInspectionRecord: self.data.hasInspectionRecord,
+        userNote: self.data.userNote || ''
+      };
+      // 选填字段
+      if (self.data.cost) payload.cost = Number(self.data.cost) || null;
+      if (self.data.duration) payload.duration = Number(self.data.duration) || null;
+      if (self.data.spaceArea) payload.spaceArea = Number(self.data.spaceArea) || null;
+      // 阶段关联
+      if (self.data.stageId) {
+        payload.stageId = self.data.stageId;
+        payload.stageNameSnapshot = self.data.stageName;
+      }
+      if (self.data.subStageId) {
+        payload.subStageId = self.data.subStageId;
+        payload.subStageNameSnapshot = self.data.subStageName;
+      }
+
+      return app.callCloudFunction('square', payload);
+    }).then(function (res) {
+      wx.hideLoading();
+      self.setData({ submitting: false });
+      if (res && res.code === 200) {
+        wx.showToast({ title: '发布成功', icon: 'success' });
+        setTimeout(function () { wx.navigateBack(); }, 1000);
+      } else {
+        wx.showToast({ title: (res && res.message) || '发布失败', icon: 'none', duration: 2500 });
+      }
+    }).catch(function (err) {
+      wx.hideLoading();
+      self.setData({ submitting: false });
+      console.error('[case-publish] 发布失败:', err);
+      wx.showToast({ title: '网络异常', icon: 'none' });
+    });
+  },
+
+  onCancel: function () {
+    wx.navigateBack();
+  }
+});

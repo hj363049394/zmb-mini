@@ -1,0 +1,417 @@
+/* 灵感广场首页 V2.0 样式 */
+
+.sq-page {
+  min-height: 100vh;
+  background: #F9F7F4;
+  padding-bottom: calc(120px + env(safe-area-inset-bottom));
+}
+
+/* === 顶部 Tab === */
+.sq-tabs {
+  display: flex;
+  background: #fff;
+  padding: 0 16px;
+  border-bottom: 0.5px solid #EDE8E2;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.sq-tab {
+  flex: 1;
+  text-align: center;
+  padding: 14px 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #78716C;
+  position: relative;
+  transition: color 200ms ease;
+}
+
+.sq-tab.active {
+  color: #C2410C;
+}
+
+.sq-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 3px;
+  background: #C2410C;
+  border-radius: 2px;
+}
+
+/* === 工具栏 === */
+.sq-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px 8px;
+  background: #fff;
+  border-bottom: 0.5px solid #F2EEE8;
+}
+
+.sq-sort-group {
+  display: flex;
+  gap: 18px;
+}
+
+.sq-sort-item {
+  font-size: 13px;
+  color: #78716C;
+  font-weight: 500;
+  padding: 4px 0;
+  position: relative;
+}
+
+.sq-sort-item.active {
+  color: #292524;
+  font-weight: 700;
+}
+
+.sq-sort-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #C2410C;
+  border-radius: 1px;
+}
+
+.sq-filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #78716C;
+  padding: 6px 12px;
+  background: #F9F7F4;
+  border-radius: 16px;
+  border: 0.5px solid #EDE8E2;
+}
+
+.sq-filter-btn.has-filter {
+  color: #C2410C;
+  border-color: #FED7AA;
+  background: #FFF7ED;
+}
+
+.filter-icon {
+  font-size: 11px;
+}
+
+/* === 阶段筛选提示 === */
+.sq-stage-hint {
+  padding: 8px 16px;
+  background: #FFF7ED;
+  color: #C2410C;
+  font-size: 12px;
+  border-bottom: 0.5px solid #FED7AA;
+}
+
+/* === 瀑布流 === */
+.sq-waterfall {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px 0;
+}
+
+.sq-waterfall-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sq-case-card {
+  background: #FFFDF9;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.03);
+  transition: transform 200ms ease;
+}
+
+.sq-case-card:active {
+  transform: scale(0.98);
+}
+
+.sq-case-img-wrap {
+  position: relative;
+  width: 100%;
+  background: #F2EEE8;
+}
+
+.sq-case-img {
+  width: 100%;
+  display: block;
+}
+
+.sq-case-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  backdrop-filter: blur(8px);
+}
+
+.badge-inspiration {
+  background: rgba(194, 65, 12, 0.85);
+}
+
+.badge-official {
+  background: rgba(5, 150, 105, 0.85);
+}
+
+.sq-case-info {
+  padding: 10px 12px 12px;
+}
+
+.sq-case-tags {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.sq-tag-space {
+  font-size: 13px;
+  font-weight: 700;
+  color: #292524;
+}
+
+.sq-tag-style {
+  font-size: 12px;
+  color: #78716C;
+  background: #F9F7F4;
+  padding: 1px 6px;
+  border-radius: 8px;
+}
+
+.sq-case-meta {
+  font-size: 11px;
+  color: #A8A29E;
+  margin-bottom: 4px;
+}
+
+.sq-case-data {
+  font-size: 12px;
+  color: #44403C;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.sq-data-cost {
+  color: #C2410C;
+  font-weight: 700;
+}
+
+.sq-data-dot {
+  color: #A8A29E;
+  margin: 0 2px;
+  font-weight: 400;
+}
+
+.sq-case-stats {
+  display: flex;
+  gap: 12px;
+  font-size: 11px;
+  color: #A8A29E;
+}
+
+/* === 加载态 === */
+.sq-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 0;
+  color: #A8A29E;
+  font-size: 12px;
+}
+
+.sq-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #EDE8E2;
+  border-top-color: #C2410C;
+  border-radius: 50%;
+  animation: sq-spin 700ms linear infinite;
+}
+
+@keyframes sq-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* === 无更多 === */
+.sq-no-more {
+  text-align: center;
+  padding: 20px 0;
+  color: #A8A29E;
+  font-size: 11px;
+}
+
+/* === 空状态 === */
+.sq-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 80px 32px 40px;
+  text-align: center;
+}
+
+.sq-empty-icon {
+  font-size: 56px;
+  margin-bottom: 12px;
+}
+
+.sq-empty-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #292524;
+  margin-bottom: 6px;
+}
+
+.sq-empty-desc {
+  font-size: 13px;
+  color: #78716C;
+  margin-bottom: 20px;
+}
+
+.sq-empty-btn {
+  padding: 10px 24px;
+  background: #C2410C;
+  color: #fff;
+  border-radius: 22px;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(194, 65, 12, 0.28);
+}
+
+.sq-empty-btn:active {
+  transform: scale(0.96);
+}
+
+/* === 发布悬浮按钮 === */
+.sq-fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 18px;
+  background: linear-gradient(135deg, #C2410C 0%, #9A3412 100%);
+  color: #fff;
+  border-radius: 28px;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(194, 65, 12, 0.32);
+  z-index: 20;
+}
+
+.sq-fab:active {
+  transform: scale(0.96);
+}
+
+.sq-fab-icon {
+  font-size: 18px;
+  font-weight: 400;
+}
+
+/* === 筛选器弹层 === */
+.sq-filter-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 250ms ease, visibility 250ms ease;
+  z-index: 100;
+}
+
+.sq-filter-mask.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.sq-filter-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  padding: 16px 16px calc(env(safe-area-inset-bottom) + 16px);
+  transform: translateY(100%);
+  transition: transform 300ms ease;
+  z-index: 101;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.sq-filter-sheet.show {
+  transform: translateY(0);
+}
+
+.sq-filter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.sq-filter-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #292524;
+}
+
+.sq-filter-clear {
+  font-size: 13px;
+  color: #C2410C;
+}
+
+.sq-filter-section {
+  margin-bottom: 16px;
+}
+
+.sq-filter-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #44403C;
+  margin-bottom: 8px;
+}
+
+.sq-filter-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sq-filter-option {
+  padding: 6px 14px;
+  background: #F9F7F4;
+  border: 0.5px solid #EDE8E2;
+  border-radius: 16px;
+  font-size: 12px;
+  color: #44403C;
+}
+
+.sq-filter-option.active {
+  background: #FFF7ED;
+  border-color: #C2410C;
+  color: #C2410C;
+  font-weight: 700;
+}

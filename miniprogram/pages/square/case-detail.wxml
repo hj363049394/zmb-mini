@@ -1,0 +1,118 @@
+<view class="cd-page">
+  <!-- 加载态 -->
+  <view class="cd-loading" wx:if="{{loading}}">
+    <view class="cd-spinner"></view>
+    <text>加载中...</text>
+  </view>
+
+  <block wx:if="{{caseData && !loading}}">
+    <!-- 照片轮播 -->
+    <view class="cd-image-stage" wx:if="{{caseData.photos.length > 0}}">
+      <swiper class="cd-swiper" indicator-dots="{{caseData.photos.length > 1}}" autoplay="{{false}}" circular="{{true}}"
+        current="{{currentImageIndex}}" bindchange="onSwiperChange">
+        <swiper-item wx:for="{{caseData.photos}}" wx:key="*this">
+          <image class="cd-main-img" src="{{item}}" mode="aspectFill" bindtap="onTapMainImage"></image>
+        </swiper-item>
+      </swiper>
+      <view class="cd-image-counter" wx:if="{{caseData.photos.length > 1}}">{{currentImageIndex + 1}} / {{caseData.photos.length}}</view>
+      <view class="cd-image-hint">点击图片可放大</view>
+    </view>
+
+    <!-- 内容标识徽章 -->
+    <view class="cd-content-type" wx:if="{{caseData.contentType !== 'real_case'}}">
+      <view class="cd-type-badge {{caseData.contentType === 'inspiration' ? 'badge-inspiration' : 'badge-official'}}">
+        {{caseData.contentType === 'inspiration' ? '💡 灵感参考' : '官方案例'}}
+      </view>
+      <view class="cd-inspection-badge" wx:if="{{caseData.hasInspectionRecord}}">✓ 含验收记录</view>
+    </view>
+
+    <!-- 标签行 -->
+    <view class="cd-section cd-tags-section">
+      <view class="cd-tags-row">
+        <view class="cd-tag cd-tag-space">{{caseData.space}}</view>
+        <view class="cd-tag cd-tag-style" wx:if="{{caseData.style}}">{{caseData.style}}</view>
+        <view class="cd-tag cd-tag-reno" wx:if="{{caseData.renovationTypeName}}">{{caseData.renovationTypeName}}</view>
+        <view class="cd-tag cd-tag-stage" wx:if="{{caseData.stageNameSnapshot}}">{{caseData.stageNameSnapshot}}</view>
+      </view>
+      <view class="cd-sub-stage" wx:if="{{caseData.subStageNameSnapshot}}">子阶段：{{caseData.subStageNameSnapshot}}</view>
+    </view>
+
+    <!-- 数据行 -->
+    <view class="cd-section cd-data-section" wx:if="{{caseData.cost || caseData.duration || caseData.spaceArea}}">
+      <view class="cd-data-row">
+        <view class="cd-data-item" wx:if="{{caseData.cost}}">
+          <text class="cd-data-label">花费</text>
+          <text class="cd-data-value cd-data-cost">¥{{caseData.cost}}</text>
+        </view>
+        <view class="cd-data-divider" wx:if="{{caseData.cost && caseData.duration}}"></view>
+        <view class="cd-data-item" wx:if="{{caseData.duration}}">
+          <text class="cd-data-label">耗时</text>
+          <text class="cd-data-value">{{caseData.duration}} 天</text>
+        </view>
+        <view class="cd-data-divider" wx:if="{{caseData.duration && caseData.spaceArea}}"></view>
+        <view class="cd-data-item" wx:if="{{caseData.spaceArea}}">
+          <text class="cd-data-label">面积</text>
+          <text class="cd-data-value">{{caseData.spaceArea}} ㎡</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 业主说 -->
+    <view class="cd-section cd-note-section" wx:if="{{caseData.userNote}}">
+      <view class="cd-section-title">业主说</view>
+      <view class="cd-note-content">{{caseData.userNote}}</view>
+    </view>
+
+    <!-- 关联跳转 -->
+    <view class="cd-section cd-link-section" wx:if="{{caseData.stageId}}">
+      <view class="cd-link-row" bindtap="onTapViewChecklist">
+        <text class="cd-link-icon">✓</text>
+        <text class="cd-link-text">查看该阶段验收清单</text>
+        <text class="cd-link-arrow">›</text>
+      </view>
+      <view class="cd-link-row" bindtap="onTapViewTucao">
+        <text class="cd-link-icon">💡</text>
+        <text class="cd-link-text">该阶段相关吐槽</text>
+        <text class="cd-link-arrow">›</text>
+      </view>
+    </view>
+
+    <!-- 统计信息 -->
+    <view class="cd-section cd-stats-section">
+      <view class="cd-stat-item">
+        <text class="cd-stat-num">{{caseData.viewCount || 0}}</text>
+        <text class="cd-stat-label">浏览</text>
+      </view>
+      <view class="cd-stat-item">
+        <text class="cd-stat-num">{{caseData.collectCount || 0}}</text>
+        <text class="cd-stat-label">收藏</text>
+      </view>
+      <view class="cd-stat-item">
+        <text class="cd-stat-num">{{caseData.usefulCount || 0}}</text>
+        <text class="cd-stat-label">有用</text>
+      </view>
+      <view class="cd-stat-item cd-stat-time" wx:if="{{caseData.createTimeText}}">
+        <text class="cd-stat-num">{{caseData.createTimeText}}</text>
+        <text class="cd-stat-label">发布</text>
+      </view>
+    </view>
+
+    <!-- 底部操作栏 -->
+    <view class="cd-action-bar">
+      <view class="cd-action-btn {{collected ? 'active' : ''}} {{acting ? 'disabled' : ''}}" bindtap="onTapCollect">
+        <text class="cd-action-icon">{{collected ? '★' : '☆'}}</text>
+        <text class="cd-action-text">{{collected ? '已收藏' : '收藏'}}</text>
+      </view>
+      <view class="cd-action-btn {{useful ? 'active' : ''}} {{acting ? 'disabled' : ''}}" bindtap="onTapUseful">
+        <text class="cd-action-icon">{{useful ? '👍' : '👍🏻'}}</text>
+        <text class="cd-action-text">{{useful ? '已标记' : '有用'}}</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- 空数据态 -->
+  <view class="cd-empty" wx:if="{{!caseData && !loading}}">
+    <text class="cd-empty-icon">😶</text>
+    <text class="cd-empty-text">案例不存在或已被删除</text>
+  </view>
+</view>

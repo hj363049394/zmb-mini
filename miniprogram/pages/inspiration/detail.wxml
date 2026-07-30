@@ -71,6 +71,11 @@
       <text class="btn-icon">✎</text>
       <text>编辑</text>
     </view>
+    <!-- V2.0 L-01：发到案例（场景化入口） -->
+    <view class="btn-publish-case" bindtap="onTapPublishToCase">
+      <text class="btn-icon">📢</text>
+      <text>发到案例</text>
+    </view>
     <view class="btn-delete" bindtap="onTapDelete">
       <text class="btn-icon">🗑</text>
       <text>删除</text>

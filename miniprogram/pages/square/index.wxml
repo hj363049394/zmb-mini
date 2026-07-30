@@ -1,0 +1,149 @@
+<view class="sq-page">
+  <!-- 顶部 Tab 切换 -->
+  <view class="sq-tabs">
+    <view class="sq-tab {{activeTab === 'case' ? 'active' : ''}}" data-tab="case" bindtap="switchTab">案例</view>
+    <view class="sq-tab {{activeTab === 'tucao' ? 'active' : ''}}" data-tab="tucao" bindtap="switchTab">吐槽</view>
+    <view class="sq-tab {{activeTab === 'mine' ? 'active' : ''}}" data-tab="mine" bindtap="switchTab">我的灵感</view>
+  </view>
+
+  <!-- 案例 Tab 内容 -->
+  <block wx:if="{{activeTab === 'case'}}">
+    <!-- 排序 + 筛选栏 -->
+    <view class="sq-toolbar">
+      <view class="sq-sort-group">
+        <view class="sq-sort-item {{caseSort === 'recommend' ? 'active' : ''}}" data-sort="recommend" bindtap="switchSort">推荐</view>
+        <view class="sq-sort-item {{caseSort === 'latest' ? 'active' : ''}}" data-sort="latest" bindtap="switchSort">最新</view>
+        <view class="sq-sort-item {{caseSort === 'hot' ? 'active' : ''}}" data-sort="hot" bindtap="switchSort">最热</view>
+      </view>
+      <view class="sq-filter-btn {{filterSpace || filterStyle ? 'has-filter' : ''}}" bindtap="toggleFilter">
+        <text class="filter-icon">⚙</text>
+        <text>筛选</text>
+      </view>
+    </view>
+
+    <!-- 外部阶段筛选提示 -->
+    <view class="sq-stage-hint" wx:if="{{externalStageName}}">
+      <text>当前筛选：{{externalStageName}}</text>
+    </view>
+
+    <!-- 案例瀑布流 -->
+    <view class="sq-waterfall" wx:if="{{caseList.length > 0}}">
+      <view class="sq-waterfall-col">
+        <view class="sq-case-card" wx:for="{{caseList}}" wx:key="_id" wx:if="{{index % 2 === 0}}"
+          data-id="{{item._id}}" bindtap="onTapCase">
+          <view class="sq-case-img-wrap">
+            <image class="sq-case-img" src="{{item.photos_thumb[0] || item.photos[0]}}" mode="widthFix"></image>
+            <view class="sq-case-badge {{item.contentType === 'inspiration' ? 'badge-inspiration' : 'badge-official'}}" wx:if="{{item.contentType !== 'real_case'}}">
+              {{item.contentType === 'inspiration' ? '💡灵感参考' : '官方'}}
+            </view>
+          </view>
+          <view class="sq-case-info">
+            <view class="sq-case-tags">
+              <text class="sq-tag-space">{{item.space}}</text>
+              <text class="sq-tag-style">{{item.style}}</text>
+            </view>
+            <view class="sq-case-meta" wx:if="{{item.stageNameSnapshot || item.renovationType}}">
+              {{item.renovationType === 'rough' ? '毛坯房' : item.renovationType === 'second' ? '二手房' : item.renovationType === 'partial' ? '局部' : item.renovationType === 'luxury' ? '精装' : ''}}<text wx:if="{{item.stageNameSnapshot}}"> · {{item.stageNameSnapshot}}</text>
+            </view>
+            <view class="sq-case-data" wx:if="{{item.cost || item.duration || item.spaceArea}}">
+              <text wx:if="{{item.cost}}" class="sq-data-cost">¥{{item.cost}}</text>
+              <text wx:if="{{item.duration}}" class="sq-data-dot"> · </text>
+              <text wx:if="{{item.duration}}">{{item.duration}}天</text>
+              <text wx:if="{{item.spaceArea}}" class="sq-data-dot"> · </text>
+              <text wx:if="{{item.spaceArea}}">{{item.spaceArea}}㎡</text>
+            </view>
+            <view class="sq-case-stats">
+              <text class="sq-stat">👁 {{item.viewCount || 0}}</text>
+              <text class="sq-stat">📌 {{item.collectCount || 0}}</text>
+              <text class="sq-stat">👍 {{item.usefulCount || 0}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="sq-waterfall-col">
+        <view class="sq-case-card" wx:for="{{caseList}}" wx:key="_id" wx:if="{{index % 2 === 1}}"
+          data-id="{{item._id}}" bindtap="onTapCase">
+          <view class="sq-case-img-wrap">
+            <image class="sq-case-img" src="{{item.photos_thumb[0] || item.photos[0]}}" mode="widthFix"></image>
+            <view class="sq-case-badge {{item.contentType === 'inspiration' ? 'badge-inspiration' : 'badge-official'}}" wx:if="{{item.contentType !== 'real_case'}}">
+              {{item.contentType === 'inspiration' ? '💡灵感参考' : '官方'}}
+            </view>
+          </view>
+          <view class="sq-case-info">
+            <view class="sq-case-tags">
+              <text class="sq-tag-space">{{item.space}}</text>
+              <text class="sq-tag-style">{{item.style}}</text>
+            </view>
+            <view class="sq-case-meta" wx:if="{{item.stageNameSnapshot || item.renovationType}}">
+              {{item.renovationType === 'rough' ? '毛坯房' : item.renovationType === 'second' ? '二手房' : item.renovationType === 'partial' ? '局部' : item.renovationType === 'luxury' ? '精装' : ''}}<text wx:if="{{item.stageNameSnapshot}}"> · {{item.stageNameSnapshot}}</text>
+            </view>
+            <view class="sq-case-data" wx:if="{{item.cost || item.duration || item.spaceArea}}">
+              <text wx:if="{{item.cost}}" class="sq-data-cost">¥{{item.cost}}</text>
+              <text wx:if="{{item.duration}}" class="sq-data-dot"> · </text>
+              <text wx:if="{{item.duration}}">{{item.duration}}天</text>
+              <text wx:if="{{item.spaceArea}}" class="sq-data-dot"> · </text>
+              <text wx:if="{{item.spaceArea}}">{{item.spaceArea}}㎡</text>
+            </view>
+            <view class="sq-case-stats">
+              <text class="sq-stat">👁 {{item.viewCount || 0}}</text>
+              <text class="sq-stat">📌 {{item.collectCount || 0}}</text>
+              <text class="sq-stat">👍 {{item.usefulCount || 0}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 加载态 -->
+    <view class="sq-loading" wx:if="{{caseLoading}}">
+      <view class="sq-spinner"></view>
+      <text>加载中...</text>
+    </view>
+
+    <!-- 无更多 -->
+    <view class="sq-no-more" wx:if="{{!caseHasMore && caseList.length > 0 && !caseLoading}}">
+      <text>— 已经到底啦 —</text>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="sq-empty" wx:if="{{caseEmpty && !caseLoading}}">
+      <text class="sq-empty-icon">🏠</text>
+      <text class="sq-empty-title">还没有案例</text>
+      <text class="sq-empty-desc">成为第一个分享装修案例的人</text>
+      <view class="sq-empty-btn" bindtap="onTapPublish">发布我的案例</view>
+    </view>
+  </block>
+
+  <!-- 发布悬浮按钮 -->
+  <view class="sq-fab" bindtap="onTapPublish" catchtouchmove="noop">
+    <text class="sq-fab-icon">＋</text>
+    <text class="sq-fab-text">晒案例</text>
+  </view>
+
+  <!-- 筛选器弹层 -->
+  <view class="sq-filter-mask {{filterVisible ? 'show' : ''}}" bindtap="closeFilter" catchtouchmove="noop"></view>
+  <view class="sq-filter-sheet {{filterVisible ? 'show' : ''}}">
+    <view class="sq-filter-header">
+      <text class="sq-filter-title">筛选</text>
+      <text class="sq-filter-clear" bindtap="clearFilter">清空</text>
+    </view>
+    <view class="sq-filter-section">
+      <view class="sq-filter-label">空间类型</view>
+      <view class="sq-filter-options">
+        <view class="sq-filter-option {{filterSpace === item ? 'active' : ''}} {{item === '' ? 'all' : ''}}"
+          wx:for="{{spaceOptions}}" wx:key="*this" data-space="{{item}}" bindtap="selectSpace">
+          {{item === '' ? '全部' : item}}
+        </view>
+      </view>
+    </view>
+    <view class="sq-filter-section">
+      <view class="sq-filter-label">装修风格</view>
+      <view class="sq-filter-options">
+        <view class="sq-filter-option {{filterStyle === item ? 'active' : ''}} {{item === '' ? 'all' : ''}}"
+          wx:for="{{styleOptions}}" wx:key="*this" data-style="{{item}}" bindtap="selectStyle">
+          {{item === '' ? '全部' : item}}
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

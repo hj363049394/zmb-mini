@@ -301,7 +301,7 @@
   z-index: 50;
 }
 
-.btn-edit, .btn-delete {
+.btn-edit, .btn-delete, .btn-publish-case {
   flex: 1;
   height: 46px;
   border-radius: 12px;
@@ -333,6 +333,18 @@
 
 .btn-delete:active {
   background: #fef2f2;
+  transform: scale(0.98);
+}
+
+/* V2.0 L-01：发到案例按钮 */
+.btn-publish-case {
+  background: #FFF7ED;
+  color: #C2410C;
+  border: 1px solid #FED7AA;
+}
+
+.btn-publish-case:active {
+  background: #FFEDD5;
   transform: scale(0.98);
 }
 

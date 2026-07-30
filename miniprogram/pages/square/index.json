@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "灵感广场",
+  "usingComponents": {},
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
+}

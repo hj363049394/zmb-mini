@@ -139,6 +139,39 @@ Page({
     wx.navigateTo({ url: '/pages/inspiration/add?id=' + id });
   },
 
+  // V2.0 L-01：发到案例（跳转案例发布表单，自动带出图片和阶段信息）
+  onTapPublishToCase: function() {
+    var record = this.data.record;
+    if (!record) return;
+    var app = getApp();
+    var openid = app.globalData.openid;
+    if (!openid || openid === 'local_dev_user') {
+      wx.showToast({ title: '请先登录', icon: 'none' });
+      return;
+    }
+    // 收集场景化参数
+    var params = ['from=inspiration'];
+    if (record.images && record.images.length > 0) {
+      params.push('images=' + encodeURIComponent(JSON.stringify(record.images)));
+    }
+    if (record.sub_stage_id) {
+      params.push('stageId=' + encodeURIComponent(record.sub_stage_id));
+    }
+    if (record.stage_id) {
+      params.push('subStageId=' + encodeURIComponent(record.stage_id));
+    }
+    if (record.stageName) {
+      params.push('subStageName=' + encodeURIComponent(record.stageName));
+    }
+    if (record.stage) {
+      params.push('stageName=' + encodeURIComponent(record.stage));
+    }
+    if (record.note) {
+      params.push('note=' + encodeURIComponent(record.note));
+    }
+    wx.navigateTo({ url: '/pages/square/case-publish?' + params.join('&') });
+  },
+
   // 点击删除：唤起二次确认抽屉
   onTapDelete: function() {
     this.setData({ deleteConfirmVisible: true });

@@ -1,0 +1,401 @@
+/* 案例发布页样式 */
+
+.cp-page {
+  min-height: 100vh;
+  background: #F9F7F4;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+/* 顶部场景提示 */
+.cp-tip-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  background: #FFF7ED;
+  border-bottom: 0.5px solid #FED7AA;
+  color: #C2410C;
+  font-size: 12px;
+}
+
+.cp-tip-icon {
+  font-size: 13px;
+}
+
+/* 区块通用 */
+.cp-section {
+  margin: 10px 12px 0;
+  padding: 14px 16px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.cp-section-readonly {
+  background: #FAFAF8;
+}
+
+/* 标签 */
+.cp-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.cp-label-text {
+  font-size: 14px;
+  font-weight: 700;
+  color: #292524;
+}
+
+.cp-label-required {
+  color: #DC2626;
+  font-size: 14px;
+}
+
+.cp-label-optional {
+  color: #A8A29E;
+  font-size: 11px;
+  background: #F9F7F4;
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+.cp-label-count {
+  margin-left: auto;
+  color: #A8A29E;
+  font-size: 11px;
+}
+
+/* 照片网格 */
+.cp-photo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cp-photo-item {
+  position: relative;
+  width: calc((100% - 16px) / 3);
+  padding-bottom: calc((100% - 16px) / 3);
+  height: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #F2EEE8;
+}
+
+.cp-photo-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cp-photo-del {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.cp-photo-add {
+  width: calc((100% - 16px) / 3);
+  padding-bottom: calc((100% - 16px) / 3);
+  height: 0;
+  border-radius: 8px;
+  border: 1px dashed #D6D3D1;
+  background: #FAFAF8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.cp-photo-add-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -100%);
+  font-size: 22px;
+  color: #C2410C;
+}
+
+.cp-photo-add-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, 30%);
+  font-size: 11px;
+  color: #A8A29E;
+  white-space: nowrap;
+}
+
+.cp-hint {
+  margin-top: 8px;
+  font-size: 11px;
+  color: #A8A29E;
+}
+
+/* 选择器行 */
+.cp-picker-row {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  background: #FAFAF8;
+  border-radius: 8px;
+  border: 0.5px solid #EDE8E2;
+}
+
+.cp-picker-value {
+  flex: 1;
+  font-size: 14px;
+  color: #292524;
+}
+
+.cp-picker-value.placeholder {
+  color: #A8A29E;
+}
+
+.cp-picker-arrow {
+  font-size: 18px;
+  color: #A8A29E;
+}
+
+/* 只读行 */
+.cp-readonly-row {
+  padding: 10px 12px;
+  background: #FAFAF8;
+  border-radius: 8px;
+  border: 0.5px solid #EDE8E2;
+}
+
+.cp-readonly-text {
+  font-size: 13px;
+  color: #44403C;
+}
+
+/* 输入网格 */
+.cp-input-grid {
+  display: flex;
+  gap: 10px;
+}
+
+.cp-input-item {
+  flex: 1;
+}
+
+.cp-input-label {
+  display: block;
+  font-size: 11px;
+  color: #A8A29E;
+  margin-bottom: 4px;
+}
+
+.cp-input {
+  width: 100%;
+  padding: 8px 10px;
+  background: #FAFAF8;
+  border-radius: 8px;
+  border: 0.5px solid #EDE8E2;
+  font-size: 13px;
+  color: #292524;
+  box-sizing: border-box;
+}
+
+/* 文本域 */
+.cp-textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 10px 12px;
+  background: #FAFAF8;
+  border-radius: 8px;
+  border: 0.5px solid #EDE8E2;
+  font-size: 13px;
+  color: #292524;
+  box-sizing: border-box;
+  line-height: 1.5;
+}
+
+/* 开关行 */
+.cp-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cp-switch-info {
+  flex: 1;
+  padding-right: 12px;
+}
+
+.cp-switch-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #292524;
+  margin-bottom: 2px;
+}
+
+.cp-switch-desc {
+  display: block;
+  font-size: 11px;
+  color: #A8A29E;
+}
+
+/* 验收记录标识 */
+.cp-inspection-tag {
+  padding: 8px 12px;
+  background: #ECFDF5;
+  color: #059669;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 0.5px solid #A7F3D0;
+}
+
+/* 底部按钮 */
+.cp-bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 10px;
+  padding: 10px 16px calc(env(safe-area-inset-bottom) + 10px);
+  background: #fff;
+  border-top: 0.5px solid #EDE8E2;
+  z-index: 50;
+}
+
+.cp-btn {
+  flex: 1;
+  height: 44px;
+  border-radius: 22px;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.cp-btn::after {
+  border: none;
+}
+
+.cp-btn-cancel {
+  background: #F9F7F4;
+  color: #78716C;
+}
+
+.cp-btn-submit {
+  background: linear-gradient(135deg, #C2410C 0%, #9A3412 100%);
+  color: #fff;
+  flex: 2;
+  box-shadow: 0 4px 12px rgba(194, 65, 12, 0.25);
+}
+
+.cp-btn-submit.disabled {
+  opacity: 0.5;
+}
+
+/* 选择器弹层 */
+.cp-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 250ms ease, visibility 250ms ease;
+  z-index: 100;
+}
+
+.cp-mask.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.cp-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  padding: 8px 16px calc(env(safe-area-inset-bottom) + 16px);
+  transform: translateY(100%);
+  transition: transform 300ms ease;
+  z-index: 101;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.cp-sheet.show {
+  transform: translateY(0);
+}
+
+.cp-sheet-handle {
+  width: 36px;
+  height: 4px;
+  background: #EDE8E2;
+  border-radius: 2px;
+  margin: 0 auto 12px;
+}
+
+.cp-sheet-title {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: #292524;
+  margin-bottom: 14px;
+}
+
+.cp-sheet-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 10px;
+}
+
+.cp-sheet-option {
+  padding: 8px 16px;
+  background: #F9F7F4;
+  border: 0.5px solid #EDE8E2;
+  border-radius: 18px;
+  font-size: 13px;
+  color: #44403C;
+}
+
+.cp-sheet-option.active {
+  background: #FFF7ED;
+  border-color: #C2410C;
+  color: #C2410C;
+  font-weight: 700;
+}
+
+.cp-sheet-cancel {
+  margin-top: 12px;
+  text-align: center;
+  padding: 12px;
+  background: #F9F7F4;
+  border-radius: 10px;
+  color: #78716C;
+  font-size: 14px;
+}

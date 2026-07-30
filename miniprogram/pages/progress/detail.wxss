@@ -641,6 +641,20 @@ page {
   border-color: #BAE6FD;
 }
 
+/* V2.0 L-03：晒晒这一阶段入口卡片 */
+.entry-card-publish {
+  background: linear-gradient(135deg, #FFF7ED, #FFFBF5);
+  border-color: #FED7AA;
+}
+
+.entry-card-publish .entry-icon-wrap {
+  background: #FED7AA;
+}
+
+.entry-card-publish .entry-title {
+  color: #C2410C;
+}
+
 .entry-icon-wrap {
   width: 40px;
   height: 40px;

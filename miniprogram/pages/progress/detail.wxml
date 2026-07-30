@@ -366,6 +366,15 @@ module.exports = {
         </view>
         <text class="entry-arrow">→</text>
       </view>
+      <!-- V2.0 L-03：晒晒这一阶段（场景化案例发布入口） -->
+      <view class="entry-card entry-card-publish" bindtap="goToPublishCase" wx:if="{{status === 'in_progress' || status === 'completed'}}">
+        <view class="entry-icon-wrap">📢</view>
+        <view class="entry-info">
+          <text class="entry-title">晒晒这一阶段</text>
+          <text class="entry-desc">分享案例到灵感广场</text>
+        </view>
+        <text class="entry-arrow">→</text>
+      </view>
     </view>
 
     <!-- 底部按钮 -->

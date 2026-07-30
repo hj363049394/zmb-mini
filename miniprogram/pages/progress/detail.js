@@ -746,6 +746,29 @@ Page({
     wx.navigateTo({ url: '/pages/inspiration/index?subId=' + this.data.subId });
   },
 
+  // V2.0 L-03：晒晒这一阶段（跳转案例发布表单，自动带出阶段信息）
+  goToPublishCase: function() {
+    var app = getApp();
+    var openid = app.globalData.openid;
+    if (!openid || openid === 'local_dev_user') {
+      wx.showToast({ title: '请先登录', icon: 'none' });
+      return;
+    }
+    var stageName = this.data.stageName || '';
+    var subStage = this.data.subStage || {};
+    var subName = this.data.isCustom ? '' : (subStage.name || '');
+    var renovationType = wx.getStorageSync('decoration_type') || 'rough';
+    var params = [
+      'from=progress',
+      'stageId=' + encodeURIComponent(this.data.stageId || ''),
+      'stageName=' + encodeURIComponent(stageName),
+      'subStageId=' + encodeURIComponent(this.data.subId || ''),
+      'subStageName=' + encodeURIComponent(subName),
+      'renovationType=' + encodeURIComponent(renovationType)
+    ];
+    wx.navigateTo({ url: '/pages/square/case-publish?' + params.join('&') });
+  },
+
   goToWorker: function() {
     wx.navigateTo({ url: '/pages/worker/index' });
   },
