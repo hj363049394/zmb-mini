@@ -32,10 +32,12 @@ Page({
   data: {
     // 表单字段
     space: '',
+    spaceList: [],       // 空间类型多选
     style: '',
     renovationType: '',
     photos: [],          // cloud:// fileIDs
     localPhotos: [],     // 本地临时路径（用于预览）
+    coverIndex: 0,       // 封面图索引（默认第一张）
     cost: '',
     duration: '',
     spaceArea: '',
@@ -128,10 +130,12 @@ Page({
         }
         self.setData({
           space: d.space || '',
+          spaceList: d.spaceList || (d.space ? [d.space] : []),
           style: d.style || '',
           renovationType: d.renovationType || '',
           photos: d.photos || [],
           localPhotos: d.photos || [],
+          coverIndex: d.coverIndex || 0,
           cost: d.cost ? String(d.cost) : '',
           duration: d.duration ? String(d.duration) : '',
           spaceArea: d.spaceArea ? String(d.spaceArea) : '',
@@ -221,7 +225,11 @@ Page({
     if (options.stageName) patch.stageName = decodeURIComponent(options.stageName);
     if (options.subStageId) patch.subStageId = decodeURIComponent(options.subStageId);
     if (options.subStageName) patch.subStageName = decodeURIComponent(options.subStageName);
-    if (options.space) patch.space = decodeURIComponent(options.space);
+    if (options.space) {
+      var sp = decodeURIComponent(options.space);
+      patch.space = sp;
+      patch.spaceList = [sp];
+    }
     if (options.style) patch.style = decodeURIComponent(options.style);
     if (options.renovationType) patch.renovationType = decodeURIComponent(options.renovationType);
     if (options.note) patch.userNote = decodeURIComponent(options.note);
@@ -271,7 +279,22 @@ Page({
     var photos = this.data.photos.slice();
     localPhotos.splice(idx, 1);
     photos.splice(idx, 1);
-    this.setData({ localPhotos: localPhotos, photos: photos });
+    // 同步 coverIndex：删的是封面 → 回退到第一张；删的在封面之前 → 封面索引前移
+    var coverIndex = this.data.coverIndex;
+    if (idx === coverIndex) {
+      coverIndex = 0;
+    } else if (idx < coverIndex) {
+      coverIndex = coverIndex - 1;
+    }
+    if (coverIndex >= localPhotos.length) coverIndex = 0;
+    this.setData({ localPhotos: localPhotos, photos: photos, coverIndex: coverIndex });
+  },
+
+  // 设为封面
+  onSetCover: function (e) {
+    var idx = e.currentTarget.dataset.index;
+    this.setData({ coverIndex: idx });
+    wx.showToast({ title: '已设为封面', icon: 'none', duration: 800 });
   },
 
   // ========== 表单输入 ==========
@@ -311,7 +334,26 @@ Page({
   noop: function () {},
 
   onSelectSpace: function (e) {
-    this.setData({ space: e.currentTarget.dataset.value, showSpacePicker: false });
+    // 多选切换
+    var val = e.currentTarget.dataset.value;
+    var list = this.data.spaceList.slice();
+    var idx = list.indexOf(val);
+    if (idx >= 0) {
+      list.splice(idx, 1);
+    } else {
+      list.push(val);
+    }
+    this.setData({ spaceList: list });
+  },
+  onConfirmSpace: function () {
+    if (this.data.spaceList.length === 0) {
+      wx.showToast({ title: '请至少选择一个空间', icon: 'none' });
+      return;
+    }
+    this.setData({
+      space: this.data.spaceList.join('、'),
+      showSpacePicker: false
+    });
   },
   onSelectStyle: function (e) {
     this.setData({ style: e.currentTarget.dataset.value, showStylePicker: false });
@@ -366,7 +408,7 @@ Page({
       wx.showToast({ title: '最多上传 ' + MAX_PHOTOS + ' 张', icon: 'none' });
       return;
     }
-    if (!this.data.space) {
+    if (this.data.spaceList.length === 0) {
       wx.showToast({ title: '请选择空间类型', icon: 'none' });
       return;
     }
@@ -389,7 +431,9 @@ Page({
         openid: app.globalData.openid,
         photos: cloudIds,
         photos_thumb: cloudIds, // 一期不强制生成缩略图，复用原图
-        space: self.data.space,
+        space: self.data.spaceList.join('、'),
+        spaceList: self.data.spaceList,
+        coverIndex: Math.min(self.data.coverIndex, cloudIds.length - 1),
         style: self.data.style,
         renovationType: self.data.renovationType,
         contentType: self.data.contentType,

@@ -31,6 +31,7 @@
     <view class="cp-photo-grid">
       <view class="cp-photo-item" wx:for="{{localPhotos}}" wx:key="*this">
         <image class="cp-photo-img" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreviewPhoto"></image>
+        <view class="cp-photo-cover {{coverIndex === index ? 'active' : ''}}" data-index="{{index}}" catchtap="onSetCover">{{coverIndex === index ? '封面' : '设封面'}}</view>
         <view class="cp-photo-del" data-index="{{index}}" catchtap="onDeletePhoto">×</view>
       </view>
       <view class="cp-photo-add" wx:if="{{localPhotos.length < maxPhotos}}" bindtap="onChoosePhoto">
@@ -152,14 +153,15 @@
     </button>
   </view>
 
-  <!-- 空间类型选择器 -->
+  <!-- 空间类型选择器（多选） -->
   <view class="cp-mask {{showSpacePicker ? 'show' : ''}}" bindtap="closePicker" catchtouchmove="noop"></view>
   <view class="cp-sheet {{showSpacePicker ? 'show' : ''}}">
     <view class="cp-sheet-handle"></view>
-    <view class="cp-sheet-title">选择空间类型</view>
+    <view class="cp-sheet-title">选择空间类型（可多选）</view>
     <view class="cp-sheet-options">
-      <view class="cp-sheet-option {{space === item ? 'active' : ''}}" wx:for="{{spaceOptions}}" wx:key="*this" data-value="{{item}}" bindtap="onSelectSpace">{{item}}</view>
+      <view class="cp-sheet-option {{spaceList.indexOf(item) >= 0 ? 'active' : ''}}" wx:for="{{spaceOptions}}" wx:key="*this" data-value="{{item}}" bindtap="onSelectSpace">{{item}}</view>
     </view>
+    <view class="cp-sheet-confirm" bindtap="onConfirmSpace">确定{{spaceList.length > 0 ? '（已选' + spaceList.length + '个）' : ''}}</view>
     <view class="cp-sheet-cancel" bindtap="closePicker">取消</view>
   </view>
 

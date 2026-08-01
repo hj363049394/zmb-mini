@@ -66,6 +66,7 @@ Page({
         var isOwner = currentOpenid && data._openid === currentOpenid;
         self.setData({
           caseData: data,
+          currentImageIndex: data.coverIndex || 0,
           collected: !!data._collected,
           useful: !!data._useful,
           canEdit: !!isOwner,

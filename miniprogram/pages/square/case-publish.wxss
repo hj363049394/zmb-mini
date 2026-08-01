@@ -134,6 +134,22 @@
   line-height: 1;
 }
 
+/* 封面选择按钮 */
+.cp-photo-cover {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 10px;
+  line-height: 1.4;
+}
+.cp-photo-cover.active {
+  background: #B89B72;
+}
+
 .cp-photo-add {
   width: calc((100% - 16px) / 3);
   padding-bottom: calc((100% - 16px) / 3);
@@ -423,8 +439,18 @@
   font-weight: 700;
 }
 
-.cp-sheet-cancel {
+.cp-sheet-confirm {
   margin-top: 12px;
+  text-align: center;
+  padding: 12px;
+  background: #B89B72;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 14px;
+}
+
+.cp-sheet-cancel {
+  margin-top: 8px;
   text-align: center;
   padding: 12px;
   background: #F9F7F4;

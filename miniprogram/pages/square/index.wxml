@@ -32,7 +32,7 @@
         <view class="sq-case-card" wx:for="{{caseList}}" wx:key="_id" wx:if="{{index % 2 === 0}}"
           data-id="{{item._id}}" bindtap="onTapCase">
           <view class="sq-case-img-wrap">
-            <image class="sq-case-img" src="{{item.photos_thumb[0] || item.photos[0]}}" mode="widthFix"></image>
+            <image class="sq-case-img" src="{{item.photos_thumb[item.coverIndex] || item.photos[item.coverIndex] || item.photos_thumb[0] || item.photos[0]}}" mode="widthFix"></image>
             <view class="sq-case-badge {{item.contentType === 'inspiration' ? 'badge-inspiration' : 'badge-official'}}" wx:if="{{item.contentType !== 'real_case'}}">
               {{item.contentType === 'inspiration' ? '💡灵感参考' : '官方'}}
             </view>
@@ -64,7 +64,7 @@
         <view class="sq-case-card" wx:for="{{caseList}}" wx:key="_id" wx:if="{{index % 2 === 1}}"
           data-id="{{item._id}}" bindtap="onTapCase">
           <view class="sq-case-img-wrap">
-            <image class="sq-case-img" src="{{item.photos_thumb[0] || item.photos[0]}}" mode="widthFix"></image>
+            <image class="sq-case-img" src="{{item.photos_thumb[item.coverIndex] || item.photos[item.coverIndex] || item.photos_thumb[0] || item.photos[0]}}" mode="widthFix"></image>
             <view class="sq-case-badge {{item.contentType === 'inspiration' ? 'badge-inspiration' : 'badge-official'}}" wx:if="{{item.contentType !== 'real_case'}}">
               {{item.contentType === 'inspiration' ? '💡灵感参考' : '官方'}}
             </view>

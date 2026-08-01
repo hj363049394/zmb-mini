@@ -149,7 +149,8 @@ function computeHotScore(item) {
 // 案例列表返回字段（包含排序依赖字段 recommendWeight / hotScore，用于索引缺失时的内存排序回退）
 var CASE_LIST_PROJECTION = {
   _id: true, _openid: true, source: true, contentType: true,
-  space: true, style: true, photos: true, photos_thumb: true,
+  space: true, spaceList: true, coverIndex: true,
+  style: true, photos: true, photos_thumb: true,
   cost: true, duration: true, spaceArea: true, userNote: true,
   stageId: true, stageNameSnapshot: true, subStageId: true, subStageNameSnapshot: true,
   renovationType: true, city: true, areaRange: true,
@@ -303,6 +304,8 @@ async function publishCase(event) {
     source: source,
     contentType: contentType,
     space: event.space,
+    spaceList: Array.isArray(event.spaceList) ? event.spaceList : (event.space ? [event.space] : []),
+    coverIndex: typeof event.coverIndex === 'number' ? event.coverIndex : 0,
     style: event.style,
     photos: event.photos,
     photos_thumb: event.photos_thumb || event.photos,
@@ -739,6 +742,8 @@ async function publishOfficialCase(event) {
     source: 'official',
     contentType: 'official_case',
     space: event.space,
+    spaceList: Array.isArray(event.spaceList) ? event.spaceList : (event.space ? [event.space] : []),
+    coverIndex: typeof event.coverIndex === 'number' ? event.coverIndex : 0,
     style: event.style,
     photos: event.photos,
     photos_thumb: event.photos_thumb || event.photos,
@@ -821,7 +826,7 @@ async function updateCase(event) {
 
   // 构造更新数据（仅更新传入的字段）
   var updateData = { updateTime: Date.now() };
-  var fields = ['space', 'style', 'renovationType', 'cost', 'duration', 'spaceArea',
+  var fields = ['space', 'spaceList', 'coverIndex', 'style', 'renovationType', 'cost', 'duration', 'spaceArea',
                 'userNote', 'stageId', 'stageNameSnapshot', 'subStageId',
                 'subStageNameSnapshot', 'hasInspectionRecord', 'isAnonymous', 'contentType'];
   for (var i = 0; i < fields.length; i++) {
