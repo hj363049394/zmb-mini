@@ -808,7 +808,7 @@ Page({
         sub_stage_id: this.data.isCustom ? '' : (subStage.id || ''),
         subStage: subName
       };
-      wx.switchTab({ url: '/pages/tucao/index' });
+      wx.navigateTo({ url: '/pages/tucao/index' });
     } else {
       app.showFeatureComingSoon(
         '吐槽功能升级中',

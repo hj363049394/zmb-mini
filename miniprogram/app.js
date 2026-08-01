@@ -1054,7 +1054,7 @@ App({
     // 吐槽功能开关：审核通过后改为 true 即可恢复所有吐槽入口与发表功能
     // 关闭时(false)：3 处入口弹友好提示不跳转；发帖 FAB、发表吐槽/提交吐槽按钮均隐藏；submit 提交被防御拦截
     // 恢复时还需同步修改：app.json 的 tabBar.list、custom-tab-bar/index.js 的 list、mine/index.js 的 selected 索引
-    tucaoEnabled: false,
+    tucaoEnabled: true,
     // V1.14：家庭共享字段（懒加载，login 时从云端拉取）
     family_id: "",
     family_role: "",

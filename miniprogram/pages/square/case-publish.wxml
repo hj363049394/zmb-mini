@@ -10,6 +10,17 @@
     </text>
   </view>
 
+  <!-- 官方案例模式提示（仅管理员可见） -->
+  <view class="cp-official-bar" wx:if="{{isOfficialMode}}">
+    <text class="cp-official-icon">⭐</text>
+    <text class="cp-official-text">官方案例发布模式</text>
+  </view>
+
+  <!-- 标题（管理员连续点击 5 次切换官方案例模式） -->
+  <view class="cp-title-bar" bindtap="onTapTitle">
+    <text class="cp-title-text">发布案例</text>
+  </view>
+
   <!-- 照片区 -->
   <view class="cp-section">
     <view class="cp-label">

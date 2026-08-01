@@ -110,10 +110,7 @@ Page({
   },
 
   onShow: function() {
-    // 同步自定义 TabBar 选中态
-    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 4 });
-    }
+    // tucao 不再是 TabBar 页（改为 navigateTo 进入），无需同步选中态
     // 检查是否有跨页传递的筛选条件（来自子阶段详情页，优先按 stage_id 匹配，缺失走 stage 名）
     var app = getApp();
     var filter = app.globalData.tucaoFilter;

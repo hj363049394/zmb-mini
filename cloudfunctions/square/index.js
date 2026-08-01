@@ -37,6 +37,18 @@ var SORT_RECOMMEND = 'recommend';
 var DAILY_PUBLISH_LIMIT = 3;
 var NEW_USER_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
+// 管理员 openid 白名单（可发布官方案例）
+// 新增管理员：将 openid 添加到此数组即可
+var ADMIN_OPENIDS = [
+  'o8d4J5VQzMbLZxKqF3wY1N2pA4bE',  // TODO: 替换为实际管理员 openid
+  'o8d4J5VQzMbLZxKqF3wY1N2pA4bF'   // TODO: 替换为实际管理员 openid
+];
+
+// 判断是否管理员
+function isAdmin(openid) {
+  return ADMIN_OPENIDS.indexOf(openid) > -1;
+}
+
 // 判断错误是否为集合不存在（502005 / -502005 / NOT_EXIST / collection not exist）
 function isCollectionNotExistError(e) {
   if (!e) return false;
@@ -191,6 +203,10 @@ exports.main = async (event, context) => {
       return await markCaseUseful(event);
     case 'listMyPublished':
       return await listMyPublished(event);
+    case 'publishOfficialCase':
+      return await publishOfficialCase(event);
+    case 'checkAdmin':
+      return await checkAdmin(event);
     default:
       return { code: 400, message: '未知 action: ' + event.action };
   }
@@ -688,5 +704,73 @@ async function listMyPublished(event) {
   } catch (e) {
     console.error('[square.listMyPublished] 失败:', e);
     return { code: 500, message: '加载失败: ' + e.message };
+  }
+}
+
+// ========== 管理员校验 ==========
+async function checkAdmin(event) {
+  var openid = resolveOpenid(event);
+  if (!openid) return { code: 200, data: { isAdmin: false } };
+  return { code: 200, data: { isAdmin: isAdmin(openid) } };
+}
+
+// ========== 官方案例发布（仅管理员）==========
+async function publishOfficialCase(event) {
+  var openid = resolveOpenid(event);
+  if (!openid) return { code: 401, message: '未登录' };
+  if (!isAdmin(openid)) return { code: 403, message: '无权限，仅管理员可发布官方案例' };
+
+  // 参数校验（与 publishCase 一致）
+  if (!event.photos || !Array.isArray(event.photos) || event.photos.length < 1 || event.photos.length > 9) {
+    return { code: 400, message: '请上传 1-9 张照片' };
+  }
+  if (!event.space) return { code: 400, message: '请选择空间类型' };
+  if (!event.style) return { code: 400, message: '请选择装修风格' };
+  if (event.userNote && event.userNote.length > 500) {
+    return { code: 400, message: '文字说明不超过 500 字' };
+  }
+
+  await ensureCollection(COLLECTION_CASES);
+
+  var now = Date.now();
+  var caseData = {
+    _openid: openid,
+    source: 'official',
+    contentType: 'official_case',
+    space: event.space,
+    style: event.style,
+    photos: event.photos,
+    photos_thumb: event.photos_thumb || event.photos,
+    cost: event.cost || null,
+    duration: event.duration || null,
+    spaceArea: event.spaceArea || null,
+    userNote: event.userNote || '',
+    stageId: event.stageId || '',
+    stageNameSnapshot: event.stageNameSnapshot || '',
+    subStageId: event.subStageId || '',
+    subStageNameSnapshot: event.subStageNameSnapshot || '',
+    renovationType: event.renovationType || '',
+    city: event.city || '',
+    areaRange: event.areaRange || '',
+    viewCount: 0,
+    usefulCount: 0,
+    collectCount: 0,
+    status: 'published',
+    auditStatus: 'approved',
+    isAnonymous: false,
+    isOfficial: true,
+    hasInspectionRecord: !!event.hasInspectionRecord,
+    recommendWeight: event.recommendWeight || 100,
+    hotScore: 0,
+    createTime: now,
+    updateTime: now
+  };
+
+  try {
+    var res = await db.collection(COLLECTION_CASES).add({ data: caseData });
+    return { code: 200, data: { _id: res._id } };
+  } catch (e) {
+    console.error('[square.publishOfficialCase] 写入失败:', e);
+    return { code: 500, message: '发布失败: ' + e.message };
   }
 }

@@ -391,7 +391,7 @@ Page({
   onMyTucao: function () {
     var app = getApp();
     if (app.globalData.tucaoEnabled) {
-      wx.switchTab({ url: "/pages/tucao/index" });
+      wx.navigateTo({ url: "/pages/tucao/index" });
     } else {
       app.showFeatureComingSoon(
         '吐槽功能升级中',

@@ -61,7 +61,11 @@ Page({
     // 弹窗
     showSpacePicker: false,
     showStylePicker: false,
-    showRenoPicker: false
+    showRenoPicker: false,
+    // 管理员模式
+    isAdmin: false,
+    isOfficialMode: false,
+    titleTapCount: 0
   },
 
   onLoad: function (options) {
@@ -80,6 +84,42 @@ Page({
     if (!this.data.renovationType) {
       var t = wx.getStorageSync('decoration_type') || 'rough';
       this.setData({ renovationType: t });
+    }
+
+    // 检查管理员身份
+    this._checkAdmin();
+  },
+
+  // 检查是否管理员
+  _checkAdmin: function () {
+    var self = this;
+    var openid = app.globalData.openid;
+    if (!openid || openid === 'local_dev_user') return;
+    app.callCloudFunction('square', { action: 'checkAdmin', openid: openid }).then(function (res) {
+      if (res && res.code === 200 && res.data && res.data.isAdmin) {
+        self.setData({ isAdmin: true });
+      }
+    }).catch(function (err) {
+      console.warn('[case-publish] 管理员检查失败:', err);
+    });
+  },
+
+  // 连续点击标题 5 次激活官方案例模式（仅管理员生效）
+  onTapTitle: function () {
+    if (!this.data.isAdmin) return;
+    var count = this.data.titleTapCount + 1;
+    if (count >= 5) {
+      var newMode = !this.data.isOfficialMode;
+      this.setData({ isOfficialMode: newMode, titleTapCount: 0 });
+      wx.showToast({
+        title: newMode ? '已切换至官方案例模式' : '已切换至普通模式',
+        icon: 'none'
+      });
+    } else {
+      this.setData({ titleTapCount: count });
+      if (count >= 3) {
+        wx.showToast({ title: '再点 ' + (5 - count) + ' 次切换官方案例', icon: 'none', duration: 800 });
+      }
     }
   },
 
@@ -269,8 +309,9 @@ Page({
     wx.showLoading({ title: '发布中...', mask: true });
 
     this._uploadPhotos().then(function (cloudIds) {
+      var isOfficial = self.data.isOfficialMode;
       var payload = {
-        action: 'publishCase',
+        action: isOfficial ? 'publishOfficialCase' : 'publishCase',
         openid: app.globalData.openid,
         photos: cloudIds,
         photos_thumb: cloudIds, // 一期不强制生成缩略图，复用原图
@@ -278,7 +319,7 @@ Page({
         style: self.data.style,
         renovationType: self.data.renovationType,
         contentType: self.data.contentType,
-        isAnonymous: self.data.isAnonymous,
+        isAnonymous: isOfficial ? false : self.data.isAnonymous,
         hasInspectionRecord: self.data.hasInspectionRecord,
         userNote: self.data.userNote || ''
       };
