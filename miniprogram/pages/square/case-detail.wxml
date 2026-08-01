@@ -60,7 +60,7 @@
     <!-- 业主说 -->
     <view class="cd-section cd-note-section" wx:if="{{caseData.userNote}}">
       <view class="cd-section-title">业主说</view>
-      <view class="cd-note-content"><text user-select="{{true}}" decode="{{false}}">{{caseData.userNote}}</text></view>
+      <view class="cd-note-content"><text user-select="{{true}}">{{caseData.userNote}}</text></view>
     </view>
 
     <!-- 关联跳转 -->

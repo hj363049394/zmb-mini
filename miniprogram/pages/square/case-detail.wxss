@@ -203,6 +203,12 @@
   word-break: break-all;
 }
 
+/* text 元素需要 pre-line 才能把 \n 渲染为换行（小红书等拷贝的换行文本生效） */
+.cd-note-content text {
+  display: block;
+  white-space: pre-line;
+}
+
 /* 关联跳转 */
 .cd-link-row {
   display: flex;
