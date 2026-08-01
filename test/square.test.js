@@ -111,7 +111,12 @@ function createQuery(collName, where) {
 
   var query = {
     where: function (w) { _wh = Object.assign({}, _wh, w); return this; },
-    orderBy: function (field, dir) { _orderBy.push({ field: field, dir: dir }); return this; },
+    orderBy: function (field, dir) {
+      if (_forceOrderByError) {
+        throw new Error('no index for orderBy');
+      }
+      _orderBy.push({ field: field, dir: dir }); return this;
+    },
     skip: function (n) { _skip = n; return this; },
     limit: function (n) { _limit = n; return this; },
     field: function (proj) { _field = proj; return this; },
@@ -199,6 +204,8 @@ function createCollection(collName) {
 
 // 当前用户上下文
 var _currentOpenid = '';
+// 测试排序索引缺失回退：开启后所有 orderBy 同步抛错
+var _forceOrderByError = false;
 
 var wxServerSdkMock = {
   init: function () {},
@@ -549,6 +556,25 @@ async function run() {
     var res = await square.main({ action: 'getDiscoverFeed' });
     assertEqual(res.code, 200);
     assertEqual(res.data.list.length, 1);
+  });
+
+  await test('排序索引缺失时回退内存排序', async function () {
+    resetDB();
+    _forceOrderByError = true;
+    _db.square_cases = [
+      { _id: '1', status: 'published', auditStatus: 'approved', createTime: 100, isAnonymous: false, isOfficial: false, recommendWeight: 1 },
+      { _id: '2', status: 'published', auditStatus: 'approved', createTime: 300, isAnonymous: false, isOfficial: true, recommendWeight: 1 },
+      { _id: '3', status: 'published', auditStatus: 'approved', createTime: 200, isAnonymous: false, isOfficial: true, recommendWeight: 2 }
+    ];
+    try {
+      var res = await square.main({ action: 'getDiscoverFeed', sort: 'recommend', pageSize: 10 });
+      assertEqual(res.code, 200);
+      assertEqual(res.data.list[0]._id, '3');
+      assertEqual(res.data.list[1]._id, '2');
+      assertEqual(res.data.list[2]._id, '1');
+    } finally {
+      _forceOrderByError = false;
+    }
   });
 
   // ---------- [4] getDiscoverFeed 筛选与匿名脱敏 ----------

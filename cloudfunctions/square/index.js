@@ -115,6 +115,45 @@ function computeHotScore(item) {
   return view + collect * 2 + useful * 3;
 }
 
+// 案例列表返回字段（包含排序依赖字段 recommendWeight / hotScore，用于索引缺失时的内存排序回退）
+var CASE_LIST_PROJECTION = {
+  _id: true, _openid: true, source: true, contentType: true,
+  space: true, style: true, photos: true, photos_thumb: true,
+  cost: true, duration: true, spaceArea: true, userNote: true,
+  stageId: true, stageNameSnapshot: true, subStageId: true, subStageNameSnapshot: true,
+  renovationType: true, city: true, areaRange: true,
+  viewCount: true, usefulCount: true, collectCount: true,
+  isAnonymous: true, isOfficial: true, hasInspectionRecord: true,
+  recommendWeight: true, hotScore: true,
+  createTime: true
+};
+
+// 判断数据库错误是否为排序/索引相关
+function isSortIndexError(e) {
+  if (!e) return false;
+  var code = e.errCode || (e.errMsg && e.errMsg.indexOf('502001') > -1 ? 502001 : 0);
+  if (code === 502001 || code === -502001) return true;
+  var msg = (e.message || '') + (e.errMsg || '');
+  return /index|orderBy|索引/i.test(msg);
+}
+
+// 内存多字段排序（与链式 orderBy 语义一致）
+function sortInMemory(list, orderMap) {
+  var keys = Object.keys(orderMap);
+  list.sort(function (a, b) {
+    for (var i = 0; i < keys.length; i++) {
+      var f = keys[i];
+      var dir = orderMap[f] === -1 ? -1 : 1;
+      var av = a[f] === undefined ? 0 : a[f];
+      var bv = b[f] === undefined ? 0 : b[f];
+      if (av < bv) return -1 * dir;
+      if (av > bv) return 1 * dir;
+    }
+    return 0;
+  });
+  return list;
+}
+
 exports.main = async (event, context) => {
   switch (event.action) {
     case 'publishCase':
@@ -298,26 +337,47 @@ async function getDiscoverFeed(event) {
     }
 
     // 多字段排序：微信云数据库支持链式 orderBy 实现多字段排序
-    var query = db.collection(COLLECTION_CASES).where(where);
-    var orderKeys = Object.keys(orderField);
-    for (var i = 0; i < orderKeys.length; i++) {
-      query = query.orderBy(orderKeys[i], orderField[orderKeys[i]] === -1 ? 'desc' : 'asc');
+    var listRes;
+    try {
+      var query = db.collection(COLLECTION_CASES).where(where);
+      var orderKeys = Object.keys(orderField);
+      for (var i = 0; i < orderKeys.length; i++) {
+        query = query.orderBy(orderKeys[i], orderField[orderKeys[i]] === -1 ? 'desc' : 'asc');
+      }
+      listRes = await query
+        .skip(skip)
+        .limit(pageSize)
+        .field(CASE_LIST_PROJECTION)
+        .get();
+    } catch (sortErr) {
+      // 索引缺失时回退到内存排序，避免首次上线/新集合无复合索引导致页面白屏
+      if (!isSortIndexError(sortErr)) {
+        throw sortErr;
+      }
+      console.warn('[square.getDiscoverFeed] 链式排序失败，回退内存排序:', sortErr);
+      var need = skip + pageSize;
+      var batchSize = Math.min(need, 100);
+      var fallbackData = [];
+      try {
+        var fbRes = await db.collection(COLLECTION_CASES)
+          .where(where)
+          .orderBy('createTime', 'desc')
+          .limit(batchSize)
+          .field(CASE_LIST_PROJECTION)
+          .get();
+        fallbackData = fbRes.data || [];
+      } catch (fbErr) {
+        console.warn('[square.getDiscoverFeed] 单字段排序失败，直接拉取:', fbErr);
+        var rawRes = await db.collection(COLLECTION_CASES)
+          .where(where)
+          .limit(batchSize)
+          .field(CASE_LIST_PROJECTION)
+          .get();
+        fallbackData = rawRes.data || [];
+      }
+      fallbackData = sortInMemory(fallbackData, orderField);
+      listRes = { data: fallbackData.slice(skip, skip + pageSize) };
     }
-
-    var listRes = await query
-      .skip(skip)
-      .limit(pageSize)
-      .field({
-        _id: true, _openid: true, source: true, contentType: true,
-        space: true, style: true, photos: true, photos_thumb: true,
-        cost: true, duration: true, spaceArea: true, userNote: true,
-        stageId: true, stageNameSnapshot: true, subStageId: true, subStageNameSnapshot: true,
-        renovationType: true, city: true, areaRange: true,
-        viewCount: true, usefulCount: true, collectCount: true,
-        isAnonymous: true, isOfficial: true, hasInspectionRecord: true,
-        createTime: true
-      })
-      .get();
 
     // 脱敏：匿名时不返回 _openid
     var list = listRes.data.map(function (item) {
