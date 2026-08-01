@@ -94,10 +94,17 @@ Page({
   _checkAdmin: function () {
     var self = this;
     var openid = app.globalData.openid;
-    if (!openid || openid === 'local_dev_user') return;
+    if (!openid || openid === 'local_dev_user') {
+      console.warn('[case-publish] 跳过管理员检查：openid 为空或本地开发用户');
+      return;
+    }
     app.callCloudFunction('square', { action: 'checkAdmin', openid: openid }).then(function (res) {
+      console.log('[case-publish] checkAdmin 返回:', JSON.stringify(res));
       if (res && res.code === 200 && res.data && res.data.isAdmin) {
         self.setData({ isAdmin: true });
+        console.log('[case-publish] 管理员模式已激活，可点击标题 5 次切换官方案例模式');
+      } else {
+        console.warn('[case-publish] 非管理员，当前 openid:', res && res.data && res.data.openid);
       }
     }).catch(function (err) {
       console.warn('[case-publish] 管理员检查失败:', err);

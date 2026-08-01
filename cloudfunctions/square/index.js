@@ -709,8 +709,8 @@ async function listMyPublished(event) {
 // ========== 管理员校验 ==========
 async function checkAdmin(event) {
   var openid = resolveOpenid(event);
-  if (!openid) return { code: 200, data: { isAdmin: false } };
-  return { code: 200, data: { isAdmin: isAdmin(openid) } };
+  if (!openid) return { code: 200, data: { isAdmin: false, openid: '' } };
+  return { code: 200, data: { isAdmin: isAdmin(openid), openid: openid } };
 }
 
 // ========== 官方案例发布（仅管理员）==========
