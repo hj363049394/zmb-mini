@@ -40,8 +40,7 @@ var NEW_USER_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 // 管理员 openid 白名单（可发布官方案例）
 // 新增管理员：将 openid 添加到此数组即可
 var ADMIN_OPENIDS = [
-  'o8d4J5VQzMbLZxKqF3wY1N2pA4bE',  // TODO: 替换为实际管理员 openid
-  'o8d4J5VQzMbLZxKqF3wY1N2pA4bF'   // TODO: 替换为实际管理员 openid
+  'oyd9W3WM_s1vmGwvgULd1qIWkw88'
 ];
 
 // 判断是否管理员
