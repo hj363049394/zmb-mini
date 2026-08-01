@@ -43,15 +43,20 @@ Page({
   },
 
   onLoad: function (options) {
+    options = options || {};
     // 支持外部带入阶段筛选（来自进度页"本阶段大家都在看"）
-    if (options && options.stageId) {
+    if (options.stageId) {
       this._externalStageId = options.stageId;
     }
-    if (options && options.stageName) {
-      this.setData({ externalStageName: decodeURIComponent(options.stageName) });
+    if (options.stageName) {
+      try {
+        this.setData({ externalStageName: decodeURIComponent(options.stageName) });
+      } catch (e) {
+        console.warn('[square/index] stageName decode error:', e);
+      }
     }
     // 支持外部指定初始 Tab
-    if (options && options.tab === 'tucao') {
+    if (options.tab === 'tucao') {
       this.setData({ activeTab: 'tucao' });
     }
     this.loadCaseList(true);

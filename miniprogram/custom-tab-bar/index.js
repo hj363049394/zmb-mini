@@ -50,6 +50,21 @@ Component({
       self.setData({ selected: data.index });
       wx.switchTab({
         url: url,
+        success: function () {},
+        fail: function (err) {
+          console.error('[custom-tab-bar] switchTab fail:', url, err);
+          // 跳转失败时恢复选中态到当前页面索引
+          var pages = getCurrentPages();
+          var currentPath = pages.length > 0 ? ('/' + pages[pages.length - 1].route) : '';
+          var activeIndex = 0;
+          for (var i = 0; i < self.data.list.length; i++) {
+            if (self.data.list[i].pagePath === currentPath) {
+              activeIndex = i;
+              break;
+            }
+          }
+          self.setData({ selected: activeIndex });
+        },
         complete: function () {
           // 延长锁释放时间到 600ms，确保目标页面完成 onLoad/onShow 创建流程
           setTimeout(function () { self._switching = false; }, 600);

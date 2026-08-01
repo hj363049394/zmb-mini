@@ -285,7 +285,9 @@ async function publishCase(event) {
     status: 'published',
     auditStatus: 'approved',
     isAnonymous: event.isAnonymous !== false,
+    isOfficial: contentType === 'official_case',
     hasInspectionRecord: !!event.hasInspectionRecord,
+    recommendWeight: 0,
     hotScore: 0,
     createTime: now,
     updateTime: now
