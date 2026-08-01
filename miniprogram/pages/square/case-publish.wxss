@@ -263,6 +263,12 @@
   line-height: 1;
 }
 
+/* 案例标题输入框 */
+.cp-title-input {
+  font-size: 15px;
+  font-weight: 500;
+}
+
 /* 文本域 */
 .cp-textarea {
   width: 100%;

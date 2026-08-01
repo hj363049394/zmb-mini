@@ -38,6 +38,7 @@
             </view>
           </view>
           <view class="sq-case-info">
+            <view class="sq-case-title" wx:if="{{item.title}}">{{item.title}}</view>
             <view class="sq-case-tags">
               <text class="sq-tag-space">{{item.space}}</text>
               <text class="sq-tag-style">{{item.style}}</text>
@@ -70,6 +71,7 @@
             </view>
           </view>
           <view class="sq-case-info">
+            <view class="sq-case-title" wx:if="{{item.title}}">{{item.title}}</view>
             <view class="sq-case-tags">
               <text class="sq-tag-space">{{item.space}}</text>
               <text class="sq-tag-style">{{item.style}}</text>

@@ -31,6 +31,7 @@ var MAX_NOTE_LENGTH = 1000;
 Page({
   data: {
     // 表单字段
+    title: '',
     space: '',
     spaceList: [],       // 空间类型多选
     style: '',
@@ -131,6 +132,7 @@ Page({
         self.setData({
           space: d.space || '',
           spaceList: d.spaceList || (d.space ? [d.space] : []),
+          title: d.title || '',
           style: d.style || '',
           renovationType: d.renovationType || '',
           photos: d.photos || [],
@@ -301,6 +303,9 @@ Page({
   onInputCost: function (e) {
     this.setData({ cost: e.detail.value });
   },
+  onInputTitle: function (e) {
+    this.setData({ title: e.detail.value });
+  },
   onInputDuration: function (e) {
     this.setData({ duration: e.detail.value });
   },
@@ -434,6 +439,7 @@ Page({
         space: self.data.spaceList.join('、'),
         spaceList: self.data.spaceList,
         coverIndex: Math.min(self.data.coverIndex, cloudIds.length - 1),
+        title: (self.data.title || '').trim(),
         style: self.data.style,
         renovationType: self.data.renovationType,
         contentType: self.data.contentType,

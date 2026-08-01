@@ -176,6 +176,18 @@
   padding: 10px 12px 12px;
 }
 
+.sq-case-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1A1A1A;
+  line-height: 1.4;
+  margin-bottom: 6px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
 .sq-case-tags {
   display: flex;
   gap: 6px;

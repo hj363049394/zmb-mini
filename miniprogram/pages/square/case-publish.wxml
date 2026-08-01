@@ -21,6 +21,15 @@
     <text class="cp-title-text">发布案例</text>
   </view>
 
+  <!-- 案例标题 -->
+  <view class="cp-section">
+    <view class="cp-label">
+      <text class="cp-label-text">案例标题</text>
+      <text class="cp-label-count">{{title.length}}/30</text>
+    </view>
+    <input class="cp-input cp-title-input" placeholder="一句话概括，如：8万装的北欧风小客厅" maxlength="30" value="{{title}}" bindinput="onInputTitle" />
+  </view>
+
   <!-- 照片区 -->
   <view class="cp-section">
     <view class="cp-label">

@@ -113,6 +113,19 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
+/* 案例标题 */
+.cd-title-section {
+  margin: 14px 16px 0;
+  padding: 0 4px;
+}
+
+.cd-title-text {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1A1A1A;
+  line-height: 1.4;
+}
+
 /* 标签行 */
 .cd-tags-row {
   display: flex;

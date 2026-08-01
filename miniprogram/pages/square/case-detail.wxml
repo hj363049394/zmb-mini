@@ -18,6 +18,11 @@
       <view class="cd-image-hint">点击图片可放大</view>
     </view>
 
+    <!-- 案例标题 -->
+    <view class="cd-title-section" wx:if="{{caseData.title}}">
+      <text class="cd-title-text">{{caseData.title}}</text>
+    </view>
+
     <!-- 内容标识徽章 -->
     <view class="cd-content-type" wx:if="{{caseData.contentType !== 'real_case'}}">
       <view class="cd-type-badge {{caseData.contentType === 'inspiration' ? 'badge-inspiration' : 'badge-official'}}">
