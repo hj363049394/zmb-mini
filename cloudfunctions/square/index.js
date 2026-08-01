@@ -175,6 +175,7 @@ function sortInMemory(list, orderMap) {
 }
 
 exports.main = async (event, context) => {
+  console.log('[square] v2.1 action:', event.action, 'ts:', Date.now());
   switch (event.action) {
     case 'publishCase':
       return await publishCase(event);
@@ -345,18 +346,28 @@ async function getDiscoverFeed(event) {
     orderField = { isOfficial: -1, recommendWeight: -1, createTime: -1 };
   }
 
+  var emptyResult = { code: 200, data: { list: [], total: 0, pageNum: pageNum, pageSize: pageSize, isEmpty: true } };
+
   try {
     // 若集合尚未创建（如首次进入），先自动创建，避免 count 抛 502005
     var collectionReady = await ensureCollection(COLLECTION_CASES);
 
     // 集合创建失败时直接返回空列表，不继续查询
     if (!collectionReady) {
-      return {
-        code: 200, data: { list: [], total: 0, pageNum: pageNum, pageSize: pageSize, isEmpty: true }
-      };
+      return emptyResult;
     }
 
-    var countRes = await db.collection(COLLECTION_CASES).where(where).count();
+    // count 查询：集合不存在时返回空列表（createCollection 可能有延迟）
+    var countRes;
+    try {
+      countRes = await db.collection(COLLECTION_CASES).where(where).count();
+    } catch (countErr) {
+      if (isCollectionNotExistError(countErr)) {
+        console.warn('[square.getDiscoverFeed] count 时集合仍不存在，返回空列表');
+        return emptyResult;
+      }
+      throw countErr;
+    }
     var total = countRes.total;
 
     if (total === 0) {
@@ -426,7 +437,11 @@ async function getDiscoverFeed(event) {
     };
   } catch (e) {
     console.error('[square.getDiscoverFeed] 加载失败:', e);
-    return { code: 500, message: '加载失败: ' + e.message };
+    // 集合不存在等数据库错误，返回空列表而非 500，避免前端报错
+    if (isCollectionNotExistError(e)) {
+      return emptyResult;
+    }
+    return { code: 500, message: '加载失败: ' + (e.message || e.errMsg || '未知错误') };
   }
 }
 
