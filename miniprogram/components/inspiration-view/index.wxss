@@ -1,8 +1,3 @@
-/* 组件根节点：支持 hidden 属性隐藏（小程序对自定义组件 hidden 支持需显式声明） */
-.container[hidden] {
-  display: none;
-}
-
 /* 阶段筛选 */
 .stage-tabs {
   white-space: nowrap;
