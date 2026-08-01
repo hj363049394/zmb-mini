@@ -115,8 +115,9 @@
   </block>
 
   <!-- 我的灵感 Tab 内容（内嵌组件，懒加载） -->
+  <!-- 用 page-visible 控制 fixed 元素渲染，替代 hidden（hidden 对组件内 fixed 元素隐藏不可靠） -->
   <block wx:if="{{mineTabLoaded}}">
-    <inspiration-view id="inspirationView" hidden="{{activeTab !== 'mine'}}"></inspiration-view>
+    <inspiration-view id="inspirationView" page-visible="{{activeTab === 'mine'}}"></inspiration-view>
   </block>
 
   <!-- 发布悬浮按钮（案例 Tab 时显示） -->

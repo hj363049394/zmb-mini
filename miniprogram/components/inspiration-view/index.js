@@ -8,6 +8,15 @@ var stagesData = require('../../data/stages.js');
  * 以触发数据刷新（替代原 Page.onShow 生命周期）。
  */
 Component({
+  // 父页面传入的可见性控制（用于多 Tab 内嵌场景，控制 fixed 元素渲染）
+  // 独立页面使用时默认 true，无需传入
+  properties: {
+    pageVisible: {
+      type: Boolean,
+      value: true
+    }
+  },
+
   data: {
     currentStage: 'all',
     stageOptions: [],

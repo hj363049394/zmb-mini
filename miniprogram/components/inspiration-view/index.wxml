@@ -63,10 +63,11 @@
   </view>
 
   <!-- 两个独立悬浮按钮：添加（常驻）/ 找回（仅有孤儿时显示） -->
-  <view class="fab-add" bindtap="onFabAdd" catchtouchmove="noop">
+  <!-- pageVisible 控制：多 Tab 内嵌时切走则移除 fixed 元素，避免穿透显示 -->
+  <view class="fab-add" wx:if="{{pageVisible}}" bindtap="onFabAdd" catchtouchmove="noop">
     <view class="fab-add-icon">＋</view>
   </view>
-  <view class="fab-recover" wx:if="{{showRecoverEntry}}" bindtap="onFabRecover" catchtouchmove="noop">
+  <view class="fab-recover" wx:if="{{pageVisible && showRecoverEntry}}" bindtap="onFabRecover" catchtouchmove="noop">
     <view class="fab-recover-pulse"></view>
     <view class="fab-recover-icon">
       <view class="fab-recover-arrow">↺</view>
