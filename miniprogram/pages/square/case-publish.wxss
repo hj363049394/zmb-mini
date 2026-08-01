@@ -177,8 +177,8 @@
 .cp-picker-row {
   display: flex;
   align-items: center;
-  height: 40px;
-  padding: 0 12px;
+  min-height: 40px;
+  padding: 8px 12px;
   background: #FAFAF8;
   border-radius: 8px;
   border: 0.5px solid #EDE8E2;
@@ -189,7 +189,7 @@
   flex: 1;
   font-size: 14px;
   color: #292524;
-  line-height: 40px;
+  line-height: 1.4;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -244,7 +244,7 @@
   font-size: 13px;
   color: #292524;
   box-sizing: border-box;
-  line-height: 40px;
+  line-height: 1.4;
 }
 
 /* 文本域 */
