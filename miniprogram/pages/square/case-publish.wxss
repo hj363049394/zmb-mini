@@ -177,16 +177,22 @@
 .cp-picker-row {
   display: flex;
   align-items: center;
-  padding: 10px 12px;
+  height: 40px;
+  padding: 0 12px;
   background: #FAFAF8;
   border-radius: 8px;
   border: 0.5px solid #EDE8E2;
+  box-sizing: border-box;
 }
 
 .cp-picker-value {
   flex: 1;
   font-size: 14px;
   color: #292524;
+  line-height: 40px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cp-picker-value.placeholder {
@@ -230,13 +236,15 @@
 
 .cp-input {
   width: 100%;
-  padding: 8px 10px;
+  height: 40px;
+  padding: 0 10px;
   background: #FAFAF8;
   border-radius: 8px;
   border: 0.5px solid #EDE8E2;
   font-size: 13px;
   color: #292524;
   box-sizing: border-box;
+  line-height: 40px;
 }
 
 /* 文本域 */
