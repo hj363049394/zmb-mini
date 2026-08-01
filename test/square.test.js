@@ -216,8 +216,10 @@ var wxServerSdkMock = {
   database: function () {
     return {
       collection: function (name) { return createCollection(name); },
-      createCollection: function (name) {
-        if (!_db[name]) _db[name] = [];
+      createCollection: function (arg) {
+        // 兼容对象参数 { collectionName: 'xxx' } 和字符串参数 'xxx'
+        var name = typeof arg === 'string' ? arg : (arg && arg.collectionName);
+        if (name && !_db[name]) _db[name] = [];
         return Promise.resolve({});
       },
       command: makeCommand()

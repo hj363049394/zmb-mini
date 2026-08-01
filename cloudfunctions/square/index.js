@@ -37,24 +37,44 @@ var SORT_RECOMMEND = 'recommend';
 var DAILY_PUBLISH_LIMIT = 3;
 var NEW_USER_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
-// 确保集合存在：若不存在则创建。兼容集合尚未创建时的 502005 / -502005 / NOT_EXIST。
+// 判断错误是否为集合不存在（502005 / -502005 / NOT_EXIST / collection not exist）
+function isCollectionNotExistError(e) {
+  if (!e) return false;
+  var code = e.errCode;
+  if (code === 502005 || code === -502005) return true;
+  var msg = (e.errMsg || '') + (e.message || '');
+  return /502005|collection not exist|NOT_EXIST/i.test(msg);
+}
+
+// 确保集合存在：若不存在则创建。
+// 微信云开发 createCollection 需传对象 { collectionName }，部分 SDK 版本也兼容字符串。
 async function ensureCollection(name) {
+  // 快速路径：集合已存在
   try {
     await db.collection(name).count();
-    return;
+    return true;
   } catch (e) {
-    var code = e.errCode || (e.errMsg && e.errMsg.indexOf('502005') > -1 ? 502005 : 0);
-    var notExist = code === 502005 || code === -502005 || (e.message && e.message.indexOf('NOT_EXIST') > -1) || (e.errMsg && e.errMsg.indexOf('collection not exist') > -1);
-    if (!notExist) {
-      console.warn('[square.ensureCollection] count 异常:', name, e);
-      return;
+    if (!isCollectionNotExistError(e)) {
+      console.warn('[square.ensureCollection] count 异常（非集合不存在）:', name, e);
+      return false;
     }
+  }
+  // 集合不存在 → 尝试创建
+  console.log('[square.ensureCollection] 集合不存在，尝试创建:', name);
+  try {
+    await db.createCollection({ collectionName: name });
+    console.log('[square.ensureCollection] 已创建集合:', name);
+    return true;
+  } catch (c1) {
+    // 部分旧版 SDK 仅接受字符串参数
+    console.warn('[square.ensureCollection] 对象参数创建失败，尝试字符串:', name, c1 && (c1.errMsg || c1.message));
     try {
       await db.createCollection(name);
-      console.log('[square.ensureCollection] 已创建集合:', name);
-    } catch (c) {
-      // 可能并发创建或权限问题，忽略
-      console.warn('[square.ensureCollection] 创建集合异常:', name, c);
+      console.log('[square.ensureCollection] 已创建集合（字符串参数）:', name);
+      return true;
+    } catch (c2) {
+      console.warn('[square.ensureCollection] 创建集合失败:', name, c2 && (c2.errMsg || c2.message));
+      return false;
     }
   }
 }
@@ -327,7 +347,14 @@ async function getDiscoverFeed(event) {
 
   try {
     // 若集合尚未创建（如首次进入），先自动创建，避免 count 抛 502005
-    await ensureCollection(COLLECTION_CASES);
+    var collectionReady = await ensureCollection(COLLECTION_CASES);
+
+    // 集合创建失败时直接返回空列表，不继续查询
+    if (!collectionReady) {
+      return {
+        code: 200, data: { list: [], total: 0, pageNum: pageNum, pageSize: pageSize, isEmpty: true }
+      };
+    }
 
     var countRes = await db.collection(COLLECTION_CASES).where(where).count();
     var total = countRes.total;
@@ -411,7 +438,6 @@ async function getCaseDetail(event) {
   try {
     var res = await db.collection(COLLECTION_CASES).doc(event.caseId).get();
     if (!res.data) return { code: 404, message: '案例不存在' };
-
     var caseData = res.data;
     // 脱敏
     if (caseData.isAnonymous) delete caseData._openid;
@@ -447,6 +473,10 @@ async function getCaseDetail(event) {
     return { code: 200, data: caseData };
   } catch (e) {
     console.error('[square.getCaseDetail] 加载失败:', e);
+    // 集合不存在时返回 404 而非 500，避免前端显示"加载失败"
+    if (isCollectionNotExistError(e)) {
+      return { code: 404, message: '案例不存在' };
+    }
     return { code: 500, message: '加载失败: ' + e.message };
   }
 }
@@ -614,6 +644,10 @@ async function listMyPublished(event) {
   var skip = (pageNum - 1) * pageSize;
 
   try {
+    var collectionReady = await ensureCollection(COLLECTION_CASES);
+    if (!collectionReady) {
+      return { code: 200, data: { list: [], total: 0, isEmpty: true } };
+    }
     var countRes = await db.collection(COLLECTION_CASES)
       .where({ _openid: openid, status: 'published' }).count();
     var total = countRes.total;
