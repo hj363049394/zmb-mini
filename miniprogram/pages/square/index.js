@@ -39,7 +39,9 @@ Page({
     spaceOptions: SPACE_OPTIONS,
     styleOptions: STYLE_OPTIONS,
     // 外部阶段筛选（来自进度页跳转）
-    externalStageName: ''
+    externalStageName: '',
+    // 我的灵感 Tab 懒加载标记（首次切到 mine 时创建组件，之后保持）
+    mineTabLoaded: false
   },
 
   onLoad: function (options) {
@@ -71,6 +73,11 @@ Page({
     if (this.data.activeTab === 'case' && this.data.caseList.length === 0 && !this.data.caseLoading) {
       this.loadCaseList(true);
     }
+    // 我的灵感 Tab：转发 onShow 到组件，刷新数据
+    if (this.data.activeTab === 'mine' && this.data.mineTabLoaded) {
+      var inspView = this.selectComponent('#inspirationView');
+      if (inspView) inspView.onPageShow();
+    }
   },
 
   onUnload: function () {
@@ -83,6 +90,10 @@ Page({
       this.loadCaseList(true, function () {
         wx.stopPullDownRefresh();
       });
+    } else if (this.data.activeTab === 'mine') {
+      var inspView = this.selectComponent('#inspirationView');
+      if (inspView) inspView.onPageShow();
+      wx.stopPullDownRefresh();
     } else {
       wx.stopPullDownRefresh();
     }
@@ -98,19 +109,22 @@ Page({
   switchTab: function (e) {
     var tab = e.currentTarget.dataset.tab;
     if (tab === this.data.activeTab) return;
-    this.setData({ activeTab: tab });
 
     if (tab === 'tucao') {
       // 吐槽 Tab：跳转到现有吐槽页（复用功能，不重建）
-      // 使用 navigateTo 而非 switchTab，避免破坏 TabBar 结构
       wx.navigateTo({ url: '/pages/tucao/index' });
       // 立即切回案例 Tab，避免停留空白
-      this.setData({ activeTab: 'case' });
-    } else if (tab === 'mine') {
-      // 我的灵感 Tab：跳转到原灵感页
-      wx.navigateTo({ url: '/pages/inspiration/index' });
-      this.setData({ activeTab: 'case' });
+      return;
     }
+
+    if (tab === 'mine') {
+      // 我的灵感 Tab：内嵌组件，首次切换时懒加载
+      this.setData({ activeTab: 'mine', mineTabLoaded: true });
+      // 组件 attached 会自动加载数据，onShow 时再刷新
+      return;
+    }
+
+    this.setData({ activeTab: tab });
   },
 
   // ========== 案例列表加载 ==========

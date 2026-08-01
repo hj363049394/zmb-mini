@@ -1,5 +1,8 @@
 {
   "navigationBarTitleText": "灵感",
+  "usingComponents": {
+    "inspiration-view": "/components/inspiration-view/index"
+  },
   "enableShareAppMessage": true,
   "enableShareTimeline": true
 }

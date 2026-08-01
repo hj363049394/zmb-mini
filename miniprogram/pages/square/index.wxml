@@ -114,8 +114,13 @@
     </view>
   </block>
 
-  <!-- 发布悬浮按钮 -->
-  <view class="sq-fab" bindtap="onTapPublish" catchtouchmove="noop">
+  <!-- 我的灵感 Tab 内容（内嵌组件，懒加载） -->
+  <block wx:if="{{mineTabLoaded}}">
+    <inspiration-view id="inspirationView" hidden="{{activeTab !== 'mine'}}"></inspiration-view>
+  </block>
+
+  <!-- 发布悬浮按钮（案例 Tab 时显示） -->
+  <view class="sq-fab" wx:if="{{activeTab === 'case'}}" bindtap="onTapPublish" catchtouchmove="noop">
     <text class="sq-fab-icon">＋</text>
     <text class="sq-fab-text">晒案例</text>
   </view>
