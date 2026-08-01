@@ -291,6 +291,11 @@
   font-weight: 700;
 }
 
+.send-btn-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
 /* 管理员操作栏 */
 .admin-bar {
   position: fixed;

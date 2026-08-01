@@ -261,3 +261,8 @@
   color: white;
   font-size: 14px;
 }
+
+.send-btn-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}

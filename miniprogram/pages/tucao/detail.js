@@ -22,7 +22,8 @@ Page({
     replies: [],
     hasVoted: false,
     replyContent: '',
-    loadingReplies: true
+    loadingReplies: true,
+    replySending: false
   },
 
   onLoad: function(options) {
@@ -187,12 +188,18 @@ Page({
 
   submitReply: function() {
     var that = this
+    // 防重复提交：发送中直接拦截
+    if (that.data.replySending) return
     var content = that.data.replyContent.trim()
 
     if (content.length < 5) {
       wx.showToast({ title: '回应至少5个字', icon: 'none' })
       return
     }
+
+    // 加锁 + 即时反馈
+    that.setData({ replySending: true })
+    wx.showLoading({ title: '发送中...', mask: true })
 
     var openid = getApp().globalData.openid || ''
 
@@ -205,6 +212,8 @@ Page({
 
     // 2. 本地没有，检查云端
     if (!openid || openid === 'local_dev_user') {
+      wx.hideLoading()
+      that.setData({ replySending: false })
       wx.showModal({
         title: '需要设置身份',
         content: '回应需要先设置昵称和头像',
@@ -229,6 +238,8 @@ Page({
         wx.setStorageSync('userProfile', cached)
         that.doSubmitReply(content, profile.nickName, profile.avatarUrl || '')
       } else {
+        wx.hideLoading()
+        that.setData({ replySending: false })
         wx.showModal({
           title: '需要设置身份',
           content: '回应需要先设置昵称和头像',
@@ -242,6 +253,8 @@ Page({
       }
     }).catch(function(err) {
       if (that._isUnloaded) return
+      wx.hideLoading()
+      that.setData({ replySending: false })
       console.error('检查身份失败:', err)
       wx.showToast({ title: '发送失败', icon: 'none' })
     })
@@ -266,6 +279,8 @@ Page({
     checkPromise.then(function(checkResult) {
       if (that._isUnloaded) return
       if (checkResult && checkResult.code === 1) {
+        wx.hideLoading()
+        that.setData({ replySending: false })
         wx.showModal({
           title: '内容审核未通过',
           content: checkResult.msg || '内容包含违规信息，请修改后重新发布',
@@ -311,6 +326,8 @@ Page({
       })
 
       that.setData({ replyContent: '' })
+      wx.hideLoading()
+      that.setData({ replySending: false })
       wx.showToast({ title: '回应成功', icon: 'none' })
 
       // 刷新列表
@@ -323,6 +340,8 @@ Page({
     }).catch(function(err) {
       if (that._isUnloaded) return
       console.error('回应失败:', err)
+      wx.hideLoading()
+      that.setData({ replySending: false })
       wx.showToast({ title: '发送失败', icon: 'none' })
     })
   },

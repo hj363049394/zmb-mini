@@ -81,7 +81,7 @@
       confirm-type="send"
       bindconfirm="submitReply"
     />
-    <view class="send-btn" bindtap="submitReply">
+    <view class="send-btn {{replySending ? 'send-btn-disabled' : ''}}" bindtap="submitReply">
       <text class="send-icon">▶</text>
     </view>
   </view>

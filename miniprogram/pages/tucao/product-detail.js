@@ -15,6 +15,8 @@ Page({
     replies: [],
     replyContent: '',
     loadingReplies: true,
+    replySending: false,
+    officialReplySending: false,
     hasLiked: false,
     // 管理员相关
     isAdmin: false,
@@ -187,12 +189,18 @@ Page({
 
   submitReply: function() {
     var that = this
+    // 防重复提交：发送中直接拦截
+    if (that.data.replySending) return
     var content = that.data.replyContent.trim()
 
     if (content.length < 5) {
       wx.showToast({ title: '回应至少5个字', icon: 'none' })
       return
     }
+
+    // 加锁 + 即时反馈
+    that.setData({ replySending: true })
+    wx.showLoading({ title: '发送中...', mask: true })
 
     var openid = getApp().globalData.openid || ''
     var localProfile = wx.getStorageSync('userProfile') || {}
@@ -203,6 +211,8 @@ Page({
     }
 
     if (!openid || openid === 'local_dev_user') {
+      wx.hideLoading()
+      that.setData({ replySending: false })
       wx.showModal({
         title: '需要设置身份',
         content: '回应需要先设置昵称和头像',
@@ -224,6 +234,8 @@ Page({
         wx.setStorageSync('userProfile', cached)
         that.doSubmitReply(content, profile.nickName, profile.avatarUrl || '')
       } else {
+        wx.hideLoading()
+        that.setData({ replySending: false })
         wx.showModal({
           title: '需要设置身份',
           content: '回应需要先设置昵称和头像',
@@ -233,6 +245,12 @@ Page({
           }
         })
       }
+    }).catch(function(err) {
+      if (that._isUnloaded) return
+      wx.hideLoading()
+      that.setData({ replySending: false })
+      console.error('检查身份失败:', err)
+      wx.showToast({ title: '发送失败', icon: 'none' })
     })
   },
 
@@ -252,6 +270,8 @@ Page({
     checkPromise.then(function(checkResult) {
       if (that._isUnloaded) return
       if (checkResult && checkResult.code === 1) {
+        wx.hideLoading()
+        that.setData({ replySending: false })
         wx.showModal({
           title: '内容审核未通过',
           content: checkResult.msg || '内容包含违规信息，请修改后重新发布',
@@ -282,6 +302,8 @@ Page({
       })
 
       that.setData({ replyContent: '' })
+      wx.hideLoading()
+      that.setData({ replySending: false })
       wx.showToast({ title: '回应成功', icon: 'none' })
       that.loadReplies()
 
@@ -291,6 +313,8 @@ Page({
     }).catch(function(err) {
       if (that._isUnloaded) return
       console.error('回应失败:', err)
+      wx.hideLoading()
+      that.setData({ replySending: false })
       wx.showToast({ title: '发送失败', icon: 'none' })
     })
   },
@@ -313,12 +337,17 @@ Page({
 
   submitOfficialReply: function() {
     var that = this
+    // 防重复提交
+    if (that.data.officialReplySending) return
     var formData = that.data.replyFormData
 
     if (!formData.content || !formData.content.trim()) {
       wx.showToast({ title: '请填写回音内容', icon: 'none' })
       return
     }
+
+    that.setData({ officialReplySending: true })
+    wx.showLoading({ title: '提交中...', mask: true })
 
     var replyData = {
       content: formData.content.trim(),
@@ -336,11 +365,15 @@ Page({
       }
     }).then(function() {
       if (that._isUnloaded) return
+      wx.hideLoading()
+      that.setData({ officialReplySending: false })
       wx.showToast({ title: '回音已提交', icon: 'success' })
       that.setData({ showReplyForm: false })
       that.loadPost()
     }).catch(function(err) {
       if (that._isUnloaded) return
+      wx.hideLoading()
+      that.setData({ officialReplySending: false })
       console.error('提交回音失败:', err)
       wx.showToast({ title: '提交失败', icon: 'none' })
     })

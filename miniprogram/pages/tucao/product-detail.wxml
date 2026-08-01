@@ -87,7 +87,7 @@
       confirm-type="send"
       bindconfirm="submitReply"
     />
-    <view class="send-btn" bindtap="submitReply">
+    <view class="send-btn {{replySending ? 'send-btn-disabled' : ''}}" bindtap="submitReply">
       <text class="send-icon">↑</text>
     </view>
   </view>
@@ -130,7 +130,7 @@
 
       <view class="form-actions">
         <view class="form-cancel" bindtap="hideOfficialReplyForm">取消</view>
-        <view class="form-confirm" bindtap="submitOfficialReply">提交回音</view>
+        <view class="form-confirm {{officialReplySending ? 'form-confirm-disabled' : ''}}" bindtap="submitOfficialReply">提交回音</view>
       </view>
     </view>
   </view>
