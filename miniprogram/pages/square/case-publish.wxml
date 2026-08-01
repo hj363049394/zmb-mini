@@ -148,7 +148,7 @@
   <view class="cp-bottom-bar">
     <button class="cp-btn cp-btn-cancel" bindtap="onCancel">取消</button>
     <button class="cp-btn cp-btn-submit {{submitting ? 'disabled' : ''}}" bindtap="onSubmit">
-      {{submitting ? '发布中...' : '发布案例'}}
+      {{submitting ? (isEditMode ? '保存中...' : '发布中...') : (isEditMode ? '保存修改' : '发布案例')}}
     </button>
   </view>
 

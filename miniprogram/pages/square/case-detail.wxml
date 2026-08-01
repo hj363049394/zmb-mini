@@ -60,7 +60,7 @@
     <!-- 业主说 -->
     <view class="cd-section cd-note-section" wx:if="{{caseData.userNote}}">
       <view class="cd-section-title">业主说</view>
-      <view class="cd-note-content">{{caseData.userNote}}</view>
+      <view class="cd-note-content"><text user-select="{{true}}" decode="{{false}}">{{caseData.userNote}}</text></view>
     </view>
 
     <!-- 关联跳转 -->
@@ -106,6 +106,10 @@
       <view class="cd-action-btn {{useful ? 'active' : ''}} {{acting ? 'disabled' : ''}}" bindtap="onTapUseful">
         <text class="cd-action-icon">{{useful ? '👍' : '👍🏻'}}</text>
         <text class="cd-action-text">{{useful ? '已标记' : '有用'}}</text>
+      </view>
+      <view class="cd-action-btn" wx:if="{{canEdit}}" bindtap="onTapEdit">
+        <text class="cd-action-icon">✎</text>
+        <text class="cd-action-text">编辑</text>
       </view>
     </view>
   </block>

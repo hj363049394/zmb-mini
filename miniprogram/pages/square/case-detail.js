@@ -25,6 +25,7 @@ Page({
     currentImageIndex: 0,
     collected: false,
     useful: false,
+    canEdit: false,
     // 操作中状态
     acting: false
   },
@@ -60,12 +61,25 @@ Page({
         data.createTimeText = data.createTime ? self._formatTime(data.createTime) : '';
         // 装修类型显示名
         data.renovationTypeName = self._renovationTypeName(data.renovationType);
+        // 判断是否可编辑：作者本人或管理员
+        var currentOpenid = app.globalData.openid;
+        var isOwner = currentOpenid && data._openid === currentOpenid;
         self.setData({
           caseData: data,
           collected: !!data._collected,
           useful: !!data._useful,
+          canEdit: !!isOwner,
           loading: false
         });
+        // 管理员也可编辑（异步检查）
+        if (!isOwner && currentOpenid && currentOpenid !== 'local_dev_user') {
+          app.callCloudFunction('square', { action: 'checkAdmin', openid: currentOpenid }).then(function (adminRes) {
+            if (self._isUnloaded) return;
+            if (adminRes && adminRes.code === 200 && adminRes.data && adminRes.data.isAdmin) {
+              self.setData({ canEdit: true });
+            }
+          }).catch(function () {});
+        }
       } else {
         self.setData({ loading: false });
         wx.showToast({ title: (res && res.message) || '加载失败', icon: 'none' });
@@ -232,6 +246,13 @@ Page({
       subStage: (data && data.subStageNameSnapshot) || ''
     };
     wx.navigateTo({ url: '/pages/tucao/index' });
+  },
+
+  // 跳转编辑页
+  onTapEdit: function () {
+    wx.navigateTo({
+      url: '/pages/square/case-publish?id=' + this.data.id
+    });
   },
 
   noop: function () {},

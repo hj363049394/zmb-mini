@@ -17,7 +17,7 @@
 
 var app = getApp();
 
-var SPACE_OPTIONS = ['客厅', '卧室', '厨房', '卫生间', '阳台', '书房', '玄关', '餐厅'];
+var SPACE_OPTIONS = ['全屋', '客厅', '卧室', '厨房', '卫生间', '阳台', '书房', '玄关', '餐厅'];
 var STYLE_OPTIONS = ['现代简约', '北欧', '日式', '中式', '美式', '工业风', '轻奢', '原木风'];
 var RENOVATION_OPTIONS = [
   { id: 'rough', name: '毛坯房' },
@@ -26,7 +26,7 @@ var RENOVATION_OPTIONS = [
   { id: 'luxury', name: '精装房' }
 ];
 var MAX_PHOTOS = 6;
-var MAX_NOTE_LENGTH = 500;
+var MAX_NOTE_LENGTH = 1000;
 
 Page({
   data: {
@@ -65,11 +65,23 @@ Page({
     // 管理员模式
     isAdmin: false,
     isOfficialMode: false,
-    titleTapCount: 0
+    titleTapCount: 0,
+    // 编辑模式
+    isEditMode: false,
+    editCaseId: ''
   },
 
   onLoad: function (options) {
     if (!options) options = {};
+
+    // 编辑模式：带 id 参数进入
+    if (options.id) {
+      this.setData({ isEditMode: true, editCaseId: options.id });
+      this._loadCaseForEdit(options.id);
+      this._checkAdmin();
+      return;
+    }
+
     this._applySceneParams(options);
 
     // 登录校验
@@ -88,6 +100,61 @@ Page({
 
     // 检查管理员身份
     this._checkAdmin();
+  },
+
+  // 编辑模式：加载已有案例数据
+  _loadCaseForEdit: function (caseId) {
+    var self = this;
+    var openid = app.globalData.openid;
+    if (!openid || openid === 'local_dev_user') {
+      wx.showToast({ title: '请先登录', icon: 'none' });
+      setTimeout(function () { wx.navigateBack(); }, 1200);
+      return;
+    }
+    wx.showLoading({ title: '加载中...', mask: true });
+    app.callCloudFunction('square', {
+      action: 'getCaseDetail',
+      caseId: caseId,
+      openid: openid
+    }).then(function (res) {
+      wx.hideLoading();
+      if (res && res.code === 200 && res.data) {
+        var d = res.data;
+        // 权限校验：仅作者本人或管理员可编辑
+        if (d._openid !== openid && !self.data.isAdmin) {
+          wx.showToast({ title: '无权限编辑此案例', icon: 'none' });
+          setTimeout(function () { wx.navigateBack(); }, 1200);
+          return;
+        }
+        self.setData({
+          space: d.space || '',
+          style: d.style || '',
+          renovationType: d.renovationType || '',
+          photos: d.photos || [],
+          localPhotos: d.photos || [],
+          cost: d.cost ? String(d.cost) : '',
+          duration: d.duration ? String(d.duration) : '',
+          spaceArea: d.spaceArea ? String(d.spaceArea) : '',
+          userNote: d.userNote || '',
+          isAnonymous: d.isAnonymous !== false,
+          contentType: d.contentType || 'real_case',
+          stageId: d.stageId || '',
+          stageName: d.stageNameSnapshot || '',
+          subStageId: d.subStageId || '',
+          subStageName: d.subStageNameSnapshot || '',
+          hasInspectionRecord: !!d.hasInspectionRecord
+        });
+        wx.setNavigationBarTitle({ title: '编辑案例' });
+      } else {
+        wx.showToast({ title: (res && res.message) || '加载失败', icon: 'none' });
+        setTimeout(function () { wx.navigateBack(); }, 1200);
+      }
+    }).catch(function (err) {
+      wx.hideLoading();
+      console.error('[case-publish] 加载案例失败:', err);
+      wx.showToast({ title: '网络异常', icon: 'none' });
+      setTimeout(function () { wx.navigateBack(); }, 1200);
+    });
   },
 
   // 检查是否管理员
@@ -313,12 +380,12 @@ Page({
     }
 
     this.setData({ submitting: true });
-    wx.showLoading({ title: '发布中...', mask: true });
+    var isEdit = this.data.isEditMode;
+    wx.showLoading({ title: isEdit ? '保存中...' : '发布中...', mask: true });
 
     this._uploadPhotos().then(function (cloudIds) {
       var isOfficial = self.data.isOfficialMode;
       var payload = {
-        action: isOfficial ? 'publishOfficialCase' : 'publishCase',
         openid: app.globalData.openid,
         photos: cloudIds,
         photos_thumb: cloudIds, // 一期不强制生成缩略图，复用原图
@@ -344,20 +411,28 @@ Page({
         payload.subStageNameSnapshot = self.data.subStageName;
       }
 
+      // 编辑模式：调用 updateCase；新建模式：调用 publishCase/publishOfficialCase
+      if (isEdit) {
+        payload.action = 'updateCase';
+        payload.caseId = self.data.editCaseId;
+      } else {
+        payload.action = isOfficial ? 'publishOfficialCase' : 'publishCase';
+      }
+
       return app.callCloudFunction('square', payload);
     }).then(function (res) {
       wx.hideLoading();
       self.setData({ submitting: false });
       if (res && res.code === 200) {
-        wx.showToast({ title: '发布成功', icon: 'success' });
+        wx.showToast({ title: isEdit ? '保存成功' : '发布成功', icon: 'success' });
         setTimeout(function () { wx.navigateBack(); }, 1000);
       } else {
-        wx.showToast({ title: (res && res.message) || '发布失败', icon: 'none', duration: 2500 });
+        wx.showToast({ title: (res && res.message) || (isEdit ? '保存失败' : '发布失败'), icon: 'none', duration: 2500 });
       }
     }).catch(function (err) {
       wx.hideLoading();
       self.setData({ submitting: false });
-      console.error('[case-publish] 发布失败:', err);
+      console.error('[case-publish] ' + (isEdit ? '保存' : '发布') + '失败:', err);
       wx.showToast({ title: '网络异常', icon: 'none' });
     });
   },

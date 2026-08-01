@@ -204,6 +204,8 @@ exports.main = async (event, context) => {
       return await listMyPublished(event);
     case 'publishOfficialCase':
       return await publishOfficialCase(event);
+    case 'updateCase':
+      return await updateCase(event);
     case 'checkAdmin':
       return await checkAdmin(event);
     default:
@@ -222,8 +224,8 @@ async function publishCase(event) {
   }
   if (!event.space) return { code: 400, message: '请选择空间类型' };
   if (!event.style) return { code: 400, message: '请选择装修风格' };
-  if (event.userNote && event.userNote.length > 500) {
-    return { code: 400, message: '文字说明不超过 500 字' };
+  if (event.userNote && event.userNote.length > 1000) {
+    return { code: 400, message: '文字说明不超过 1000 字' };
   }
   var contentType = event.contentType || 'real_case';
   if (['real_case', 'inspiration', 'official_case'].indexOf(contentType) === -1) {
@@ -725,8 +727,8 @@ async function publishOfficialCase(event) {
   }
   if (!event.space) return { code: 400, message: '请选择空间类型' };
   if (!event.style) return { code: 400, message: '请选择装修风格' };
-  if (event.userNote && event.userNote.length > 500) {
-    return { code: 400, message: '文字说明不超过 500 字' };
+  if (event.userNote && event.userNote.length > 1000) {
+    return { code: 400, message: '文字说明不超过 1000 字' };
   }
 
   await ensureCollection(COLLECTION_CASES);
@@ -771,5 +773,72 @@ async function publishOfficialCase(event) {
   } catch (e) {
     console.error('[square.publishOfficialCase] 写入失败:', e);
     return { code: 500, message: '发布失败: ' + e.message };
+  }
+}
+
+// ========== 编辑案例（仅作者本人或管理员）==========
+async function updateCase(event) {
+  var openid = resolveOpenid(event);
+  if (!openid) return { code: 401, message: '未登录' };
+  if (!event.caseId) return { code: 400, message: '缺少 caseId' };
+
+  // 查原案例，校验权限
+  var originRes;
+  try {
+    originRes = await db.collection(COLLECTION_CASES).doc(event.caseId).get();
+  } catch (e) {
+    return { code: 404, message: '案例不存在' };
+  }
+  var origin = originRes.data;
+  if (!origin) return { code: 404, message: '案例不存在' };
+
+  // 权限：仅作者本人或管理员
+  var isAdminUser = isAdmin(openid);
+  if (origin._openid !== openid && !isAdminUser) {
+    return { code: 403, message: '无权限编辑他人案例' };
+  }
+
+  // 参数校验
+  if (event.photos !== undefined) {
+    if (!Array.isArray(event.photos) || event.photos.length < 1 || event.photos.length > 9) {
+      return { code: 400, message: '请上传 1-9 张照片' };
+    }
+  }
+  if (event.userNote && event.userNote.length > 1000) {
+    return { code: 400, message: '文字说明不超过 1000 字' };
+  }
+
+  // 内容安全检测：文本
+  if (event.userNote) {
+    var textCheck = await checkTextSafety(event.userNote);
+    if (!textCheck.safe) return { code: 400, message: textCheck.reason || '内容不合规' };
+  }
+  // 内容安全检测：图片（仅检测第一张，且仅当 photos 变更时）
+  if (event.photos && event.photos.length > 0) {
+    var imgCheck = await checkImageSafety(event.photos[0]);
+    if (!imgCheck.safe) return { code: 400, message: imgCheck.reason || '图片不合规' };
+  }
+
+  // 构造更新数据（仅更新传入的字段）
+  var updateData = { updateTime: Date.now() };
+  var fields = ['space', 'style', 'renovationType', 'cost', 'duration', 'spaceArea',
+                'userNote', 'stageId', 'stageNameSnapshot', 'subStageId',
+                'subStageNameSnapshot', 'hasInspectionRecord', 'isAnonymous', 'contentType'];
+  for (var i = 0; i < fields.length; i++) {
+    if (event[fields[i]] !== undefined) {
+      updateData[fields[i]] = event[fields[i]];
+    }
+  }
+  if (event.photos) {
+    updateData.photos = event.photos;
+    updateData.photos_thumb = event.photos_thumb || event.photos;
+  }
+
+  try {
+    await db.collection(COLLECTION_CASES).doc(event.caseId).update({ data: updateData });
+    return { code: 200, data: { caseId: event.caseId } };
+  } catch (e) {
+    console.error('[square.updateCase] 更新失败:', e);
+    return { code: 500, message: '更新失败: ' + e.message };
   }
 }
