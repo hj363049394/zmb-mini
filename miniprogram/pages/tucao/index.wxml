@@ -151,12 +151,13 @@
           </view>
           <view class="version-update-subtitle" wx:if="{{item.title}}">{{item.title}}</view>
           <view class="version-update-list">
-            <text class="version-update-li" wx:for="{{item.items}}" wx:key="*this" wx:for-item="li">· {{li}}</text>
+            <text class="version-update-li" wx:for="{{item.items}}" wx:key="*this" wx:for-item="li" wx:for-index="liIdx"
+              wx:if="{{versionExpanded || vIdx > 0 || liIdx < 2}}">· {{li}}</text>
           </view>
         </view>
       </block>
-      <view class="version-update-toggle" wx:if="{{versionUpdates.length > 1}}" bindtap="toggleVersionExpand">
-        {{versionExpanded ? '收起历史版本' : '查看历史版本'}}
+      <view class="version-update-toggle" bindtap="toggleVersionExpand">
+        {{versionExpanded ? '收起 ↑' : '展开完整更新 ↓'}}
       </view>
     </view>
 
