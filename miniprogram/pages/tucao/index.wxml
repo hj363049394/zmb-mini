@@ -137,6 +137,28 @@
 
   <!-- ========== 产品吐槽内容 ========== -->
   <block wx:else>
+    <!-- 近期版本更新 -->
+    <view class="version-update-card" wx:if="{{versionUpdates.length > 0}}">
+      <view class="version-update-header">
+        <text class="version-update-icon">🎉</text>
+        <text class="version-update-title">近期更新</text>
+      </view>
+      <block wx:for="{{versionUpdates}}" wx:key="version" wx:for-index="vIdx">
+        <view class="version-update-item {{(!versionExpanded && vIdx > 0) ? 'hidden' : ''}}">
+          <view class="version-update-ver">
+            <text class="version-update-tag">{{item.version}}</text>
+            <text class="version-update-date">{{item.date}}</text>
+          </view>
+          <view class="version-update-list">
+            <text class="version-update-li" wx:for="{{item.items}}" wx:key="*this" wx:for-item="li">· {{li}}</text>
+          </view>
+        </view>
+      </block>
+      <view class="version-update-toggle" wx:if="{{versionUpdates.length > 1}}" bindtap="toggleVersionExpand">
+        {{versionExpanded ? '收起历史版本' : '查看历史版本'}}
+      </view>
+    </view>
+
     <!-- 下期规划公告 -->
     <view class="announcement-card" wx:if="{{announcement}}">
       <view class="announcement-header">

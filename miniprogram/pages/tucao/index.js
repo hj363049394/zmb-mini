@@ -39,6 +39,33 @@ var ptagNameMap = {
   other: '其他'
 };
 
+// 近期版本更新内容（基于代码提交记录提炼，展示已上线的重要功能）
+// 更新方式：版本发布后，将本次重要更新追加到数组顶部
+var VERSION_UPDATES = [
+  {
+    version: 'V2.1',
+    date: '2026-08-01',
+    items: [
+      '案例增加标题，列表和详情页一目了然',
+      '空间类型支持多选，全屋/客厅/卧室随心组合',
+      '封面支持自选，从上传图片中挑选最佳封面',
+      '业主说支持1000字、换行、emoji，表达更自由',
+      '已发布案例支持编辑修改，随时完善内容'
+    ]
+  },
+  {
+    version: 'V2.0',
+    date: '2026-07-30',
+    items: [
+      '全新灵感广场上线，分享装修案例与灵感图',
+      '案例支持收藏、有用标记、瀑布流浏览',
+      '吐槽功能回归，装修踩坑+产品反馈双通道',
+      '官方案例发布入口，精选内容推荐',
+      '我的灵感页组件化，Tab切换更流畅'
+    ]
+  }
+];
+
 // subToStage反向映射表：子阶段名→阶段名（用于旧数据兼容）
 var subToStage = {};
 function buildSubToStageMap() {
@@ -83,6 +110,10 @@ Page({
     pPage: 0,
     // 下期规划公告
     announcement: null,
+    // 近期版本更新
+    versionUpdates: VERSION_UPDATES,
+    // 版本更新折叠态（默认只展开最新一条）
+    versionExpanded: false,
     // 吐槽功能开关（与 app.globalData.tucaoEnabled 同步，控制发帖 FAB 显隐）
     tucaoEnabled: true
   },
@@ -595,6 +626,11 @@ Page({
   },
 
   // ===== 产品吐槽相关方法 =====
+
+  // 展开/收起历史版本更新
+  toggleVersionExpand: function() {
+    this.setData({ versionExpanded: !this.data.versionExpanded });
+  },
 
   // 加载下期规划公告
   loadAnnouncement: function() {
