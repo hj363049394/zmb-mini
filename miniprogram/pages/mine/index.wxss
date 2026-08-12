@@ -1,7 +1,7 @@
 .profile-card {
   display: flex;
   flex-direction: column;
-  padding: 20px 16px;
+  padding: 14px 16px;
   background: linear-gradient(135deg, #7C2D12 0%, #B45309 100%);
   color: #fff;
   border-radius: 0 0 20px 20px;
@@ -30,20 +30,20 @@
 }
 
 .profile-avatar {
-  width: 56px;
-  height: 56px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 28px;
+  font-size: 24px;
   flex-shrink: 0;
 }
 
 .profile-avatar-img {
-  width: 56px;
-  height: 56px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.5);
   flex-shrink: 0;
@@ -55,12 +55,12 @@
 }
 
 .profile-name {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
 }
 
 .profile-hint {
-  font-size: 12px;
+  font-size: 11px;
   opacity: 0.85;
   margin-top: 2px;
 }
@@ -81,27 +81,27 @@
   display: flex;
   gap: 0;
   background: rgba(255,255,255,0.15);
-  border-radius: 12px;
-  margin-top: 14px;
+  border-radius: 10px;
+  margin-top: 10px;
 }
 
 .stat-item {
   flex: 1;
   text-align: center;
-  padding: 10px 0;
+  padding: 7px 0;
 }
 
 .stat-num {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
   display: block;
 }
 
 .stat-label {
-  font-size: 11px;
+  font-size: 10px;
   opacity: 0.75;
   display: block;
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 .stat-divider {
@@ -236,14 +236,14 @@
 }
 
 .profile-section {
-  padding: 16px;
+  padding: 10px 16px 4px;
 }
 
 .profile-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .profile-title {
@@ -260,8 +260,8 @@
 .profile-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding: 8px 0;
+  gap: 6px;
+  padding: 4px 0;
 }
 
 .profile-item {
@@ -275,8 +275,8 @@
 }
 
 .profile-action {
-  margin-top: 10px;
-  padding-top: 10px;
+  margin-top: 8px;
+  padding-top: 8px;
   border-top: 0.5px solid #f0f0f0;
   text-align: center;
   font-size: 13px;
@@ -286,8 +286,8 @@
 
 /* C4 同步状态卡片 */
 .sync-card {
-  margin: 0 16px 12px;
-  padding: 16px;
+  margin: 0 16px 8px;
+  padding: 12px 14px;
   background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
   border-radius: 12px;
   border: 1px solid #d1fae5;
@@ -296,27 +296,27 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 .sync-header-left {
   display: flex;
   align-items: center;
 }
-.sync-icon { font-size: 20px; margin-right: 8px; }
-.sync-title { font-size: 16px; font-weight: 700; color: #065f46; }
+.sync-icon { font-size: 18px; margin-right: 6px; }
+.sync-title { font-size: 15px; font-weight: 700; color: #065f46; }
 .sync-info-icon {
-  font-size: 16px;
+  font-size: 14px;
   color: #10b981;
-  padding: 4px 8px;
+  padding: 2px 6px;
 }
-.sync-body { margin-bottom: 8px; }
+.sync-body { margin-bottom: 6px; }
 .sync-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 12px;
+  gap: 4px 12px;
 }
 .sync-item {
-  font-size: 13px;
+  font-size: 12px;
   color: #15803d;
   line-height: 1.5;
   flex: 0 0 calc(50% - 6px);
@@ -324,25 +324,36 @@
 }
 .sync-item-empty { color: #6b7280; width: 100%; flex-basis: 100%; }
 .sync-brief {
-  font-size: 12px;
+  font-size: 11px;
   color: #6b7280;
-  line-height: 1.5;
-  margin-bottom: 10px;
-  padding-top: 8px;
+  line-height: 1.4;
+  margin-bottom: 8px;
+  padding-top: 6px;
   border-top: 1px dashed #d1fae5;
 }
 .sync-btn {
   text-align: center;
-  padding: 10px 0;
+  padding: 8px 0;
   background: #07C160;
   color: #fff;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   border-radius: 22px;
 }
 
 .menu-section {
-  padding: 0 16px 12px;
+  padding: 0 16px 8px;
+}
+
+/* 覆盖 app.wxss 的 .section-title / .card，减小上下间距 */
+.section-title {
+  padding: 10px 16px 6px;
+}
+
+.profile-section .card,
+.menu-section .card {
+  margin: 0 0 8px;
+  padding: 12px 16px;
 }
 
 .menu-card {
@@ -353,7 +364,7 @@
 .menu-item {
   display: flex;
   align-items: center;
-  padding: 14px 16px;
+  padding: 11px 16px;
   border-bottom: 0.5px solid #f0f0f0;
   position: relative;
 }
