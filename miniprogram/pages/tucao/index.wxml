@@ -149,6 +149,7 @@
             <text class="version-update-tag">{{item.version}}</text>
             <text class="version-update-date">{{item.date}}</text>
           </view>
+          <view class="version-update-subtitle" wx:if="{{item.title}}">{{item.title}}</view>
           <view class="version-update-list">
             <text class="version-update-li" wx:for="{{item.items}}" wx:key="*this" wx:for-item="li">· {{li}}</text>
           </view>

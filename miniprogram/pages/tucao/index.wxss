@@ -489,6 +489,13 @@
   color: #6EE7B7;
 }
 
+.version-update-subtitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: #047857;
+  margin: 4px 0 6px;
+}
+
 .version-update-list {
   padding-left: 4px;
 }
