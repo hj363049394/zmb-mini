@@ -69,6 +69,13 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 2 });
     }
+    // 处理待切换 Tab（如收藏案例后引导跳转）
+    var app = getApp();
+    var pendingTab = app && app.globalData && app.globalData.pendingSquareTab;
+    if (pendingTab && pendingTab !== this.data.activeTab) {
+      app.globalData.pendingSquareTab = '';
+      this.switchTab({ currentTarget: { dataset: { tab: pendingTab } } });
+    }
     // 案例列表为空时自动加载（从发布页返回场景）
     if (this.data.activeTab === 'case' && this.data.caseList.length === 0 && !this.data.caseLoading) {
       this.loadCaseList(true);

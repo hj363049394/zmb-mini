@@ -166,10 +166,23 @@ Page({
           collected: newCollected,
           'caseData.collectCount': Math.max(0, (caseData.collectCount || 0) + (newCollected ? 1 : -1))
         });
-        wx.showToast({
-          title: newCollected ? '已收藏到我的灵感' : '已取消收藏',
-          icon: 'none'
-        });
+        if (newCollected) {
+          wx.showModal({
+            title: '收藏成功',
+            content: '已加入「我的灵感」，装修时可展示给工长参考',
+            confirmText: '去查看',
+            cancelText: '继续浏览',
+            success: function (modalRes) {
+              if (modalRes.confirm) {
+                // 通过 globalData 传递待切换 Tab，square 页 onShow 时读取
+                app.globalData.pendingSquareTab = 'mine';
+                wx.switchTab({ url: '/pages/square/index' });
+              }
+            }
+          });
+        } else {
+          wx.showToast({ title: '已取消收藏', icon: 'none' });
+        }
       } else {
         wx.showToast({ title: (res && res.message) || '操作失败', icon: 'none' });
       }

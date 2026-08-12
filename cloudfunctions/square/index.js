@@ -571,6 +571,7 @@ async function collectCase(event) {
       fromCase: true,
       caseId: event.caseId,
       sourceType: 'case',
+      coverIndex: typeof snap.coverIndex === 'number' ? snap.coverIndex : 0,
       createTime: now,
       updateTime: now
     };

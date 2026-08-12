@@ -100,6 +100,33 @@
   border-radius: 2px;
 }
 
+/* 收藏案例分组（独立置顶，与阶段分组视觉区分） */
+.collection-group {
+  margin-bottom: 12px;
+}
+
+.collection-header {
+  color: #C2410C;
+  background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+/* 覆盖阶段分组的左侧竖线装饰 */
+.collection-header::before {
+  display: none;
+}
+
+.group-count {
+  margin-left: 2px;
+  font-size: 11px;
+  color: #C2410C;
+  background: rgba(194, 65, 12, 0.12);
+  padding: 1px 7px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
 /* 瀑布流 */
 .waterfall {
   display: flex;

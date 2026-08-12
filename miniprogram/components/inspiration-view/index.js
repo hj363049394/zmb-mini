@@ -305,25 +305,40 @@ Component({
         });
       }
 
+      // 分组：收藏案例独立成组置顶，自建灵感图按阶段分组
+      var collectedCases = [];
+      var otherItems = [];
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].sourceType === 'case' || items[i].fromCase === true) {
+          collectedCases.push(items[i]);
+        } else {
+          otherItems.push(items[i]);
+        }
+      }
+
       var groups = {};
       var groupOrder = [];
-      for (var i = 0; i < items.length; i++) {
-        var subId = items[i].sub_stage_id || items[i].stage || '';
+      for (var j = 0; j < otherItems.length; j++) {
+        var subId = otherItems[j].sub_stage_id || otherItems[j].stage || '';
         var groupName = '';
         if (subId) {
           groupName = stagesData.resolveNameById(subId) || '';
         }
         if (!groupName) {
-          groupName = items[i].stageName || '未分类';
+          groupName = otherItems[j].stageName || '未分类';
         }
         if (!groups[groupName]) {
           groups[groupName] = [];
           groupOrder.push(groupName);
         }
-        groups[groupName].push(items[i]);
+        groups[groupName].push(otherItems[j]);
       }
 
       var grouped = [];
+      // 收藏案例分组置顶
+      if (collectedCases.length > 0) {
+        grouped.push({ name: '我的收藏', items: collectedCases, isCollection: true });
+      }
       for (var k = 0; k < groupOrder.length; k++) {
         grouped.push({ name: groupOrder[k], items: groups[groupOrder[k]] });
       }
@@ -355,6 +370,13 @@ Component({
 
     onTapInspiration: function (e) {
       var id = e.currentTarget.dataset.id;
+      var isCase = e.currentTarget.dataset.isCase;
+      var caseId = e.currentTarget.dataset.caseId;
+      // 收藏的案例 → 跳案例详情页
+      if (isCase && caseId) {
+        wx.navigateTo({ url: '/pages/square/case-detail?id=' + caseId });
+        return;
+      }
       if (!id) return;
       wx.navigateTo({ url: '/pages/inspiration/detail?id=' + id });
     },
