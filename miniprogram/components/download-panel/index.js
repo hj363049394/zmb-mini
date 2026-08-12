@@ -31,6 +31,8 @@ Component({
     paidEnabled: true,
     adEnabled: false, // 激励广告已移除，固定 false
     mockMode: false,
+    // 即将开放状态（商户号申请中，按钮灰掉、不显示价格）
+    comingSoon: false,
     // 已购状态
     purchased: false,
     purchasedUnlockType: null, // 'paid' / 'mock' / null
@@ -49,14 +51,15 @@ Component({
     show: function () {
       this.resolveProduct();
       // 同步功能开关到 data，供 wxml 控制显示
-      // 模拟支付模式下，强制显示付费按钮（即使虚拟支付未开通）
       var mockMode = !!downloadConfig.MOCK_PAYMENT_ENABLED;
+      var comingSoon = !!downloadConfig.DOWNLOAD_COMING_SOON;
       // 每次打开面板都重置操作状态，避免上次遗留状态或异步回调干扰
       this.setData({
         showPanel: true,
-        paidEnabled: mockMode || !!downloadConfig.FEATURE_SWITCH.PAID_DOWNLOAD_ENABLED,
+        paidEnabled: !comingSoon && (mockMode || !!downloadConfig.FEATURE_SWITCH.PAID_DOWNLOAD_ENABLED),
         adEnabled: false, // 激励广告已移除
         mockMode: mockMode,
+        comingSoon: comingSoon,
         // 重置操作状态
         purchased: false,
         purchasedUnlockType: null,
@@ -64,12 +67,15 @@ Component({
         paying: false,
         downloading: false
       });
-      // 模拟支付模式下不检查购买状态：
-      // 模拟支付不写 purchase_records，但数据库中可能有历史广告解锁记录
-      // （ad_unlock_records），会导致返回 purchased:true 干扰模拟支付流程
-      if (!mockMode) {
+      // 即将开放/模拟支付模式下不检查购买状态
+      if (!comingSoon && !mockMode) {
         this.checkPurchaseStatus();
       }
+    },
+
+    // 即将开放状态下，点击下载按钮的提示
+    onComingSoonTap: function () {
+      wx.showToast({ title: '下载功能即将开放，敬请期待', icon: 'none' });
     },
 
     hide: function () {

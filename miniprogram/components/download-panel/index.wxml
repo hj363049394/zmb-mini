@@ -33,6 +33,24 @@
       </view>
     </block>
 
+    <!-- 即将开放状态：按钮灰掉，不显示价格 -->
+    <block wx:elif="{{comingSoon}}">
+      <view class="dp-option dp-option-coming-soon" bindtap="onComingSoonTap">
+        <view class="dp-option-left">
+          <text class="dp-option-icon">🔒</text>
+          <view class="dp-option-text">
+            <view class="dp-option-title">下载 PDF 资料</view>
+            <view class="dp-option-sub">付费下载功能即将开放，敬请期待</view>
+          </view>
+        </view>
+        <view class="dp-option-btn dp-option-btn-disabled">即将开放</view>
+      </view>
+      <view class="dp-coming-soon-tip">
+        <text class="dp-tip-icon">💡</text>
+        <text class="dp-tip-text">在线查看完整内容完全免费，下载功能正在筹备中</text>
+      </view>
+    </block>
+
     <!-- 未购买状态：付费按钮 -->
     <block wx:else>
       <!-- 付费按钮（正式模式或模拟模式均显示） -->
@@ -72,7 +90,7 @@
     </block>
 
     <view class="dp-footer">
-      <text class="dp-footer-text">支付后永久有效 · 在线查看完全免费</text>
+      <text class="dp-footer-text">{{comingSoon ? '在线查看完整内容完全免费 · 下载功能即将开放' : '支付后永久有效 · 在线查看完全免费'}}</text>
     </view>
 
     <view class="dp-close" bindtap="hide">

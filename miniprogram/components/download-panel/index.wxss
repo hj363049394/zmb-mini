@@ -156,6 +156,33 @@
   border: 1.5px solid #FB923C;
 }
 
+/* 即将开放选项（灰掉，不可点击但保留提示） */
+.dp-option-coming-soon {
+  background: #F5F5F4;
+  border: 1.5px dashed #D6D3D1;
+}
+
+.dp-option-btn-disabled {
+  background: #D6D3D1;
+  color: #FFF;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 16px;
+  flex-shrink: 0;
+}
+
+/* 即将开放提示 */
+.dp-coming-soon-tip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  background: #F0F9FF;
+  border-radius: 8px;
+  margin-top: 4px;
+}
+
 .dp-option-tag {
   display: inline-block;
   padding: 1px 6px;

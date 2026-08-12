@@ -249,3 +249,7 @@
   border-radius: 22px;
   flex-shrink: 0;
 }
+
+.kb-bb-btn-disabled {
+  background: #D6D3D1;
+}

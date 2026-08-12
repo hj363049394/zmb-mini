@@ -1,6 +1,7 @@
 var knowledgeCategories = require('../../data/knowledgeCategories.js');
 var knowledgeProducts = require('../../data/knowledgeProducts.js');
 var favorite = require('../../utils/favorite.js');
+var downloadConfig = require('../../config/download.js');
 
 Page({
   data: {
@@ -12,7 +13,9 @@ Page({
     // 顶部搜索
     keyword: '',
     // 收藏数量（角标）
-    favCount: 0
+    favCount: 0,
+    // 下载功能状态
+    downloadComingSoon: !!downloadConfig.DOWNLOAD_COMING_SOON
   },
 
   onLoad: function () {

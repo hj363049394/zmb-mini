@@ -376,6 +376,10 @@
   opacity: 0.85;
 }
 
+.kb-all-cta-btn-disabled {
+  background: #D6D3D1;
+}
+
 /* —— 底部占位 —— */
 .kb-bottom-placeholder {
   height: 80px;

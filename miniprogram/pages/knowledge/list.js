@@ -5,6 +5,7 @@ var subStageDetails = require('../../data/subStageDetails.js');
 var softFurnishingData = require('../../data/softFurnishing.js');
 var knowledgeProducts = require('../../data/knowledgeProducts.js');
 var favorite = require('../../utils/favorite.js');
+var downloadConfig = require('../../config/download.js');
 
 Page({
   data: {
@@ -23,7 +24,10 @@ Page({
     // 下载商品
     product: null,
     // 序号补零
-    totalCount: 0
+    totalCount: 0,
+    // 下载功能状态
+    downloadComingSoon: !!downloadConfig.DOWNLOAD_COMING_SOON,
+    downloadPriceLabel: ''
   },
 
   onLoad: function (options) {
@@ -73,7 +77,8 @@ Page({
       items: items,
       filteredItems: items,
       product: product,
-      totalCount: items.length
+      totalCount: items.length,
+      downloadPriceLabel: product && product.price > 0 ? product.price + ' 元下载' : '免费下载'
     });
 
     wx.setNavigationBarTitle({ title: meta.name });
