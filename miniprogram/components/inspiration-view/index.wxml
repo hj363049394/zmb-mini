@@ -21,6 +21,7 @@
         <text>{{item.name}}</text>
         <text class="group-count" wx:if="{{item.isCollection}}">{{item.items.length}}</text>
       </view>
+      <view class="collection-subtitle" wx:if="{{item.isCollection}}">来自案例广场，点击可查看完整案例</view>
       <view class="waterfall">
         <view class="waterfall-col">
           <view class="insp-card {{activeActionId === insp.id ? 'highlighted' : ''}}" wx:for="{{item.items}}" wx:for-item="insp" wx:key="id" wx:if="{{index % 2 === 0}}"

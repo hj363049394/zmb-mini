@@ -337,7 +337,7 @@ Component({
       var grouped = [];
       // 收藏案例分组置顶
       if (collectedCases.length > 0) {
-        grouped.push({ name: '我的收藏', items: collectedCases, isCollection: true });
+        grouped.push({ name: '案例收藏', items: collectedCases, isCollection: true });
       }
       for (var k = 0; k < groupOrder.length; k++) {
         grouped.push({ name: groupOrder[k], items: groups[groupOrder[k]] });

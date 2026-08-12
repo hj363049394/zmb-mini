@@ -127,6 +127,14 @@
   font-weight: 600;
 }
 
+/* 收藏分组副标题说明 */
+.collection-subtitle {
+  font-size: 11px;
+  color: #A8A29E;
+  padding: 2px 12px 6px;
+  margin-top: -2px;
+}
+
 /* 瀑布流 */
 .waterfall {
   display: flex;
