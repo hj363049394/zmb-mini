@@ -358,11 +358,19 @@ Page({
       replyDate: new Date().toISOString().split('T')[0]
     }
 
+    var updateData = {
+      status: 'replied',
+      officialReply: db.command.set(replyData)
+    }
+    // 首次回音时同步增加回应计数（列表页角标依据 replyCount 字段）
+    // 后续"标记上线"不算新增回应，不重复 +1
+    var curPost = that.data.post
+    if (curPost && curPost.status !== 'replied' && curPost.status !== 'shipped') {
+      updateData.replyCount = db.command.inc(1)
+    }
+
     db.collection('product_tucao').doc(that.data.postId).update({
-      data: {
-        status: 'replied',
-        officialReply: db.command.set(replyData)
-      }
+      data: updateData
     }).then(function() {
       if (that._isUnloaded) return
       wx.hideLoading()
