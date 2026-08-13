@@ -13,7 +13,7 @@
       <view class="pam-benefits">
         <view class="pam-benefit-item">
           <text class="pam-benefit-icon">✅</text>
-          <text class="pam-benefit-text">换手机、重装微信，数据还在</text>
+          <text class="pam-benefit-text">换设备、重装应用，数据还在</text>
         </view>
         <view class="pam-benefit-item">
           <text class="pam-benefit-icon">✅</text>
@@ -24,12 +24,12 @@
 
     <!-- 模拟授权模式：普通按钮 -->
     <button class="pam-btn-primary" bindtap="onMockAuth" wx:if="{{mockMode}}" loading="{{authorizing}}">
-      {{authorizing ? '绑定中...' : '微信手机号一键绑定'}}
+      {{authorizing ? '绑定中...' : '手机号快捷登录'}}
     </button>
 
     <!-- 正式模式：getPhoneNumber 按钮 -->
     <button class="pam-btn-primary" open-type="getPhoneNumber" bindgetphonenumber="onGetPhoneNumber" wx:else>
-      微信手机号一键绑定
+      手机号快捷登录
     </button>
 
     <view class="pam-btn-secondary" bindtap="onLater">稍后</view>

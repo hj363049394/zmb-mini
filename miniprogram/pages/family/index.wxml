@@ -57,7 +57,7 @@
             <view class="invite-btn" wx:if="{{isOwner}}" bindtap="onRegenerateCode">刷新</view>
           </view>
         </view>
-        <view class="invite-tip">将邀请码发给家人，或在微信中直接邀请加入</view>
+        <view class="invite-tip">将邀请码发给家人，或直接邀请加入</view>
       </view>
     </view>
 

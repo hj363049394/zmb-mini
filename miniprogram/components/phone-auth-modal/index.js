@@ -54,7 +54,7 @@ Component({
       var self = this;
       wx.showModal({
         title: '模拟获取手机号',
-        content: '【测试模式】\n模拟获取微信绑定手机号：' + phoneAuthConfig.MOCK_MASKED_PHONE + '\n\n（主体变更前模拟授权，实际不获取真实号码）',
+        content: '【测试模式】\n模拟获取手机号：' + phoneAuthConfig.MOCK_MASKED_PHONE + '\n\n（主体变更前模拟授权，实际不获取真实号码）',
         confirmText: '确认绑定',
         cancelText: '取消',
         success: function (modalRes) {

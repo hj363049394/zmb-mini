@@ -217,7 +217,7 @@ Component({
       if (!wx.requestVirtualPayment) {
         wx.showModal({
           title: '暂不支持付费',
-          content: '当前微信版本不支持虚拟支付，请升级微信版本',
+          content: '当前应用版本不支持虚拟支付，请升级应用版本',
           showCancel: false
         });
         return;
