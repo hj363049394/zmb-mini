@@ -47,15 +47,15 @@
     </view>
     <!-- 进度条 -->
     <view class="po-bar-track">
-      <view class="po-bar-fill" style="width: {{progressPercent}}%;"></view>
+      <view class="po-bar-fill" style="width:{{progressPercent + '%'}};"></view>
       <view class="po-bar-node {{node.status}}" wx:for="{{progressNodes}}" wx:key="id"
-            style="left: {{node.position}}%;">
+            style="left:{{node.position + '%'}};">
         <view class="po-bar-node-dot"></view>
       </view>
     </view>
     <view class="po-bar-labels">
       <text class="po-bar-label {{node.status}}" wx:for="{{progressNodes}}" wx:key="id"
-            style="left: {{node.position}}%;">{{node.name}}</text>
+            style="left:{{node.position + '%'}};">{{node.name}}</text>
     </view>
   </view>
 
