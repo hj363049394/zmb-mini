@@ -30,7 +30,7 @@
         <text class="pass-rate-value">{{summary.passRate}}%</text>
       </view>
       <view class="pass-rate-bar">
-        <view class="pass-rate-fill" style="width: {{summary.passRate}}%"></view>
+        <view class="pass-rate-fill" style="width:{{summary.passRate + '%'}}"></view>
       </view>
     </view>
   </view>

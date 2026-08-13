@@ -17,7 +17,7 @@
     <!-- 总预算进度条 -->
     <view class="progress-section" wx:if="{{totalBudget > 0}}">
       <view class="progress-bar">
-        <view class="progress-fill {{totalOverBudget ? 'over' : ''}}" style="width: {{totalPercent}}%"></view>
+        <view class="progress-fill {{totalOverBudget ? 'over' : ''}}" style="width:{{totalPercent + '%'}}"></view>
       </view>
       <view class="progress-info">
         <text class="spent {{totalOverBudget ? 'over' : ''}}">已花 ¥{{totalSpent}}</text>
@@ -39,7 +39,7 @@
       </view>
       <view class="cat-progress" wx:if="{{item.amount > 0}}">
         <view class="progress-bar small">
-          <view class="progress-fill {{item.overBudget ? 'over' : ''}}" style="width: {{item.percent}}%"></view>
+          <view class="progress-fill {{item.overBudget ? 'over' : ''}}" style="width:{{item.percent + '%'}}"></view>
         </view>
         <text class="cat-spent {{item.overBudget ? 'over' : ''}}">¥{{item.spent}} / ¥{{item.amount}}</text>
       </view>

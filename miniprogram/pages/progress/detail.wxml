@@ -128,7 +128,7 @@ module.exports = {
       </view>
       <view class="sf-progress-bar">
         <view class="sf-progress-track">
-          <view class="sf-progress-fill" style="width: {{sfProgress.total > 0 ? (sfProgress.completed / sfProgress.total * 100) : 0}}%"></view>
+          <view class="sf-progress-fill" style="width:{{(sfProgress.total > 0 ? (sfProgress.completed / sfProgress.total * 100) : 0) + '%'}}"></view>
         </view>
         <text class="sf-progress-text">{{sfProgress.completed}}/{{sfProgress.total}} 已采购</text>
       </view>

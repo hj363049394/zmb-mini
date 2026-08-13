@@ -32,7 +32,7 @@
           <text>实际 ¥{{fmt.money(item.spent)}}</text>
         </view>
         <view class="progress-bar">
-          <view class="progress-fill progress-{{item.status}}" style="width: {{item.percentage > 100 ? 100 : item.percentage}}%"></view>
+          <view class="progress-fill progress-{{item.status}}" style="width:{{(item.percentage > 100 ? 100 : item.percentage) + '%'}}"></view>
         </view>
         <view class="budget-percent">{{item.percentage}}%</view>
       </view>

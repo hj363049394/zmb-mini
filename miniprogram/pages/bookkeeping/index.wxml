@@ -157,7 +157,7 @@
   </view>
 
   <!-- Hidden Canvas for share image -->
-  <canvas canvas-id="shareCanvas" style="position:fixed;left:-9999px;top:-9999px;width:{{canvasWidth || 375}}px;height:{{canvasHeight || 667}}px;"></canvas>
+  <canvas canvas-id="shareCanvas" style="position:fixed;left:-9999px;top:-9999px;width:{{(canvasWidth || 375) + 'px'}};height:{{(canvasHeight || 667) + 'px'}};"></canvas>
 
   <view class="fab" bindtap="onAddTap">+</view>
 </view>
