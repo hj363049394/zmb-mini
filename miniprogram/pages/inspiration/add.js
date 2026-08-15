@@ -331,7 +331,34 @@ Page({
 
     that.setData({ saving: true });
 
-    that.uploadImages().then(function(cloudImages) {
+    // 文字内容安全检测（note 备注，防止违规文字入库）
+    var app = getApp();
+    var openid = app.globalData.openid || '';
+    var textCheckPromise;
+    if (openid && openid !== 'local_dev_user' && that.data.note && that.data.note.trim()) {
+      textCheckPromise = app.callCloudFunction('contentCheck', {
+        action: 'checkText',
+        content: that.data.note,
+        scene: 2,
+        openid: openid
+      });
+    } else {
+      textCheckPromise = Promise.resolve({ code: 0 });
+    }
+
+    textCheckPromise.then(function(checkResult) {
+      if (that._isUnloaded) return Promise.reject('__UNLOADED__');
+      if (checkResult && checkResult.code === 1) {
+        that.setData({ saving: false });
+        wx.showModal({
+          title: '内容审核未通过',
+          content: checkResult.msg || '文字备注包含违规信息，请修改后重新发布',
+          showCancel: false
+        });
+        return Promise.reject('__CONTENT_CHECK_FAILED__');
+      }
+      return that.uploadImages();
+    }).then(function(cloudImages) {
       if (that._isUnloaded) return;
       console.log('灵感图上传完成，图片数：', cloudImages.length, cloudImages);
       // 图片内容安全检测（公开场景必接）

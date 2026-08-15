@@ -196,7 +196,35 @@ Page({
 
     that.setData({ saving: true });
 
-    that.uploadImages().then(function(cloudImages) {
+    // 文字内容安全检测（name 姓名 + note 备注，防止违规文字入库）
+    var app = getApp();
+    var openid = app.globalData.openid || '';
+    var textToCheck = (that.data.name || '') + ' ' + (that.data.note || '');
+    var textCheckPromise;
+    if (openid && openid !== 'local_dev_user' && textToCheck.trim()) {
+      textCheckPromise = app.callCloudFunction('contentCheck', {
+        action: 'checkText',
+        content: textToCheck,
+        scene: 2,
+        openid: openid
+      });
+    } else {
+      textCheckPromise = Promise.resolve({ code: 0 });
+    }
+
+    textCheckPromise.then(function(checkResult) {
+      if (that._isUnloaded) return Promise.reject('__UNLOADED__');
+      if (checkResult && checkResult.code === 1) {
+        that.setData({ saving: false });
+        wx.showModal({
+          title: '内容审核未通过',
+          content: checkResult.msg || '文字信息包含违规内容，请修改后重新发布',
+          showCancel: false
+        });
+        return Promise.reject('__CONTENT_CHECK_FAILED__');
+      }
+      return that.uploadImages();
+    }).then(function(cloudImages) {
       if (that._isUnloaded) return;
       // 图片内容安全检测（公开场景必接）
       return getApp().checkImagesContent(cloudImages).then(function(passed) {

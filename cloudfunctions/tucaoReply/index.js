@@ -16,7 +16,24 @@ exports.main = async (event, context) => {
 
   try {
     switch (action) {
-      case 'addReply':
+      case 'addReply': {
+        // 内容安全检测：文字（防绕过前端直调云函数入库）
+        if (replyData.content && replyData.content.trim()) {
+          var checkRes = await cloud.callFunction({
+            name: 'contentCheck',
+            data: {
+              action: 'checkText',
+              content: replyData.content,
+              scene: 2,
+              openid: wxContext.OPENID
+            }
+          }).then(function (r) { return r.result; }).catch(function () {
+            return { code: 0, msg: '检测服务异常，已放行' };
+          });
+          if (checkRes && checkRes.code === 1) {
+            return { code: -1, msg: '回应内容包含违规信息，请修改后重试' };
+          }
+        }
         // 添加回应并更新帖子的回复数
         const replyResult = await db.collection('tucao_replies').add({
           data: {
@@ -43,6 +60,7 @@ exports.main = async (event, context) => {
           msg: '回应成功',
           data: replyResult
         }
+      }
 
       case 'updateReplyCount':
         // 使用管理员权限更新帖子的回复数

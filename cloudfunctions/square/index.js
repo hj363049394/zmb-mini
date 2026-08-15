@@ -287,10 +287,16 @@ async function publishCase(event) {
     }
   }
 
-  // 内容安全检测：图片（仅检测第一张，避免大图片超时）
-  var imgCheck = await checkImageSafety(event.photos[0]);
-  if (!imgCheck.safe) {
-    return { code: 400, message: imgCheck.reason || '图片不合规' };
+  // 内容安全检测：图片（批量检测所有图片，复用 contentCheck 并发逻辑避免超时）
+  var imgCheckRes = await cloud.callFunction({
+    name: 'contentCheck',
+    data: { action: 'checkImages', fileIDs: event.photos }
+  }).then(function (r) { return r.result; }).catch(function (e) {
+    console.warn('[square.publishCase] 图片批量检测异常，已放行:', e);
+    return { code: 0 };
+  });
+  if (imgCheckRes && imgCheckRes.code === 1) {
+    return { code: 400, message: '图片包含违规内容，请更换后重新发布' };
   }
 
   // 写入案例
@@ -821,10 +827,18 @@ async function updateCase(event) {
     var textCheck = await checkTextSafety(event.userNote);
     if (!textCheck.safe) return { code: 400, message: textCheck.reason || '内容不合规' };
   }
-  // 内容安全检测：图片（仅检测第一张，且仅当 photos 变更时）
+  // 内容安全检测：图片（批量检测所有图片，且仅当 photos 变更时）
   if (event.photos && event.photos.length > 0) {
-    var imgCheck = await checkImageSafety(event.photos[0]);
-    if (!imgCheck.safe) return { code: 400, message: imgCheck.reason || '图片不合规' };
+    var imgCheckRes2 = await cloud.callFunction({
+      name: 'contentCheck',
+      data: { action: 'checkImages', fileIDs: event.photos }
+    }).then(function (r) { return r.result; }).catch(function (e) {
+      console.warn('[square.editCase] 图片批量检测异常，已放行:', e);
+      return { code: 0 };
+    });
+    if (imgCheckRes2 && imgCheckRes2.code === 1) {
+      return { code: 400, message: '图片包含违规内容，请更换后重新发布' };
+    }
   }
 
   // 构造更新数据（仅更新传入的字段）
