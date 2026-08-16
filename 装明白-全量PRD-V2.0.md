@@ -29,6 +29,7 @@
 | V1.11.2 | 灵感图详情页（独立 detail 页+完整信息展示+编辑/删除入口+自定义抽屉二次确认）+ 列表紧凑布局（图片固定 130px+aspectFill+一屏4-6张）+ contentCheck 批量检测（解决多图 3 秒超时 -504003）+ 保存竞态修复（先本地后云端合并策略）+ 长按自定义抽屉重构 + ensureCollection 集合自动创建 | ✅ 已完成 |
 | V1.12 | 内嵌家电提前预留引导（设计方案/水电/橱柜三阶段联动+验收清单新增内嵌家电点位核对项+软装清单家电物品补充预留时机提示+厨房清单新增烤箱蒸箱垃圾处理器） | ✅ 已完成 |
 | V1.13 | 灵感图标签体系（输入/筛选/展示/云函数）+数据归属修复（releaseClaim/localIds精准认领/unclaimNonLocal停用）+进度页布局优化（整页滚动/折叠面板/采购入口移除）+TabBar视觉优化（实心填充+胶囊背景）+预算同步兜底（fetchBudgetFallback/保存双写）+灵感图分享+编辑竞态修复+本地离线批量上传+图片上传校验修复 | ✅ 已完成 |
+| V1.15 | 灵感广场（灵感Tab升级三Tab结构：案例/吐槽/我的灵感+案例发布表单+场景化发布入口进度/验收/灵感图/软装+交叉入口"本阶段大家都在看"+案例收藏到我的灵感+square_cases/square_pitfall_stats集合+square云函数getDiscoverFeed/publishCase/collectCase/markCaseUseful+内容安全检测+权限规则匿名/编辑/数据指标+吐槽入口迁移复用现有） | ✅ 已完成 |
 
 ### 待开发版本功能规划
 
@@ -693,6 +694,67 @@
 | AC-3.6-3 | 昵称输入自动填充微信昵称，可修改 |
 | AC-3.6-4 | "我的"页面正确显示头像、昵称、吐槽统计 |
 
+#### 3.6.5 手机号引导（V2.0 新增）
+
+**功能说明**：通过 `phone-auth-modal` 弹窗组件引导用户绑定手机号，实现装修数据跨设备同步。基于场景化触发（非强制）、冷却递增（避免打扰）、跨设备数据同步三大机制。组件支持模拟/正式双模式，`show` 返回 false 避免覆盖已展示弹窗。
+
+**9 个触发场景**（`config/phone-auth.js` SCENES，`utils/phone-auth.js` checkAndShow 统一入口）：
+
+| 类别 | 场景 | 触发位置 | 冷却 |
+|------|------|---------|------|
+| A 类首次（仅触发一次） | A1 首笔账单 / A2 首次验收 / A3 首次推进进度 / A4 首次下载 | 记账添加/验收报告/进度详情/下载面板 | 无冷却（标记已触发） |
+| B 类持续（有冷却） | B1 记账页 / B2 验收页 / B3 进度页 / B4 预算页 | 各功能页持续触点 | 9 档递增 |
+| C 类主动（无冷却） | C1 设置页主动绑定 | "我的"页绑定入口 | 无冷却 |
+
+> 辅助触点 B5 下载 / B6 分享 / B7 家庭为 B_hint 轻提示（不记录拒绝、不进入冷却）。
+
+**冷却递增机制**：9 档 `[3, 5, 7, 15, 20, 30, 60, 90, 180]` 天。仅 B 类场景用户点击"稍后"时记录拒绝次数（rejectCount+1）和上次弹窗时间（lastShowTime），下次触发按 rejectCount 取对应档位冷却天数；A 类首次触发不记录拒绝，C 类用户主动触发不记录。shouldShow 检查链：已授权→跳过；场景类型判断（C 无限制 / A 查已触发 / B 查冷却）。
+
+**跨设备数据同步**：`user` 云函数 `login` 时从 users 集合读取 `masked_phone` 字段返回 `isPhoneAuthorized`/`maskedPhone`，`app.js` 同步至 `globalData` 和本地 storage（`phone_authorized`/`phone_masked`）。`bindPhone` 时服务端校验 `wx.getPhoneNumber` 的 code 获取真实号码，脱敏后写入 users 表 `phone`/`masked_phone` 字段。
+
+**配置开关**：`MOCK_PHONE_AUTH_ENABLED`（`config/phone-auth.js`）。主体变更前个人主体无法使用 `wx.getPhoneNumber`，开启模拟模式用预设号码 `138****8888` 走全流程；主体变更后切换正式模式（当前 `false`）。服务端 `bindPhone` 有独立 mock 总开关作为最终防线（模拟模式强制使用服务端预设号码，防伪造）。
+
+#### 3.6.6 手机号需求规格
+
+| 编号 | 需求 | 优先级 | 状态 |
+|------|------|--------|------|
+| REQ-3.6-8 | 手机号授权弹窗组件 phone-auth-modal（selectComponent 调用，支持模拟/正式双模式，show 返回 false 避免覆盖） | P0 | ✅ |
+| REQ-3.6-9 | 9 个触发场景（A 类首次 4 个 / B 类持续 4 个 / C 类主动 1 个，utils/phone-auth.js checkAndShow 统一入口） | P0 | ✅ |
+| REQ-3.6-10 | 冷却递增机制（9 档 3/5/7/15/20/30/60/90/180 天，仅 B 类记录拒绝，shouldShow 检查链） | P0 | ✅ |
+| REQ-3.6-11 | 跨设备数据同步（login 云函数返回绑定状态 + app.js 同步 globalData/storage + bindPhone 写入 users 表 phone/masked_phone） | P0 | ✅ |
+
+> 注：原任务述"REQ-3.6-5~8"与既有 REQ-3.6-5/6/7（"我的"页修改头像/吐槽统计/同步更新）编号冲突，为不修改既有需求，手机号引导需求接续编号为 REQ-3.6-8~3.6-11。
+
+#### 3.6.7 手机号数据结构
+
+```javascript
+// users 集合扩展字段（V2.0 新增）
+{
+  // ...原有 nickName/avatarUrl/city/area/family_id 等
+  phone: '13800001234',        // 完整手机号（仅服务端可读，bindPhone 写入）
+  masked_phone: '138****1234'  // 脱敏手机号（login 返回，客户端可见）
+}
+
+// 本地存储 keys（config/phone-auth.js STORAGE_KEYS）
+phone_authorized: true,                    // 是否已授权
+phone_masked: '138****1234',              // 脱敏手机号
+phone_auth_reject_count: 2,               // 累计拒绝次数（取冷却档位）
+phone_auth_last_show_time: 1718600000000, // 上次弹窗时间戳
+phone_hint_dismissed_date: 'Mon Aug 17 2026', // 当天已关闭轻提示
+phone_auth_a1_triggered: true             // A 类场景已触发标记（a1/a2/a3/a4 各一）
+```
+
+#### 3.6.8 手机号验收标准
+
+| 编号 | 验收标准 |
+|------|---------|
+| AC-3.6-5 | phone-auth-modal 组件在记账/验收/进度/下载/我的页正确注册，selectComponent 获取实例 |
+| AC-3.6-6 | 9 个场景正确触发：A 类仅一次、B 类按冷却、C 类无限制；弹窗已展示时新调用不覆盖（show 返回 false） |
+| AC-3.6-7 | 冷却递增 9 档正确生效，B 类拒绝后 rejectCount+1 并按档位计算冷却天数，冷却期内不再弹窗 |
+| AC-3.6-8 | 跨设备同步：login 返回 isPhoneAuthorized/maskedPhone 正确同步至 globalData+storage；已绑定设备 A 在新设备 B 登录后状态一致 |
+| AC-3.6-9 | MOCK_PHONE_AUTH_ENABLED 开关切换模拟/正式模式，正式模式调用 wx.getPhoneNumber 获取真实号码，模拟模式用预设号码走全流程 |
+| AC-3.6-10 | bindPhone 云函数服务端 mock 总开关独立于客户端，模拟模式强制使用服务端预设号码防伪造 |
+
 ---
 
 ### 3.7 工人管理
@@ -780,16 +842,124 @@
 
 #### 3.9.1 功能说明
 
-6大工种避坑知识，以知识卡片形式融入验收项详情。
+6大工种避坑知识，以知识卡片形式融入验收项详情。知识库是装修知识的结构化沉淀，覆盖 18 大分类体系，以 3 组划分组织、4 种数据源接入，既独立成库又融入验收项详情，支持收藏、付费下载和检索。
+
+**18 大分类体系**（`data/knowledgeCategories.js`，3 组划分 + 4 种数据源）
+
+| 组 | 分类ID | 分类名 | 数据源 |
+|------|--------|--------|--------|
+| 施工实战（盯现场·抓验收） | 1 | 工种验收标准（24工种139项） | checklist |
+| 施工实战 | 17 | 施工流程与验收（4种类型35+子阶段） | subStageDetails |
+| 通用知识（懂标准·防踩坑） | 2 | 装修标准规范（8项国标/行标） | knowledgeBase |
+| 通用知识 | 3 | 装修前期规划（需求/方式/验房） | knowledgeBase |
+| 通用知识 | 4 | 合同与法律保障（报价/合同/增项/质保/维权） | knowledgeBase |
+| 通用知识 | 5 | 预算与成本控制（费用构成/超支/省钱） | knowledgeBase |
+| 通用知识 | 6 | 材料选购指南（水管/电线/防水/瓷砖/板材） | knowledgeBase |
+| 通用知识 | 7 | 工期与流程管理（八大阶段/工序衔接） | knowledgeBase |
+| 通用知识 | 8 | 设计与空间规划（动线/收纳/灯光/小户型） | knowledgeBase |
+| 通用知识 | 9 | 风格与软装搭配（8种主流风格） | knowledgeBase |
+| 通用知识 | 10 | 室内环境与健康（甲醛/TVOC/通风/检测） | knowledgeBase |
+| 通用知识 | 11 | 老房翻新与改造（评估/承重墙/水电重做） | knowledgeBase |
+| 通用知识 | 12 | 智能家居与设备（协议/布线/安防/厨电） | knowledgeBase |
+| 通用知识 | 15 | 装修前必买清单（各阶段必买物品） | knowledgeBase |
+| 进阶专题（提品质·省心力） | 13 | 去家务化装修（壁挂卫浴/防污/易洁） | knowledgeBase |
+| 进阶专题 | 14 | 装修翻车避坑（网红设计陷阱辨析） | knowledgeBase |
+| 进阶专题 | 16 | 家庭结构差异方案（独居/有娃/养宠/三代） | knowledgeBase |
+| 进阶专题 | 18 | 软装采购清单（6大空间31项软装） | softFurnishing |
+
+**4 种数据源**（`dataSource` 字段）：`checklist`（工种验收标准，复用验收清单）/ `knowledgeBase`（独立知识库，PDF 资料）/ `subStageDetails`（施工流程，按子阶段）/ `softFurnishing`（软装清单物品）。
 
 #### 3.9.2 需求规格
 
 | 编号 | 需求 | 优先级 | 状态 |
 |------|------|--------|------|
-| REQ-3.9-1 | 知识列表（按工种分类展示） | P1 | ✅ |
-| REQ-3.9-2 | 知识详情（完整知识内容） | P1 | ✅ |
-| REQ-3.9-3 | 知识卡片融入验收项详情（为什么要查+常见坑） | P1 | ✅ |
-| REQ-3.9-4 | "我的"页面保留独立入口 | P2 | ✅ |
+| REQ-3.9-1 | 知识库首页（3 组划分施工实战/通用知识/进阶专题+18 分类卡片+编号 01-18+总知识点数+收藏角标+下载功能状态标识 DOWNLOAD_COMING_SOON） | P1 | ✅ |
+| REQ-3.9-2 | 知识详情页（完整知识内容+图片来源标识+关联验收项跳转+知识卡片融入验收项详情"为什么要查+常见坑"） | P1 | ✅ |
+| REQ-3.9-3 | 折叠面板（默认折叠+点击展开+记忆展开状态） | P1 | ✅ |
+| REQ-3.9-4 | 知识收藏（本地即时读写+云端同步 knowledge_favorites+离线批量补传+"我的"收藏独立入口） | P1 | ✅ |
+| REQ-3.9-5 | 付费下载（虚拟支付+18 分类商品 knowledgeProducts+下载面板 download-panel+DOWNLOAD_COMING_SOON 开关） | P1 | ✅ |
+| REQ-3.9-6 | 合集下载（全工种合集 9.9 元 knowledge_trade_all+全知识库合集 19.9 元 knowledge_all+跨品类推荐） | P1 | ✅ |
+| REQ-3.9-7 | 我的下载（合并 purchase_records/ad_unlock_records/download_records 三表+去重+按时间倒序+"我的"下载入口） | P1 | ✅ |
+| REQ-3.9-8 | 知识搜索（顶部关键词搜索+分类内检索） | P2 | ✅ |
+
+#### 3.9.3 数据结构
+
+```javascript
+// 知识收藏 - 云数据库 knowledge_favorites（V2.0 新增）
+{
+  _id: 'auto',
+  _openid: 'oXXX...',
+  favKey: 'checklist_1',       // source + '_' + id
+  source: 'checklist',          // checklist / knowledgeBase / subStageDetails / softFurnishing
+  id: 1,
+  title: '...',
+  categoryId: 1,
+  categoryName: '工种验收标准',
+  archiveNo: '...',
+  created_at: 1718600000000
+}
+
+// 购买记录 - 云数据库 purchase_records（V2.0 新增）
+{
+  _id: 'auto',
+  _openid: 'oXXX...',
+  out_trade_no: 'KB20260817...',  // 商户订单号（KB+时间+随机）
+  product_id: 'knowledge_cat_1',
+  product_name: '工种验收标准完整资料',
+  amount: 490,                  // 单位：分
+  status: 'pending',           // pending / paid / failed
+  pay_method: 'virtual_pay',
+  created_at: '<serverDate>',
+  paid_at: null,
+  transaction_id: ''           // 微信交易号
+}
+
+// 知识库商品定义 - miniprogram/data/knowledgeProducts.js
+{
+  id: 'knowledge_cat_1',
+  name: '工种验收标准完整资料',
+  desc: '24工种139项验收标准+避坑要点',
+  categoryId: 1,
+  price: 4.9,                  // 元，0=免费
+  unlock: 'paid_only'          // paid_only / free
+}
+// 18 个分类商品各 4.9 元，全工种合集 9.9 元（knowledge_trade_all），全知识库合集 19.9 元（knowledge_all）
+```
+
+#### 3.9.4 下载付费机制
+
+下载功能配置见 `config/download.js`。当前状态：激励视频广告已配置（关闭）、PDF 已上传阿里云 OSS（bucket-zmb.oss-cn-hangzhou.aliyuncs.com/knowledge/）、虚拟支付待配置（OfferId/AppKey 暂为默认值，PAID_DOWNLOAD_ENABLED=false）、模拟支付已关闭（MOCK_PAYMENT_ENABLED=false，主体已变更为企业）、下载功能暂时关闭（DOWNLOAD_COMING_SOON=true，商户号申请中）。
+
+**DOWNLOAD_COMING_SOON 总开关**：`true` 时下载按钮灰掉、不显示价格、点击提示"即将开放"；`false` 时恢复付费下载流程（需同时 `PAID_DOWNLOAD_ENABLED=true`）。商户号申请完成后改 `DOWNLOAD_COMING_SOON=false` 并替换 `VIRTUAL_PAYMENT.OFFER_ID`、`createVirtualPaymentOrder`/`verifyVirtualPayment` 中的 OFFER_ID 和 APP_KEY 即可。
+
+**虚拟支付流程**（商户号开通后）：
+1. 客户端调用 `createVirtualPaymentOrder` 云函数（入参 productId/productName/amount 分）→ 生成商户订单号 `KB+时间+随机` → 写入 `purchase_records`（status=pending）→ 构造 signData（offerId/buyQuantity/env/outTradeNo/currencyType/productId）→ HMAC-SHA256 签名 → 返回 paymentParams
+2. 客户端调 `wx.requestVirtualPayment` 拉起支付（mode=normal_goods，1 分=1 金币）
+3. 支付成功后客户端调 `verifyVirtualPayment` 云函数验签 → 更新 `purchase_records`（status=paid、paid_at、transaction_id）
+4. 客户端调 `createDownloadUrl` 云函数 → 校验购买记录 → 生成阿里云 OSS 签名 URL → 下载 PDF
+
+**3 种运行模式**
+
+| 模式 | 开关组合 | 行为 |
+|------|---------|------|
+| 正式模式 | `PAID_DOWNLOAD_ENABLED=true` + `DOWNLOAD_COMING_SOON=false` + `MOCK_PAYMENT_ENABLED=false` | 真实虚拟支付，真实下载 |
+| 模拟模式 | `MOCK_PAYMENT_ENABLED=true`（主体变更前测试用） | 模拟支付订单，全流程体验，不产生真实交易 |
+| 即将开放 | `DOWNLOAD_COMING_SOON=true`（当前状态） | 按钮灰掉，不显示价格，点击提示"即将开放" |
+
+#### 3.9.5 验收标准
+
+| 编号 | 验收标准 |
+|------|---------|
+| AC-3.9-1 | 知识库首页 3 组划分正确（施工实战/通用知识/进阶专题），18 分类卡片显示编号 01-18+图标+知识点数 |
+| AC-3.9-2 | 总知识点数正确汇总，收藏角标显示本地收藏数，onShow 云端同步后刷新 |
+| AC-3.9-3 | 知识详情页完整显示内容，关联验收项可跳转，知识卡片融入验收项详情（为什么要查+常见坑） |
+| AC-3.9-4 | 折叠面板默认折叠，点击展开，记忆展开状态 |
+| AC-3.9-5 | 收藏操作本地即时生效，异步推送云端，onShow 拉取云端合并本地独有项，离线记录批量补传 |
+| AC-3.9-6 | DOWNLOAD_COMING_SOON=true 时下载按钮灰掉、不显示价格、点击提示"即将开放" |
+| AC-3.9-7 | 虚拟支付流程：创建订单→拉起支付→验签→生成 OSS 下载 URL，purchase_records 状态正确流转 pending→paid |
+| AC-3.9-8 | 合集商品（knowledge_trade_all 9.9 元 / knowledge_all 19.9 元）正确展示和购买，跨品类推荐正常 |
+| AC-3.9-9 | 我的下载合并三表（purchase_records+ad_unlock_records+download_records）去重，按时间倒序 |
+| AC-3.9-10 | 知识搜索关键词正确匹配，分类内检索结果正确 |
 
 ---
 
@@ -1013,6 +1183,135 @@ var clashMap = {
 
 ---
 
+### 3.16 灵感广场（V1.15+）
+
+#### 3.16.1 功能说明
+
+灵感广场是灵感 Tab 的升级形态，由原"灵感图收集"单页改造为三 Tab 结构，以案例为视觉入口、吐槽为问题解决、我的灵感为个人资产，以装修阶段为统一组织方式。灵感 Tab 替换原 `pages/inspiration/index` 入口为 `pages/square/index`，吐槽子 Tab 复用现有 `pages/tucao/index`，我的灵感保留原功能。
+
+**三 Tab 互补定位**
+
+| 子Tab | 用户任务 | 内容形态 | 主要价值 |
+|------|---------|---------|---------|
+| 案例 | 找装修参考 | 图片、标签、结构化数据 | 视觉灵感和决策参考 |
+| 吐槽 | 找避坑经验、表达问题 | 帖子、回应、投票 | 情绪释放和问题解决 |
+| 我的灵感 | 保存和管理内容 | 私密收藏、个人资料 | 个人资产沉淀 |
+
+**案例内容来源**（通过 `contentType` 区分，避免网上参考图伪装真实案例）
+
+| 来源 | 卡片标识 | contentType 字段 |
+|------|---------|-----------------|
+| 官方案例库（上线预置 50-100 条） | "官方" | `official_case` |
+| 用户实拍案例 | 无特殊标识 | `real_case` |
+| 灵感图发到案例 | "灵感参考" | `inspiration` |
+
+**案例发布表单**：必填 3 项（空间类型、装修风格、照片 1-6 张），选填（花费/耗时/面积/文字说明），默认匿名可选展示昵称，每用户每天最多 3 条，新增防护含重复图片检测、内容安全检测、新用户冷却时间（注册 24 小时内不可发布）。
+
+**场景化发布入口（V1.15 核心新增）**：案例发布从"额外创作"变为"整理已有装修记录"，已有字段自动带入，用户只补缺失字段。
+
+| 发布入口 | 自动带入字段 | 触发时机 |
+|---------|------------|--------|
+| 进度阶段详情页 → 晒晒这一阶段 | 当前阶段、子阶段、装修类型 | 用户主动点击 |
+| 验收报告完成 → 发布验收案例 | 阶段、验收照片、通过率、问题项 | 验收报告生成后提示 |
+| 灵感图详情 → 发到案例 | 图片、阶段、空间、风格、备注 | 用户主动点击 |
+| 软装清单完成 → 发布入住成果 | 空间、采购物品、花费、完成照片 | 软装清单标记完成后提示 |
+
+**交叉入口设计**：让用户从工具功能自然进入内容场景。
+
+| 来源页面 | 入口 | 跳转目标 |
+|---------|------|--------|
+| 进度首页/阶段详情 | "本阶段大家都在看"模块（3 案例+2 吐槽+1 验收重点） | 案例 Tab（带阶段筛选）+ 吐槽 Tab（带阶段筛选） |
+| 验收报告 | "查看本阶段案例/吐槽" | 案例/吐槽 Tab |
+| 记账页阶段统计 | "同阶段案例参考" | 案例 Tab（带阶段筛选） |
+| 案例详情 | "查看该阶段验收清单"/"该阶段相关吐槽" | 验收页/吐槽 Tab（带阶段筛选） |
+| 吐槽详情 | "查看相关验收项" | 验收页 |
+
+#### 3.16.2 需求规格
+
+| 编号 | 需求 | 优先级 | 状态 |
+|------|------|--------|------|
+| REQ-3.16-1 | 案例浏览（瀑布流+推荐/最新/最热排序+空间→风格→装修类型→阶段筛选+空状态兜底+square 云函数 getDiscoverFeed） | P0 | ✅ |
+| REQ-3.16-2 | 案例发布（必填 3 项+选填+频率限制每天 3 条+重复图片检测+新用户 24 小时冷却+内容安全检测+publishCase） | P0 | ✅ |
+| REQ-3.16-3 | 案例收藏（📌收藏到我的灵感 collectCase 同步写入 inspirations 集合，标注"来自案例"，被收藏数计入统计） | P0 | ✅ |
+| REQ-3.16-4 | 案例筛选（空间→风格→装修类型→阶段四级筛选，与吐槽筛选器差异化） | P0 | ✅ |
+| REQ-3.16-5 | 场景化发布入口（进度/验收/灵感图/软装四入口自动带入字段） | P0 | ✅ |
+| REQ-3.16-6 | 我的灵感联动（"发到案例"按钮+"来自案例"标识+案例↔灵感双向数据流） | P0 | ✅ |
+| REQ-3.16-7 | 内容安全（微信 msgSecCheck+图片安全检测+auditStatus 审核状态 pending/approved/rejected） | P0 | ✅ |
+| REQ-3.16-8 | 权限规则（案例默认匿名/匿名案例不提供"查看 TA 灵感库"入口/编辑按时间窗和曝光量分级/浏览按用户去重自己不计入/有用允许取消幂等） | P0 | ✅ |
+
+#### 3.16.3 数据结构
+
+```javascript
+// 案例 - 云数据库 square_cases（V1.15 新增）
+{
+  _id: 'auto',
+  _openid: 'oXXX...',           // 官方案例为空
+  source: 'user',               // user / inspiration / official
+  contentType: 'real_case',     // real_case / inspiration / official_case
+  // 必填
+  space: '厨房',
+  style: '现代简约',
+  photos: ['cloud://...'],      // 1-6 张
+  // 选填
+  cost: 18000,
+  duration: 8,
+  spaceArea: 8,
+  userNote: '',
+  // 阶段关联（稳定 ID + 名称快照，阶段名称调整后历史内容不混乱）
+  stageId: 'main_material_install',
+  subStageId: 'cabinet_install',
+  stageNameSnapshot: '主材安装',
+  subStageNameSnapshot: '橱柜安装',
+  renovationType: 'rough',
+  city: '杭州',
+  areaRange: '70-100',
+  // 统计
+  viewCount: 0,
+  usefulCount: 0,
+  collectCount: 0,
+  // 状态
+  status: 'published',
+  auditStatus: 'approved',      // pending / approved / rejected
+  isAnonymous: true,
+  hasInspectionRecord: false,   // 是否含验收记录（从验收报告发布的案例标注）
+  createTime: 0,
+  updateTime: 0
+}
+
+// 避坑榜统计 - 云数据库 square_pitfall_stats（V1.15 新增，每日定时 computePitfallStats）
+{
+  _id: 'auto',
+  statDate: '2026-08-17',
+  stageId: '...',
+  subStageId: '...',
+  topPitfalls: [],             // TOP10 吐槽排行
+  updateTime: 0
+}
+```
+
+> 吐槽复用现有 `tucao_posts` 集合（统一 stageId/subStageId/tag/content/advice/images/usefulCount/replyCount 字段），不新建。案例有用标记复用吐槽墙逻辑（markCaseUseful 幂等）。案例收藏同步写入 `inspirations` 集合（字段与 inspiration 云函数 addInspiration 一致），让"我的灵感"页直接可见。
+
+#### 3.16.4 验收标准
+
+| 编号 | 验收标准 |
+|------|---------|
+| AC-3.16-1 | 灵感 Tab 正确显示[案例][吐槽][我的灵感]三 Tab 切换，案例为默认首屏，外部可通过 stageId URL 参数带入阶段筛选 |
+| AC-3.16-2 | 案例瀑布流按推荐/最新/最热排序正确切换，空状态引导发布，onShow 列表为空自动加载避免白屏 |
+| AC-3.16-3 | 案例筛选器空间→风格→装修类型→阶段四级联动正确，筛选结果与吐槽筛选器差异化 |
+| AC-3.16-4 | 案例卡片正确显示照片、空间·风格标签、装修类型·阶段·城市、花费耗时面积（有则展示）、浏览/收藏/有用统计 |
+| AC-3.16-5 | 案例详情页照片轮播+标签行+数据行+业主说+发布者区域（含验收记录标识）+关联跳转正确 |
+| AC-3.16-6 | 案例发布表单必填 3 项校验，频率限制每天 3 条，新用户 24 小时冷却，重复图片检测，内容安全检测 |
+| AC-3.16-7 | 场景化发布入口（进度/验收/灵感图/软装）正确带入已有字段，用户只补缺失字段 |
+| AC-3.16-8 | 案例📌收藏存入我的灵感并标注"来自案例"（collectCase 同步 inspirations），我的灵感"发到案例"正确带出图片标签 |
+| AC-3.16-9 | 案例默认匿名，匿名案例不提供"查看 TA 灵感库"入口，避免反查身份 |
+| AC-3.16-10 | "本阶段大家都在看"模块正确展示 3 案例+2 吐槽+1 验收重点，切换阶段推荐同步变化 |
+| AC-3.16-11 | 案例详情"查看该阶段验收清单"/"该阶段相关吐槽"关联跳转正确带阶段筛选 |
+| AC-3.16-12 | 浏览数按用户去重（自己浏览自己不计入），有用允许取消幂等，统计延迟更新避免高频写库 |
+| AC-3.16-13 | auditStatus 审核状态 pending/approved/rejected 正确流转，rejected 不进入发现流 |
+| AC-3.16-14 | 吐槽子 Tab 入口迁移后复用现有 pages/tucao/index，功能开关 tucaoEnabled 保留 |
+
+---
+
 ## 四、数据需求
 
 ### 4.1 云数据库集合
@@ -1105,6 +1404,10 @@ var clashMap = {
 | REQ-V2.0-3 | 打卡海报（一键生成进度图+朋友圈分享） | P1 | ❌ |
 | REQ-V2.0-4 | 避坑知识扩充（更多工种避坑内容+分阶段推荐） | P1 | ❌ |
 | REQ-V2.0-5 | 社区话题（吐槽墙增加话题讨论专区） | P2 | ❌ |
+| REQ-V2.0-6 | 知识库付费下载（虚拟支付+模拟支付+即将开放三模式+18分类商品 knowledgeProducts+合集+DOWNLOAD_COMING_SOON 开关） | P1 | ✅ |
+| REQ-V2.0-7 | 手机号引导（phone-auth-modal 弹窗+9 场景 A/B/C+冷却递增 9 档+跨设备同步 login 拉取+MOCK_PHONE_AUTH_ENABLED 开关） | P0 | ✅ |
+
+> 知识库付费下载与手机号引导已先行实现（详见 3.9.4 下载付费机制 与 3.6.5 手机号引导），并入 V2.0 基线。当前下载功能处于"即将开放"模式（DOWNLOAD_COMING_SOON=true，商户号申请中），虚拟支付开通后切换为正式模式；手机号引导已切换为正式授权模式（主体变更完成）。
 
 ### 5.2 V2.5 — 社交与参考
 

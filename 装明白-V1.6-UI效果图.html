@@ -1194,6 +1194,262 @@ body {
   .sidebar { display: none; }
   .phone-frame { border-radius: 0; width: 100%; height: 100vh; box-shadow: none; }
 }
+
+/* ========== V1.12 手机号授权弹窗 + 知识库页面 ========== */
+/* 半透明遮罩 + 居中弹窗 */
+.kb-mask {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 32px;
+}
+.kb-modal {
+  width: 100%;
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px 20px 18px;
+  position: relative;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.22);
+}
+.kb-modal-close {
+  position: absolute; top: 10px; right: 10px;
+  width: 26px; height: 26px;
+  background: #F5F5F4; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #78716C; font-size: 14px; font-weight: 600;
+}
+.kb-modal-icon {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#07C160,#06AD56);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  margin: 0 auto 12px;
+  box-shadow: 0 6px 16px rgba(7,193,96,0.28);
+}
+.kb-modal-title {
+  font-size: 17px; font-weight: 700;
+  text-align: center; margin-bottom: 6px;
+  color: var(--text-primary);
+}
+.kb-modal-pitch {
+  font-size: 12.5px; line-height: 1.55;
+  color: var(--text-secondary);
+  text-align: center; margin-bottom: 6px;
+}
+.kb-modal-pitch strong { color: #07C160; font-weight: 700; }
+.kb-modal-sub {
+  font-size: 11px; color: var(--text-muted);
+  text-align: center; margin-bottom: 12px; line-height: 1.5;
+}
+.kb-benefit-list {
+  background: #F0FBF4;
+  border: 1px solid #DCFCE7;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+}
+.kb-benefit-item {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; color: #15803D;
+  padding: 5px 0; line-height: 1.5;
+}
+.kb-benefit-item + .kb-benefit-item { border-top: 1px dashed #BBF7D0; }
+.kb-benefit-icon { flex-shrink: 0; font-size: 13px; }
+
+/* 知识库顶栏 */
+.kb-topbar {
+  background: linear-gradient(135deg,#0F766E,#14B8A6);
+  color: #fff;
+  padding: 14px 16px 12px;
+}
+.kb-search {
+  background: rgba(255,255,255,0.92);
+  border-radius: 10px;
+  padding: 8px 12px;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px;
+  color: #78716C;
+}
+.kb-stat-bar {
+  display: flex; gap: 6px;
+  padding: 12px 14px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+.kb-stat-card {
+  flex: 1; text-align: center;
+  padding: 8px 4px;
+  background: #F9F7F4;
+  border-radius: 10px;
+}
+.kb-stat-num {
+  font-size: 18px; font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+.kb-stat-label {
+  font-size: 10px; color: var(--text-muted);
+  margin-top: 2px;
+}
+.kb-group-head { padding: 14px 14px 8px; }
+.kb-group-title {
+  font-size: 14px; font-weight: 700;
+  display: flex; align-items: center; gap: 6px;
+}
+.kb-group-sub {
+  font-size: 11px; color: var(--text-muted);
+  margin-top: 2px;
+}
+.kb-cat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 0 14px 6px;
+}
+.kb-cat-card {
+  padding: 12px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-top-width: 3px;
+  position: relative;
+}
+.kb-cat-icon { font-size: 18px; margin-bottom: 6px; }
+.kb-cat-name {
+  font-size: 13px; font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+.kb-cat-count {
+  font-size: 10px; color: var(--text-muted);
+}
+.kb-float-btn {
+  position: absolute;
+  left: 16px; right: 16px; bottom: 12px;
+  background: #E7E5E4;
+  color: #A8A29E;
+  border: none;
+  border-radius: 12px;
+  padding: 13px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  z-index: 5;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.kb-float-tag {
+  display: inline-block;
+  font-size: 10px;
+  padding: 2px 8px;
+  background: #fff;
+  color: #A8A29E;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+/* 知识详情页 */
+.kb-breadcrumb {
+  padding: 10px 14px;
+  font-size: 11px;
+  color: var(--text-muted);
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+.kb-breadcrumb b { color: var(--text-secondary); font-weight: 500; }
+.kb-archive-no {
+  font-size: 10px; color: var(--text-muted);
+  letter-spacing: 0.5px;
+}
+.kb-priority-tag {
+  font-size: 10px; font-weight: 700;
+  padding: 2px 8px; border-radius: 6px;
+  display: inline-block;
+}
+.kb-fold { background: #fff; border-bottom: 1px solid var(--border); }
+.kb-fold:last-child { border-bottom: none; }
+.kb-fold-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 14px;
+  font-size: 14px; font-weight: 600;
+  cursor: pointer;
+}
+.kb-fold-arrow {
+  margin-left: auto;
+  font-size: 14px; color: var(--text-muted);
+}
+.kb-fold-body {
+  padding: 0 14px 14px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  display: none;
+}
+.kb-fold.open .kb-fold-body { display: block; }
+.kb-fold.open .kb-fold-arrow { transform: rotate(180deg); }
+.kb-pitfall-card {
+  margin: 14px 14px 0;
+  padding: 14px;
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  border-radius: 12px;
+}
+.kb-pitfall-title {
+  font-size: 13px; font-weight: 700;
+  color: #92400E;
+  margin-bottom: 8px;
+}
+.kb-pitfall-list {
+  font-size: 12px;
+  color: #78350F;
+  line-height: 1.7;
+}
+.kb-bottom-bar {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; gap: 10px;
+  padding: 10px 14px;
+  background: rgba(255,255,255,0.96);
+  border-top: 1px solid var(--border);
+  z-index: 5;
+}
+.kb-bottom-bar button {
+  flex: 1; border-radius: 10px; padding: 11px 0;
+  font-size: 14px; font-weight: 600;
+}
+
+/* 我的收藏页 */
+.kb-fav-group { padding: 12px 14px 0; }
+.kb-fav-group-head {
+  font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: 8px;
+}
+.kb-fav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+.kb-fav-icon { font-size: 18px; flex-shrink: 0; }
+.kb-fav-info { flex: 1; min-width: 0; }
+.kb-fav-title {
+  font-size: 13px; font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+  line-height: 1.4;
+}
+.kb-fav-desc {
+  font-size: 11px; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.kb-fav-time {
+  font-size: 10px; color: var(--text-muted);
+  flex-shrink: 0;
+}
 </style>
 </head>
 <body>
@@ -1371,6 +1627,25 @@ body {
       <span>长按自定义抽屉+删除二次确认（V1.11.2新增）</span>
     </div>
     <!-- /V1.11.2 -->
+    <!-- V1.12 新增功能：手机号授权弹窗 + 知识库 -->
+    <div style="margin:8px 0 4px;padding:0 12px;font-size:10px;color:#78716C;font-weight:600;letter-spacing:0.5px;">V1.12 手机号授权 + 知识库</div>
+    <div class="nav-item" id="nav-phone-auth" onclick="showPhoneAuth()">
+      <span class="nav-dot" style="background:#07C160;"></span>
+      <span>手机号授权弹窗（V1.12新增）</span>
+    </div>
+    <div class="nav-item" id="nav-kb-home" onclick="showKbHome()">
+      <span class="nav-dot" style="background:#0F766E;"></span>
+      <span>知识库首页（V1.12新增）</span>
+    </div>
+    <div class="nav-item" id="nav-kb-detail" onclick="showKbDetail()">
+      <span class="nav-dot" style="background:#0F766E;"></span>
+      <span>知识详情页（V1.12新增）</span>
+    </div>
+    <div class="nav-item" id="nav-kb-favorites" onclick="showKbFavorites()">
+      <span class="nav-dot" style="background:#0F766E;"></span>
+      <span>我的收藏页（V1.12新增）</span>
+    </div>
+    <!-- /V1.12 -->
     <!-- V1.11 灵感Tab升级 -->
     <div style="margin:8px 0 4px;padding:0 12px;font-size:10px;color:#78716C;font-weight:600;letter-spacing:0.5px;">V1.11 灵感Tab升级</div>
     <div class="nav-item" id="nav-square-home" onclick="showSquarePage('home')">
@@ -6416,6 +6691,459 @@ body {
       </div>
       <!-- /V1.11.2 长按自定义抽屉 -->
 
+      <!-- ========== V1.12 新增：手机号授权弹窗 ========== -->
+      <div class="page" id="page-phone-auth">
+        <!-- 页面标题栏 -->
+        <div class="page-header" style="background:linear-gradient(135deg,#07C160,#06AD56);color:#fff;padding:18px 20px 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:18px;color:#fff;">←</span>
+              <div style="font-size:18px;font-weight:700;letter-spacing:-0.3px;">手机号授权弹窗</div>
+            </div>
+            <div style="font-size:11px;padding:4px 10px;background:rgba(255,255,255,0.22);border-radius:20px;font-weight:600;">微信原生风格</div>
+          </div>
+        </div>
+
+        <!-- 背景页：我的（半透明，模拟遮罩透出） -->
+        <div style="padding:14px 16px;filter:blur(0.5px);opacity:0.5;">
+          <div style="display:flex;align-items:center;gap:10px;padding:14px 0 12px;border-bottom:1px solid #E7E5E4;">
+            <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#FF6B35,#F97316);display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:700;">装</div>
+            <div>
+              <div style="font-size:15px;font-weight:700;">装修小白的张三</div>
+              <div style="font-size:11px;color:#A8A29E;">点击登录账号 · 未绑定</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px;">
+            <div style="text-align:center;padding:14px 4px;background:#F9F7F4;border-radius:10px;">
+              <div style="font-size:18px;font-weight:700;color:#1C1917;">36</div>
+              <div style="font-size:10px;color:#A8A29E;">已记账单</div>
+            </div>
+            <div style="text-align:center;padding:14px 4px;background:#F9F7F4;border-radius:10px;">
+              <div style="font-size:18px;font-weight:700;color:#1C1917;">12</div>
+              <div style="font-size:10px;color:#A8A29E;">灵感图</div>
+            </div>
+            <div style="text-align:center;padding:14px 4px;background:#F9F7F4;border-radius:10px;">
+              <div style="font-size:18px;font-weight:700;color:#1C1917;">8</div>
+              <div style="font-size:10px;color:#A8A29E;">吐槽</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 半透明遮罩 + 居中弹窗 -->
+        <div class="kb-mask">
+          <div class="kb-modal">
+            <div class="kb-modal-close">✕</div>
+            <div class="kb-modal-icon">🔒</div>
+            <div class="kb-modal-title">绑定手机号</div>
+            <div class="kb-modal-pitch">已记录 <strong>36 笔</strong>账单，绑定后数据永不丢失</div>
+            <div class="kb-modal-sub">仅用于账号身份识别，不会用于营销骚扰</div>
+
+            <div class="kb-benefit-list">
+              <div class="kb-benefit-item"><span class="kb-benefit-icon">✅</span>换设备登录，账单 / 灵感 / 吐槽数据无缝迁移</div>
+              <div class="kb-benefit-item"><span class="kb-benefit-icon">✅</span>家人改进度立刻知道，多人协作不漏账</div>
+            </div>
+
+            <button style="width:100%;background:#07C160;color:#fff;font-size:15px;font-weight:600;border:none;border-radius:12px;padding:13px 0;line-height:1;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:8px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M9.5 4C5.36 4 2 7.13 2 11c0 2.3 1.16 4.35 2.97 5.66L4 21l4.4-2.16c.36.07.72.1 1.1.1 4.14 0 7.5-3.13 7.5-7C17 7.13 13.64 4 9.5 4z"/></svg>
+              手机号快捷登录
+            </button>
+            <button style="width:100%;background:#fff;color:#78716C;font-size:14px;font-weight:500;border:0.5px solid #E5E5E5;border-radius:12px;padding:13px 0;line-height:1;">稍后</button>
+
+            <div style="margin-top:12px;padding:10px 12px;background:#F0FBF4;border:1px solid #BBF7D0;border-radius:10px;">
+              <div style="font-size:11px;color:#15803D;line-height:1.7;">
+                <strong>📌 设计说明</strong><br/>
+                • 微信原生授权弹窗风格，遮罩 rgba(0,0,0,0.45)<br/>
+                • 主按钮 #07C160 与微信主色一致<br/>
+                • 动态话术：未登录显示"绑定后数据永不丢失"，已有账单显示"已记录N笔账单"<br/>
+                • 权益强调换设备数据保留 + 家人同步，降低用户顾虑
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /V1.12 手机号授权弹窗 -->
+
+      <!-- ========== V1.12 新增：知识库首页 ========== -->
+      <div class="page" id="page-kb-home">
+        <!-- 顶栏：标题 + 收藏 + 下载 -->
+        <div class="kb-topbar">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:16px;">📚</span>
+              <div style="font-size:17px;font-weight:700;letter-spacing:-0.3px;">装明白·知识库</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <div style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;font-size:14px;">⭐</div>
+              <div style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;font-size:14px;">⬇</div>
+            </div>
+          </div>
+          <div class="kb-search">
+            <span>🔍</span>
+            <span>搜索知识点 / 验收项 / 材料...</span>
+          </div>
+        </div>
+
+        <!-- 统计区 -->
+        <div class="kb-stat-bar">
+          <div class="kb-stat-card">
+            <div class="kb-stat-num">18</div>
+            <div class="kb-stat-label">分类</div>
+          </div>
+          <div class="kb-stat-card">
+            <div class="kb-stat-num">219</div>
+            <div class="kb-stat-label">知识点</div>
+          </div>
+          <div class="kb-stat-card">
+            <div class="kb-stat-num">19</div>
+            <div class="kb-stat-label">商品</div>
+          </div>
+        </div>
+
+        <!-- 内容滚动区 -->
+        <div style="padding-bottom:80px;">
+          <!-- 组1：施工实战 -->
+          <div class="kb-group-head">
+            <div class="kb-group-title" style="color:#34495E;">
+              <span style="width:3px;height:14px;background:#34495E;border-radius:2px;display:inline-block;"></span>
+              施工实战
+            </div>
+            <div class="kb-group-sub">现场验收与施工流程，一线工长必读</div>
+          </div>
+          <div class="kb-cat-grid">
+            <div class="kb-cat-card" style="border-top-color:#34495E;">
+              <div class="kb-cat-icon">🛠</div>
+              <div class="kb-cat-name">工种验收标准</div>
+              <div class="kb-cat-count">139 项</div>
+            </div>
+            <div class="kb-cat-card" style="border-top-color:#34495E;">
+              <div class="kb-cat-icon">📋</div>
+              <div class="kb-cat-name">施工流程与验收</div>
+              <div class="kb-cat-count">35 项</div>
+            </div>
+          </div>
+
+          <!-- 组2：通用知识 -->
+          <div class="kb-group-head">
+            <div class="kb-group-title" style="color:#2980B9;">
+              <span style="width:3px;height:14px;background:#2980B9;border-radius:2px;display:inline-block;"></span>
+              通用知识
+            </div>
+            <div class="kb-group-sub">从规划到入住，覆盖全装修周期</div>
+          </div>
+          <div class="kb-cat-grid">
+            <div class="kb-cat-card" style="border-top-color:#2980B9;">
+              <div class="kb-cat-icon">📐</div>
+              <div class="kb-cat-name">装修标准</div>
+              <div class="kb-cat-count">12 项</div>
+            </div>
+            <div class="kb-cat-card" style="border-top-color:#2980B9;">
+              <div class="kb-cat-icon">🏗</div>
+              <div class="kb-cat-name">前期规划</div>
+              <div class="kb-cat-count">9 项</div>
+            </div>
+            <div class="kb-cat-card" style="border-top-color:#2980B9;">
+              <div class="kb-cat-icon">📄</div>
+              <div class="kb-cat-name">合同法律</div>
+              <div class="kb-cat-count">14 项</div>
+            </div>
+            <div class="kb-cat-card" style="border-top-color:#2980B9;">
+              <div class="kb-cat-icon">💰</div>
+              <div class="kb-cat-name">预算成本</div>
+              <div class="kb-cat-count">18 项</div>
+            </div>
+            <div class="kb-cat-card" style="border-top-color:#2980B9;">
+              <div class="kb-cat-icon">🧱</div>
+              <div class="kb-cat-name">材料选购</div>
+              <div class="kb-cat-count">21 项</div>
+            </div>
+            <div class="kb-cat-card" style="border-top-color:#2980B9;">
+              <div class="kb-cat-icon">⏱</div>
+              <div class="kb-cat-name">工期管理</div>
+              <div class="kb-cat-count">8 项</div>
+            </div>
+            <div class="kb-cat-card" style="border-top-color:#2980B9;">
+              <div class="kb-cat-icon">🎨</div>
+              <div class="kb-cat-name">设计规划</div>
+              <div class="kb-cat-count">11 项</div>
+            </div>
+            <div class="kb-cat-card" style="border-top-color:#2980B9;">
+              <div class="kb-cat-icon">🛋</div>
+              <div class="kb-cat-name">风格软装</div>
+              <div class="kb-cat-count">16 项</div>
+            </div>
+            <div class="kb-cat-card" style="border-top-color:#2980B9;">
+              <div class="kb-cat-icon">🌿</div>
+              <div class="kb-cat-name">环境健康</div>
+              <div class="kb-cat-count">10 项</div>
+            </div>
+            <div class="kb-cat-card" style="border-top-color:#2980B9;">
+              <div class="kb-cat-icon">🏚</div>
+              <div class="kb-cat-name">老房翻新</div>
+              <div class="kb-cat-count">13 项</div>
+            </div>
+            <div class="kb-cat-card" style="border-top-color:#2980B9;">
+              <div class="kb-cat-icon">📱</div>
+              <div class="kb-cat-name">智能家居</div>
+              <div class="kb-cat-count">7 项</div>
+            </div>
+            <div class="kb-cat-card" style="border-top-color:#2980B9;">
+              <div class="kb-cat-icon">✅</div>
+              <div class="kb-cat-name">必买清单</div>
+              <div class="kb-cat-count">15 项</div>
+            </div>
+          </div>
+
+          <!-- 组3：进阶专题 -->
+          <div class="kb-group-head">
+            <div class="kb-group-title" style="color:#E67E22;">
+              <span style="width:3px;height:14px;background:#E67E22;border-radius:2px;display:inline-block;"></span>
+              进阶专题
+            </div>
+            <div class="kb-group-sub">高阶玩家的精细化攻略</div>
+          </div>
+          <div class="kb-cat-grid">
+            <div class="kb-cat-card" style="border-top-color:#E67E22;">
+              <div class="kb-cat-icon">🧺</div>
+              <div class="kb-cat-name">去家务化</div>
+              <div class="kb-cat-count">6 项</div>
+            </div>
+            <div class="kb-cat-card" style="border-top-color:#E67E22;">
+              <div class="kb-cat-icon">⚠️</div>
+              <div class="kb-cat-name">翻车避坑</div>
+              <div class="kb-cat-count">9 项</div>
+            </div>
+            <div class="kb-cat-card" style="border-top-color:#E67E22;">
+              <div class="kb-cat-icon">👨‍👩‍👧</div>
+              <div class="kb-cat-name">家庭结构</div>
+              <div class="kb-cat-count">5 项</div>
+            </div>
+            <div class="kb-cat-card" style="border-top-color:#E67E22;">
+              <div class="kb-cat-icon">🛍</div>
+              <div class="kb-cat-name">软装采购</div>
+              <div class="kb-cat-count">7 项</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部悬浮按钮（灰显） -->
+        <button class="kb-float-btn">
+          📦 全知识库合集下载
+          <span class="kb-float-tag">即将开放</span>
+        </button>
+      </div>
+      <!-- /V1.12 知识库首页 -->
+
+      <!-- ========== V1.12 新增：知识详情页 ========== -->
+      <div class="page" id="page-kb-detail">
+        <!-- 导航栏 -->
+        <div class="nav-header">
+          <div class="nav-back">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#1C1917" stroke-width="2"><path d="M12 3L6 9l6 6"/></svg>
+          </div>
+          <div class="nav-title">知识详情</div>
+          <div style="margin-left:auto;font-size:18px;color:#57534E;">⋯</div>
+        </div>
+
+        <!-- 面包屑 -->
+        <div class="kb-breadcrumb">
+          知识库 / 通用知识 / <b>材料选购</b>
+        </div>
+
+        <div style="padding:14px 14px 80px;">
+          <!-- 标题区 -->
+          <h1 style="font-size:18px;font-weight:700;line-height:1.35;margin-bottom:6px;">乳胶漆选购：立邦 / 多乐士 / 三棵树怎么选</h1>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+            <span class="kb-archive-no">档案号：ZSB-CT-008</span>
+            <span class="kb-priority-tag" style="background:#FEE2E2;color:#DC2626;">● 核心</span>
+          </div>
+
+          <!-- 折叠面板组 -->
+          <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px;">
+            <!-- 折叠 1：一句话看懂（默认展开） -->
+            <div class="kb-fold open">
+              <div class="kb-fold-head" onclick="togglePanel(this)">
+                <span>💡</span>
+                <span>一句话看懂</span>
+                <span class="kb-fold-arrow">⌄</span>
+              </div>
+              <div class="kb-fold-body">
+                优先立邦 / 多乐士主流品牌的中端系列（300-500 元/桶），儿童房选甲醛净化型；杂牌漆色差大、VOC 超标，别贪便宜。
+              </div>
+            </div>
+            <!-- 折叠 2：常见问题 -->
+            <div class="kb-fold">
+              <div class="kb-fold-head" onclick="togglePanel(this)">
+                <span>❓</span>
+                <span>常见问题</span>
+                <span class="kb-fold-arrow">›</span>
+              </div>
+              <div class="kb-fold-body">
+                <div style="margin-bottom:8px;"><strong>Q1：底漆要不要刷？</strong><br/>必须刷，1 底 2 面是标准。</div>
+                <div style="margin-bottom:8px;"><strong>Q2：多少用量够？</strong><br/>5L 桶约涂 40㎡/2 遍，按墙面面积 ×1.1 估算。</div>
+                <div><strong>Q3：什么时候验收？</strong><br/>表干后看色差，7 天后测甲醛。</div>
+              </div>
+            </div>
+            <!-- 折叠 3：验收方法 -->
+            <div class="kb-fold">
+              <div class="kb-fold-head" onclick="togglePanel(this)">
+                <span>✅</span>
+                <span>验收方法</span>
+                <span class="kb-fold-arrow">›</span>
+              </div>
+              <div class="kb-fold-body">
+                <ol style="padding-left:18px;line-height:1.7;">
+                  <li>侧光看墙面：无流挂、无刷痕</li>
+                  <li>近距离看：颜色均匀无明显色差</li>
+                  <li>手摸：不脱粉、不黏手</li>
+                  <li>关窗闻：无明显刺鼻气味</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <!-- 避坑要点速查卡片 -->
+          <div class="kb-pitfall-card">
+            <div class="kb-pitfall-title">⚠️ 避坑要点速查</div>
+            <div class="kb-pitfall-list">
+              <div style="display:flex;gap:6px;margin-bottom:4px;"><span>①</span><span>报价单只写"立邦"不写型号 → 用最便宜的中端系列顶替</span></div>
+              <div style="display:flex;gap:6px;margin-bottom:4px;"><span>②</span><span>工人偷偷换杂牌 → 入场时拍照核对桶身</span></div>
+              <div style="display:flex;gap:6px;margin-bottom:4px;"><span>③</span><span>色浆现场调 → 后期补漆必有色差，要工厂调色</span></div>
+              <div style="display:flex;gap:6px;"><span>④</span><span>1 遍面漆就完工 → 标准是 1 底 2 面</span></div>
+            </div>
+          </div>
+
+          <!-- 优先级说明 -->
+          <div style="margin-top:14px;padding:10px 12px;background:#F9F7F4;border-radius:10px;font-size:11px;color:#78716C;line-height:1.7;">
+            <strong>优先级标签说明：</strong><br/>
+            <span style="color:#DC2626;">■ 核心</span> 不验收会出大问题　
+            <span style="color:#EA580C;">■ 重要</span> 影响使用和预算　
+            <span style="color:#78716C;">■ 可选</span> 提升体验非必须
+          </div>
+        </div>
+
+        <!-- 底部固定栏 -->
+        <div class="kb-bottom-bar">
+          <button style="background:#F9F7F4;color:#1C1917;border:1px solid var(--border);">⭐ 收藏</button>
+          <button style="background:#07C160;color:#fff;border:none;">⬇ 下载PDF</button>
+        </div>
+      </div>
+      <!-- /V1.12 知识详情页 -->
+
+      <!-- ========== V1.12 新增：我的收藏页 ========== -->
+      <div class="page" id="page-kb-favorites">
+        <!-- 导航栏 -->
+        <div class="nav-header">
+          <div class="nav-back">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#1C1917" stroke-width="2"><path d="M12 3L6 9l6 6"/></svg>
+          </div>
+          <div class="nav-title">我的收藏</div>
+          <div style="margin-left:auto;font-size:13px;color:#57534E;font-weight:600;">编辑</div>
+        </div>
+
+        <!-- 顶部统计条 -->
+        <div style="padding:12px 14px;background:#fff;border-bottom:1px solid var(--border);">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:14px;">⭐</span>
+            <span style="font-size:13px;font-weight:600;color:#1C1917;">共 12 条收藏</span>
+            <span style="font-size:11px;color:#A8A29E;margin-left:auto;">按分类分组</span>
+          </div>
+        </div>
+
+        <div style="padding-bottom:30px;">
+          <!-- 收藏分组 1：材料选购 -->
+          <div class="kb-fav-group">
+            <div class="kb-fav-group-head" style="color:#2980B9;">
+              <span style="width:3px;height:12px;background:#2980B9;border-radius:2px;display:inline-block;"></span>
+              通用知识 · 材料选购
+              <span style="font-size:10px;color:#A8A29E;font-weight:400;margin-left:auto;">5 条</span>
+            </div>
+            <div class="kb-fav-item">
+              <div class="kb-fav-icon">🧱</div>
+              <div class="kb-fav-info">
+                <div class="kb-fav-title">乳胶漆选购：立邦 / 多乐士 / 三棵树怎么选</div>
+                <div class="kb-fav-desc">档案号 ZSB-CT-008 · 1 底 2 面是标准</div>
+              </div>
+              <div class="kb-fav-time">3天前</div>
+            </div>
+            <div class="kb-fav-item">
+              <div class="kb-fav-icon">🚿</div>
+              <div class="kb-fav-info">
+                <div class="kb-fav-title">花洒选购：恒温 vs 普通哪个值得买</div>
+                <div class="kb-fav-desc">档案号 ZSB-CT-021 · 恒温更安全</div>
+              </div>
+              <div class="kb-fav-time">1周前</div>
+            </div>
+            <div class="kb-fav-item">
+              <div class="kb-fav-icon">🔌</div>
+              <div class="kb-fav-info">
+                <div class="kb-fav-title">开关插座品牌横评：西门子 / 公牛 / 施耐德</div>
+                <div class="kb-fav-desc">档案号 ZSB-CT-023 · 5 孔位带开关</div>
+              </div>
+              <div class="kb-fav-time">2周前</div>
+            </div>
+          </div>
+
+          <!-- 收藏分组 2：工种验收标准 -->
+          <div class="kb-fav-group">
+            <div class="kb-fav-group-head" style="color:#34495E;">
+              <span style="width:3px;height:12px;background:#34495E;border-radius:2px;display:inline-block;"></span>
+              施工实战 · 工种验收标准
+              <span style="font-size:10px;color:#A8A29E;font-weight:400;margin-left:auto;">4 条</span>
+            </div>
+            <div class="kb-fav-item">
+              <div class="kb-fav-icon">💧</div>
+              <div class="kb-fav-info">
+                <div class="kb-fav-title">卫生间防水验收：闭水试验 48 小时</div>
+                <div class="kb-fav-desc">档案号 ZSB-YS-031 · 厚度 ≥1.5mm</div>
+              </div>
+              <div class="kb-fav-time">3天前</div>
+            </div>
+            <div class="kb-fav-item">
+              <div class="kb-fav-icon">🔌</div>
+              <div class="kb-fav-info">
+                <div class="kb-fav-title">水电隐蔽工程验收：18 项必查</div>
+                <div class="kb-fav-desc">档案号 ZSB-YS-045 · 红管强电蓝管弱电</div>
+              </div>
+              <div class="kb-fav-time">5天前</div>
+            </div>
+            <div class="kb-fav-item">
+              <div class="kb-fav-icon">🧱</div>
+              <div class="kb-fav-info">
+                <div class="kb-fav-title">瓷砖空鼓验收：5% 内合格</div>
+                <div class="kb-fav-desc">档案号 ZSB-YS-078 · 用空鼓锤敲</div>
+              </div>
+              <div class="kb-fav-time">1周前</div>
+            </div>
+          </div>
+
+          <!-- 收藏分组 3：翻车避坑 -->
+          <div class="kb-fav-group">
+            <div class="kb-fav-group-head" style="color:#E67E22;">
+              <span style="width:3px;height:12px;background:#E67E22;border-radius:2px;display:inline-block;"></span>
+              进阶专题 · 翻车避坑
+              <span style="font-size:10px;color:#A8A29E;font-weight:400;margin-left:auto;">3 条</span>
+            </div>
+            <div class="kb-fav-item">
+              <div class="kb-fav-icon">⚠️</div>
+              <div class="kb-fav-info">
+                <div class="kb-fav-title">乳胶漆翻车 8 种典型场景</div>
+                <div class="kb-fav-desc">档案号 ZSB-ZT-012 · 入场拍照核对</div>
+              </div>
+              <div class="kb-fav-time">2天前</div>
+            </div>
+            <div class="kb-fav-item">
+              <div class="kb-fav-icon">🚽</div>
+              <div class="kb-fav-info">
+                <div class="kb-fav-title">马桶移位翻车：必须用移位器</div>
+                <div class="kb-fav-desc">档案号 ZSB-ZT-019 · 否则易堵</div>
+              </div>
+              <div class="kb-fav-time">4天前</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /V1.12 我的收藏页 -->
+
       <!-- ========== V2.0 灵感广场 - 首页(案例Tab) ========== -->
       <div class="page" id="page-square-home">
         <!-- 页头 -->
@@ -7195,6 +7923,50 @@ function showV1112ActionSheet() {
   document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
   var nav = document.getElementById('nav-v1112-action-sheet');
   var page = document.getElementById('page-v1112-action-sheet');
+  if (nav) nav.classList.add('active');
+  if (page) page.classList.add('active');
+  document.querySelector('.page-content').scrollTop = 0;
+}
+
+// V1.12 手机号授权弹窗 - 独立入口
+function showPhoneAuth() {
+  document.querySelectorAll('.nav-item').forEach(function(i){ i.classList.remove('active'); });
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  var nav = document.getElementById('nav-phone-auth');
+  var page = document.getElementById('page-phone-auth');
+  if (nav) nav.classList.add('active');
+  if (page) page.classList.add('active');
+  document.querySelector('.page-content').scrollTop = 0;
+}
+
+// V1.12 知识库首页 - 独立入口
+function showKbHome() {
+  document.querySelectorAll('.nav-item').forEach(function(i){ i.classList.remove('active'); });
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  var nav = document.getElementById('nav-kb-home');
+  var page = document.getElementById('page-kb-home');
+  if (nav) nav.classList.add('active');
+  if (page) page.classList.add('active');
+  document.querySelector('.page-content').scrollTop = 0;
+}
+
+// V1.12 知识详情页 - 独立入口
+function showKbDetail() {
+  document.querySelectorAll('.nav-item').forEach(function(i){ i.classList.remove('active'); });
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  var nav = document.getElementById('nav-kb-detail');
+  var page = document.getElementById('page-kb-detail');
+  if (nav) nav.classList.add('active');
+  if (page) page.classList.add('active');
+  document.querySelector('.page-content').scrollTop = 0;
+}
+
+// V1.12 我的收藏页 - 独立入口
+function showKbFavorites() {
+  document.querySelectorAll('.nav-item').forEach(function(i){ i.classList.remove('active'); });
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  var nav = document.getElementById('nav-kb-favorites');
+  var page = document.getElementById('page-kb-favorites');
   if (nav) nav.classList.add('active');
   if (page) page.classList.add('active');
   document.querySelector('.page-content').scrollTop = 0;
