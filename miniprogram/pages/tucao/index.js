@@ -134,10 +134,15 @@ Page({
     pPage: 0,
     // 下期规划公告
     announcement: null,
+    // 下期规划展开态（默认收起，点击横条展开为完整卡）
+    announcementExpanded: false,
     // 近期版本更新
     versionUpdates: VERSION_UPDATES,
-    // 版本更新折叠态（默认只展开最新一条）
+    // 版本更新折叠态（默认收起为单行横条，点击展开为完整卡）
     versionExpanded: false,
+    // 最新版本概要（供收起态展示）
+    latestVersion: '',
+    latestItemCount: 0,
     // 吐槽功能开关（与 app.globalData.tucaoEnabled 同步，控制发帖 FAB 显隐）
     tucaoEnabled: true
   },
@@ -146,6 +151,12 @@ Page({
     // 读取吐槽功能开关：关闭时隐藏发帖 FAB（审核期间暂时隐藏，资质通过后置 true 恢复）
     var tucaoEnabled = getApp().globalData.tucaoEnabled !== false;
     this.setData({ tucaoEnabled: tucaoEnabled });
+    // 计算最新版本概要（供近期更新收起态展示）
+    var latest = VERSION_UPDATES[0] || {};
+    this.setData({
+      latestVersion: latest.version || '',
+      latestItemCount: (latest.items || []).length
+    });
     // 根据装修类型动态获取阶段配置（含 id，用于按 stage_id 过滤）
     var decorationType = wx.getStorageSync('decoration_type') || 'rough';
     var stages = stagesData.getStages(decorationType);
@@ -654,6 +665,11 @@ Page({
   // 展开/收起历史版本更新
   toggleVersionExpand: function() {
     this.setData({ versionExpanded: !this.data.versionExpanded });
+  },
+
+  // 展开/收起下期规划公告
+  toggleAnnouncementExpand: function() {
+    this.setData({ announcementExpanded: !this.data.announcementExpanded });
   },
 
   // 加载下期规划公告

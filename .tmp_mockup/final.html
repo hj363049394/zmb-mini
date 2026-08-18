@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>产品吐槽TAB · 实施后效果</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    background: #F3F4F6;
+    padding: 24px 20px 60px;
+    color: #1a1a1a;
+  }
+  .page-title {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .page-sub {
+    text-align: center;
+    font-size: 13px;
+    color: #6b7280;
+    margin-bottom: 28px;
+  }
+  .single-wrap {
+    max-width: 380px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+  }
+  .badge {
+    background: linear-gradient(135deg, #10B981, #06B6D4);
+    color: #fff;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .badge-tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.25);
+  }
+  /* 模拟手机外框 */
+  .phone {
+    width: 100%;
+    background: #F9F7F4;
+    min-height: 680px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .tucao-header { padding: 16px 14px 10px; background: #fff; }
+  .tucao-title { font-size: 18px; font-weight: 700; display: block; }
+  .tucao-sub { font-size: 11px; color: #999; margin-top: 3px; display: block; }
+  /* 双Tab切换 */
+  .top-tab-bar {
+    display: flex; background: #fff;
+    padding: 0 14px; border-bottom: 0.5px solid #f0f0f0;
+  }
+  .top-tab {
+    flex: 1; text-align: center; padding: 10px 0;
+    font-size: 13px; font-weight: 500; color: #999;
+    border-bottom: 2px solid transparent;
+  }
+  .top-tab.active.indigo {
+    color: #6366F1; border-bottom-color: #6366F1; font-weight: 700;
+  }
+  /* 筛选器贴顶 */
+  .ptag-scroll {
+    background: #fff; padding: 10px 14px 8px;
+    display: flex; gap: 6px;
+    border-bottom: 0.5px solid #f0f0f0;
+  }
+  .ptag-tab {
+    padding: 4px 11px; border-radius: 12px;
+    font-size: 11px; font-weight: 500;
+    color: #6366F1; background: #EEF2FF;
+    border: 1px solid #C7D2FE;
+  }
+  .ptag-tab.active {
+    color: #fff; background: #6366F1; border-color: #6366F1; font-weight: 600;
+  }
+  /* 帖子列表 */
+  .post-list { padding: 8px 12px; }
+  .post-card {
+    background: #fff; border-radius: 10px;
+    padding: 12px; margin-bottom: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .post-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .avatar { width: 20px; height: 20px; border-radius: 50%;
+    background: linear-gradient(135deg, #FBBF24, #F59E0B); }
+  .author { font-size: 11px; font-weight: 600; color: #1a1a1a; }
+  .time { font-size: 10px; color: #999; }
+  .ptag-mini {
+    margin-left: auto; font-size: 10px;
+    background: #EEF2FF; color: #6366F1;
+    padding: 1px 6px; border-radius: 3px;
+  }
+  .status-mini {
+    font-size: 10px; padding: 1px 6px; border-radius: 3px;
+    background: #FEF3C7; color: #92400E;
+  }
+  .post-content { font-size: 12px; color: #374151; line-height: 1.6; display: block; }
+  .post-actions {
+    display: flex; gap: 16px; margin-top: 8px;
+    padding-top: 6px; border-top: 0.5px solid #f3f4f6;
+  }
+  .act { font-size: 11px; color: #6b7280; }
+
+  /* 下期规划卡 · 收起态 */
+  .announcement-card.collapsed {
+    margin: 10px 12px 0;
+    padding: 9px 14px;
+    background: linear-gradient(135deg, #EEF2FF, #F5F3FF);
+    border-radius: 8px;
+    border-left: 3px solid #6366F1;
+  }
+  .announcement-collapsed {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: #4338CA;
+  }
+  .ic-icon { font-size: 13px; }
+  .ic-title { font-weight: 700; color: #4338CA; }
+  .ic-new {
+    font-size: 9px; font-weight: 700; color: #fff;
+    background: #6366F1; padding: 1px 5px; border-radius: 3px;
+  }
+  .ic-count { font-size: 11px; color: #818CF8; }
+  .ic-arrow { margin-left: auto; font-weight: 600; color: #4338CA; }
+
+  /* 近期更新卡 · 收起态 */
+  .version-update-card.collapsed {
+    margin: 10px 12px 0;
+    padding: 9px 14px;
+    background: linear-gradient(135deg, #F0FDF4, #ECFEFF);
+    border-radius: 8px;
+    border-left: 3px solid #10B981;
+  }
+  .version-update-collapsed {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: #047857;
+  }
+  .vc-icon { font-size: 13px; }
+  .vc-title { font-weight: 700; color: #047857; }
+  .vc-tag {
+    font-size: 10px; font-weight: 700; color: #fff;
+    background: #10B981; padding: 1px 6px; border-radius: 3px;
+  }
+  .vc-count { font-size: 11px; color: #6EE7B7; }
+  .vc-arrow { margin-left: auto; font-weight: 600; color: #047857; }
+
+  /* FAB */
+  .fab {
+    position: absolute;
+    right: 14px; bottom: 18px;
+    width: 38px; height: 38px;
+    background: #6366F1;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 15px;
+    box-shadow: 0 4px 12px rgba(99,102,241,0.4);
+  }
+
+  /* 说明卡 */
+  .summary {
+    max-width: 380px;
+    margin: 24px auto 0;
+    background: #fff;
+    border-radius: 12px;
+    padding: 18px 22px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+  }
+  .summary h3 {
+    font-size: 14px; font-weight: 700; margin-bottom: 10px;
+  }
+  .summary ul { list-style: none; }
+  .summary li {
+    font-size: 12px; color: #374151; line-height: 1.8;
+    padding-left: 16px; position: relative;
+  }
+  .summary li:before {
+    content: "✓";
+    position: absolute; left: 4px;
+    color: #10B981; font-weight: 700;
+  }
+</style>
+</head>
+<body>
+  <div class="page-title">产品吐槽 TAB · 实施后效果</div>
+  <div class="page-sub">方案B + 选项2：筛选器贴顶，公告下移并默认收起</div>
+
+  <div class="single-wrap">
+    <div class="badge">
+      <span>📦 实施后</span>
+      <span class="badge-tag">主任务路径最短</span>
+    </div>
+    <div class="phone">
+      <!-- 顶部标题 -->
+      <div class="tucao-header">
+        <span class="tucao-title">💡 产品吐槽</span>
+        <span class="tucao-sub">吐槽产品，共创更好体验</span>
+      </div>
+
+      <!-- 双Tab -->
+      <div class="top-tab-bar">
+        <div class="top-tab">装修吐槽</div>
+        <div class="top-tab active indigo">产品吐槽</div>
+      </div>
+
+      <!-- 1. 反馈类型筛选（贴顶） -->
+      <div class="ptag-scroll">
+        <div class="ptag-tab">全部</div>
+        <div class="ptag-tab active">功能建议</div>
+        <div class="ptag-tab">体验问题</div>
+        <div class="ptag-tab">Bug反馈</div>
+        <div class="ptag-tab">其他</div>
+      </div>
+
+      <!-- 2. 产品吐槽列表（首屏可见） -->
+      <div class="post-list">
+        <div class="post-card">
+          <div class="post-head">
+            <div class="avatar"></div>
+            <span class="author">装修小白</span>
+            <span class="time">3小时前</span>
+            <span class="ptag-mini">功能建议</span>
+            <span class="status-mini">⏳ 待回音</span>
+          </div>
+          <span class="post-content">希望记账页面能支持长按复制金额，方便核对...</span>
+          <div class="post-actions">
+            <span class="act">👍 12</span>
+            <span class="act">💬 3</span>
+          </div>
+        </div>
+        <div class="post-card">
+          <div class="post-head">
+            <div class="avatar"></div>
+            <span class="author">老王</span>
+            <span class="time">昨天</span>
+            <span class="ptag-mini">Bug反馈</span>
+            <span class="status-mini">✓ 已回音</span>
+          </div>
+          <span class="post-content">iOS 上预算页滑动偶尔卡顿，能否优化下</span>
+          <div class="post-actions">
+            <span class="act">👍 5</span>
+            <span class="act">💬 1</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 下期规划 · 收起态 -->
+      <div class="announcement-card collapsed">
+        <div class="announcement-collapsed">
+          <span class="ic-icon">🎯</span>
+          <span class="ic-title">V2.2 规划中</span>
+          <span class="ic-new">NEW</span>
+          <span class="ic-count">2 项</span>
+          <span class="ic-arrow">展开</span>
+        </div>
+      </div>
+
+      <!-- 4. 近期更新 · 收起态 -->
+      <div class="version-update-card collapsed">
+        <div class="version-update-collapsed">
+          <span class="vc-icon">🎉</span>
+          <span class="vc-title">近期更新</span>
+          <span class="vc-tag">V2.1</span>
+          <span class="vc-count">5 项改进</span>
+          <span class="vc-arrow">展开</span>
+        </div>
+      </div>
+
+      <div class="fab">✏️</div>
+    </div>
+  </div>
+
+  <div class="summary">
+    <h3>📋 关键变化</h3>
+    <ul>
+      <li>反馈类型筛选器上提至 Tab 下方，首屏可见</li>
+      <li>产品吐槽列表紧随筛选器，首屏即可见 1-2 条</li>
+      <li>下期规划公告降级为单行横条（默认收起）</li>
+      <li>近期版本更新降级为单行横条（默认收起）</li>
+      <li>点击横条"展开"恢复完整卡，点击"收起 ↑"回到横条</li>
+      <li>与装修吐槽 TAB 的"筛选器贴顶 → 列表"结构对齐</li>
+    </ul>
+  </div>
+</body>
+</html>

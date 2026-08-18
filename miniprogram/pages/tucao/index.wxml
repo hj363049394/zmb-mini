@@ -137,44 +137,7 @@
 
   <!-- ========== 产品吐槽内容 ========== -->
   <block wx:else>
-    <!-- 近期版本更新 -->
-    <view class="version-update-card" wx:if="{{versionUpdates.length > 0}}">
-      <view class="version-update-header">
-        <text class="version-update-icon">🎉</text>
-        <text class="version-update-title">近期更新</text>
-      </view>
-      <block wx:for="{{versionUpdates}}" wx:key="version" wx:for-index="vIdx">
-        <view class="version-update-item {{(!versionExpanded && vIdx > 0) ? 'hidden' : ''}}">
-          <view class="version-update-ver">
-            <text class="version-update-tag">{{item.version}}</text>
-            <text class="version-update-date">{{item.date}}</text>
-          </view>
-          <view class="version-update-subtitle" wx:if="{{item.title}}">{{item.title}}</view>
-          <view class="version-update-list">
-            <text class="version-update-li" wx:for="{{item.items}}" wx:key="*this" wx:for-item="li" wx:for-index="liIdx"
-              wx:if="{{versionExpanded || vIdx > 0 || liIdx < 2}}">· {{li}}</text>
-          </view>
-        </view>
-      </block>
-      <view class="version-update-toggle" bindtap="toggleVersionExpand">
-        {{versionExpanded ? '收起 ↑' : '展开完整更新 ↓'}}
-      </view>
-    </view>
-
-    <!-- 下期规划公告 -->
-    <view class="announcement-card" wx:if="{{announcement}}">
-      <view class="announcement-header">
-        <text class="announcement-icon">🎯</text>
-        <text class="announcement-title">{{announcement.version}} 规划中</text>
-        <text class="announcement-new">NEW</text>
-      </view>
-      <view class="announcement-items">
-        <text class="announcement-item" wx:for="{{announcement.items}}" wx:key="*this">· {{item}}</text>
-      </view>
-      <text class="announcement-date" wx:if="{{announcement.planDate}}">📅 预计{{announcement.planDate}}</text>
-    </view>
-
-    <!-- 反馈类型标签筛选 -->
+    <!-- 反馈类型标签筛选（上提，紧贴Tab，与装修吐槽TAB筛选贴顶布局保持一致） -->
     <scroll-view class="ptag-scroll" scroll-x enable-flex>
       <view class="ptag-list-row">
         <view
@@ -234,6 +197,59 @@
       <view class="no-more" wx:if="{{!pHasMore && pPosts.length > 0}}">
         <text>— 已经到底了 —</text>
       </view>
+    </view>
+
+    <!-- 下期规划公告（下移并默认收起为单行横条） -->
+    <view class="announcement-card {{announcementExpanded ? 'expanded' : 'collapsed'}}" wx:if="{{announcement}}">
+      <view class="announcement-collapsed" wx:if="{{!announcementExpanded}}" bindtap="toggleAnnouncementExpand">
+        <text class="announcement-collapsed-icon">🎯</text>
+        <text class="announcement-collapsed-title">{{announcement.version}} 规划中</text>
+        <text class="announcement-collapsed-new">NEW</text>
+        <text class="announcement-collapsed-count">{{announcement.items.length}} 项</text>
+        <text class="announcement-collapsed-arrow">展开</text>
+      </view>
+      <block wx:if="{{announcementExpanded}}">
+        <view class="announcement-header">
+          <text class="announcement-icon">🎯</text>
+          <text class="announcement-title">{{announcement.version}} 规划中</text>
+          <text class="announcement-new">NEW</text>
+        </view>
+        <view class="announcement-items">
+          <text class="announcement-item" wx:for="{{announcement.items}}" wx:key="*this">· {{item}}</text>
+        </view>
+        <text class="announcement-date" wx:if="{{announcement.planDate}}">📅 预计{{announcement.planDate}}</text>
+        <view class="announcement-toggle" bindtap="toggleAnnouncementExpand">收起 ↑</view>
+      </block>
+    </view>
+
+    <!-- 近期版本更新（下移并默认收起为单行横条） -->
+    <view class="version-update-card {{versionExpanded ? 'expanded' : 'collapsed'}}" wx:if="{{versionUpdates.length > 0}}">
+      <view class="version-update-collapsed" wx:if="{{!versionExpanded}}" bindtap="toggleVersionExpand">
+        <text class="version-update-collapsed-icon">🎉</text>
+        <text class="version-update-collapsed-title">近期更新</text>
+        <text class="version-update-collapsed-tag">{{latestVersion}}</text>
+        <text class="version-update-collapsed-count">{{latestItemCount}} 项改进</text>
+        <text class="version-update-collapsed-arrow">展开</text>
+      </view>
+      <block wx:if="{{versionExpanded}}">
+        <view class="version-update-header">
+          <text class="version-update-icon">🎉</text>
+          <text class="version-update-title">近期更新</text>
+        </view>
+        <block wx:for="{{versionUpdates}}" wx:key="version" wx:for-index="vIdx">
+          <view class="version-update-item">
+            <view class="version-update-ver">
+              <text class="version-update-tag">{{item.version}}</text>
+              <text class="version-update-date">{{item.date}}</text>
+            </view>
+            <view class="version-update-subtitle" wx:if="{{item.title}}">{{item.title}}</view>
+            <view class="version-update-list">
+              <text class="version-update-li" wx:for="{{item.items}}" wx:key="*this" wx:for-item="li">· {{li}}</text>
+            </view>
+          </view>
+        </block>
+        <view class="version-update-toggle" bindtap="toggleVersionExpand">收起 ↑</view>
+      </block>
     </view>
   </block>
 

@@ -439,6 +439,50 @@
   border-left: 3px solid #10B981;
 }
 
+/* ===== 近期更新卡 · 收起态（单行横条） ===== */
+.version-update-card.collapsed {
+  margin: 10px 16px 0;
+  padding: 9px 14px;
+  border-radius: 8px;
+}
+
+.version-update-collapsed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #047857;
+}
+
+.version-update-collapsed-icon {
+  font-size: 13px;
+}
+
+.version-update-collapsed-title {
+  font-weight: 700;
+  color: #047857;
+}
+
+.version-update-collapsed-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  background: #10B981;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.version-update-collapsed-count {
+  font-size: 11px;
+  color: #6EE7B7;
+}
+
+.version-update-collapsed-arrow {
+  margin-left: auto;
+  font-weight: 600;
+  color: #047857;
+}
+
 .version-update-header {
   display: flex;
   align-items: center;
@@ -570,6 +614,59 @@
   padding-top: 8px;
   border-top: 0.5px solid #C7D2FE;
   display: block;
+}
+
+/* ===== 下期规划卡 · 收起态（单行横条） ===== */
+.announcement-card.collapsed {
+  margin: 10px 16px 0;
+  padding: 9px 14px;
+  border-radius: 8px;
+}
+
+.announcement-collapsed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #4338CA;
+}
+
+.announcement-collapsed-icon {
+  font-size: 13px;
+}
+
+.announcement-collapsed-title {
+  font-weight: 700;
+  color: #4338CA;
+}
+
+.announcement-collapsed-new {
+  font-size: 9px;
+  font-weight: 700;
+  color: #fff;
+  background: #6366F1;
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.announcement-collapsed-count {
+  font-size: 11px;
+  color: #818CF8;
+}
+
+.announcement-collapsed-arrow {
+  margin-left: auto;
+  font-weight: 600;
+  color: #4338CA;
+}
+
+.announcement-toggle {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 0.5px solid #C7D2FE;
+  text-align: center;
+  font-size: 12px;
+  color: #6366F1;
 }
 
 /* ===== 产品吐槽标签筛选 ===== */
