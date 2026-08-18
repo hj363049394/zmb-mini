@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>产品吐槽TAB · 实施后效果</title>
+<title>产品吐槽TAB · 最新布局</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -11,18 +11,9 @@
     padding: 24px 20px 60px;
     color: #1a1a1a;
   }
-  .page-title {
-    text-align: center;
-    font-size: 22px;
-    font-weight: 700;
-    margin-bottom: 8px;
-  }
-  .page-sub {
-    text-align: center;
-    font-size: 13px;
-    color: #6b7280;
-    margin-bottom: 28px;
-  }
+  .page-title { text-align: center; font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .page-sub { text-align: center; font-size: 13px; color: #6b7280; margin-bottom: 28px; }
+
   .single-wrap {
     max-width: 380px;
     margin: 0 auto;
@@ -37,28 +28,25 @@
     padding: 10px 16px;
     font-size: 13px;
     font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    display: flex; align-items: center; justify-content: space-between;
   }
   .badge-tag {
-    font-size: 10px;
-    padding: 2px 8px;
-    border-radius: 10px;
-    background: rgba(255,255,255,0.25);
+    font-size: 10px; padding: 2px 8px;
+    border-radius: 10px; background: rgba(255,255,255,0.25);
   }
+
   /* 模拟手机外框 */
   .phone {
     width: 100%;
     background: #F9F7F4;
     min-height: 680px;
-    display: flex;
-    flex-direction: column;
+    display: flex; flex-direction: column;
     position: relative;
   }
   .tucao-header { padding: 16px 14px 10px; background: #fff; }
   .tucao-title { font-size: 18px; font-weight: 700; display: block; }
   .tucao-sub { font-size: 11px; color: #999; margin-top: 3px; display: block; }
+
   /* 双Tab切换 */
   .top-tab-bar {
     display: flex; background: #fff;
@@ -72,6 +60,7 @@
   .top-tab.active.indigo {
     color: #6366F1; border-bottom-color: #6366F1; font-weight: 700;
   }
+
   /* 筛选器贴顶 */
   .ptag-scroll {
     background: #fff; padding: 10px 14px 8px;
@@ -87,33 +76,6 @@
   .ptag-tab.active {
     color: #fff; background: #6366F1; border-color: #6366F1; font-weight: 600;
   }
-  /* 帖子列表 */
-  .post-list { padding: 8px 12px; }
-  .post-card {
-    background: #fff; border-radius: 10px;
-    padding: 12px; margin-bottom: 8px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-  }
-  .post-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-  .avatar { width: 20px; height: 20px; border-radius: 50%;
-    background: linear-gradient(135deg, #FBBF24, #F59E0B); }
-  .author { font-size: 11px; font-weight: 600; color: #1a1a1a; }
-  .time { font-size: 10px; color: #999; }
-  .ptag-mini {
-    margin-left: auto; font-size: 10px;
-    background: #EEF2FF; color: #6366F1;
-    padding: 1px 6px; border-radius: 3px;
-  }
-  .status-mini {
-    font-size: 10px; padding: 1px 6px; border-radius: 3px;
-    background: #FEF3C7; color: #92400E;
-  }
-  .post-content { font-size: 12px; color: #374151; line-height: 1.6; display: block; }
-  .post-actions {
-    display: flex; gap: 16px; margin-top: 8px;
-    padding-top: 6px; border-top: 0.5px solid #f3f4f6;
-  }
-  .act { font-size: 11px; color: #6b7280; }
 
   /* 下期规划卡 · 收起态 */
   .announcement-card.collapsed {
@@ -157,6 +119,34 @@
   .vc-count { font-size: 11px; color: #6EE7B7; }
   .vc-arrow { margin-left: auto; font-weight: 600; color: #047857; }
 
+  /* 帖子列表 */
+  .post-list { padding: 8px 12px; }
+  .post-card {
+    background: #fff; border-radius: 10px;
+    padding: 12px; margin-bottom: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .post-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .avatar { width: 20px; height: 20px; border-radius: 50%;
+    background: linear-gradient(135deg, #FBBF24, #F59E0B); }
+  .author { font-size: 11px; font-weight: 600; color: #1a1a1a; }
+  .time { font-size: 10px; color: #999; }
+  .ptag-mini {
+    margin-left: auto; font-size: 10px;
+    background: #EEF2FF; color: #6366F1;
+    padding: 1px 6px; border-radius: 3px;
+  }
+  .status-mini {
+    font-size: 10px; padding: 1px 6px; border-radius: 3px;
+    background: #FEF3C7; color: #92400E;
+  }
+  .post-content { font-size: 12px; color: #374151; line-height: 1.6; display: block; }
+  .post-actions {
+    display: flex; gap: 16px; margin-top: 8px;
+    padding-top: 6px; border-top: 0.5px solid #f3f4f6;
+  }
+  .act { font-size: 11px; color: #6b7280; }
+
   /* FAB */
   .fab {
     position: absolute;
@@ -178,9 +168,7 @@
     padding: 18px 22px;
     box-shadow: 0 4px 14px rgba(0,0,0,0.05);
   }
-  .summary h3 {
-    font-size: 14px; font-weight: 700; margin-bottom: 10px;
-  }
+  .summary h3 { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
   .summary ul { list-style: none; }
   .summary li {
     font-size: 12px; color: #374151; line-height: 1.8;
@@ -191,16 +179,33 @@
     position: absolute; left: 4px;
     color: #10B981; font-weight: 700;
   }
+  .layout-flow {
+    max-width: 380px;
+    margin: 20px auto 0;
+    background: #1F2937;
+    color: #E5E7EB;
+    border-radius: 12px;
+    padding: 16px 20px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11px;
+    line-height: 1.9;
+  }
+  .layout-flow .step {
+    display: block;
+  }
+  .layout-flow .highlight {
+    color: #FCD34D; font-weight: 700;
+  }
 </style>
 </head>
 <body>
-  <div class="page-title">产品吐槽 TAB · 实施后效果</div>
-  <div class="page-sub">方案B + 选项2：筛选器贴顶，公告下移并默认收起</div>
+  <div class="page-title">产品吐槽 TAB · 最新布局</div>
+  <div class="page-sub">方案B + 公告置于筛选器与列表之间，默认收起</div>
 
   <div class="single-wrap">
     <div class="badge">
-      <span>📦 实施后</span>
-      <span class="badge-tag">主任务路径最短</span>
+      <span>📦 最新布局</span>
+      <span class="badge-tag">公告置于筛选器与列表之间</span>
     </div>
     <div class="phone">
       <!-- 顶部标题 -->
@@ -224,7 +229,29 @@
         <div class="ptag-tab">其他</div>
       </div>
 
-      <!-- 2. 产品吐槽列表（首屏可见） -->
+      <!-- 2. 下期规划 · 收起态（位于筛选器与列表之间） -->
+      <div class="announcement-card collapsed">
+        <div class="announcement-collapsed">
+          <span class="ic-icon">🎯</span>
+          <span class="ic-title">V2.2 规划中</span>
+          <span class="ic-new">NEW</span>
+          <span class="ic-count">2 项</span>
+          <span class="ic-arrow">展开</span>
+        </div>
+      </div>
+
+      <!-- 3. 近期更新 · 收起态（位于筛选器与列表之间） -->
+      <div class="version-update-card collapsed">
+        <div class="version-update-collapsed">
+          <span class="vc-icon">🎉</span>
+          <span class="vc-title">近期更新</span>
+          <span class="vc-tag">V2.1</span>
+          <span class="vc-count">5 项改进</span>
+          <span class="vc-arrow">展开</span>
+        </div>
+      </div>
+
+      <!-- 4. 产品吐槽列表 -->
       <div class="post-list">
         <div class="post-card">
           <div class="post-head">
@@ -256,41 +283,27 @@
         </div>
       </div>
 
-      <!-- 3. 下期规划 · 收起态 -->
-      <div class="announcement-card collapsed">
-        <div class="announcement-collapsed">
-          <span class="ic-icon">🎯</span>
-          <span class="ic-title">V2.2 规划中</span>
-          <span class="ic-new">NEW</span>
-          <span class="ic-count">2 项</span>
-          <span class="ic-arrow">展开</span>
-        </div>
-      </div>
-
-      <!-- 4. 近期更新 · 收起态 -->
-      <div class="version-update-card collapsed">
-        <div class="version-update-collapsed">
-          <span class="vc-icon">🎉</span>
-          <span class="vc-title">近期更新</span>
-          <span class="vc-tag">V2.1</span>
-          <span class="vc-count">5 项改进</span>
-          <span class="vc-arrow">展开</span>
-        </div>
-      </div>
-
       <div class="fab">✏️</div>
     </div>
   </div>
 
+  <div class="layout-flow">
+    <div>📍 当前页面结构（自上而下）：</div>
+    <div class="step">├─ 顶部标题区</div>
+    <div class="step">├─ 双Tab切换（装修吐槽 | 产品吐槽）</div>
+    <div class="step">├─ <span class="highlight">反馈类型筛选标签栏</span>（贴顶）</div>
+    <div class="step">├─ <span class="highlight">下期规划卡 · 收起横条</span>（NEW）</div>
+    <div class="step">├─ <span class="highlight">近期更新卡 · 收起横条</span></div>
+    <div class="step">└─ 产品吐槽列表（往下滚动可看更多）</div>
+  </div>
+
   <div class="summary">
-    <h3>📋 关键变化</h3>
+    <h3>📋 调整说明</h3>
     <ul>
-      <li>反馈类型筛选器上提至 Tab 下方，首屏可见</li>
-      <li>产品吐槽列表紧随筛选器，首屏即可见 1-2 条</li>
-      <li>下期规划公告降级为单行横条（默认收起）</li>
-      <li>近期版本更新降级为单行横条（默认收起）</li>
+      <li>近期更新、下期规划从"列表底部"上移至"筛选器和列表中间"</li>
+      <li>保持默认收起为单行横条，不霸占首屏</li>
+      <li>列表位置回到筛选器之后，符合"列表页"习惯</li>
       <li>点击横条"展开"恢复完整卡，点击"收起 ↑"回到横条</li>
-      <li>与装修吐槽 TAB 的"筛选器贴顶 → 列表"结构对齐</li>
     </ul>
   </div>
 </body>
