@@ -235,67 +235,56 @@ async function publishCase(event) {
 
   await ensureCollection(COLLECTION_CASES);
 
-  // 新用户冷却时间检查（24 小时内不可发布）
-  // 通过查询用户首条记录时间判断
-  try {
-    var firstPubRes = await db.collection(COLLECTION_CASES)
-      .where({ _openid: openid })
-      .orderBy('createTime', 'asc')
-      .limit(1)
-      .get();
-    if (firstPubRes.data.length > 0) {
-      var firstTime = firstPubRes.data[0].createTime || 0;
-      if (Date.now() - firstTime < NEW_USER_COOLDOWN_MS) {
-        // 已有发布记录且首条在 24h 内，继续检查今日频率
-      }
-    }
-  } catch (e) {
-    console.warn('[square.publishCase] 新用户检查异常:', e);
-  }
-
-  // 每日发布频率限制
+  // 并行执行所有检查（频率限制 + 重复图片 + 文本安全 + 图片安全）
+  // 总耗时 ≈ max(各检查耗时)，避免串行累加导致云函数超时（-504003）
   var todayStart = new Date();
   todayStart.setHours(0, 0, 0, 0);
-  var todayCountRes = await db.collection(COLLECTION_CASES)
-    .where({ _openid: openid, createTime: _.gt(todayStart.getTime()) })
-    .count();
-  if (todayCountRes.total >= DAILY_PUBLISH_LIMIT) {
-    return { code: 429, message: '今日发布次数已达上限（' + DAILY_PUBLISH_LIMIT + ' 条）' };
-  }
-
-  // 重复图片检测（24 小时内同一用户不能发布相同 fileID 的图片）
-  try {
-    var dupRes = await db.collection(COLLECTION_CASES)
+  var checks = await Promise.all([
+    // 每日发布频率限制
+    db.collection(COLLECTION_CASES)
+      .where({ _openid: openid, createTime: _.gt(todayStart.getTime()) })
+      .count().then(function (r) { return { type: 'rate', total: r.total }; })
+      .catch(function (e) {
+        console.warn('[square.publishCase] 频率检查异常:', e);
+        return { type: 'rate', total: 0 };
+      }),
+    // 重复图片检测（24 小时内同一用户不能发布相同 fileID 的图片）
+    db.collection(COLLECTION_CASES)
       .where({
         _openid: openid,
         createTime: _.gt(Date.now() - 24 * 60 * 60 * 1000),
         photos: _.in(event.photos)
       })
-      .count();
-    if (dupRes.total > 0) {
-      return { code: 400, message: '检测到重复图片，请勿重复发布相同内容' };
-    }
-  } catch (e) {
-    console.warn('[square.publishCase] 重复图片检测异常:', e);
-  }
+      .count().then(function (r) { return { type: 'dup', total: r.total }; })
+      .catch(function (e) {
+        console.warn('[square.publishCase] 重复图片检测异常:', e);
+        return { type: 'dup', total: 0 };
+      }),
+    // 内容安全检测：文本
+    (event.userNote ? checkTextSafety(event.userNote) : Promise.resolve({ safe: true }))
+      .then(function (r) { return { type: 'text', safe: r.safe, reason: r.reason }; }),
+    // 内容安全检测：图片（批量检测所有图片，复用 contentCheck 并发逻辑避免超时）
+    cloud.callFunction({
+      name: 'contentCheck',
+      data: { action: 'checkImages', fileIDs: event.photos }
+    }).then(function (r) { return { type: 'img', result: r.result }; })
+      .catch(function (e) {
+        console.warn('[square.publishCase] 图片批量检测异常，已放行:', e);
+        return { type: 'img', result: { code: 0 } };
+      })
+  ]);
 
-  // 内容安全检测：文本
-  if (event.userNote) {
-    var textCheck = await checkTextSafety(event.userNote);
-    if (!textCheck.safe) {
-      return { code: 400, message: textCheck.reason || '内容不合规' };
-    }
+  // 统一校验结果
+  if (checks[0].total >= DAILY_PUBLISH_LIMIT) {
+    return { code: 429, message: '今日发布次数已达上限（' + DAILY_PUBLISH_LIMIT + ' 条）' };
   }
-
-  // 内容安全检测：图片（批量检测所有图片，复用 contentCheck 并发逻辑避免超时）
-  var imgCheckRes = await cloud.callFunction({
-    name: 'contentCheck',
-    data: { action: 'checkImages', fileIDs: event.photos }
-  }).then(function (r) { return r.result; }).catch(function (e) {
-    console.warn('[square.publishCase] 图片批量检测异常，已放行:', e);
-    return { code: 0 };
-  });
-  if (imgCheckRes && imgCheckRes.code === 1) {
+  if (checks[1].total > 0) {
+    return { code: 400, message: '检测到重复图片，请勿重复发布相同内容' };
+  }
+  if (!checks[2].safe) {
+    return { code: 400, message: checks[2].reason || '内容不合规' };
+  }
+  if (checks[3].result && checks[3].result.code === 1) {
     return { code: 400, message: '图片包含违规内容，请更换后重新发布' };
   }
 
