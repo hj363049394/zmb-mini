@@ -485,7 +485,11 @@ Page({
       wx.hideLoading();
       self.setData({ submitting: false });
       console.error('[case-publish] ' + (isEdit ? '保存' : '发布') + '失败:', err);
-      wx.showToast({ title: '网络异常', icon: 'none' });
+      // 显示真实错误信息，便于定位（如云函数返回的业务错误或网络异常）
+      var errMsg = (err && (err.message || err.errMsg)) || '网络异常';
+      // 截断过长的错误信息
+      if (errMsg.length > 60) errMsg = errMsg.slice(0, 60);
+      wx.showToast({ title: errMsg, icon: 'none', duration: 2500 });
     });
   },
 

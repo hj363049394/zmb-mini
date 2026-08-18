@@ -827,8 +827,11 @@ async function updateCase(event) {
     var textCheck = await checkTextSafety(event.userNote);
     if (!textCheck.safe) return { code: 400, message: textCheck.reason || '内容不合规' };
   }
-  // 内容安全检测：图片（批量检测所有图片，且仅当 photos 变更时）
-  if (event.photos && event.photos.length > 0) {
+  // 内容安全检测：图片（仅当 photos 发生变化时才重新检测，避免编辑场景下重复检测导致超时）
+  var photosChanged = !origin.photos || !Array.isArray(event.photos) ||
+    event.photos.length !== origin.photos.length ||
+    event.photos.some(function (id, i) { return id !== origin.photos[i]; });
+  if (event.photos && event.photos.length > 0 && photosChanged) {
     var imgCheckRes2 = await cloud.callFunction({
       name: 'contentCheck',
       data: { action: 'checkImages', fileIDs: event.photos }
