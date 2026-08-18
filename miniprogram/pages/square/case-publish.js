@@ -475,6 +475,8 @@ Page({
       self.setData({ submitting: false });
       if (res && res.code === 200) {
         wx.showToast({ title: isEdit ? '保存成功' : '发布成功', icon: 'success' });
+        // 标记案例主页需要刷新（onShow 时检查并触发 loadCaseList）
+        app.globalData.squareNeedRefresh = true;
         setTimeout(function () { wx.navigateBack(); }, 1000);
       } else {
         wx.showToast({ title: (res && res.message) || (isEdit ? '保存失败' : '发布失败'), icon: 'none', duration: 2500 });
