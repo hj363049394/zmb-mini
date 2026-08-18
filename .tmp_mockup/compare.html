@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>产品吐槽TAB布局对比</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    background: #F3F4F6;
+    padding: 24px 20px 60px;
+    color: #1a1a1a;
+  }
+  .page-title {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #1a1a1a;
+  }
+  .page-sub {
+    text-align: center;
+    font-size: 13px;
+    color: #6b7280;
+    margin-bottom: 28px;
+  }
+
+  .compare-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    max-width: 920px;
+    margin: 0 auto;
+  }
+
+  .col {
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.06);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .col-header {
+    padding: 14px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .col-a .col-header { background: linear-gradient(135deg, #6366F1, #8B5CF6); }
+  .col-b .col-header { background: linear-gradient(135deg, #F97316, #EF4444); }
+  .col-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.25);
+  }
+
+  /* 模拟手机外框 */
+  .phone {
+    width: 100%;
+    background: #F9F7F4;
+    min-height: 580px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 顶部标题 */
+  .tucao-header {
+    padding: 16px 14px 10px;
+    background: #fff;
+  }
+  .tucao-title { font-size: 18px; font-weight: 700; display: block; }
+  .tucao-sub { font-size: 11px; color: #999; margin-top: 3px; display: block; }
+
+  /* 双Tab切换 */
+  .top-tab-bar {
+    display: flex;
+    background: #fff;
+    padding: 0 14px;
+    border-bottom: 0.5px solid #f0f0f0;
+  }
+  .top-tab {
+    flex: 1;
+    text-align: center;
+    padding: 10px 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: #999;
+    border-bottom: 2px solid transparent;
+  }
+  .top-tab.active.product {
+    color: #6366F1;
+    border-bottom-color: #6366F1;
+    font-weight: 700;
+  }
+
+  /* 板块：高亮标记用 */
+  .section {
+    position: relative;
+  }
+  .section.highlight-a {
+    box-shadow: inset 0 0 0 2px #6366F1;
+    background: rgba(99,102,241,0.04);
+  }
+  .section.highlight-b {
+    box-shadow: inset 0 0 0 2px #F97316;
+    background: rgba(249,115,22,0.05);
+  }
+  .section-label {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    padding: 2px 7px;
+    border-radius: 8px;
+    z-index: 2;
+  }
+  .label-a { background: #6366F1; }
+  .label-b { background: #F97316; }
+
+  /* 近期更新卡 */
+  .version-card {
+    margin: 10px 12px 0;
+    padding: 12px 14px;
+    background: linear-gradient(135deg, #F0FDF4, #ECFEFF);
+    border-radius: 10px;
+    border-left: 3px solid #10B981;
+  }
+  .ver-head { display: flex; align-items: center; gap: 5px; margin-bottom: 8px; }
+  .ver-ico { font-size: 13px; }
+  .ver-title { font-size: 12px; font-weight: 700; color: #047857; }
+  .ver-item { margin-bottom: 7px; }
+  .ver-tag {
+    font-size: 10px; font-weight: 700; color: #fff;
+    background: #10B981; padding: 1px 6px; border-radius: 3px;
+    margin-right: 5px;
+  }
+  .ver-date { font-size: 10px; color: #6EE7B7; }
+  .ver-li { font-size: 11px; color: #065F46; line-height: 1.7; display: block; padding-left: 2px; }
+  .ver-toggle { margin-top: 8px; padding-top: 6px; border-top: 0.5px solid #A7F3D0; font-size: 11px; color: #047857; text-align: center; font-weight: 600;}
+
+  /* 下期规划 */
+  .announcement {
+    margin: 10px 12px 0;
+    padding: 12px 14px;
+    background: linear-gradient(135deg, #FFFBEB, #FEF3C7);
+    border-radius: 10px;
+    border-left: 3px solid #F59E0B;
+  }
+  .ann-head { display: flex; align-items: center; gap: 5px; margin-bottom: 6px; }
+  .ann-ico { font-size: 13px; }
+  .ann-title { font-size: 12px; font-weight: 700; color: #92400E; }
+  .ann-new { font-size: 9px; background: #F59E0B; color: #fff; padding: 1px 5px; border-radius: 3px; font-weight: 700; }
+  .ann-item { font-size: 11px; color: #78350F; line-height: 1.7; display: block; }
+  .ann-date { font-size: 10px; color: #92400E; margin-top: 4px; display: block; }
+
+  /* 筛选标签栏 */
+  .ptag-scroll {
+    background: #fff;
+    padding: 8px 14px;
+    border-bottom: 0.5px solid #f0f0f0;
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .ptag-tab {
+    flex-shrink: 0;
+    padding: 4px 11px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #6366F1;
+    background: #EEF2FF;
+    border: 1px solid #C7D2FE;
+  }
+  .ptag-tab.active {
+    color: #fff; background: #6366F1; border-color: #6366F1; font-weight: 600;
+  }
+
+  /* 帖子列表 */
+  .post-list { padding: 8px 12px; }
+  .post-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .post-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .avatar {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: linear-gradient(135deg, #FBBF24, #F59E0B);
+    flex-shrink: 0;
+  }
+  .author { font-size: 11px; font-weight: 600; color: #1a1a1a; }
+  .time { font-size: 10px; color: #999; }
+  .ptag-mini {
+    margin-left: auto;
+    font-size: 10px;
+    background: #EEF2FF;
+    color: #6366F1;
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+  .status-mini {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: #FEF3C7;
+    color: #92400E;
+  }
+  .post-content {
+    font-size: 12px;
+    color: #374151;
+    line-height: 1.6;
+    display: block;
+  }
+  .post-actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 0.5px solid #f3f4f6;
+  }
+  .act { font-size: 11px; color: #6b7280; }
+
+  /* FAB */
+  .fab {
+    position: absolute;
+    right: 14px;
+    bottom: 18px;
+    width: 38px;
+    height: 38px;
+    background: #6366F1;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 15px;
+    box-shadow: 0 4px 12px rgba(99,102,241,0.4);
+  }
+
+  /* 底部对比说明 */
+  .compare-notes {
+    max-width: 920px;
+    margin: 28px auto 0;
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px 22px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+  }
+  .notes-title { font-size: 14px; font-weight: 700; margin-bottom: 12px; color: #1a1a1a; }
+  .notes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .note-block h4 {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .note-block.col-a h4 { color: #6366F1; }
+  .note-block.col-b h4 { color: #F97316; }
+  .note-block ul { list-style: none; }
+  .note-block li {
+    font-size: 11px;
+    color: #4b5563;
+    line-height: 1.7;
+    padding-left: 12px;
+    position: relative;
+  }
+  .note-block li:before {
+    content: "·";
+    position: absolute;
+    left: 4px;
+    color: #9ca3af;
+    font-weight: 700;
+  }
+  .note-block li.pro { color: #047857; }
+  .note-block li.pro:before { color: #10B981; content: "✓"; }
+  .note-block li.con { color: #b91c1c; }
+  .note-block li.con:before { color: #EF4444; content: "✗"; }
+</style>
+</head>
+<body>
+  <div class="page-title">产品吐槽TAB · 布局对比</div>
+  <div class="page-sub">左：当前方案（筛选在近期更新下方） ｜ 右：建议方案（筛选在近期更新上方）</div>
+
+  <div class="compare-wrap">
+    <!-- ============ 方案 A：当前布局 ============ -->
+    <div class="col col-a">
+      <div class="col-header">
+        <span>方案A · 当前布局</span>
+        <span class="col-tag">筛选靠下</span>
+      </div>
+      <div class="phone" style="position:relative">
+
+        <!-- 顶部标题 -->
+        <div class="tucao-header">
+          <span class="tucao-title">💡 产品吐槽</span>
+          <span class="tucao-sub">吐槽产品，共创更好体验</span>
+        </div>
+
+        <!-- 双Tab -->
+        <div class="top-tab-bar">
+          <div class="top-tab">装修吐槽</div>
+          <div class="top-tab active product">产品吐槽</div>
+        </div>
+
+        <!-- 1. 近期更新 -->
+        <div class="section">
+          <div class="version-card">
+            <div class="ver-head">
+              <span class="ver-ico">🎉</span>
+              <span class="ver-title">近期更新</span>
+            </div>
+            <div class="ver-item">
+              <span class="ver-tag">V2.1</span>
+              <span class="ver-date">2026-08-01</span>
+              <span class="ver-li">· 全新「灵感广场」上线，一键分享你的家</span>
+              <span class="ver-li">· 吐槽社区回归，装修踩坑 + 产品建议双通道</span>
+              <span class="ver-li">· 案例发布升级：支持标题、多空间选择</span>
+            </div>
+            <div class="ver-toggle">展开完整更新 ↓</div>
+          </div>
+
+          <!-- 2. 下期规划 -->
+          <div class="announcement">
+            <div class="ann-head">
+              <span class="ann-ico">🎯</span>
+              <span class="ann-title">V2.2 规划中</span>
+              <span class="ann-new">NEW</span>
+            </div>
+            <span class="ann-item">· 待办清单智能升级，自动提示下一步</span>
+            <span class="ann-item">· 各阶段材料采购清单内置</span>
+            <span class="ann-date">📅 预计 9 月中旬</span>
+          </div>
+        </div>
+
+        <!-- 3. 筛选标签栏（位置：近期更新下方） -->
+        <div class="section highlight-a">
+          <span class="section-label label-a">当前位置</span>
+          <div class="ptag-scroll">
+            <div class="ptag-tab">全部</div>
+            <div class="ptag-tab active">功能建议</div>
+            <div class="ptag-tab">体验问题</div>
+            <div class="ptag-tab">Bug反馈</div>
+            <div class="ptag-tab">其他</div>
+          </div>
+        </div>
+
+        <!-- 4. 帖子列表 -->
+        <div class="post-list">
+          <div class="post-card">
+            <div class="post-head">
+              <div class="avatar"></div>
+              <span class="author">装修小白</span>
+              <span class="time">3小时前</span>
+              <span class="ptag-mini">功能建议</span>
+              <span class="status-mini">⏳ 待回音</span>
+            </div>
+            <span class="post-content">希望记账页面能支持长按复制金额，方便核对...</span>
+            <div class="post-actions">
+              <span class="act">👍 12</span>
+              <span class="act">💬 3</span>
+            </div>
+          </div>
+          <div class="post-card">
+            <div class="post-head">
+              <div class="avatar"></div>
+              <span class="author">老王</span>
+              <span class="time">昨天</span>
+              <span class="ptag-mini">Bug反馈</span>
+              <span class="status-mini">✓ 已回音</span>
+            </div>
+            <span class="post-content">iOS 上预算页滑动偶尔卡顿，能否优化下</span>
+            <div class="post-actions">
+              <span class="act">👍 5</span>
+              <span class="act">💬 1</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fab">✏️</div>
+      </div>
+    </div>
+
+    <!-- ============ 方案 B：建议布局 ============ -->
+    <div class="col col-b">
+      <div class="col-header">
+        <span>方案B · 建议布局</span>
+        <span class="col-tag">筛选上提</span>
+      </div>
+      <div class="phone" style="position:relative">
+
+        <!-- 顶部标题 -->
+        <div class="tucao-header">
+          <span class="tucao-title">💡 产品吐槽</span>
+          <span class="tucao-sub">吐槽产品，共创更好体验</span>
+        </div>
+
+        <!-- 双Tab -->
+        <div class="top-tab-bar">
+          <div class="top-tab">装修吐槽</div>
+          <div class="top-tab active product">产品吐槽</div>
+        </div>
+
+        <!-- 1. 筛选标签栏（位置：紧贴Tab下方，顶部） -->
+        <div class="section highlight-b">
+          <span class="section-label label-b">建议位置</span>
+          <div class="ptag-scroll">
+            <div class="ptag-tab">全部</div>
+            <div class="ptag-tab active">功能建议</div>
+            <div class="ptag-tab">体验问题</div>
+            <div class="ptag-tab">Bug反馈</div>
+            <div class="ptag-tab">其他</div>
+          </div>
+        </div>
+
+        <!-- 2. 近期更新 -->
+        <div class="section">
+          <div class="version-card">
+            <div class="ver-head">
+              <span class="ver-ico">🎉</span>
+              <span class="ver-title">近期更新</span>
+            </div>
+            <div class="ver-item">
+              <span class="ver-tag">V2.1</span>
+              <span class="ver-date">2026-08-01</span>
+              <span class="ver-li">· 全新「灵感广场」上线，一键分享你的家</span>
+              <span class="ver-li">· 吐槽社区回归，装修踩坑 + 产品建议双通道</span>
+              <span class="ver-li">· 案例发布升级：支持标题、多空间选择</span>
+            </div>
+            <div class="ver-toggle">展开完整更新 ↓</div>
+          </div>
+
+          <!-- 3. 下期规划 -->
+          <div class="announcement">
+            <div class="ann-head">
+              <span class="ann-ico">🎯</span>
+              <span class="ann-title">V2.2 规划中</span>
+              <span class="ann-new">NEW</span>
+            </div>
+            <span class="ann-item">· 待办清单智能升级，自动提示下一步</span>
+            <span class="ann-item">· 各阶段材料采购清单内置</span>
+            <span class="ann-date">📅 预计 9 月中旬</span>
+          </div>
+        </div>
+
+        <!-- 4. 帖子列表 -->
+        <div class="post-list">
+          <div class="post-card">
+            <div class="post-head">
+              <div class="avatar"></div>
+              <span class="author">装修小白</span>
+              <span class="time">3小时前</span>
+              <span class="ptag-mini">功能建议</span>
+              <span class="status-mini">⏳ 待回音</span>
+            </div>
+            <span class="post-content">希望记账页面能支持长按复制金额，方便核对...</span>
+            <div class="post-actions">
+              <span class="act">👍 12</span>
+              <span class="act">💬 3</span>
+            </div>
+          </div>
+          <div class="post-card">
+            <div class="post-head">
+              <div class="avatar"></div>
+              <span class="author">老王</span>
+              <span class="time">昨天</span>
+              <span class="ptag-mini">Bug反馈</span>
+              <span class="status-mini">✓ 已回音</span>
+            </div>
+            <span class="post-content">iOS 上预算页滑动偶尔卡顿，能否优化下</span>
+            <div class="post-actions">
+              <span class="act">👍 5</span>
+              <span class="act">💬 1</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fab">✏️</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 对比说明 -->
+  <div class="compare-notes">
+    <div class="notes-title">📋 方案对比要点</div>
+    <div class="notes-grid">
+      <div class="note-block col-a">
+        <h4>方案A · 当前（筛选在下）</h4>
+        <ul>
+          <li>用户进入页首屏：先看到版本更新公告</li>
+          <li>筛选器位于"近期更新+下期规划"下方</li>
+          <li class="con">用户切筛选需向下滚动找位置</li>
+          <li class="con">公告每次刷新都顶在最前，挤占阅读空间</li>
+          <li class="pro">新版本功能曝光率高（强触达）</li>
+          <li class="con">公告与"我要吐槽"目标不一致</li>
+        </ul>
+      </div>
+      <div class="note-block col-b">
+        <h4>方案B · 建议（筛选在上）</h4>
+        <ul>
+          <li>用户进入页首屏：先看到筛选器+帖子</li>
+          <li>筛选器固定在Tab下方，符合"列表页"习惯</li>
+          <li class="pro">切筛选无需滚动，操作路径短</li>
+          <li class="pro">用户目标"提建议/看反馈"优先满足</li>
+          <li class="con">版本更新曝光略降（但仍可见）</li>
+          <li class="pro">公告可作为内容流的一部分呈现</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
