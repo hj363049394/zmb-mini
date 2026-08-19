@@ -100,42 +100,51 @@ function resolveOpenid(event) {
   return '';
 }
 
-// 内容安全检测：文本
-async function checkTextSafety(text) {
-  if (!text || !text.trim()) return { safe: true };
-  try {
-    var res = await cloud.openapi.security.msgSecCheck({
-      content: text.slice(0, 600)
-    });
-    return { safe: true, detail: res };
-  } catch (e) {
-    if (e.errCode === 87014) {
-      return { safe: false, reason: '内容包含违规信息' };
-    }
-    console.warn('[square.checkTextSafety] 文本检测异常:', e.errCode, e.errMsg);
-    return { safe: true, warn: 'text_check_unavailable' };
+// 内容安全检测统一封装：复用 contentCheck 云函数
+// - contentCheck 已正确使用 msgSecCheck v2（version:2 + openid + scene + label 判断）
+// - 文本/图片检测在 square 内不再自行调用 openapi，保证检测逻辑一致
+// 返回：{ safe: boolean, reason?: string }
+//   - safe=false 表示内容含违规信息
+//   - 服务异常时仍返回 safe=true（避免阻塞用户），但审核已能检测生效
+async function checkContentSafety(text, fileIDs, openid) {
+  var checks = [];
+  // 文本检测
+  if (text && text.trim()) {
+    checks.push(
+      cloud.callFunction({
+        name: 'contentCheck',
+        data: { action: 'checkText', content: text, scene: 2, openid: openid }
+      }).then(function (r) {
+        return { type: 'text', result: r.result };
+      }).catch(function (e) {
+        console.warn('[square.checkContentSafety] 文本检测异常，已放行:', e);
+        return { type: 'text', result: { code: 0, msg: '检测服务异常，已放行' } };
+      })
+    );
   }
-}
-
-// 内容安全检测：图片
-async function checkImageSafety(fileID) {
-  if (!fileID) return { safe: true };
-  try {
-    var downloadRes = await cloud.downloadFile({ fileID: fileID });
-    var res = await cloud.openapi.security.imgSecCheck({
-      media: {
-        contentType: 'image/jpeg',
-        value: downloadRes.fileContent
-      }
-    });
-    return { safe: true, detail: res };
-  } catch (e) {
-    if (e.errCode === 87014) {
-      return { safe: false, reason: '图片包含违规内容' };
-    }
-    console.warn('[square.checkImageSafety] 图片检测异常:', e.errCode, e.errMsg);
-    return { safe: true, warn: 'image_check_unavailable' };
+  // 图片检测（批量）
+  if (fileIDs && Array.isArray(fileIDs) && fileIDs.length > 0) {
+    checks.push(
+      cloud.callFunction({
+        name: 'contentCheck',
+        data: { action: 'checkImages', fileIDs: fileIDs }
+      }).then(function (r) {
+        return { type: 'img', result: r.result };
+      }).catch(function (e) {
+        console.warn('[square.checkContentSafety] 图片检测异常，已放行:', e);
+        return { type: 'img', result: { code: 0, msg: '检测服务异常，已放行' } };
+      })
+    );
   }
+  var results = await Promise.all(checks);
+  // 任一返回 code=1 即内容不合规
+  for (var i = 0; i < results.length; i++) {
+    var r = results[i];
+    if (r.result && r.result.code === 1) {
+      return { safe: false, reason: '内容含违规信息，请修改后重新发布' };
+    }
+  }
+  return { safe: true };
 }
 
 // 格式化热门分数（浏览数 + 收藏数*2 + 有用数*3）
@@ -260,18 +269,9 @@ async function publishCase(event) {
         console.warn('[square.publishCase] 重复图片检测异常:', e);
         return { type: 'dup', total: 0 };
       }),
-    // 内容安全检测：文本
-    (event.userNote ? checkTextSafety(event.userNote) : Promise.resolve({ safe: true }))
-      .then(function (r) { return { type: 'text', safe: r.safe, reason: r.reason }; }),
-    // 内容安全检测：图片（批量检测所有图片，复用 contentCheck 并发逻辑避免超时）
-    cloud.callFunction({
-      name: 'contentCheck',
-      data: { action: 'checkImages', fileIDs: event.photos }
-    }).then(function (r) { return { type: 'img', result: r.result }; })
-      .catch(function (e) {
-        console.warn('[square.publishCase] 图片批量检测异常，已放行:', e);
-        return { type: 'img', result: { code: 0 } };
-      })
+    // 内容安全检测：文本 + 图片（统一复用 contentCheck，保证 msgSecCheck v2 + label 判断一致）
+    checkContentSafety(event.userNote, event.photos, openid)
+      .then(function (r) { return { type: 'content', safe: r.safe, reason: r.reason }; })
   ]);
 
   // 统一校验结果
@@ -282,10 +282,7 @@ async function publishCase(event) {
     return { code: 400, message: '检测到重复图片，请勿重复发布相同内容' };
   }
   if (!checks[2].safe) {
-    return { code: 400, message: checks[2].reason || '内容不合规' };
-  }
-  if (checks[3].result && checks[3].result.code === 1) {
-    return { code: 400, message: '图片包含违规内容，请更换后重新发布' };
+    return { code: 400, message: checks[2].reason || '内容含违规信息，请修改后重新发布' };
   }
 
   // 写入案例
@@ -733,6 +730,12 @@ async function publishOfficialCase(event) {
 
   await ensureCollection(COLLECTION_CASES);
 
+  // 内容安全检测（与 publishCase 一致，官方案例也必须接入）
+  var safeCheck = await checkContentSafety(event.userNote, event.photos, openid);
+  if (!safeCheck.safe) {
+    return { code: 400, message: safeCheck.reason || '内容含违规信息，请修改后重新发布' };
+  }
+
   var now = Date.now();
   var caseData = {
     _openid: openid,
@@ -811,26 +814,14 @@ async function updateCase(event) {
     return { code: 400, message: '文字说明不超过 1000 字' };
   }
 
-  // 内容安全检测：文本
-  if (event.userNote) {
-    var textCheck = await checkTextSafety(event.userNote);
-    if (!textCheck.safe) return { code: 400, message: textCheck.reason || '内容不合规' };
-  }
-  // 内容安全检测：图片（仅当 photos 发生变化时才重新检测，避免编辑场景下重复检测导致超时）
+  // 内容安全检测：文本 + 图片（仅当 photos 发生变化时才重新检测图片，避免编辑场景重复检测导致超时）
   var photosChanged = !origin.photos || !Array.isArray(event.photos) ||
     event.photos.length !== origin.photos.length ||
     event.photos.some(function (id, i) { return id !== origin.photos[i]; });
-  if (event.photos && event.photos.length > 0 && photosChanged) {
-    var imgCheckRes2 = await cloud.callFunction({
-      name: 'contentCheck',
-      data: { action: 'checkImages', fileIDs: event.photos }
-    }).then(function (r) { return r.result; }).catch(function (e) {
-      console.warn('[square.editCase] 图片批量检测异常，已放行:', e);
-      return { code: 0 };
-    });
-    if (imgCheckRes2 && imgCheckRes2.code === 1) {
-      return { code: 400, message: '图片包含违规内容，请更换后重新发布' };
-    }
+  var photosToCheck = (event.photos && event.photos.length > 0 && photosChanged) ? event.photos : null;
+  var editSafeCheck = await checkContentSafety(event.userNote, photosToCheck, openid);
+  if (!editSafeCheck.safe) {
+    return { code: 400, message: editSafeCheck.reason || '内容含违规信息，请修改后重新发布' };
   }
 
   // 构造更新数据（仅更新传入的字段）
