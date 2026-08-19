@@ -226,5 +226,5 @@
   <view class="version">装明白 V1.5</view>
 
   <!-- 手机号授权弹窗 -->
-  <phone-auth-modal id="phone-auth-modal"></phone-auth-modal>
+  <phone-auth-modal id="phone-auth-modal" bind:bindsuccess="onPhoneBindSuccess"></phone-auth-modal>
 </view>

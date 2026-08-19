@@ -530,6 +530,12 @@ Page({
     });
   },
 
+  // 手机号绑定成功回调：及时刷新"我的"页面状态（解绑后重新绑定的场景）
+  onPhoneBindSuccess: function () {
+    this.loadPhoneAuthStatus();
+    this.loadSyncStats();
+  },
+
   loadSyncStats: function () {
     var decorationType = wx.getStorageSync('decoration_type') || '';
     var prefix = decorationType ? decorationType + '_' : '';

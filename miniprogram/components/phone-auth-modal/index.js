@@ -106,6 +106,8 @@ Component({
           phoneAuth.onAuthorized(res.maskedPhone || params.maskedPhone);
           self.setData({ authorizing: false, showModal: false });
           wx.showToast({ title: '绑定成功', icon: 'success' });
+          // 触发绑定成功回调，通知父页面刷新状态
+          self.triggerEvent('bindsuccess');
         } else {
           self.setData({ authorizing: false });
           wx.showToast({ title: (res && res.message) || '绑定失败', icon: 'none' });
