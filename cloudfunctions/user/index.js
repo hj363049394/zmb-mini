@@ -1008,7 +1008,7 @@ async function getFamilyActivities(openid) {
 // 安全说明：
 //   - 客户端开关可被用户篡改，仅用于前端 UI 切换
 //   - 服务端开关是最终防线，false 时即使客户端传 mockMode:true 也会被忽略
-//   - 服务端 mockMode 关闭后，必须通过 cloud.getOpenData 真实解密手机号
+//   - 服务端 mockMode 关闭后，必须通过 cloud.openapi.phonenumber.getPhoneNumber 真实换取手机号
 // ✅ 主体变更已完成（企业主体），关闭服务端 mock 模式，强制走真实手机号解密
 var SERVER_MOCK_PHONE_AUTH_ENABLED = false;
 
@@ -1019,7 +1019,7 @@ var SERVER_MOCK_MASKED_PHONE = "138****8888";
 /**
  * 绑定手机号
  * 两种模式：
- *   1. 正式模式：通过 cloud.getOpenData 解密 wx.getPhoneNumber 返回的 code
+ *   1. 正式模式：通过 cloud.openapi.phonenumber.getPhoneNumber 用 wx.getPhoneNumber 返回的 code 换取手机号
  *   2. 模拟模式：直接使用预设手机号（主体变更前测试用，受 SERVER_MOCK_PHONE_AUTH_ENABLED 控制）
  *
  * 安全校验链：
@@ -1041,15 +1041,19 @@ async function bindPhone(openid, event) {
       phone = SERVER_MOCK_PHONE;
       maskedPhone = SERVER_MOCK_MASKED_PHONE;
     } else {
-      // 正式模式：通过 cloud.getOpenData 解密手机号
+      // 正式模式：通过 cloud.openapi.phonenumber.getPhoneNumber 用 code 换取真实手机号
+      // （旧版 cloud.getOpenData 是 cloudID 解密接口，list 期望是 cloudID 字符串数组；
+      //   而 wx.getPhoneNumber 回调返回的是 code，两者不匹配，会触发
+      //   getOpenData:fail The "string" argument must be of type string... 类型错误）
       if (!event.code) {
         return { success: false, message: "缺少授权 code，请重新点击授权按钮" };
       }
-      var openDataRes = await cloud.getOpenData({
-        list: [{ type: "phoneNumber", code: event.code }]
+      var phoneRes = await cloud.openapi.phonenumber.getPhoneNumber({
+        code: event.code
       });
-      if (openDataRes && openDataRes.list && openDataRes.list[0] && openDataRes.list[0].data) {
-        phone = openDataRes.list[0].data.phoneNumber || "";
+      var phoneInfo = phoneRes && phoneRes.phoneInfo;
+      if (phoneInfo && phoneInfo.phoneNumber) {
+        phone = phoneInfo.phoneNumber;
         maskedPhone = maskPhone(phone);
       } else {
         return { success: false, message: "获取手机号失败" };
