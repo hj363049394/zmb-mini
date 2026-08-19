@@ -5,6 +5,7 @@ var softFurnishingData = require('../../data/softFurnishing.js');
 var knowledgeCategories = require('../../data/knowledgeCategories.js');
 var knowledgeProducts = require('../../data/knowledgeProducts.js');
 var favorite = require('../../utils/favorite.js');
+var downloadConfig = require('../../config/download.js');
 
 Page({
   data: {
@@ -24,7 +25,9 @@ Page({
     // 整条知识点收藏
     isFavorited: false,
     // 下载商品
-    product: null
+    product: null,
+    // 下载功能即将开放（商户号申请中，按钮不响应点击）
+    downloadComingSoon: !!downloadConfig.DOWNLOAD_COMING_SOON
   },
 
   onLoad: function (options) {
@@ -280,6 +283,8 @@ Page({
 
   // ===== 底部固定栏下载 =====
   onDownload: function () {
+    // 下载功能即将开放时不响应点击（不弹面板、不显示提示）
+    if (this.data.downloadComingSoon) return;
     var panel = this.selectComponent('#downloadPanel');
     if (panel && this.data.product) {
       panel.setData({

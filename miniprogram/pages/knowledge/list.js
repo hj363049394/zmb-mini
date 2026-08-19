@@ -280,6 +280,8 @@ Page({
 
   // 底部固定栏 - 下载
   onDownload: function () {
+    // 下载功能即将开放时不响应点击（不弹面板、不显示提示）
+    if (this.data.downloadComingSoon) return;
     var panel = this.selectComponent('#downloadPanel');
     if (panel && this.data.product) {
       panel.setData({

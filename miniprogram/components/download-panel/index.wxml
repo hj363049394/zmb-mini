@@ -33,9 +33,9 @@
       </view>
     </block>
 
-    <!-- 即将开放状态：按钮灰掉，不显示价格 -->
+    <!-- 即将开放状态：按钮灰掉，不显示价格，不响应点击 -->
     <block wx:elif="{{comingSoon}}">
-      <view class="dp-option dp-option-coming-soon" bindtap="onComingSoonTap">
+      <view class="dp-option dp-option-coming-soon" bindtap="noop">
         <view class="dp-option-left">
           <text class="dp-option-icon">🔒</text>
           <view class="dp-option-text">
@@ -44,10 +44,6 @@
           </view>
         </view>
         <view class="dp-option-btn dp-option-btn-disabled">即将开放</view>
-      </view>
-      <view class="dp-coming-soon-tip">
-        <text class="dp-tip-icon">💡</text>
-        <text class="dp-tip-text">在线查看完整内容完全免费，下载功能正在筹备中</text>
       </view>
     </block>
 

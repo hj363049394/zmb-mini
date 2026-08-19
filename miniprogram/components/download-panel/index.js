@@ -73,10 +73,7 @@ Component({
       }
     },
 
-    // 即将开放状态下，点击下载按钮的提示
-    onComingSoonTap: function () {
-      wx.showToast({ title: '下载功能即将开放，敬请期待', icon: 'none' });
-    },
+    // 即将开放状态下不响应点击（已移除 toast 提示，避免审核"暂无法体验"判定）
 
     hide: function () {
       this.setData({ showPanel: false });
