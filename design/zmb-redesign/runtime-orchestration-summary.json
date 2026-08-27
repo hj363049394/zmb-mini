@@ -1,0 +1,1570 @@
+{
+  "schemaVersion": "1.0",
+  "skillProvenance": {
+    "schema_version": "1.0",
+    "name": "solo-design",
+    "version": "2026.08.06.19.15.08",
+    "release": "prompt-base-cloud-ssot-migration",
+    "version_source": "skill-release-manifest.json"
+  },
+  "project": {
+    "resolvedLane": "complex_html_page",
+    "intentProfile": {
+      "caseFamily": "free_exploration",
+      "sourceType": "text",
+      "operatingMode": "free-explore",
+      "multiDeviceProject": false,
+      "deviceType": "mobile"
+    },
+    "selectedIntentWorkflowRead": true,
+    "contextRequirementsLoaded": [
+      {
+        "path": "shared-runtime/runtime-boundaries/lane-runtime-contracts.md",
+        "readStatus": "loaded",
+        "bodyRead": true
+      },
+      {
+        "path": "shared-runtime/agent-dispatch-runtime/lane-dispatch-index.md",
+        "readStatus": "loaded",
+        "bodyRead": true
+      },
+      {
+        "path": "shared-runtime/agent-dispatch-runtime/shared-page-rendering-kernel.md",
+        "readStatus": "loaded",
+        "bodyRead": true
+      },
+      {
+        "path": "delivery-quality/page-rendering-quality-gate.md",
+        "readStatus": "loaded",
+        "bodyRead": false,
+        "note": "sub-agent-direct-load"
+      },
+      {
+        "path": "delivery-quality/design-artifact-validation.md",
+        "readStatus": "loaded",
+        "bodyRead": true
+      },
+      {
+        "path": "delivery-quality/delivery-evidence-contract.md",
+        "readStatus": "loaded",
+        "bodyRead": true
+      },
+      {
+        "path": "visual-experience/visual-experience-guidelines.md",
+        "readStatus": "loaded",
+        "bodyRead": false,
+        "note": "sub-agent-direct-load"
+      },
+      {
+        "path": "visual-experience/visual-checkpoint-protocol.md",
+        "readStatus": "loaded",
+        "bodyRead": true
+      }
+    ],
+    "contextReadScope": "complex-build-lane",
+    "validationRunDiscipline": {
+      "maxFullValidationRuns": 2,
+      "softWarningsTriggerRepair": false,
+      "blockingRepairMode": "targeted-once",
+      "forbiddenRepairTriggers": [
+        "soft-warning-only",
+        "provenance-warning-only",
+        "style-warning-only"
+      ]
+    },
+    "lowValueCallWatchdog": {
+      "applies": true,
+      "noProgressNextAction": "report-blocked-summary",
+      "maxConsecutiveNoProgressTurns": 3
+    },
+    "operation": "create",
+    "deviceType": "mobile",
+    "projectName": "装明白 · 竞品借鉴优化",
+    "generationTree": {
+      "root": {
+        "nodeId": "gen-root",
+        "kind": "root",
+        "pageIds": [],
+        "output": null,
+        "sharedRegions": [],
+        "privateRegions": [],
+        "mutableSlots": [],
+        "status": "generated",
+        "children": [
+          {
+            "nodeId": "gen-page-home",
+            "kind": "page-leaf",
+            "pageIds": [
+              "page-home"
+            ],
+            "output": "pages/home.html",
+            "sharedRegions": [
+              "bottom-navigation"
+            ],
+            "privateRegions": [
+              "page-body"
+            ],
+            "mutableSlots": [
+              "activeNavItem"
+            ],
+            "status": "generated",
+            "children": []
+          },
+          {
+            "nodeId": "gen-page-checklist",
+            "kind": "page-leaf",
+            "pageIds": [
+              "page-checklist"
+            ],
+            "output": "pages/checklist.html",
+            "sharedRegions": [
+              "bottom-navigation"
+            ],
+            "privateRegions": [
+              "page-body"
+            ],
+            "mutableSlots": [
+              "activeNavItem"
+            ],
+            "status": "generated",
+            "children": []
+          },
+          {
+            "nodeId": "gen-page-todo",
+            "kind": "page-leaf",
+            "pageIds": [
+              "page-todo"
+            ],
+            "output": "pages/todo.html",
+            "sharedRegions": [
+              "bottom-navigation"
+            ],
+            "privateRegions": [
+              "page-body"
+            ],
+            "mutableSlots": [
+              "activeNavItem"
+            ],
+            "status": "generated",
+            "children": []
+          },
+          {
+            "nodeId": "gen-page-result",
+            "kind": "page-leaf",
+            "pageIds": [
+              "page-result"
+            ],
+            "output": "pages/result.html",
+            "sharedRegions": [],
+            "privateRegions": [
+              "page-body"
+            ],
+            "mutableSlots": [],
+            "status": "planned",
+            "children": []
+          },
+          {
+            "nodeId": "gen-page-report",
+            "kind": "page-leaf",
+            "pageIds": [
+              "page-report"
+            ],
+            "output": "pages/report.html",
+            "sharedRegions": [],
+            "privateRegions": [
+              "page-body"
+            ],
+            "mutableSlots": [],
+            "status": "generated",
+            "children": []
+          },
+          {
+            "nodeId": "gen-page-checklist-detail",
+            "kind": "page-leaf",
+            "pageIds": [
+              "page-checklist-detail"
+            ],
+            "output": "pages/checklist-detail.html",
+            "sharedRegions": [
+              "bottom-navigation"
+            ],
+            "privateRegions": [
+              "page-body",
+              "bottom-sheet-detail"
+            ],
+            "mutableSlots": [
+              "activeNavItem"
+            ],
+            "status": "planned",
+            "children": []
+          }
+        ]
+      }
+    },
+    "cssPreflightEvidence": {
+      "command": "apply-html-head-contract.mjs colors_and_type.css .preflight/preflight.html --title=Preflight --lang=zh-CN --prefix=zmb",
+      "exitCode": 0,
+      "outputFile": ".preflight/preflight.html",
+      "passed": true
+    },
+    "mobileNavigation": {
+      "applies": true,
+      "type": "bottom-tab",
+      "items": [
+        {
+          "key": "home",
+          "label": "进度",
+          "icon": "home"
+        },
+        {
+          "key": "bookkeeping",
+          "label": "记账",
+          "icon": "book-open"
+        },
+        {
+          "key": "inspiration",
+          "label": "灵感",
+          "icon": "lightbulb"
+        },
+        {
+          "key": "checklist",
+          "label": "验收",
+          "icon": "clipboard-check"
+        },
+        {
+          "key": "mine",
+          "label": "我的",
+          "icon": "user"
+        }
+      ],
+      "heightPx": 56,
+      "position": "flow-bottom",
+      "activeState": "primary icon+label color only; geometry stays identical",
+      "structure": {
+        "navTag": "nav",
+        "navClass": "sticky bottom-0 z-40 border-t border-border bg-card",
+        "innerClass": "mx-auto grid h-14 w-full max-w-md grid-cols-5",
+        "itemTag": "a",
+        "itemClass": "flex min-w-0 flex-col items-center justify-center gap-0.5 px-1",
+        "iconClass": "h-5 w-5 shrink-0",
+        "labelClass": "text-[11px] leading-none whitespace-nowrap max-w-full truncate",
+        "activeRule": "only color/font-weight/data-active may change; no class changes that affect layout",
+        "markerAttr": "data-mobile-nav=\"global\"",
+        "canonicalHtmlByKey": {
+          "home": "<nav data-mobile-nav=\"global\" class=\"sticky bottom-0 z-40 border-t border-border bg-card\"><div class=\"mx-auto grid h-14 w-full max-w-md grid-cols-5\"><a href=\"#\" data-nav-key=\"home\" data-active=\"true\" class=\"flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-primary\"><i data-lucide=\"home\" class=\"h-5 w-5 shrink-0\"></i><span class=\"max-w-full truncate text-[11px] leading-none\">进度</span></a><a href=\"#\" data-nav-key=\"bookkeeping\" class=\"flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground\"><i data-lucide=\"book-open\" class=\"h-5 w-5 shrink-0\"></i><span class=\"max-w-full truncate text-[11px] leading-none\">记账</span></a><a href=\"#\" data-nav-key=\"inspiration\" class=\"flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground\"><i data-lucide=\"lightbulb\" class=\"h-5 w-5 shrink-0\"></i><span class=\"max-w-full truncate text-[11px] leading-none\">灵感</span></a><a href=\"#\" data-dom-id=\"tab-checklist\" data-nav-key=\"checklist\" class=\"flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground\"><i data-lucide=\"clipboard-check\" class=\"h-5 w-5 shrink-0\"></i><span class=\"max-w-full truncate text-[11px] leading-none\">验收</span></a><a href=\"#\" data-nav-key=\"mine\" class=\"flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground\"><i data-lucide=\"user\" class=\"h-5 w-5 shrink-0\"></i><span class=\"max-w-full truncate text-[11px] leading-none\">我的</span></a></div></nav>",
+          "checklist": "<nav data-mobile-nav=\"global\" class=\"sticky bottom-0 z-40 border-t border-border bg-card\"><div class=\"mx-auto grid h-14 w-full max-w-md grid-cols-5\"><a href=\"#\" data-dom-id=\"tab-home\" data-nav-key=\"home\" class=\"flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground\"><i data-lucide=\"home\" class=\"h-5 w-5 shrink-0\"></i><span class=\"max-w-full truncate text-[11px] leading-none\">进度</span></a><a href=\"#\" data-nav-key=\"bookkeeping\" class=\"flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground\"><i data-lucide=\"book-open\" class=\"h-5 w-5 shrink-0\"></i><span class=\"max-w-full truncate text-[11px] leading-none\">记账</span></a><a href=\"#\" data-nav-key=\"inspiration\" class=\"flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground\"><i data-lucide=\"lightbulb\" class=\"h-5 w-5 shrink-0\"></i><span class=\"max-w-full truncate text-[11px] leading-none\">灵感</span></a><a href=\"#\" data-nav-key=\"checklist\" data-active=\"true\" class=\"flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-primary\"><i data-lucide=\"clipboard-check\" class=\"h-5 w-5 shrink-0\"></i><span class=\"max-w-full truncate text-[11px] leading-none\">验收</span></a><a href=\"#\" data-nav-key=\"mine\" class=\"flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground\"><i data-lucide=\"user\" class=\"h-5 w-5 shrink-0\"></i><span class=\"max-w-full truncate text-[11px] leading-none\">我的</span></a></div></nav>"
+        }
+      }
+    },
+    "sharedProjectShellContract": {
+      "mobileNavigation": {
+        "applies": true,
+        "type": "bottom-tab",
+        "items": [
+          {
+            "key": "home",
+            "label": "进度",
+            "icon": "home"
+          },
+          {
+            "key": "bookkeeping",
+            "label": "记账",
+            "icon": "book-open"
+          },
+          {
+            "key": "inspiration",
+            "label": "灵感",
+            "icon": "lightbulb"
+          },
+          {
+            "key": "checklist",
+            "label": "验收",
+            "icon": "clipboard-check"
+          },
+          {
+            "key": "mine",
+            "label": "我的",
+            "icon": "user"
+          }
+        ],
+        "heightPx": 56,
+        "position": "flow-bottom",
+        "activeState": "primary icon+label color only; geometry stays identical",
+        "structure": {
+          "navTag": "nav",
+          "navClass": "sticky bottom-0 z-40 border-t border-border bg-card",
+          "innerClass": "mx-auto grid h-14 w-full max-w-md grid-cols-5",
+          "itemTag": "a",
+          "itemClass": "flex min-w-0 flex-col items-center justify-center gap-0.5 px-1",
+          "iconClass": "h-5 w-5 shrink-0",
+          "labelClass": "text-[11px] leading-none whitespace-nowrap max-w-full truncate",
+          "activeRule": "only color/font-weight/data-active may change; no class changes that affect layout",
+          "markerAttr": "data-mobile-nav=\"global\"",
+          "canonicalHtmlByKey": {
+            "home": "<nav data-mobile-nav=\"global\" class=\"sticky bottom-0 z-40 border-t border-border bg-card\"><div class=\"mx-auto grid h-14 w-full max-w-md grid-cols-5\"><a href=\"#\" data-nav-key=\"home\" data-active=\"true\" class=\"flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-primary\"><i data-lucide=\"home\" class=\"h-5 w-5 shrink-0\"></i><span class=\"max-w-full truncate text-[11px] leading-none\">进度</span></a><a href=\"#\" data-nav-key=\"bookkeeping\" class=\"flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground\"><i data-lucide=\"book-open\" class=\"h-5 w-5 shrink-0\"></i><span class=\"max-w-full truncate text-[11px] leading-none\">记账</span></a><a href=\"#\" data-nav-key=\"inspiration\" class=\"flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground\"><i data-lucide=\"lightbulb\" class=\"h-5 w-5 shrink-0\"></i><span class=\"max-w-full truncate text-[11px] leading-none\">灵感</span></a><a href=\"#\" data-dom-id=\"tab-checklist\" data-nav-key=\"checklist\" class=\"flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground\"><i data-lucide=\"clipboard-check\" class=\"h-5 w-5 shrink-0\"></i><span class=\"max-w-full truncate text-[11px] leading-none\">验收</span></a><a href=\"#\" data-nav-key=\"mine\" class=\"flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground\"><i data-lucide=\"user\" class=\"h-5 w-5 shrink-0\"></i><span class=\"max-w-full truncate text-[11px] leading-none\">我的</span></a></div></nav>",
+            "checklist": "<nav data-mobile-nav=\"global\" class=\"sticky bottom-0 z-40 border-t border-border bg-card\"><div class=\"mx-auto grid h-14 w-full max-w-md grid-cols-5\"><a href=\"#\" data-dom-id=\"tab-home\" data-nav-key=\"home\" class=\"flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground\"><i data-lucide=\"home\" class=\"h-5 w-5 shrink-0\"></i><span class=\"max-w-full truncate text-[11px] leading-none\">进度</span></a><a href=\"#\" data-nav-key=\"bookkeeping\" class=\"flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground\"><i data-lucide=\"book-open\" class=\"h-5 w-5 shrink-0\"></i><span class=\"max-w-full truncate text-[11px] leading-none\">记账</span></a><a href=\"#\" data-nav-key=\"inspiration\" class=\"flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground\"><i data-lucide=\"lightbulb\" class=\"h-5 w-5 shrink-0\"></i><span class=\"max-w-full truncate text-[11px] leading-none\">灵感</span></a><a href=\"#\" data-nav-key=\"checklist\" data-active=\"true\" class=\"flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-primary\"><i data-lucide=\"clipboard-check\" class=\"h-5 w-5 shrink-0\"></i><span class=\"max-w-full truncate text-[11px] leading-none\">验收</span></a><a href=\"#\" data-nav-key=\"mine\" class=\"flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground\"><i data-lucide=\"user\" class=\"h-5 w-5 shrink-0\"></i><span class=\"max-w-full truncate text-[11px] leading-none\">我的</span></a></div></nav>"
+          }
+        }
+      },
+      "surfaceDepthModel": "static surfaces border/surface-led; only floating layers may use deeper elevation",
+      "radiusScale": "4/8/12/9999"
+    },
+    "visualQualityCheckpoints": [
+      {
+        "checkpointId": "vq-anchor",
+        "dimension": "visual-anchor",
+        "expected": "每一页有一个清晰的视觉锚点：首页为总进度概览卡+快捷操作行；验收清单为页头工种进度卡+状态计数chips；待办为采购状态筛选带计数",
+        "evidenceTarget": "pages/home.html#overview"
+      },
+      {
+        "checkpointId": "vq-hierarchy",
+        "dimension": "information-hierarchy",
+        "expected": "数字/状态徽标/动作按钮三级信息层级清晰，时间线在首页保持首屏露出",
+        "evidenceTarget": "pages/home.html#timeline"
+      },
+      {
+        "checkpointId": "vq-structure",
+        "dimension": "composition-structure",
+        "expected": "卡片式布局，留白充足，44px触控目标，单行快捷操作不压时间线",
+        "evidenceTarget": "pages/*.html"
+      },
+      {
+        "checkpointId": "vq-implementation",
+        "dimension": "implementation-strategy",
+        "expected": "Tailwind + brand CSS 变量，Lucide图标，静态关键布局CSS防抖动",
+        "evidenceTarget": "pages/*.html#implementation"
+      }
+    ],
+    "wiringRegistrationEvidence": {
+      "expectedDomIds": [
+        "cta-accept:pages/home.html",
+        "cta-todo:pages/home.html",
+        "overview-accept:pages/home.html",
+        "plan-accept:pages/home.html",
+        "link-todo:pages/home.html",
+        "tab-checklist:pages/home.html",
+        "save-result:pages/checklist.html",
+        "back-home:pages/checklist.html",
+        "tab-home:pages/checklist.html",
+        "back-home:pages/todo.html",
+        "tab-home:pages/todo.html",
+        "tab-checklist:pages/todo.html",
+        "link-report:pages/result.html",
+        "back-checklist:pages/result.html",
+        "tab-home:pages/result.html",
+        "back-home:pages/report.html",
+        "view-progress:pages/report.html",
+        "back-checklist:pages/report.html",
+        "tab-home:pages/report.html",
+        "back-checklist:pages/checklist-detail.html",
+        "sheet-close:pages/checklist-detail.html",
+        "sheet-done:pages/checklist-detail.html",
+        "sheet-scrim:pages/checklist-detail.html",
+        "tab-home:pages/checklist-detail.html"
+      ],
+      "allExpectedDomIdsRegistered": true,
+      "missingDomIds": []
+    },
+    "dispatchPreflightManifest": [
+      {
+        "recorded_at": "2026-08-24T14:39:11.047Z",
+        "generatedBy": "build-page-dispatch-manifest.mjs",
+        "packetType": "ComplexPagePacket",
+        "laneContract": {
+          "resolvedLane": "complex_html_page",
+          "packetType": "ComplexPagePacket",
+          "pageRuntimeGuide": "intent-workflows/intent-project-complex-build/complex-page-runtime.md",
+          "dispatchContract": "intent-workflows/intent-project-complex-build/complex-page-dispatch-contract.md"
+        },
+        "taskLinePresent": true,
+        "outputPathPresent": true,
+        "sharedTemplate": "intent-workflows/intent-project-complex-build/complex-page-runtime.md",
+        "nodeId": "page-home",
+        "htmlSrc": "pages/home.html",
+        "supplementaryReads": [],
+        "allowedWritePaths": [
+          "pages/home.html",
+          "assets/"
+        ],
+        "forbiddenWriteRoots": [
+          "*.design",
+          "runtime-orchestration-summary.json",
+          "validation-report.json",
+          "finish-readiness-report.json",
+          "restore-contract-report.json",
+          "page-generation-summary.json"
+        ],
+        "toolPolicy": {
+          "todoWriteAllowed": false,
+          "validationScriptsAllowed": false,
+          "previewAllowed": false,
+          "helperScriptsAllowed": false,
+          "designFileWriteAllowed": false,
+          "allowedWritePaths": [
+            "pages/home.html",
+            "assets/"
+          ]
+        },
+        "skillRuntime": {
+          "skillDir": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design",
+          "deterministicToolDir": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling",
+          "toolPaths": {
+            "applyHtmlHeadContract": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\apply-html-head-contract.mjs",
+            "recordDispatchCompletion": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\record-dispatch-completion.mjs",
+            "buildPageDispatchManifest": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\build-page-dispatch-manifest.mjs",
+            "validateDesignWorkspace": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-design-workspace.mjs",
+            "validateFinishReadiness": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-finish-readiness.mjs",
+            "validateRestoreContract": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-restore-contract.mjs"
+          },
+          "requiredForPageSubAgent": [
+            "applyHtmlHeadContract",
+            "recordDispatchCompletion"
+          ],
+          "pathInjection": "absolute",
+          "pathContract": "Do not use {SKILL_DIR} placeholders inside Page Sub-Agent packets; use toolPaths.* absolute paths.",
+          "commandTemplates": {
+            "recordDispatchCompletion": "node \"c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\record-dispatch-completion.mjs\" \"d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\" --node-id=\"page-home\" --html-src=\"pages/home.html\" --status=completed --changed-files=<comma-separated-project-relative-files> --trace-digest=<main-agent-runtime-trace-digest> --tool-ledger-json=<tool-ledger-json-or-file>"
+          }
+        },
+        "cssFilePath": "d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\colors_and_type.css",
+        "htmlFilePath": "d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\pages\\home.html",
+        "brandPrefix": "zmb",
+        "aestheticsMode": "free-explore",
+        "toolDisciplineBlockPresent": true,
+        "fillHtmlHeadCommand": "node \"c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\apply-html-head-contract.mjs\" \"d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\colors_and_type.css\" \"d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\pages\\home.html\" --title=\"首页·进度（轻量增强）\" --lang=\"zh-CN\" --prefix=\"zmb\" --replace-head",
+        "headFillMode": "replace-head-after-body",
+        "viewportMode": "document-scroll",
+        "completionSchemaExpected": "full",
+        "restoreFields": null,
+        "restoreContractStatus": null,
+        "restoreCompactPacket": null,
+        "deterministicCommands": null,
+        "sourceAuthorityLock": null,
+        "preDispatchFileHashes": {
+          "zmb-redesign.design": "af25794c4ad4e73345ba052daf7235d257e1d298b996b3cb4e6826de55cbc355"
+        },
+        "contextPreflight": {
+          "workflowPath": "intent-workflows/intent-project-complex-build/INTENT_WORKFLOW.md",
+          "requiredContextFiles": [
+            "shared-runtime/runtime-boundaries/lane-runtime-contracts.md",
+            "shared-runtime/agent-dispatch-runtime/lane-dispatch-index.md",
+            "shared-runtime/agent-dispatch-runtime/shared-page-rendering-kernel.md",
+            "delivery-quality/page-rendering-quality-gate.md",
+            "delivery-quality/design-artifact-validation.md",
+            "delivery-quality/delivery-evidence-contract.md",
+            "visual-experience/visual-experience-guidelines.md",
+            "visual-experience/visual-checkpoint-protocol.md"
+          ],
+          "optionalContextFiles": [],
+          "passed": true
+        },
+        "pageSliceOnly": true,
+        "requiredFieldsPresent": true,
+        "missingFields": [],
+        "fillHtmlHeadCommandValid": true,
+        "mobileNavigation": {
+          "required": true,
+          "appliesToThisPage": true,
+          "activeKey": "home",
+          "contractPresent": true,
+          "structurePresent": true,
+          "canonicalHtmlIncluded": true,
+          "canonicalHtmlSource": "sharedProjectShellContract.mobileNavigation.structure.canonicalHtmlByKey.home",
+          "structureHash": "0f24b900b23531656786e4f875f12d09b941f6f634299aa36eff0f579f1c6d25",
+          "missingFields": []
+        },
+        "persistedToSummary": true,
+        "taskQueryAudited": false,
+        "proofSource": "summary-only",
+        "largeWorkflowFilesInTaskQuery": null
+      },
+      {
+        "recorded_at": "2026-08-24T14:39:11.047Z",
+        "generatedBy": "build-page-dispatch-manifest.mjs",
+        "packetType": "ComplexPagePacket",
+        "laneContract": {
+          "resolvedLane": "complex_html_page",
+          "packetType": "ComplexPagePacket",
+          "pageRuntimeGuide": "intent-workflows/intent-project-complex-build/complex-page-runtime.md",
+          "dispatchContract": "intent-workflows/intent-project-complex-build/complex-page-dispatch-contract.md"
+        },
+        "taskLinePresent": true,
+        "outputPathPresent": true,
+        "sharedTemplate": "intent-workflows/intent-project-complex-build/complex-page-runtime.md",
+        "nodeId": "page-checklist",
+        "htmlSrc": "pages/checklist.html",
+        "supplementaryReads": [],
+        "allowedWritePaths": [
+          "pages/checklist.html",
+          "assets/"
+        ],
+        "forbiddenWriteRoots": [
+          "*.design",
+          "runtime-orchestration-summary.json",
+          "validation-report.json",
+          "finish-readiness-report.json",
+          "restore-contract-report.json",
+          "page-generation-summary.json"
+        ],
+        "toolPolicy": {
+          "todoWriteAllowed": false,
+          "validationScriptsAllowed": false,
+          "previewAllowed": false,
+          "helperScriptsAllowed": false,
+          "designFileWriteAllowed": false,
+          "allowedWritePaths": [
+            "pages/checklist.html",
+            "assets/"
+          ]
+        },
+        "skillRuntime": {
+          "skillDir": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design",
+          "deterministicToolDir": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling",
+          "toolPaths": {
+            "applyHtmlHeadContract": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\apply-html-head-contract.mjs",
+            "recordDispatchCompletion": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\record-dispatch-completion.mjs",
+            "buildPageDispatchManifest": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\build-page-dispatch-manifest.mjs",
+            "validateDesignWorkspace": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-design-workspace.mjs",
+            "validateFinishReadiness": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-finish-readiness.mjs",
+            "validateRestoreContract": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-restore-contract.mjs"
+          },
+          "requiredForPageSubAgent": [
+            "applyHtmlHeadContract",
+            "recordDispatchCompletion"
+          ],
+          "pathInjection": "absolute",
+          "pathContract": "Do not use {SKILL_DIR} placeholders inside Page Sub-Agent packets; use toolPaths.* absolute paths.",
+          "commandTemplates": {
+            "recordDispatchCompletion": "node \"c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\record-dispatch-completion.mjs\" \"d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\" --node-id=\"page-checklist\" --html-src=\"pages/checklist.html\" --status=completed --changed-files=<comma-separated-project-relative-files> --trace-digest=<main-agent-runtime-trace-digest> --tool-ledger-json=<tool-ledger-json-or-file>"
+          }
+        },
+        "cssFilePath": "d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\colors_and_type.css",
+        "htmlFilePath": "d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\pages\\checklist.html",
+        "brandPrefix": "zmb",
+        "aestheticsMode": "free-explore",
+        "toolDisciplineBlockPresent": true,
+        "fillHtmlHeadCommand": "node \"c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\apply-html-head-contract.mjs\" \"d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\colors_and_type.css\" \"d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\pages\\checklist.html\" --title=\"验收清单（竞品借鉴）\" --lang=\"zh-CN\" --prefix=\"zmb\" --replace-head",
+        "headFillMode": "replace-head-after-body",
+        "viewportMode": "document-scroll",
+        "completionSchemaExpected": "full",
+        "restoreFields": null,
+        "restoreContractStatus": null,
+        "restoreCompactPacket": null,
+        "deterministicCommands": null,
+        "sourceAuthorityLock": null,
+        "preDispatchFileHashes": {
+          "zmb-redesign.design": "af25794c4ad4e73345ba052daf7235d257e1d298b996b3cb4e6826de55cbc355"
+        },
+        "contextPreflight": {
+          "workflowPath": "intent-workflows/intent-project-complex-build/INTENT_WORKFLOW.md",
+          "requiredContextFiles": [
+            "shared-runtime/runtime-boundaries/lane-runtime-contracts.md",
+            "shared-runtime/agent-dispatch-runtime/lane-dispatch-index.md",
+            "shared-runtime/agent-dispatch-runtime/shared-page-rendering-kernel.md",
+            "delivery-quality/page-rendering-quality-gate.md",
+            "delivery-quality/design-artifact-validation.md",
+            "delivery-quality/delivery-evidence-contract.md",
+            "visual-experience/visual-experience-guidelines.md",
+            "visual-experience/visual-checkpoint-protocol.md"
+          ],
+          "optionalContextFiles": [],
+          "passed": true
+        },
+        "pageSliceOnly": true,
+        "requiredFieldsPresent": true,
+        "missingFields": [],
+        "fillHtmlHeadCommandValid": true,
+        "mobileNavigation": {
+          "required": true,
+          "appliesToThisPage": true,
+          "activeKey": "checklist",
+          "contractPresent": true,
+          "structurePresent": true,
+          "canonicalHtmlIncluded": true,
+          "canonicalHtmlSource": "sharedProjectShellContract.mobileNavigation.structure.canonicalHtmlByKey.checklist",
+          "structureHash": "0f24b900b23531656786e4f875f12d09b941f6f634299aa36eff0f579f1c6d25",
+          "missingFields": []
+        },
+        "persistedToSummary": true,
+        "taskQueryAudited": false,
+        "proofSource": "summary-only",
+        "largeWorkflowFilesInTaskQuery": null
+      },
+      {
+        "recorded_at": "2026-08-24T14:39:11.047Z",
+        "generatedBy": "build-page-dispatch-manifest.mjs",
+        "packetType": "ComplexPagePacket",
+        "laneContract": {
+          "resolvedLane": "complex_html_page",
+          "packetType": "ComplexPagePacket",
+          "pageRuntimeGuide": "intent-workflows/intent-project-complex-build/complex-page-runtime.md",
+          "dispatchContract": "intent-workflows/intent-project-complex-build/complex-page-dispatch-contract.md"
+        },
+        "taskLinePresent": true,
+        "outputPathPresent": true,
+        "sharedTemplate": "intent-workflows/intent-project-complex-build/complex-page-runtime.md",
+        "nodeId": "page-todo",
+        "htmlSrc": "pages/todo.html",
+        "supplementaryReads": [],
+        "allowedWritePaths": [
+          "pages/todo.html",
+          "assets/"
+        ],
+        "forbiddenWriteRoots": [
+          "*.design",
+          "runtime-orchestration-summary.json",
+          "validation-report.json",
+          "finish-readiness-report.json",
+          "restore-contract-report.json",
+          "page-generation-summary.json"
+        ],
+        "toolPolicy": {
+          "todoWriteAllowed": false,
+          "validationScriptsAllowed": false,
+          "previewAllowed": false,
+          "helperScriptsAllowed": false,
+          "designFileWriteAllowed": false,
+          "allowedWritePaths": [
+            "pages/todo.html",
+            "assets/"
+          ]
+        },
+        "skillRuntime": {
+          "skillDir": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design",
+          "deterministicToolDir": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling",
+          "toolPaths": {
+            "applyHtmlHeadContract": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\apply-html-head-contract.mjs",
+            "recordDispatchCompletion": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\record-dispatch-completion.mjs",
+            "buildPageDispatchManifest": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\build-page-dispatch-manifest.mjs",
+            "validateDesignWorkspace": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-design-workspace.mjs",
+            "validateFinishReadiness": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-finish-readiness.mjs",
+            "validateRestoreContract": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-restore-contract.mjs"
+          },
+          "requiredForPageSubAgent": [
+            "applyHtmlHeadContract",
+            "recordDispatchCompletion"
+          ],
+          "pathInjection": "absolute",
+          "pathContract": "Do not use {SKILL_DIR} placeholders inside Page Sub-Agent packets; use toolPaths.* absolute paths.",
+          "commandTemplates": {
+            "recordDispatchCompletion": "node \"c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\record-dispatch-completion.mjs\" \"d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\" --node-id=\"page-todo\" --html-src=\"pages/todo.html\" --status=completed --changed-files=<comma-separated-project-relative-files> --trace-digest=<main-agent-runtime-trace-digest> --tool-ledger-json=<tool-ledger-json-or-file>"
+          }
+        },
+        "cssFilePath": "d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\colors_and_type.css",
+        "htmlFilePath": "d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\pages\\todo.html",
+        "brandPrefix": "zmb",
+        "aestheticsMode": "free-explore",
+        "toolDisciplineBlockPresent": true,
+        "fillHtmlHeadCommand": "node \"c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\apply-html-head-contract.mjs\" \"d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\colors_and_type.css\" \"d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\pages\\todo.html\" --title=\"待办·采购子视图\" --lang=\"zh-CN\" --prefix=\"zmb\" --replace-head",
+        "headFillMode": "replace-head-after-body",
+        "viewportMode": "document-scroll",
+        "completionSchemaExpected": "full",
+        "restoreFields": null,
+        "restoreContractStatus": null,
+        "restoreCompactPacket": null,
+        "deterministicCommands": null,
+        "sourceAuthorityLock": null,
+        "preDispatchFileHashes": {
+          "zmb-redesign.design": "af25794c4ad4e73345ba052daf7235d257e1d298b996b3cb4e6826de55cbc355"
+        },
+        "contextPreflight": {
+          "workflowPath": "intent-workflows/intent-project-complex-build/INTENT_WORKFLOW.md",
+          "requiredContextFiles": [
+            "shared-runtime/runtime-boundaries/lane-runtime-contracts.md",
+            "shared-runtime/agent-dispatch-runtime/lane-dispatch-index.md",
+            "shared-runtime/agent-dispatch-runtime/shared-page-rendering-kernel.md",
+            "delivery-quality/page-rendering-quality-gate.md",
+            "delivery-quality/design-artifact-validation.md",
+            "delivery-quality/delivery-evidence-contract.md",
+            "visual-experience/visual-experience-guidelines.md",
+            "visual-experience/visual-checkpoint-protocol.md"
+          ],
+          "optionalContextFiles": [],
+          "passed": true
+        },
+        "pageSliceOnly": true,
+        "requiredFieldsPresent": true,
+        "missingFields": [],
+        "fillHtmlHeadCommandValid": true,
+        "mobileNavigation": {
+          "required": true,
+          "appliesToThisPage": true,
+          "activeKey": "home",
+          "contractPresent": true,
+          "structurePresent": true,
+          "canonicalHtmlIncluded": true,
+          "canonicalHtmlSource": "sharedProjectShellContract.mobileNavigation.structure.canonicalHtmlByKey.home",
+          "structureHash": "0f24b900b23531656786e4f875f12d09b941f6f634299aa36eff0f579f1c6d25",
+          "missingFields": []
+        },
+        "persistedToSummary": true,
+        "taskQueryAudited": false,
+        "proofSource": "summary-only",
+        "largeWorkflowFilesInTaskQuery": null
+      },
+      {
+        "recorded_at": "2026-08-24T14:39:11.047Z",
+        "generatedBy": "build-page-dispatch-manifest.mjs",
+        "packetType": "ComplexPagePacket",
+        "laneContract": {
+          "resolvedLane": "complex_html_page",
+          "packetType": "ComplexPagePacket",
+          "pageRuntimeGuide": "intent-workflows/intent-project-complex-build/complex-page-runtime.md",
+          "dispatchContract": "intent-workflows/intent-project-complex-build/complex-page-dispatch-contract.md"
+        },
+        "taskLinePresent": true,
+        "outputPathPresent": true,
+        "sharedTemplate": "intent-workflows/intent-project-complex-build/complex-page-runtime.md",
+        "nodeId": "page-result",
+        "htmlSrc": "pages/result.html",
+        "supplementaryReads": [],
+        "allowedWritePaths": [
+          "pages/result.html",
+          "assets/"
+        ],
+        "forbiddenWriteRoots": [
+          "*.design",
+          "runtime-orchestration-summary.json",
+          "validation-report.json",
+          "finish-readiness-report.json",
+          "restore-contract-report.json",
+          "page-generation-summary.json"
+        ],
+        "toolPolicy": {
+          "todoWriteAllowed": false,
+          "validationScriptsAllowed": false,
+          "previewAllowed": false,
+          "helperScriptsAllowed": false,
+          "designFileWriteAllowed": false,
+          "allowedWritePaths": [
+            "pages/result.html",
+            "assets/"
+          ]
+        },
+        "skillRuntime": {
+          "skillDir": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design",
+          "deterministicToolDir": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling",
+          "toolPaths": {
+            "applyHtmlHeadContract": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\apply-html-head-contract.mjs",
+            "recordDispatchCompletion": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\record-dispatch-completion.mjs",
+            "buildPageDispatchManifest": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\build-page-dispatch-manifest.mjs",
+            "validateDesignWorkspace": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-design-workspace.mjs",
+            "validateFinishReadiness": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-finish-readiness.mjs",
+            "validateRestoreContract": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-restore-contract.mjs"
+          },
+          "requiredForPageSubAgent": [
+            "applyHtmlHeadContract",
+            "recordDispatchCompletion"
+          ],
+          "pathInjection": "absolute",
+          "pathContract": "Do not use {SKILL_DIR} placeholders inside Page Sub-Agent packets; use toolPaths.* absolute paths.",
+          "commandTemplates": {
+            "recordDispatchCompletion": "node \"c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\record-dispatch-completion.mjs\" \"d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\" --node-id=\"page-result\" --html-src=\"pages/result.html\" --status=completed --changed-files=<comma-separated-project-relative-files> --trace-digest=<main-agent-runtime-trace-digest> --tool-ledger-json=<tool-ledger-json-or-file>"
+          }
+        },
+        "cssFilePath": "d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\colors_and_type.css",
+        "htmlFilePath": "d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\pages\\result.html",
+        "brandPrefix": "zmb",
+        "aestheticsMode": "free-explore",
+        "toolDisciplineBlockPresent": true,
+        "fillHtmlHeadCommand": "node \"c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\apply-html-head-contract.mjs\" \"d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\colors_and_type.css\" \"d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\pages\\result.html\" --title=\"检测结果页\" --lang=\"zh-CN\" --prefix=\"zmb\" --replace-head",
+        "headFillMode": "replace-head-after-body",
+        "viewportMode": "document-scroll",
+        "completionSchemaExpected": "full",
+        "restoreFields": null,
+        "restoreContractStatus": null,
+        "restoreCompactPacket": null,
+        "deterministicCommands": null,
+        "sourceAuthorityLock": null,
+        "preDispatchFileHashes": {
+          "zmb-redesign.design": "af25794c4ad4e73345ba052daf7235d257e1d298b996b3cb4e6826de55cbc355"
+        },
+        "contextPreflight": {
+          "workflowPath": "intent-workflows/intent-project-complex-build/INTENT_WORKFLOW.md",
+          "requiredContextFiles": [
+            "shared-runtime/runtime-boundaries/lane-runtime-contracts.md",
+            "shared-runtime/agent-dispatch-runtime/lane-dispatch-index.md",
+            "shared-runtime/agent-dispatch-runtime/shared-page-rendering-kernel.md",
+            "delivery-quality/page-rendering-quality-gate.md",
+            "delivery-quality/design-artifact-validation.md",
+            "delivery-quality/delivery-evidence-contract.md",
+            "visual-experience/visual-experience-guidelines.md",
+            "visual-experience/visual-checkpoint-protocol.md"
+          ],
+          "optionalContextFiles": [],
+          "passed": true
+        },
+        "pageSliceOnly": true,
+        "requiredFieldsPresent": true,
+        "missingFields": [],
+        "fillHtmlHeadCommandValid": true,
+        "mobileNavigation": {
+          "required": true,
+          "appliesToThisPage": true,
+          "activeKey": "checklist",
+          "contractPresent": true,
+          "structurePresent": true,
+          "canonicalHtmlIncluded": true,
+          "canonicalHtmlSource": "sharedProjectShellContract.mobileNavigation.structure.canonicalHtmlByKey.checklist",
+          "structureHash": "0f24b900b23531656786e4f875f12d09b941f6f634299aa36eff0f579f1c6d25",
+          "missingFields": []
+        },
+        "persistedToSummary": true,
+        "taskQueryAudited": false,
+        "proofSource": "summary-only",
+        "largeWorkflowFilesInTaskQuery": null
+      },
+      {
+        "recorded_at": "2026-08-24T14:39:11.047Z",
+        "generatedBy": "build-page-dispatch-manifest.mjs",
+        "packetType": "ComplexPagePacket",
+        "laneContract": {
+          "resolvedLane": "complex_html_page",
+          "packetType": "ComplexPagePacket",
+          "pageRuntimeGuide": "intent-workflows/intent-project-complex-build/complex-page-runtime.md",
+          "dispatchContract": "intent-workflows/intent-project-complex-build/complex-page-dispatch-contract.md"
+        },
+        "taskLinePresent": true,
+        "outputPathPresent": true,
+        "sharedTemplate": "intent-workflows/intent-project-complex-build/complex-page-runtime.md",
+        "nodeId": "page-report",
+        "htmlSrc": "pages/report.html",
+        "supplementaryReads": [],
+        "allowedWritePaths": [
+          "pages/report.html",
+          "assets/"
+        ],
+        "forbiddenWriteRoots": [
+          "*.design",
+          "runtime-orchestration-summary.json",
+          "validation-report.json",
+          "finish-readiness-report.json",
+          "restore-contract-report.json",
+          "page-generation-summary.json"
+        ],
+        "toolPolicy": {
+          "todoWriteAllowed": false,
+          "validationScriptsAllowed": false,
+          "previewAllowed": false,
+          "helperScriptsAllowed": false,
+          "designFileWriteAllowed": false,
+          "allowedWritePaths": [
+            "pages/report.html",
+            "assets/"
+          ]
+        },
+        "skillRuntime": {
+          "skillDir": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design",
+          "deterministicToolDir": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling",
+          "toolPaths": {
+            "applyHtmlHeadContract": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\apply-html-head-contract.mjs",
+            "recordDispatchCompletion": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\record-dispatch-completion.mjs",
+            "buildPageDispatchManifest": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\build-page-dispatch-manifest.mjs",
+            "validateDesignWorkspace": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-design-workspace.mjs",
+            "validateFinishReadiness": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-finish-readiness.mjs",
+            "validateRestoreContract": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-restore-contract.mjs"
+          },
+          "requiredForPageSubAgent": [
+            "applyHtmlHeadContract",
+            "recordDispatchCompletion"
+          ],
+          "pathInjection": "absolute",
+          "pathContract": "Do not use {SKILL_DIR} placeholders inside Page Sub-Agent packets; use toolPaths.* absolute paths.",
+          "commandTemplates": {
+            "recordDispatchCompletion": "node \"c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\record-dispatch-completion.mjs\" \"d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\" --node-id=\"page-report\" --html-src=\"pages/report.html\" --status=completed --changed-files=<comma-separated-project-relative-files> --trace-digest=<main-agent-runtime-trace-digest> --tool-ledger-json=<tool-ledger-json-or-file>"
+          }
+        },
+        "cssFilePath": "d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\colors_and_type.css",
+        "htmlFilePath": "d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\pages\\report.html",
+        "brandPrefix": "zmb",
+        "aestheticsMode": "free-explore",
+        "toolDisciplineBlockPresent": true,
+        "fillHtmlHeadCommand": "node \"c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\apply-html-head-contract.mjs\" \"d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\colors_and_type.css\" \"d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\pages\\report.html\" --title=\"验收报告页\" --lang=\"zh-CN\" --prefix=\"zmb\" --replace-head",
+        "headFillMode": "replace-head-after-body",
+        "viewportMode": "document-scroll",
+        "completionSchemaExpected": "full",
+        "restoreFields": null,
+        "restoreContractStatus": null,
+        "restoreCompactPacket": null,
+        "deterministicCommands": null,
+        "sourceAuthorityLock": null,
+        "preDispatchFileHashes": {
+          "zmb-redesign.design": "af25794c4ad4e73345ba052daf7235d257e1d298b996b3cb4e6826de55cbc355"
+        },
+        "contextPreflight": {
+          "workflowPath": "intent-workflows/intent-project-complex-build/INTENT_WORKFLOW.md",
+          "requiredContextFiles": [
+            "shared-runtime/runtime-boundaries/lane-runtime-contracts.md",
+            "shared-runtime/agent-dispatch-runtime/lane-dispatch-index.md",
+            "shared-runtime/agent-dispatch-runtime/shared-page-rendering-kernel.md",
+            "delivery-quality/page-rendering-quality-gate.md",
+            "delivery-quality/design-artifact-validation.md",
+            "delivery-quality/delivery-evidence-contract.md",
+            "visual-experience/visual-experience-guidelines.md",
+            "visual-experience/visual-checkpoint-protocol.md"
+          ],
+          "optionalContextFiles": [],
+          "passed": true
+        },
+        "pageSliceOnly": true,
+        "requiredFieldsPresent": true,
+        "missingFields": [],
+        "fillHtmlHeadCommandValid": true,
+        "mobileNavigation": {
+          "required": true,
+          "appliesToThisPage": true,
+          "activeKey": "checklist",
+          "contractPresent": true,
+          "structurePresent": true,
+          "canonicalHtmlIncluded": true,
+          "canonicalHtmlSource": "sharedProjectShellContract.mobileNavigation.structure.canonicalHtmlByKey.checklist",
+          "structureHash": "0f24b900b23531656786e4f875f12d09b941f6f634299aa36eff0f579f1c6d25",
+          "missingFields": []
+        },
+        "persistedToSummary": true,
+        "taskQueryAudited": false,
+        "proofSource": "summary-only",
+        "largeWorkflowFilesInTaskQuery": null
+      },
+      {
+        "recorded_at": "2026-08-24T14:39:11.047Z",
+        "generatedBy": "build-page-dispatch-manifest.mjs",
+        "packetType": "ComplexPagePacket",
+        "laneContract": {
+          "resolvedLane": "complex_html_page",
+          "packetType": "ComplexPagePacket",
+          "pageRuntimeGuide": "intent-workflows/intent-project-complex-build/complex-page-runtime.md",
+          "dispatchContract": "intent-workflows/intent-project-complex-build/complex-page-dispatch-contract.md"
+        },
+        "taskLinePresent": true,
+        "outputPathPresent": true,
+        "sharedTemplate": "intent-workflows/intent-project-complex-build/complex-page-runtime.md",
+        "nodeId": "page-checklist-detail",
+        "htmlSrc": "pages/checklist-detail.html",
+        "supplementaryReads": [],
+        "allowedWritePaths": [
+          "pages/checklist-detail.html",
+          "assets/"
+        ],
+        "forbiddenWriteRoots": [
+          "*.design",
+          "runtime-orchestration-summary.json",
+          "validation-report.json",
+          "finish-readiness-report.json",
+          "restore-contract-report.json",
+          "page-generation-summary.json"
+        ],
+        "toolPolicy": {
+          "todoWriteAllowed": false,
+          "validationScriptsAllowed": false,
+          "previewAllowed": false,
+          "helperScriptsAllowed": false,
+          "designFileWriteAllowed": false,
+          "allowedWritePaths": [
+            "pages/checklist-detail.html",
+            "assets/"
+          ]
+        },
+        "skillRuntime": {
+          "skillDir": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design",
+          "deterministicToolDir": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling",
+          "toolPaths": {
+            "applyHtmlHeadContract": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\apply-html-head-contract.mjs",
+            "recordDispatchCompletion": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\record-dispatch-completion.mjs",
+            "buildPageDispatchManifest": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\build-page-dispatch-manifest.mjs",
+            "validateDesignWorkspace": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-design-workspace.mjs",
+            "validateFinishReadiness": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-finish-readiness.mjs",
+            "validateRestoreContract": "c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-restore-contract.mjs"
+          },
+          "requiredForPageSubAgent": [
+            "applyHtmlHeadContract",
+            "recordDispatchCompletion"
+          ],
+          "pathInjection": "absolute",
+          "pathContract": "Do not use {SKILL_DIR} placeholders inside Page Sub-Agent packets; use toolPaths.* absolute paths.",
+          "commandTemplates": {
+            "recordDispatchCompletion": "node \"c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\record-dispatch-completion.mjs\" \"d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\" --node-id=\"page-checklist-detail\" --html-src=\"pages/checklist-detail.html\" --status=completed --changed-files=<comma-separated-project-relative-files> --trace-digest=<main-agent-runtime-trace-digest> --tool-ledger-json=<tool-ledger-json-or-file>"
+          }
+        },
+        "cssFilePath": "d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\colors_and_type.css",
+        "htmlFilePath": "d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\pages\\checklist-detail.html",
+        "brandPrefix": "zmb",
+        "aestheticsMode": "free-explore",
+        "toolDisciplineBlockPresent": true,
+        "fillHtmlHeadCommand": "node \"c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\apply-html-head-contract.mjs\" \"d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\colors_and_type.css\" \"d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\\pages\\checklist-detail.html\" --title=\"验收清单·说明弹层\" --lang=\"zh-CN\" --prefix=\"zmb\"",
+        "headFillMode": "skeleton-first",
+        "viewportMode": "document-scroll",
+        "completionSchemaExpected": "full",
+        "restoreFields": null,
+        "restoreContractStatus": null,
+        "restoreCompactPacket": null,
+        "deterministicCommands": null,
+        "sourceAuthorityLock": null,
+        "preDispatchFileHashes": {
+          "zmb-redesign.design": "af25794c4ad4e73345ba052daf7235d257e1d298b996b3cb4e6826de55cbc355"
+        },
+        "contextPreflight": {
+          "workflowPath": "intent-workflows/intent-project-complex-build/INTENT_WORKFLOW.md",
+          "requiredContextFiles": [
+            "shared-runtime/runtime-boundaries/lane-runtime-contracts.md",
+            "shared-runtime/agent-dispatch-runtime/lane-dispatch-index.md",
+            "shared-runtime/agent-dispatch-runtime/shared-page-rendering-kernel.md",
+            "delivery-quality/page-rendering-quality-gate.md",
+            "delivery-quality/design-artifact-validation.md",
+            "delivery-quality/delivery-evidence-contract.md",
+            "visual-experience/visual-experience-guidelines.md",
+            "visual-experience/visual-checkpoint-protocol.md"
+          ],
+          "optionalContextFiles": [],
+          "passed": true
+        },
+        "pageSliceOnly": true,
+        "requiredFieldsPresent": true,
+        "missingFields": [],
+        "fillHtmlHeadCommandValid": true,
+        "mobileNavigation": {
+          "required": true,
+          "appliesToThisPage": true,
+          "activeKey": "checklist",
+          "contractPresent": true,
+          "structurePresent": true,
+          "canonicalHtmlIncluded": true,
+          "canonicalHtmlSource": "sharedProjectShellContract.mobileNavigation.structure.canonicalHtmlByKey.checklist",
+          "structureHash": "0f24b900b23531656786e4f875f12d09b941f6f634299aa36eff0f579f1c6d25",
+          "missingFields": []
+        },
+        "persistedToSummary": true,
+        "taskQueryAudited": false,
+        "proofSource": "summary-only",
+        "largeWorkflowFilesInTaskQuery": null
+      }
+    ],
+    "readScopeLedger": [
+      {
+        "actor": "page-sub-agent",
+        "lane": "complex_html_page",
+        "path": "intent-workflows/intent-project-complex-build/complex-page-runtime.md",
+        "reason": "page runtime guide",
+        "scopeClass": "page-runtime",
+        "declaredBeforeRead": true,
+        "recordedAt": "2026-08-23T17:37:16.039Z",
+        "nodeId": "page-home",
+        "htmlSrc": "pages/home.html"
+      },
+      {
+        "actor": "page-sub-agent",
+        "lane": "complex_html_page",
+        "path": "intent-workflows/intent-project-complex-build/complex-page-dispatch-contract.md",
+        "reason": "dispatch contract",
+        "scopeClass": "dispatch-contract",
+        "declaredBeforeRead": true,
+        "recordedAt": "2026-08-23T17:37:16.039Z",
+        "nodeId": "page-home",
+        "htmlSrc": "pages/home.html"
+      }
+    ],
+    "validationHistory": [
+      {
+        "reportPath": "validation-report.json",
+        "reportHash": "0b3003d558d1e487b821051a01693cd56814ca245e70a87e81a15cd06aba8143",
+        "checkedAt": "2026-08-23T17:47:19.039Z",
+        "success": false,
+        "exitCode": 1,
+        "renderBlockingErrorCount": 4,
+        "repairPlanHints": [
+          "hardcoded-color-in-body"
+        ],
+        "errorSignatures": [
+          {
+            "errorClass": "dispatch-preflight-or-ownership",
+            "normalized": "[dispatch-changed-files] project.expectedDispatches[] is required when dispatchPreflightManifest[] exists",
+            "signature": "1863095a5236c379a633d22a8424261bfcde770ff9ab246147a2326cba87f6fd"
+          },
+          {
+            "errorClass": "mini-program-chrome",
+            "normalized": "[mini-program-chrome] home.html: miniProgramStyle page must include a visible right system capsule.",
+            "signature": "33a36c23f494baa79c0f8f7187bb3efac3e716650c3449e47d533e1596186860"
+          },
+          {
+            "errorClass": "mini-program-chrome",
+            "normalized": "[mini-program-chrome] checklist.html: miniProgramStyle page must include a visible right system capsule.",
+            "signature": "491c90587e61b4ab14bbafe0f6038bdb53a712c95d2c6d4a2a7c726cd4d3454f"
+          },
+          {
+            "errorClass": "mini-program-chrome",
+            "normalized": "[mini-program-chrome] todo.html: miniProgramStyle page must include a visible right system capsule.",
+            "signature": "0309f7691777e86d66c3b543ae6fd6379d984502be749fd38bc14cac474b1f11"
+          }
+        ],
+        "terminalState": null
+      },
+      {
+        "reportPath": "validation-report.json",
+        "reportHash": "9836396c8221aa763b711692d03aad3e073ea7aecf385678d8d33ef3b7195e5b",
+        "checkedAt": "2026-08-23T18:01:02.604Z",
+        "success": true,
+        "exitCode": 0,
+        "renderBlockingErrorCount": 0,
+        "repairPlanHints": [],
+        "errorSignatures": [],
+        "terminalState": null
+      }
+    ],
+    "validationRepairLedger": [
+      {
+        "failedReportPath": "validation-report.json",
+        "failedReportHash": "0b3003d558d1e487b821051a01693cd56814ca245e70a87e81a15cd06aba8143",
+        "repairWorkflowReadPath": "intent-workflows/intent-project-mutation/main-agent-repair-workflow.md",
+        "repairStartedAt": "2026-08-23T17:51:56.050Z",
+        "repairEntryStatus": "revalidated-success",
+        "ownerTriage": [
+          {
+            "owner": "sub-agent",
+            "errorClass": "hardcoded-color-in-body",
+            "affectedFiles": [
+              "todo.html"
+            ],
+            "repairScope": "targeted-token-replace",
+            "strategy": "targeted_token_replace_once"
+          }
+        ],
+        "repairPlanHints": [
+          {
+            "errorClass": "hardcoded-color-in-body",
+            "owner": "sub-agent",
+            "repairScope": "targeted-token-replace",
+            "strategy": "targeted_token_replace_once",
+            "affectedFiles": [
+              "todo.html"
+            ],
+            "repairReportPath": null,
+            "repairAlreadyAttempted": false,
+            "allowSourceRead": "no-full-html-read",
+            "maxValidationRuns": 2
+          }
+        ],
+        "repairActions": [
+          {
+            "owner": "main-agent",
+            "errorClass": "unknown-blocking",
+            "affectedFiles": [
+              "pages/home.html",
+              "pages/checklist.html",
+              "pages/todo.html",
+              "runtime-orchestration-summary.json"
+            ],
+            "action": "add-system-capsule-to-headers",
+            "observedFileHashes": [
+              {
+                "path": "pages/home.html",
+                "hash": "a9932cbb58f76806fb2ee859cf1fab8d3045c20c56440db599cdfb0183c7a2e5"
+              },
+              {
+                "path": "pages/checklist.html",
+                "hash": "dba61b5115b996dd6b03d18ec2cf6a790c23aff57de464989fd54c8b83cd56cf"
+              },
+              {
+                "path": "pages/todo.html",
+                "hash": "99a6b290caf80c2e30cffff8800d7eab80841df090949d6470d6ab70539d1155"
+              },
+              {
+                "path": "runtime-orchestration-summary.json",
+                "hash": "e812e99f3cdabd7858c58e1540121f86b7311adc5a90afb4f0a197443e417bd0"
+              }
+            ],
+            "preEditFileHashes": [],
+            "postEditFileHashes": [],
+            "repairOwnedFields": [
+              "unknown-blocking"
+            ],
+            "recordedAt": "2026-08-23T17:52:16.974Z",
+            "repairActionTableRequired": true
+          }
+        ],
+        "revalidationReportPath": "validation-report.json",
+        "revalidationReportHash": "9836396c8221aa763b711692d03aad3e073ea7aecf385678d8d33ef3b7195e5b",
+        "revalidationSuccess": true,
+        "blockedReason": null,
+        "revalidationRecordedAt": "2026-08-23T18:01:13.297Z"
+      }
+    ],
+    "repairEntryEvidence": [
+      {
+        "failedReportPath": "validation-report.json",
+        "failedReportHash": "0b3003d558d1e487b821051a01693cd56814ca245e70a87e81a15cd06aba8143",
+        "repairWorkflowReadPath": "intent-workflows/intent-project-mutation/main-agent-repair-workflow.md",
+        "repairStartedAt": "2026-08-23T17:51:56.050Z",
+        "ledgerIndex": 0,
+        "ownerTriageCount": 1,
+        "repairActionCount": 1,
+        "revalidationReportPath": "validation-report.json",
+        "revalidationReportHash": "9836396c8221aa763b711692d03aad3e073ea7aecf385678d8d33ef3b7195e5b",
+        "revalidationSuccess": true
+      }
+    ],
+    "mainAgentPostDispatchMutations": [
+      {
+        "path": "zmb-redesign.design",
+        "reason": "wiring registration after dispatch",
+        "owner": "main-agent",
+        "recordedAt": "2026-08-23T17:54:40.679Z",
+        "source": "record-dispatch-completion.mjs"
+      },
+      {
+        "path": "zmb-redesign.design",
+        "reason": "add result/report page nodes and wiring",
+        "owner": "main-agent",
+        "recordedAt": "2026-08-24T13:49:44.732Z",
+        "source": "record-dispatch-completion.mjs"
+      },
+      {
+        "path": "pages/checklist.html",
+        "reason": "add save-result anchor",
+        "owner": "main-agent",
+        "recordedAt": "2026-08-24T13:49:44.732Z",
+        "source": "record-dispatch-completion.mjs"
+      },
+      {
+        "path": "zmb-redesign.design",
+        "reason": "add checklist-detail page node and wiring",
+        "owner": "main-agent",
+        "recordedAt": "2026-08-24T14:46:57.747Z",
+        "source": "record-dispatch-completion.mjs"
+      }
+    ],
+    "expectedDispatches": [
+      {
+        "nodeId": "page-checklist-detail",
+        "pageId": "page-checklist-detail",
+        "targetPageId": "page-checklist-detail",
+        "htmlSrc": "pages/checklist-detail.html",
+        "packetType": "ComplexPagePacket",
+        "status": "completed",
+        "changedFiles": [
+          "pages/checklist-detail.html"
+        ],
+        "toolCallLedger": {
+          "source": "main-agent-runtime-trace",
+          "traceDigest": "zmb-checklist-detail-6a8ac444",
+          "todoWriteCalls": 0,
+          "previewCalls": 0,
+          "validationScriptCalls": 0,
+          "helperScriptWrites": 0
+        },
+        "recordedAt": "2026-08-24T14:46:57.747Z",
+        "source": "record-dispatch-completion.mjs"
+      },
+      {
+        "nodeId": "page-home",
+        "pageId": "page-home",
+        "targetPageId": "page-home",
+        "htmlSrc": "pages/home.html",
+        "packetType": "ComplexPagePacket",
+        "status": "completed",
+        "changedFiles": [
+          "pages/home.html"
+        ],
+        "toolCallLedger": {
+          "source": "main-agent-runtime-trace",
+          "traceDigest": "zmb-home-lite-6a8ac444",
+          "todoWriteCalls": 0,
+          "previewCalls": 0,
+          "validationScriptCalls": 0,
+          "helperScriptWrites": 0
+        },
+        "recordedAt": "2026-08-24T14:48:45.864Z",
+        "source": "record-dispatch-completion.mjs"
+      },
+      {
+        "nodeId": "page-checklist",
+        "pageId": "page-checklist",
+        "targetPageId": "page-checklist",
+        "htmlSrc": "pages/checklist.html",
+        "packetType": "ComplexPagePacket",
+        "status": "completed",
+        "changedFiles": [
+          "pages/checklist.html"
+        ],
+        "toolCallLedger": {
+          "source": "main-agent-runtime-trace",
+          "traceDigest": "zmb-checklist-6a8ac444",
+          "todoWriteCalls": 0,
+          "previewCalls": 0,
+          "validationScriptCalls": 0,
+          "helperScriptWrites": 0
+        },
+        "recordedAt": "2026-08-24T14:48:46.256Z",
+        "source": "record-dispatch-completion.mjs"
+      },
+      {
+        "nodeId": "page-todo",
+        "pageId": "page-todo",
+        "targetPageId": "page-todo",
+        "htmlSrc": "pages/todo.html",
+        "packetType": "ComplexPagePacket",
+        "status": "completed",
+        "changedFiles": [
+          "pages/todo.html"
+        ],
+        "toolCallLedger": {
+          "source": "main-agent-runtime-trace",
+          "traceDigest": "zmb-purchase-subview-6a8ac444",
+          "todoWriteCalls": 0,
+          "previewCalls": 0,
+          "validationScriptCalls": 0,
+          "helperScriptWrites": 0
+        },
+        "recordedAt": "2026-08-24T14:49:02.084Z",
+        "source": "record-dispatch-completion.mjs"
+      },
+      {
+        "nodeId": "page-result",
+        "pageId": "page-result",
+        "targetPageId": "page-result",
+        "htmlSrc": "pages/result.html",
+        "packetType": "ComplexPagePacket",
+        "status": "completed",
+        "changedFiles": [
+          "pages/result.html"
+        ],
+        "toolCallLedger": {
+          "source": "main-agent-runtime-trace",
+          "traceDigest": "zmb-result-6a8ac444",
+          "todoWriteCalls": 0,
+          "previewCalls": 0,
+          "validationScriptCalls": 0,
+          "helperScriptWrites": 0
+        },
+        "recordedAt": "2026-08-24T14:49:02.407Z",
+        "source": "record-dispatch-completion.mjs"
+      },
+      {
+        "nodeId": "page-report",
+        "pageId": "page-report",
+        "targetPageId": "page-report",
+        "htmlSrc": "pages/report.html",
+        "packetType": "ComplexPagePacket",
+        "status": "completed",
+        "changedFiles": [
+          "pages/report.html"
+        ],
+        "toolCallLedger": {
+          "source": "main-agent-runtime-trace",
+          "traceDigest": "zmb-report-6a8ac444",
+          "todoWriteCalls": 0,
+          "previewCalls": 0,
+          "validationScriptCalls": 0,
+          "helperScriptWrites": 0
+        },
+        "recordedAt": "2026-08-24T14:49:22.577Z",
+        "source": "record-dispatch-completion.mjs"
+      }
+    ]
+  },
+  "designSource": {
+    "operatingMode": "free-explore",
+    "brandPrefix": "zmb",
+    "cssFilePath": "colors_and_type.css",
+    "styleDefinitionBrief": "装明白小程序风格：米白底+白卡片+橙色主行动色，三值状态色（绿通过/橙不确定/红问题），大数字+状态徽标强化秩序感，符合竞品借鉴的仪表盘语言",
+    "designRead": "mobile mini-program task-driven / first-time renovation owners / trusted adviser tone / medium density / avoid pushing the timeline below the fold",
+    "designDials": {
+      "layoutVariance": 2,
+      "motionIntensity": 2,
+      "visualDensity": 3
+    },
+    "styleConstraints": {
+      "radiusMax": 16,
+      "staticShadowAlphaMax": 0.05,
+      "shapeSystem": "restrained 4/8/12/9999 radius scale",
+      "surfaceAndDepth": "static surfaces border/surface-led; floating layers may use deeper elevation",
+      "typographySystem": {
+        "titleStack": "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', sans-serif",
+        "bodyStack": "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', sans-serif"
+      }
+    },
+    "iconPlan": "Lucide inline icons via CDN (home, book-open, lightbulb, clipboard-check, user, plus, check, alert-triangle, shopping-cart, wallet, sparkles, chevron-right); no emoji as functional icons"
+  },
+  "pages": [
+    {
+      "nodeId": "page-home",
+      "htmlSrc": "pages/home.html",
+      "title": "首页·进度（轻量增强）",
+      "pageIndex": 1,
+      "targetDevice": "mobile",
+      "deviceType": "mobile",
+      "viewportMode": "document-scroll",
+      "mobileNavigationActiveKey": "home",
+      "visualNorthStar": "时间线首屏优先的轻量增强首页：总进度概览卡右上角验收徽标、计划中卡验收进度+直达、一行快捷操作条（记一笔/去验收/看账本/待办）带计数角标，施工时间线保持首屏露出",
+      "compositionPattern": "top-card-dashboard + single-row-quick-actions + timeline-primary",
+      "continuityAnchors": [
+        "同品牌橙色主行动色与三值状态色",
+        "白卡片+米白底+16px边距+12px圆角的卡片语言",
+        "底部五Tab导航（进度激活）",
+        "44px触控目标"
+      ],
+      "componentPlan": [
+        "navbar",
+        "progress-overview-card",
+        "quick-action-row",
+        "in-progress-sub-stage-card",
+        "todo-mini-section",
+        "timeline"
+      ],
+      "imagePlan": [],
+      "chartsRequired": false,
+      "miniProgramStyle": true
+    },
+    {
+      "nodeId": "page-checklist",
+      "htmlSrc": "pages/checklist.html",
+      "title": "验收清单（竞品借鉴）",
+      "pageIndex": 2,
+      "targetDevice": "mobile",
+      "deviceType": "mobile",
+      "viewportMode": "document-scroll",
+      "mobileNavigationActiveKey": "checklist",
+      "visualNorthStar": "竞品借鉴的验收清单页：页头当前工种进度卡（计划工期+验收进度条）、工种级提醒条、工种Tab带x/y计数徽标、详细模式状态计数筛选chips（通过/有问题/不确定/未检查）、检查项卡片三值按钮",
+      "compositionPattern": "header-worker-card + reminder-strip + segmented-mode + tab-count-badges + status-count-chips",
+      "continuityAnchors": [
+        "同品牌橙色主行动色与三值状态色",
+        "白卡片+米白底+16px边距+12px圆角的卡片语言",
+        "底部五Tab导航（验收激活）",
+        "44px触控目标"
+      ],
+      "componentPlan": [
+        "navbar",
+        "worker-progress-card",
+        "reminder-strip",
+        "mode-segment",
+        "worker-tabs",
+        "status-count-chips",
+        "check-item-card",
+        "tri-state-buttons",
+        "explain-panel"
+      ],
+      "imagePlan": [],
+      "chartsRequired": false,
+      "miniProgramStyle": true
+    },
+    {
+      "nodeId": "page-todo",
+      "htmlSrc": "pages/todo.html",
+      "title": "待办·采购子视图",
+      "pageIndex": 3,
+      "targetDevice": "mobile",
+      "deviceType": "mobile",
+      "viewportMode": "document-scroll",
+      "mobileNavigationActiveKey": "home",
+      "visualNorthStar": "竞品借鉴的采购工作台：待办/采购并列Tab（采购默认激活）、状态筛选chips带计数（待采购/已下单/已到货/已安装）、一行一项（名称+分类标签+状态徽标）、状态流转切换、预估合计",
+      "compositionPattern": "parallel-tabs + status-count-chips + flat-item-list + status-flow",
+      "continuityAnchors": [
+        "同品牌橙色主行动色与三值状态色",
+        "白卡片+米白底+16px边距+12px圆角的卡片语言",
+        "底部五Tab导航（进度激活）",
+        "44px触控目标"
+      ],
+      "componentPlan": [
+        "navbar",
+        "parallel-tabs",
+        "status-count-chips",
+        "purchase-summary",
+        "purchase-item-list",
+        "purchase-add"
+      ],
+      "imagePlan": [],
+      "chartsRequired": false,
+      "miniProgramStyle": true
+    },
+    {
+      "nodeId": "page-result",
+      "htmlSrc": "pages/result.html",
+      "title": "检测结果页",
+      "pageIndex": 4,
+      "targetDevice": "mobile",
+      "deviceType": "mobile",
+      "viewportMode": "document-scroll",
+      "mobileNavigationActiveKey": "checklist",
+      "visualNorthStar": "验收检测结果页（报价/验收检测后的漏项清单）：顶部大数字漏项 Hero（有漏项/无漏项双态切换）、漏项清单（必做/注意）带建议与预估增项价、存疑项目带别名提示、已通过项目可折叠、底部双按钮（复制待确认清单/继续检测）",
+      "compositionPattern": "result-hero + status-sectioned-list + collapsible-passed + bottom-dual-actions",
+      "continuityAnchors": [
+        "同品牌橙色主行动色与三值状态色（绿通过/橙注意/红漏项）",
+        "白卡片+米白底+16px边距+12px圆角的卡片语言",
+        "44px触控目标",
+        "小程序导航条（返回箭头+居中标题+右侧系统胶囊），二级页无底部Tab"
+      ],
+      "componentPlan": [
+        "navbar",
+        "result-hero",
+        "leak-list",
+        "uncertain-list",
+        "passed-collapsible",
+        "promo-card",
+        "bottom-dual-actions"
+      ],
+      "imagePlan": [],
+      "chartsRequired": false,
+      "miniProgramStyle": true
+    },
+    {
+      "nodeId": "page-report",
+      "htmlSrc": "pages/report.html",
+      "title": "验收报告页",
+      "pageIndex": 5,
+      "targetDevice": "mobile",
+      "deviceType": "mobile",
+      "viewportMode": "document-scroll",
+      "mobileNavigationActiveKey": "checklist",
+      "visualNorthStar": "验收报告页（水电验收汇总）：报告头（工种+日期+详细验收标签）、结果仪表盘（通过/有问题/不确定大数字+通过率进度条）、问题项/不确定项详情（序号圆点+展开备注+照片网格）、下一步提示卡（整改后进入下阶段）、底部（返回进度/分享验收报告）含分享成绩单海报弹层",
+      "compositionPattern": "report-dashboard + status-item-accordion + next-step-tip + share-poster-modal",
+      "continuityAnchors": [
+        "同品牌橙色主行动色与三值状态色（绿通过/橙注意/红漏项）",
+        "白卡片+米白底+16px边距+12px圆角的卡片语言",
+        "44px触控目标",
+        "小程序导航条（返回箭头+居中标题+右侧系统胶囊），二级页无底部Tab"
+      ],
+      "componentPlan": [
+        "navbar",
+        "report-dashboard",
+        "issue-accordion",
+        "uncertain-accordion",
+        "next-step-tip",
+        "bottom-dual-actions",
+        "share-poster-modal"
+      ],
+      "imagePlan": [],
+      "chartsRequired": false,
+      "miniProgramStyle": true
+    },
+    {
+      "nodeId": "page-checklist-detail",
+      "htmlSrc": "pages/checklist-detail.html",
+      "title": "验收清单·说明弹层",
+      "pageIndex": 6,
+      "targetDevice": "mobile",
+      "deviceType": "mobile",
+      "viewportMode": "document-scroll",
+      "mobileNavigationActiveKey": "checklist",
+      "visualNorthStar": "验收项说明功能的补充形态：验收清单背景 + 底部半屏说明弹层（点击💡后展开）。弹层内为检查项的完整验收说明：检查项名+优先级标签+三值状态按钮、为什么查/怎么查/常见坑/有问题怎么办 四段数据驱动内容（来自 why_core/inspect_method/common_problem/handle_advice）、问题项拍照留证入口、完成按钮。空数据字段自动隐藏对应分区",
+      "compositionPattern": "list-backdrop + bottom-sheet-detail + status-tri-toggle + photo-evidence",
+      "continuityAnchors": [
+        "同品牌橙色主行动色与三值状态色",
+        "白卡片+米白底+16px边距+12px圆角的卡片语言",
+        "44px触控目标",
+        "小程序导航条（返回箭头+居中标题+右侧系统胶囊），底部Tab（验收激活）"
+      ],
+      "componentPlan": [
+        "navbar",
+        "check-item-list",
+        "bottom-sheet-detail",
+        "detail-section",
+        "status-tri-toggle",
+        "photo-evidence",
+        "bottom-sheet-close"
+      ],
+      "imagePlan": [],
+      "chartsRequired": false,
+      "miniProgramStyle": true
+    }
+  ],
+  "assets": []
+}

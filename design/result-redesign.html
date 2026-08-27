@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>装明白 - 检测结果</title>
+  <style>
+    :root {
+      --primary: #FF6B35;
+      --success: #00B894;
+      --warning: #F39C12;
+      --error: #D63031;
+      --bg: #F9F7F4;
+      --card: #FFFFFF;
+      --text: #1A1A1A;
+      --text-secondary: #666666;
+      --text-tertiary: #999999;
+      --border: #F0F0F0;
+      --page-pad: 16px;
+      --card-pad: 16px;
+      --radius: 12px;
+      --gap: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      background: #E8E6E3;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 0;
+    }
+
+    .app {
+      width: 375px;
+      min-height: 812px;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.18);
+      border-radius: 40px;
+      border: 8px solid #1A1A1A;
+    }
+
+    /* 状态栏 */
+    .status-bar {
+      height: 44px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 20px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .status-icons {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    /* 导航栏 */
+    .nav-bar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-back {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      color: var(--text);
+    }
+
+    .nav-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* 页面内容 */
+    .page {
+      padding: var(--page-pad);
+      padding-bottom: 100px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 24px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-title:first-of-type {
+      margin-top: 0;
+    }
+
+    .section-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--error);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .section-count.warn {
+      background: var(--warning);
+    }
+
+    /* 卡片 */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: var(--card-pad);
+      margin-bottom: var(--gap);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .card--error {
+      border-left: 4px solid var(--error);
+    }
+
+    .card--warn {
+      border-left: 4px solid var(--warning);
+    }
+
+    .card--gray {
+      background: #F5F5F5;
+      border-left: 4px solid var(--success);
+      margin-bottom: 8px;
+    }
+
+    /* 状态切换 */
+    .state-switch {
+      display: flex;
+      background: #EFECE8;
+      border-radius: 999px;
+      padding: 4px;
+      margin-bottom: var(--gap);
+    }
+
+    .state-switch button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 6px 0;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .state-switch button.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Hero */
+    .hero {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px var(--card-pad);
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .hero.hidden {
+      display: none;
+    }
+
+    .hero-number {
+      font-size: 72px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--error);
+      letter-spacing: -2px;
+    }
+
+    .hero-unit {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--error);
+      margin-left: 4px;
+    }
+
+    .hero-uncertain {
+      font-size: 14px;
+      color: var(--warning);
+      margin-top: 8px;
+      font-weight: 500;
+    }
+
+    .hero-tags {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #FFF5F5;
+      color: var(--error);
+    }
+
+    .tag.warn {
+      background: #FFF9ED;
+      color: var(--warning);
+    }
+
+    .hero-hint {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .hero-success-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 12px;
+      color: var(--success);
+    }
+
+    .hero-success-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--success);
+      margin-bottom: 6px;
+    }
+
+    .hero-success-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* 漏项卡片 */
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .item-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .badge-error {
+      background: #FDEDED;
+      color: var(--error);
+    }
+
+    .badge-warn {
+      background: #FFF5E6;
+      color: #C77800;
+    }
+
+    .desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin: 0 0 10px;
+    }
+
+    .suggest {
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+      font-size: 13px;
+      color: var(--text);
+      background: #FAFAFA;
+      border-radius: 8px;
+      padding: 10px;
+      line-height: 1.6;
+    }
+
+    .suggest svg {
+      flex-shrink: 0;
+      color: var(--primary);
+      margin-top: 1px;
+    }
+
+    .price {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--error);
+      background: #FFF5F5;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* 存疑别名 */
+    .alias-box {
+      background: #FFF9ED;
+      border-radius: 8px;
+      padding: 10px;
+      margin: 10px 0;
+      font-size: 12px;
+      color: #8A5D00;
+      line-height: 1.6;
+    }
+
+    .alias-box strong {
+      color: var(--warning);
+      font-weight: 600;
+    }
+
+    /* 已通过折叠区 */
+    details {
+      background: var(--card);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--card-pad);
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--success);
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .summary-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .summary-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+    }
+
+    details[open] .chevron {
+      transform: rotate(180deg);
+    }
+
+    .passed-body {
+      padding: 0 var(--card-pad) var(--card-pad);
+    }
+
+    .passed-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .passed-desc {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      line-height: 1.5;
+    }
+
+    /* 深度报告推广 */
+    .promo-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, #FFF 0%, #FDF8F5 100%);
+      border: 1px dashed #FFD9C8;
+      border-radius: var(--radius);
+      padding: var(--card-pad);
+      margin-top: var(--gap);
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    .promo-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #FFF2EB;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+    }
+
+    .promo-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .promo-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .promo-badge {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      background: #F0F0F0;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    /* 底部操作栏 */
+    .action-bar {
+      position: sticky;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 12px var(--page-pad) calc(12px + env(safe-area-inset-bottom));
+      display: flex;
+      gap: 10px;
+      z-index: 10;
+    }
+
+    .btn {
+      flex: 1;
+      height: 44px;
+      border-radius: 22px;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-ghost {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(255, 107, 53, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 状态栏 -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h2v2h-2zm0-2h2V7h-2z"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+        <svg width="22" height="11" viewBox="0 0 24 12" fill="currentColor"><rect x="2" y="2" width="18" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="4" width="14" height="4" rx="1"/></svg>
+      </div>
+    </div>
+
+    <!-- 导航栏 -->
+    <div class="nav-bar">
+      <div class="nav-back">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </div>
+      <div class="nav-title">检测结果</div>
+    </div>
+
+    <div class="page">
+      <!-- 状态切换（用于评审两种主态） -->
+      <div class="state-switch">
+        <button class="active" data-target="problem" onclick="switchHero('problem')">有漏项</button>
+        <button data-target="success" onclick="switchHero('success')">无漏项</button>
+      </div>
+
+      <!-- Hero：有漏项 -->
+      <div class="hero hero-problem" id="heroProblem">
+        <div style="display:flex; align-items:flex-end; justify-content:center; line-height:1;">
+          <span class="hero-number">3</span>
+          <span class="hero-unit">个漏项</span>
+        </div>
+        <div class="hero-uncertain">另有 1 项描述不清，建议确认</div>
+        <div class="hero-tags">
+          <span class="tag">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--error)"><circle cx="12" cy="12" r="10"/></svg>
+            2 项必做
+          </span>
+          <span class="tag warn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--warning)"><circle cx="12" cy="12" r="10"/></svg>
+            1 项注意
+          </span>
+        </div>
+        <div class="hero-hint">你的报价单可能漏了这些项目，建议与施工方逐项确认。</div>
+      </div>
+
+      <!-- Hero：无漏项（备用态） -->
+      <div class="hero hero-success hidden" id="heroSuccess">
+        <svg class="hero-success-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <div class="hero-success-title">恭喜！该工种暂未发现漏项</div>
+        <div class="hero-success-sub">报价单与验收标准基本匹配，继续检测其他工种吧。</div>
+      </div>
+
+      <!-- 漏项清单 -->
+      <div class="section-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--error)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        漏项清单
+        <span class="section-count">2</span>
+      </div>
+
+      <div class="card card--error">
+        <div class="card-head">
+          <span class="item-name">防水涂刷高度不足</span>
+          <span class="badge badge-error">必做</span>
+        </div>
+        <p class="desc">墙面防水未涂刷到规定高度，淋浴区需达到 1.8m，洗手台背面建议 1.2m。</p>
+        <div class="suggest">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span>建议：要求施工方按规范补刷，并做 24h 闭水试验。</span>
+        </div>
+        <div class="price">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          预估增项 ¥300-500
+        </div>
+      </div>
+
+      <div class="card card--error">
+        <div class="card-head">
+          <span class="item-name">基层找平未单独报价</span>
+          <span class="badge badge-error">必做</span>
+        </div>
+        <p class="desc">铺贴瓷砖前墙面/地面基层找平未列项，后期易以"基层太差"为由加钱。</p>
+        <div class="suggest">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span>建议：在合同补充"基层找平包含在铺贴费用内"或单独列价。</span>
+        </div>
+        <div class="price">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          预估增项 ¥500-800
+        </div>
+      </div>
+
+      <!-- 存疑项目 -->
+      <div class="section-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        存疑项目
+        <span class="section-count warn">1</span>
+      </div>
+
+      <div class="card card--warn">
+        <div class="card-head">
+          <span class="item-name">踢脚线材质含糊</span>
+          <span class="badge badge-warn">注意</span>
+        </div>
+        <p class="desc">报价单仅写"踢脚线"，未注明实木、PVC 或铝合金，极易导致货不对板。</p>
+        <div class="alias-box">
+          <strong>报价单可能写成：</strong>成品踢脚线、踢脚线按实结算、脚线（含材料）
+        </div>
+        <div class="suggest">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span>建议：要求注明品牌、型号、厚度及安装方式，避免后期扯皮。</span>
+        </div>
+      </div>
+
+      <!-- 已通过项目 -->
+      <div class="section-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        已通过项目
+      </div>
+
+      <details open>
+        <summary>
+          <span class="summary-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            瓦木验收 · 已匹配 4 项
+          </span>
+          <span class="summary-right">
+            收起
+            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </span>
+        </summary>
+        <div class="passed-body">
+          <div class="card--gray">
+            <div class="passed-title">地砖铺贴完成</div>
+            <div class="passed-desc">规格、留缝、空鼓率均符合标准。</div>
+          </div>
+          <div class="card--gray">
+            <div class="passed-title">阴阳角方正</div>
+            <div class="passed-desc">瓷砖阴阳角误差 ≤3mm，符合验收要求。</div>
+          </div>
+          <div class="card--gray">
+            <div class="passed-title">勾缝/美缝已列项</div>
+            <div class="passed-desc">报价单已包含美缝材料及人工费用。</div>
+          </div>
+          <div class="card--gray">
+            <div class="passed-title">门槛石铺贴</div>
+            <div class="passed-desc">材质、尺寸、安装位置均已确认。</div>
+          </div>
+        </div>
+      </details>
+
+      <!-- 深度报告推广 -->
+      <div class="promo-card">
+        <div class="promo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </div>
+        <div>
+          <div class="promo-title">深度检测报告</div>
+          <div class="promo-sub">AI 自动核对报价与施工标准</div>
+        </div>
+        <span class="promo-badge">V4 上线</span>
+      </div>
+
+      <!-- 底部操作栏 -->
+      <div class="action-bar">
+        <button class="btn btn-ghost">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          复制待确认清单
+        </button>
+        <button class="btn btn-primary">
+          继续检测
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchHero(state) {
+      const problem = document.getElementById('heroProblem');
+      const success = document.getElementById('heroSuccess');
+      const buttons = document.querySelectorAll('.state-switch button');
+      buttons.forEach(b => b.classList.toggle('active', b.dataset.target === state));
+      if (state === 'problem') {
+        problem.classList.remove('hidden');
+        success.classList.add('hidden');
+      } else {
+        problem.classList.add('hidden');
+        success.classList.remove('hidden');
+      }
+    }
+  </script>
+</body>
+</html>

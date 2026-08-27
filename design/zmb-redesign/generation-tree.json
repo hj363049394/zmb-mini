@@ -1,0 +1,80 @@
+{
+  "root": {
+    "nodeId": "gen-root",
+    "kind": "root",
+    "pageIds": [],
+    "output": null,
+    "sharedRegions": [],
+    "privateRegions": [],
+    "mutableSlots": [],
+    "status": "generated",
+    "children": [
+      {
+        "nodeId": "gen-page-home",
+        "kind": "page-leaf",
+        "pageIds": ["page-home"],
+        "output": "pages/home.html",
+        "sharedRegions": ["bottom-navigation"],
+        "privateRegions": ["page-body"],
+        "mutableSlots": ["activeNavItem"],
+        "status": "generated",
+        "children": []
+      },
+      {
+        "nodeId": "gen-page-checklist",
+        "kind": "page-leaf",
+        "pageIds": ["page-checklist"],
+        "output": "pages/checklist.html",
+        "sharedRegions": ["bottom-navigation"],
+        "privateRegions": ["page-body"],
+        "mutableSlots": ["activeNavItem"],
+        "status": "generated",
+        "children": []
+      },
+      {
+        "nodeId": "gen-page-todo",
+        "kind": "page-leaf",
+        "pageIds": ["page-todo"],
+        "output": "pages/todo.html",
+        "sharedRegions": ["bottom-navigation"],
+        "privateRegions": ["page-body"],
+        "mutableSlots": ["activeNavItem"],
+        "status": "generated",
+        "children": []
+      },
+      {
+        "nodeId": "gen-page-result",
+        "kind": "page-leaf",
+        "pageIds": ["page-result"],
+        "output": "pages/result.html",
+        "sharedRegions": [],
+        "privateRegions": ["page-body"],
+        "mutableSlots": [],
+        "status": "planned",
+        "children": []
+      },
+      {
+        "nodeId": "gen-page-report",
+        "kind": "page-leaf",
+        "pageIds": ["page-report"],
+        "output": "pages/report.html",
+        "sharedRegions": [],
+        "privateRegions": ["page-body"],
+        "mutableSlots": [],
+        "status": "generated",
+        "children": []
+      },
+      {
+        "nodeId": "gen-page-checklist-detail",
+        "kind": "page-leaf",
+        "pageIds": ["page-checklist-detail"],
+        "output": "pages/checklist-detail.html",
+        "sharedRegions": ["bottom-navigation"],
+        "privateRegions": ["page-body", "bottom-sheet-detail"],
+        "mutableSlots": ["activeNavItem"],
+        "status": "planned",
+        "children": []
+      }
+    ]
+  }
+}

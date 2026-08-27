@@ -1,0 +1,102 @@
+{
+  "success": true,
+  "outcome": "passed",
+  "repairable": true,
+  "terminalViolations": [],
+  "terminalBlockingSummary": null,
+  "skillProvenance": {
+    "name": "solo-design",
+    "version": "2026.08.06.19.15.08",
+    "version_source": "skill-release-manifest.json",
+    "runtime_skill_dir": null,
+    "recorded_at": null,
+    "expected_version": "2026.08.06.19.15.08",
+    "status": "matched",
+    "read_status": "ok"
+  },
+  "operatingMode": "free-explore",
+  "renderBlockingErrorCount": 0,
+  "softWarningCount": 2,
+  "renderBlockingErrors": [],
+  "errorSignatures": [],
+  "softWarnings": [
+    "[repair-ledger] validationRepairLedger[0].repairActions[0].preEditFileHashes[] is missing (legacy optional evidence)",
+    "[repair-ledger] validationRepairLedger[0].repairActions[0].postEditFileHashes[] is missing (legacy optional evidence)"
+  ],
+  "repairPlanHints": [],
+  "repairActionTable": [],
+  "errorCount": 0,
+  "warningCount": 2,
+  "errors": [],
+  "warnings": [
+    "[repair-ledger] validationRepairLedger[0].repairActions[0].preEditFileHashes[] is missing (legacy optional evidence)",
+    "[repair-ledger] validationRepairLedger[0].repairActions[0].postEditFileHashes[] is missing (legacy optional evidence)"
+  ],
+  "validationRunDisciplineStatus": {
+    "declared": true,
+    "restoreMode": false,
+    "maxFullValidationRuns": 2,
+    "validationHistoryCount": 2,
+    "repairLedgerCount": 1,
+    "softWarningsTriggerRepair": false,
+    "terminalState": null,
+    "nextAction": null,
+    "violations": [],
+    "success": true
+  },
+  "terminalState": null,
+  "nextCheck": {
+    "type": "finish-readiness",
+    "command": "node \"c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-finish-readiness.mjs\" \"d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\" --check=all",
+    "fullValidationAllowed": false,
+    "reason": "workspace validation passed; run complete finish readiness before final delivery"
+  },
+  "repairBatch": [],
+  "repairContextPacket": {
+    "schema_version": "1.0",
+    "purpose": "small-context repair packet; read this before full validation-report.json",
+    "success": true,
+    "terminalState": null,
+    "skillProvenance": {
+      "name": "solo-design",
+      "version": "2026.08.06.19.15.08",
+      "version_source": "skill-release-manifest.json",
+      "runtime_skill_dir": null,
+      "recorded_at": null,
+      "expected_version": "2026.08.06.19.15.08",
+      "status": "matched",
+      "read_status": "ok"
+    },
+    "renderBlockingErrorCount": 0,
+    "softWarningCount": 2,
+    "renderBlockingErrors": [],
+    "repairActionTable": [],
+    "nextCheck": {
+      "type": "finish-readiness",
+      "command": "node \"c:\\Users\\haoji\\.trae-cn\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-finish-readiness.mjs\" \"d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign\" --check=all",
+      "fullValidationAllowed": false,
+      "reason": "workspace validation passed; run complete finish readiness before final delivery"
+    },
+    "forbidden": [
+      "do not read validator source",
+      "do not rerun full validation when nextCheck.fullValidationAllowed=false",
+      "do not start preview/browser unless user explicitly asks",
+      "do not hand-edit repair ledger fields"
+    ]
+  },
+  "projectFileHashes": {
+    "zmb-redesign.design": "4e3a8e8b3e48b24b0f544ff1538f7b1409391b9bf99e5a1526b57eeff332d6e4",
+    "colors_and_type.css": "de73ebfe0d0c823d21cd253d6f8373e8e1cbf444502790a6b9c10c2c397b43f6",
+    "runtime-orchestration-summary.json": "4959ce460aa8f295a7a2c70424012913049972345859c7ba5961c60cb2e8ddc6",
+    "pages/checklist-detail.html": "150fd3b4372e523809395ae0ecfbffc6dc77cc8e26900cc38a537705c75ff0f9",
+    "pages/checklist.html": "2a34cc1aecc67bc4090321f4c1bfea7a36409af8ad86383502a26468f6e72a37",
+    "pages/home.html": "71526bb06a92be6258074740eaf4a35cb91a4856641fa3ab313a80a5fa8e641e",
+    "pages/report.html": "d87e1e9906edcf94da4748ccc2f88d32b51ea9180cc690aaee956115dbff3f9f",
+    "pages/result.html": "06f79c2f30126a2f6551e4d0f5e06d4b1d05ea88c39fa6d3cd72d3b50bb290f6",
+    "pages/todo.html": "01ff3a6fb9346f0aec3014d8542e186500837f309e28f945dd48d7a620ad8bfb"
+  },
+  "designDir": "d:\\GitHub-Project\\zmb-mini\\design\\zmb-redesign",
+  "expectedPages": 6,
+  "requireInteractions": "cta-accept:pages/home.html,cta-todo:pages/home.html,overview-accept:pages/home.html,plan-accept:pages/home.html,link-todo:pages/home.html,tab-checklist:pages/home.html,save-result:pages/checklist.html,back-home:pages/checklist.html,tab-home:pages/checklist.html,back-home:pages/todo.html,tab-home:pages/todo.html,tab-checklist:pages/todo.html,link-report:pages/result.html,back-checklist:pages/result.html,tab-home:pages/result.html,back-home:pages/report.html,view-progress:pages/report.html,back-checklist:pages/report.html,tab-home:pages/report.html,back-checklist:pages/checklist-detail.html,sheet-close:pages/checklist-detail.html,sheet-done:pages/checklist-detail.html,sheet-scrim:pages/checklist-detail.html,tab-home:pages/checklist-detail.html",
+  "checkedAt": "2026-08-24T14:49:50.927Z"
+}

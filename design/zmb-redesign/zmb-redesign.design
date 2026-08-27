@@ -1,0 +1,296 @@
+{
+  "data": [
+    {
+      "id": "page-home",
+      "title": "首页·进度（轻量增强）",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1787506500000,
+      "canvasData": {
+        "x": 0,
+        "y": 0,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 1149,
+          "viewportWidth": 375,
+          "sourceHash": "fnv1a-e3c0e43e",
+          "measuredAt": 1787583582656
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/home.html",
+        "interactions": [
+          {
+            "domId": "cta-accept",
+            "targetPageId": "page-checklist",
+            "transitionLabel": "去验收"
+          },
+          {
+            "domId": "cta-todo",
+            "targetPageId": "page-todo",
+            "transitionLabel": "去待办"
+          },
+          {
+            "domId": "overview-accept",
+            "targetPageId": "page-checklist",
+            "hideEdge": true,
+            "transitionLabel": "概览卡验收徽标"
+          },
+          {
+            "domId": "plan-accept",
+            "targetPageId": "page-checklist",
+            "hideEdge": true,
+            "transitionLabel": "计划中卡验收进度"
+          },
+          {
+            "domId": "link-todo",
+            "targetPageId": "page-todo",
+            "hideEdge": true,
+            "transitionLabel": "待办查看全部"
+          },
+          {
+            "domId": "tab-checklist",
+            "targetPageId": "page-checklist",
+            "hideEdge": true,
+            "transitionLabel": "底部导航验收"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-checklist",
+      "title": "验收清单（竞品借鉴）",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1787506500000,
+      "canvasData": {
+        "x": 169,
+        "y": 0,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 1510,
+          "viewportWidth": 375,
+          "sourceHash": "fnv1a-445d457d",
+          "measuredAt": 1787583582656
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/checklist.html",
+        "interactions": [
+          {
+            "domId": "save-result",
+            "targetPageId": "page-result",
+            "transitionLabel": "保存结果"
+          },
+          {
+            "domId": "back-home",
+            "targetPageId": "page-home",
+            "hideEdge": true,
+            "transitionLabel": "返回首页"
+          },
+          {
+            "domId": "tab-home",
+            "targetPageId": "page-home",
+            "hideEdge": true,
+            "transitionLabel": "底部导航进度"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-checklist-detail",
+      "title": "验收清单·说明弹层",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1787506700000,
+      "canvasData": {
+        "x": 0,
+        "y": 1017,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 900,
+          "viewportWidth": 375,
+          "sourceHash": "fnv1a-c7995cf7",
+          "measuredAt": 1787583582656
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/checklist-detail.html",
+        "interactions": [
+          {
+            "domId": "back-checklist",
+            "targetPageId": "page-checklist",
+            "hideEdge": true,
+            "transitionLabel": "返回验收清单"
+          },
+          {
+            "domId": "sheet-close",
+            "targetPageId": "page-checklist",
+            "hideEdge": true,
+            "transitionLabel": "关闭说明弹层"
+          },
+          {
+            "domId": "sheet-done",
+            "targetPageId": "page-checklist",
+            "hideEdge": true,
+            "transitionLabel": "完成关闭弹层"
+          },
+          {
+            "domId": "sheet-scrim",
+            "targetPageId": "page-checklist",
+            "hideEdge": true,
+            "transitionLabel": "点击遮罩关闭"
+          },
+          {
+            "domId": "tab-home",
+            "targetPageId": "page-home",
+            "hideEdge": true,
+            "transitionLabel": "底部导航进度"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-todo",
+      "title": "待办·采购子视图",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1787506500000,
+      "canvasData": {
+        "x": 169,
+        "y": 549,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 1230,
+          "viewportWidth": 375,
+          "sourceHash": "fnv1a-8945e6bc",
+          "measuredAt": 1787508114109
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/todo.html",
+        "interactions": [
+          {
+            "domId": "back-home",
+            "targetPageId": "page-home",
+            "hideEdge": true,
+            "transitionLabel": "返回首页"
+          },
+          {
+            "domId": "tab-home",
+            "targetPageId": "page-home",
+            "hideEdge": true,
+            "transitionLabel": "底部导航进度"
+          },
+          {
+            "domId": "tab-checklist",
+            "targetPageId": "page-checklist",
+            "hideEdge": true,
+            "transitionLabel": "底部导航验收"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-result",
+      "title": "检测结果页",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1787506600000,
+      "canvasData": {
+        "x": 338,
+        "y": 0,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 1802,
+          "viewportWidth": 375,
+          "sourceHash": "fnv1a-c38d121f",
+          "measuredAt": 1787583582656
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/result.html",
+        "interactions": [
+          {
+            "domId": "link-report",
+            "targetPageId": "page-report",
+            "hideEdge": true,
+            "transitionLabel": "查看深度检测报告"
+          },
+          {
+            "domId": "back-checklist",
+            "targetPageId": "page-checklist",
+            "hideEdge": true,
+            "transitionLabel": "返回验收清单"
+          },
+          {
+            "domId": "tab-home",
+            "targetPageId": "page-home",
+            "hideEdge": true,
+            "transitionLabel": "底部导航进度"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-report",
+      "title": "验收报告页",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1787506600000,
+      "canvasData": {
+        "x": 169,
+        "y": 1017,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 1067,
+          "viewportWidth": 375,
+          "sourceHash": "fnv1a-9b266cd4",
+          "measuredAt": 1787583582656
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/report.html",
+        "interactions": [
+          {
+            "domId": "back-home",
+            "targetPageId": "page-home",
+            "hideEdge": true,
+            "transitionLabel": "返回进度"
+          },
+          {
+            "domId": "view-progress",
+            "targetPageId": "page-home",
+            "hideEdge": true,
+            "transitionLabel": "查看进度"
+          },
+          {
+            "domId": "back-checklist",
+            "targetPageId": "page-checklist",
+            "hideEdge": true,
+            "transitionLabel": "返回验收清单"
+          },
+          {
+            "domId": "tab-home",
+            "targetPageId": "page-home",
+            "hideEdge": true,
+            "transitionLabel": "底部导航进度"
+          }
+        ]
+      }
+    }
+  ],
+  "config": {
+    "autoLayout": true,
+    "deviceType": "mobile",
+    "projectName": "装明白 · 竞品借鉴优化",
+    "designLibrary": null,
+    "showEdge": true
+  }
+}

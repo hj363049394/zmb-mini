@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>待办·采购子视图</title>
+    <style id="theme-vars">
+:root {
+  color-scheme: light;
+  /* ===== Brand primary (single hue) ===== */
+  --zmb-primary: #FF6B35;
+  --zmb-primary-50: #FFF3EE;
+  --zmb-primary-100: #FFE3D6;
+  --zmb-primary-200: #FFC6AB;
+  --zmb-primary-300: #FFA67F;
+  --zmb-primary-400: #FF8557;
+  --zmb-primary-500: #FF6B35;
+  --zmb-primary-600: #E8551F;
+  --zmb-primary-700: #C4451A;
+
+  /* ===== Semantic state colors (status only) ===== */
+  --state-success: #00B894;
+  --state-success-soft: #E3F8F2;
+  --state-warning: #F39C12;
+  --state-warning-soft: #FEF4E3;
+  --state-error: #D63031;
+  --state-error-soft: #FCE9E9;
+  --state-info: #3B82F6;
+  --state-info-soft: #EAF2FE;
+
+  /* ===== Neutral / surface ===== */
+  --zmb-background: #F9F7F4;
+  --zmb-foreground: #1A1A1A;
+  --zmb-card: #FFFFFF;
+  --zmb-card-foreground: #1A1A1A;
+  --zmb-popover: #FFFFFF;
+  --zmb-popover-foreground: #1A1A1A;
+  --zmb-primary-foreground: #FFFFFF;
+  --zmb-muted: #F1EFEC;
+  --zmb-muted-foreground: #8A8580;
+  --zmb-border: #F0E9E2;
+  --zmb-input: #F0E9E2;
+  --zmb-ring: #FF6B35;
+
+  /* text hierarchy */
+  --zmb-text-primary: #1A1A1A;
+  --zmb-text-secondary: #666666;
+  --zmb-text-tertiary: #999999;
+  --zmb-text-disabled: #C4C0BC;
+
+  /* ===== Radius (restrained) ===== */
+  --zmb-radius-sm: 4px;
+  --zmb-radius-md: 8px;
+  --zmb-radius-lg: 12px;
+  --zmb-radius-full: 9999px;
+
+  /* ===== Spacing ===== */
+  --zmb-page-margin: 16px;
+  --zmb-card-padding: 16px;
+  --zmb-card-gap: 12px;
+  --zmb-item-gap: 8px;
+
+  /* ===== Typography ===== */
+  --zmb-font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --zmb-font-size-xs: 11px;
+  --zmb-font-size-sm: 12px;
+  --zmb-font-size-base: 13px;
+  --zmb-font-size-md: 14px;
+  --zmb-font-size-lg: 15px;
+  --zmb-font-size-xl: 16px;
+  --zmb-font-size-2xl: 18px;
+  --zmb-font-size-3xl: 24px;
+  --zmb-font-size-4xl: 28px;
+
+  /* ===== Shadow (alpha <= 0.05 for static surfaces) ===== */
+  --zmb-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --zmb-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --zmb-shadow-float: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* ===== Tailwind semantic mapping ===== */
+@theme inline {
+  --color-primary: var(--zmb-primary);
+  --color-background: var(--zmb-background);
+  --color-foreground: var(--zmb-foreground);
+  --color-card: var(--zmb-card);
+  --color-card-foreground: var(--zmb-card-foreground);
+  --color-popover: var(--zmb-popover);
+  --color-popover-foreground: var(--zmb-popover-foreground);
+  --color-primary-foreground: var(--zmb-primary-foreground);
+  --color-muted: var(--zmb-muted);
+  --color-muted-foreground: var(--zmb-muted-foreground);
+  --color-border: var(--zmb-border);
+  --color-input: var(--zmb-input);
+  --color-ring: var(--zmb-ring);
+}
+
+@layer base {
+  * {
+    border-color: var(--zmb-border);
+  }
+  html {
+    background: var(--zmb-background);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--zmb-background);
+    color: var(--zmb-text-primary);
+    font-family: var(--zmb-font-family);
+    margin: 0;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* ===== Utility helpers (static, Tailwind-independent) ===== */
+.mz-card {
+  background: var(--zmb-card);
+  border-radius: var(--zmb-radius-lg);
+  border: 1px solid var(--zmb-border);
+}
+.mz-btn-primary {
+  background: var(--zmb-primary);
+  color: var(--zmb-primary-foreground);
+}
+.mz-btn-ghost {
+  background: transparent;
+  color: var(--zmb-primary);
+  border: 1px solid var(--zmb-primary);
+}
+.mz-text-secondary {
+  color: var(--zmb-text-secondary);
+}
+.mz-text-tertiary {
+  color: var(--zmb-text-tertiary);
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-primary: var(--zmb-primary);
+    --color-background: var(--zmb-background);
+    --color-foreground: var(--zmb-foreground);
+    --color-card: var(--zmb-card);
+    --color-card-foreground: var(--zmb-card-foreground);
+    --color-popover: var(--zmb-popover);
+    --color-popover-foreground: var(--zmb-popover-foreground);
+    --color-primary-foreground: var(--zmb-primary-foreground);
+    --color-muted: var(--zmb-muted);
+    --color-muted-foreground: var(--zmb-muted-foreground);
+    --color-border: var(--zmb-border);
+    --color-input: var(--zmb-input);
+    --color-ring: var(--zmb-ring);
+    --radius-sm: var(--zmb-radius-sm);
+    --radius-md: var(--zmb-radius-md);
+    --radius-lg: var(--zmb-radius-lg);
+  }
+  @layer base {
+    body { background: var(--zmb-background); color: var(--zmb-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style id="semantic-token-fallback">
+      .bg-primary { background-color: var(--zmb-primary); }
+      .text-primary { color: var(--zmb-primary); }
+      .border-primary { border-color: var(--zmb-primary); }
+      .ring-primary { --tw-ring-color: var(--zmb-primary); }
+      .bg-background { background-color: var(--zmb-background); }
+      .text-background { color: var(--zmb-background); }
+      .border-background { border-color: var(--zmb-background); }
+      .ring-background { --tw-ring-color: var(--zmb-background); }
+      .bg-foreground { background-color: var(--zmb-foreground); }
+      .text-foreground { color: var(--zmb-foreground); }
+      .border-foreground { border-color: var(--zmb-foreground); }
+      .ring-foreground { --tw-ring-color: var(--zmb-foreground); }
+      .bg-card { background-color: var(--zmb-card); }
+      .text-card { color: var(--zmb-card); }
+      .border-card { border-color: var(--zmb-card); }
+      .ring-card { --tw-ring-color: var(--zmb-card); }
+      .bg-card-foreground { background-color: var(--zmb-card-foreground); }
+      .text-card-foreground { color: var(--zmb-card-foreground); }
+      .border-card-foreground { border-color: var(--zmb-card-foreground); }
+      .ring-card-foreground { --tw-ring-color: var(--zmb-card-foreground); }
+      .bg-popover { background-color: var(--zmb-popover); }
+      .text-popover { color: var(--zmb-popover); }
+      .border-popover { border-color: var(--zmb-popover); }
+      .ring-popover { --tw-ring-color: var(--zmb-popover); }
+      .bg-popover-foreground { background-color: var(--zmb-popover-foreground); }
+      .text-popover-foreground { color: var(--zmb-popover-foreground); }
+      .border-popover-foreground { border-color: var(--zmb-popover-foreground); }
+      .ring-popover-foreground { --tw-ring-color: var(--zmb-popover-foreground); }
+      .bg-primary-foreground { background-color: var(--zmb-primary-foreground); }
+      .text-primary-foreground { color: var(--zmb-primary-foreground); }
+      .border-primary-foreground { border-color: var(--zmb-primary-foreground); }
+      .ring-primary-foreground { --tw-ring-color: var(--zmb-primary-foreground); }
+      .bg-muted { background-color: var(--zmb-muted); }
+      .text-muted { color: var(--zmb-muted); }
+      .border-muted { border-color: var(--zmb-muted); }
+      .ring-muted { --tw-ring-color: var(--zmb-muted); }
+      .bg-muted-foreground { background-color: var(--zmb-muted-foreground); }
+      .text-muted-foreground { color: var(--zmb-muted-foreground); }
+      .border-muted-foreground { border-color: var(--zmb-muted-foreground); }
+      .ring-muted-foreground { --tw-ring-color: var(--zmb-muted-foreground); }
+      .bg-border { background-color: var(--zmb-border); }
+      .text-border { color: var(--zmb-border); }
+      .border-border { border-color: var(--zmb-border); }
+      .ring-border { --tw-ring-color: var(--zmb-border); }
+      .bg-input { background-color: var(--zmb-input); }
+      .text-input { color: var(--zmb-input); }
+      .border-input { border-color: var(--zmb-input); }
+      .ring-input { --tw-ring-color: var(--zmb-input); }
+      .bg-ring { background-color: var(--zmb-ring); }
+      .text-ring { color: var(--zmb-ring); }
+      .border-ring { border-color: var(--zmb-ring); }
+      .ring-ring { --tw-ring-color: var(--zmb-ring); }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased">
+    <main>
+      <!-- ===== 顶部导航条 ===== -->
+      <header class="app-header">
+        <div class="app-header-inner">
+          <div class="flex w-[88px] items-center justify-start">
+            <button type="button" class="icon-btn" data-dom-id="back-home" aria-label="返回">
+              <i data-lucide="chevron-left"></i>
+            </button>
+          </div>
+          <div class="min-w-0 flex-1 truncate text-center text-[16px] font-semibold tracking-[-0.01em] text-[var(--zmb-text-primary)]">
+            待办清单
+          </div>
+          <div class="flex h-8 w-[88px] items-center justify-center rounded-full border border-[var(--zmb-border)] bg-[var(--zmb-background)] text-[var(--zmb-text-primary)]" aria-label="小程序菜单">
+            <button type="button" class="flex h-full flex-1 items-center justify-center" aria-label="更多"><i data-lucide="more-horizontal" class="h-4 w-4"></i></button>
+            <span class="h-4 w-px bg-[var(--zmb-border)]" aria-hidden="true"></span>
+            <button type="button" class="flex h-full flex-1 items-center justify-center" aria-label="关闭"><i data-lucide="x" class="h-4 w-4"></i></button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ===== 页面内容 ===== -->
+      <div class="content-frame">
+        <div class="content-stack">
+          <!-- 待办 / 采购 并列 Tab -->
+          <div class="seg-tabs" role="tablist" aria-label="待办与采购">
+            <button type="button" class="seg-tab" role="tab" aria-selected="false" data-tab="todo">
+              <i data-lucide="clipboard-list"></i><span>待办</span>
+            </button>
+            <button type="button" class="seg-tab seg-tab-active" role="tab" aria-selected="true" data-tab="purchase">
+              <i data-lucide="shopping-cart"></i><span>采购</span><span class="seg-count">13</span>
+            </button>
+          </div>
+
+          <!-- 采购状态筛选 chips 带计数 -->
+          <div class="chips-row" role="group" aria-label="按采购状态筛选">
+            <button type="button" class="chip chip-active" data-status="all" aria-pressed="true">全部<span class="chip-count">13</span></button>
+            <button type="button" class="chip" data-status="wait" aria-pressed="false">待采购<span class="chip-count">4</span></button>
+            <button type="button" class="chip" data-status="ordered" aria-pressed="false">已下单<span class="chip-count">1</span></button>
+            <button type="button" class="chip" data-status="arrived" aria-pressed="false">已到货<span class="chip-count">2</span></button>
+            <button type="button" class="chip" data-status="installed" aria-pressed="false">已安装<span class="chip-count">6</span></button>
+          </div>
+
+          <!-- 采购汇总行 -->
+          <section class="mz-card">
+            <div class="summary-inner">
+              <div class="summary-info">
+                <div class="summary-label">预估合计</div>
+                <div class="summary-amount">￥8,650</div>
+              </div>
+              <button type="button" class="add-btn"><i data-lucide="plus"></i>加采购</button>
+            </div>
+            <div class="summary-sub">已下单 ¥1,200 · 已到货 ¥980</div>
+          </section>
+
+          <!-- 采购项列表 -->
+          <section class="mz-card" aria-label="采购清单">
+            <ul class="p-list">
+              <li class="p-item" data-item-status="installed">
+                <div class="cat-icon cat-main"><i data-lucide="grid"></i></div>
+                <div class="item-main"><span class="item-name">瓷砖</span><span class="cat-tag">主材</span></div>
+                <button type="button" class="badge b-installed" data-state="installed" aria-label="点击切换状态"><span class="badge-label">已安装</span></button>
+              </li>
+              <li class="p-item" data-item-status="installed">
+                <div class="cat-icon cat-main"><i data-lucide="layers"></i></div>
+                <div class="item-main"><span class="item-name">地板</span><span class="cat-tag">主材</span></div>
+                <button type="button" class="badge b-installed" data-state="installed" aria-label="点击切换状态"><span class="badge-label">已安装</span></button>
+              </li>
+              <li class="p-item" data-item-status="wait">
+                <div class="cat-icon cat-main"><i data-lucide="paintbrush"></i></div>
+                <div class="item-main"><span class="item-name">乳胶漆</span><span class="cat-tag">主材</span></div>
+                <button type="button" class="badge b-wait" data-state="wait" aria-label="点击切换状态"><span class="badge-label">待采购</span></button>
+              </li>
+              <li class="p-item" data-item-status="installed">
+                <div class="cat-icon cat-main"><i data-lucide="door-open"></i></div>
+                <div class="item-main"><span class="item-name">木门</span><span class="cat-tag">主材</span></div>
+                <button type="button" class="badge b-installed" data-state="installed" aria-label="点击切换状态"><span class="badge-label">已安装</span></button>
+              </li>
+              <li class="p-item" data-item-status="installed">
+                <div class="cat-icon cat-main"><i data-lucide="box"></i></div>
+                <div class="item-main"><span class="item-name">橱柜</span><span class="cat-tag">主材</span></div>
+                <button type="button" class="badge b-installed" data-state="installed" aria-label="点击切换状态"><span class="badge-label">已安装</span></button>
+              </li>
+              <li class="p-item" data-item-status="arrived">
+                <div class="cat-icon cat-main"><i data-lucide="shower-head"></i></div>
+                <div class="item-main"><span class="item-name">卫浴洁具</span><span class="cat-tag">主材</span></div>
+                <button type="button" class="badge b-arrived" data-state="arrived" aria-label="点击切换状态"><span class="badge-label">已到货</span></button>
+              </li>
+              <li class="p-item" data-item-status="wait">
+                <div class="cat-icon cat-aux"><i data-lucide="power"></i></div>
+                <div class="item-main"><span class="item-name">开关插座</span><span class="cat-tag">辅材</span></div>
+                <button type="button" class="badge b-wait" data-state="wait" aria-label="点击切换状态"><span class="badge-label">待采购</span></button>
+              </li>
+              <li class="p-item" data-item-status="installed">
+                <div class="cat-icon cat-aux"><i data-lucide="cable"></i></div>
+                <div class="item-main"><span class="item-name">电线水管</span><span class="cat-tag">辅材</span></div>
+                <button type="button" class="badge b-installed" data-state="installed" aria-label="点击切换状态"><span class="badge-label">已安装</span></button>
+              </li>
+              <li class="p-item" data-item-status="installed">
+                <div class="cat-icon cat-aux"><i data-lucide="droplets"></i></div>
+                <div class="item-main"><span class="item-name">防水涂料</span><span class="cat-tag">辅材</span></div>
+                <button type="button" class="badge b-installed" data-state="installed" aria-label="点击切换状态"><span class="badge-label">已安装</span></button>
+              </li>
+              <li class="p-item" data-item-status="wait">
+                <div class="cat-icon cat-aux"><i data-lucide="wrench"></i></div>
+                <div class="item-main"><span class="item-name">五金件</span><span class="cat-tag">辅材</span></div>
+                <button type="button" class="badge b-wait" data-state="wait" aria-label="点击切换状态"><span class="badge-label">待采购</span></button>
+              </li>
+              <li class="p-item" data-item-status="wait">
+                <div class="cat-icon cat-app"><i data-lucide="wind"></i></div>
+                <div class="item-main"><span class="item-name">空调</span><span class="cat-tag">家电</span></div>
+                <button type="button" class="badge b-wait" data-state="wait" aria-label="点击切换状态"><span class="badge-label">待采购</span></button>
+              </li>
+              <li class="p-item" data-item-status="arrived">
+                <div class="cat-icon cat-app"><i data-lucide="flame"></i></div>
+                <div class="item-main"><span class="item-name">热水器</span><span class="cat-tag">家电</span></div>
+                <button type="button" class="badge b-arrived" data-state="arrived" aria-label="点击切换状态"><span class="badge-label">已到货</span></button>
+              </li>
+              <li class="p-item" data-item-status="ordered">
+                <div class="cat-icon cat-app"><i data-lucide="cooking-pot"></i></div>
+                <div class="item-main"><span class="item-name">油烟机灶具</span><span class="cat-tag">家电</span></div>
+                <button type="button" class="badge b-ordered" data-state="ordered" aria-label="点击切换状态"><span class="badge-label">已下单</span></button>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </div>
+
+      <!-- ===== 底部五 Tab 导航（canonical） ===== -->
+      <nav data-mobile-nav="global" class="sticky bottom-0 z-40 border-t border-border bg-card"><div class="mx-auto grid h-14 w-full max-w-md grid-cols-5"><a href="#" data-dom-id="tab-home" data-nav-key="home" data-active="true" class="flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-primary"><i data-lucide="home" class="h-5 w-5 shrink-0"></i><span class="max-w-full truncate text-[11px] leading-none">进度</span></a><a href="#" data-nav-key="bookkeeping" class="flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground"><i data-lucide="book-open" class="h-5 w-5 shrink-0"></i><span class="max-w-full truncate text-[11px] leading-none">记账</span></a><a href="#" data-nav-key="inspiration" class="flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground"><i data-lucide="lightbulb" class="h-5 w-5 shrink-0"></i><span class="max-w-full truncate text-[11px] leading-none">灵感</span></a><a href="#" data-dom-id="tab-checklist" data-nav-key="checklist" class="flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground"><i data-lucide="clipboard-check" class="h-5 w-5 shrink-0"></i><span class="max-w-full truncate text-[11px] leading-none">验收</span></a><a href="#" data-nav-key="mine" class="flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground"><i data-lucide="user" class="h-5 w-5 shrink-0"></i><span class="max-w-full truncate text-[11px] leading-none">我的</span></a></div></nav>
+    </main>
+
+    <style id="critical-layout">
+      /* ===== Root frame (natural document flow) ===== */
+      body { min-height: 100vh; }
+
+      /* ===== 顶部导航条 ===== */
+      .app-header { position: sticky; top: 0; z-index: 30; background: var(--zmb-card); border-bottom: 1px solid var(--zmb-border); }
+      .app-header-inner { width: 100%; max-width: 28rem; margin: 0 auto; height: 48px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; }
+      .app-title { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: var(--zmb-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: var(--zmb-radius-md); background: transparent; color: var(--zmb-text-primary); cursor: pointer; transition: background-color 160ms cubic-bezier(.2,.8,.2,1); }
+      .icon-btn:hover { background: var(--zmb-muted); }
+      .icon-btn:active { background: var(--zmb-border); }
+      .icon-btn:focus-visible { outline: 2px solid var(--zmb-primary); outline-offset: 1px; }
+      .icon-btn svg { width: 20px; height: 20px; }
+
+      /* ===== 内容容器（流体、自然文档流） ===== */
+      .content-frame { width: 100%; max-width: 28rem; margin: 0 auto; padding: 16px 16px 24px; }
+      .content-stack { display: flex; flex-direction: column; gap: 12px; }
+
+      /* ===== 待办 / 采购 并列 Tab ===== */
+      .seg-tabs { display: flex; gap: 4px; padding: 4px; background: var(--zmb-muted); border-radius: var(--zmb-radius-full); }
+      .seg-tab { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 8px; border: 0; border-radius: var(--zmb-radius-full); background: transparent; color: var(--zmb-text-secondary); font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color 160ms cubic-bezier(.2,.8,.2,1), color 160ms cubic-bezier(.2,.8,.2,1); }
+      .seg-tab:hover { background: var(--zmb-border); }
+      .seg-tab:focus-visible { outline: 2px solid var(--zmb-primary); outline-offset: 1px; }
+      .seg-tab svg { width: 18px; height: 18px; flex-shrink: 0; }
+      .seg-tab-active { background: var(--zmb-primary); color: var(--zmb-primary-foreground); }
+      .seg-tab-active:hover { background: var(--zmb-primary); }
+      .seg-count { font-size: 11px; font-weight: 600; opacity: 0.85; }
+
+      /* ===== 采购状态筛选 chips ===== */
+      .chips-row { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; -ms-overflow-style: none; scrollbar-width: none; }
+      .chips-row::-webkit-scrollbar { display: none; }
+      .chip { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: var(--zmb-radius-full); background: var(--zmb-muted); color: var(--zmb-text-secondary); font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 160ms cubic-bezier(.2,.8,.2,1), color 160ms cubic-bezier(.2,.8,.2,1); }
+      .chip:hover { background: var(--zmb-border); }
+      .chip:focus-visible { outline: 2px solid var(--zmb-primary); outline-offset: 1px; }
+      .chip-active { background: var(--zmb-primary); color: var(--zmb-primary-foreground); }
+      .chip-active:hover { background: var(--zmb-primary); }
+      .chip-count { font-size: 11px; opacity: 0.8; }
+
+      /* ===== 采购汇总行 ===== */
+      .summary-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; }
+      .summary-info { flex: 1; min-width: 0; }
+      .summary-label { font-size: 13px; color: var(--zmb-text-secondary); }
+      .summary-amount { font-size: 24px; font-weight: 700; color: var(--zmb-text-primary); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; margin-top: 2px; white-space: nowrap; }
+      .summary-sub { padding: 0 16px 16px; font-size: 12px; color: var(--zmb-text-tertiary); }
+      .add-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px; border: 0; border-radius: var(--zmb-radius-md); background: var(--zmb-primary-50); color: var(--zmb-primary); font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color 160ms cubic-bezier(.2,.8,.2,1); }
+      .add-btn:hover { background: var(--zmb-primary-100); }
+      .add-btn:focus-visible { outline: 2px solid var(--zmb-primary); outline-offset: 1px; }
+      .add-btn svg { width: 16px; height: 16px; }
+
+      /* ===== 采购项列表 ===== */
+      .p-list { list-style: none; margin: 0; padding: 0; }
+      .p-list > li + li { border-top: 1px solid var(--zmb-border); }
+      .p-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+      .cat-icon { flex-shrink: 0; width: 40px; height: 40px; border-radius: var(--zmb-radius-md); display: inline-flex; align-items: center; justify-content: center; }
+      .cat-icon svg { width: 20px; height: 20px; }
+      .cat-main { background: var(--zmb-primary-50); color: var(--zmb-primary); }
+      .cat-aux { background: var(--zmb-primary-100); color: var(--zmb-primary-600); }
+      .cat-app { background: var(--zmb-primary-200); color: var(--zmb-primary-700); }
+      .item-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+      .item-name { font-size: 15px; font-weight: 500; color: var(--zmb-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .cat-tag { flex-shrink: 0; display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: var(--zmb-radius-full); background: var(--zmb-muted); color: var(--zmb-text-tertiary); font-size: 10px; white-space: nowrap; }
+
+      /* ===== 状态徽标（可点击循环切换） ===== */
+      .badge { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; height: 24px; padding: 0 10px; border: 0; border-radius: var(--zmb-radius-full); font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color 160ms cubic-bezier(.2,.8,.2,1), color 160ms cubic-bezier(.2,.8,.2,1); }
+      .badge:hover { filter: brightness(0.97); }
+      .badge:focus-visible { outline: 2px solid var(--zmb-primary); outline-offset: 1px; }
+      .b-wait { background: var(--state-warning-soft); color: var(--state-warning); }
+      .b-ordered { background: var(--state-info-soft); color: var(--state-info); }
+      .b-arrived { background: var(--state-info); color: var(--zmb-primary-foreground); }
+      .b-installed { background: var(--state-success-soft); color: var(--state-success); }
+
+      /* ===== 底部导航（canonical 静态兜底） ===== */
+      [data-mobile-nav="global"] { position: sticky; bottom: 0; z-index: 40; border-top: 1px solid var(--zmb-border); background: var(--zmb-card); }
+      [data-mobile-nav="global"] > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; max-width: 28rem; margin: 0 auto; height: 56px; }
+      [data-mobile-nav="global"] a { display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0 4px; color: var(--zmb-muted-foreground); font-size: 11px; line-height: 1; text-decoration: none; }
+      [data-mobile-nav="global"] a svg { width: 20px; height: 20px; flex-shrink: 0; }
+      [data-mobile-nav="global"] a[data-active="true"] { color: var(--zmb-primary); }
+      [data-mobile-nav="global"] a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .seg-tab, .chip, .badge, .icon-btn, .add-btn { transition-duration: 0.01ms; }
+      }
+    </style>
+
+    <script>
+      (function () {
+        var BADGE_FLOW = ['wait', 'ordered', 'arrived', 'installed'];
+        var BADGE_LABEL = { wait: '待采购', ordered: '已下单', arrived: '已到货', installed: '已安装' };
+        var activeFilter = 'all';
+
+        function applyFilter() {
+          var rows = document.querySelectorAll('.p-item');
+          for (var i = 0; i < rows.length; i++) {
+            var show = activeFilter === 'all' || rows[i].getAttribute('data-item-status') === activeFilter;
+            rows[i].style.display = show ? '' : 'none';
+          }
+        }
+
+        /* 状态徽标循环切换：待采购 → 已下单 → 已到货 → 已安装 */
+        var badges = document.querySelectorAll('.badge');
+        for (var b = 0; b < badges.length; b++) {
+          badges[b].addEventListener('click', function (e) {
+            e.stopPropagation();
+            var cur = this.getAttribute('data-state');
+            var next = BADGE_FLOW[(BADGE_FLOW.indexOf(cur) + 1) % BADGE_FLOW.length];
+            this.setAttribute('data-state', next);
+            this.classList.remove('b-' + cur);
+            this.classList.add('b-' + next);
+            var label = this.querySelector('.badge-label');
+            if (label) { label.textContent = BADGE_LABEL[next]; }
+            var row = this.closest('.p-item');
+            if (row) { row.setAttribute('data-item-status', next); applyFilter(); }
+          });
+        }
+
+        /* 筛选 chips：切换选中并过滤列表 */
+        var chips = document.querySelectorAll('.chip');
+        for (var c = 0; c < chips.length; c++) {
+          chips[c].addEventListener('click', function () {
+            var allChips = document.querySelectorAll('.chip');
+            for (var j = 0; j < allChips.length; j++) {
+              allChips[j].classList.remove('chip-active');
+              allChips[j].setAttribute('aria-pressed', 'false');
+            }
+            this.classList.add('chip-active');
+            this.setAttribute('aria-pressed', 'true');
+            activeFilter = this.getAttribute('data-status');
+            applyFilter();
+          });
+        }
+
+        applyFilter();
+      })();
+    </script>
+
+    <script>lucide.createIcons();</script>
+</body>
+</html>

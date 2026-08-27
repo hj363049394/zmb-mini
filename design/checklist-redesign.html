@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>装明白 - 验收清单改版 V2</title>
+<style>
+  :root {
+    --primary: #FF6B35;
+    --primary-soft: #FFF1EA;
+    --success: #00B894;
+    --success-soft: #E6F8F3;
+    --warning: #F39C12;
+    --warning-soft: #FFF6E5;
+    --error: #D63031;
+    --error-soft: #FDEDEC;
+    --bg: #F9F7F4;
+    --card: #FFFFFF;
+    --text-1: #1A1A1A;
+    --text-2: #6B7280;
+    --text-3: #9CA3AF;
+    --border: #EFECE8;
+    --blue-soft: #EDF2F7;
+    --blue-deep: #3B5B7C;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    background: #E5E2DE;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    color: var(--text-1);
+  }
+
+  .phone-label {
+    text-align: center;
+    font-size: 12px;
+    color: #8a8580;
+    letter-spacing: 2px;
+    font-weight: 600;
+    margin: 32px 0 10px;
+  }
+  .phone-label small { display: block; font-weight: 400; letter-spacing: 0; color: #b0aaa4; margin-top: 4px; font-size: 11px; }
+
+  .phone-frame {
+    width: 375px;
+    margin: 0 auto 44px;
+    background: var(--bg);
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 16px 56px rgba(0,0,0,0.16);
+    position: relative;
+  }
+  .screen {
+    min-height: 820px;
+    padding-bottom: 100px;
+    position: relative;
+  }
+
+  .icon { width: 20px; height: 20px; flex-shrink: 0; }
+  .icon-sm { width: 14px; height: 14px; }
+  .icon-lg { width: 24px; height: 24px; }
+
+  /* ===== 顶部导航 ===== */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 12px;
+    background: var(--card);
+    border-bottom: 0.5px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 8px; }
+  .topbar-back {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 8px; cursor: pointer;
+  }
+  .topbar-title { font-size: 17px; font-weight: 700; }
+  .topbar-pill {
+    background: var(--primary-soft);
+    color: var(--primary);
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* ===== 模式切换 ===== */
+  .mode-switch { display: flex; align-items: center; justify-content: center; padding: 12px 16px 8px; }
+  .segmented-control {
+    display: flex;
+    width: 100%;
+    background: #F1EEE9;
+    border-radius: 12px;
+    padding: 4px;
+  }
+  .segmented-control .option {
+    flex: 1;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: all 0.22s ease;
+  }
+  .segmented-control .option.active {
+    background: var(--card);
+    color: var(--primary);
+    font-weight: 700;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  }
+
+  /* ===== 工种标签 ===== */
+  .trade-tabs {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 8px 16px 10px;
+    scrollbar-width: none;
+  }
+  .trade-tabs::-webkit-scrollbar { display: none; }
+  .trade-tab {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    font-size: 13px;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .trade-tab.active {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+    font-weight: 600;
+  }
+  .tab-badge {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tab-badge.done { background: var(--success); }
+  .tab-badge.lock { background: var(--border); }
+  .tab-count { font-size: 11px; color: var(--text-3); }
+
+  /* ===== 阶段进度概览 ===== */
+  .stage-strip {
+    margin: 0 16px 12px;
+    padding: 14px 16px;
+    background: linear-gradient(135deg, #FF6B35 0%, #FF8F5E 100%);
+    border-radius: 14px;
+    color: #fff;
+  }
+  .stage-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .stage-name { font-size: 15px; font-weight: 700; }
+  .stage-progress-text { font-size: 12px; opacity: 0.92; }
+  .stage-bar { height: 6px; background: rgba(255,255,255,0.3); border-radius: 3px; overflow: hidden; }
+  .stage-fill { height: 100%; background: #fff; border-radius: 3px; }
+
+  /* ===== 提示条 ===== */
+  .tip-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 16px 12px;
+    padding: 10px 12px;
+    background: var(--primary-soft);
+    border-radius: 10px;
+    color: var(--primary);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* ===== 检查项卡片 ===== */
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    margin: 0 16px 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    border: 1px solid var(--border);
+    position: relative;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: transparent;
+  }
+  .card.pass::before { background: var(--success); }
+  .card.fail::before { background: var(--error); }
+  .card.unsure::before { background: var(--warning); }
+
+  .check-main { padding: 16px 16px 0; }
+  .check-head { display: flex; align-items: flex-start; gap: 10px; }
+  .check-texts { flex: 1; min-width: 0; }
+  .check-tags { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .priority-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+  .priority-tag.core { background: var(--error-soft); color: var(--error); }
+  .priority-tag.important { background: var(--warning-soft); color: #B45309; }
+  .priority-tag.optional { background: #F1F1F1; color: var(--text-3); }
+  .priority-tag.custom { background: #E8F5E9; color: #2E7D32; }
+  .check-name { font-size: 16px; font-weight: 600; color: var(--text-1); line-height: 1.4; }
+  .check-desc { margin-top: 6px; font-size: 13px; color: var(--text-2); line-height: 1.55; }
+
+  /* 说明按钮（💡 展开验收说明） */
+  .explain-btn {
+    width: 30px; height: 30px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--primary-soft);
+    color: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .explain-btn:active { transform: scale(0.9); background: #FFE0CF; }
+  .explain-btn.open { background: var(--primary); color: #fff; }
+
+  /* 展开的验收说明 */
+  .explain-panel {
+    margin-top: 14px;
+    background: var(--blue-soft);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .explain-panel-title {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 700;
+    color: var(--blue-deep);
+    margin-bottom: 8px;
+  }
+  .explain-block { margin-bottom: 10px; }
+  .explain-block:last-child { margin-bottom: 0; }
+  .explain-label {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600;
+    color: var(--text-1);
+    margin-bottom: 4px;
+  }
+  .explain-label .tag {
+    width: 16px; height: 16px; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; color: #fff; flex-shrink: 0;
+  }
+  .explain-label .tag.t-why { background: #5B8DB8; }
+  .explain-label .tag.t-pit { background: #C77B3F; }
+  .explain-label .tag.t-do { background: #5FA88A; }
+  .explain-text { font-size: 12px; color: #4A5568; line-height: 1.65; padding-left: 22px; }
+
+  /* 展开的问题记录 */
+  .issue-panel {
+    margin: 0 16px;
+    padding: 14px 0 16px;
+    border-top: 0.5px solid var(--border);
+  }
+  .issue-label {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 600;
+    color: var(--error);
+    margin-bottom: 12px;
+  }
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .photo-thumb {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    background-size: cover;
+    background-position: center;
+    border: 1px solid var(--border);
+    position: relative;
+  }
+  .photo-del {
+    position: absolute; top: -5px; right: -5px;
+    width: 18px; height: 18px;
+    background: var(--error); color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; line-height: 1;
+  }
+  .photo-add {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    border: 1.5px dashed #E8D5CE;
+    background: #FDF9F6;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 4px;
+    color: var(--primary);
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .remark-area {
+    width: 100%;
+    height: 76px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-1);
+    resize: none;
+    outline: none;
+  }
+  .remark-area::placeholder { color: var(--text-3); }
+
+  /* 三态大按钮（整行） */
+  .tri-group {
+    display: flex;
+    gap: 10px;
+    padding: 14px 16px 16px;
+    margin-top: 14px;
+    border-top: 0.5px solid var(--border);
+  }
+  .tri-btn {
+    flex: 1;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: #FAF8F5;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tri-btn svg { width: 17px; height: 17px; }
+  .tri-btn.pass.active {
+    background: var(--success);
+    border-color: var(--success);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(0,184,148,0.28);
+  }
+  .tri-btn.fail.active {
+    background: var(--error);
+    border-color: var(--error);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(214,48,49,0.28);
+  }
+  .tri-btn.unsure.active {
+    background: var(--warning);
+    border-color: var(--warning);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(243,156,18,0.28);
+  }
+
+  /* ===== 底部操作栏 ===== */
+  .action-bar {
+    position: sticky;
+    bottom: 0;
+    left: 0; right: 0;
+    background: var(--card);
+    border-top: 0.5px solid var(--border);
+    padding: 12px 16px;
+    padding-bottom: 26px;
+    display: flex;
+    gap: 12px;
+    z-index: 20;
+  }
+  .btn {
+    flex: 1;
+    height: 46px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(255,107,53,0.28);
+  }
+  .btn-primary:active { opacity: 0.88; }
+  .btn-ghost {
+    background: var(--card);
+    color: var(--text-1);
+    border: 1.5px solid var(--border);
+  }
+  .btn-ghost:active { background: #FAF8F5; }
+
+  /* ===== 筛选 chips ===== */
+  .filter-chips {
+    display: flex;
+    gap: 10px;
+    padding: 6px 16px 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .filter-chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0;
+    padding: 7px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    font-size: 13px;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .chip.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* ===== 详细模式汇总 ===== */
+  .summary-panel {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 16px;
+    margin: 8px 16px 0;
+    border: 1px solid var(--border);
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .summary-cell { text-align: center; }
+  .summary-value { font-size: 22px; font-weight: 700; color: var(--text-1); line-height: 1.2; }
+  .summary-label { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+  .summary-cell.problem .summary-value { color: var(--error); }
+  .summary-cell.unsure .summary-value { color: var(--warning); }
+  .summary-cell.done .summary-value { color: var(--success); }
+
+  /* ===== 自定义弹窗（底部抽屉） ===== */
+  .modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(15,23,42,0.5);
+    display: flex;
+    align-items: flex-end;
+    z-index: 50;
+  }
+  .modal-sheet {
+    width: 100%;
+    background: var(--card);
+    border-radius: 20px 20px 0 0;
+    padding: 10px 20px 24px;
+  }
+  .sheet-grip {
+    width: 36px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 16px;
+  }
+  .modal-title { font-size: 17px; font-weight: 700; text-align: center; margin-bottom: 4px; }
+  .modal-sub { font-size: 12px; color: var(--text-3); text-align: center; margin-bottom: 18px; }
+  .modal-label { font-size: 13px; font-weight: 600; color: var(--text-1); margin-bottom: 10px; }
+  .priority-options { display: flex; gap: 10px; margin-bottom: 18px; }
+  .priority-card {
+    flex: 1;
+    padding: 13px 0 11px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .priority-card .priority-name { font-size: 14px; font-weight: 600; color: var(--text-1); }
+  .priority-card .priority-hint { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+  .priority-card.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: 0 2px 10px rgba(255,107,53,0.12);
+  }
+  .priority-card.active .priority-name { color: var(--primary); }
+  .priority-card.core.active { border-color: var(--error); background: var(--error-soft); }
+  .priority-card.core.active .priority-name { color: var(--error); }
+  .priority-card.important.active { border-color: #F59E0B; background: var(--warning-soft); }
+  .priority-card.important.active .priority-name { color: #B45309; }
+  .custom-input {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-size: 14px;
+    margin-bottom: 18px;
+    outline: none;
+    background: var(--bg);
+    transition: border-color 0.15s ease;
+  }
+  .custom-input:focus { border-color: var(--primary); background: #fff; }
+  .modal-actions { display: flex; gap: 12px; }
+  .modal-actions .btn { height: 46px; font-size: 15px; }
+</style>
+</head>
+<body>
+
+  <div class="phone-label">状态一 · 快速验收模式<small>说明图标可展开「为什么要查 · 常见坑 · 正确做法」</small></div>
+  <div class="phone-frame">
+    <div class="screen">
+
+      <!-- 顶部导航 -->
+      <div class="topbar">
+        <div class="topbar-left">
+          <div class="topbar-back">
+            <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </div>
+          <div class="topbar-title">验收清单</div>
+        </div>
+        <div class="topbar-pill">已完成 12/18</div>
+      </div>
+
+      <!-- 模式切换 -->
+      <div class="mode-switch">
+        <div class="segmented-control">
+          <div class="option active">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            快速验收
+          </div>
+          <div class="option">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+            详细验收
+          </div>
+        </div>
+      </div>
+
+      <!-- 工种标签 -->
+      <div class="trade-tabs">
+        <div class="trade-tab active">
+          <span>水电</span>
+          <span class="tab-count">2/6</span>
+        </div>
+        <div class="trade-tab">
+          <span>瓦工</span>
+          <span class="tab-badge done">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+        </div>
+        <div class="trade-tab">
+          <span>木工</span>
+          <span class="tab-badge done">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+        </div>
+        <div class="trade-tab">
+          <span>油工</span>
+          <span class="tab-badge lock">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+        </div>
+        <div class="trade-tab">
+          <span>安装</span>
+          <span class="tab-badge lock">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <!-- 阶段进度概览 -->
+      <div class="stage-strip">
+        <div class="stage-top">
+          <span class="stage-name">水电阶段</span>
+          <span class="stage-progress-text">已验收 12 / 18 项</span>
+        </div>
+        <div class="stage-bar"><div class="stage-fill" style="width:67%"></div></div>
+      </div>
+
+      <!-- 提示条 -->
+      <div class="tip-bar">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        仅检查核心必检项，约5分钟完成
+      </div>
+
+      <!-- 检查项 1：已通过，说明按钮收起态 -->
+      <div class="card pass">
+        <div class="check-main">
+          <div class="check-head">
+            <div class="check-texts">
+              <div class="check-tags">
+                <span class="priority-tag core">核心</span>
+              </div>
+              <div class="check-name">电路回路标识清晰</div>
+              <div class="check-desc">配电箱各开关对应回路标签完整，无错标漏标</div>
+            </div>
+            <button class="explain-btn" aria-label="查看验收说明">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="tri-group">
+          <button class="tri-btn pass active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            通过
+          </button>
+          <button class="tri-btn fail">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            有问题
+          </button>
+          <button class="tri-btn unsure">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            不确定
+          </button>
+        </div>
+      </div>
+
+      <!-- 检查项 2：有问题 + 展开问题记录，说明按钮收起态 -->
+      <div class="card fail">
+        <div class="check-main">
+          <div class="check-head">
+            <div class="check-texts">
+              <div class="check-tags">
+                <span class="priority-tag core">核心</span>
+              </div>
+              <div class="check-name">插座接线相位正确</div>
+              <div class="check-desc">火线、零线、地线接线正确，插座检测仪检测无异常</div>
+            </div>
+            <button class="explain-btn" aria-label="查看验收说明">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 问题记录展开 -->
+        <div class="issue-panel">
+          <div class="issue-label">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            问题记录
+          </div>
+          <div class="photo-grid">
+            <div class="photo-thumb" style="background: linear-gradient(135deg,#D8C4B8,#EFE4DC);">
+              <span class="photo-del">×</span>
+            </div>
+            <div class="photo-thumb" style="background: linear-gradient(135deg,#CBB7A9,#E6D8CE);"></div>
+            <div class="photo-thumb" style="background: linear-gradient(135deg,#C4B0A2,#E0D2C6);"></div>
+            <div class="photo-add">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+              添加
+            </div>
+          </div>
+          <textarea class="remark-area" placeholder="请描述具体问题，方便后续整改…">客厅两处插座火线地线接反，已用胶带标记位置。</textarea>
+        </div>
+
+        <div class="tri-group">
+          <button class="tri-btn pass">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            通过
+          </button>
+          <button class="tri-btn fail active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            有问题
+          </button>
+          <button class="tri-btn unsure">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            不确定
+          </button>
+        </div>
+      </div>
+
+      <!-- 检查项 3：说明按钮展开态（验收说明功能） -->
+      <div class="card unsure">
+        <div class="check-main">
+          <div class="check-head">
+            <div class="check-texts">
+              <div class="check-tags">
+                <span class="priority-tag core">核心</span>
+              </div>
+              <div class="check-name">给水管打压合格</div>
+              <div class="check-desc">冷热水管打压 0.8MPa，30分钟压降不超过 0.05MPa</div>
+            </div>
+            <button class="explain-btn open" aria-label="收起验收说明">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+            </button>
+          </div>
+
+          <!-- 验收说明展开 -->
+          <div class="explain-panel">
+            <div class="explain-panel-title">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              该项怎么验收
+            </div>
+            <div class="explain-block">
+              <div class="explain-label"><span class="tag t-why">问</span>为什么要查这项？</div>
+              <div class="explain-text">水管打压不达标，后期渗水返工成本极高，且漏水会损坏吊顶、地板和柜体，务必在瓦工进场前复验。</div>
+            </div>
+            <div class="explain-block">
+              <div class="explain-label"><span class="tag t-pit">坑</span>常见坑</div>
+              <div class="explain-text">打压时长不足、压力表读数敷衍；接头未拧紧漏压；打压后放水泄压不彻底。</div>
+            </div>
+            <div class="explain-block">
+              <div class="explain-label"><span class="tag t-do">做</span>正确做法</div>
+              <div class="explain-text">冷热水管连通后缓慢加压至 0.8MPa，保压 30 分钟，观察压力表并记录压降，拍照留存打压表数值。</div>
+            </div>
+          </div>
+        </div>
+        <div class="tri-group">
+          <button class="tri-btn pass">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            通过
+          </button>
+          <button class="tri-btn fail">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            有问题
+          </button>
+          <button class="tri-btn unsure active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            不确定
+          </button>
+        </div>
+      </div>
+
+      <!-- 检查项 4：待检 -->
+      <div class="card">
+        <div class="check-main">
+          <div class="check-head">
+            <div class="check-texts">
+              <div class="check-tags">
+                <span class="priority-tag core">核心</span>
+              </div>
+              <div class="check-name">弱电箱预留电源与光纤弯曲半径</div>
+              <div class="check-desc">弱电箱内预留电源插座，光纤盘绕直径不小于 20cm</div>
+            </div>
+            <button class="explain-btn" aria-label="查看验收说明">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="tri-group">
+          <button class="tri-btn pass">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            通过
+          </button>
+          <button class="tri-btn fail">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            有问题
+          </button>
+          <button class="tri-btn unsure">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            不确定
+          </button>
+        </div>
+      </div>
+
+      <!-- 底部操作栏 -->
+      <div class="action-bar">
+        <div class="btn btn-primary">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          全部通过
+        </div>
+        <div class="btn btn-ghost">保存结果</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="phone-label">状态二 · 详细验收模式 + 自定义弹窗<small>整行三态按钮 + 底部半屏自定义添加弹窗</small></div>
+  <div class="phone-frame">
+    <div class="screen">
+
+      <!-- 顶部导航 -->
+      <div class="topbar">
+        <div class="topbar-left">
+          <div class="topbar-back">
+            <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </div>
+          <div class="topbar-title">验收清单</div>
+        </div>
+        <div class="topbar-pill">已完成 12/18</div>
+      </div>
+
+      <!-- 模式切换 -->
+      <div class="mode-switch">
+        <div class="segmented-control">
+          <div class="option">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            快速验收
+          </div>
+          <div class="option active">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+            详细验收
+          </div>
+        </div>
+      </div>
+
+      <!-- 筛选 chips -->
+      <div class="filter-chips">
+        <div class="chip active">全部</div>
+        <div class="chip">核心</div>
+        <div class="chip">重要</div>
+        <div class="chip">可选</div>
+      </div>
+
+      <!-- 详细列表项（整卡式） -->
+      <div class="card pass">
+        <div class="check-main">
+          <div class="check-head">
+            <div class="check-texts">
+              <div class="check-tags">
+                <span class="priority-tag core">核心</span>
+              </div>
+              <div class="check-name">配电箱回路标识清晰</div>
+              <div class="check-desc">各开关对应回路标签完整，无错标漏标</div>
+            </div>
+            <button class="explain-btn" aria-label="查看验收说明">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="tri-group">
+          <button class="tri-btn pass active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            通过
+          </button>
+          <button class="tri-btn fail">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            有问题
+          </button>
+          <button class="tri-btn unsure">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            不确定
+          </button>
+        </div>
+      </div>
+
+      <div class="card fail">
+        <div class="check-main">
+          <div class="check-head">
+            <div class="check-texts">
+              <div class="check-tags">
+                <span class="priority-tag core">核心</span>
+              </div>
+              <div class="check-name">插座火线/零线/地线接线正确</div>
+              <div class="check-desc">插座检测仪逐个点位测试，无错接漏接</div>
+            </div>
+            <button class="explain-btn" aria-label="查看验收说明">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="tri-group">
+          <button class="tri-btn pass">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            通过
+          </button>
+          <button class="tri-btn fail active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            有问题
+          </button>
+          <button class="tri-btn unsure">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            不确定
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="check-main">
+          <div class="check-head">
+            <div class="check-texts">
+              <div class="check-tags">
+                <span class="priority-tag important">重要</span>
+              </div>
+              <div class="check-name">冷热水管间距符合规范</div>
+              <div class="check-desc">冷热水管间距不小于 15cm，交叉处加过桥弯</div>
+            </div>
+            <button class="explain-btn" aria-label="查看验收说明">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="tri-group">
+          <button class="tri-btn pass">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            通过
+          </button>
+          <button class="tri-btn fail">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            有问题
+          </button>
+          <button class="tri-btn unsure">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            不确定
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="check-main">
+          <div class="check-head">
+            <div class="check-texts">
+              <div class="check-tags">
+                <span class="priority-tag optional">可选</span>
+                <span class="priority-tag custom">自定义</span>
+              </div>
+              <div class="check-name">定制柜门板缝隙均匀</div>
+              <div class="check-desc">柜门缝隙均匀、开合顺畅，五金件无松动</div>
+            </div>
+            <button class="explain-btn" aria-label="查看验收说明">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="tri-group">
+          <button class="tri-btn pass">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            通过
+          </button>
+          <button class="tri-btn fail">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            有问题
+          </button>
+          <button class="tri-btn unsure">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            不确定
+          </button>
+        </div>
+      </div>
+
+      <!-- 汇总面板 -->
+      <div class="summary-panel">
+        <div class="summary-grid">
+          <div class="summary-cell">
+            <div class="summary-value">18</div>
+            <div class="summary-label">总数</div>
+          </div>
+          <div class="summary-cell done">
+            <div class="summary-value">12</div>
+            <div class="summary-label">通过</div>
+          </div>
+          <div class="summary-cell problem">
+            <div class="summary-value">3</div>
+            <div class="summary-label">有问题</div>
+          </div>
+          <div class="summary-cell unsure">
+            <div class="summary-value">3</div>
+            <div class="summary-label">不确定</div>
+          </div>
+        </div>
+        <div class="btn btn-primary" style="width:100%;">保存验收结果</div>
+      </div>
+
+      <!-- 自定义弹窗（底部抽屉） -->
+      <div class="modal-overlay">
+        <div class="modal-sheet">
+          <div class="sheet-grip"></div>
+          <div class="modal-title">添加自定义验收项</div>
+          <div class="modal-sub">补充预设清单中未覆盖的检查点</div>
+          <div class="modal-label">选择优先级</div>
+          <div class="priority-options">
+            <div class="priority-card core active">
+              <div class="priority-name">核心</div>
+              <div class="priority-hint">关键质量项</div>
+            </div>
+            <div class="priority-card important">
+              <div class="priority-name">重要</div>
+              <div class="priority-hint">建议检查</div>
+            </div>
+            <div class="priority-card">
+              <div class="priority-name">可选</div>
+              <div class="priority-hint">按需添加</div>
+            </div>
+          </div>
+          <div class="modal-label">验收项名称</div>
+          <input class="custom-input" type="text" placeholder="例如：定制柜门板缝隙均匀" />
+          <div class="modal-actions">
+            <div class="btn btn-ghost" style="flex:1;">取消</div>
+            <div class="btn btn-primary" style="flex:1.5;">确认添加</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

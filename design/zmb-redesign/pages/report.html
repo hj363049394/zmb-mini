@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>验收报告页</title>
+    <style id="theme-vars">
+:root {
+  color-scheme: light;
+  /* ===== Brand primary (single hue) ===== */
+  --zmb-primary: #FF6B35;
+  --zmb-primary-50: #FFF3EE;
+  --zmb-primary-100: #FFE3D6;
+  --zmb-primary-200: #FFC6AB;
+  --zmb-primary-300: #FFA67F;
+  --zmb-primary-400: #FF8557;
+  --zmb-primary-500: #FF6B35;
+  --zmb-primary-600: #E8551F;
+  --zmb-primary-700: #C4451A;
+
+  /* ===== Semantic state colors (status only) ===== */
+  --state-success: #00B894;
+  --state-success-soft: #E3F8F2;
+  --state-warning: #F39C12;
+  --state-warning-soft: #FEF4E3;
+  --state-error: #D63031;
+  --state-error-soft: #FCE9E9;
+  --state-info: #3B82F6;
+  --state-info-soft: #EAF2FE;
+
+  /* ===== Neutral / surface ===== */
+  --zmb-background: #F9F7F4;
+  --zmb-foreground: #1A1A1A;
+  --zmb-card: #FFFFFF;
+  --zmb-card-foreground: #1A1A1A;
+  --zmb-popover: #FFFFFF;
+  --zmb-popover-foreground: #1A1A1A;
+  --zmb-primary-foreground: #FFFFFF;
+  --zmb-muted: #F1EFEC;
+  --zmb-muted-foreground: #8A8580;
+  --zmb-border: #F0E9E2;
+  --zmb-input: #F0E9E2;
+  --zmb-ring: #FF6B35;
+
+  /* text hierarchy */
+  --zmb-text-primary: #1A1A1A;
+  --zmb-text-secondary: #666666;
+  --zmb-text-tertiary: #999999;
+  --zmb-text-disabled: #C4C0BC;
+
+  /* ===== Radius (restrained) ===== */
+  --zmb-radius-sm: 4px;
+  --zmb-radius-md: 8px;
+  --zmb-radius-lg: 12px;
+  --zmb-radius-full: 9999px;
+
+  /* ===== Spacing ===== */
+  --zmb-page-margin: 16px;
+  --zmb-card-padding: 16px;
+  --zmb-card-gap: 12px;
+  --zmb-item-gap: 8px;
+
+  /* ===== Typography ===== */
+  --zmb-font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --zmb-font-size-xs: 11px;
+  --zmb-font-size-sm: 12px;
+  --zmb-font-size-base: 13px;
+  --zmb-font-size-md: 14px;
+  --zmb-font-size-lg: 15px;
+  --zmb-font-size-xl: 16px;
+  --zmb-font-size-2xl: 18px;
+  --zmb-font-size-3xl: 24px;
+  --zmb-font-size-4xl: 28px;
+
+  /* ===== Shadow (alpha <= 0.05 for static surfaces) ===== */
+  --zmb-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --zmb-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --zmb-shadow-float: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* ===== Tailwind semantic mapping ===== */
+@theme inline {
+  --color-primary: var(--zmb-primary);
+  --color-background: var(--zmb-background);
+  --color-foreground: var(--zmb-foreground);
+  --color-card: var(--zmb-card);
+  --color-card-foreground: var(--zmb-card-foreground);
+  --color-popover: var(--zmb-popover);
+  --color-popover-foreground: var(--zmb-popover-foreground);
+  --color-primary-foreground: var(--zmb-primary-foreground);
+  --color-muted: var(--zmb-muted);
+  --color-muted-foreground: var(--zmb-muted-foreground);
+  --color-border: var(--zmb-border);
+  --color-input: var(--zmb-input);
+  --color-ring: var(--zmb-ring);
+}
+
+@layer base {
+  * {
+    border-color: var(--zmb-border);
+  }
+  html {
+    background: var(--zmb-background);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--zmb-background);
+    color: var(--zmb-text-primary);
+    font-family: var(--zmb-font-family);
+    margin: 0;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* ===== Utility helpers (static, Tailwind-independent) ===== */
+.mz-card {
+  background: var(--zmb-card);
+  border-radius: var(--zmb-radius-lg);
+  border: 1px solid var(--zmb-border);
+}
+.mz-btn-primary {
+  background: var(--zmb-primary);
+  color: var(--zmb-primary-foreground);
+}
+.mz-btn-ghost {
+  background: transparent;
+  color: var(--zmb-primary);
+  border: 1px solid var(--zmb-primary);
+}
+.mz-text-secondary {
+  color: var(--zmb-text-secondary);
+}
+.mz-text-tertiary {
+  color: var(--zmb-text-tertiary);
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-primary: var(--zmb-primary);
+    --color-background: var(--zmb-background);
+    --color-foreground: var(--zmb-foreground);
+    --color-card: var(--zmb-card);
+    --color-card-foreground: var(--zmb-card-foreground);
+    --color-popover: var(--zmb-popover);
+    --color-popover-foreground: var(--zmb-popover-foreground);
+    --color-primary-foreground: var(--zmb-primary-foreground);
+    --color-muted: var(--zmb-muted);
+    --color-muted-foreground: var(--zmb-muted-foreground);
+    --color-border: var(--zmb-border);
+    --color-input: var(--zmb-input);
+    --color-ring: var(--zmb-ring);
+    --radius-sm: var(--zmb-radius-sm);
+    --radius-md: var(--zmb-radius-md);
+    --radius-lg: var(--zmb-radius-lg);
+  }
+  @layer base {
+    body { background: var(--zmb-background); color: var(--zmb-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style id="semantic-token-fallback">
+      .bg-primary { background-color: var(--zmb-primary); }
+      .text-primary { color: var(--zmb-primary); }
+      .border-primary { border-color: var(--zmb-primary); }
+      .ring-primary { --tw-ring-color: var(--zmb-primary); }
+      .bg-background { background-color: var(--zmb-background); }
+      .text-background { color: var(--zmb-background); }
+      .border-background { border-color: var(--zmb-background); }
+      .ring-background { --tw-ring-color: var(--zmb-background); }
+      .bg-foreground { background-color: var(--zmb-foreground); }
+      .text-foreground { color: var(--zmb-foreground); }
+      .border-foreground { border-color: var(--zmb-foreground); }
+      .ring-foreground { --tw-ring-color: var(--zmb-foreground); }
+      .bg-card { background-color: var(--zmb-card); }
+      .text-card { color: var(--zmb-card); }
+      .border-card { border-color: var(--zmb-card); }
+      .ring-card { --tw-ring-color: var(--zmb-card); }
+      .bg-card-foreground { background-color: var(--zmb-card-foreground); }
+      .text-card-foreground { color: var(--zmb-card-foreground); }
+      .border-card-foreground { border-color: var(--zmb-card-foreground); }
+      .ring-card-foreground { --tw-ring-color: var(--zmb-card-foreground); }
+      .bg-popover { background-color: var(--zmb-popover); }
+      .text-popover { color: var(--zmb-popover); }
+      .border-popover { border-color: var(--zmb-popover); }
+      .ring-popover { --tw-ring-color: var(--zmb-popover); }
+      .bg-popover-foreground { background-color: var(--zmb-popover-foreground); }
+      .text-popover-foreground { color: var(--zmb-popover-foreground); }
+      .border-popover-foreground { border-color: var(--zmb-popover-foreground); }
+      .ring-popover-foreground { --tw-ring-color: var(--zmb-popover-foreground); }
+      .bg-primary-foreground { background-color: var(--zmb-primary-foreground); }
+      .text-primary-foreground { color: var(--zmb-primary-foreground); }
+      .border-primary-foreground { border-color: var(--zmb-primary-foreground); }
+      .ring-primary-foreground { --tw-ring-color: var(--zmb-primary-foreground); }
+      .bg-muted { background-color: var(--zmb-muted); }
+      .text-muted { color: var(--zmb-muted); }
+      .border-muted { border-color: var(--zmb-muted); }
+      .ring-muted { --tw-ring-color: var(--zmb-muted); }
+      .bg-muted-foreground { background-color: var(--zmb-muted-foreground); }
+      .text-muted-foreground { color: var(--zmb-muted-foreground); }
+      .border-muted-foreground { border-color: var(--zmb-muted-foreground); }
+      .ring-muted-foreground { --tw-ring-color: var(--zmb-muted-foreground); }
+      .bg-border { background-color: var(--zmb-border); }
+      .text-border { color: var(--zmb-border); }
+      .border-border { border-color: var(--zmb-border); }
+      .ring-border { --tw-ring-color: var(--zmb-border); }
+      .bg-input { background-color: var(--zmb-input); }
+      .text-input { color: var(--zmb-input); }
+      .border-input { border-color: var(--zmb-input); }
+      .ring-input { --tw-ring-color: var(--zmb-input); }
+      .bg-ring { background-color: var(--zmb-ring); }
+      .text-ring { color: var(--zmb-ring); }
+      .border-ring { border-color: var(--zmb-ring); }
+      .ring-ring { --tw-ring-color: var(--zmb-ring); }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased">
+    <main>
+        <style id="critical-layout">
+            /* ===== Critical layout (static, Tailwind-independent fallback) ===== */
+            .hidden { display: none !important; }
+            button { font: inherit; color: inherit; }
+
+            .app-col { margin-left: auto; margin-right: auto; width: 100%; max-width: 28rem; }
+            .content-pad { padding-left: 16px; padding-right: 16px; }
+            .content-stack > * + * { margin-top: 12px; }
+
+            .top-nav { position: sticky; top: 0; z-index: 30; background: var(--zmb-background); border-bottom: 1px solid var(--zmb-border); }
+
+            /* 报告头 */
+            .report-title { font-size: 22px; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; color: var(--zmb-text-primary); text-wrap: balance; word-break: keep-all; overflow-wrap: break-word; }
+            .report-meta { margin-top: 6px; font-size: 13px; color: var(--zmb-text-secondary); }
+            .report-tag { flex: 0 0 auto; display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--state-error-soft); color: var(--state-error); }
+            .state-toggle { display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; font-size: 13px; color: var(--zmb-primary); background: transparent; border: none; padding: 0; }
+
+            /* 结果仪表盘 */
+            .dashboard-stats { display: flex; justify-content: space-around; text-align: center; margin-bottom: 16px; }
+            .stat { flex: 1; min-width: 0; }
+            .stat-num { font-size: 32px; font-weight: 700; line-height: 1.1; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+            .stat-label { margin-top: 6px; font-size: 12px; color: var(--zmb-text-secondary); }
+            .stat-pass { color: var(--state-success); }
+            .stat-fail { color: var(--state-error); }
+            .stat-uncertain { color: var(--state-warning); }
+            .stat-zero { color: var(--zmb-text-tertiary); }
+            .pass-rate { display: flex; align-items: center; gap: 12px; }
+            .pass-rate-track { flex: 1; height: 8px; border-radius: 9999px; background: var(--zmb-muted); overflow: hidden; }
+            .pass-rate-fill { height: 100%; border-radius: 9999px; background: linear-gradient(90deg, var(--state-success) 0%, color-mix(in srgb, var(--state-success) 78%, var(--zmb-card)) 100%); }
+            .pass-rate-label { flex: 0 0 auto; font-size: 13px; color: var(--zmb-text-secondary); white-space: nowrap; }
+            .pass-rate-label strong { font-weight: 600; color: var(--zmb-text-primary); }
+
+            /* 全部通过提示卡 */
+            .hint-card { display: flex; align-items: center; gap: 12px; border-radius: 12px; background: var(--state-success-soft); padding: 16px; }
+            .hint-icon { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--zmb-card); color: var(--state-success); }
+            .hint-text { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--state-success); }
+
+            /* 小节标题 */
+            .section-header { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 10px; }
+            .section-title { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: var(--zmb-text-primary); }
+            .count-badge { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+            .badge-red { background: var(--state-error-soft); color: var(--state-error); }
+            .badge-orange { background: var(--state-warning-soft); color: var(--state-warning); }
+
+            /* 问题 / 不确定项 */
+            .item-card { background: var(--zmb-card); border-radius: 12px; border: 1px solid var(--zmb-border); overflow: hidden; }
+            .item-card + .item-card { margin-top: 10px; }
+            .item-header { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; text-align: left; background: transparent; border: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+            .item-index { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; font-size: 12px; font-weight: 700; color: var(--zmb-primary-foreground); }
+            .index-red { background: var(--state-error); }
+            .index-orange { background: var(--state-warning); }
+            .item-name { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; line-height: 1.4; color: var(--zmb-text-primary); }
+            .item-arrow { flex: 0 0 auto; color: var(--zmb-text-tertiary); transition: transform 240ms cubic-bezier(0.3, 0, 0, 1); }
+            .item-card.expanded .item-arrow { transform: rotate(180deg); }
+            .item-body { max-height: 0; overflow: hidden; transition: max-height 240ms cubic-bezier(0.3, 0, 0, 1); }
+            .item-card.expanded .item-body { max-height: 320px; }
+            .item-body-inner { padding: 0 16px 16px; }
+            .item-note { font-size: 13px; line-height: 1.6; color: var(--zmb-text-secondary); }
+            .photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; max-width: 256px; }
+            .photo { display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; border-radius: 8px; background: var(--zmb-muted); color: var(--zmb-text-tertiary); }
+
+            /* 下一步提示卡 */
+            .tip-card { position: relative; overflow: hidden; border-radius: 12px; background: var(--zmb-card); border: 1px solid var(--zmb-border); padding: 16px 16px 16px 20px; }
+            .tip-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+            .tip-card.warn::before { background: var(--state-warning); }
+            .tip-card.pass::before { background: var(--state-success); }
+            .tip-inner { display: flex; align-items: flex-start; gap: 12px; }
+            .tip-icon { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; }
+            .tip-icon.warn { background: var(--state-warning-soft); color: var(--state-warning); }
+            .tip-icon.pass { background: var(--state-success-soft); color: var(--state-success); }
+            .tip-content { flex: 1; min-width: 0; }
+            .tip-title { font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--zmb-text-primary); }
+            .tip-desc { margin-top: 4px; font-size: 12px; line-height: 1.5; color: var(--zmb-text-secondary); }
+            .tip-action { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 40px; margin-top: 10px; padding: 0 16px; border-radius: 12px; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+            .tip-action.warn { background: var(--zmb-primary); color: var(--zmb-primary-foreground); }
+            .tip-action.pass { background: var(--state-success); color: var(--zmb-primary-foreground); }
+
+            /* 底部固定操作区（nav 上方） */
+            .bottom-actions { position: sticky; bottom: 56px; z-index: 30; background: var(--zmb-background); border-top: 1px solid var(--zmb-border); }
+            .act-row { display: flex; gap: 12px; }
+            .act-btn { flex: 1 1 0%; display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 12px; font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+            .btn-neutral { background: var(--zmb-card); border: 1px solid var(--zmb-border); color: var(--zmb-text-primary); }
+
+            /* 默认态 / 全部通过态显示切换 */
+            .show-default, .show-allpass { display: none !important; }
+            .state-default .show-default { display: block !important; }
+            .state-allpass .show-allpass { display: block !important; }
+            .state-default .show-default.flex { display: flex !important; }
+            .state-allpass .show-allpass.flex { display: flex !important; }
+
+            /* 分享成绩单海报弹层 */
+            .poster-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0, 0, 0, 0.5); opacity: 0; pointer-events: none; transition: opacity 240ms cubic-bezier(0.3, 0, 0, 1); }
+            .poster-overlay.open { opacity: 1; pointer-events: auto; }
+            .poster { position: relative; width: 300px; max-width: 100%; border-radius: 16px; background: var(--zmb-card); overflow: hidden; box-shadow: var(--zmb-shadow-float); transform: translateY(12px); transition: transform 240ms cubic-bezier(0.3, 0, 0, 1); }
+            .poster-overlay.open .poster { transform: translateY(0); }
+            .modal-close { position: absolute; top: 12px; right: 12px; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(0, 0, 0, 0.3); color: var(--zmb-primary-foreground); border: none; cursor: pointer; }
+            .poster-header { padding: 28px 24px 24px; text-align: center; color: var(--zmb-primary-foreground); background: linear-gradient(135deg, var(--zmb-primary) 0%, var(--zmb-primary-400) 100%); }
+            .poster-label { font-size: 12px; letter-spacing: 1px; opacity: 0.9; }
+            .poster-title { margin-top: 6px; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; word-break: keep-all; }
+            .poster-date { margin-top: 8px; font-size: 13px; opacity: 0.9; }
+            .poster-body { padding: 24px; text-align: center; }
+            .poster-stats { display: flex; justify-content: center; gap: 28px; margin-bottom: 24px; }
+            .poster-stat { text-align: center; }
+            .poster-stat-num { font-size: 28px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+            .poster-stat-label { margin-top: 4px; font-size: 12px; color: var(--zmb-text-secondary); }
+            .qr-wrap { width: 132px; height: 132px; margin: 0 auto 12px; padding: 8px; border: 1px solid var(--zmb-border); border-radius: 12px; background: var(--zmb-card); }
+            .qr { width: 100%; height: 100%; color: var(--zmb-text-primary); }
+            .qr-tip { font-size: 12px; color: var(--zmb-text-secondary); margin-bottom: 20px; }
+            .poster-brand { font-size: 13px; font-weight: 600; color: var(--zmb-primary); }
+
+            /* ===== Interaction states (hover / active / focus-visible) ===== */
+            .item-header, .state-toggle, .act-btn, .tip-action, .modal-close, .report-tag { -webkit-tap-highlight-color: transparent; }
+            .item-header, .state-toggle, .act-btn, .tip-action, .modal-close { transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 120ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+            .item-header:active, .state-toggle:active, .act-btn:active, .tip-action:active, .modal-close:active { transform: scale(0.98); }
+            :is(.item-header, .state-toggle, .act-btn, .tip-action, .modal-close):focus-visible { outline: 2px solid var(--zmb-ring); outline-offset: 2px; }
+            @media (prefers-reduced-motion: reduce) { .item-header, .state-toggle, .act-btn, .tip-action, .modal-close, .item-arrow, .item-body, .poster-overlay, .poster { transition-duration: 0.01ms; } }
+        </style>
+
+        <div class="app-col state-default" id="reportRoot">
+            <!-- 顶部导航条（小程序三兄弟结构） -->
+            <header class="top-nav">
+                <div class="flex h-11 items-center px-4">
+                    <div class="flex w-[88px] items-center justify-start">
+                        <button data-dom-id="back-checklist" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--zmb-border)] bg-[var(--zmb-background)]" aria-label="返回">
+                            <i data-lucide="chevron-left" class="h-4 w-4"></i>
+                        </button>
+                    </div>
+                    <div class="min-w-0 flex-1 text-center text-[16px] font-semibold tracking-[-0.02em] text-[var(--zmb-text-primary)]">验收报告</div>
+                    <div class="flex h-8 w-[88px] items-center justify-center rounded-full border border-[var(--zmb-border)] bg-[var(--zmb-background)] text-[var(--zmb-text-primary)]" aria-label="小程序菜单">
+                        <button type="button" class="flex h-full flex-1 items-center justify-center" aria-label="更多"><i data-lucide="more-horizontal" class="h-4 w-4"></i></button>
+                        <span class="h-4 w-px bg-[var(--zmb-border)]" aria-hidden="true"></span>
+                        <button type="button" class="flex h-full flex-1 items-center justify-center" aria-label="关闭"><i data-lucide="x" class="h-4 w-4"></i></button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-pad pt-3 pb-20">
+                <div class="content-stack">
+                    <!-- 1. 报告头 -->
+                    <section class="report-header">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <h1 class="report-title">水电验收报告</h1>
+                                <p class="report-meta">验收日期：2026-08-23</p>
+                            </div>
+                            <span class="report-tag">详细验收</span>
+                        </div>
+                        <button data-state-toggle type="button" class="state-toggle" aria-pressed="false">
+                            <i data-lucide="check-circle" class="h-3.5 w-3.5"></i>
+                            <span data-toggle-text>切换全部通过状态</span>
+                        </button>
+                    </section>
+
+                    <!-- 2. 结果仪表盘卡 -->
+                    <section class="mz-card dashboard-card">
+                        <div class="dashboard-stats show-default flex">
+                            <div class="stat"><p class="stat-num stat-pass">12</p><p class="stat-label">通过</p></div>
+                            <div class="stat"><p class="stat-num stat-fail">2</p><p class="stat-label">有问题</p></div>
+                            <div class="stat"><p class="stat-num stat-uncertain">1</p><p class="stat-label">不确定</p></div>
+                        </div>
+                        <div class="dashboard-stats show-allpass flex">
+                            <div class="stat"><p class="stat-num stat-pass">15</p><p class="stat-label">通过</p></div>
+                            <div class="stat"><p class="stat-num stat-fail stat-zero">0</p><p class="stat-label">有问题</p></div>
+                            <div class="stat"><p class="stat-num stat-uncertain stat-zero">0</p><p class="stat-label">不确定</p></div>
+                        </div>
+                        <div class="pass-rate">
+                            <div class="pass-rate-track">
+                                <div class="pass-rate-fill show-default" style="width:80%"></div>
+                                <div class="pass-rate-fill show-allpass" style="width:100%"></div>
+                            </div>
+                            <p class="pass-rate-label">通过率 <strong class="show-default">80%</strong><strong class="show-allpass">100%</strong></p>
+                        </div>
+                    </section>
+
+                    <!-- 3. 全部通过提示卡（全部通过态） -->
+                    <div class="hint-card show-allpass flex">
+                        <span class="hint-icon"><i data-lucide="shield-check" class="h-5 w-5"></i></span>
+                        <p class="hint-text">本次验收全部通过，可以放心进入下一阶段</p>
+                    </div>
+
+                    <!-- 4. 问题项详情（默认态） -->
+                    <div class="show-default">
+                        <div class="section-header">
+                            <h2 class="section-title">
+                                问题项详情
+                                <span class="count-badge badge-red">2项</span>
+                            </h2>
+                        </div>
+
+                        <div class="item-card expanded">
+                            <button type="button" class="item-header" data-accordion aria-expanded="true">
+                                <span class="item-index index-red">01</span>
+                                <span class="item-name">插座未接地线</span>
+                                <i data-lucide="chevron-down" class="item-arrow h-4 w-4"></i>
+                            </button>
+                            <div class="item-body">
+                                <div class="item-body-inner">
+                                    <p class="item-note">客厅南侧两个五孔插座未连接地线，存在漏电隐患，需重新布线并复测。</p>
+                                    <div class="photo-grid">
+                                        <div class="photo"><i data-lucide="camera" class="h-6 w-6"></i></div>
+                                        <div class="photo"><i data-lucide="camera" class="h-6 w-6"></i></div>
+                                        <div class="photo"><i data-lucide="camera" class="h-6 w-6"></i></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="item-card">
+                            <button type="button" class="item-header" data-accordion aria-expanded="false">
+                                <span class="item-index index-red">02</span>
+                                <span class="item-name">水管打压值不足</span>
+                                <i data-lucide="chevron-down" class="item-arrow h-4 w-4"></i>
+                            </button>
+                            <div class="item-body">
+                                <div class="item-body-inner">
+                                    <p class="item-note">卫生间冷热水管打压测试 0.6MPa，30 分钟压降 0.08MPa，超出允许范围，建议排查接头。</p>
+                                    <div class="photo-grid">
+                                        <div class="photo"><i data-lucide="camera" class="h-6 w-6"></i></div>
+                                        <div class="photo"><i data-lucide="camera" class="h-6 w-6"></i></div>
+                                        <div class="photo"><i data-lucide="camera" class="h-6 w-6"></i></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. 不确定项详情（默认态） -->
+                    <div class="show-default">
+                        <div class="section-header">
+                            <h2 class="section-title">
+                                不确定项详情
+                                <span class="count-badge badge-orange">1项</span>
+                            </h2>
+                        </div>
+
+                        <div class="item-card">
+                            <button type="button" class="item-header" data-accordion aria-expanded="false">
+                                <span class="item-index index-orange">01</span>
+                                <span class="item-name">弱电箱预留空间</span>
+                                <i data-lucide="chevron-down" class="item-arrow h-4 w-4"></i>
+                            </button>
+                            <div class="item-body">
+                                <div class="item-body-inner">
+                                    <p class="item-note">弱电箱尺寸偏小，后续光猫和路由器可能无法同时放入，建议与电工确认是否更换箱体。</p>
+                                    <div class="photo-grid">
+                                        <div class="photo"><i data-lucide="camera" class="h-6 w-6"></i></div>
+                                        <div class="photo"><i data-lucide="camera" class="h-6 w-6"></i></div>
+                                        <div class="photo"><i data-lucide="camera" class="h-6 w-6"></i></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6. 下一步提示卡 -->
+                    <div class="tip-card warn show-default">
+                        <div class="tip-inner">
+                            <span class="tip-icon warn"><i data-lucide="alert-triangle" class="h-5 w-5"></i></span>
+                            <div class="tip-content">
+                                <p class="tip-title">整改完成后可进入瓦工阶段</p>
+                                <p class="tip-desc">请装修公司于 3 个工作日内完成整改并上传复验照片，确认无误后即可推进下一工种。</p>
+                                <button data-dom-id="view-progress" type="button" class="tip-action warn">查看进度 <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tip-card pass show-allpass">
+                        <div class="tip-inner">
+                            <span class="tip-icon pass"><i data-lucide="check-circle" class="h-5 w-5"></i></span>
+                            <div class="tip-content">
+                                <p class="tip-title">本次验收全部通过，可进入瓦工阶段</p>
+                                <p class="tip-desc">水电验收无遗留问题，建议及时在进度页确认下一阶段开工时间。</p>
+                                <button data-dom-id="view-progress" type="button" class="tip-action pass">查看进度 <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. 底部固定操作区（nav 上方） -->
+            <div class="bottom-actions">
+                <div class="act-row px-4 py-3">
+                    <button data-dom-id="back-home" type="button" class="act-btn btn-neutral">返回进度</button>
+                    <button data-open-poster type="button" class="act-btn mz-btn-primary">
+                        <i data-lucide="share-2" class="h-4 w-4"></i>
+                        分享验收报告
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. 分享成绩单海报弹层 -->
+        <div class="poster-overlay" data-poster-overlay aria-hidden="true">
+            <div class="poster">
+                <button data-close-poster type="button" class="modal-close" aria-label="关闭海报">
+                    <i data-lucide="x" class="h-4 w-4"></i>
+                </button>
+                <div class="poster-header">
+                    <p class="poster-label">装明白 · 水电验收</p>
+                    <p class="poster-title">水电验收报告</p>
+                    <p class="poster-date">2026-08-23</p>
+                </div>
+                <div class="poster-body">
+                    <div class="poster-stats">
+                        <div class="poster-stat"><p class="poster-stat-num" style="color: var(--state-success)">12</p><p class="poster-stat-label">通过</p></div>
+                        <div class="poster-stat"><p class="poster-stat-num" style="color: var(--state-error)">2</p><p class="poster-stat-label">有问题</p></div>
+                        <div class="poster-stat"><p class="poster-stat-num" style="color: var(--state-warning)">1</p><p class="poster-stat-label">不确定</p></div>
+                    </div>
+                    <div class="qr-wrap">
+                        <svg class="qr" viewBox="0 0 120 120" fill="currentColor" aria-hidden="true">
+                            <rect x="8" y="8" width="34" height="34" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+                            <rect x="78" y="8" width="34" height="34" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+                            <rect x="8" y="78" width="34" height="34" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+                            <rect x="78" y="78" width="34" height="34" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+                            <rect x="16" y="16" width="18" height="18" rx="2"/>
+                            <rect x="86" y="16" width="18" height="18" rx="2"/>
+                            <rect x="16" y="86" width="18" height="18" rx="2"/>
+                            <rect x="86" y="86" width="18" height="18" rx="2"/>
+                            <rect x="56" y="12" width="10" height="10"/>
+                            <rect x="56" y="56" width="10" height="10"/>
+                            <rect x="56" y="98" width="10" height="10"/>
+                            <rect x="12" y="56" width="10" height="10"/>
+                            <rect x="98" y="56" width="10" height="10"/>
+                            <rect x="36" y="36" width="8" height="8"/>
+                            <rect x="76" y="36" width="8" height="8"/>
+                        </svg>
+                    </div>
+                    <p class="qr-tip">微信扫码查看完整报告及整改要求</p>
+                    <p class="poster-brand">装明白 · 让装修更透明</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 9. 底部五 Tab 导航（验收 tab 高亮） -->
+        <nav data-mobile-nav="global" class="sticky bottom-0 z-40 border-t border-border bg-card"><div class="mx-auto grid h-14 w-full max-w-md grid-cols-5"><a href="#" data-dom-id="tab-home" data-nav-key="home" class="flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground"><i data-lucide="home" class="h-5 w-5 shrink-0"></i><span class="max-w-full truncate text-[11px] leading-none">进度</span></a><a href="#" data-nav-key="bookkeeping" class="flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground"><i data-lucide="book-open" class="h-5 w-5 shrink-0"></i><span class="max-w-full truncate text-[11px] leading-none">记账</span></a><a href="#" data-nav-key="inspiration" class="flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground"><i data-lucide="lightbulb" class="h-5 w-5 shrink-0"></i><span class="max-w-full truncate text-[11px] leading-none">灵感</span></a><a href="#" data-nav-key="checklist" data-active="true" class="flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-primary"><i data-lucide="clipboard-check" class="h-5 w-5 shrink-0"></i><span class="max-w-full truncate text-[11px] leading-none">验收</span></a><a href="#" data-nav-key="mine" class="flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground"><i data-lucide="user" class="h-5 w-5 shrink-0"></i><span class="max-w-full truncate text-[11px] leading-none">我的</span></a></div></nav>
+
+        <script>
+            (function () {
+                var root = document.getElementById('reportRoot');
+                var toggleText = document.querySelector('[data-toggle-text]');
+                var stateToggle = document.querySelector('[data-state-toggle]');
+
+                // 默认态 / 全部通过态切换
+                stateToggle.addEventListener('click', function () {
+                    var isAllPass = root.classList.contains('state-allpass');
+                    root.classList.toggle('state-allpass', !isAllPass);
+                    root.classList.toggle('state-default', isAllPass);
+                    toggleText.textContent = isAllPass ? '切换全部通过状态' : '返回有问题状态';
+                    stateToggle.setAttribute('aria-pressed', String(!isAllPass));
+                });
+
+                // 手风琴展开 / 收起
+                document.querySelectorAll('[data-accordion]').forEach(function (header) {
+                    header.addEventListener('click', function () {
+                        var card = header.closest('.item-card');
+                        var willExpand = !card.classList.contains('expanded');
+                        card.classList.toggle('expanded', willExpand);
+                        header.setAttribute('aria-expanded', String(willExpand));
+                    });
+                });
+
+                // 海报弹层开关
+                var overlay = document.querySelector('[data-poster-overlay]');
+                document.querySelector('[data-open-poster]').addEventListener('click', function () {
+                    overlay.classList.add('open');
+                    overlay.setAttribute('aria-hidden', 'false');
+                });
+                document.querySelector('[data-close-poster]').addEventListener('click', closePoster);
+                overlay.addEventListener('click', function (e) {
+                    if (e.target === overlay) closePoster();
+                });
+                function closePoster() {
+                    overlay.classList.remove('open');
+                    overlay.setAttribute('aria-hidden', 'true');
+                }
+            })();
+        </script>
+    </main>
+    <script>lucide.createIcons();</script>
+</body>
+</html>
