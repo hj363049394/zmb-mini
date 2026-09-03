@@ -79,28 +79,31 @@ exports.main = async (event, context) => {
     console.warn('[checkPurchase] 查询付费记录异常:', e)
   }
 
-  // 2. 检查广告解锁记录（历史兼容，仅按单篇商品查询）
-  try {
-    var adRes = await db.collection('ad_unlock_records').where({
-      _openid: openid,
-      product_id: productId,
-      status: 'completed'
-    }).limit(1).get()
+  // 2. 检查广告解锁记录（历史兼容，仅单篇商品，合集不支持广告解锁）
+  //    合集（knowledge_all）从一开始就是付费下载，跳过广告检查避免历史脏数据误判
+  if (productId !== 'knowledge_all') {
+    try {
+      var adRes = await db.collection('ad_unlock_records').where({
+        _openid: openid,
+        product_id: productId,
+        status: 'completed'
+      }).limit(1).get()
 
-    if (adRes.data && adRes.data.length > 0) {
-      return {
-        success: true,
-        purchased: true,
-        unlockType: 'ad',
-        coveredBy: null,
-        record: {
-          adToken: adRes.data[0].ad_token,
-          unlockedAt: adRes.data[0].created_at
+      if (adRes.data && adRes.data.length > 0) {
+        return {
+          success: true,
+          purchased: true,
+          unlockType: 'ad',
+          coveredBy: null,
+          record: {
+            adToken: adRes.data[0].ad_token,
+            unlockedAt: adRes.data[0].created_at
+          }
         }
       }
+    } catch (e) {
+      console.warn('[checkPurchase] 查询广告解锁记录异常:', e)
     }
-  } catch (e) {
-    console.warn('[checkPurchase] 查询广告解锁记录异常:', e)
   }
 
   return {
