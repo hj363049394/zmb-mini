@@ -7,7 +7,8 @@
 .page {
   min-height: 100vh;
   background: #F9F7F4;
-  padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  /* 底部预留 tabbar(56px) + 安全区 + 16px 留白，避免 footer-links 被自定义 tabbar 遮挡 */
+  padding-bottom: calc(56px + env(safe-area-inset-bottom) + 16px);
 }
 
 /* === 导航栏 === */
