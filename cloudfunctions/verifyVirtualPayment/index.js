@@ -4,8 +4,9 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 
 var db = cloud.database()
 
-// ===== 虚拟支付配置（与 createVirtualPaymentOrder 保持一致）=====
-var APP_KEY = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+// ===== 虚拟支付配置（从云开发环境变量读取，与 createVirtualPaymentOrder 保持一致）=====
+// 在云开发控制台 → 云函数 → 环境变量 中设置 VIRTUAL_PAYMENT_APP_KEY
+var APP_KEY = process.env.VIRTUAL_PAYMENT_APP_KEY || 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
 
 /**
  * 虚拟支付回调验签

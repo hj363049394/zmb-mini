@@ -11,11 +11,13 @@
  *       商户号申请完成后：改 DOWNLOAD_COMING_SOON=false 并按下方步骤开通
  *
  * 待虚拟支付开通后，需完成：
- *   1. 替换下方 VIRTUAL_PAYMENT.OFFER_ID 为真实 OfferId
- *   2. 替换 cloudfunctions/createVirtualPaymentOrder/index.js 中 OFFER_ID 和 APP_KEY
- *   3. 替换 cloudfunctions/verifyVirtualPayment/index.js 中 APP_KEY
- *   4. 将 FEATURE_SWITCH.PAID_DOWNLOAD_ENABLED 改为 true
- *   5. 将 DOWNLOAD_COMING_SOON 改为 false（恢复价格显示和下载按钮）
+ *   1. 替换下方 VIRTUAL_PAYMENT.OFFER_ID 为真实 OfferId（前端必须硬编码，无法读环境变量）
+ *   2. 在云开发控制台 → 云函数 → 环境变量 中设置：
+ *      VIRTUAL_PAYMENT_OFFER_ID = 你的 OfferId
+ *      VIRTUAL_PAYMENT_APP_KEY  = 你的 AppKey（32位签名密钥）
+ *      （云函数 createVirtualPaymentOrder / verifyVirtualPayment 自动读取，无需改代码）
+ *   3. 将 FEATURE_SWITCH.PAID_DOWNLOAD_ENABLED 改为 true
+ *   4. 将 DOWNLOAD_COMING_SOON 改为 false（恢复价格显示和下载按钮）
  */
 
 module.exports = {

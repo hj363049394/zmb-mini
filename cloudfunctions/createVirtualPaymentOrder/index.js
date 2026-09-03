@@ -4,11 +4,14 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 
 var db = cloud.database()
 
-// ===== 虚拟支付配置（上线前替换为正式值）=====
+// ===== 虚拟支付配置（从云开发环境变量读取，避免密钥泄露到代码仓库）=====
+// 在云开发控制台 → 云函数 → 环境变量 中设置：
+//   VIRTUAL_PAYMENT_OFFER_ID = 你的 OfferId
+//   VIRTUAL_PAYMENT_APP_KEY  = 你的 AppKey（32位签名密钥）
 // OfferId：小程序后台「支付与交易 → 虚拟支付 → 开发配置」获取
-var OFFER_ID = '0000000000'
+var OFFER_ID = process.env.VIRTUAL_PAYMENT_OFFER_ID || '0000000000'
 // AppKey：虚拟支付签名密钥，小程序后台「支付与交易 → 虚拟支付 → 开发配置」获取
-var APP_KEY = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+var APP_KEY = process.env.VIRTUAL_PAYMENT_APP_KEY || 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
 // 支付环境：0=正式，1=沙箱
 var PAY_ENV = 0
 
