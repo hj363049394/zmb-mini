@@ -25,13 +25,14 @@
             <view class="po-stat-edit-wrap">
               <text class="po-stat-val">{{currentDay}}</text>
               <text class="po-stat-lbl">天</text>
-              <text class="po-stat-edit-icon">✎</text>
+              <text class="po-stat-edit-hint">改</text>
             </view>
           </picker>
-          <view wx:else class="po-stat-edit-wrap">
-            <text class="po-stat-val">—</text>
-            <text class="po-stat-lbl">{{hasStarted ? '天' : '未开工'}}</text>
-          </view>
+          <picker wx:else mode="date" value="{{todayStr}}" end="{{todayStr}}" bindchange="onEditStartDate">
+            <view class="po-stat-edit-wrap po-stat-not-started">
+              <text class="po-stat-start-btn">设开工日</text>
+            </view>
+          </picker>
         </view>
         <view class="po-stat-divider"></view>
         <view class="po-stat">
@@ -50,184 +51,102 @@
       <view class="po-bar-fill" style="width:{{progressPercent + '%'}};"></view>
       <view class="po-bar-node {{node.status}}" wx:for="{{progressNodes}}" wx:key="id"
             style="left:{{node.position + '%'}};">
-        <view class="po-bar-node-dot"></view>
+        <text class="po-bar-node-label">{{node.label}}</text>
       </view>
-    </view>
-    <view class="po-bar-labels">
-      <text class="po-bar-label {{node.status}}" wx:for="{{progressNodes}}" wx:key="id"
-            style="left:{{node.position + '%'}};">{{node.name}}</text>
     </view>
   </view>
 
-  <!-- ========== V1.10 计划中：进行中子阶段卡片（最多2个） ========== -->
-  <view class="mini-section plan-section" wx:if="{{inProgressSubStages.length > 0}}">
-    <view class="mini-section-header" catchtap="togglePlanCollapsed">
-      <text class="mini-section-title">📋 计划中</text>
-      <view class="mini-section-badge plan">{{inProgressTotal}}个进行中</view>
-      <text class="mini-section-toggle {{!planCollapsed ? 'expanded' : ''}}">›</text>
-    </view>
-    <block wx:if="{{!planCollapsed}}">
-      <view class="plan-mini-card" wx:for="{{inProgressSubStages}}" wx:key="key"
-            wx:if="{{planExpanded || index < 2}}"
-            data-stage-id="{{item.stageId}}" data-sub-id="{{item.subId}}"
-            bindtap="goToDetail">
-        <view class="plan-icon-box">
-          <text class="plan-icon-emoji">{{item.icon}}</text>
-        </view>
-        <view class="plan-card-body">
-          <text class="plan-card-stage">{{item.stageName}} · 第{{item.index}}/{{item.total}}</text>
-          <text class="plan-card-name">{{item.subName}}</text>
-          <view class="plan-card-status">
-            <view class="plan-pulse-dot"></view>
-            <text class="plan-card-status-text">施工中</text>
+  <!-- ========== 计划中 + 待办清单 mini ========== -->
+  <view class="po-mini-section" wx:if="{{inProgressSubs.length > 0 || todoItems.length > 0}}">
+    <!-- 计划中子阶段 -->
+    <view class="po-mini-block" wx:if="{{inProgressSubs.length > 0}}">
+      <view class="po-mini-header">
+        <text class="po-mini-title">进行中</text>
+        <text class="po-mini-count">{{inProgressSubs.length}}</text>
+      </view>
+      <view class="po-mini-list">
+        <view class="po-mini-item" wx:for="{{inProgressSubs}}" wx:key="id"
+              data-stage-id="{{item.stageId}}" data-sub-id="{{item.id}}"
+              bindtap="goToStageDetail">
+          <view class="po-mini-item-top">
+            <text class="po-mini-item-name">{{item.stageName}} · {{item.name}}</text>
+            <text class="po-mini-item-day">第{{item.dayCount}}天</text>
+          </view>
+          <view class="po-mini-item-bar">
+            <view class="po-mini-item-fill" style="width:{{item.percent + '%'}};"></view>
           </view>
         </view>
-        <text class="plan-card-arrow">›</text>
       </view>
-      <view class="plan-view-all" wx:if="{{inProgressTotal > 2}}" catchtap="togglePlanExpand">
-        <text>{{planExpanded ? '收起' : '查看全部 ' + inProgressTotal + ' 个进行中'}}</text>
-        <text class="plan-view-all-arrow {{planExpanded ? 'expanded' : ''}}">›</text>
-      </view>
-    </block>
-  </view>
+    </view>
 
-  <!-- ========== V1.10 待办清单：轻量入口 ========== -->
-  <view class="mini-section todo-section">
-    <view class="mini-section-header" catchtap="toggleTodoCollapsed">
-      <text class="mini-section-title">✅ 待办清单</text>
-      <view class="mini-section-badge todo" wx:if="{{todoTotalCount > 0}}">{{todoDoneCount}}/{{todoTotalCount}}</view>
-      <view class="mini-section-today {{todayDoneCount > 0 ? 'active' : ''}}" wx:if="{{todayDoneCount > 0}}" catchtap="onShowTodayDone">
-        <text class="today-icon">🎉</text>
-        <text class="today-text">今日+{{todayDoneCount}}</text>
+    <!-- 待办清单 -->
+    <view class="po-mini-block" wx:if="{{todoItems.length > 0}}">
+      <view class="po-mini-header">
+        <text class="po-mini-title">待办清单</text>
+        <text class="po-mini-count">{{todoItems.length}}</text>
       </view>
-      <text class="mini-section-more" catchtap="goToTodoList">查看全部 ›</text>
-      <text class="mini-section-toggle {{!todoCollapsed ? 'expanded' : ''}}">›</text>
-    </view>
-    <block wx:if="{{!todoCollapsed}}">
-      <block wx:if="{{todoMiniList.length > 0}}">
-        <view class="todo-mini-item" wx:for="{{todoMiniList}}" wx:key="index"
-              data-index="{{index}}"
-              data-id="{{item.id}}"
-              data-status="{{item.status}}"
-              data-title="{{item.title}}"
-              data-sub-stage-id="{{item.subStageId}}"
-              data-stage-id="{{item.stageId}}"
-              data-sub-stage-name="{{item.subStageName}}"
-              data-stage-name="{{item.stageName}}"
-              data-prepare-type="{{item.prepare_type}}"
-              catchtap="toggleTodoDone">
-          <view class="todo-mini-check {{item.status}}">
-            <text wx:if="{{item.status === 'done'}}">✓</text>
+      <view class="po-mini-list">
+        <view class="po-todo-item" wx:for="{{todoItems}}" wx:key="id"
+              data-id="{{item.id}}" bindtap="toggleTodo">
+          <view class="po-todo-check {{item.done ? 'done' : ''}}">
+            <text wx:if="{{item.done}}" class="po-todo-check-icon">✓</text>
           </view>
-          <view class="todo-mini-body">
-            <view class="todo-mini-title-row">
-              <text class="todo-mini-prep-icon" wx:if="{{item.prepTypeIcon}}">{{item.prepTypeIcon}}</text>
-              <text class="todo-mini-title {{item.status === 'done' ? 'done' : ''}}">{{item.title}}</text>
-            </view>
-            <view class="todo-mini-meta">
-              <view class="todo-mini-tag {{item.category}}">{{item.category === 'next_prepare' ? '准备' : '自定义'}}</view>
-              <view class="todo-mini-sub" wx:if="{{item.subStageName}}">{{item.subStageName}}</view>
-              <text wx:if="{{item.deadlineText}}" class="todo-mini-deadline {{item.urgent ? 'urgent' : ''}}">{{item.deadlineText}}</text>
-            </view>
-          </view>
-        </view>
-      </block>
-      <view class="todo-mini-empty" wx:elif="{{todoTotalCount === 0}}">
-        <text class="todo-mini-empty-icon">📝</text>
-        <text class="todo-mini-empty-text">暂无待办，点击"查看全部"添加</text>
-      </view>
-      <view class="todo-mini-empty" wx:else>
-        <text class="todo-mini-empty-text">当前无紧急待办，点击"查看全部"管理全部</text>
-      </view>
-    </block>
-  </view>
-
-  <!-- ========== V1.10 今日完成弹窗（底部 sheet） ========== -->
-  <view class="today-mask {{todayDoneVisible ? 'show' : ''}}" wx:if="{{todayDoneVisible}}" catchtap="onCloseTodayDone"></view>
-  <view class="today-sheet {{todayDoneVisible ? 'show' : ''}}" wx:if="{{todayDoneVisible}}">
-    <view class="today-sheet-header">
-      <text class="today-sheet-title">🎉 今日已完成 {{todayDoneCount}} 项</text>
-      <text class="today-sheet-close" catchtap="onCloseTodayDone">✕</text>
-    </view>
-    <scroll-view class="today-sheet-body" scroll-y wx:if="{{todayDoneList.length > 0}}">
-      <view class="today-done-item" wx:for="{{todayDoneList}}" wx:key="id">
-        <view class="today-done-check"><text>✓</text></view>
-        <view class="today-done-main">
-          <text class="today-done-title">{{item.title}}</text>
-          <view class="today-done-meta">
-            <view class="today-done-tag {{item.category}}">{{item.category === 'next_prepare' ? '准备' : '自定义'}}</view>
-            <view class="today-done-sub" wx:if="{{item.subStageName}}">{{item.subStageName}}</view>
-            <text class="today-done-time">{{item.completedText}}</text>
-          </view>
-        </view>
-        <view class="today-done-revert" catchtap="onRevertTodayDone" data-id="{{item.id}}">
-          <text>恢复</text>
+          <text class="po-todo-text {{item.done ? 'done' : ''}}">{{item.text}}</text>
         </view>
       </view>
-    </scroll-view>
-    <view class="today-sheet-empty" wx:else>
-      <text class="today-sheet-empty-text">今日暂无完成项</text>
-    </view>
-    <view class="today-sheet-footer" catchtap="onCloseTodayDone">
-      <text>关闭</text>
     </view>
   </view>
 
-  <!-- ========== 时间线（独立滚动区，首屏露出 1-2 个阶段） ========== -->
-  <view class="timeline-wrap">
-    <view class="section-header">
-      <text class="section-title">施工时间线</text>
-      <text class="section-subtitle">点击展开</text>
-    </view>
-
-    <view class="timeline">
-      <view class="tl-stage {{item.status}}" wx:for="{{timelineStages}}" wx:key="id">
-        <!-- 阶段节点 + 连接线 -->
-        <view class="tl-node-col">
-          <view class="tl-node {{item.status}}">
-            <text wx:if="{{item.status === 'done'}}">✓</text>
-            <text wx:elif="{{item.status === 'current'}}">●</text>
-            <text wx:else>○</text>
+  <!-- ========== 时间线主体 ========== -->
+  <view class="timeline">
+    <view class="tl-stage" wx:for="{{stages}}" wx:key="id">
+      <!-- 阶段头 -->
+      <view class="tl-stage-header" data-stage-id="{{item.id}}" bindtap="toggleStage">
+        <view class="tl-stage-left">
+          <view class="tl-stage-icon-wrap {{item.status}}">
+            <text class="tl-stage-icon">{{item.icon}}</text>
           </view>
-          <view class="tl-line {{item.status}}" wx:if="{{index < timelineStages.length - 1}}"></view>
+          <view class="tl-stage-info">
+            <text class="tl-stage-name">{{item.name}}</text>
+            <text class="tl-stage-meta">{{item.completedSubs}}/{{item.totalSubs}} · {{item.statusLabel}}</text>
+          </view>
         </view>
+        <view class="tl-stage-right">
+          <text class="tl-stage-percent">{{item.percent}}%</text>
+          <text class="tl-stage-toggle {{item.expanded ? 'expanded' : ''}}">›</text>
+        </view>
+      </view>
 
-        <!-- 阶段卡片 -->
-        <view class="tl-card {{item.status}}">
-          <view class="tl-card-header" data-stage-id="{{item.id}}" catchtap="toggleStageExpand">
-            <view class="tl-card-icon">{{item.icon}}</view>
-            <view class="tl-card-info">
-              <text class="tl-card-name">{{item.name}}</text>
-              <text class="tl-card-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
-            </view>
-            <view class="tl-card-badge {{item.status}}">{{item.status === 'done' ? '已完成' : item.status === 'current' ? '进行中' : '待开始'}}</view>
-            <text class="tl-card-toggle {{expandedStages[item.id] ? 'expanded' : ''}}">›</text>
-          </view>
-
-          <!-- 子阶段（可展开收起） -->
-          <view class="tl-card-subs" wx:if="{{item.subStages.length > 0 && expandedStages[item.id]}}">
-            <view class="tl-sub {{sub.status}}"
-                  wx:for="{{item.subStages}}" wx:for-item="sub" wx:key="id"
-                  data-stage-id="{{item.id}}"
-                  data-sub-id="{{sub.id}}"
-                  bindtap="goToDetail">
-              <view class="tl-sub-dot {{sub.status}}"></view>
+      <!-- 子阶段列表 -->
+      <view class="tl-sub-list" wx:if="{{item.expanded}}">
+        <view class="tl-sub-item {{sub.status}}" wx:for="{{item.subStages}}" wx:for-item="sub" wx:key="id"
+              data-stage-id="{{item.id}}" data-sub-id="{{sub.id}}"
+              bindtap="goToStageDetail">
+          <view class="tl-sub-node {{sub.status}}"></view>
+          <view class="tl-sub-content">
+            <view class="tl-sub-top">
               <text class="tl-sub-name">{{sub.name}}</text>
-              <text class="tl-sub-custom-tag" wx:if="{{sub.isCustom}}">自定义</text>
-              <view class="tl-sub-status {{sub.status}}">{{sub.status === 'completed' ? '完成' : sub.status === 'in_progress' ? '进行中' : '待开始'}}</view>
-              <text class="tl-sub-arrow">›</text>
+              <text class="tl-sub-status {{sub.status}}">{{sub.statusLabel}}</text>
             </view>
-            <!-- 添加自定义子阶段入口 -->
-            <view class="tl-sub-add" data-stage-id="{{item.id}}" catchtap="goToAddSub">
-              <text class="tl-sub-add-icon">+</text>
-              <text class="tl-sub-add-text">添加子阶段</text>
+            <view class="tl-sub-bar" wx:if="{{sub.status === 'in_progress'}}">
+              <view class="tl-sub-bar-fill" style="width:{{sub.percent + '%'}};"></view>
             </view>
           </view>
+        </view>
+        <!-- 添加自定义子阶段入口 -->
+        <view class="tl-sub-add" data-stage-id="{{item.id}}" catchtap="goToAddSub">
+          <text class="tl-sub-add-icon">+</text>
+          <text class="tl-sub-add-text">添加子阶段</text>
         </view>
       </view>
     </view>
 
-    <view class="footer-link" bindtap="changeType">修改装修类型</view>
+    <view class="footer-links">
+      <picker wx:if="{{hasStarted}}" mode="date" value="{{startDate}}" end="{{todayStr}}" bindchange="onEditStartDate">
+        <view class="footer-link">修改开工日期</view>
+      </picker>
+      <view class="footer-link" bindtap="changeType">修改装修类型</view>
+    </view>
   </view>
 
   <!-- 手机号授权弹窗（消费 add.js/set.js navigateBack 后的待触发队列） -->
