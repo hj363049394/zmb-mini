@@ -150,6 +150,21 @@
   opacity: 0.7;
 }
 
+/* V1.16 右上角天数入口的"修改/设定"提示文字，强化可点击语义 */
+.po-stat-edit-hint {
+  font-size: 9px;
+  color: #C2410C;
+  font-weight: 600;
+  opacity: 0.85;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* V1.16 按压反馈（picker 内可点击区域） */
+.po-hover {
+  opacity: 0.65;
+}
+
 .po-stat-divider {
   width: 1px;
   height: 10px;
@@ -241,6 +256,45 @@
 .po-bar-label.current {
   color: #C2410C;
   font-weight: 700;
+}
+
+/* === V1.16 开工日期信息行（概览卡内，点击可修改/设置） === */
+.po-start-divider {
+  height: 1px;
+  background: #F2EEE8;
+  margin-top: 10px;
+}
+
+.po-start-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 2px 1px;
+}
+
+.po-start-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #78716C;
+}
+
+.po-start-value {
+  font-size: 11px;
+  font-weight: 700;
+  color: #292524;
+  letter-spacing: 0.2px;
+}
+
+.po-start-value.placeholder {
+  color: #A8A29E;
+  font-weight: 500;
+}
+
+.po-start-edit {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 600;
+  color: #C2410C;
 }
 
 /* === 时间线滚动区（首屏露出，独立滚动） === */
@@ -585,17 +639,13 @@
   font-weight: 500;
 }
 
-/* === 底部链接（修改开工日期 + 修改装修类型 并排一行） === */
+/* === 底部链接（修改装修类型） === */
 .footer-links {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 24px;
   padding: 20px 0 8px;
-}
-
-.footer-links picker {
-  display: inline;
 }
 
 .footer-link {

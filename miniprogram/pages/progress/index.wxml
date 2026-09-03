@@ -22,16 +22,21 @@
       <view class="po-stats">
         <view class="po-stat {{hasStarted ? 'po-stat-editable' : ''}}">
           <picker wx:if="{{hasStarted}}" mode="date" value="{{startDate}}" end="{{todayStr}}" bindchange="onEditStartDate">
-            <view class="po-stat-edit-wrap">
+            <view class="po-stat-edit-wrap" hover-class="po-hover">
               <text class="po-stat-val">{{currentDay}}</text>
               <text class="po-stat-lbl">天</text>
-              <text class="po-stat-edit-icon">✎</text>
+              <text class="po-stat-edit-hint">修改</text>
+              <text class="po-stat-edit-icon">›</text>
             </view>
           </picker>
-          <view wx:else class="po-stat-edit-wrap">
-            <text class="po-stat-val">—</text>
-            <text class="po-stat-lbl">{{hasStarted ? '天' : '未开工'}}</text>
-          </view>
+          <picker wx:else mode="date" value="{{todayStr}}" end="{{todayStr}}" bindchange="onEditStartDate">
+            <view class="po-stat-edit-wrap" hover-class="po-hover">
+              <text class="po-stat-val">—</text>
+              <text class="po-stat-lbl">未开工</text>
+              <text class="po-stat-edit-hint">设定</text>
+              <text class="po-stat-edit-icon">›</text>
+            </view>
+          </picker>
         </view>
         <view class="po-stat-divider"></view>
         <view class="po-stat">
@@ -57,6 +62,16 @@
       <text class="po-bar-label {{node.status}}" wx:for="{{progressNodes}}" wx:key="id"
             style="left:{{node.position + '%'}};">{{node.name}}</text>
     </view>
+    <!-- V1.16 开工日期信息行（概览卡内，点击可修改/设置） -->
+    <view class="po-start-divider"></view>
+    <picker mode="date" value="{{startDate || todayStr}}" end="{{todayStr}}" bindchange="onEditStartDate">
+      <view class="po-start-row" hover-class="po-hover">
+        <text class="po-start-label">开工日期</text>
+        <text class="po-start-value" wx:if="{{hasStarted}}">{{startDate}}</text>
+        <text class="po-start-value placeholder" wx:else>尚未设置</text>
+        <text class="po-start-edit">{{hasStarted ? '修改' : '去设置'}} ›</text>
+      </view>
+    </picker>
   </view>
 
   <!-- ========== V1.10 计划中：进行中子阶段卡片（最多2个） ========== -->
@@ -228,9 +243,6 @@
     </view>
 
     <view class="footer-links">
-      <picker wx:if="{{hasStarted}}" mode="date" value="{{startDate}}" end="{{todayStr}}" bindchange="onEditStartDate">
-        <view class="footer-link">修改开工日期</view>
-      </picker>
       <view class="footer-link" bindtap="changeType">修改装修类型</view>
     </view>
   </view>
