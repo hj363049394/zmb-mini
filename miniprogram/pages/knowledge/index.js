@@ -15,11 +15,16 @@ Page({
     // 收藏数量（角标）
     favCount: 0,
     // 下载功能状态
-    downloadComingSoon: !!downloadConfig.DOWNLOAD_COMING_SOON
+    downloadComingSoon: !!downloadConfig.DOWNLOAD_COMING_SOON,
+    // 全知识库合集已购状态（onShow 异步查询）
+    allPurchased: false,
+    allPurchasedUnlockType: null,
+    allPurchasedTransactionId: ''
   },
 
   onLoad: function () {
     this.buildGroups();
+    this.checkAllPurchaseStatus();
   },
 
   onShow: function () {
@@ -31,6 +36,30 @@ Page({
     var self = this;
     favorite.syncFromCloud().then(function (changed) {
       if (changed) self.setData({ favCount: favorite.count() });
+    });
+    // 刷新合集已购状态（面板支付完成后返回场景）
+    this.checkAllPurchaseStatus();
+  },
+
+  // 查询全知识库合集已购状态
+  checkAllPurchaseStatus: function () {
+    if (this.data.downloadComingSoon) return;
+    var app = getApp();
+    if (app.globalData.cloudAvailable === false) return;
+
+    var self = this;
+    app.callCloudFunction('checkPurchase', { productId: 'knowledge_all' }).then(function (res) {
+      if (res && res.success && res.purchased) {
+        self.setData({
+          allPurchased: true,
+          allPurchasedUnlockType: res.unlockType,
+          allPurchasedTransactionId: (res.record && res.record.transactionId) || ''
+        });
+      } else {
+        self.setData({ allPurchased: false, allPurchasedUnlockType: null, allPurchasedTransactionId: '' });
+      }
+    }).catch(function (err) {
+      console.warn('[knowledge-index] 查询合集购买状态失败:', err);
     });
   },
 
@@ -138,8 +167,18 @@ Page({
         productName: allProduct.name,
         categoryId: 0
       });
-      panel.show();
+      // 传入已购状态，面板直接渲染正确状态（避免闪现付费界面）
+      panel.show({
+        purchased: this.data.allPurchased,
+        unlockType: this.data.allPurchasedUnlockType,
+        transactionId: this.data.allPurchasedTransactionId
+      });
     }
+  },
+
+  // 面板内支付成功后刷新合集按钮状态
+  onPanelPurchased: function () {
+    this.checkAllPurchaseStatus();
   },
 
   onShareAppMessage: function () {

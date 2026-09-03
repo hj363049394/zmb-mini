@@ -27,7 +27,12 @@ Page({
     totalCount: 0,
     // 下载功能状态
     downloadComingSoon: !!downloadConfig.DOWNLOAD_COMING_SOON,
-    downloadPriceLabel: ''
+    downloadPriceLabel: '',
+    // 已购状态（onLoad/onShow 异步查询，含合集覆盖）
+    purchased: false,
+    purchasedUnlockType: null,
+    purchasedTransactionId: '',
+    coveredBy: null
   },
 
   onLoad: function (options) {
@@ -82,10 +87,15 @@ Page({
     });
 
     wx.setNavigationBarTitle({ title: meta.name });
+
+    // 查询已购状态（含合集覆盖），底部按钮据此显示"已解锁"
+    this.checkPurchaseStatus();
   },
 
   // 返回页面时刷新收藏状态（详情页可能改动）
   onShow: function () {
+    // 刷新已购状态（面板支付完成后返回场景）
+    this.checkPurchaseStatus();
     if (!this.data.items || this.data.items.length === 0) return;
     // 本地即时刷新
     this.refreshFavState();
@@ -93,6 +103,35 @@ Page({
     var self = this;
     favorite.syncFromCloud().then(function (changed) {
       if (changed) self.refreshFavState();
+    });
+  },
+
+  // 查询当前商品已购状态（含合集覆盖）
+  checkPurchaseStatus: function () {
+    if (!this.data.product || !this.data.product.id) return;
+    if (this.data.downloadComingSoon) return;
+    var app = getApp();
+    if (app.globalData.cloudAvailable === false) return;
+
+    var self = this;
+    app.callCloudFunction('checkPurchase', { productId: this.data.product.id }).then(function (res) {
+      if (res && res.success && res.purchased) {
+        self.setData({
+          purchased: true,
+          purchasedUnlockType: res.unlockType,
+          purchasedTransactionId: (res.record && res.record.transactionId) || '',
+          coveredBy: res.coveredBy || null
+        });
+      } else {
+        self.setData({
+          purchased: false,
+          purchasedUnlockType: null,
+          purchasedTransactionId: '',
+          coveredBy: null
+        });
+      }
+    }).catch(function (err) {
+      console.warn('[knowledge-list] 查询购买状态失败:', err);
     });
   },
 
@@ -289,8 +328,19 @@ Page({
         productName: this.data.product.name,
         categoryId: this.data.product.categoryId
       });
-      panel.show();
+      // 传入已购状态，面板直接渲染正确状态（避免闪现付费界面）
+      panel.show({
+        purchased: this.data.purchased,
+        unlockType: this.data.purchasedUnlockType,
+        transactionId: this.data.purchasedTransactionId,
+        coveredBy: this.data.coveredBy
+      });
     }
+  },
+
+  // 面板内支付成功后刷新底部按钮状态
+  onPanelPurchased: function () {
+    this.checkPurchaseStatus();
   },
 
   onShareAppMessage: function () {

@@ -380,6 +380,11 @@
   background: #D6D3D1;
 }
 
+/* 已购状态：绿色底，与详情页底部按钮一致 */
+.kb-all-cta-btn-owned {
+  background: #059669;
+}
+
 /* —— 底部占位 —— */
 .kb-bottom-placeholder {
   height: 80px;

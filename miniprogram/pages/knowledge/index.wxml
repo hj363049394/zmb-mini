@@ -90,7 +90,7 @@
         <view class="kb-all-cta-desc">18大类全部资料 · 离线随时查阅</view>
       </view>
     </view>
-    <view class="kb-all-cta-btn {{downloadComingSoon ? 'kb-all-cta-btn-disabled' : ''}}" bindtap="onDownloadAll">{{downloadComingSoon ? '即将开放' : '19.9 元下载'}}</view>
+    <view class="kb-all-cta-btn {{downloadComingSoon ? 'kb-all-cta-btn-disabled' : ''}} {{allPurchased ? 'kb-all-cta-btn-owned' : ''}}" bindtap="onDownloadAll">{{downloadComingSoon ? '即将开放' : (allPurchased ? '已解锁 · 立即下载' : '19.9 元下载')}}</view>
   </view>
 
   <view class="kb-footer">
@@ -98,5 +98,5 @@
   </view>
 
   <!-- 下载面板 -->
-  <download-panel id="downloadPanel"></download-panel>
+  <download-panel id="downloadPanel" bind:purchased="onPanelPurchased"></download-panel>
 </view>

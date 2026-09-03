@@ -65,9 +65,9 @@
         <view class="kb-bb-desc">离线查看 · 打印发给工长</view>
       </view>
     </view>
-    <view class="kb-bb-btn {{downloadComingSoon ? 'kb-bb-btn-disabled' : ''}}" bindtap="onDownload">{{downloadComingSoon ? '即将开放' : downloadPriceLabel}}</view>
+    <view class="kb-bb-btn {{downloadComingSoon ? 'kb-bb-btn-disabled' : ''}} {{purchased ? 'kb-bb-btn-owned' : ''}}" bindtap="onDownload">{{downloadComingSoon ? '即将开放' : (purchased ? '已解锁 · 立即下载' : downloadPriceLabel)}}</view>
   </view>
 
   <!-- 下载面板 -->
-  <download-panel id="downloadPanel"></download-panel>
+  <download-panel id="downloadPanel" bind:purchased="onPanelPurchased"></download-panel>
 </view>
