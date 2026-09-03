@@ -11,13 +11,7 @@ var _ = db.command
 function getUnlockableIds(productId) {
   // 全知识库合集：仅自身
   if (productId === 'knowledge_all') return ['knowledge_all']
-  // 全工种验收合集：仅自身
-  if (productId === 'knowledge_trade_all') return ['knowledge_trade_all']
-  // 工种验收标准：可被 全工种合集 / 全知识库合集 解锁
-  if (productId === 'knowledge_cat_1') {
-    return ['knowledge_cat_1', 'knowledge_trade_all', 'knowledge_all']
-  }
-  // 其他单篇分类：可被 全知识库合集 解锁
+  // 所有单篇分类：可被 全知识库合集 解锁
   if (productId.indexOf('knowledge_cat_') === 0) {
     return [productId, 'knowledge_all']
   }
@@ -28,7 +22,7 @@ function getUnlockableIds(productId) {
  * 检查用户是否已购买某商品（含合集覆盖）
  * 入参：{ productId }
  * 出参：{ success, purchased: bool, unlockType: 'paid'|'ad'|null,
- *         coveredBy: 'knowledge_all'|'knowledge_trade_all'|null, record: {} }
+ *         coveredBy: 'knowledge_all'|null, record: {} }
  *
  * coveredBy：当商品是被合集解锁（而非单独购买）时，返回合集 productId，
  *            前端据此显示"合集已包含"并隐藏合集升级选项。

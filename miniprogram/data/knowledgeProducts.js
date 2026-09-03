@@ -5,7 +5,6 @@
  */
 var products = [
   { id: 'knowledge_cat_1', name: '工种验收标准完整资料', desc: '24工种139项验收标准+避坑要点', categoryId: 1, price: 4.9, unlock: 'paid_only' },
-  { id: 'knowledge_trade_all', name: '全工种验收合集', desc: '24工种139项验收标准+避坑要点，一站式下载', categoryId: 1, price: 9.9, unlock: 'paid_only' },
   { id: 'knowledge_cat_2', name: '装修标准规范完整资料', desc: '8项国标/行标查询与解读', categoryId: 2, price: 4.9, unlock: 'paid_only' },
   { id: 'knowledge_cat_3', name: '装修前期规划完整资料', desc: '需求梳理/方式选择/验房指南', categoryId: 3, price: 4.9, unlock: 'paid_only' },
   { id: 'knowledge_cat_4', name: '合同与法律保障完整资料', desc: '报价/合同/增项/质保/维权', categoryId: 4, price: 4.9, unlock: 'paid_only' },
