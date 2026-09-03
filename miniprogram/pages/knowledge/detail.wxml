@@ -68,9 +68,9 @@
       <view class="kb-heart kb-heart-md {{isFavorited ? 'active' : ''}}"></view>
       <text class="kb-bb-fav-text">{{isFavorited ? '已收藏' : '收藏'}}</text>
     </view>
-    <view class="kb-bb-download {{downloadComingSoon ? 'disabled' : ''}}" bindtap="onDownload" wx:if="{{product}}">
-      <text class="kb-bb-dl-icon">📄</text>
-      <text class="kb-bb-dl-text">{{downloadComingSoon ? '即将开放' : '下载完整 PDF'}}</text>
+    <view class="kb-bb-download {{downloadComingSoon ? 'disabled' : ''}} {{purchased ? 'owned' : ''}}" bindtap="onDownload" wx:if="{{product}}">
+      <text class="kb-bb-dl-icon">{{purchased ? '✓' : '📄'}}</text>
+      <text class="kb-bb-dl-text">{{downloadComingSoon ? '即将开放' : (purchased ? '已解锁 · 立即下载' : '下载完整 PDF · ' + product.price + ' 元')}}</text>
     </view>
     <view class="kb-bb-download disabled" wx:else>
       <text class="kb-bb-dl-text">暂无可下载</text>
@@ -78,5 +78,5 @@
   </view>
 
   <!-- 下载面板 -->
-  <download-panel id="downloadPanel"></download-panel>
+  <download-panel id="downloadPanel" bind:purchased="onPanelPurchased"></download-panel>
 </view>

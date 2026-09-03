@@ -1,13 +1,17 @@
 // 知识库 PDF 下载面板组件（纯付费下载版，激励广告已移除）
 // 用法：<download-panel product-id="{{product.id}}" product-name="{{product.name}}" category-id="{{product.categoryId}}" />
 //
-// 支付模式：
-//   - 正式模式（MOCK_PAYMENT_ENABLED=false）：虚拟支付 → 验签 → 下载
-//   - 模拟模式（MOCK_PAYMENT_ENABLED=true）：确认框 → 直接下载（跳过支付校验）
-//   开关位于 config/download.js → MOCK_PAYMENT_ENABLED
+// 面板状态：
+//   - checking：正在云端检查购买状态（父页面未传初始状态时，避免闪现错误状态）
+//   - purchased：已解锁（单篇购买或合集覆盖），显示"已解锁·立即下载"
+//   - 未购：显示"单篇 4.9 元下载"+"合集解锁"双选项
 //
-// 激励广告已于 V2.0 移除，相关代码已注释保留备查
-// 如需恢复：取消 onAdDownload / recordAdAndDownload 注释 + config AD_UNLOCK_ENABLED 改 true
+// 事件：
+//   - triggerEvent('purchased')：面板内支付成功后通知父页面刷新已购状态
+//
+// 支付模式：
+//   - 正式模式（MOCK_PAYMENT_ENABLED=false）：微信支付 → 查单校验 → 下载
+//   - 模拟模式（MOCK_PAYMENT_ENABLED=true）：确认框 → 直接下载（跳过支付校验）
 var knowledgeProducts = require('../../data/knowledgeProducts.js');
 var downloadConfig = require('../../config/download.js');
 var phoneAuth = require('../../utils/phone-auth.js');
@@ -23,22 +27,25 @@ Component({
     showPanel: false,
     downloading: false,
     paying: false,
+    checking: false, // 正在云端检查购买状态
     // 商品配置
     product: null,
     priceLabel: '',
-    unlockMode: 'paid_only', // 'paid_only' / 'free'
+    unlockMode: 'paid_only',
     // 功能开关（来自 config/download.js）
     paidEnabled: true,
-    adEnabled: false, // 激励广告已移除，固定 false
     mockMode: false,
     // 即将开放状态（商户号申请中，按钮灰掉、不显示价格）
     comingSoon: false,
     // 已购状态
     purchased: false,
-    purchasedUnlockType: null, // 'paid' / 'mock' / null
+    purchasedUnlockType: null, // 'paid' / 'ad' / null
     purchasedTransactionId: '',// 已购付费凭证
-    // 交叉推荐商品（全工种验收合集）
-    crossSellProduct: null
+    coveredBy: null,            // 被合集解锁时，记录合集 productId（隐藏合集升级选项）
+    // 合集升级商品（所有单篇分类均推荐：cat_1→全工种合集，其他→全知识库合集）
+    crossSellProduct: null,
+    // 正在支付的合集（用于支付按钮态）
+    payingCollection: false
   },
 
   lifetimes: {
@@ -48,32 +55,38 @@ Component({
   },
 
   methods: {
-    show: function () {
+    // show(options)：父页面可传入已知购买状态，避免面板闪现
+    //   options.purchased / options.unlockType / options.transactionId / options.coveredBy
+    show: function (options) {
+      options = options || {};
       this.resolveProduct();
       // 同步功能开关到 data，供 wxml 控制显示
       var mockMode = !!downloadConfig.MOCK_PAYMENT_ENABLED;
       var comingSoon = !!downloadConfig.DOWNLOAD_COMING_SOON;
-      // 每次打开面板都重置操作状态，避免上次遗留状态或异步回调干扰
+      // 父页面传入的初始已购状态（详情页 onLoad 已查询过，直接渲染正确状态）
+      var initialPurchased = !!(options.purchased && !mockMode && !comingSoon);
       this.setData({
         showPanel: true,
         paidEnabled: !comingSoon && (mockMode || !!downloadConfig.FEATURE_SWITCH.PAID_DOWNLOAD_ENABLED),
-        adEnabled: false, // 激励广告已移除
         mockMode: mockMode,
         comingSoon: comingSoon,
         // 重置操作状态
-        purchased: false,
-        purchasedUnlockType: null,
-        purchasedTransactionId: '',
         paying: false,
-        downloading: false
+        payingCollection: false,
+        downloading: false,
+        checking: false,
+        // 初始已购状态（父页面已知则直接用，未知则显示检查中）
+        purchased: initialPurchased,
+        purchasedUnlockType: initialPurchased ? (options.unlockType || 'paid') : null,
+        purchasedTransactionId: initialPurchased ? (options.transactionId || '') : '',
+        coveredBy: initialPurchased ? (options.coveredBy || null) : null
       });
-      // 即将开放/模拟支付模式下不检查购买状态
-      if (!comingSoon && !mockMode) {
+      // 父页面未传初始状态时，异步检查（checking 态先渲染，防闪现）
+      if (!comingSoon && !mockMode && !initialPurchased) {
+        this.setData({ checking: true });
         this.checkPurchaseStatus();
       }
     },
-
-    // 即将开放状态下不响应点击（已移除 toast 提示，避免审核"暂无法体验"判定）
 
     hide: function () {
       this.setData({ showPanel: false });
@@ -82,7 +95,7 @@ Component({
     onMaskTap: function () { this.hide(); },
     noop: function () {},
 
-    // 解析当前商品信息
+    // 解析当前商品信息 + 合集升级商品
     resolveProduct: function () {
       var pid = this.data.productId;
       var product = null;
@@ -97,10 +110,15 @@ Component({
         }
       }
       if (product) {
-        // 交叉推荐：当查看的是工种验收标准(cat_1)时，推荐全工种验收合集
+        // 合集升级推荐：所有单篇分类都提供合集选项
+        //   cat_1（工种验收）→ 全工种验收合集 9.9 元
+        //   其他分类 → 全知识库合集 19.9 元
+        // 合集自身（knowledge_all / knowledge_trade_all）不推荐
         var crossSell = null;
         if (product.id === 'knowledge_cat_1') {
           crossSell = knowledgeProducts.getProductById('knowledge_trade_all');
+        } else if (product.id.indexOf('knowledge_cat_') === 0) {
+          crossSell = knowledgeProducts.getProductById('knowledge_all');
         }
         this.setData({
           product: product,
@@ -112,12 +130,15 @@ Component({
       return pid;
     },
 
-    // 检查是否已购买
+    // 检查是否已购买（含合集覆盖）
     checkPurchaseStatus: function () {
       var pid = this.data.productId;
       if (!pid) return;
       var app = getApp();
-      if (app.globalData.cloudAvailable === false) return;
+      if (app.globalData.cloudAvailable === false) {
+        this.setData({ checking: false });
+        return;
+      }
 
       var self = this;
       app.callCloudFunction('checkPurchase', { productId: pid }).then(function (res) {
@@ -126,8 +147,10 @@ Component({
 
         if (res && res.success && res.purchased) {
           var data = {
+            checking: false,
             purchased: true,
-            purchasedUnlockType: res.unlockType
+            purchasedUnlockType: res.unlockType,
+            coveredBy: res.coveredBy || null
           };
           // 保存付费凭证，供「已购直接下载」使用
           if (res.record && res.record.transactionId) {
@@ -135,10 +158,17 @@ Component({
           }
           self.setData(data);
         } else {
-          self.setData({ purchased: false, purchasedUnlockType: null, purchasedTransactionId: '' });
+          self.setData({
+            checking: false,
+            purchased: false,
+            purchasedUnlockType: null,
+            purchasedTransactionId: '',
+            coveredBy: null
+          });
         }
       }).catch(function (err) {
         console.warn('[download-panel] 检查购买状态失败:', err);
+        self.setData({ checking: false });
       });
     },
 
@@ -153,11 +183,22 @@ Component({
       this.doDownload(product, unlockType, extra);
     },
 
-    // ===== 付费解锁 =====
+    // ===== 付费解锁（单篇）=====
     onPaidDownload: function () {
+      this.startPaymentFlow(this.data.product);
+    },
+
+    // ===== 付费解锁（合集升级）=====
+    onBuyCollection: function () {
+      var crossSell = this.data.crossSellProduct;
+      if (!crossSell) return;
+      this.startPaymentFlow(crossSell);
+    },
+
+    // 统一支付流程（单篇 / 合集共用）
+    startPaymentFlow: function (product) {
       if (this.data.paying) return;
 
-      var product = this.data.product;
       if (!product) {
         wx.showToast({ title: '商品信息异常', icon: 'none' });
         return;
@@ -173,10 +214,10 @@ Component({
       }
 
       var self = this;
+      var isCollection = !!this.data.crossSellProduct && product.id === this.data.crossSellProduct.id;
 
       // ===== 模拟支付模式（主体变更前测试用）=====
       if (downloadConfig.MOCK_PAYMENT_ENABLED) {
-        // 立即标记 paying，防止 checkPurchaseStatus 异步回调在确认框期间覆盖状态
         self.setData({ paying: true });
         wx.showModal({
           title: '模拟支付确认',
@@ -185,17 +226,13 @@ Component({
           cancelText: '取消',
           success: function (modalRes) {
             if (modalRes.confirm) {
-                // 模拟支付延迟，让用户感知"支付中"
-                wx.showLoading({ title: '支付中...', mask: true });
-                setTimeout(function () {
-                  wx.hideLoading();
-                  // 不设置 purchased: true，避免 UI 跳到"已解锁"状态
-                  // 下载成功后面板自动关闭；下载失败则停留在付费按钮，用户可重试
-                  self.setData({ paying: false });
-                  self.doDownload(product, 'mock', {});
-                }, 800);
+              wx.showLoading({ title: '支付中...', mask: true });
+              setTimeout(function () {
+                wx.hideLoading();
+                self.setData({ paying: false });
+                self.doDownload(product, 'mock', {});
+              }, 800);
             } else {
-              // 用户取消确认，恢复 paying 状态
               self.setData({ paying: false });
             }
           }
@@ -203,14 +240,12 @@ Component({
         return;
       }
 
-      // ===== 正式微信支付流程（JSAPI支付，非虚拟支付）=====
-      // 功能开关检查
+      // ===== 正式微信支付流程（JSAPI支付）=====
       if (!downloadConfig.FEATURE_SWITCH.PAID_DOWNLOAD_ENABLED) {
         wx.showToast({ title: '付费下载暂未开放', icon: 'none' });
         return;
       }
 
-      // 检测微信支付能力
       if (!wx.requestPayment) {
         wx.showModal({
           title: '暂不支持付费',
@@ -220,7 +255,7 @@ Component({
         return;
       }
 
-      this.setData({ paying: true });
+      this.setData({ paying: true, payingCollection: isCollection });
 
       // 第一步：创建微信支付订单（云函数调用V3统一下单API）
       app.callCloudFunction('createVirtualPaymentOrder', {
@@ -229,7 +264,7 @@ Component({
         amount: Math.round(product.price * 100) // 元 → 分
       }).then(function (orderRes) {
         if (!orderRes || !orderRes.success || !orderRes.paymentParams) {
-          self.setData({ paying: false });
+          self.setData({ paying: false, payingCollection: false });
           wx.showToast({ title: (orderRes && orderRes.message) || '创建订单失败', icon: 'none' });
           return;
         }
@@ -263,42 +298,22 @@ Component({
           return verifyRes.transactionId || '';
         });
       }).then(function (transactionId) {
-        self.setData({ paying: false, purchased: true, purchasedUnlockType: 'paid' });
+        self.setData({ paying: false, payingCollection: false });
+        // 合集支付成功：合集已解锁，隐藏合集卡片并通知父页面
+        if (isCollection) {
+          self.setData({ crossSellProduct: null });
+        }
+        self.triggerEvent('purchased', { productId: product.id });
         // 第四步：获取下载链接（带付费校验）
         self.doDownload(product, 'paid', { transactionId: transactionId });
       }).catch(function (err) {
         console.error('[download-panel] 付费流程失败:', err);
-        self.setData({ paying: false });
+        self.setData({ paying: false, payingCollection: false });
         if (err && err.errMsg && err.errMsg.indexOf('cancel') > -1) {
           return;
         }
         wx.showToast({ title: '支付失败，请重试', icon: 'none' });
       });
-    },
-
-    // ===== 激励广告解锁（已移除，保留代码备查）=====
-    // 如需恢复激励广告，取消下方注释并将 config/download.js 中 AD_UNLOCK_ENABLED 改为 true
-    //
-    // onAdDownload: function () { ... },
-    // recordAdAndDownload: function (product) { ... },
-
-    // ===== 交叉推荐：切换到全工种验收合集 =====
-    onCrossSellDownload: function () {
-      var crossSell = this.data.crossSellProduct;
-      if (!crossSell) return;
-      this.setData({
-        productId: crossSell.id,
-        productName: crossSell.name,
-        categoryId: crossSell.categoryId,
-        product: crossSell,
-        priceLabel: crossSell.price + ' 元',
-        unlockMode: crossSell.unlock || 'paid_only',
-        crossSellProduct: null, // 切换后隐藏交叉推荐
-        purchased: false,
-        purchasedUnlockType: null,
-        purchasedTransactionId: ''
-      });
-      this.checkPurchaseStatus();
     },
 
     // ===== 统一下载流程 =====

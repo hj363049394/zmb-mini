@@ -367,3 +367,8 @@
   border: 1px solid var(--kb-line);
   font-weight: 500;
 }
+
+/* 已解锁状态（绿色，与下载面板"已解锁"语义一致） */
+.kb-bb-download.owned {
+  background: #059669;
+}

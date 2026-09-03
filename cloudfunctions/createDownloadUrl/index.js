@@ -1,6 +1,9 @@
 const cloud = require('wx-server-sdk')
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 
+var db = cloud.database()
+var _ = db.command
+
 var OSS_BASE = 'https://bucket-zmb.oss-cn-hangzhou.aliyuncs.com/knowledge/'
 
 // productId → OSS 文件 URL 映射
@@ -131,16 +134,35 @@ exports.main = async (event, context) => {
   }
 }
 
-// 校验付费记录：优先按 transactionId 校验，未传则按 openid+productId 查库
+// 合集覆盖关系：购买合集后，合集覆盖的所有单篇自动解锁
+function getUnlockableIds(productId) {
+  if (productId === 'knowledge_all') return ['knowledge_all']
+  if (productId === 'knowledge_trade_all') return ['knowledge_trade_all']
+  if (productId === 'knowledge_cat_1') {
+    return ['knowledge_cat_1', 'knowledge_trade_all', 'knowledge_all']
+  }
+  if (productId.indexOf('knowledge_cat_') === 0) {
+    return [productId, 'knowledge_all']
+  }
+  return [productId]
+}
+
+// 校验付费记录：
+//   - 有 transactionId（微信支付交易号，全局唯一）：按 openid+凭证直查（单篇/合集凭证均可解锁）
+//   - 无凭证：按 openid + 商品集合（含合集覆盖）查库
 async function checkPaidRecord(openid, productId, transactionId) {
   try {
-    var db = cloud.database()
-    var query = {
-      product_id: productId,
-      status: 'paid'
+    var query = {}
+    if (transactionId) {
+      query = { status: 'paid', transaction_id: transactionId }
+      if (openid) query._openid = openid
+    } else {
+      query = {
+        status: 'paid',
+        product_id: _.in(getUnlockableIds(productId))
+      }
+      if (openid) query._openid = openid
     }
-    if (openid) query._openid = openid
-    if (transactionId) query.transaction_id = transactionId
 
     var res = await db.collection('purchase_records').where(query).limit(1).get()
     return res.data && res.data.length > 0
