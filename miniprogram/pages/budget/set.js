@@ -200,6 +200,12 @@ Page({
       if (hasAmount) budgetStageCount++;
     });
 
+    // 只推送预算数据到 budget_data 集合（不 pull，避免云端旧数据覆盖刚保存的本地新数据）
+    function syncBudgetToCloud() {
+      var syncData = app.collectBudgetData();
+      app.callCloudFunction("sync", { action: "pushBudget", data: syncData }).catch(function () {});
+    }
+
     if (openid && app.globalData.cloudAvailable !== false) {
       app.callCloudFunction("budget", {
         type: "set",
@@ -210,31 +216,33 @@ Page({
       }).then(function (res) {
         if (self._isUnloaded) return;
         if (res.code === 0) {
-          // 按装修类型分键写入本地，保证 user_data 同步链路（collectAllLocalData）能命中
+          // 按装修类型分键写入本地
           wx.setStorageSync(self.data.decorationType + "_budgetData", budgetData);
-          // 同步本地数据到云端 user_data
-          getApp().pushAllToCloud();
+          // 只推送预算到云端 budget_data 集合（不 pull，避免旧数据覆盖）
+          syncBudgetToCloud();
           wx.showToast({ title: '保存成功', icon: 'success' });
           // 手机号授权引导（B4预算保存）：延迟到返回主页后触发
+          enqueuePendingPhoneAuth('b4_budget', { budgetStageCount: budgetStageCount });
+          setTimeout(function () { wx.navigateBack(); }, 1500);
+        } else {
+          // 云函数返回失败，仍保存到本地
+          wx.setStorageSync(self.data.decorationType + "_budgetData", budgetData);
+          wx.showToast({ title: '已保存到本地', icon: 'none' });
           enqueuePendingPhoneAuth('b4_budget', { budgetStageCount: budgetStageCount });
           setTimeout(function () { wx.navigateBack(); }, 1500);
         }
       }).catch(function () {
         if (self._isUnloaded) return;
-        // 按装修类型分键写入本地，保证 user_data 同步链路（collectAllLocalData）能命中
+        // 云函数调用失败，保存到本地
         wx.setStorageSync(self.data.decorationType + "_budgetData", budgetData);
-        // 同步本地数据到云端 user_data
-        getApp().pushAllToCloud();
         wx.showToast({ title: '已保存到本地', icon: 'none' });
         // 手机号授权引导（B4预算保存）：延迟到返回主页后触发
         enqueuePendingPhoneAuth('b4_budget', { budgetStageCount: budgetStageCount });
         setTimeout(function () { wx.navigateBack(); }, 1500);
       });
     } else {
-      // 按装修类型分键写入本地，保证 user_data 同步链路（collectAllLocalData）能命中
+      // 无 openid 或云开发不可用，仅保存到本地
       wx.setStorageSync(this.data.decorationType + "_budgetData", budgetData);
-      // 同步本地数据到云端 user_data
-      getApp().pushAllToCloud();
       wx.showToast({ title: '保存成功', icon: 'success' });
       // 手机号授权引导（B4预算保存）：延迟到返回主页后触发
       enqueuePendingPhoneAuth('b4_budget', { budgetStageCount: budgetStageCount });
