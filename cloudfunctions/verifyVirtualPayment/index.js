@@ -5,10 +5,37 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 
 var db = cloud.database()
 
-// ===== 微信支付V3配置（与 createVirtualPaymentOrder 保持一致）=====
-var MCH_ID = process.env.WXPAY_MCH_ID || ''
-var SERIAL_NO = process.env.WXPAY_SERIAL_NO || ''
-var PRIVATE_KEY = process.env.WXPAY_PRIVATE_KEY || ''
+// ===== 微信支付V3配置（私有仓库，直接写入代码，与 createVirtualPaymentOrder 保持一致）=====
+var MCH_ID = '1117205131'
+var SERIAL_NO = '184F72D5B8BC7E2D76B9ED22D7859172FEE8FAD1'
+var PRIVATE_KEY = '-----BEGIN PRIVATE KEY-----\n' +
+  'MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDGlvRohbx1iyoO\n' +
+  'fnpK+jax5rnnDhvrKpsUva6kG5tNsCvyRGKpf2f3fASh9Q6zSQTqS0gte/T0Eb68\n' +
+  'ypOfaANc3Necww8CLrqhKwtdCLeG9BPEKp+Ul6BBnnnP87VH4SVwrciUVeJUt3n4\n' +
+  'xxuVm1nB2w9p/Yk1rPar5cdm8IvOJW0RTZw8Sq/VrvJCUl8LNdyPVOwL6rs+zCDr\n' +
+  've08c7rvJvBcMd0tRNqCvRD7Sdmtr0dObvDmqJkhUFkU5fu75M0XiWuiYHRTpmx3\n' +
+  '8EnL4NSsBJhJ7HTCAuxhZQExJef5T6qG9kO4LdzD3t+eawHXNcJaUTAQL2lhs6W7\n' +
+  '/mkcaL8JAgMBAAECggEAEda3h7gTsL9afMjRtXB6f0qJgn7a9Snzmk5bpLQyJC1i\n' +
+  'FTYdYrpmHW4PgHjh5Cr3/Q/cIPHUlCQP7SeJUTVnr+zKlXNUIs8NxrJ2J9pDmiTM\n' +
+  'rb9ibFeedqaErLBopVdNJK0HqoN4fEGq/DTufmbhDi/eV5gFvkOWOOTAH7gV5uN/\n' +
+  'OJO5XvWcQNeI8jB4uZmxExwonVPp5qGO3p6AavtxXklJvTX8InWOfV8n7AbfZWsJ\n' +
+  'FiIsQ72D2GECIy197Oz70VtPj2G9ZMlQ0fr2shD4NnzBWgW2bJQU+XcY4CjOOcUd\n' +
+  's48TyJaGSe5ckyaQZfwTGYjwYcQAIkomHMpBUSlzbQKBgQDrDJh/+rLDR+kTL8Su\n' +
+  'AJ9XUmGW2NPKerC5F10mgfYSA5C0chdWyQkXXqacKiGSZnx9rZkQDLLXS2zTz41R\n' +
+  'pnRWfB7T2JGu1BPcqwIevwRI4dQLs4UsVf5S58jIECY1CwdtFni5A6iTTzMYLbGt\n' +
+  '8aq1BJwnn/eS4wBp/nRC3PzFLwKBgQDYSmrW0sr3iTdVq3luVMzC3anPgOfsLSX+\n' +
+  'iwuK9UodNnDKsxs0qaZkK+MWRXJnLxash222gAqPs397LJNdkwehbPfWggsYiHTK\n' +
+  'iWgSkQdpJ8WrH8WVd0I89RAY+1qneBLGkFTeKy35HjF5tY5AyFf/C4Tav26tea/e\n' +
+  'EzC8/o0hRwKBgDcf6xwIpaga01TGnS/ZwYTvMyf3jiQshgnCqvv++sDayTMolsSp\n' +
+  'vVIXxqdVUi5NjuDCt+UFtWO8srcyNAh0K1ClJ22zmucPoeDc0lB3p/+Xxu0/mvn8\n' +
+  '6Pp0lagl8W/7ODCjVoi9jOmPZ4JCJSuQQ+LUQ/MfFycByfUR0h5kSXvNAoGAWV8m\n' +
+  'lm2zgGUqgDPCkVxo33xIVn2lV2mwcWVy95Azd66vHJK1gyU2o92ej+1SQGCstc2f\n' +
+  '//EYbBh3bKYWnmvKk2E7Z1+ExjZcS/RLFKDotwLAIt2V/xSwQg/g/vGdm+V5nKK2\n' +
+  '7rZY4L8hInFqvkoKUlCoLNs9GGFX0iOL2Aw2tLECgYEAz0qN7uE2CHQ0R2sr8MBD\n' +
+  'NwAwW5NfnOu4SaswaXh8qMsVjxmz+Afq9nZ1HS8PObfeyb5PtuCAFVU8+fxT+Qiw\n' +
+  'CgCL4u2A0pcMJK4wZxWlkR0iCFnPeNF+Y7o9vGRTNxODuIRrZPeEV6xewUL49VO/\n' +
+  'Qlma3VqOUW4vYn2a1d8DNe0=\n' +
+  '-----END PRIVATE KEY-----'
 
 // 生成微信支付V3 Authorization 头（GET 请求 body 为空）
 function buildAuthorization(method, urlPath, body) {

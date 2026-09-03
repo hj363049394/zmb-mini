@@ -5,23 +5,43 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 
 var db = cloud.database()
 
-// ===== 微信支付V3配置（从云开发环境变量读取，避免密钥泄露到代码仓库）=====
-// 在云开发控制台 → 云函数 → 环境变量 中设置：
-//   WXPAY_MCH_ID      = 商户号（10位数字，如 1234567890）
-//   WXPAY_SERIAL_NO   = 商户证书序列号（如 1234567890ABCDEF...）
-//   WXPAY_PRIVATE_KEY  = 商户API证书私钥（apiclient_key.pem 的完整PEM内容）
-//   WXPAY_API_V3_KEY   = APIv3密钥（32位字符串，用于回调解密）
-//   WXPAY_NOTIFY_URL   = 支付回调地址（可选，不设则靠客户端主动查询订单状态）
-//
-// 以上参数在微信支付商户平台 pay.weixin.qq.com 获取：
+// ===== 微信支付V3配置（私有仓库，直接写入代码）=====
+// 参数在微信支付商户平台 pay.weixin.qq.com 获取：
 //   账户中心 → 商户信息 → 商户号
 //   账户中心 → API安全 → API证书（下载 apiclient_key.pem + 查看证书序列号）
 //   账户中心 → API安全 → APIv3密钥（自行设置，32位）
-var MCH_ID = process.env.WXPAY_MCH_ID || ''
-var SERIAL_NO = process.env.WXPAY_SERIAL_NO || ''
-var PRIVATE_KEY = process.env.WXPAY_PRIVATE_KEY || ''
-var API_V3_KEY = process.env.WXPAY_API_V3_KEY || ''
-var NOTIFY_URL = process.env.WXPAY_NOTIFY_URL || ''
+var MCH_ID = '1117205131'
+var SERIAL_NO = '184F72D5B8BC7E2D76B9ED22D7859172FEE8FAD1'
+var API_V3_KEY = 'HaoJianDuQiuYue73202013062012345'
+var PRIVATE_KEY = '-----BEGIN PRIVATE KEY-----\n' +
+  'MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDGlvRohbx1iyoO\n' +
+  'fnpK+jax5rnnDhvrKpsUva6kG5tNsCvyRGKpf2f3fASh9Q6zSQTqS0gte/T0Eb68\n' +
+  'ypOfaANc3Necww8CLrqhKwtdCLeG9BPEKp+Ul6BBnnnP87VH4SVwrciUVeJUt3n4\n' +
+  'xxuVm1nB2w9p/Yk1rPar5cdm8IvOJW0RTZw8Sq/VrvJCUl8LNdyPVOwL6rs+zCDr\n' +
+  've08c7rvJvBcMd0tRNqCvRD7Sdmtr0dObvDmqJkhUFkU5fu75M0XiWuiYHRTpmx3\n' +
+  '8EnL4NSsBJhJ7HTCAuxhZQExJef5T6qG9kO4LdzD3t+eawHXNcJaUTAQL2lhs6W7\n' +
+  '/mkcaL8JAgMBAAECggEAEda3h7gTsL9afMjRtXB6f0qJgn7a9Snzmk5bpLQyJC1i\n' +
+  'FTYdYrpmHW4PgHjh5Cr3/Q/cIPHUlCQP7SeJUTVnr+zKlXNUIs8NxrJ2J9pDmiTM\n' +
+  'rb9ibFeedqaErLBopVdNJK0HqoN4fEGq/DTufmbhDi/eV5gFvkOWOOTAH7gV5uN/\n' +
+  'OJO5XvWcQNeI8jB4uZmxExwonVPp5qGO3p6AavtxXklJvTX8InWOfV8n7AbfZWsJ\n' +
+  'FiIsQ72D2GECIy197Oz70VtPj2G9ZMlQ0fr2shD4NnzBWgW2bJQU+XcY4CjOOcUd\n' +
+  's48TyJaGSe5ckyaQZfwTGYjwYcQAIkomHMpBUSlzbQKBgQDrDJh/+rLDR+kTL8Su\n' +
+  'AJ9XUmGW2NPKerC5F10mgfYSA5C0chdWyQkXXqacKiGSZnx9rZkQDLLXS2zTz41R\n' +
+  'pnRWfB7T2JGu1BPcqwIevwRI4dQLs4UsVf5S58jIECY1CwdtFni5A6iTTzMYLbGt\n' +
+  '8aq1BJwnn/eS4wBp/nRC3PzFLwKBgQDYSmrW0sr3iTdVq3luVMzC3anPgOfsLSX+\n' +
+  'iwuK9UodNnDKsxs0qaZkK+MWRXJnLxash222gAqPs397LJNdkwehbPfWggsYiHTK\n' +
+  'iWgSkQdpJ8WrH8WVd0I89RAY+1qneBLGkFTeKy35HjF5tY5AyFf/C4Tav26tea/e\n' +
+  'EzC8/o0hRwKBgDcf6xwIpaga01TGnS/ZwYTvMyf3jiQshgnCqvv++sDayTMolsSp\n' +
+  'vVIXxqdVUi5NjuDCt+UFtWO8srcyNAh0K1ClJ22zmucPoeDc0lB3p/+Xxu0/mvn8\n' +
+  '6Pp0lagl8W/7ODCjVoi9jOmPZ4JCJSuQQ+LUQ/MfFycByfUR0h5kSXvNAoGAWV8m\n' +
+  'lm2zgGUqgDPCkVxo33xIVn2lV2mwcWVy95Azd66vHJK1gyU2o92ej+1SQGCstc2f\n' +
+  '//EYbBh3bKYWnmvKk2E7Z1+ExjZcS/RLFKDotwLAIt2V/xSwQg/g/vGdm+V5nKK2\n' +
+  '7rZY4L8hInFqvkoKUlCoLNs9GGFX0iOL2Aw2tLECgYEAz0qN7uE2CHQ0R2sr8MBD\n' +
+  'NwAwW5NfnOu4SaswaXh8qMsVjxmz+Afq9nZ1HS8PObfeyb5PtuCAFVU8+fxT+Qiw\n' +
+  'CgCL4u2A0pcMJK4wZxWlkR0iCFnPeNF+Y7o9vGRTNxODuIRrZPeEV6xewUL49VO/\n' +
+  'Qlma3VqOUW4vYn2a1d8DNe0=\n' +
+  '-----END PRIVATE KEY-----'
+var NOTIFY_URL = '' // 不设回调地址，靠客户端主动查询订单状态
 
 // 生成微信支付V3 Authorization 头
 // 签名串格式：HTTP_METHOD\n请求URL(不含域名)\n时间戳\n随机串\n请求体(GET为空)\n
