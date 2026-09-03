@@ -143,10 +143,31 @@
   font-weight: 500;
 }
 
-.po-stat-edit-icon {
-  font-size: 9px;
+/* 统计行内"改"字徽标 — 替代原来9px的✎，改为小圆角徽标 */
+.po-stat-edit-hint {
+  font-size: 8px;
+  color: #fff;
+  background: #C2410C;
+  border-radius: 3px;
+  padding: 1px 3px;
+  margin-left: 3px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* 未开工状态：显示"设开工日"按钮 */
+.po-stat-not-started {
+  gap: 0;
+}
+
+.po-stat-start-btn {
+  font-size: 11px;
+  font-weight: 600;
   color: #C2410C;
-  opacity: 0.7;
+  background: #FFF7ED;
+  border: 1px solid #FDBA74;
+  border-radius: 4px;
+  padding: 2px 8px;
 }
 
 .po-stat-divider {
@@ -584,12 +605,22 @@
   font-weight: 500;
 }
 
-/* === 底部链接 === */
-.footer-link {
-  text-align: center;
+/* === 底部链接（修改开工日期 + 修改装修类型 并排一行） === */
+.footer-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
   padding: 20px 0 8px;
+}
+
+.footer-links picker {
+  display: inline;
+}
+
+.footer-link {
   font-size: 12px;
-  color: #A8A29E;
+  color: #C2410C;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
