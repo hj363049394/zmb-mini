@@ -203,18 +203,18 @@ Component({
         return;
       }
 
-      // ===== 正式虚拟支付流程 =====
+      // ===== 正式微信支付流程（JSAPI支付，非虚拟支付）=====
       // 功能开关检查
       if (!downloadConfig.FEATURE_SWITCH.PAID_DOWNLOAD_ENABLED) {
         wx.showToast({ title: '付费下载暂未开放', icon: 'none' });
         return;
       }
 
-      // 检测虚拟支付能力
-      if (!wx.requestVirtualPayment) {
+      // 检测微信支付能力
+      if (!wx.requestPayment) {
         wx.showModal({
           title: '暂不支持付费',
-          content: '当前应用版本不支持虚拟支付，请升级应用版本',
+          content: '当前应用版本不支持微信支付，请升级应用版本',
           showCancel: false
         });
         return;
@@ -222,7 +222,7 @@ Component({
 
       this.setData({ paying: true });
 
-      // 第一步：创建虚拟支付订单
+      // 第一步：创建微信支付订单（云函数调用V3统一下单API）
       app.callCloudFunction('createVirtualPaymentOrder', {
         productId: product.id,
         productName: product.name,
@@ -234,14 +234,17 @@ Component({
           return;
         }
 
-        // 第二步：调起虚拟支付
+        // 第二步：调起微信支付
+        var params = orderRes.paymentParams;
         return new Promise(function (resolve, reject) {
-          wx.requestVirtualPayment({
-            signData: orderRes.paymentParams.signData,
-            signature: orderRes.paymentParams.signature,
-            mode: orderRes.paymentParams.mode || 'normal_goods',
-            success: function (payRes) {
-              resolve({ transactionId: payRes.transactionId || '', orderId: orderRes.orderId });
+          wx.requestPayment({
+            timeStamp: params.timeStamp,
+            nonceStr: params.nonceStr,
+            package: params.package,
+            signType: params.signType,
+            paySign: params.paySign,
+            success: function () {
+              resolve({ orderId: orderRes.orderId });
             },
             fail: function (err) {
               reject(err);
@@ -249,16 +252,15 @@ Component({
           });
         });
       }).then(function (payResult) {
-        // 第三步：云函数验签 + 写入 purchase_records
+        // 第三步：云函数查询订单状态 + 写入 purchase_records
         return app.callCloudFunction('verifyVirtualPayment', {
           productId: product.id,
-          transactionId: payResult.transactionId,
           orderId: payResult.orderId
         }).then(function (verifyRes) {
           if (!verifyRes || !verifyRes.success) {
             throw new Error(verifyRes && verifyRes.message || '支付校验失败');
           }
-          return payResult.transactionId;
+          return verifyRes.transactionId || '';
         });
       }).then(function (transactionId) {
         self.setData({ paying: false, purchased: true, purchasedUnlockType: 'paid' });

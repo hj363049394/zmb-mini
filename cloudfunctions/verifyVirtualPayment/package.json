@@ -1,9 +1,10 @@
 {
   "name": "verifyVirtualPayment",
-  "version": "1.0.0",
-  "description": "虚拟支付回调验签，更新订单状态为已支付",
+  "version": "2.0.0",
+  "description": "微信支付V3查询订单状态，确认支付成功后更新订单",
   "main": "index.js",
   "dependencies": {
-    "wx-server-sdk": "~2.6.3"
+    "wx-server-sdk": "~2.6.3",
+    "axios": "^1.6.0"
   }
 }

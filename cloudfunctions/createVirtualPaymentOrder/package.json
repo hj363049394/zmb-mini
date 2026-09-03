@@ -1,9 +1,10 @@
 {
   "name": "createVirtualPaymentOrder",
-  "version": "1.0.0",
-  "description": "创建微信虚拟支付订单，生成签名参数",
+  "version": "2.0.0",
+  "description": "创建微信支付订单（JSAPI支付V3统一下单）",
   "main": "index.js",
   "dependencies": {
-    "wx-server-sdk": "~2.6.3"
+    "wx-server-sdk": "~2.6.3",
+    "axios": "^1.6.0"
   }
 }

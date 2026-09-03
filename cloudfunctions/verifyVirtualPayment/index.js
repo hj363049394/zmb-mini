@@ -1,29 +1,45 @@
 const cloud = require('wx-server-sdk')
 const crypto = require('crypto')
+const axios = require('axios')
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 
 var db = cloud.database()
 
-// ===== 虚拟支付配置（从云开发环境变量读取，与 createVirtualPaymentOrder 保持一致）=====
-// 在云开发控制台 → 云函数 → 环境变量 中设置 VIRTUAL_PAYMENT_APP_KEY
-var APP_KEY = process.env.VIRTUAL_PAYMENT_APP_KEY || 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+// ===== 微信支付V3配置（与 createVirtualPaymentOrder 保持一致）=====
+var MCH_ID = process.env.WXPAY_MCH_ID || ''
+var SERIAL_NO = process.env.WXPAY_SERIAL_NO || ''
+var PRIVATE_KEY = process.env.WXPAY_PRIVATE_KEY || ''
+
+// 生成微信支付V3 Authorization 头（GET 请求 body 为空）
+function buildAuthorization(method, urlPath, body) {
+  var timestamp = Math.floor(Date.now() / 1000).toString()
+  var nonce = crypto.randomBytes(16).toString('hex')
+  var bodyStr = body ? JSON.stringify(body) : ''
+
+  var message = method + '\n' + urlPath + '\n' + timestamp + '\n' + nonce + '\n' + bodyStr + '\n'
+
+  var sign = crypto.createSign('RSA-SHA256')
+  sign.update(message)
+  var signature = sign.sign(PRIVATE_KEY, 'base64')
+
+  return 'WECHATPAY2-SHA256-RSA2048 mchid="' + MCH_ID + '",nonce_str="' + nonce + '",timestamp="' + timestamp + '",serial_no="' + SERIAL_NO + '",signature="' + signature + '"'
+}
 
 /**
- * 虚拟支付回调验签
- * 客户端 wx.requestVirtualPayment 成功后调用
- * 入参：{ productId, transactionId, orderId }
- *   transactionId：微信支付交易号（客户端支付回调返回）
+ * 支付状态验证（通过微信支付V3查询订单API）
+ * 客户端 wx.requestPayment 成功后调用
+ * 入参：{ productId, orderId }
  *   orderId：商户订单记录 ID（createVirtualPaymentOrder 返回）
- * 出参：{ success, message }
+ * 出参：{ success, message, transactionId }
  *
- * 验签逻辑：
- *   1. 查询订单记录，确认存在且状态为 pending
- *   2. 金额一致性校验
- *   3. 更新订单状态为 paid，写入 transaction_id
- *   4. 返回成功，客户端据此调 createDownloadUrl 获取下载链接
+ * 验证逻辑：
+ *   1. 查询订单记录，确认存在且属于当前用户
+ *   2. 幂等检查：已支付直接返回成功
+ *   3. 调用微信支付V3查询订单API，确认 trade_state === SUCCESS
+ *   4. 更新订单状态为 paid，写入 transaction_id
+ *   5. 返回成功，客户端据此调 createDownloadUrl 获取下载链接
  *
- * 注：正式环境应通过微信支付服务端回调（webhook）验签，
- *     此处为客户端主动验签兜底，适用于无独立服务器的场景。
+ * 注：不依赖客户端传来的 transactionId，直接向微信支付服务器查询真实状态，更安全。
  */
 exports.main = async (event, context) => {
   var wxContext = cloud.getWXContext()
@@ -34,7 +50,6 @@ exports.main = async (event, context) => {
   }
 
   var productId = event.productId
-  var transactionId = event.transactionId || ''
   var orderId = event.orderId
 
   if (!orderId) {
@@ -54,45 +69,59 @@ exports.main = async (event, context) => {
     return { success: false, message: '订单不存在' }
   }
 
-  // 2. 校验 openid 一致性（防止越权验签）
+  // 2. 越权检查：只能查询自己的订单
   if (order._openid !== openid) {
     return { success: false, message: '无权操作此订单' }
   }
 
-  // 3. 幂等性：已支付直接返回成功
+  // 3. 幂等检查：已支付直接返回成功
   if (order.status === 'paid') {
     return { success: true, message: '订单已支付', transactionId: order.transaction_id }
   }
 
-  // 4. 校验商品一致性
-  if (order.product_id !== productId) {
-    return { success: false, message: '商品信息不匹配' }
-  }
+  // 4. 调用微信支付V3查询订单API
+  //    GET /v3/pay/transactions/out-trade-no/{out_trade_no}?mchid={mchid}
+  var outTradeNo = order.out_trade_no
+  var apiUrl = '/v3/pay/transactions/out-trade-no/' + outTradeNo + '?mchid=' + MCH_ID
 
-  // 5. 校验 transactionId 非空
-  if (!transactionId) {
-    return { success: false, message: '支付交易号缺失' }
-  }
-
-  // 6. 更新订单状态为 paid
   try {
-    await db.collection('purchase_records').doc(orderId).update({
-      data: {
-        status: 'paid',
-        transaction_id: transactionId,
-        paid_at: db.serverDate(),
-        verify_time: Date.now()
+    var auth = buildAuthorization('GET', apiUrl, null)
+    var res = await axios.get('https://api.mch.weixin.qq.com' + apiUrl, {
+      headers: {
+        'Accept': 'application/json',
+        'Authorization': auth
       }
     })
-  } catch (e) {
-    console.error('[verifyVirtualPayment] 更新订单失败:', e)
-    return { success: false, message: '更新订单状态失败' }
-  }
 
-  return {
-    success: true,
-    message: '支付校验成功',
-    transactionId: transactionId,
-    productId: productId
+    var tradeState = res.data.trade_state
+    var transactionId = res.data.transaction_id || ''
+
+    // 5. 支付成功则更新订单状态
+    if (tradeState === 'SUCCESS') {
+      await db.collection('purchase_records').doc(orderId).update({
+        data: {
+          status: 'paid',
+          transaction_id: transactionId,
+          paid_at: db.serverDate(),
+          verify_time: Date.now()
+        }
+      })
+      return {
+        success: true,
+        message: '支付校验成功',
+        transactionId: transactionId,
+        productId: order.product_id
+      }
+    } else {
+      // 未支付（NOTPAY / USERPAYING / CLOSED 等）
+      return {
+        success: false,
+        message: '支付未完成（' + tradeState + '）',
+        tradeState: tradeState
+      }
+    }
+  } catch (e) {
+    console.error('[verifyPayment] 查询微信支付订单失败:', e.response ? e.response.data : e.message)
+    return { success: false, message: '查询支付状态失败，请重试' }
   }
 }
