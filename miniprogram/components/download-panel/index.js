@@ -42,7 +42,7 @@ Component({
     purchasedUnlockType: null, // 'paid' / 'ad' / null
     purchasedTransactionId: '',// 已购付费凭证
     coveredBy: null,            // 被合集解锁时，记录合集 productId（隐藏合集升级选项）
-    // 合集升级商品（所有单篇分类均推荐：cat_1→全工种合集，其他→全知识库合集）
+    // 合集升级商品（所有单篇分类均推荐全知识库合集 19.9 元）
     crossSellProduct: null,
     // 正在支付的合集（用于支付按钮态）
     payingCollection: false
@@ -110,14 +110,10 @@ Component({
         }
       }
       if (product) {
-        // 合集升级推荐：所有单篇分类都提供合集选项
-        //   cat_1（工种验收）→ 全工种验收合集 9.9 元
-        //   其他分类 → 全知识库合集 19.9 元
-        // 合集自身（knowledge_all / knowledge_trade_all）不推荐
+        // 合集升级推荐：所有单篇分类都推荐全知识库合集 19.9 元
+        // 合集自身（knowledge_all）不推荐
         var crossSell = null;
-        if (product.id === 'knowledge_cat_1') {
-          crossSell = knowledgeProducts.getProductById('knowledge_trade_all');
-        } else if (product.id.indexOf('knowledge_cat_') === 0) {
+        if (product.id.indexOf('knowledge_cat_') === 0) {
           crossSell = knowledgeProducts.getProductById('knowledge_all');
         }
         this.setData({
