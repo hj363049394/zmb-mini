@@ -258,45 +258,6 @@
   font-weight: 700;
 }
 
-/* === V1.16 开工日期信息行（概览卡内，点击可修改/设置） === */
-.po-start-divider {
-  height: 1px;
-  background: #F2EEE8;
-  margin-top: 10px;
-}
-
-.po-start-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 2px 1px;
-}
-
-.po-start-label {
-  font-size: 10px;
-  font-weight: 600;
-  color: #78716C;
-}
-
-.po-start-value {
-  font-size: 11px;
-  font-weight: 700;
-  color: #292524;
-  letter-spacing: 0.2px;
-}
-
-.po-start-value.placeholder {
-  color: #A8A29E;
-  font-weight: 500;
-}
-
-.po-start-edit {
-  margin-left: auto;
-  font-size: 10px;
-  font-weight: 600;
-  color: #C2410C;
-}
-
 /* === 时间线滚动区（首屏露出，独立滚动） === */
 .timeline-wrap {
   /* V1.15 整页滚动，不再独立滚动区 */
