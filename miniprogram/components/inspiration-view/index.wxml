@@ -1,6 +1,65 @@
 <view class="container">
   <!-- pageVisible=false 时整个内容块不渲染，彻底避免切走 Tab 后内容残留 -->
   <block wx:if="{{pageVisible}}">
+  <!-- V2.5.3 子 Tab：我的发布 | 我的灵感 -->
+  <view class="sub-tabs">
+    <view class="sub-tab {{activeSubTab === 'publish' ? 'active' : ''}}" data-tab="publish" bindtap="switchSubTab">
+      <text>📤 我的发布</text>
+      <text class="sub-tab-reddot" wx:if="{{showMyPublish && myPublishedTotalUnread > 0}}">{{myPublishedTotalUnread}}</text>
+    </view>
+    <view class="sub-tab {{activeSubTab === 'mine' ? 'active' : ''}}" data-tab="mine" bindtap="switchSubTab">
+      <text>我的灵感</text>
+    </view>
+  </view>
+
+  <!-- 我的发布子 Tab：gallery 网格（瀑布流同款竖版卡片 + 封面未读角标） -->
+  <block wx:if="{{activeSubTab === 'publish'}}">
+    <block wx:if="{{showMyPublish}}">
+      <view class="my-publish-content" wx:if="{{myPublishedCases.length > 0}}">
+        <view class="waterfall">
+          <view class="waterfall-col">
+            <view class="my-publish-card" wx:for="{{myPublishedCases}}" wx:key="_id" data-id="{{item._id}}" bindtap="onTapMyPublishedCase" wx:if="{{index % 2 === 0}}">
+              <view class="my-publish-img-wrap">
+                <image class="my-publish-img" src="{{item.photos[item.coverIndex] || item.photos[0]}}" mode="aspectFill"></image>
+                <view class="my-publish-unread" wx:if="{{item.unreadCount > 0}}">新 {{item.unreadCount}} 条</view>
+              </view>
+              <view class="my-publish-info">
+                <view class="my-publish-name">{{item.space || '未填空间'}}{{item.style ? ' · ' + item.style : ''}}</view>
+                <view class="my-publish-meta">
+                  <text class="my-publish-comment">💬 {{item.commentCount || 0}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+          <view class="waterfall-col">
+            <view class="my-publish-card" wx:for="{{myPublishedCases}}" wx:key="_id" data-id="{{item._id}}" bindtap="onTapMyPublishedCase" wx:if="{{index % 2 === 1}}">
+              <view class="my-publish-img-wrap">
+                <image class="my-publish-img" src="{{item.photos[item.coverIndex] || item.photos[0]}}" mode="aspectFill"></image>
+                <view class="my-publish-unread" wx:if="{{item.unreadCount > 0}}">新 {{item.unreadCount}} 条</view>
+              </view>
+              <view class="my-publish-info">
+                <view class="my-publish-name">{{item.space || '未填空间'}}{{item.style ? ' · ' + item.style : ''}}</view>
+                <view class="my-publish-meta">
+                  <text class="my-publish-comment">💬 {{item.commentCount || 0}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="my-publish-empty" wx:if="{{myPublishedCases.length === 0}}" bindtap="onTapPublishEntry">
+        <text class="my-publish-empty-emoji">📤</text>
+        <text>发布我的第一个案例，让更多人看到 →</text>
+      </view>
+    </block>
+    <view class="my-publish-empty" wx:if="{{!showMyPublish}}" bindtap="onTapPublishEntry">
+      <text class="my-publish-empty-emoji">📤</text>
+      <text>登录后发布我的案例，让更多人看到 →</text>
+    </view>
+  </block>
+
+  <!-- 我的灵感子 Tab：阶段筛选 + 标签筛选 + 瀑布流 + 空状态 -->
+  <block wx:if="{{activeSubTab === 'mine'}}">
   <!-- 阶段筛选 -->
   <scroll-view class="stage-tabs" scroll-x enable-flex>
     <view class="stage-tab {{currentStage === item.id ? 'active' : ''}}" wx:for="{{stageOptions}}" wx:key="id" data-stage="{{item.id}}" bindtap="switchStage">{{item.name}}</view>
@@ -13,35 +72,7 @@
     </view>
   </scroll-view>
 
-  <!-- V2.5.2 我的发布分组（置顶，屋主感知新评论入口） -->
-  <block wx:if="{{showMyPublish}}">
-    <view class="my-publish" wx:if="{{myPublishedCases.length > 0}}">
-      <view class="my-publish-header">
-        <text class="my-publish-emoji">📤</text>
-        <text class="my-publish-title">我的发布</text>
-        <view class="my-publish-reddot" wx:if="{{myPublishedTotalUnread > 0}}">● {{myPublishedTotalUnread}}</view>
-      </view>
-      <view class="my-publish-list">
-        <view class="my-publish-card" wx:for="{{myPublishedCases}}" wx:key="_id" data-id="{{item._id}}" bindtap="onTapMyPublishedCase">
-          <image class="my-publish-cover" src="{{item.photos[item.coverIndex] || item.photos[0]}}" mode="aspectFill"></image>
-          <view class="my-publish-info">
-            <view class="my-publish-name">{{item.space || '未填空间'}}{{item.style ? ' · ' + item.style : ''}}</view>
-            <view class="my-publish-meta">
-              <text class="my-publish-comment">💬 {{item.commentCount || 0}}</text>
-              <text class="my-publish-unread" wx:if="{{item.unreadCount > 0}}">新 {{item.unreadCount}} 条</text>
-            </view>
-          </view>
-          <view class="my-publish-arrow">›</view>
-        </view>
-      </view>
-    </view>
-    <view class="my-publish-empty" wx:if="{{myPublishedCases.length === 0}}" bindtap="onTapPublishEntry">
-      <text class="my-publish-empty-emoji">📤</text>
-      <text>发布我的第一个案例，让更多人看到 →</text>
-    </view>
-  </block>
-
-  <!-- 瀑布流列表 -->
+  <!-- 瀑布流列表（收藏案例 + 灵感图分组） -->
   <view class="inspiration-content" wx:if="{{groupedInspirations.length > 0}}">
     <view class="insp-group {{item.isCollection ? 'collection-group' : ''}}" wx:for="{{groupedInspirations}}" wx:key="name">
       <view class="group-header {{item.isCollection ? 'collection-header' : ''}}">
@@ -102,6 +133,7 @@
     <text class="empty-state-icon">💡</text>
     <text class="empty-state-text">还没有灵感图，点击右下角按钮添加</text>
   </view>
+  </block>
 
   <!-- 两个独立悬浮按钮：添加（常驻）/ 找回（仅有孤儿时显示） -->
   <view class="fab-add" bindtap="onFabAdd" catchtouchmove="noop">

@@ -39,7 +39,9 @@ Component({
     // V2.5.2 我的发布（屋主感知新评论）
     myPublishedCases: [],
     myPublishedTotalUnread: 0,
-    showMyPublish: false
+    showMyPublish: false,
+    // V2.5.3 子 Tab：publish=我的发布 / mine=我的灵感
+    activeSubTab: 'publish'
   },
 
   lifetimes: {
@@ -92,6 +94,13 @@ Component({
         console.log('[inspiration-view] 加载我的发布失败', err);
         that.setData({ myPublishedCases: [], myPublishedTotalUnread: 0, showMyPublish: false });
       });
+    },
+
+    // V2.5.3 子 Tab 切换：我的发布 / 我的灵感
+    switchSubTab: function (e) {
+      var tab = e.currentTarget.dataset.tab;
+      if (tab === this.data.activeSubTab) return;
+      this.setData({ activeSubTab: tab });
     },
 
     // 点击我的发布案例 → 进详情（作者视角）
@@ -617,7 +626,12 @@ Component({
     },
 
     onFabAdd: function () {
-      this.addInspiration();
+      // V2.5.3 按当前子 Tab 分流：我的发布 → 发布案例；我的灵感 → 添加灵感图
+      if (this.data.activeSubTab === 'publish') {
+        this.onTapPublishEntry();
+      } else {
+        this.addInspiration();
+      }
     },
 
     onFabRecover: function () {
