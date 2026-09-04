@@ -30,6 +30,7 @@
 | V1.12 | 内嵌家电提前预留引导（设计方案/水电/橱柜三阶段联动+验收清单新增内嵌家电点位核对项+软装清单家电物品补充预留时机提示+厨房清单新增烤箱蒸箱垃圾处理器） | ✅ 已完成 |
 | V1.13 | 灵感图标签体系（输入/筛选/展示/云函数）+数据归属修复（releaseClaim/localIds精准认领/unclaimNonLocal停用）+进度页布局优化（整页滚动/折叠面板/采购入口移除）+TabBar视觉优化（实心填充+胶囊背景）+预算同步兜底（fetchBudgetFallback/保存双写）+灵感图分享+编辑竞态修复+本地离线批量上传+图片上传校验修复 | ✅ 已完成 |
 | V1.15 | 灵感广场（灵感Tab升级三Tab结构：案例/吐槽/我的灵感+案例发布表单+场景化发布入口进度/验收/灵感图/软装+交叉入口"本阶段大家都在看"+案例收藏到我的灵感+square_cases/square_pitfall_stats集合+square云函数getDiscoverFeed/publishCase/collectCase/markCaseUseful+内容安全检测+权限规则匿名/编辑/数据指标+吐槽入口迁移复用现有） | ✅ 已完成 |
+| V2.5.1 | 开工日期调整更顺手（进度页顶部入口/未开工可设定）+ 知识库付费下载开放（微信支付单篇4.9/全库19.9）+ 预算保存修复 + 灵感广场案例评论（两级评论/屋主标识/评论点赞/最新+最热排序/删除/内容安全） | ✅ 已完成 |
 
 ### 待开发版本功能规划
 
@@ -1207,6 +1208,8 @@ var clashMap = {
 
 **案例发布表单**：必填 3 项（空间类型、装修风格、照片 1-6 张），选填（花费/耗时/面积/文字说明），默认匿名可选展示昵称，每用户每天最多 3 条，新增防护含重复图片检测、内容安全检测、新用户冷却时间（注册 24 小时内不可发布）。
 
+**案例评论（V2.5.1 新增）**：为案例提供"装友点评"评论区，形成"看案例→提问→讨论"的社区闭环。支持两级结构（一级评论 + 对评论的回复，回复不再嵌套）；作者本人评论/回复显示"屋主"印章标识（无论案例是否匿名，仅返回布尔标识不泄露作者 openid）；评论可点赞（幂等，同用户仅一次）；排序支持"最新/最热"（最热按点赞数）；一级评论下回复超出 3 条收起显示"查看全部 N 条回复"；评论者本人或管理员可删除（删一级评论连带删除其回复）；评论提交接入 msgSecCheck 文本安全检测（异常放行策略与发布一致）；未登录/未设置昵称头像时引导设置身份。
+
 **场景化发布入口（V1.15 核心新增）**：案例发布从"额外创作"变为"整理已有装修记录"，已有字段自动带入，用户只补缺失字段。
 
 | 发布入口 | 自动带入字段 | 触发时机 |
@@ -1238,6 +1241,12 @@ var clashMap = {
 | REQ-3.16-6 | 我的灵感联动（"发到案例"按钮+"来自案例"标识+案例↔灵感双向数据流） | P0 | ✅ |
 | REQ-3.16-7 | 内容安全（微信 msgSecCheck+图片安全检测+auditStatus 审核状态 pending/approved/rejected） | P0 | ✅ |
 | REQ-3.16-8 | 权限规则（案例默认匿名/匿名案例不提供"查看 TA 灵感库"入口/编辑按时间窗和曝光量分级/浏览按用户去重自己不计入/有用允许取消幂等） | P0 | ✅ |
+| REQ-3.16-9 | 案例评论（两级结构：一级评论+回复，回复不再嵌套；新增 square_comments 集合+addComment/getCaseComments 云函数） | P0 | ✅ |
+| REQ-3.16-10 | 屋主标识（作者本人评论/回复显示"屋主"印章，仅返回布尔 isOwner 不泄露 openid） | P0 | ✅ |
+| REQ-3.16-11 | 评论点赞（幂等，同用户同评论仅一次，likeCount inc/dec，markCommentUseful） | P1 | ✅ |
+| REQ-3.16-12 | 评论排序（默认最新在前，支持最热=按点赞数降序，前端切换重载） | P1 | ✅ |
+| REQ-3.16-13 | 评论删除（评论者本人或管理员可删，删一级评论连带删除其回复，commentCount 按实际删除数扣减） | P1 | ✅ |
+| REQ-3.16-14 | 评论内容安全（提交接入 msgSecCheck 文本检测，异常放行；评论列表不返回 openid 仅返回 isMine/isOwner/_liked） | P0 | ✅ |
 
 #### 3.16.3 数据结构
 
@@ -1269,6 +1278,7 @@ var clashMap = {
   viewCount: 0,
   usefulCount: 0,
   collectCount: 0,
+  commentCount: 0,          // V2.5.1 评论数（冗余计数，列表/详情直接展示）
   // 状态
   status: 'published',
   auditStatus: 'approved',      // pending / approved / rejected
@@ -1286,6 +1296,31 @@ var clashMap = {
   subStageId: '...',
   topPitfalls: [],             // TOP10 吐槽排行
   updateTime: 0
+}
+
+// 案例评论 - 云数据库 square_comments（V2.5.1 新增）
+{
+  _id: 'auto',
+  caseId: 'square_cases._id',  // 所属案例（建索引）
+  _openid: 'oXXX...',          // 评论者 openid（仅云端使用，不返回客户端）
+  parentId: '',                // 空=一级评论，非空=对该一级评论的回复（仅支持两级）
+  replyToNickname: '',         // 被回复者昵称（回复时展示"回复 @xx"）
+  nickname: '',                // 评论者昵称快照（云端从 users 集合取）
+  avatarUrl: '',               // 评论者头像快照
+  content: '',                 // 评论内容（≤200 字）
+  status: 'published',
+  auditStatus: 'approved',
+  likeCount: 0,                // 点赞数（最热排序依据）
+  createTime: 0,
+  updateTime: 0
+}
+
+// 评论点赞记录 - 云数据库 square_comment_useful（V2.5.1 新增，幂等去重）
+{
+  _id: 'auto',
+  _openid: 'oXXX...',
+  commentId: 'square_comments._id',
+  createTime: 0
 }
 ```
 
@@ -1309,6 +1344,12 @@ var clashMap = {
 | AC-3.16-12 | 浏览数按用户去重（自己浏览自己不计入），有用允许取消幂等，统计延迟更新避免高频写库 |
 | AC-3.16-13 | auditStatus 审核状态 pending/approved/rejected 正确流转，rejected 不进入发现流 |
 | AC-3.16-14 | 吐槽子 Tab 入口迁移后复用现有 pages/tucao/index，功能开关 tucaoEnabled 保留 |
+| AC-3.16-15 | 案例详情页展示"装友点评"评论区：一级评论+回复两级展示、最新/最热排序切换、回复超出 3 条收起并可展开全部 |
+| AC-3.16-16 | 作者本人评论/回复显示"屋主"印章；非作者评论不显示；匿名案例作者身份不被泄露（评论列表不返回 openid） |
+| AC-3.16-17 | 评论点赞/取消幂等（同用户同评论仅一次），点赞数正确增减 |
+| AC-3.16-18 | 未登录/未设置昵称头像时评论引导正确；评论提交接入文本安全检测，违规内容阻断 |
+| AC-3.16-19 | 评论者本人或管理员可删除评论，删一级评论连带删除其回复，案例 commentCount 正确扣减 |
+| AC-3.16-20 | 案例列表页卡片与详情页统计区/操作栏正确展示评论数 |
 
 ---
 
@@ -1328,6 +1369,9 @@ var clashMap = {
 | feedback | 意见反馈 | 仅创建者可写 |
 | families | 家庭组数据（V1.14，_id/owner_openid/members[]/name/invite_code/created_at，invite_code 唯一索引） | 所有成员可读，仅 owner 可写 |
 | users | 用户资料（V1.14 新增 family_id/family_role/family_joined_at 字段） | 仅创建者可读写 |
+| square_cases | 案例（V1.15，新增 commentCount 冗余计数字段） | 所有用户可读，客户端不可直写 |
+| square_comments | 案例评论（V2.5.1，caseId 建索引；parentId 区分两级） | 客户端不可直写，一律走 square 云函数 |
+| square_comment_useful | 评论点赞记录（V2.5.1，幂等去重） | 仅创建者可读写 |
 
 ### 4.2 云函数
 
@@ -1344,6 +1388,7 @@ var clashMap = {
 | sync | 全量数据同步（V1.14，pullProgress/pushProgress/pullBudget/pushBudget/pullMisc/pushMisc 接入 family_id，buildFamilyOrOwnerQuery OR 查询兼容历史无 family_id 数据） | 数据同步+家庭共享 |
 | budget | 预算管理（V1.14，set/get/getComparison/resetData，setBudget/resetBudgetData 修复 openid→_openid Bug，set/get 接入 family_id） | 预算+家庭共享 |
 | todo | 待办管理（V1.14，add 写入 family_id+补充 update/delete 权限校验修复安全隐患） | 待办清单 |
+| square | 灵感广场（V1.15，getDiscoverFeed/publishCase/collectCase/uncollectCase/markCaseUseful/listMyPublished/publishOfficialCase/updateCase/checkAdmin + V2.5.1 案例评论 addComment/getCaseComments/deleteComment/markCommentUseful） | 灵感广场（案例/评论） |
 
 ### 4.3 本地存储Key
 
@@ -2155,6 +2200,73 @@ V1.11.2 围绕以上四点完成闭环：详情页补齐信息展示与编辑/�
 | V1.8 子阶段详情 (what_to_do/how_to_check/next_prepare) | V1.12 复用现有详情数据结构，仅在3个子阶段补充内容，不新增阶段、不动阶段迁移 |
 | V1.6 验收清单 | V1.12 在水电工种下新增3个验收项，复用 priority 三级分级（core/important/optional），3项均为 important 优先级 |
 | V1.7 软装清单×记账关联 | V1.12 新增的烤箱/蒸箱/垃圾处理器物品均带 sfItemId，自动支持记一笔+花费聚合 |
+
+---
+
+## V2.5.1 开工日期优化 + 知识库下载开放 + 预算修复 + 案例评论（2026-09-03）
+
+### 背景
+
+V2.5.1 在 V1.15 灵感广场基础上补齐社区"讨论"能力（案例评论），并落地开工日期操作体验优化、知识库付费下载开放与预算保存修复，让产品闭环更完整。
+
+### 模块一：开工日期调整更顺手
+
+**目标**：把"修改开工日期"从页面底部不显眼的位置，收敛到进度页顶部概览卡，让用户一眼看到、随手可改。
+
+| 改动点 | 说明 |
+|--------|------|
+| 顶部天数入口强化 | 进度概览卡右上角"第X天"由只读数字升级为可点入口：已开工显示"第X天 修改›"，未开工显示"未开工 设定›"，均可点开日期选择器修改/设置开工日期 |
+| 按压反馈 | 入口区域增加 hover 按压反馈，强化可点击语义 |
+| 移除底部重复链接 | 底部"修改开工日期"链接移除（顶部已有更明显入口），底部仅保留"修改装修类型" |
+
+**涉及文件**：`miniprogram/pages/progress/index.wxml`、`index.wxss`
+
+### 模块二：知识库付费下载开放
+
+**目标**：知识库资料包（PDF）正式开放付费下载，单篇/全库按需选购，下载后可离线查阅。
+
+| 改动点 | 说明 |
+|--------|------|
+| 支付方式 | 普通微信支付（JSAPI，`wx.requestPayment`），商户号/证书/密钥由云函数环境变量管理，不暴露前端 |
+| 定价 | 单篇 4.9 元 / 全库 19.9 元两档（替代原 9.9 全工种合集） |
+| 功能开关 | `PAID_DOWNLOAD_ENABLED=true`、`DOWNLOAD_COMING_SOON=false`、`MOCK_PAYMENT_ENABLED=false` |
+| 订单与授权 | 云函数创建支付订单 → 支付回调校验 → 写入下载授权；"我的下载"页查看已购内容 |
+
+**涉及文件**：`miniprogram/config/download.js`、知识库列表/详情页下载面板、支付相关云函数
+
+### 模块三：预算保存修复
+
+**目标**：修复预算内容修改保存后又被旧数据覆盖的问题（`pushAllToCloud` 的 pull 覆盖了刚保存的本地新数据），保证预算修改保存稳定、不再丢失。
+
+**涉及文件**：预算相关数据同步逻辑（`pushAllToCloud` / pull 合并时序）
+
+### 模块四：案例评论（装友点评）
+
+**目标**：为案例提供评论区，形成"看案例→提问→讨论"的社区闭环。
+
+| 子功能 | 说明 |
+|--------|------|
+| 两级评论 | 一级评论 + 对评论的回复（回复不再嵌套）；一级评论下回复超 3 条收起显示"查看全部 N 条回复" |
+| 屋主标识 | 作者本人评论/回复显示"屋主"印章；无论案例是否匿名，仅返回布尔 `isOwner` 不泄露作者 openid |
+| 评论点赞 | 幂等（同用户同评论仅一次），`likeCount` 增减 |
+| 排序 | 默认最新在前；支持最热（按点赞数降序）切换 |
+| 删除 | 评论者本人或管理员可删；删一级评论连带删除其回复，`commentCount` 按实际删除数扣减 |
+| 内容安全 | 评论提交接入 msgSecCheck 文本检测（复用 contentCheck），异常放行 |
+| 身份门槛 | 未登录不可评论；无昵称/头像时引导到"我的"设置身份 |
+| 评论数 | `square_cases` 冗余 `commentCount`，列表页卡片、详情页统计区与操作栏均展示 |
+
+**涉及文件**：
+- 云函数：`cloudfunctions/square/index.js`（新增 addComment/getCaseComments/deleteComment/markCommentUseful，新增集合 square_comments / square_comment_useful，列表投影加 commentCount）
+- 前端：`miniprogram/pages/square/case-detail.{js,wxml,wxss}`（评论区/批注栏/屋主标识/排序/点赞/删除）、`miniprogram/pages/square/index.wxml`（卡片评论数）
+
+### 作者订阅通知建议（本期不实现）
+
+微信小程序**订阅消息**为"一次性订阅消息"，用户需在发送前主动授权，每条消息对应一次订阅，无法像公众号那样持续主动推送，且需在小程序后台申请模板过审。建议（供未来参考）：
+1. **一次性订阅"被回复"通知**：用户发评论/点赞时可弹订阅授权，但仅能送达一次，体验价值有限
+2. **"我的案例"未读角标**：不依赖订阅消息，作者进入灵感广场"我的"时展示"新增评论 N"红点（低成本可落地）
+3. **承接公众号服务通知**：引导关注公众号，用模板消息承接长期回复通知
+
+本期不实现订阅通知，仅记录建议。
 
 ---
 

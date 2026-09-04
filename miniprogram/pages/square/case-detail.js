@@ -27,7 +27,18 @@ Page({
     useful: false,
     canEdit: false,
     // 操作中状态
-    acting: false
+    acting: false,
+    // V2.5.1 案例评论
+    comments: [],
+    commentTotal: 0,
+    commentPage: 1,
+    commentHasMore: false,
+    loadingComments: false,
+    commentInput: '',
+    replyTarget: null,       // { id, nickname } 正在回复的目标，null 表示新增评论
+    commentSending: false,
+    commentSort: 'latest',   // latest / hot
+    commentUsefulActing: false
   },
 
   onLoad: function (options) {
@@ -72,6 +83,8 @@ Page({
           canEdit: !!isOwner,
           loading: false
         });
+        // 加载评论列表
+        self.loadComments(true);
         // 管理员也可编辑（异步检查）
         if (!isOwner && currentOpenid && currentOpenid !== 'local_dev_user') {
           app.callCloudFunction('square', { action: 'checkAdmin', openid: currentOpenid }).then(function (adminRes) {
@@ -270,6 +283,302 @@ Page({
   },
 
   noop: function () {},
+
+  // ========== V2.5.1 案例评论 ==========
+
+  // 评论时间格式化（今天/昨天/日期）
+  _formatCommentTime: function (ts) {
+    if (!ts) return '';
+    var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
+    var d = new Date(ts);
+    var now = new Date();
+    var ymd = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    var todayYmd = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+    var hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    if (ymd === todayYmd) return '今天 ' + hm;
+    var yest = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    var yestYmd = yest.getFullYear() + '-' + pad(yest.getMonth() + 1) + '-' + pad(yest.getDate());
+    if (ymd === yestYmd) return '昨天 ' + hm;
+    return (d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + hm;
+  },
+
+  _decorateComments: function (list) {
+    var self = this;
+    list.forEach(function (item) {
+      item.createTimeText = self._formatCommentTime(item.createTime);
+      item.replies = item.replies || [];
+      item.repliesExpanded = false;
+      item.repliesPreview = item.replies.slice(0, 3);
+      item.replies.forEach(function (r) {
+        r.createTimeText = self._formatCommentTime(r.createTime);
+      });
+    });
+    return list;
+  },
+
+  // 加载评论（reset=true 重载第一页，否则加载更多）
+  loadComments: function (reset) {
+    var self = this;
+    if (!this.data.id) return;
+    if (this.data.loadingComments) return;
+    var page = reset ? 1 : this.data.commentPage + 1;
+    this.setData({ loadingComments: true });
+
+    var payload = {
+      action: 'getCaseComments',
+      caseId: this.data.id,
+      pageNum: page,
+      pageSize: 10,
+      sort: this.data.commentSort
+    };
+    var openid = app.globalData.openid;
+    if (openid && openid !== 'local_dev_user') payload.openid = openid;
+
+    app.callCloudFunction('square', payload).then(function (res) {
+      if (self._isUnloaded) return;
+      self.setData({ loadingComments: false });
+      if (res && res.code === 200 && res.data) {
+        var d = res.data;
+        var newList = self._decorateComments(d.list || []);
+        var merged = reset ? newList : self.data.comments.concat(newList);
+        self.setData({
+          comments: merged,
+          commentTotal: d.total || 0,
+          commentPage: page,
+          commentHasMore: !!d.hasMore
+        });
+      }
+    }).catch(function (err) {
+      if (self._isUnloaded) return;
+      console.error('[case-detail] 加载评论失败:', err);
+      self.setData({ loadingComments: false });
+    });
+  },
+
+  // 排序切换（最新 / 最热）
+  onTapCommentSort: function (e) {
+    var sort = e.currentTarget.dataset.sort;
+    if (sort === this.data.commentSort) return;
+    this.setData({ commentSort: sort, commentPage: 1 });
+    this.loadComments(true);
+  },
+
+  onCommentInput: function (e) {
+    this.setData({ commentInput: e.detail.value });
+  },
+
+  // 点击"回复"：进入回复态
+  onTapReply: function (e) {
+    var self = this;
+    if (!this._requireLogin()) return;
+    var id = e.currentTarget.dataset.id;
+    var nickname = e.currentTarget.dataset.nickname || '';
+    this.setData({ replyTarget: { id: id, nickname: nickname } });
+    setTimeout(function () {
+      self.setData({ focusCommentInput: true });
+    }, 50);
+  },
+
+  onCancelReply: function () {
+    this.setData({ replyTarget: null, focusCommentInput: false });
+  },
+
+  // 提交评论 / 回复
+  submitComment: function () {
+    var self = this;
+    if (this.data.commentSending) return;
+    if (!this._requireLogin()) return;
+    var content = (this.data.commentInput || '').trim();
+    if (!content) {
+      wx.showToast({ title: '评论内容不能为空', icon: 'none' });
+      return;
+    }
+    var replyTarget = this.data.replyTarget;
+    this.setData({ commentSending: true });
+
+    var payload = {
+      action: 'addComment',
+      caseId: this.data.id,
+      content: content,
+      parentId: replyTarget ? replyTarget.id : '',
+      replyToNickname: replyTarget ? replyTarget.nickname : '',
+      openid: app.globalData.openid
+    };
+
+    app.callCloudFunction('square', payload).then(function (res) {
+      if (self._isUnloaded) return;
+      self.setData({ commentSending: false });
+      if (res && res.code === 200) {
+        // 新评论置顶刷新（最新排序）
+        self.setData({
+          commentInput: '',
+          replyTarget: null,
+          focusCommentInput: false,
+          commentSort: 'latest'
+        });
+        wx.showToast({ title: '评论成功', icon: 'success' });
+        self.loadComments(true);
+        // 更新评论计数
+        var caseData = self.data.caseData;
+        if (caseData) {
+          self.setData({ 'caseData.commentCount': (caseData.commentCount || 0) + 1 });
+        }
+      } else {
+        var msg = (res && res.message) || '评论失败';
+        if (msg.indexOf('昵称') > -1 || msg.indexOf('身份') > -1) {
+          wx.showModal({
+            title: '需要设置身份',
+            content: '评论需要先设置昵称和头像',
+            confirmText: '去设置',
+            success: function (m) {
+              if (m.confirm) wx.switchTab({ url: '/pages/mine/index' });
+            }
+          });
+        } else {
+          wx.showToast({ title: msg, icon: 'none', duration: 2500 });
+        }
+      }
+    }).catch(function (err) {
+      if (self._isUnloaded) return;
+      console.error('[case-detail] 提交评论失败:', err);
+      self.setData({ commentSending: false });
+      wx.showToast({ title: '网络异常', icon: 'none' });
+    });
+  },
+
+  // 评论点赞 / 取消
+  onTapCommentUseful: function (e) {
+    var self = this;
+    if (this.data.commentUsefulActing) return;
+    if (!this._requireLogin()) return;
+    var id = e.currentTarget.dataset.id;
+    var isReply = e.currentTarget.dataset.reply === '1';
+    var current = this._findComment(id, isReply);
+    if (!current) return;
+    var wasLiked = !!current._liked;
+    var targetAction = wasLiked ? 'unuseful' : 'useful';
+    this.setData({ commentUsefulActing: true });
+
+    var payload = {
+      action: 'markCommentUseful',
+      commentId: id,
+      usefulAction: targetAction,
+      openid: app.globalData.openid
+    };
+    app.callCloudFunction('square', payload).then(function (res) {
+      if (self._isUnloaded) return;
+      self.setData({ commentUsefulActing: false });
+      if (res && res.code === 200) {
+        // 乐观更新本地点赞状态
+        self._patchComment(id, isReply, function (item) {
+          item._liked = targetAction === 'useful';
+          item.likeCount = Math.max(0, (item.likeCount || 0) + (targetAction === 'useful' ? 1 : -1));
+        });
+      } else {
+        wx.showToast({ title: (res && res.message) || '操作失败', icon: 'none' });
+      }
+    }).catch(function (err) {
+      if (self._isUnloaded) return;
+      console.error('[case-detail] 评论点赞失败:', err);
+      self.setData({ commentUsefulActing: false });
+      wx.showToast({ title: '网络异常', icon: 'none' });
+    });
+  },
+
+  // 展开 / 收起全部回复
+  onToggleReplies: function (e) {
+    var id = e.currentTarget.dataset.id;
+    this._patchComment(id, false, function (item) {
+      item.repliesExpanded = !item.repliesExpanded;
+    });
+  },
+
+  // 删除评论（本人 / 管理员）
+  deleteComment: function (e) {
+    var self = this;
+    var id = e.currentTarget.dataset.id;
+    wx.showModal({
+      title: '删除评论',
+      content: '确定删除这条评论吗？',
+      confirmText: '删除',
+      confirmColor: '#C2410C',
+      success: function (m) {
+        if (!m.confirm) return;
+        app.callCloudFunction('square', {
+          action: 'deleteComment',
+          commentId: id,
+          openid: app.globalData.openid
+        }).then(function (res) {
+          if (self._isUnloaded) return;
+          if (res && res.code === 200) {
+            wx.showToast({ title: '已删除', icon: 'none' });
+            self.loadComments(true);
+            var caseData = self.data.caseData;
+            if (caseData) {
+              var removed = (res.data && res.data.removed) || 1;
+              self.setData({ 'caseData.commentCount': Math.max(0, (caseData.commentCount || 0) - removed) });
+            }
+          } else {
+            wx.showToast({ title: (res && res.message) || '删除失败', icon: 'none' });
+          }
+        }).catch(function (err) {
+          if (self._isUnloaded) return;
+          console.error('[case-detail] 删除评论失败:', err);
+          wx.showToast({ title: '网络异常', icon: 'none' });
+        });
+      }
+    });
+  },
+
+  // 底部操作栏"评论"按钮：聚焦输入
+  goCommentInput: function () {
+    var self = this;
+    if (!this._requireLogin()) return;
+    this.setData({ focusCommentInput: false });
+    setTimeout(function () {
+      self.setData({ focusCommentInput: true });
+    }, 50);
+  },
+
+  _requireLogin: function () {
+    var openid = app.globalData.openid;
+    if (!openid || openid === 'local_dev_user') {
+      wx.showToast({ title: '请先登录', icon: 'none' });
+      return false;
+    }
+    return true;
+  },
+
+  _findComment: function (id, isReply) {
+    var comments = this.data.comments;
+    for (var i = 0; i < comments.length; i++) {
+      if (comments[i]._id === id) return comments[i];
+      if (isReply) {
+        var replies = comments[i].replies || [];
+        for (var j = 0; j < replies.length; j++) {
+          if (replies[j]._id === id) return replies[j];
+        }
+      }
+    }
+    return null;
+  },
+
+  _patchComment: function (id, isReply, fn) {
+    var comments = this.data.comments.map(function (c) {
+      if (c._id === id) {
+        fn(c);
+        return c;
+      }
+      if (isReply) {
+        c.replies = (c.replies || []).map(function (r) {
+          if (r._id === id) fn(r);
+          return r;
+        });
+      }
+      return c;
+    });
+    this.setData({ comments: comments });
+  },
 
   onShareAppMessage: function () {
     var data = this.data.caseData || {};

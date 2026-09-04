@@ -57,6 +57,7 @@
               <text class="sq-stat">👁 {{item.viewCount || 0}}</text>
               <text class="sq-stat">📌 {{item.collectCount || 0}}</text>
               <text class="sq-stat">👍 {{item.usefulCount || 0}}</text>
+              <text class="sq-stat">💬 {{item.commentCount || 0}}</text>
             </view>
           </view>
         </view>
@@ -90,6 +91,7 @@
               <text class="sq-stat">👁 {{item.viewCount || 0}}</text>
               <text class="sq-stat">📌 {{item.collectCount || 0}}</text>
               <text class="sq-stat">👍 {{item.usefulCount || 0}}</text>
+              <text class="sq-stat">💬 {{item.commentCount || 0}}</text>
             </view>
           </view>
         </view>

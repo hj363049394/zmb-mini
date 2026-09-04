@@ -27,6 +27,8 @@ var COLLECTION_CASES = 'square_cases';
 var COLLECTION_COLLECTS = 'square_collects';
 var COLLECTION_USEFUL = 'square_useful';
 var COLLECTION_INSPIRATIONS = 'inspirations';
+var COLLECTION_COMMENTS = 'square_comments';
+var COLLECTION_COMMENT_USEFUL = 'square_comment_useful';
 
 // 排序方式常量
 var SORT_LATEST = 'latest';
@@ -163,7 +165,7 @@ var CASE_LIST_PROJECTION = {
   cost: true, duration: true, spaceArea: true, userNote: true,
   stageId: true, stageNameSnapshot: true, subStageId: true, subStageNameSnapshot: true,
   renovationType: true, city: true, areaRange: true,
-  viewCount: true, usefulCount: true, collectCount: true,
+  viewCount: true, usefulCount: true, collectCount: true, commentCount: true,
   isAnonymous: true, isOfficial: true, hasInspectionRecord: true,
   recommendWeight: true, hotScore: true,
   createTime: true
@@ -218,6 +220,14 @@ exports.main = async (event, context) => {
       return await updateCase(event);
     case 'checkAdmin':
       return await checkAdmin(event);
+    case 'addComment':
+      return await addComment(event);
+    case 'getCaseComments':
+      return await getCaseComments(event);
+    case 'deleteComment':
+      return await deleteComment(event);
+    case 'markCommentUseful':
+      return await markCommentUseful(event);
     default:
       return { code: 400, message: '未知 action: ' + event.action };
   }
@@ -845,5 +855,300 @@ async function updateCase(event) {
   } catch (e) {
     console.error('[square.updateCase] 更新失败:', e);
     return { code: 500, message: '更新失败: ' + e.message };
+  }
+}
+
+// ========== 案例评论 ==========
+
+// 评论内容安全检测（复用 checkContentSafety 文本检测）
+// 返回 { safe: boolean, reason?: string }
+async function checkCommentText(content, openid) {
+  return checkContentSafety(content, null, openid);
+}
+
+// 从 users 集合取评论者身份（昵称/头像快照），未设置身份返回 null
+async function getCommenterProfile(openid) {
+  try {
+    var res = await db.collection('users').where({ _openid: openid }).limit(1).get();
+    if (res.data && res.data.length > 0 && res.data[0].nickName) {
+      return { nickname: res.data[0].nickName, avatarUrl: res.data[0].avatarUrl || '' };
+    }
+  } catch (e) {
+    console.warn('[square.getCommenterProfile] 查询用户资料异常:', e);
+  }
+  return null;
+}
+
+// 发布评论 / 回复
+async function addComment(event) {
+  var openid = resolveOpenid(event);
+  if (!openid) return { code: 401, message: '未登录' };
+  if (!event.caseId) return { code: 400, message: '缺少 caseId' };
+  var content = (event.content || '').trim();
+  if (!content) return { code: 400, message: '评论内容不能为空' };
+  if (content.length > 200) return { code: 400, message: '评论内容不超过 200 字' };
+  var parentId = event.parentId || '';
+
+  // 校验案例存在
+  var caseDoc;
+  try {
+    caseDoc = await db.collection(COLLECTION_CASES).doc(event.caseId).get();
+  } catch (e) {
+    return { code: 404, message: '案例不存在' };
+  }
+  var caseData = caseDoc.data;
+  if (!caseData) return { code: 404, message: '案例不存在' };
+
+  // 回复时校验父评论：存在、属于该案例、且为一级评论（不支持三层嵌套）
+  if (parentId) {
+    try {
+      var parentRes = await db.collection(COLLECTION_COMMENTS).doc(parentId).get();
+      var parentComment = parentRes.data;
+      if (!parentComment || parentComment.caseId !== event.caseId) {
+        return { code: 400, message: '被回复的评论不存在' };
+      }
+      if (parentComment.parentId) {
+        return { code: 400, message: '仅支持对评论回复，不支持三层嵌套' };
+      }
+    } catch (e) {
+      return { code: 400, message: '被回复的评论不存在' };
+    }
+  }
+
+  // 内容安全检测（异常放行）
+  var safeCheck = await checkCommentText(content, openid);
+  if (!safeCheck.safe) {
+    return { code: 400, message: safeCheck.reason || '内容含违规信息，请修改后重新发布' };
+  }
+
+  // 取评论者身份
+  var profile = await getCommenterProfile(openid);
+  if (!profile) {
+    return { code: 400, message: '请先设置昵称和头像后再评论' };
+  }
+
+  await ensureCollection(COLLECTION_COMMENTS);
+
+  var now = Date.now();
+  var commentData = {
+    caseId: event.caseId,
+    _openid: openid,
+    parentId: parentId,
+    replyToNickname: event.replyToNickname || '',
+    nickname: profile.nickname,
+    avatarUrl: profile.avatarUrl,
+    content: content,
+    status: 'published',
+    auditStatus: 'approved',
+    likeCount: 0,
+    createTime: now,
+    updateTime: now
+  };
+
+  try {
+    var addRes = await db.collection(COLLECTION_COMMENTS).add({ data: commentData });
+    // 更新案例评论数
+    try {
+      await db.collection(COLLECTION_CASES).doc(event.caseId).update({
+        data: { commentCount: _.inc(1) }
+      });
+    } catch (e) {}
+    commentData._id = addRes._id;
+    delete commentData._openid;
+    commentData.isOwner = caseData._openid === openid;
+    commentData.isMine = true;
+    return { code: 200, data: commentData };
+  } catch (e) {
+    console.error('[square.addComment] 写入失败:', e);
+    return { code: 500, message: '评论失败: ' + e.message };
+  }
+}
+
+// 评论列表（两级：一级评论 + 其回复），支持最新/最热排序
+async function getCaseComments(event) {
+  if (!event.caseId) return { code: 400, message: '缺少 caseId' };
+  var pageNum = event.pageNum || 1;
+  var pageSize = Math.min(event.pageSize || 10, 30);
+  var skip = (pageNum - 1) * pageSize;
+  var sort = event.sort === 'hot' ? 'hot' : 'latest';
+
+  var collectionReady = await ensureCollection(COLLECTION_COMMENTS);
+  if (!collectionReady) {
+    return { code: 200, data: { list: [], total: 0, hasMore: false } };
+  }
+
+  // 取案例作者（用于判断"屋主"），不向客户端泄露 openid
+  var caseOwnerOpenid = '';
+  try {
+    var caseDoc = await db.collection(COLLECTION_CASES).doc(event.caseId).get();
+    if (caseDoc.data) caseOwnerOpenid = caseDoc.data._openid || '';
+  } catch (e) {}
+
+  // 当前用户（用于 isMine / _liked 判断），不向客户端泄露 openid
+  var viewerOpenid = resolveOpenid(event);
+  var likedIds = {};
+  if (viewerOpenid) {
+    try {
+      await ensureCollection(COLLECTION_COMMENT_USEFUL);
+      var likeRes = await db.collection(COLLECTION_COMMENT_USEFUL)
+        .where({ _openid: viewerOpenid }).limit(100).get();
+      (likeRes.data || []).forEach(function (l) { likedIds[l.commentId] = true; });
+    } catch (e) {}
+  }
+
+  try {
+    var countRes = await db.collection(COLLECTION_COMMENTS)
+      .where({ caseId: event.caseId, parentId: '' }).count();
+    var total = countRes.total;
+    if (total === 0) {
+      return { code: 200, data: { list: [], total: 0, hasMore: false } };
+    }
+
+    // 一级评论查询（分页）
+    var query = db.collection(COLLECTION_COMMENTS)
+      .where({ caseId: event.caseId, parentId: '' });
+    if (sort === 'hot') {
+      query = query.orderBy('likeCount', 'desc').orderBy('createTime', 'desc');
+    } else {
+      query = query.orderBy('createTime', 'desc');
+    }
+    var listRes = await query.skip(skip).limit(pageSize).get();
+    var topComments = listRes.data || [];
+
+    // 批量拉取一级评论的回复（按 createTime 升序）
+    var topIds = topComments.map(function (c) { return c._id; });
+    var repliesMap = {};
+    if (topIds.length > 0) {
+      var replyRes = await db.collection(COLLECTION_COMMENTS)
+        .where({ caseId: event.caseId, parentId: _.in(topIds) })
+        .orderBy('createTime', 'asc')
+        .limit(200)
+        .get();
+      (replyRes.data || []).forEach(function (r) {
+        if (!repliesMap[r.parentId]) repliesMap[r.parentId] = [];
+        repliesMap[r.parentId].push(r);
+      });
+    }
+
+    var list = topComments.map(function (c) {
+      c.isOwner = !!caseOwnerOpenid && c._openid === caseOwnerOpenid;
+      c.isMine = !!viewerOpenid && c._openid === viewerOpenid;
+      c._liked = !!likedIds[c._id];
+      c.replies = repliesMap[c._id] || [];
+      c.replies.forEach(function (r) {
+        r.isOwner = !!caseOwnerOpenid && r._openid === caseOwnerOpenid;
+        r.isMine = !!viewerOpenid && r._openid === viewerOpenid;
+        r._liked = !!likedIds[r._id];
+        delete r._openid;
+      });
+      delete c._openid;
+      return c;
+    });
+
+    return {
+      code: 200,
+      data: {
+        list: list,
+        total: total,
+        pageNum: pageNum,
+        pageSize: pageSize,
+        hasMore: (skip + list.length) < total
+      }
+    };
+  } catch (e) {
+    console.error('[square.getCaseComments] 加载失败:', e);
+    if (isCollectionNotExistError(e)) {
+      return { code: 200, data: { list: [], total: 0, hasMore: false } };
+    }
+    return { code: 500, message: '加载失败: ' + e.message };
+  }
+}
+
+// 删除评论（作者本人或管理员；删一级评论连带删除其回复）
+async function deleteComment(event) {
+  var openid = resolveOpenid(event);
+  if (!openid) return { code: 401, message: '未登录' };
+  if (!event.commentId) return { code: 400, message: '缺少 commentId' };
+
+  try {
+    var comRes = await db.collection(COLLECTION_COMMENTS).doc(event.commentId).get();
+    var comment = comRes.data;
+    if (!comment) return { code: 404, message: '评论不存在' };
+
+    var isAdminUser = isAdmin(openid);
+    if (comment._openid !== openid && !isAdminUser) {
+      return { code: 403, message: '无权限删除他人评论' };
+    }
+
+    var removed = 1;
+    // 一级评论：连带删除其全部回复
+    if (!comment.parentId) {
+      var delReplies = await db.collection(COLLECTION_COMMENTS)
+        .where({ caseId: comment.caseId, parentId: comment._id })
+        .remove();
+      removed += (delReplies.stats && delReplies.stats.removed) || 0;
+    }
+    await db.collection(COLLECTION_COMMENTS).doc(event.commentId).remove();
+
+    // 回写案例评论数
+    try {
+      await db.collection(COLLECTION_CASES).doc(comment.caseId).update({
+        data: { commentCount: _.inc(-removed) }
+      });
+    } catch (e) {}
+
+    return { code: 200, data: { removed: removed } };
+  } catch (e) {
+    console.error('[square.deleteComment] 失败:', e);
+    if (isCollectionNotExistError(e)) return { code: 404, message: '评论不存在' };
+    return { code: 500, message: '删除失败: ' + e.message };
+  }
+}
+
+// 评论点赞 / 取消（幂等）
+async function markCommentUseful(event) {
+  var openid = resolveOpenid(event);
+  if (!openid) return { code: 401, message: '未登录' };
+  if (!event.commentId) return { code: 400, message: '缺少 commentId' };
+  var action = event.usefulAction || 'useful'; // useful / unuseful
+
+  await ensureCollection(COLLECTION_COMMENT_USEFUL);
+
+  try {
+    if (action === 'useful') {
+      var existRes = await db.collection(COLLECTION_COMMENT_USEFUL)
+        .where({ _openid: openid, commentId: event.commentId }).count();
+      if (existRes.total > 0) {
+        return { code: 200, data: { useful: true, message: '已点赞过' } };
+      }
+      await db.collection(COLLECTION_COMMENT_USEFUL).add({
+        data: {
+          _openid: openid,
+          commentId: event.commentId,
+          createTime: Date.now()
+        }
+      });
+      try {
+        await db.collection(COLLECTION_COMMENTS).doc(event.commentId).update({
+          data: { likeCount: _.inc(1) }
+        });
+      } catch (e) {}
+      return { code: 200, data: { useful: true } };
+    } else {
+      var delRes = await db.collection(COLLECTION_COMMENT_USEFUL)
+        .where({ _openid: openid, commentId: event.commentId })
+        .remove();
+      if (delRes.stats.removed > 0) {
+        try {
+          await db.collection(COLLECTION_COMMENTS).doc(event.commentId).update({
+            data: { likeCount: _.inc(-1) }
+          });
+        } catch (e) {}
+      }
+      return { code: 200, data: { useful: false, removed: delRes.stats.removed } };
+    }
+  } catch (e) {
+    console.error('[square.markCommentUseful] 失败:', e);
+    return { code: 500, message: '操作失败', error: e.message };
   }
 }

@@ -3,7 +3,8 @@
 .cd-page {
   min-height: 100vh;
   background: #FAFAF8;
-  padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  /* V2.5.1 底部容纳：评论批注栏(约52px) + 操作栏(约52px+safe-area) */
+  padding-bottom: calc(120px + env(safe-area-inset-bottom));
 }
 
 /* 加载态 */
@@ -297,6 +298,7 @@
 
 .cd-action-btn {
   flex: 1;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -323,6 +325,23 @@
   font-size: 11px;
 }
 
+/* V2.5.1 操作栏"评论"按钮角标 */
+.cd-action-badge {
+  position: absolute;
+  top: 2px;
+  right: calc(50% - 34px);
+  min-width: 16px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: #C2410C;
+  color: #fff;
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
 /* 空状态 */
 .cd-empty {
   display: flex;
@@ -339,4 +358,327 @@
 .cd-empty-text {
   font-size: 13px;
   color: #A8A29E;
+}
+
+/* ============================================
+   V2.5.1 装友点评（评论区）— 建筑图纸批注风
+   ============================================ */
+.cd-comment-section {
+  margin: 4px 16px 0;
+  background: #FAFAF8;
+  animation: cd-comment-fade-up 0.3s ease both;
+}
+
+@keyframes cd-comment-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.cd-comment-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 2px 10px;
+}
+
+.cd-comment-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #292524;
+  letter-spacing: -0.2px;
+}
+
+.cd-comment-count {
+  font-size: 12px;
+  color: #A8A29E;
+  font-weight: 500;
+}
+
+.cd-comment-sort {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cd-comment-sort-item {
+  font-size: 11px;
+  color: #A8A29E;
+  font-weight: 500;
+  padding: 2px 4px;
+}
+
+.cd-comment-sort-item.active {
+  color: #C2410C;
+  font-weight: 700;
+}
+
+.cd-comment-sort-divider {
+  color: #D6D3D1;
+  font-size: 11px;
+}
+
+/* 一级评论卡 */
+.cd-comment-item {
+  display: flex;
+  gap: 10px;
+  background: #FFFDF9;
+  border: 0.5px solid #EDE8E2;
+  border-radius: 12px;
+  padding: 12px 12px 10px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+.cd-comment-index {
+  font-size: 11px;
+  font-weight: 700;
+  color: #C2410C;
+  opacity: 0.75;
+  font-family: monospace;
+  line-height: 1.4;
+  flex-shrink: 0;
+}
+
+.cd-comment-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.cd-comment-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cd-comment-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #F2EEE8;
+  flex-shrink: 0;
+}
+
+.cd-comment-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #292524;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 屋主印章标识 */
+.cd-owner-badge {
+  font-size: 9px;
+  font-weight: 600;
+  color: #C2410C;
+  background: #FFF7ED;
+  border: 0.5px solid #FDBA74;
+  border-radius: 4px;
+  padding: 1px 5px;
+  flex-shrink: 0;
+  line-height: 1.5;
+}
+
+.cd-comment-time {
+  margin-left: auto;
+  font-size: 10px;
+  color: #A8A29E;
+  flex-shrink: 0;
+}
+
+.cd-comment-content {
+  font-size: 13px;
+  color: #44403C;
+  line-height: 1.6;
+  margin-top: 6px;
+  word-break: break-word;
+}
+
+.cd-comment-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.cd-comment-action {
+  font-size: 11px;
+  color: #A8A29E;
+  font-weight: 500;
+  padding: 2px 2px;
+}
+
+.cd-comment-action.liked {
+  color: #C2410C;
+  font-weight: 700;
+}
+
+.cd-comment-action.danger {
+  color: #DC2626;
+}
+
+/* 回复区（缩进 + 虚线引线） */
+.cd-comment-replies {
+  margin-top: 8px;
+  padding-left: 14px;
+  border-left: 1.5px dashed #E7E5E4;
+}
+
+.cd-reply-item {
+  padding: 8px 0 8px 4px;
+  border-bottom: 0.5px dashed #F2EEE8;
+}
+
+.cd-reply-item:last-child {
+  border-bottom: none;
+}
+
+.cd-reply-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.cd-reply-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: #78716C;
+}
+
+.cd-reply-to {
+  font-size: 11px;
+  color: #C2410C;
+  font-weight: 500;
+}
+
+.cd-reply-content {
+  font-size: 12.5px;
+  color: #44403C;
+  line-height: 1.6;
+  margin-top: 3px;
+  word-break: break-word;
+}
+
+.cd-reply-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.cd-reply-more {
+  font-size: 11px;
+  color: #C2410C;
+  font-weight: 600;
+  padding: 8px 0 2px 4px;
+}
+
+/* 加载更多 / 空态 / 加载中 */
+.cd-comment-more {
+  text-align: center;
+  font-size: 12px;
+  color: #C2410C;
+  font-weight: 600;
+  padding: 12px 0 6px;
+}
+
+.cd-comment-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 36px 0 40px;
+  background: #FFFDF9;
+  border: 0.5px dashed #E7E5E4;
+  border-radius: 12px;
+}
+
+.cd-comment-empty-icon {
+  font-size: 30px;
+  opacity: 0.7;
+}
+
+.cd-comment-empty-text {
+  font-size: 12px;
+  color: #A8A29E;
+}
+
+.cd-comment-loading {
+  text-align: center;
+  font-size: 12px;
+  color: #A8A29E;
+  padding: 24px 0;
+}
+
+/* 底部评论批注栏（fixed，位于操作栏之上） */
+.cd-comment-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(52px + env(safe-area-inset-bottom));
+  background: #FAFAF8;
+  border-top: 0.5px solid #EDE8E2;
+  z-index: 45;
+  padding: 6px 12px 6px;
+}
+
+.cd-reply-target-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #78716C;
+  padding: 4px 2px 6px;
+}
+
+.cd-reply-target-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cd-reply-target-cancel {
+  color: #C2410C;
+  font-weight: 600;
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+
+.cd-comment-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cd-comment-input {
+  flex: 1;
+  height: 36px;
+  background: #FFFDF9;
+  border: 0.5px solid #EDE8E2;
+  border-radius: 18px;
+  padding: 0 14px;
+  font-size: 13px;
+  color: #292524;
+}
+
+.cd-comment-send {
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 18px;
+  border-radius: 17px;
+  background: linear-gradient(135deg, #C2410C, #EA580C);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(194, 65, 12, 0.25);
+}
+
+.cd-comment-send.disabled {
+  opacity: 0.5;
 }
