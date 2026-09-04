@@ -135,6 +135,8 @@ function createQuery(collName, where) {
         Object.keys(data).forEach(function (k) {
           var v = data[k];
           if (v && typeof v === 'object' && v.__op === 'inc') {
+            // 与真实云开发一致：inc 对不存在字段会报错
+            if (item[k] === undefined) throw new Error('inc on non-existent field: ' + k);
             item[k] = (item[k] || 0) + v.n;
           } else {
             item[k] = v;
@@ -164,6 +166,8 @@ function createCollection(collName) {
           Object.keys(data).forEach(function (k) {
             var v = data[k];
             if (v && typeof v === 'object' && v.__op === 'inc') {
+              // 与真实云开发一致：inc 对不存在字段会报错
+              if (item[k] === undefined) throw new Error('inc on non-existent field: ' + k);
               item[k] = (item[k] || 0) + v.n;
             } else {
               item[k] = v;
@@ -1071,6 +1075,65 @@ async function run() {
     var res = await square.main({ action: 'not_exist_action' });
     assertEqual(res.code, 400);
     assertOk(res.message.indexOf('未知') > -1);
+  });
+
+  // ---------- [11] fixCaseCommentCounts 一次性数据修复 ----------
+
+  console.log('\n[11] fixCaseCommentCounts 数据修复');
+
+  await test('非管理员返回 403', async function () {
+    resetDB();
+    _currentOpenid = 'user_a';
+    var res = await square.main({ action: 'fixCaseCommentCounts', openid: 'user_a' });
+    assertEqual(res.code, 403);
+  });
+
+  await test('管理员触发：按实际评论数回写 commentCount', async function () {
+    resetDB();
+    _currentOpenid = 'oyd9W3WM_s1vmGwvgULd1qIWkw88'; // 管理员
+    _db.square_cases = [
+      { _id: 'c1', commentCount: 0 },
+      { _id: 'c2', commentCount: 5 },  // 已正确，不回写
+      { _id: 'c3' }                    // 缺字段（历史数据）
+    ];
+    _db.square_comments = [
+      { _id: 'a', caseId: 'c1', parentId: '', createTime: 1 },
+      { _id: 'b', caseId: 'c1', parentId: '', createTime: 2 },
+      { _id: 'r', caseId: 'c1', parentId: 'a', createTime: 3 },
+      { _id: 'c2-1', caseId: 'c2', parentId: '', createTime: 10 },
+      { _id: 'c2-2', caseId: 'c2', parentId: '', createTime: 11 },
+      { _id: 'c2-3', caseId: 'c2', parentId: '', createTime: 12 },
+      { _id: 'c2-4', caseId: 'c2', parentId: '', createTime: 13 },
+      { _id: 'c2-5', caseId: 'c2', parentId: '', createTime: 14 },
+      { _id: 'x', caseId: 'c3', parentId: '', createTime: 4 }
+    ];
+    var res = await square.main({
+      action: 'fixCaseCommentCounts', openid: 'oyd9W3WM_s1vmGwvgULd1qIWkw88'
+    });
+    assertEqual(res.code, 200);
+    assertEqual(res.data.total, 3);
+    assertEqual(res.data.fixed, 2, 'c1 从 0 补到 3、c3 从缺字段补到 1，共修复 2 条');
+    assertEqual(_db.square_cases.find(function (c) { return c._id === 'c1'; }).commentCount, 3, 'c1 应统计到 3 条（一级2+回复1）');
+    assertEqual(_db.square_cases.find(function (c) { return c._id === 'c2'; }).commentCount, 5, 'c2 已正确不回写');
+    assertEqual(_db.square_cases.find(function (c) { return c._id === 'c3'; }).commentCount, 1, 'c3 缺字段应补齐为 1');
+  });
+
+  await test('addComment 对缺 commentCount 字段的案例也能正确计数（inc 失败兜底）', async function () {
+    resetDB();
+    _currentOpenid = 'user_b';
+    // 历史案例：无 commentCount 字段（模拟 inc 失败触发兜底）
+    _db.square_cases = [{ _id: 'c1', _openid: 'author' }];
+    _db.users = [{ _id: 'u1', _openid: 'user_b', nickName: '小李', avatarUrl: '' }];
+    _db.square_comments = [
+      { _id: 'old1', caseId: 'c1', parentId: '', createTime: 1 },
+      { _id: 'old2', caseId: 'c1', parentId: '', createTime: 2 }
+    ];
+    var res = await square.main({
+      action: 'addComment', openid: 'user_b', caseId: 'c1', content: '新评论'
+    });
+    assertEqual(res.code, 200);
+    // addComment 后 commentCount 应按实际统计补齐（2 旧 + 1 新 = 3）
+    assertEqual(_db.square_cases[0].commentCount, 3, '缺字段案例新增评论后 commentCount 应为 3');
   });
 
   // ---------- 总结 ----------

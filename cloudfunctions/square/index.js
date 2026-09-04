@@ -228,6 +228,8 @@ exports.main = async (event, context) => {
       return await deleteComment(event);
     case 'markCommentUseful':
       return await markCommentUseful(event);
+    case 'fixCaseCommentCounts':
+      return await fixCaseCommentCounts(event);
     default:
       return { code: 400, message: '未知 action: ' + event.action };
   }
@@ -675,6 +677,43 @@ async function markCaseUseful(event) {
   }
 }
 
+// ========== 一次性数据修复：补齐历史案例评论数 ==========
+// 背景：V2.5.1 评论功能上线前发布的案例未初始化 commentCount 字段，
+//       且云开发 inc 对不存在字段会报错（已被静默吞掉），导致列表/详情评论数一直为 0。
+// 用法：管理员在云开发控制台调用 { action: 'fixCaseCommentCounts' }，按 square_comments 实际数量回写。
+async function fixCaseCommentCounts(event) {
+  var openid = resolveOpenid(event);
+  if (!openid || !isAdmin(openid)) return { code: 403, message: '无权限，仅管理员可执行' };
+  try {
+    var collectionReady = await ensureCollection(COLLECTION_CASES);
+    if (!collectionReady) {
+      return { code: 200, data: { total: 0, fixed: 0 } };
+    }
+    await ensureCollection(COLLECTION_COMMENTS);
+    var casesRes = await db.collection(COLLECTION_CASES).get();
+    var cases = casesRes.data || [];
+    var fixed = 0;
+    for (var i = 0; i < cases.length; i++) {
+      var c = cases[i];
+      try {
+        var cntRes = await db.collection(COLLECTION_COMMENTS)
+          .where({ caseId: c._id }).count();
+        var count = cntRes.total || 0;
+        if ((c.commentCount || 0) !== count) {
+          await db.collection(COLLECTION_CASES).doc(c._id).update({
+            data: { commentCount: count }
+          });
+          fixed++;
+        }
+      } catch (e) {}
+    }
+    return { code: 200, data: { total: cases.length, fixed: fixed } };
+  } catch (e) {
+    console.error('[square.fixCaseCommentCounts] 修复失败:', e);
+    return { code: 500, message: '修复失败: ' + e.message };
+  }
+}
+
 // ========== 我的发布列表 ==========
 async function listMyPublished(event) {
   var openid = resolveOpenid(event);
@@ -862,6 +901,18 @@ async function updateCase(event) {
 
 // ========== 案例评论 ==========
 
+// 评论数兜底：inc 失败（历史数据缺 commentCount 字段，云开发 inc 对不存在字段会报错）时，
+// 按 square_comments 实际数量回写，保证列表/详情评论数不再停留在 0
+async function syncCaseCommentCount(caseId) {
+  try {
+    var cntRes = await db.collection(COLLECTION_COMMENTS)
+      .where({ caseId: caseId }).count();
+    await db.collection(COLLECTION_CASES).doc(caseId).update({
+      data: { commentCount: cntRes.total || 0 }
+    });
+  } catch (e) {}
+}
+
 // 评论内容安全检测（复用 checkContentSafety 文本检测）
 // 返回 { safe: boolean, reason?: string }
 async function checkCommentText(content, openid) {
@@ -949,12 +1000,14 @@ async function addComment(event) {
 
   try {
     var addRes = await db.collection(COLLECTION_COMMENTS).add({ data: commentData });
-    // 更新案例评论数
+    // 更新案例评论数（历史数据缺字段时 inc 失败 → 按实际统计兜底补齐）
     try {
       await db.collection(COLLECTION_CASES).doc(event.caseId).update({
         data: { commentCount: _.inc(1) }
       });
-    } catch (e) {}
+    } catch (e) {
+      await syncCaseCommentCount(event.caseId);
+    }
     commentData._id = addRes._id;
     delete commentData._openid;
     commentData.isOwner = caseData._openid === openid;
@@ -1092,12 +1145,14 @@ async function deleteComment(event) {
     }
     await db.collection(COLLECTION_COMMENTS).doc(event.commentId).remove();
 
-    // 回写案例评论数
+    // 回写案例评论数（历史数据缺字段时 inc 失败 → 按实际统计兜底补齐）
     try {
       await db.collection(COLLECTION_CASES).doc(comment.caseId).update({
         data: { commentCount: _.inc(-removed) }
       });
-    } catch (e) {}
+    } catch (e) {
+      await syncCaseCommentCount(comment.caseId);
+    }
 
     return { code: 200, data: { removed: removed } };
   } catch (e) {

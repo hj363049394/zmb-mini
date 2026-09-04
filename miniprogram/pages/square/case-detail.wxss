@@ -3,8 +3,8 @@
 .cd-page {
   min-height: 100vh;
   background: #FAFAF8;
-  /* V2.5.1 底部容纳：评论批注栏(约48px，回复态约73px) + 操作栏(约64px+safe-area) */
-  padding-bottom: calc(140px + env(safe-area-inset-bottom));
+  /* V2.5.1 底部容纳：评论批注栏(约48px，回复态约73px，bottom 72px) + 操作栏(约64px+safe-area) */
+  padding-bottom: calc(150px + env(safe-area-inset-bottom));
 }
 
 /* 加载态 */
@@ -618,8 +618,8 @@
   position: fixed;
   left: 0;
   right: 0;
-  /* 操作栏实际高度约 64px（含按钮内容与上 padding），批注栏贴其上方，避免被操作栏遮挡输入框/发送按钮 */
-  bottom: calc(64px + env(safe-area-inset-bottom));
+  /* 操作栏实际高度约 64px（含按钮内容与上 padding）；留出 8px 净空，避免批注栏压到操作栏顶部的"评论数角标" */
+  bottom: calc(72px + env(safe-area-inset-bottom));
   background: #FAFAF8;
   border-top: 0.5px solid #EDE8E2;
   /* 批注栏层级高于操作栏(50)，确保输入区域不被覆盖 */
