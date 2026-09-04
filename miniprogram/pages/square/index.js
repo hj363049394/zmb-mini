@@ -241,17 +241,17 @@ Page({
   // 阻止遮罩滚动穿透
   noop: function () {},
 
-  // 分享
+  // 分享（V2.5.5：灵感广场 → 广场）
   onShareAppMessage: function () {
     return {
-      title: '装明白灵感广场 · 看真实装修案例，找你的灵感',
+      title: '装明白广场 · 看真实装修案例，找你的灵感',
       path: '/pages/square/index'
     };
   },
 
   onShareTimeline: function () {
     return {
-      title: '装明白灵感广场 · 看真实装修案例，找你的灵感',
+      title: '装明白广场 · 看真实装修案例，找你的灵感',
       query: ''
     };
   }

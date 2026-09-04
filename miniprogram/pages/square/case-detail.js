@@ -590,7 +590,7 @@ Page({
 
   onShareAppMessage: function () {
     var data = this.data.caseData || {};
-    var title = data.space ? data.space + '·' + (data.style || '') + ' - 装明白案例' : '装明白灵感广场';
+    var title = data.space ? data.space + '·' + (data.style || '') + ' - 装明白案例' : '装明白广场';
     return {
       title: title,
       path: '/pages/square/case-detail?id=' + this.data.id
@@ -598,6 +598,6 @@ Page({
   },
 
   onShareTimeline: function () {
-    return { title: '装明白灵感广场 · 看真实装修案例', query: 'id=' + this.data.id };
+    return { title: '装明白广场 · 看真实装修案例', query: 'id=' + this.data.id };
   }
 });

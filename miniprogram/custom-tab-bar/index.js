@@ -18,7 +18,7 @@ Component({
       },
       {
         pagePath: '/pages/square/index',
-        text: '灵感',
+        text: '广场',
         iconPath: '/images/tabbar/inspiration.svg',
         iconActivePath: '/images/tabbar/inspiration-active.svg'
       },

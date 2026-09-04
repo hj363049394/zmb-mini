@@ -1,13 +1,19 @@
 <view class="sq-page">
-  <!-- 顶部 Tab 切换 -->
+  <!-- 顶部 Tab 切换（V2.5.5：案例→广场、我的灵感→灵感库） -->
   <view class="sq-tabs">
-    <view class="sq-tab {{activeTab === 'case' ? 'active' : ''}}" data-tab="case" bindtap="switchTab">案例</view>
+    <view class="sq-tab {{activeTab === 'case' ? 'active' : ''}}" data-tab="case" bindtap="switchTab">广场</view>
     <view class="sq-tab {{activeTab === 'tucao' ? 'active' : ''}}" data-tab="tucao" bindtap="switchTab">吐槽</view>
-    <view class="sq-tab {{activeTab === 'mine' ? 'active' : ''}}" data-tab="mine" bindtap="switchTab">我的灵感</view>
+    <view class="sq-tab {{activeTab === 'mine' ? 'active' : ''}}" data-tab="mine" bindtap="switchTab">灵感库</view>
   </view>
 
-  <!-- 案例 Tab 内容 -->
+  <!-- 案例/广场 Tab 内容 -->
   <block wx:if="{{activeTab === 'case'}}">
+    <!-- V2.5.5 顶部定位行：提醒分享案例/避坑/吐槽，点击发布 -->
+    <view class="sq-intro" bindtap="onTapPublish">
+      <text class="sq-intro-icon">🏠</text>
+      <text class="sq-intro-text">晒案例、讲避坑、聊吐槽，装修经验一起分享</text>
+      <text class="sq-intro-action">发布 ›</text>
+    </view>
     <!-- 排序 + 筛选栏 -->
     <view class="sq-toolbar">
       <view class="sq-sort-group">
@@ -118,7 +124,7 @@
     </view>
   </block>
 
-  <!-- 我的灵感 Tab 内容（内嵌组件，懒加载） -->
+  <!-- 灵感库 Tab 内容（内嵌组件，懒加载） -->
   <!-- page-visible 控制组件内部全部内容渲染（含 fixed 元素），切走 Tab 时彻底移除 DOM -->
   <block wx:if="{{mineTabLoaded}}">
     <inspiration-view id="inspirationView" page-visible="{{activeTab === 'mine'}}"></inspiration-view>

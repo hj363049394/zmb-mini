@@ -371,7 +371,7 @@ module.exports = {
         <view class="entry-icon-wrap">📢</view>
         <view class="entry-info">
           <text class="entry-title">晒晒这一阶段</text>
-          <text class="entry-desc">分享案例到灵感广场</text>
+          <text class="entry-desc">分享案例到广场</text>
         </view>
         <text class="entry-arrow">→</text>
       </view>

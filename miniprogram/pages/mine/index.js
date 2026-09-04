@@ -25,7 +25,7 @@ Page({
       replyCount: 0,
       usefulCount: 0
     },
-    // V2.5.4 我的评论（我的发布）统计：发布数 + 未读评论总数
+    // V2.5.4/V2.5.5 我的发布统计：发布数 + 未读评论总数
     publishStats: {
       count: 0,
       unread: 0
@@ -461,7 +461,7 @@ Page({
     });
   },
 
-  // V2.5.4 我的评论入口：直达灵感广场「我的发布」子 Tab
+  // V2.5.4/V2.5.5 我的发布入口：直达广场「我的发布」子 Tab
   onMyComment: function () {
     var app = getApp();
     app.globalData.pendingSquareTab = 'mine';

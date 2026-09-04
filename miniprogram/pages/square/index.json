@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "灵感广场",
+  "navigationBarTitleText": "广场",
   "usingComponents": {
     "inspiration-view": "/components/inspiration-view/index"
   },
