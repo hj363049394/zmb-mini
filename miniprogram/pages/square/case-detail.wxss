@@ -3,8 +3,8 @@
 .cd-page {
   min-height: 100vh;
   background: #FAFAF8;
-  /* V2.5.1 底部容纳：评论批注栏(约52px) + 操作栏(约52px+safe-area) */
-  padding-bottom: calc(120px + env(safe-area-inset-bottom));
+  /* V2.5.1 底部容纳：评论批注栏(约48px，回复态约73px) + 操作栏(约64px+safe-area) */
+  padding-bottom: calc(140px + env(safe-area-inset-bottom));
 }
 
 /* 加载态 */
@@ -613,15 +613,17 @@
   padding: 24px 0;
 }
 
-/* 底部评论批注栏（fixed，位于操作栏之上） */
+/* 底部评论批注栏（fixed，位于操作栏正上方） */
 .cd-comment-bar {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(52px + env(safe-area-inset-bottom));
+  /* 操作栏实际高度约 64px（含按钮内容与上 padding），批注栏贴其上方，避免被操作栏遮挡输入框/发送按钮 */
+  bottom: calc(64px + env(safe-area-inset-bottom));
   background: #FAFAF8;
   border-top: 0.5px solid #EDE8E2;
-  z-index: 45;
+  /* 批注栏层级高于操作栏(50)，确保输入区域不被覆盖 */
+  z-index: 60;
   padding: 6px 12px 6px;
 }
 
