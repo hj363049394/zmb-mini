@@ -1297,6 +1297,64 @@ async function run() {
     assertEqual(after.data.list[0].unreadCount, 0, '清零后未读归零');
   });
 
+  // --- V2.5.4 最后活跃时间排序 + unreadTotal ---
+  await test('listMyPublished 有评论按最新评论时间排前（混合场景）', async function () {
+    resetDB();
+    _currentOpenid = 'author';
+    _db.square_cases = [
+      { _id: 'c_old', _openid: 'author', status: 'published', createTime: 1000 },
+      { _id: 'c_new', _openid: 'author', status: 'published', createTime: 2000 },
+      { _id: 'c_mid', _openid: 'author', status: 'published', createTime: 1500 }
+    ];
+    _db.square_comments = [
+      { _id: 'a1', caseId: 'c_old', parentId: '', createTime: 5000 },
+      { _id: 'm1', caseId: 'c_mid', parentId: '', createTime: 1200 }
+    ];
+    var res = await square.main({ action: 'listMyPublished', openid: 'author' });
+    assertEqual(res.code, 200);
+    var ids = res.data.list.map(function (c) { return c._id; });
+    assertEqual(ids[0], 'c_old', '最新评论时间 5000 最晚 → 排最前');
+    assertEqual(ids[1], 'c_new', '无评论按发布时间 2000');
+    assertEqual(ids[2], 'c_mid', '评论时间 1200 早于发布时间 1500 → 按发布时间');
+    assertEqual(res.data.list[0].sortTime, 5000, '排序键 = max(发布时间, 最新评论时间)');
+  });
+
+  await test('listMyPublished 最新评论时间含回复', async function () {
+    resetDB();
+    _currentOpenid = 'author';
+    _db.square_cases = [
+      { _id: 'ca', _openid: 'author', status: 'published', createTime: 100 },
+      { _id: 'cb', _openid: 'author', status: 'published', createTime: 200 }
+    ];
+    _db.square_comments = [
+      { _id: 'a1', caseId: 'ca', parentId: '', createTime: 300 },
+      { _id: 'a2', caseId: 'ca', parentId: 'a1', createTime: 800 },
+      { _id: 'b1', caseId: 'cb', parentId: '', createTime: 600 }
+    ];
+    var res = await square.main({ action: 'listMyPublished', openid: 'author' });
+    var ids = res.data.list.map(function (c) { return c._id; });
+    assertEqual(ids[0], 'ca', '回复时间 800 最晚 → 排最前');
+    assertEqual(res.data.list[0].sortTime, 800, '排序键取含回复的最新时间');
+  });
+
+  await test('listMyPublished unreadTotal 汇总全部未读', async function () {
+    resetDB();
+    _currentOpenid = 'author';
+    _db.square_cases = [
+      { _id: 'c1', _openid: 'author', status: 'published', createTime: 100, lastReadCommentTime: 1000 },
+      { _id: 'c2', _openid: 'author', status: 'published', createTime: 200, lastReadCommentTime: 1000 }
+    ];
+    _db.square_comments = [
+      { _id: 'a1', caseId: 'c1', parentId: '', createTime: 1500 },
+      { _id: 'a2', caseId: 'c1', parentId: '', createTime: 1600 },
+      { _id: 'b1', caseId: 'c2', parentId: '', createTime: 1200 }
+    ];
+    var res = await square.main({ action: 'listMyPublished', openid: 'author' });
+    assertEqual(res.data.unreadTotal, 3, 'c1 未读2 + c2 未读1');
+    assertEqual(res.data.total, 2);
+    assertEqual(res.data.hasMore, false, '全量返回 hasMore=false');
+  });
+
   // ---------- 总结 ----------
   console.log('\n========== 测试结果 ==========');
   console.log('  通过: ' + passed + ' / 失败: ' + failed);

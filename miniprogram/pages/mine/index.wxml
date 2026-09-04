@@ -38,6 +38,15 @@
         <text class="stat-num">{{tucaoStats.usefulCount || 0}}</text>
         <text class="stat-label">被认同</text>
       </view>
+      <view class="stat-divider"></view>
+      <!-- V2.5.4 我的评论：直达灵感广场「我的发布」子 Tab -->
+      <view class="stat-item" catchtap="onMyComment">
+        <view class="stat-num-wrap">
+          <text class="stat-num">{{publishStats.count || 0}}</text>
+          <text class="stat-unread-dot" wx:if="{{publishStats.unread > 0}}">{{publishStats.unread > 99 ? '99+' : publishStats.unread}}</text>
+        </view>
+        <text class="stat-label">我的评论</text>
+      </view>
     </view>
   </view>
 

@@ -25,6 +25,11 @@ Page({
       replyCount: 0,
       usefulCount: 0
     },
+    // V2.5.4 我的评论（我的发布）统计：发布数 + 未读评论总数
+    publishStats: {
+      count: 0,
+      unread: 0
+    },
     // V1.14：家庭共享状态
     familyCount: 0,
     familyBadge: false,
@@ -56,6 +61,7 @@ Page({
     this.loadLocalProfile();
     this.loadCloudProfile();
     this.loadTucaoStats();
+    this.loadMyPublishStats();
     // V1.14：加载家庭共享状态
     this.loadFamilyStatus();
     // 刷新知识库收藏数量（本地即时）+ 云端同步（异步刷新）
@@ -452,6 +458,46 @@ Page({
       });
     }).catch(function (err) {
       console.log("加载吐槽统计失败:", err);
+    });
+  },
+
+  // V2.5.4 我的评论入口：直达灵感广场「我的发布」子 Tab
+  onMyComment: function () {
+    var app = getApp();
+    app.globalData.pendingSquareTab = 'mine';
+    app.globalData.pendingSquareSubTab = 'publish';
+    wx.switchTab({ url: '/pages/square/index' });
+  },
+
+  // V2.5.4 加载我的发布统计（发布数 + 未读评论总数），复用 square.listMyPublished
+  loadMyPublishStats: function () {
+    var that = this;
+    var app = getApp();
+    var openid = app.globalData.openid;
+    if (!openid || openid === 'local_dev_user' || app.globalData.cloudAvailable === false) {
+      that.setData({ publishStats: { count: 0, unread: 0 } });
+      return;
+    }
+    app.callCloudFunction('square', {
+      action: 'listMyPublished',
+      openid: openid,
+      pageNum: 1,
+      pageSize: 100
+    }).then(function (res) {
+      if (that._isUnloaded) return;
+      if (res && res.code === 200 && res.data) {
+        that.setData({
+          publishStats: {
+            count: res.data.total || 0,
+            unread: res.data.unreadTotal || 0
+          }
+        });
+      } else {
+        that.setData({ publishStats: { count: 0, unread: 0 } });
+      }
+    }).catch(function () {
+      if (that._isUnloaded) return;
+      that.setData({ publishStats: { count: 0, unread: 0 } });
     });
   },
 

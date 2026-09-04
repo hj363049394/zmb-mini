@@ -720,28 +720,42 @@ async function fixCaseCommentCounts(event) {
 async function listMyPublished(event) {
   var openid = resolveOpenid(event);
   if (!openid) return { code: 401, message: '未登录' };
-  var pageNum = event.pageNum || 1;
-  var pageSize = Math.min(event.pageSize || 20, 50);
-  var skip = (pageNum - 1) * pageSize;
 
   try {
     var collectionReady = await ensureCollection(COLLECTION_CASES);
     if (!collectionReady) {
-      return { code: 200, data: { list: [], total: 0, isEmpty: true } };
+      return { code: 200, data: { list: [], total: 0, isEmpty: true, unreadTotal: 0 } };
     }
     var countRes = await db.collection(COLLECTION_CASES)
       .where({ _openid: openid, status: 'published' }).count();
     var total = countRes.total;
     if (total === 0) {
-      return { code: 200, data: { list: [], total: 0, isEmpty: true } };
+      return { code: 200, data: { list: [], total: 0, isEmpty: true, unreadTotal: 0 } };
     }
+    // V2.5.4 拉取全部（个人发布量小，上限 100），内存按"最后活跃时间"排序
     var listRes = await db.collection(COLLECTION_CASES)
       .where({ _openid: openid, status: 'published' })
-      .orderBy('createTime', 'desc')
-      .skip(skip)
-      .limit(pageSize)
+      .limit(100)
       .get();
     var list = listRes.data;
+
+    // V2.5.4 每个案例并行统计：最新评论/回复时间（用于排序键）
+    var statTasks = list.map(function (c) {
+      return db.collection(COLLECTION_COMMENTS)
+        .where({ caseId: c._id })
+        .orderBy('createTime', 'desc')
+        .limit(1)
+        .field({ createTime: true })
+        .get()
+        .then(function (r) {
+          var latest = (r.data && r.data[0] && r.data[0].createTime) || 0;
+          return { _id: c._id, latestCommentTime: latest };
+        })
+        .catch(function () { return { _id: c._id, latestCommentTime: 0 }; });
+    });
+    var statResults = await Promise.all(statTasks);
+    var statMap = {};
+    statResults.forEach(function (s) { statMap[s._id] = s; });
 
     // V2.5.2 附加未读评论数：统计该案例下 createTime > lastReadCommentTime 的评论（含回复）
     var unreadTasks = list.map(function (c) {
@@ -753,16 +767,28 @@ async function listMyPublished(event) {
     var unreadResults = await Promise.all(unreadTasks);
     var unreadMap = {};
     unreadResults.forEach(function (u) { unreadMap[u._id] = u.n; });
-    list.forEach(function (c) { c.unreadCount = unreadMap[c._id] || 0; });
+
+    var unreadTotal = 0;
+    list.forEach(function (c) {
+      var latest = (statMap[c._id] && statMap[c._id].latestCommentTime) || 0;
+      c.unreadCount = unreadMap[c._id] || 0;
+      unreadTotal += c.unreadCount;
+      // V2.5.4 排序键 = max(发布时间, 最新评论时间)
+      c.sortTime = Math.max(c.createTime || 0, latest);
+    });
+
+    // V2.5.4 按最后活跃时间倒序（有评论按最新评论时间，无评论按发布时间）
+    list.sort(function (a, b) { return (b.sortTime || 0) - (a.sortTime || 0); });
 
     return {
       code: 200,
       data: {
         list: list,
         total: total,
-        pageNum: pageNum,
-        pageSize: pageSize,
-        hasMore: (skip + list.length) < total
+        pageNum: 1,
+        pageSize: list.length,
+        hasMore: false,
+        unreadTotal: unreadTotal
       }
     };
   } catch (e) {

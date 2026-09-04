@@ -51,6 +51,7 @@ Component({
       this.updateRecoverEntry();
       this.loadInspirations();
       this.loadMyPublished();
+      this.applyPendingSubTab();
     },
     detached: function () {
       this._isUnloaded = true;
@@ -63,6 +64,17 @@ Component({
       this.updateRecoverEntry();
       this.loadInspirations();
       this.loadMyPublished();
+      this.applyPendingSubTab();
+    },
+
+    // V2.5.4 消费外部跳转信号（「我的」页我的评论入口 → 我的发布子 Tab），幂等，消费后清空
+    applyPendingSubTab: function () {
+      var app = getApp();
+      var pending = (app && app.globalData && app.globalData.pendingSquareSubTab) || '';
+      if (pending && pending !== this.data.activeSubTab) {
+        this.setData({ activeSubTab: pending });
+      }
+      if (app && app.globalData) app.globalData.pendingSquareSubTab = '';
     },
 
     // V2.5.2 加载"我的发布"（含未读评论数，用于角标/汇总红点）
@@ -78,7 +90,8 @@ Component({
         action: 'listMyPublished',
         openid: openid,
         pageNum: 1,
-        pageSize: 20
+        // V2.5.4 云函数按最后活跃时间排序后全量返回（个人发布量小）
+        pageSize: 100
       }).then(function (res) {
         if (that._isUnloaded) return;
         if (res && res.code === 200 && res.data) {

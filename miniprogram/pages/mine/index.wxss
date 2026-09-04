@@ -109,6 +109,28 @@
   background: rgba(255,255,255,0.2);
 }
 
+/* V2.5.4 我的评论统计项：发布数 + 未读红点 */
+.stat-num-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.stat-unread-dot {
+  min-width: 14px;
+  height: 14px;
+  padding: 0 4px;
+  border-radius: 7px;
+  background: #ff3b30;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
 .login-hint {
   margin-top: 4px;
   font-size: 13px;
