@@ -135,6 +135,141 @@
   margin-top: -2px;
 }
 
+/* ========== V2.5.2 我的发布分组（屋主感知新评论） ========== */
+.my-publish {
+  padding: 0 12px;
+  margin-bottom: 4px;
+}
+
+.my-publish-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 4px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.my-publish-emoji {
+  font-size: 14px;
+}
+
+.my-publish-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+/* 汇总未读红点 */
+.my-publish-reddot {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: #dc2626;
+  padding: 2px 8px;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(220, 38, 38, 0.35);
+}
+
+.my-publish-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 案例卡片（横版：封面 + 信息 + 箭头） */
+.my-publish-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.my-publish-card:active {
+  transform: scale(0.98);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.my-publish-cover {
+  width: 62px;
+  height: 62px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  background: #f5f5f5;
+}
+
+.my-publish-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.my-publish-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.my-publish-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.my-publish-comment {
+  font-size: 11px;
+  color: #999;
+}
+
+/* 未读角标「新 N 条」 */
+.my-publish-unread {
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  background: #ff6b35;
+  padding: 2px 7px;
+  border-radius: 9px;
+  box-shadow: 0 1px 3px rgba(255, 107, 53, 0.3);
+}
+
+.my-publish-arrow {
+  font-size: 16px;
+  color: #c7c7c7;
+  flex-shrink: 0;
+}
+
+/* 我的发布空态引导 */
+.my-publish-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 4px 12px 8px;
+  padding: 12px;
+  background: #fffaf5;
+  border: 1px dashed #ffd9bd;
+  border-radius: 12px;
+  font-size: 12px;
+  color: #C2410C;
+}
+
+.my-publish-empty:active {
+  opacity: 0.75;
+}
+
+.my-publish-empty-emoji {
+  font-size: 14px;
+}
+
 /* 瀑布流 */
 .waterfall {
   display: flex;

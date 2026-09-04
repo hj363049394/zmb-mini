@@ -214,6 +214,8 @@ exports.main = async (event, context) => {
       return await markCaseUseful(event);
     case 'listMyPublished':
       return await listMyPublished(event);
+    case 'markCaseCommentsRead':
+      return await markCaseCommentsRead(event);
     case 'publishOfficialCase':
       return await publishOfficialCase(event);
     case 'updateCase':
@@ -739,19 +741,54 @@ async function listMyPublished(event) {
       .skip(skip)
       .limit(pageSize)
       .get();
+    var list = listRes.data;
+
+    // V2.5.2 附加未读评论数：统计该案例下 createTime > lastReadCommentTime 的评论（含回复）
+    var unreadTasks = list.map(function (c) {
+      return db.collection(COLLECTION_COMMENTS)
+        .where({ caseId: c._id, createTime: _.gt(c.lastReadCommentTime || 0) })
+        .count().then(function (r) { return { _id: c._id, n: r.total || 0 }; })
+        .catch(function () { return { _id: c._id, n: 0 }; });
+    });
+    var unreadResults = await Promise.all(unreadTasks);
+    var unreadMap = {};
+    unreadResults.forEach(function (u) { unreadMap[u._id] = u.n; });
+    list.forEach(function (c) { c.unreadCount = unreadMap[c._id] || 0; });
+
     return {
       code: 200,
       data: {
-        list: listRes.data,
+        list: list,
         total: total,
         pageNum: pageNum,
         pageSize: pageSize,
-        hasMore: (skip + listRes.data.length) < total
+        hasMore: (skip + list.length) < total
       }
     };
   } catch (e) {
     console.error('[square.listMyPublished] 失败:', e);
     return { code: 500, message: '加载失败: ' + e.message };
+  }
+}
+
+// ========== 标记案例评论已读（作者本人） ==========
+// 进入案例详情时清零 lastReadCommentTime，未读角标随之消失
+async function markCaseCommentsRead(event) {
+  var openid = resolveOpenid(event);
+  if (!openid) return { code: 401, message: '未登录' };
+  if (!event.caseId) return { code: 400, message: '缺少 caseId' };
+  try {
+    var caseDoc = await db.collection(COLLECTION_CASES).doc(event.caseId).get();
+    if (!caseDoc.data) return { code: 404, message: '案例不存在' };
+    if (caseDoc.data._openid !== openid) return { code: 403, message: '无权限，仅作者可标记已读' };
+    await db.collection(COLLECTION_CASES).doc(event.caseId).update({
+      data: { lastReadCommentTime: Date.now() }
+    });
+    return { code: 200, data: { ok: true } };
+  } catch (e) {
+    console.error('[square.markCaseCommentsRead] 失败:', e);
+    if (isCollectionNotExistError(e)) return { code: 404, message: '案例不存在' };
+    return { code: 500, message: '操作失败: ' + e.message };
   }
 }
 

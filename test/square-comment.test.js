@@ -1136,6 +1136,167 @@ async function run() {
     assertEqual(_db.square_cases[0].commentCount, 3, '缺字段案例新增评论后 commentCount 应为 3');
   });
 
+  // ---------- [12] V2.5.2 我的发布未读机制 ----------
+  console.log('\n[12] V2.5.2 我的发布未读机制');
+
+  // --- listMyPublished unreadCount ---
+  await test('listMyPublished 未登录返回 401', async function () {
+    resetDB();
+    _currentOpenid = '';
+    var res = await square.main({ action: 'listMyPublished' });
+    assertEqual(res.code, 401);
+  });
+
+  await test('listMyPublished 无发布返回空 + isEmpty', async function () {
+    resetDB();
+    _currentOpenid = 'user_a';
+    var res = await square.main({ action: 'listMyPublished', openid: 'user_a' });
+    assertEqual(res.code, 200);
+    assertEqual(res.data.list.length, 0);
+    assertEqual(res.data.total, 0);
+    assertEqual(res.data.isEmpty, true);
+  });
+
+  await test('listMyPublished 无评论时 unreadCount=0', async function () {
+    resetDB();
+    _currentOpenid = 'author';
+    _db.square_cases = [
+      { _id: 'c1', _openid: 'author', status: 'published', createTime: 200, commentCount: 0 }
+    ];
+    var res = await square.main({ action: 'listMyPublished', openid: 'author' });
+    assertEqual(res.code, 200);
+    assertEqual(res.data.list[0].unreadCount, 0);
+  });
+
+  await test('listMyPublished 一级评论 createTime > lastRead 计入未读', async function () {
+    resetDB();
+    _currentOpenid = 'author';
+    _db.square_cases = [
+      { _id: 'c1', _openid: 'author', status: 'published', createTime: 200, lastReadCommentTime: 1000 }
+    ];
+    _db.square_comments = [
+      { _id: 'a', caseId: 'c1', parentId: '', createTime: 1500 },
+      { _id: 'b', caseId: 'c1', parentId: '', createTime: 800 }
+    ];
+    var res = await square.main({ action: 'listMyPublished', openid: 'author' });
+    assertEqual(res.data.list[0].unreadCount, 1, '仅 createTime 大于 lastRead 的评论计入');
+  });
+
+  await test('listMyPublished 回复同样计入未读', async function () {
+    resetDB();
+    _currentOpenid = 'author';
+    _db.square_cases = [
+      { _id: 'c1', _openid: 'author', status: 'published', createTime: 200, lastReadCommentTime: 1000 }
+    ];
+    _db.square_comments = [
+      { _id: 'p1', caseId: 'c1', parentId: '', createTime: 500 },
+      { _id: 'r1', caseId: 'c1', parentId: 'p1', createTime: 1500 }
+    ];
+    var res = await square.main({ action: 'listMyPublished', openid: 'author' });
+    assertEqual(res.data.list[0].unreadCount, 1, '未读回复应计入');
+  });
+
+  await test('listMyPublished 缺 lastReadCommentTime 视为 0 → 全部计入未读', async function () {
+    resetDB();
+    _currentOpenid = 'author';
+    _db.square_cases = [
+      { _id: 'c1', _openid: 'author', status: 'published', createTime: 200 }
+    ];
+    _db.square_comments = [
+      { _id: 'a', caseId: 'c1', parentId: '', createTime: 500 },
+      { _id: 'b', caseId: 'c1', parentId: 'a', createTime: 600 }
+    ];
+    var res = await square.main({ action: 'listMyPublished', openid: 'author' });
+    assertEqual(res.data.list[0].unreadCount, 2, '历史案例缺字段时全部计为未读');
+  });
+
+  await test('listMyPublished 只返回本人发布 + 按 createTime 倒序 + 分页结构', async function () {
+    resetDB();
+    _currentOpenid = 'author';
+    _db.square_cases = [
+      { _id: 'mine1', _openid: 'author', status: 'published', createTime: 300 },
+      { _id: 'mine2', _openid: 'author', status: 'published', createTime: 200 },
+      { _id: 'other', _openid: 'someone', status: 'published', createTime: 100 }
+    ];
+    var res = await square.main({ action: 'listMyPublished', openid: 'author', pageNum: 1, pageSize: 10 });
+    assertEqual(res.code, 200);
+    assertEqual(res.data.total, 2, '只统计本人发布');
+    assertEqual(res.data.list.length, 2);
+    assertEqual(res.data.list[0]._id, 'mine1', '按 createTime 倒序');
+    assertEqual(res.data.hasMore, false);
+  });
+
+  // --- markCaseCommentsRead ---
+  await test('markCaseCommentsRead 未登录返回 401', async function () {
+    resetDB();
+    _currentOpenid = '';
+    var res = await square.main({ action: 'markCaseCommentsRead', caseId: 'c1' });
+    assertEqual(res.code, 401);
+  });
+
+  await test('markCaseCommentsRead 缺少 caseId 返回 400', async function () {
+    resetDB();
+    _currentOpenid = 'author';
+    var res = await square.main({ action: 'markCaseCommentsRead', openid: 'author' });
+    assertEqual(res.code, 400);
+  });
+
+  await test('markCaseCommentsRead 案例不存在返回 404', async function () {
+    resetDB();
+    _currentOpenid = 'author';
+    _db.square_cases = [];
+    var res = await square.main({ action: 'markCaseCommentsRead', openid: 'author', caseId: 'ghost' });
+    assertEqual(res.code, 404);
+  });
+
+  await test('markCaseCommentsRead 非作者返回 403', async function () {
+    resetDB();
+    _currentOpenid = 'visitor';
+    _db.square_cases = [{ _id: 'c1', _openid: 'author' }];
+    var res = await square.main({ action: 'markCaseCommentsRead', openid: 'visitor', caseId: 'c1' });
+    assertEqual(res.code, 403);
+    assertOk(res.message.indexOf('作者') > -1, '提示仅作者可标记已读');
+  });
+
+  await test('markCaseCommentsRead 作者成功：lastReadCommentTime 更新为当前时间', async function () {
+    resetDB();
+    _currentOpenid = 'author';
+    _db.square_cases = [{ _id: 'c1', _openid: 'author', lastReadCommentTime: 100 }];
+    var before = Date.now();
+    var res = await square.main({ action: 'markCaseCommentsRead', openid: 'author', caseId: 'c1' });
+    assertEqual(res.code, 200);
+    assertEqual(res.data.ok, true);
+    assertOk(_db.square_cases[0].lastReadCommentTime >= before, '时间戳更新为当前');
+  });
+
+  await test('markCaseCommentsRead 幂等：重复调用均成功', async function () {
+    resetDB();
+    _currentOpenid = 'author';
+    _db.square_cases = [{ _id: 'c1', _openid: 'author', lastReadCommentTime: 100 }];
+    var r1 = await square.main({ action: 'markCaseCommentsRead', openid: 'author', caseId: 'c1' });
+    var r2 = await square.main({ action: 'markCaseCommentsRead', openid: 'author', caseId: 'c1' });
+    assertEqual(r1.code, 200);
+    assertEqual(r2.code, 200);
+  });
+
+  await test('端到端：作者清零后 listMyPublished 的 unreadCount 归零', async function () {
+    resetDB();
+    _currentOpenid = 'author';
+    _db.square_cases = [
+      { _id: 'c1', _openid: 'author', status: 'published', createTime: 200, lastReadCommentTime: 1000 }
+    ];
+    _db.square_comments = [
+      { _id: 'a', caseId: 'c1', parentId: '', createTime: 1500 },
+      { _id: 'b', caseId: 'c1', parentId: 'a', createTime: 1600 }
+    ];
+    var before = await square.main({ action: 'listMyPublished', openid: 'author' });
+    assertEqual(before.data.list[0].unreadCount, 2, '清零前未读 2 条');
+    var mark = await square.main({ action: 'markCaseCommentsRead', openid: 'author', caseId: 'c1' });
+    assertEqual(mark.code, 200);
+    var after = await square.main({ action: 'listMyPublished', openid: 'author' });
+    assertEqual(after.data.list[0].unreadCount, 0, '清零后未读归零');
+  });
+
   // ---------- 总结 ----------
   console.log('\n========== 测试结果 ==========');
   console.log('  通过: ' + passed + ' / 失败: ' + failed);

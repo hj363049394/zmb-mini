@@ -85,6 +85,14 @@ Page({
         });
         // 加载评论列表
         self.loadComments(true);
+        // V2.5.2 作者进入详情即清零未读评论（失败静默，不影响浏览）
+        if (isOwner) {
+          app.callCloudFunction('square', {
+            action: 'markCaseCommentsRead',
+            caseId: self.data.id,
+            openid: currentOpenid
+          }).catch(function () {});
+        }
         // 管理员也可编辑（异步检查）
         if (!isOwner && currentOpenid && currentOpenid !== 'local_dev_user') {
           app.callCloudFunction('square', { action: 'checkAdmin', openid: currentOpenid }).then(function (adminRes) {

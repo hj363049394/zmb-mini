@@ -35,7 +35,11 @@ Component({
     recoverLoading: false,
     orphans: [],
     claimConfirmVisible: false,
-    claimConfirmItem: null
+    claimConfirmItem: null,
+    // V2.5.2 我的发布（屋主感知新评论）
+    myPublishedCases: [],
+    myPublishedTotalUnread: 0,
+    showMyPublish: false
   },
 
   lifetimes: {
@@ -44,6 +48,7 @@ Component({
       this.initStageOptions();
       this.updateRecoverEntry();
       this.loadInspirations();
+      this.loadMyPublished();
     },
     detached: function () {
       this._isUnloaded = true;
@@ -55,6 +60,50 @@ Component({
     onPageShow: function () {
       this.updateRecoverEntry();
       this.loadInspirations();
+      this.loadMyPublished();
+    },
+
+    // V2.5.2 加载"我的发布"（含未读评论数，用于角标/汇总红点）
+    loadMyPublished: function () {
+      var that = this;
+      var app = getApp();
+      var openid = app.globalData.openid;
+      if (!openid || openid === 'local_dev_user' || app.globalData.cloudAvailable === false) {
+        that.setData({ myPublishedCases: [], myPublishedTotalUnread: 0, showMyPublish: false });
+        return;
+      }
+      app.callCloudFunction('square', {
+        action: 'listMyPublished',
+        openid: openid,
+        pageNum: 1,
+        pageSize: 20
+      }).then(function (res) {
+        if (that._isUnloaded) return;
+        if (res && res.code === 200 && res.data) {
+          var list = res.data.list || [];
+          var totalUnread = 0;
+          list.forEach(function (c) { totalUnread += (c.unreadCount || 0); });
+          that.setData({ myPublishedCases: list, myPublishedTotalUnread: totalUnread, showMyPublish: true });
+        } else {
+          that.setData({ myPublishedCases: [], myPublishedTotalUnread: 0, showMyPublish: false });
+        }
+      }).catch(function (err) {
+        if (that._isUnloaded) return;
+        console.log('[inspiration-view] 加载我的发布失败', err);
+        that.setData({ myPublishedCases: [], myPublishedTotalUnread: 0, showMyPublish: false });
+      });
+    },
+
+    // 点击我的发布案例 → 进详情（作者视角）
+    onTapMyPublishedCase: function (e) {
+      var id = e.currentTarget.dataset.id;
+      if (!id) return;
+      wx.navigateTo({ url: '/pages/square/case-detail?id=' + id });
+    },
+
+    // 空态引导：发布我的第一个案例
+    onTapPublishEntry: function () {
+      wx.navigateTo({ url: '/pages/square/case-publish' });
     },
 
     updateRecoverEntry: function () {

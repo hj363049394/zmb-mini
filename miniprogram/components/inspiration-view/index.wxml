@@ -13,6 +13,34 @@
     </view>
   </scroll-view>
 
+  <!-- V2.5.2 我的发布分组（置顶，屋主感知新评论入口） -->
+  <block wx:if="{{showMyPublish}}">
+    <view class="my-publish" wx:if="{{myPublishedCases.length > 0}}">
+      <view class="my-publish-header">
+        <text class="my-publish-emoji">📤</text>
+        <text class="my-publish-title">我的发布</text>
+        <view class="my-publish-reddot" wx:if="{{myPublishedTotalUnread > 0}}">● {{myPublishedTotalUnread}}</view>
+      </view>
+      <view class="my-publish-list">
+        <view class="my-publish-card" wx:for="{{myPublishedCases}}" wx:key="_id" data-id="{{item._id}}" bindtap="onTapMyPublishedCase">
+          <image class="my-publish-cover" src="{{item.photos[item.coverIndex] || item.photos[0]}}" mode="aspectFill"></image>
+          <view class="my-publish-info">
+            <view class="my-publish-name">{{item.space || '未填空间'}}{{item.style ? ' · ' + item.style : ''}}</view>
+            <view class="my-publish-meta">
+              <text class="my-publish-comment">💬 {{item.commentCount || 0}}</text>
+              <text class="my-publish-unread" wx:if="{{item.unreadCount > 0}}">新 {{item.unreadCount}} 条</text>
+            </view>
+          </view>
+          <view class="my-publish-arrow">›</view>
+        </view>
+      </view>
+    </view>
+    <view class="my-publish-empty" wx:if="{{myPublishedCases.length === 0}}" bindtap="onTapPublishEntry">
+      <text class="my-publish-empty-emoji">📤</text>
+      <text>发布我的第一个案例，让更多人看到 →</text>
+    </view>
+  </block>
+
   <!-- 瀑布流列表 -->
   <view class="inspiration-content" wx:if="{{groupedInspirations.length > 0}}">
     <view class="insp-group {{item.isCollection ? 'collection-group' : ''}}" wx:for="{{groupedInspirations}}" wx:key="name">
