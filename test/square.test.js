@@ -231,6 +231,9 @@ var wxServerSdkMock = {
       imgSecCheck: function () { return Promise.resolve({ errCode: 0 }); }
     }
   },
+  callFunction: function () {
+    return Promise.resolve({ result: { code: 0 } });
+  },
   downloadFile: function () {
     return Promise.resolve({ fileContent: Buffer.from('fake-image') });
   }
@@ -340,11 +343,11 @@ async function run() {
     assertOk(res.message.indexOf('风格') > -1);
   });
 
-  await test('userNote 超过 500 字返回 400', async function () {
+  await test('userNote 超过 1000 字返回 400', async function () {
     resetDB();
     _currentOpenid = 'user_a';
     var longNote = '';
-    for (var i = 0; i < 501; i++) longNote += 'a';
+    for (var i = 0; i < 1001; i++) longNote += 'a';
     var res = await square.main({
       action: 'publishCase', openid: 'user_a',
       photos: ['cloud://1.jpg'], space: '客厅', style: '北欧', userNote: longNote
@@ -1110,6 +1113,7 @@ async function run() {
     global.wx.showToast = function (o) { toastMsg = o.title; };
     var page = createPublishPage({});
     page.data.localPhotos = ['wxfile://tmp1.jpg'];
+    page.data.spaceList = ['客厅'];
     page.data.space = '客厅';
     page.data.style = '';
     page.data.renovationType = 'rough';
@@ -1125,6 +1129,7 @@ async function run() {
     global.wx.showToast = function (o) { toastMsg = o.title; };
     var page = createPublishPage({});
     page.data.localPhotos = ['wxfile://tmp1.jpg'];
+    page.data.spaceList = ['客厅'];
     page.data.space = '客厅';
     page.data.style = '北欧';
     page.data.renovationType = '';
@@ -1148,13 +1153,13 @@ async function run() {
     assertOk(toastMsg.indexOf('最多') > -1);
   });
 
-  await test('onInputNote 截断 500 字', function () {
+  await test('onInputNote 截断 1000 字', function () {
     _globalData.openid = 'login_user';
     var page = createPublishPage({});
     var longText = '';
-    for (var i = 0; i < 600; i++) longText += 'a';
+    for (var i = 0; i < 1100; i++) longText += 'a';
     page.onInputNote({ detail: { value: longText } });
-    assertEqual(page.data.userNote.length, 500);
+    assertEqual(page.data.userNote.length, 1000);
   });
 
   await test('onToggleAnonymous 开关生效', function () {
@@ -1227,10 +1232,11 @@ async function run() {
     _currentOpenid = 'login_user';
     _globalData.openid = 'login_user';
 
-    var capturedPayload = null;
+    // 记录所有 callCloudFunction 调用（onLoad 会先发 checkAdmin）
+    var capturedPayloads = [];
     var origCall = _appSingleton.callCloudFunction;
     _appSingleton.callCloudFunction = function (name, payload) {
-      capturedPayload = payload;
+      capturedPayloads.push(payload);
       return square.main(payload);
     };
 
@@ -1242,6 +1248,7 @@ async function run() {
     var page = createPublishPage({});
     page.setData({
       localPhotos: ['wxfile://tmp1.jpg'],
+      spaceList: ['客厅'],
       space: '客厅',
       style: '北欧',
       renovationType: 'rough',
@@ -1264,14 +1271,18 @@ async function run() {
     global.wx.showToast = origToast;
     _appSingleton.callCloudFunction = origCall;
 
-    assertOk(capturedPayload, '应调用 callCloudFunction');
-    assertEqual(capturedPayload.action, 'publishCase');
-    assertEqual(capturedPayload.space, '客厅');
-    assertEqual(capturedPayload.style, '北欧');
-    assertEqual(capturedPayload.stageId, 'p1');
-    assertEqual(capturedPayload.stageNameSnapshot, '水电');
-    assertEqual(capturedPayload.subStageId, 's1');
-    assertEqual(capturedPayload.subStageNameSnapshot, '水电验收');
+    var pubPayload = null;
+    for (var j = 0; j < capturedPayloads.length; j++) {
+      if (capturedPayloads[j].action === 'publishCase') pubPayload = capturedPayloads[j];
+    }
+    assertOk(pubPayload, '应调用 publishCase');
+    assertEqual(pubPayload.action, 'publishCase');
+    assertEqual(pubPayload.space, '客厅');
+    assertEqual(pubPayload.style, '北欧');
+    assertEqual(pubPayload.stageId, 'p1');
+    assertEqual(pubPayload.stageNameSnapshot, '水电');
+    assertEqual(pubPayload.subStageId, 's1');
+    assertEqual(pubPayload.subStageNameSnapshot, '水电验收');
     assertEqual(_db.square_cases.length, 1);
     assertEqual(_db.square_cases[0]._openid, 'login_user');
     assertEqual(page.data.submitting, false, '流程结束后 submitting 应为 false');
