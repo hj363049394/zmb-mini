@@ -7,60 +7,105 @@
   background-size: 3px 3px;
 }
 
-/* —— 列表头部 —— */
-.kb-list-header {
+/* —— 面包屑导航 —— */
+.kb-crumb-bar {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 20px 20px 16px;
-  border-bottom: 1px solid var(--kb-line);
+  gap: 6px;
+  padding: 12px 20px 8px;
 }
 
-.kb-list-header-icon {
+.kb-crumb-back {
+  font-size: 14px;
+  color: var(--kb-primary);
+  font-weight: 600;
+}
+
+.kb-crumb-back:active {
+  opacity: 0.7;
+}
+
+.kb-crumb-sep {
+  font-size: 11px;
+  color: var(--kb-pencil-light);
+}
+
+.kb-crumb-vol {
+  font-size: 12px;
+  color: var(--kb-pencil);
+}
+
+.kb-crumb-chap {
+  font-size: 12px;
+  color: var(--kb-ink-soft);
+  font-weight: 500;
+}
+
+/* —— 章扉页 —— */
+.kb-chap-cover {
+  padding: 24px 20px 20px;
+  text-align: center;
+  border-bottom: 1px solid var(--kb-primary);
+  background: var(--kb-primary-soft);
+  margin: 0 20px 0;
+  border-radius: 0 0 10px 10px;
+}
+
+.kb-chap-eyebrow {
+  font-size: 12px;
+  color: var(--kb-primary);
+  font-weight: 600;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.kb-chap-no-big {
   font-size: 32px;
-  flex-shrink: 0;
+  font-weight: 400;
+  color: var(--kb-primary);
+  font-family: "Songti SC", "Source Han Serif SC", serif;
+  margin-bottom: 8px;
+  line-height: 1.1;
 }
 
-.kb-list-header-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.kb-list-header-name {
-  font-size: 18px;
+.kb-chap-name-big {
+  font-size: 20px;
   font-weight: 700;
   color: var(--kb-ink);
   font-family: "Songti SC", "Source Han Serif SC", serif;
   letter-spacing: 0.5px;
+  margin-bottom: 12px;
 }
 
-.kb-list-header-desc {
+.kb-chap-cover-desc {
+  font-size: 12px;
+  color: var(--kb-ink-soft);
+  opacity: 0.8;
+}
+
+.kb-chap-cover-stats {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--kb-primary);
+}
+
+/* —— 搜索模式头部 —— */
+.kb-search-cover {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--kb-line);
+}
+
+.kb-search-cover-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--kb-ink);
+  font-family: "Songti SC", "Source Han Serif SC", serif;
+}
+
+.kb-search-cover-desc {
   font-size: 12px;
   color: var(--kb-pencil);
   margin-top: 4px;
-}
-
-.kb-list-header-count {
-  display: flex;
-  align-items: baseline;
-  gap: 2px;
-  flex-shrink: 0;
-}
-
-.kb-lh-num {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--kb-primary);
-  font-family: "DIN Alternate", "Helvetica Neue", sans-serif;
-}
-
-.kb-lh-label {
-  font-size: 11px;
-  color: var(--kb-pencil);
-}
-
-.kb-search-header {
-  border-bottom: 1px solid var(--kb-line);
 }
 
 /* —— 列表内过滤 —— */
@@ -77,47 +122,46 @@
   color: var(--kb-ink);
 }
 
-/* —— 知识点列表 —— */
-.kb-list {
+/* —— 节连续阅读 —— */
+.kb-reading {
   padding: 4px 0 0;
 }
 
-.kb-list-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--kb-line);
+.kb-sec-block {
+  padding: 20px;
+  border-bottom: 1px dashed var(--kb-line);
   background: transparent;
 }
 
-.kb-list-item:active {
+.kb-sec-block:active {
   background: rgba(0,0,0,0.02);
 }
 
-.kb-li-no {
+.kb-sec-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.kb-sec-no {
   font-size: 13px;
-  color: var(--kb-pencil-light);
+  color: var(--kb-primary);
   font-family: "DIN Alternate", "Helvetica Neue", sans-serif;
   font-weight: 600;
   flex-shrink: 0;
-  width: 24px;
-  padding-top: 2px;
 }
 
-.kb-li-body {
+.kb-sec-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--kb-ink);
+  font-family: "Songti SC", "Source Han Serif SC", serif;
+  letter-spacing: 0.3px;
   flex: 1;
-  min-width: 0;
 }
 
-.kb-li-title-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.kb-li-tag {
+.kb-sec-tag {
   display: inline-block;
   font-size: 10px;
   color: var(--kb-accent);
@@ -128,44 +172,26 @@
   line-height: 1.6;
 }
 
-.kb-li-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--kb-ink);
-}
-
-.kb-li-summary {
-  font-size: 12px;
+.kb-sec-summary {
+  font-size: 13px;
   color: var(--kb-pencil);
-  margin-top: 6px;
+  padding-left: 32px;
   line-height: 1.6;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
 }
 
-.kb-li-arrow {
-  font-size: 18px;
-  color: var(--kb-pencil-light);
+.kb-sec-fav {
   flex-shrink: 0;
-  padding-top: 2px;
-}
-
-/* 列表项收藏图标 */
-.kb-li-fav {
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-right: 4px;
   border-radius: 50%;
+  align-self: center;
   transition: background 0.15s;
 }
 
-.kb-li-fav:active {
+.kb-sec-fav:active {
   background: rgba(0,0,0,0.05);
 }
 

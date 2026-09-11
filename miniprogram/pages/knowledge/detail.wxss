@@ -57,6 +57,32 @@
   margin-bottom: 16px;
 }
 
+.kb-detail-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.kb-detail-eyebrow-chap {
+  font-size: 12px;
+  color: var(--kb-pencil);
+  font-weight: 500;
+}
+
+.kb-detail-eyebrow-sep {
+  font-size: 11px;
+  color: var(--kb-pencil-light);
+}
+
+.kb-detail-eyebrow-no {
+  font-size: 12px;
+  color: var(--kb-primary);
+  font-family: "DIN Alternate", "Helvetica Neue", sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
 .kb-detail-title {
   font-size: 22px;
   font-weight: 700;
@@ -66,9 +92,16 @@
   line-height: 1.35;
 }
 
+.kb-detail-rule {
+  width: 40px;
+  height: 2px;
+  background: var(--kb-primary);
+  margin: 10px 0 12px;
+}
+
 .kb-detail-priority {
   display: inline-block;
-  margin-top: 12px;
+  margin-top: 0;
   font-size: 11px;
   font-weight: 600;
   padding: 3px 10px;
@@ -118,6 +151,14 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.kb-section-num {
+  font-size: 12px;
+  color: var(--kb-primary);
+  font-family: "DIN Alternate", "Helvetica Neue", sans-serif;
+  font-weight: 600;
+  flex-shrink: 0;
 }
 
 .kb-section-icon {
@@ -276,6 +317,28 @@
   color: var(--kb-ink-soft);
   line-height: 1.6;
   flex: 1;
+}
+
+/* —— 页码脚注 —— */
+.kb-page-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px 20px 24px;
+}
+
+.kb-page-foot-line {
+  font-size: 14px;
+  color: var(--kb-pencil-light);
+}
+
+.kb-page-foot-no {
+  font-size: 12px;
+  color: var(--kb-pencil);
+  font-family: "DIN Alternate", "Helvetica Neue", sans-serif;
+  font-weight: 600;
+  letter-spacing: 1px;
 }
 
 /* —— 底部固定栏：收藏 + 下载 —— */

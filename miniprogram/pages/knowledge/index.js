@@ -1,4 +1,5 @@
 var knowledgeCategories = require('../../data/knowledgeCategories.js');
+var knowledgeLoader = require('../../utils/knowledgeLoader.js');
 var knowledgeProducts = require('../../data/knowledgeProducts.js');
 var favorite = require('../../utils/favorite.js');
 var downloadConfig = require('../../config/download.js');
@@ -63,33 +64,37 @@ Page({
     });
   },
 
-  // 构建3组分类数据
+  // 构建3卷分类数据（书本目录树）
   buildGroups: function () {
     // 分组规则：
-    // 施工实战（1,17）：工种验收 + 施工流程
-    // 通用知识（2-12,15）：标准/合同/预算/材料/工期/设计/风格/环境/老房/智能/必买
-    // 进阶专题（13,14,16,18）：去家务化/翻车避坑/家庭结构/软装
+    // 卷一·施工实战（1,17）：工种验收 + 施工流程
+    // 卷二·通用知识（2-12,15）：标准/合同/预算/材料/工期/设计/风格/环境/老房/智能/必买
+    // 卷三·进阶专题（13,14,16,18）：去家务化/翻车避坑/家庭结构/软装
     var groupConfig = [
       {
         id: 'practice',
+        volNo: '卷一',
         title: '施工实战',
         subtitle: '盯现场 · 抓验收',
         ids: [1, 17]
       },
       {
         id: 'common',
+        volNo: '卷二',
         title: '通用知识',
         subtitle: '懂标准 · 防踩坑',
         ids: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15]
       },
       {
         id: 'advanced',
+        volNo: '卷三',
         title: '进阶专题',
         subtitle: '提品质 · 省心力',
         ids: [13, 14, 16, 18]
       }
     ];
 
+    var PREVIEW_N = 6; // 章展开时预览节标题条数（过多则省略，完整列表进列表页）
     var total = 0;
     var groups = groupConfig.map(function (g) {
       var cats = g.ids.map(function (cid) {
@@ -102,6 +107,20 @@ Page({
         }
         if (!found) return null;
         total += found.count;
+        // 加载该章节标题（多源归一化复用，§ 编号）
+        var allSections = knowledgeLoader.loadItems(found).map(function (s, i) {
+          var secIdx = String(i + 1).padStart ? String(i + 1).padStart(2, '0') : (i + 1 < 10 ? '0' + (i + 1) : '' + (i + 1));
+          return {
+            id: s.id,
+            title: s.title,
+            source: s.source,
+            trade: s.trade || '',
+            subId: s.subId || '',
+            spaceId: s.spaceId || '',
+            categoryId: found.id,
+            no: '§ ' + secIdx
+          };
+        });
         return {
           id: found.id,
           name: found.name,
@@ -110,11 +129,17 @@ Page({
           desc: found.desc,
           color: found.color,
           // 编号 01/02 ... 18
-          no: String(found.id).padStart ? String(found.id).padStart(2, '0') : (found.id < 10 ? '0' + found.id : '' + found.id)
+          no: String(found.id).padStart ? String(found.id).padStart(2, '0') : (found.id < 10 ? '0' + found.id : '' + found.id),
+          // 章折叠状态（默认折叠）
+          expanded: false,
+          sections: allSections.slice(0, PREVIEW_N),
+          sectionTotal: allSections.length,
+          hasMore: allSections.length > PREVIEW_N
         };
       }).filter(function (c) { return c !== null; });
       return {
         id: g.id,
+        volNo: g.volNo,
         title: g.title,
         subtitle: g.subtitle,
         cats: cats
@@ -122,6 +147,33 @@ Page({
     });
 
     this.setData({ groups: groups, totalPoints: total, totalProducts: knowledgeProducts.length });
+  },
+
+  // 章 展开/折叠（目录树）
+  toggleChapter: function (e) {
+    var gid = e.currentTarget.dataset.gid;
+    var cid = e.currentTarget.dataset.cid;
+    var groups = this.data.groups.map(function (g) {
+      if (g.id === gid) {
+        g.cats = g.cats.map(function (c) {
+          if (c.id === cid) c.expanded = !c.expanded;
+          return c;
+        });
+      }
+      return g;
+    });
+    this.setData({ groups: groups });
+  },
+
+  // 节标题点击 → 直接进详情页（跳过列表页）
+  goToSectionDetail: function (e) {
+    var ds = e.currentTarget.dataset;
+    var url = '/pages/knowledge/detail?source=' + ds.source + '&id=' + encodeURIComponent(ds.id);
+    if (ds.trade) url += '&trade=' + encodeURIComponent(ds.trade);
+    if (ds.categoryid) url += '&categoryId=' + ds.categoryid;
+    if (ds.subid) url += '&subId=' + encodeURIComponent(ds.subid);
+    if (ds.spaceid) url += '&spaceId=' + encodeURIComponent(ds.spaceid);
+    wx.navigateTo({ url: url });
   },
 
   // 点击分类 → 进入该分类知识点列表

@@ -11,7 +11,13 @@
 
   <!-- 标题区 -->
   <view class="kb-detail-title-wrap">
+    <view class="kb-detail-eyebrow" wx:if="{{categoryName}}">
+      <text class="kb-detail-eyebrow-chap">{{categoryName}}</text>
+      <text class="kb-detail-eyebrow-sep">·</text>
+      <text class="kb-detail-eyebrow-no">{{archiveNo}}</text>
+    </view>
     <view class="kb-detail-title">{{title}}</view>
+    <view class="kb-detail-rule"></view>
     <view class="kb-detail-priority" wx:if="{{priorityLabel}}" style="color:{{priorityColor}};border-color:{{priorityColor}};">
       {{priorityLabel}}
     </view>
@@ -24,6 +30,7 @@
         <view class="kb-section-bar"></view>
         <view class="kb-section-header" data-key="{{sec.key}}" bindtap="toggleSection">
           <view class="kb-section-label-wrap">
+            <text class="kb-section-num">§{{index + 1}}</text>
             <text class="kb-section-icon">{{sec.icon}}</text>
             <text class="kb-section-label">{{sec.label}}</text>
           </view>
@@ -57,6 +64,13 @@
         <text class="kb-tip-text">{{item}}</text>
       </view>
     </view>
+  </view>
+
+  <!-- 页码脚注 -->
+  <view class="kb-page-foot" wx:if="{{archiveNo}}">
+    <text class="kb-page-foot-line">—</text>
+    <text class="kb-page-foot-no">{{archiveNo}}</text>
+    <text class="kb-page-foot-line">—</text>
   </view>
 
   <!-- 底部占位 -->

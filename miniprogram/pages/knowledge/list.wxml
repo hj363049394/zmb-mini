@@ -1,23 +1,27 @@
 <view class="kb-page">
-  <!-- 分类头部 -->
-  <view class="kb-list-header" wx:if="{{!isSearchMode}}">
-    <view class="kb-list-header-icon">{{categoryIcon}}</view>
-    <view class="kb-list-header-info">
-      <view class="kb-list-header-name">{{categoryName}}</view>
-      <view class="kb-list-header-desc">{{categoryDesc}}</view>
-    </view>
-    <view class="kb-list-header-count">
-      <text class="kb-lh-num">{{totalCount}}</text>
-      <text class="kb-lh-label">条</text>
-    </view>
+  <!-- 面包屑导航 -->
+  <view class="kb-crumb-bar">
+    <text class="kb-crumb-back" bindtap="goBack">‹ 目录</text>
+    <text class="kb-crumb-sep">/</text>
+    <text class="kb-crumb-vol">{{volNo}} · {{volName}}</text>
+    <text class="kb-crumb-sep">/</text>
+    <text class="kb-crumb-chap" wx:if="{{!isSearchMode}}">{{chapCn}}</text>
+    <text class="kb-crumb-chap" wx:if="{{isSearchMode}}">搜索</text>
+  </view>
+
+  <!-- 章扉页 -->
+  <view class="kb-chap-cover" wx:if="{{!isSearchMode}}">
+    <view class="kb-chap-eyebrow">CHAPTER {{categoryId}}</view>
+    <view class="kb-chap-no-big">{{chapCn}}</view>
+    <view class="kb-chap-name-big">{{categoryName}}</view>
+    <view class="kb-chap-cover-desc">{{categoryDesc}}</view>
+    <view class="kb-chap-cover-stats">共 {{totalCount}} 节 · 竖向连续阅读</view>
   </view>
 
   <!-- 搜索模式头部 -->
-  <view class="kb-list-header kb-search-header" wx:if="{{isSearchMode}}">
-    <view class="kb-list-header-info">
-      <view class="kb-list-header-name">搜索"{{keyword}}"</view>
-      <view class="kb-list-header-desc">找到 {{totalCount}} 条相关知识点</view>
-    </view>
+  <view class="kb-search-cover" wx:if="{{isSearchMode}}">
+    <view class="kb-search-cover-name">搜索"{{keyword}}"</view>
+    <view class="kb-search-cover-desc">找到 {{totalCount}} 条相关知识点</view>
   </view>
 
   <!-- 列表内过滤（分类模式且条数>10时显示） -->
@@ -25,24 +29,20 @@
     <input class="kb-filter-input" placeholder="在本分类中筛选…" value="{{keyword}}" bindinput="onFilterInput" />
   </view>
 
-  <!-- 知识点列表 -->
-  <view class="kb-list">
+  <!-- 节连续阅读 -->
+  <view class="kb-reading">
     <block wx:for="{{filteredItems}}" wx:key="id">
-      <view class="kb-list-item" data-id="{{item.id}}" data-source="{{item.source}}" data-trade="{{item.trade}}" data-subid="{{item.subId}}" data-spaceid="{{item.spaceId}}" data-categoryid="{{item.categoryId}}" bindtap="goToDetail">
-        <view class="kb-li-no">{{item.no}}</view>
-        <view class="kb-li-body">
-          <view class="kb-li-title-row">
-            <text wx:if="{{item.categoryName}}" class="kb-li-tag">{{item.categoryName}}</text>
-            <text wx:if="{{item.spaceName}}" class="kb-li-tag">{{item.spaceName}}</text>
-            <text wx:if="{{item.trade}}" class="kb-li-tag">{{item.trade}}</text>
-            <text class="kb-li-title">{{item.title}}</text>
+      <view class="kb-sec-block" data-id="{{item.id}}" data-source="{{item.source}}" data-trade="{{item.trade}}" data-subid="{{item.subId}}" data-spaceid="{{item.spaceId}}" data-categoryid="{{item.categoryId}}" bindtap="goToDetail">
+        <view class="kb-sec-head">
+          <text class="kb-sec-no">{{item.no}}</text>
+          <text class="kb-sec-title">{{item.title}}</text>
+          <text wx:if="{{item.spaceName}}" class="kb-sec-tag">{{item.spaceName}}</text>
+          <text wx:if="{{item.trade}}" class="kb-sec-tag">{{item.trade}}</text>
+          <view class="kb-sec-fav {{item.isFavorited ? 'active' : ''}}" catchtap="toggleFavorite" data-source="{{item.source}}" data-id="{{item.id}}" data-title="{{item.title}}" data-categoryname="{{item.categoryName}}" data-categoryid="{{item.categoryId}}">
+            <view class="kb-heart kb-heart-sm {{item.isFavorited ? 'active' : ''}}"></view>
           </view>
-          <view class="kb-li-summary" wx:if="{{item.summary}}">{{item.summary}}</view>
         </view>
-        <view class="kb-li-fav {{item.isFavorited ? 'active' : ''}}" catchtap="toggleFavorite" data-source="{{item.source}}" data-id="{{item.id}}" data-title="{{item.title}}" data-categoryname="{{item.categoryName}}" data-categoryid="{{item.categoryId}}">
-          <view class="kb-heart {{item.isFavorited ? 'active' : ''}}"></view>
-        </view>
-        <view class="kb-li-arrow">›</view>
+        <view class="kb-sec-summary" wx:if="{{item.summary}}">{{item.summary}}</view>
       </view>
     </block>
   </view>

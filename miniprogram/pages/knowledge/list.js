@@ -1,11 +1,23 @@
 var knowledgeCategories = require('../../data/knowledgeCategories.js');
-var knowledgeBaseData = require('../../data/knowledgeBase.js');
-var checklistData = require('../../data/checklist.js');
-var subStageDetails = require('../../data/subStageDetails.js');
-var softFurnishingData = require('../../data/softFurnishing.js');
+var knowledgeLoader = require('../../utils/knowledgeLoader.js');
 var knowledgeProducts = require('../../data/knowledgeProducts.js');
 var favorite = require('../../utils/favorite.js');
 var downloadConfig = require('../../config/download.js');
+
+// 卷分组映射（与首页 buildGroups 一致）
+var VOL_MAP = [
+  { volNo: '卷一', volName: '施工实战', ids: [1, 17] },
+  { volNo: '卷二', volName: '通用知识', ids: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15] },
+  { volNo: '卷三', volName: '进阶专题', ids: [13, 14, 16, 18] }
+];
+var CN_NUM = ['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八'];
+
+function getVolByCategoryId(categoryId) {
+  for (var i = 0; i < VOL_MAP.length; i++) {
+    if (VOL_MAP[i].ids.indexOf(categoryId) !== -1) return VOL_MAP[i];
+  }
+  return { volNo: '', volName: '' };
+}
 
 Page({
   data: {
@@ -15,6 +27,10 @@ Page({
     categoryColor: '#E85D04',
     categoryDesc: '',
     dataSource: '',
+    // 章扉页书本化数据
+    volNo: '',
+    volName: '',
+    chapCn: '',
     // 列表
     items: [],
     filteredItems: [],
@@ -62,16 +78,18 @@ Page({
     }
 
     var product = knowledgeProducts.getProductByCategory(categoryId);
-    var items = this.loadItems(meta);
-    // 编号补零 + 收藏状态
+    var items = knowledgeLoader.loadItems(meta);
+    // § 编号 + 收藏状态
     var favKeys = favorite.getFavoritedKeys();
     items = items.map(function (it, idx) {
-      it.no = String(idx + 1).padStart ? String(idx + 1).padStart(2, '0') : (idx + 1 < 10 ? '0' + (idx + 1) : '' + (idx + 1));
+      var secIdx = String(idx + 1).padStart ? String(idx + 1).padStart(2, '0') : (idx + 1 < 10 ? '0' + (idx + 1) : '' + (idx + 1));
+      it.no = '§ ' + secIdx;
       it.favKey = it.source + '_' + it.id;
       it.isFavorited = !!favKeys[it.favKey];
       return it;
     });
 
+    var vol = getVolByCategoryId(categoryId);
     this.setData({
       categoryId: categoryId,
       categoryName: meta.name,
@@ -79,6 +97,9 @@ Page({
       categoryColor: meta.color,
       categoryDesc: meta.desc,
       dataSource: meta.dataSource,
+      volNo: vol.volNo,
+      volName: vol.volName,
+      chapCn: '第' + (CN_NUM[categoryId - 1] || categoryId) + '章',
       items: items,
       filteredItems: items,
       product: product,
@@ -156,7 +177,7 @@ Page({
     var results = [];
     var favKeys = favorite.getFavoritedKeys();
     knowledgeCategories.forEach(function (meta) {
-      var items = self.loadItems(meta);
+      var items = knowledgeLoader.loadItems(meta);
       var lowerKw = keyword.toLowerCase();
       items.forEach(function (it) {
         var hay = ((it.title || '') + ' ' + (it.summary || '') + ' ' + (it.trade || '')).toLowerCase();
@@ -178,7 +199,8 @@ Page({
       });
     });
     results = results.map(function (it, idx) {
-      it.no = String(idx + 1).padStart ? String(idx + 1).padStart(2, '0') : (idx + 1 < 10 ? '0' + (idx + 1) : '' + (idx + 1));
+      var secIdx = String(idx + 1).padStart ? String(idx + 1).padStart(2, '0') : (idx + 1 < 10 ? '0' + (idx + 1) : '' + (idx + 1));
+      it.no = '§ ' + secIdx;
       it.favKey = it.source + '_' + it.id;
       it.isFavorited = !!favKeys[it.favKey];
       return it;
@@ -194,6 +216,11 @@ Page({
     wx.setNavigationBarTitle({ title: '搜索：' + keyword });
   },
 
+  // 面包屑返回目录
+  goBack: function () {
+    wx.navigateBack({ delta: 1 });
+  },
+
   // 列表内二次过滤
   onFilterInput: function (e) {
     var kw = e.detail.value.trim().toLowerCase();
@@ -204,73 +231,7 @@ Page({
     this.setData({ keyword: e.detail.value, filteredItems: filtered });
   },
 
-  // 数据源归一化（保留原逻辑）
-  loadItems: function (meta) {
-    var items = [];
-    if (meta.dataSource === 'checklist') {
-      for (var trade in checklistData) {
-        if (checklistData.hasOwnProperty(trade)) {
-          var tradeItems = checklistData[trade].items || [];
-          tradeItems.forEach(function (it) {
-            items.push({
-              id: it.id,
-              title: it.name,
-              summary: it.common_problem || it.desc || '',
-              priority: it.priority,
-              trade: trade,
-              source: 'checklist'
-            });
-          });
-        }
-      }
-    } else if (meta.dataSource === 'knowledgeBase') {
-      var key = 'cat_' + meta.id;
-      var catData = knowledgeBaseData[key];
-      if (catData && catData.items) {
-        catData.items.forEach(function (it) {
-          items.push({
-            id: it.id,
-            title: it.title,
-            summary: it.summary || '',
-            source: 'knowledgeBase',
-            categoryId: meta.id
-          });
-        });
-      }
-    } else if (meta.dataSource === 'subStageDetails') {
-      for (var subId in subStageDetails) {
-        if (subStageDetails.hasOwnProperty(subId)) {
-          var sub = subStageDetails[subId];
-          var tradeName = sub.trade || '施工';
-          var todoCount = (sub.what_to_do || []).length;
-          var checkCount = (sub.how_to_check || []).length;
-          items.push({
-            id: subId,
-            title: tradeName,
-            summary: todoCount + '项施工要点 · ' + checkCount + '项验收标准',
-            source: 'subStageDetails',
-            subId: subId
-          });
-        }
-      }
-    } else if (meta.dataSource === 'softFurnishing') {
-      var cats = softFurnishingData.categories || [];
-      cats.forEach(function (spaceCat) {
-        (spaceCat.items || []).forEach(function (it) {
-          items.push({
-            id: it.id,
-            title: it.name,
-            summary: it.reason || it.recommend || '',
-            priority: it.priority,
-            source: 'softFurnishing',
-            spaceId: spaceCat.id,
-            spaceName: spaceCat.name
-          });
-        });
-      });
-    }
-    return items;
-  },
+  // 数据源归一化（已提取至 utils/knowledgeLoader.js，多源归一逻辑复用）
 
   // 跳转详情
   goToDetail: function (e) {

@@ -28,49 +28,62 @@
     </view>
   </view>
 
-  <!-- 编辑式标题区 -->
+  <!-- 书名头 -->
   <view class="kb-hero">
-    <view class="kb-hero-eyebrow">做装修里的明白人</view>
+    <view class="kb-hero-eyebrow">装明白 · 知识库</view>
     <view class="kb-hero-title">装修避坑手册</view>
+    <view class="kb-hero-rule"></view>
     <view class="kb-hero-stats">
       <view class="kb-stat">
+        <text class="kb-stat-num">{{groups.length}}</text>
+        <text class="kb-stat-label">卷</text>
+      </view>
+      <view class="kb-stat-divider"></view>
+      <view class="kb-stat">
         <text class="kb-stat-num">{{totalCategories}}</text>
-        <text class="kb-stat-label">大类</text>
+        <text class="kb-stat-label">章</text>
       </view>
       <view class="kb-stat-divider"></view>
       <view class="kb-stat">
         <text class="kb-stat-num">{{totalPoints}}</text>
         <text class="kb-stat-label">知识点</text>
       </view>
-      <view class="kb-stat-divider"></view>
-      <view class="kb-stat">
-        <text class="kb-stat-num">{{totalProducts}}</text>
-        <text class="kb-stat-label">可下载</text>
-      </view>
     </view>
   </view>
 
-  <!-- 分类分组 -->
-  <view class="kb-groups">
+  <!-- 目录树 -->
+  <view class="kb-toc">
     <block wx:for="{{groups}}" wx:key="id" wx:for-item="group">
-      <view class="kb-group">
-        <view class="kb-group-header">
-          <view class="kb-group-title-wrap">
-            <text class="kb-group-title">{{group.title}}</text>
-            <text class="kb-group-sub">{{group.subtitle}}</text>
-          </view>
-          <view class="kb-group-line"></view>
+      <view class="kb-vol">
+        <view class="kb-vol-head">
+          <text class="kb-vol-no">{{group.volNo}}</text>
+          <text class="kb-vol-title">{{group.title}}</text>
+          <text class="kb-vol-sub">{{group.subtitle}}</text>
         </view>
 
-        <view class="kb-cat-grid">
+        <view class="kb-chap-list">
           <block wx:for="{{group.cats}}" wx:key="id" wx:for-item="cat">
-            <view class="kb-cat-card" data-id="{{cat.id}}" data-name="{{cat.name}}" bindtap="goToCategory">
-              <view class="kb-cat-no">{{cat.no}}</view>
-              <view class="kb-cat-icon">{{cat.icon}}</view>
-              <view class="kb-cat-name">{{cat.name}}</view>
-              <view class="kb-cat-count">{{cat.count}} 个知识点</view>
-              <view class="kb-cat-desc">{{cat.desc}}</view>
-              <view class="kb-cat-bar" style="background:{{cat.color}};"></view>
+            <view class="kb-chap {{cat.expanded ? 'open' : ''}}">
+              <view class="kb-chap-row" data-gid="{{group.id}}" data-cid="{{cat.id}}" bindtap="toggleChapter">
+                <text class="kb-chap-no">{{cat.no}}</text>
+                <text class="kb-chap-icon">{{cat.icon}}</text>
+                <text class="kb-chap-name">{{cat.name}}</text>
+                <text class="kb-chap-count">{{cat.count}} 项</text>
+                <text class="kb-chap-toggle {{cat.expanded ? 'open' : ''}}">›</text>
+              </view>
+
+              <view class="kb-sec-list" wx:if="{{cat.expanded}}">
+                <view class="kb-sec" wx:for="{{cat.sections}}" wx:key="id" wx:for-item="sec"
+                  data-source="{{sec.source}}" data-id="{{sec.id}}" data-trade="{{sec.trade}}" data-subid="{{sec.subId}}" data-spaceid="{{sec.spaceId}}" data-categoryid="{{sec.categoryId}}"
+                  bindtap="goToSectionDetail">
+                  <text class="kb-sec-dot"></text>
+                  <text class="kb-sec-no">{{sec.no}}</text>
+                  <text class="kb-sec-title">{{sec.title}}</text>
+                </view>
+                <view class="kb-sec-more" wx:if="{{cat.hasMore}}" data-id="{{cat.id}}" data-name="{{cat.name}}" bindtap="goToCategory">
+                  查看全部 {{cat.sectionTotal}} 节 ›
+                </view>
+              </view>
             </view>
           </block>
         </view>
