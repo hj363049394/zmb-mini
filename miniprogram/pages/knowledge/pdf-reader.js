@@ -3,11 +3,11 @@ var knowledgeProducts = require('../../data/knowledgeProducts.js');
 var downloadConfig = require('../../config/download.js');
 
 // pdf.js viewer 托管地址
-// 部署步骤：开通云开发静态网站托管 → 上传 pdf.js 文件包 → 拿到形如
-//   https://static-prod-xxx.tcloudbaseapp.com/pdf-viewer/web/viewer.html
-// 把域名部分填到下方 PDF_VIEWER_URL（保留 /pdf-viewer/web/viewer.html 路径）
+// 部署完成后的最终 URL 形如：
+//   https://{你的云开发静态托管域名}/pdf-viewer/web/viewer.html
+// 完成部署后把域名替换为你的真实域名（保留 /pdf-viewer/web/viewer.html 路径）
 // 详见 docs/knowledge-pdf-online-deploy.md
-var PDF_VIEWER_URL = 'https://static-prod-0g0000gxgxgxgxgx.tcloudbaseapp.com/pdf-viewer/web/viewer.html';
+var PDF_VIEWER_URL = 'https://cloud1-0dgc2bbbfd63a7319-1432959062.tcloudbaseapp.com/pdf-viewer/web/viewer.html';
 
 Page({
   data: {
@@ -42,8 +42,8 @@ Page({
       return;
     }
 
-    // pdf.js viewer 通过 ?file= 参数加载远程 PDF
-    var viewerSrc = PDF_VIEWER_URL + '?file=' + encodeURIComponent(pdfUrl);
+    // pdf.js viewer 通过 ?file= 参数加载远程 PDF，zoom=page-width 适配手机竖屏
+    var viewerSrc = PDF_VIEWER_URL + '?file=' + encodeURIComponent(pdfUrl) + '&zoom=page-width';
 
     this.setData({
       categoryId: categoryId,
