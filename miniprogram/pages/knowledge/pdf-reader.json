@@ -1,0 +1,6 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "download-panel": "/components/download-panel/index"
+  }
+}

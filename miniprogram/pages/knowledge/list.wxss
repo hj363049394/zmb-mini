@@ -89,6 +89,18 @@
   color: var(--kb-primary);
 }
 
+/* 章扉页「在线阅读」入口 */
+.kb-chap-cover-read {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 8px 22px;
+  font-size: 13px;
+  color: #FFF;
+  background: var(--kb-primary);
+  border-radius: 999px;
+  letter-spacing: 0.5px;
+}
+
 /* —— 搜索模式头部 —— */
 .kb-search-cover {
   padding: 20px 20px 16px;

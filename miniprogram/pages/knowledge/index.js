@@ -185,6 +185,15 @@ Page({
     });
   },
 
+  // 章卡片「在线阅读」→ 进入 PDF 在线阅读页（web-view 渲染 pdf.js viewer）
+  readChapter: function (e) {
+    var id = e.currentTarget.dataset.id;
+    var name = e.currentTarget.dataset.name;
+    wx.navigateTo({
+      url: '/pages/knowledge/pdf-reader?categoryId=' + id + '&name=' + encodeURIComponent(name)
+    });
+  },
+
   // 搜索（简化版：跳转列表页带关键词，由列表页过滤；此处仅占位提示）
   onSearchInput: function (e) {
     this.setData({ keyword: e.detail.value });

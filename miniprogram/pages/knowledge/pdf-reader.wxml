@@ -1,0 +1,24 @@
+<view class="pdf-reader">
+  <!-- 原生顶部操作栏（覆盖在 web-view 之上） -->
+  <view class="pdf-topbar">
+    <view class="pdf-topbar-title">{{categoryName}}</view>
+    <view class="pdf-topbar-actions">
+      <view wx:if="{{!downloadComingSoon && purchased}}"
+            class="pdf-topbar-btn {{downloading ? 'pdf-topbar-btn-loading' : ''}}"
+            bindtap="onDownload">
+        {{downloading ? '下载中…' : '下载PDF'}}
+      </view>
+      <view wx:if="{{!downloadComingSoon && !purchased}}"
+            class="pdf-topbar-btn pdf-topbar-btn-pay"
+            bindtap="onDownload">
+        付费下载
+      </view>
+    </view>
+  </view>
+
+  <!-- pdf.js viewer 渲染区 -->
+  <web-view wx:if="{{pdfViewerSrc}}" src="{{pdfViewerSrc}}"></web-view>
+
+  <!-- 下载面板（未购用户点「付费下载」时打开） -->
+  <download-panel id="downloadPanel" bind:purchased="onPanelPurchased"></download-panel>
+</view>

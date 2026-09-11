@@ -221,6 +221,13 @@ Page({
     wx.navigateBack({ delta: 1 });
   },
 
+  // 章扉页「在线阅读」→ 进入 PDF 在线阅读页
+  readChapter: function () {
+    wx.navigateTo({
+      url: '/pages/knowledge/pdf-reader?categoryId=' + this.data.categoryId + '&name=' + encodeURIComponent(this.data.categoryName)
+    });
+  },
+
   // 列表内二次过滤
   onFilterInput: function (e) {
     var kw = e.detail.value.trim().toLowerCase();

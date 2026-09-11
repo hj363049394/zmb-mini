@@ -69,6 +69,7 @@
                 <text class="kb-chap-icon">{{cat.icon}}</text>
                 <text class="kb-chap-name">{{cat.name}}</text>
                 <text class="kb-chap-count">{{cat.count}} 项</text>
+                <text class="kb-chap-read" catchtap="readChapter" data-id="{{cat.id}}" data-name="{{cat.name}}">在线阅读</text>
                 <text class="kb-chap-toggle {{cat.expanded ? 'open' : ''}}">›</text>
               </view>
 

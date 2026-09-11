@@ -16,6 +16,7 @@
     <view class="kb-chap-name-big">{{categoryName}}</view>
     <view class="kb-chap-cover-desc">{{categoryDesc}}</view>
     <view class="kb-chap-cover-stats">共 {{totalCount}} 节 · 竖向连续阅读</view>
+    <view class="kb-chap-cover-read" catchtap="readChapter">在线阅读整本 PDF ›</view>
   </view>
 
   <!-- 搜索模式头部 -->
