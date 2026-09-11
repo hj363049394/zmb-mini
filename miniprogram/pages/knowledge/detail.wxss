@@ -117,19 +117,21 @@
 
 .kb-section {
   position: relative;
-  background: var(--kb-bg-card);
-  border: 1px solid var(--kb-line);
-  border-radius: 10px;
-  margin-bottom: 10px;
-  overflow: hidden;
+  padding: 20px 20px 20px 24px;
+  border-bottom: 1px dashed var(--kb-line);
+}
+
+.kb-section:last-child {
+  border-bottom: none;
 }
 
 .kb-section-bar {
   position: absolute;
   left: 0;
-  top: 0;
-  bottom: 0;
+  top: 20px;
+  bottom: 20px;
   width: var(--kb-bar);
+  border-radius: 2px;
 }
 
 /* tone 色条 */
@@ -143,8 +145,8 @@
 .kb-section-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 14px 16px 14px 20px;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
 .kb-section-label-wrap {
@@ -166,33 +168,21 @@
 }
 
 .kb-section-label {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--kb-ink);
-}
-
-.kb-section-toggle {
-  font-size: 11px;
-  color: var(--kb-pencil);
-  padding: 2px 8px;
-  border: 1px solid var(--kb-line);
-  border-radius: 10px;
-}
-
-.kb-section-toggle.expanded {
-  color: var(--kb-primary);
-  border-color: var(--kb-primary);
+  font-family: "Songti SC", "Source Han Serif SC", serif;
+  letter-spacing: 0.3px;
 }
 
 .kb-section-body {
-  padding: 0 16px 16px 20px;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--kb-ink-soft);
-  line-height: 1.8;
+  line-height: 1.85;
 }
 
 .kb-section-list {
-  padding: 0 16px 16px 20px;
+  padding: 0;
 }
 
 .kb-list-line {
@@ -236,10 +226,9 @@
 .kb-tone-info .kb-list-num { background: var(--kb-accent); }
 .kb-tone-accent .kb-list-num { background: var(--kb-accent); }
 
-/* 标准区块特殊样式：数值高亮 */
+/* 标准区块特殊样式：数值高亮引用块 */
 .kb-tone-accent .kb-section-body {
   background: rgba(29, 53, 87, 0.04);
-  margin: 0 16px 16px 20px;
   padding: 12px 14px;
   border-radius: 8px;
   font-family: "DIN Alternate", "Helvetica Neue", sans-serif;

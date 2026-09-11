@@ -23,28 +23,25 @@
     </view>
   </view>
 
-  <!-- 内容区块（折叠面板） -->
+  <!-- 内容区块（连续阅读，全展开） -->
   <view class="kb-sections">
     <block wx:for="{{sections}}" wx:key="key" wx:for-item="sec">
       <view class="kb-section kb-tone-{{sec.tone}}">
         <view class="kb-section-bar"></view>
-        <view class="kb-section-header" data-key="{{sec.key}}" bindtap="toggleSection">
+        <view class="kb-section-header">
           <view class="kb-section-label-wrap">
             <text class="kb-section-num">§{{index + 1}}</text>
             <text class="kb-section-icon">{{sec.icon}}</text>
             <text class="kb-section-label">{{sec.label}}</text>
           </view>
-          <text class="kb-section-toggle {{sec.expanded ? 'expanded' : ''}}">{{sec.expanded ? '收起' : '展开'}}</text>
         </view>
-        <block wx:if="{{sec.expanded}}">
-          <view class="kb-section-body" wx:if="{{sec.type === 'text'}}">{{sec.content}}</view>
-          <view class="kb-section-list" wx:else>
-            <view class="kb-list-line" wx:for="{{sec.content}}" wx:for-item="line" wx:for-index="li" wx:key="*this">
-              <text class="kb-list-num">{{li + 1}}</text>
-              <text class="kb-list-text">{{line}}</text>
-            </view>
+        <view class="kb-section-body" wx:if="{{sec.type === 'text'}}">{{sec.content}}</view>
+        <view class="kb-section-list" wx:else>
+          <view class="kb-list-line" wx:for="{{sec.content}}" wx:for-item="line" wx:for-index="li" wx:key="*this">
+            <text class="kb-list-num">{{li + 1}}</text>
+            <text class="kb-list-text">{{line}}</text>
           </view>
-        </block>
+        </view>
       </view>
     </block>
   </view>

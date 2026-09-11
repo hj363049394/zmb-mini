@@ -18,8 +18,8 @@ Page({
     priority: '',
     priorityLabel: '',
     priorityColor: '',
-    // 区块（支持折叠）
-    sections: [],            // [{key, icon, label, type, content, expanded}]
+    // 区块（连续阅读式，全展开）
+    sections: [],            // [{key, icon, label, type, content, tone}]
     // 避坑要点速查（纯展示，不可逐条收藏）
     tipsList: [],            // [string]
     // 整条知识点收藏
@@ -169,16 +169,16 @@ Page({
           var it = items[i];
           var sections = [];
           if (it.desc) {
-            sections.push({ key: 'summary', icon: '📌', label: '一句话看懂', type: 'text', content: it.desc, expanded: true, tone: 'neutral' });
+            sections.push({ key: 'summary', icon: '📌', label: '一句话看懂', type: 'text', content: it.desc, tone: 'neutral' });
           }
           if (it.common_problem) {
-            sections.push({ key: 'problem', icon: '⚠️', label: '常见问题', type: 'text', content: it.common_problem, expanded: true, tone: 'danger' });
+            sections.push({ key: 'problem', icon: '⚠️', label: '常见问题', type: 'text', content: it.common_problem, tone: 'danger' });
           }
           if (it.inspect_method) {
-            sections.push({ key: 'inspect', icon: '🔍', label: '验收方法', type: 'text', content: it.inspect_method, expanded: false, tone: 'info' });
+            sections.push({ key: 'inspect', icon: '🔍', label: '验收方法', type: 'text', content: it.inspect_method, tone: 'info' });
           }
           if (it.priority === 'core' && it.why_core) {
-            sections.push({ key: 'why', icon: '🔴', label: '为什么是核心项', type: 'text', content: it.why_core, expanded: false, tone: 'danger' });
+            sections.push({ key: 'why', icon: '🔴', label: '为什么是核心项', type: 'text', content: it.why_core, tone: 'danger' });
           }
           return {
             title: it.name,
@@ -212,16 +212,16 @@ Page({
       if (it.id === id) {
         var sections = [];
         if (it.summary) {
-          sections.push({ key: 'summary', icon: '📌', label: '一句话看懂', type: 'text', content: it.summary, expanded: true, tone: 'neutral' });
+          sections.push({ key: 'summary', icon: '📌', label: '一句话看懂', type: 'text', content: it.summary, tone: 'neutral' });
         }
         if (it.problem) {
-          sections.push({ key: 'problem', icon: '⚠️', label: '常见问题', type: 'text', content: it.problem, expanded: true, tone: 'danger' });
+          sections.push({ key: 'problem', icon: '⚠️', label: '常见问题', type: 'text', content: it.problem, tone: 'danger' });
         }
         if (it.solution) {
-          sections.push({ key: 'solution', icon: '✅', label: '正确做法', type: 'text', content: it.solution, expanded: false, tone: 'success' });
+          sections.push({ key: 'solution', icon: '✅', label: '正确做法', type: 'text', content: it.solution, tone: 'success' });
         }
         if (it.standard) {
-          sections.push({ key: 'standard', icon: '📏', label: '相关标准', type: 'text', content: it.standard, expanded: false, tone: 'accent' });
+          sections.push({ key: 'standard', icon: '📏', label: '相关标准', type: 'text', content: it.standard, tone: 'accent' });
         }
         // tips 不再放入折叠面板，由下方「避坑要点速查」区块统一展示，避免重复
 
@@ -244,14 +244,14 @@ Page({
     var sub = subStageDetails[subId];
     var sections = [];
     if (sub.what_to_do && sub.what_to_do.length > 0) {
-      sections.push({ key: 'todo', icon: '🔨', label: '施工要点（做什么）', type: 'list', content: sub.what_to_do, expanded: true, tone: 'info' });
+      sections.push({ key: 'todo', icon: '🔨', label: '施工要点（做什么）', type: 'list', content: sub.what_to_do, tone: 'info' });
     }
     // how_to_check 不再放入折叠面板，由下方「避坑要点速查」区块统一展示，避免重复
     if (sub.next_prepare && sub.next_prepare.length > 0) {
       var nextList = sub.next_prepare.map(function (np) {
         return typeof np === 'string' ? np : np.text;
       });
-      sections.push({ key: 'next', icon: '📋', label: '下一步准备', type: 'list', content: nextList, expanded: false, tone: 'warning' });
+      sections.push({ key: 'next', icon: '📋', label: '下一步准备', type: 'list', content: nextList, tone: 'warning' });
     }
     return {
       title: sub.trade || '施工阶段',
@@ -274,10 +274,10 @@ Page({
           var it = items[j];
           var sections = [];
           if (it.recommend) {
-            sections.push({ key: 'recommend', icon: '💡', label: '选购建议', type: 'text', content: it.recommend, expanded: true, tone: 'info' });
+            sections.push({ key: 'recommend', icon: '💡', label: '选购建议', type: 'text', content: it.recommend, tone: 'info' });
           }
           if (it.reason) {
-            sections.push({ key: 'reason', icon: '📖', label: '为什么这么选', type: 'text', content: it.reason, expanded: false, tone: 'neutral' });
+            sections.push({ key: 'reason', icon: '📖', label: '为什么这么选', type: 'text', content: it.reason, tone: 'neutral' });
           }
           return {
             title: it.name,
@@ -290,16 +290,6 @@ Page({
       }
     }
     return null;
-  },
-
-  // ===== 折叠面板切换 =====
-  toggleSection: function (e) {
-    var key = e.currentTarget.dataset.key;
-    var sections = this.data.sections.map(function (s) {
-      if (s.key === key) s.expanded = !s.expanded;
-      return s;
-    });
-    this.setData({ sections: sections });
   },
 
   // ===== 整条知识点收藏切换 =====
