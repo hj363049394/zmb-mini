@@ -2,12 +2,10 @@ var knowledgePdfUrls = require('../../data/knowledgePdfUrls.js');
 var knowledgeProducts = require('../../data/knowledgeProducts.js');
 var downloadConfig = require('../../config/download.js');
 
-// pdf.js viewer 托管地址
-// 部署完成后的最终 URL 形如：
-//   https://{你的云开发静态托管域名}/pdf-viewer/web/viewer.html
-// 完成部署后把域名替换为你的真实域名（保留 /pdf-viewer/web/viewer.html 路径）
-// 详见 docs/knowledge-pdf-online-deploy.md
-var PDF_VIEWER_URL = 'https://cloud1-0dgc2bbbfd63a7319-1432959062.tcloudbaseapp.com/pdf-viewer/web/viewer.html';
+// pdf.js viewer 托管地址（阿里云 OSS，与 PDF 文件同源，无需 CORS）
+// viewer 文件包上传到 OSS bucket-zmb 根目录的 pdf-viewer/ 文件夹下
+// 部署：上传 pdf-viewer-oss.zip 解压后的 pdf-viewer/ 文件夹到 OSS
+var PDF_VIEWER_URL = 'https://bucket-zmb.oss-cn-hangzhou.aliyuncs.com/pdf-viewer/web/viewer.html';
 
 Page({
   data: {
