@@ -185,7 +185,7 @@ Page({
     });
   },
 
-  // 章卡片「在线阅读」→ 进入 PDF 在线阅读页（web-view 渲染 pdf.js viewer）
+  // 章卡片「在线阅读」→ 进入 PDF 阅读页（downloadFile + openDocument 系统阅读器，含加载页）
   readChapter: function (e) {
     var id = e.currentTarget.dataset.id;
     var name = e.currentTarget.dataset.name;
