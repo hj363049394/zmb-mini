@@ -22,6 +22,26 @@
   border-bottom: 1rpx solid #E7E5E4;
 }
 
+/* 顶部栏返回按钮（常驻，所有状态可见） */
+.pdf-topbar-back {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12rpx;
+  flex-shrink: 0;
+}
+
+.pdf-topbar-back-arrow {
+  width: 20rpx;
+  height: 20rpx;
+  border-left: 4rpx solid #1C1917;
+  border-bottom: 4rpx solid #1C1917;
+  transform: rotate(45deg);
+  margin-left: 6rpx;
+}
+
 .pdf-topbar-title {
   flex: 1;
   font-size: 30rpx;

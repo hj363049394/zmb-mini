@@ -2,6 +2,9 @@
 
   <!-- 顶部原生操作栏 -->
   <view class="pdf-topbar">
+    <view class="pdf-topbar-back" bindtap="onBackToKnowledge">
+      <view class="pdf-topbar-back-arrow"></view>
+    </view>
     <view class="pdf-topbar-title">{{categoryName}}</view>
     <view class="pdf-topbar-actions">
       <view wx:if="{{!downloadComingSoon && purchased}}"
