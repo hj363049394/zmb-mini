@@ -6,18 +6,6 @@
       <view class="pdf-topbar-back-arrow"></view>
     </view>
     <view class="pdf-topbar-title">{{categoryName}}</view>
-    <view class="pdf-topbar-actions">
-      <view wx:if="{{!downloadComingSoon && purchased}}"
-            class="pdf-topbar-btn {{downloading ? 'pdf-topbar-btn-loading' : ''}}"
-            bindtap="onDownload">
-        {{downloading ? '下载中…' : '下载PDF'}}
-      </view>
-      <view wx:if="{{!downloadComingSoon && !purchased}}"
-            class="pdf-topbar-btn pdf-topbar-btn-pay"
-            bindtap="onDownload">
-        付费下载
-      </view>
-    </view>
   </view>
 
   <!-- 加载页（缓解跳出感，下载期间展示） -->
@@ -56,16 +44,8 @@
     <view class="pdf-loading-retry" bindtap="onRetry">重新加载</view>
   </view>
 
-  <!-- 底部提示条（免费阅读 vs 付费下载） -->
+  <!-- 底部提示条 -->
   <view class="pdf-bottombar" wx:if="{{loadStatus !== 'error'}}">
-    <view class="pdf-bottombar-hint" wx:if="{{!downloadComingSoon && !purchased}}">
-      免费在线阅读 · 下载完整 PDF 需付费解锁
-    </view>
-    <view class="pdf-bottombar-hint" wx:if="{{!downloadComingSoon && purchased}}">
-      已解锁 · 可下载完整 PDF 到本地
-    </view>
+    <view class="pdf-bottombar-hint">免费在线阅读 · 返回详情页可下载到本地</view>
   </view>
-
-  <!-- 下载面板（未购用户点「付费下载」时打开） -->
-  <download-panel id="downloadPanel" bind:purchased="onPanelPurchased"></download-panel>
 </view>
