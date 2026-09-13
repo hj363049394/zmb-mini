@@ -1,11 +1,11 @@
 .pdf-reader {
   position: relative;
   width: 100%;
-  height: 100vh;
+  min-height: 100vh;
   background: #F5F6F8;
 }
 
-/* 原生顶部操作栏：固定在 web-view 顶部 */
+/* 顶部原生操作栏 */
 .pdf-topbar {
   position: fixed;
   top: 0;
@@ -56,8 +56,143 @@
   border: 1rpx solid #C2410C;
 }
 
-/* web-view 撑满 */
-web-view {
-  width: 100%;
-  height: 100vh;
+/* 加载页 */
+.pdf-loading {
+  padding-top: 88rpx;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 120rpx;
+}
+
+.pdf-loading-icon-wrap {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 50%;
+  background: #FFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 40rpx;
+  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
+}
+
+/* 旋转加载动画 */
+.pdf-loading-icon {
+  width: 64rpx;
+  height: 64rpx;
+  border: 6rpx solid #E7E5E4;
+  border-top-color: #C2410C;
+  border-radius: 50%;
+  animation: pdf-spin 0.8s linear infinite;
+}
+
+.pdf-loading-icon-done {
+  border: none;
+  border-radius: 0;
+  width: 64rpx;
+  height: 32rpx;
+  background: transparent;
+  border-bottom: 8rpx solid #16A34A;
+  border-left: 8rpx solid #16A34A;
+  transform: rotate(-45deg);
+  margin-top: -16rpx;
+  animation: none;
+}
+
+.pdf-loading-icon-error {
+  border: none;
+  border-radius: 50%;
+  width: 64rpx;
+  height: 64rpx;
+  background: #DC2626;
+  color: #FFF;
+  font-size: 44rpx;
+  font-weight: 700;
+  line-height: 64rpx;
+  text-align: center;
+  animation: none;
+}
+
+@keyframes pdf-spin {
+  to { transform: rotate(360deg); }
+}
+
+.pdf-loading-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1C1917;
+  margin-bottom: 12rpx;
+}
+
+.pdf-loading-desc {
+  font-size: 26rpx;
+  color: #78716C;
+  max-width: 500rpx;
+  text-align: center;
+  margin-bottom: 48rpx;
+}
+
+.pdf-loading-progress-wrap {
+  width: 420rpx;
+  display: flex;
+  align-items: center;
+}
+
+.pdf-loading-progress-bar {
+  flex: 1;
+  height: 8rpx;
+  background: #E7E5E4;
+  border-radius: 4rpx;
+  overflow: hidden;
+  margin-right: 16rpx;
+}
+
+.pdf-loading-progress-fill {
+  height: 100%;
+  background: #C2410C;
+  border-radius: 4rpx;
+  transition: width 0.2s ease;
+}
+
+.pdf-loading-progress-text {
+  font-size: 24rpx;
+  color: #78716C;
+  font-family: "DIN Alternate", "Helvetica Neue", sans-serif;
+  min-width: 70rpx;
+  text-align: right;
+}
+
+.pdf-loading-hint {
+  font-size: 24rpx;
+  color: #A8A29E;
+}
+
+.pdf-loading-retry {
+  margin-top: 16rpx;
+  padding: 16rpx 56rpx;
+  font-size: 28rpx;
+  color: #FFF;
+  background: #C2410C;
+  border-radius: 999rpx;
+}
+
+/* 底部提示条 */
+.pdf-bottombar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20rpx 24rpx calc(20rpx + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8rpx);
+  border-top: 1rpx solid #E7E5E4;
+  text-align: center;
+}
+
+.pdf-bottombar-hint {
+  font-size: 24rpx;
+  color: #78716C;
 }

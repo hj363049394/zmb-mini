@@ -70,6 +70,21 @@ exports.main = async (event, context) => {
 
   var priceConfig = PRODUCT_PRICE_MAP[productId] || { amount: 0, unlock: 'free', label: '免费' }
   var unlockType = event.unlockType || 'free'
+  var mode = event.mode || 'download'
+
+  // ===== 在线阅读模式（免费，临时访问，前端用 wx.openDocument 打开）=====
+  // 不做付费校验，但前端 openDocument 的 showMenu=false，用户无法保存/转发文件
+  // 付费下载仍走 mode='download' + unlockType='paid' 分支
+  if (mode === 'read') {
+    return {
+      success: true,
+      url: fileUrl,
+      productId: productId,
+      mode: 'read',
+      expiredAt: Date.now() + 600000,  // 10 分钟有效（前端临时打开）
+      price: priceConfig
+    }
+  }
 
   // ===== 模拟支付模式（仅开发/测试环境使用）=====
   // 配置开关见 config/download.js → MOCK_PAYMENT_ENABLED

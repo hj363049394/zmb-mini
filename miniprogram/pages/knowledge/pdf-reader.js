@@ -1,23 +1,19 @@
-var knowledgePdfUrls = require('../../data/knowledgePdfUrls.js');
 var knowledgeProducts = require('../../data/knowledgeProducts.js');
 var downloadConfig = require('../../config/download.js');
-
-// pdf.js viewer 托管地址（阿里云 OSS，与 PDF 文件同源，无需 CORS）
-// viewer 文件包上传到 OSS bucket-zmb 根目录的 pdf-viewer/ 文件夹下
-// 部署：上传 pdf-viewer-oss.zip 解压后的 pdf-viewer/ 文件夹到 OSS
-var PDF_VIEWER_URL = 'https://bucket-zmb.oss-cn-hangzhou.aliyuncs.com/pdf-viewer/web/viewer.html';
 
 Page({
   data: {
     categoryId: 0,
     categoryName: '',
     productId: '',
-    pdfViewerSrc: '',
     // 已购状态（已购才显示「下载PDF」按钮）
     purchased: false,
     purchasedUnlockType: null,
     coveredBy: null,
     downloadComingSoon: !!downloadConfig.DOWNLOAD_COMING_SOON,
+    // 加载状态：loading 正在加载 | ready 准备好可阅读 | error 加载失败
+    loadStatus: 'loading',
+    loadProgress: 0,
     downloading: false
   },
 
@@ -25,38 +21,29 @@ Page({
     var categoryId = parseInt(options.categoryId, 10) || 0;
     var categoryName = options.name ? decodeURIComponent(options.name) : '';
 
-    // 若未传 name，从商品配置查
     if (!categoryName) {
       var product = knowledgeProducts.getProductByCategory(categoryId);
       if (product) categoryName = product.name;
     }
 
     var productId = categoryId === 0 ? 'knowledge_all' : ('knowledge_cat_' + categoryId);
-    var pdfUrl = knowledgePdfUrls.getPdfUrlByCategoryId(categoryId);
-
-    if (!pdfUrl) {
-      wx.showToast({ title: '该资料暂未上传', icon: 'none' });
-      setTimeout(function () { wx.navigateBack(); }, 1200);
-      return;
-    }
-
-    // pdf.js viewer 通过 ?file= 参数加载远程 PDF，zoom=page-width 适配手机竖屏
-    var viewerSrc = PDF_VIEWER_URL + '?file=' + encodeURIComponent(pdfUrl) + '&zoom=page-width';
 
     this.setData({
       categoryId: categoryId,
       categoryName: categoryName,
-      productId: productId,
-      pdfViewerSrc: viewerSrc
+      productId: productId
     });
 
     wx.setNavigationBarTitle({ title: categoryName || '在线阅读' });
 
     // 查询已购状态（决定是否显示「下载PDF」按钮）
     this.checkPurchaseStatus();
+
+    // 自动开始加载 PDF（调云函数 read 模式 → downloadFile → openDocument）
+    this.startReading();
   },
 
-  // 查询已购状态（含合集覆盖）
+  // 查询已购状态
   checkPurchaseStatus: function () {
     if (!this.data.productId) return;
     if (this.data.downloadComingSoon) return;
@@ -80,7 +67,91 @@ Page({
     });
   },
 
-  // 下载 PDF 文件（走 createDownloadUrl 云函数鉴权 → wx.downloadFile → wx.openDocument）
+  // 开始在线阅读：云函数 mode=read → downloadFile → openDocument
+  startReading: function () {
+    var self = this;
+    this.setData({ loadStatus: 'loading', loadProgress: 0 });
+
+    var app = getApp();
+    if (app.globalData.cloudAvailable === false) {
+      self.setData({ loadStatus: 'error' });
+      return;
+    }
+
+    // 1. 调云函数拿 OSS PDF URL（mode=read，免费，无需付费校验）
+    app.callCloudFunction('createDownloadUrl', {
+      productId: this.data.productId,
+      mode: 'read'
+    }).then(function (res) {
+      if (!res || !res.success) {
+        wx.showToast({ title: (res && res.message) || '加载失败', icon: 'none' });
+        self.setData({ loadStatus: 'error' });
+        return;
+      }
+      // 2. downloadFile 下载到临时路径
+      return self._downloadFile(res.url);
+    }).then(function (tempPath) {
+      if (!tempPath) return;
+      // 3. openDocument 调起系统 PDF 阅读器（showMenu=false，无法保存/转发）
+      self.setData({ loadStatus: 'ready' });
+      return self._openDocument(tempPath);
+    }).catch(function (err) {
+      console.error('[pdf-reader] 阅读加载失败:', err);
+      self.setData({ loadStatus: 'error' });
+    });
+  },
+
+  // 下载文件到临时路径（带进度回调）
+  _downloadFile: function (url) {
+    var self = this;
+    return new Promise(function (resolve, reject) {
+      var task = wx.downloadFile({
+        url: url,
+        success: function (res) {
+          if (res.statusCode !== 200) {
+            wx.showToast({ title: '文件下载失败', icon: 'none' });
+            reject(new Error('下载状态码 ' + res.statusCode));
+            return;
+          }
+          resolve(res.tempFilePath);
+        },
+        fail: function (e) {
+          wx.showToast({ title: '下载文件失败', icon: 'none' });
+          reject(e);
+        }
+      });
+
+      // 下载进度
+      if (task && task.onProgressUpdate) {
+        task.onProgressUpdate(function (p) {
+          self.setData({ loadProgress: p.progress });
+        });
+      }
+    });
+  },
+
+  // 调起系统 PDF 阅读器（showMenu=false，免费用户无法保存/转发）
+  _openDocument: function (tempPath) {
+    return new Promise(function (resolve, reject) {
+      wx.openDocument({
+        filePath: tempPath,
+        fileType: 'pdf',
+        showMenu: false,   // 关键：免费阅读不显示转发/保存菜单
+        success: function () { resolve(); },
+        fail: function (e) {
+          wx.showToast({ title: '打开文件失败', icon: 'none' });
+          reject(e);
+        }
+      });
+    });
+  },
+
+  // 重试加载
+  onRetry: function () {
+    this.startReading();
+  },
+
+  // 付费下载 PDF 文件（已购走云函数 download 模式，未购打开支付面板）
   onDownload: function () {
     if (this.data.downloadComingSoon) {
       wx.showToast({ title: '下载功能即将开放', icon: 'none' });
@@ -89,7 +160,6 @@ Page({
     if (this.data.downloading) return;
 
     if (!this.data.purchased) {
-      // 未购买 → 打开下载面板走支付流程
       var panel = this.selectComponent('#downloadPanel');
       if (panel) {
         panel.setData({
@@ -109,19 +179,20 @@ Page({
       return;
     }
 
-    // 已购 → 调云函数拿 URL → 下载打开
+    // 已购 → 调云函数 download 模式 → 下载打开（showMenu=true，可保存/转发）
     var self = this;
     this.setData({ downloading: true });
     var app = getApp();
     app.callCloudFunction('createDownloadUrl', {
       productId: this.data.productId,
+      mode: 'download',
       unlockType: 'paid'
     }).then(function (res) {
       if (!res || !res.success) {
         wx.showToast({ title: (res && res.message) || '下载失败', icon: 'none' });
         return;
       }
-      return self._downloadAndOpen(res.url);
+      return self._downloadAndSave(res.url);
     }).catch(function (err) {
       console.error('[pdf-reader] 下载失败:', err);
       wx.showToast({ title: '下载失败，请重试', icon: 'none' });
@@ -130,7 +201,8 @@ Page({
     });
   },
 
-  _downloadAndOpen: function (url) {
+  // 付费下载：showMenu=true，可保存到设备/转发
+  _downloadAndSave: function (url) {
     return new Promise(function (resolve, reject) {
       wx.downloadFile({
         url: url,
@@ -143,7 +215,7 @@ Page({
           wx.openDocument({
             filePath: res.tempFilePath,
             fileType: 'pdf',
-            showMenu: true,
+            showMenu: true,   // 付费下载：可保存/转发
             success: function () { resolve(); },
             fail: function (e) {
               wx.showToast({ title: '打开文件失败', icon: 'none' });

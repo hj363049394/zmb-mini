@@ -1,5 +1,6 @@
 <view class="pdf-reader">
-  <!-- 原生顶部操作栏（覆盖在 web-view 之上） -->
+
+  <!-- 顶部原生操作栏 -->
   <view class="pdf-topbar">
     <view class="pdf-topbar-title">{{categoryName}}</view>
     <view class="pdf-topbar-actions">
@@ -16,8 +17,50 @@
     </view>
   </view>
 
-  <!-- pdf.js viewer 渲染区 -->
-  <web-view wx:if="{{pdfViewerSrc}}" src="{{pdfViewerSrc}}"></web-view>
+  <!-- 加载页（缓解跳出感，下载期间展示） -->
+  <view class="pdf-loading" wx:if="{{loadStatus === 'loading'}}">
+    <view class="pdf-loading-icon-wrap">
+      <view class="pdf-loading-icon"></view>
+    </view>
+    <view class="pdf-loading-title">正在打开资料</view>
+    <view class="pdf-loading-desc">{{categoryName}}</view>
+    <view class="pdf-loading-progress-wrap" wx:if="{{loadProgress > 0}}">
+      <view class="pdf-loading-progress-bar">
+        <view class="pdf-loading-progress-fill" style="width: {{loadProgress}}%;"></view>
+      </view>
+      <view class="pdf-loading-progress-text">{{loadProgress}}%</view>
+    </view>
+    <view class="pdf-loading-hint" wx:else>正在准备 PDF 文件…</view>
+  </view>
+
+  <!-- 加载成功提示（openDocument 已调起，此页为背景） -->
+  <view class="pdf-loading" wx:if="{{loadStatus === 'ready'}}">
+    <view class="pdf-loading-icon-wrap">
+      <view class="pdf-loading-icon pdf-loading-icon-done"></view>
+    </view>
+    <view class="pdf-loading-title">已打开阅读</view>
+    <view class="pdf-loading-desc">返回可继续浏览其他资料</view>
+  </view>
+
+  <!-- 加载失败 -->
+  <view class="pdf-loading" wx:if="{{loadStatus === 'error'}}">
+    <view class="pdf-loading-icon-wrap">
+      <view class="pdf-loading-icon pdf-loading-icon-error">!</view>
+    </view>
+    <view class="pdf-loading-title">打开失败</view>
+    <view class="pdf-loading-desc">请检查网络后重试</view>
+    <view class="pdf-loading-retry" bindtap="onRetry">重新加载</view>
+  </view>
+
+  <!-- 底部提示条（免费阅读 vs 付费下载） -->
+  <view class="pdf-bottombar" wx:if="{{loadStatus !== 'error'}}">
+    <view class="pdf-bottombar-hint" wx:if="{{!downloadComingSoon && !purchased}}">
+      免费在线阅读 · 下载完整 PDF 需付费解锁
+    </view>
+    <view class="pdf-bottombar-hint" wx:if="{{!downloadComingSoon && purchased}}">
+      已解锁 · 可下载完整 PDF 到本地
+    </view>
+  </view>
 
   <!-- 下载面板（未购用户点「付费下载」时打开） -->
   <download-panel id="downloadPanel" bind:purchased="onPanelPurchased"></download-panel>
