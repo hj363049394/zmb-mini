@@ -39,7 +39,8 @@
       <view class="pdf-loading-icon pdf-loading-icon-done"></view>
     </view>
     <view class="pdf-loading-title">已打开阅读</view>
-    <view class="pdf-loading-desc">返回可继续浏览其他资料</view>
+    <view class="pdf-loading-desc">关闭系统阅读器后可回到这里</view>
+    <view class="pdf-loading-back" bindtap="onBackToKnowledge">返回知识库</view>
   </view>
 
   <!-- 加载失败 -->

@@ -151,6 +151,17 @@ Page({
     this.startReading();
   },
 
+  // 返回知识库首页（ready 状态下用户主动点击，或 openDocument 回调后兜底）
+  onBackToKnowledge: function () {
+    var pages = getCurrentPages();
+    // 优先返回上一页（来源可能是 knowledge/index 或 list）
+    if (pages.length > 1) {
+      wx.navigateBack();
+    } else {
+      wx.switchTab({ url: '/pages/knowledge/index' });
+    }
+  },
+
   // 付费下载 PDF 文件（已购走云函数 download 模式，未购打开支付面板）
   onDownload: function () {
     if (this.data.downloadComingSoon) {

@@ -179,6 +179,16 @@
   border-radius: 999rpx;
 }
 
+.pdf-loading-back {
+  margin-top: 8rpx;
+  padding: 16rpx 56rpx;
+  font-size: 28rpx;
+  color: #C2410C;
+  background: #FFF;
+  border: 1rpx solid #C2410C;
+  border-radius: 999rpx;
+}
+
 /* 底部提示条 */
 .pdf-bottombar {
   position: fixed;
