@@ -162,6 +162,14 @@
     box-sizing: border-box;
   }
   .quick-badge.gray { background: #A8A29E; }
+  .quick-red-dot {
+    position: absolute;
+    top: -2px; right: -2px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #DC2626;
+    border: 1.5px solid #fff;
+  }
 
   /* ========== 分组列表 ========== */
   .menu-section { padding: 14px 16px 8px; }
@@ -283,7 +291,7 @@
     <div class="section-title">快捷功能</div>
     <div class="quick-grid">
       <div class="quick-item">
-        <div class="quick-icon-wrap orange">🏠</div>
+        <div class="quick-icon-wrap orange">🏠<span class="quick-red-dot"></span></div>
         <span class="quick-label">家庭共享</span>
         <span class="quick-badge gray">3人</span>
       </div>
@@ -298,7 +306,6 @@
       <div class="quick-item">
         <div class="quick-icon-wrap blue">💬</div>
         <span class="quick-label">我的吐槽</span>
-        <span class="quick-badge">2</span>
       </div>
     </div>
   </div>
