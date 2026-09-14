@@ -184,6 +184,10 @@
         <text class="cd-action-icon">✎</text>
         <text class="cd-action-text">编辑</text>
       </view>
+      <view class="cd-action-btn danger {{acting ? 'disabled' : ''}}" wx:if="{{canEdit}}" bindtap="onDeleteCase">
+        <text class="cd-action-icon">🗑</text>
+        <text class="cd-action-text">删除</text>
+      </view>
     </view>
 
     <!-- V2.5.1 评论批注栏（底部输入） -->

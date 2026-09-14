@@ -4,7 +4,8 @@
  *
  * 覆盖模块：
  * - cloudfunctions/square/index.js：publishCase / getDiscoverFeed / getCaseDetail /
- *   collectCase / uncollectCase / markCaseUseful / listMyPublished
+ *   collectCase / uncollectCase / markCaseUseful / listMyPublished / deleteCase
+ *   （含 getCaseDetail 拦截已删除案例、删除同步清理 inspirations）
  * - miniprogram/pages/square/case-publish.js：_applySceneParams / onSubmit 表单校验
  *
  * 测试策略：
@@ -925,9 +926,166 @@ async function run() {
     assertEqual(res.data.list[1]._id, 'old');
   });
 
-  // ---------- [10] 未知 action ----------
+  // ---------- [10] deleteCase 软删除与权限 ----------
 
-  console.log('\n[10] 未知 action');
+  console.log('\n[10] deleteCase 软删除与权限');
+
+  await test('未登录返回 401', async function () {
+    resetDB();
+    _currentOpenid = '';
+    var res = await square.main({ action: 'deleteCase', caseId: 'c1' });
+    assertEqual(res.code, 401);
+  });
+
+  await test('缺少 caseId 返回 400', async function () {
+    resetDB();
+    _currentOpenid = 'user_a';
+    var res = await square.main({ action: 'deleteCase', openid: 'user_a' });
+    assertEqual(res.code, 400);
+  });
+
+  await test('案例不存在返回 404', async function () {
+    resetDB();
+    _currentOpenid = 'user_a';
+    _db.square_cases = [];
+    var res = await square.main({ action: 'deleteCase', openid: 'user_a', caseId: 'non_exist' });
+    assertEqual(res.code, 404);
+  });
+
+  await test('作者本人删除成功：标记 deleted 并写审计字段', async function () {
+    resetDB();
+    _currentOpenid = 'user_a';
+    _db.square_cases = [
+      { _id: 'c1', _openid: 'user_a', status: 'published', contentType: 'real_case' }
+    ];
+    var res = await square.main({ action: 'deleteCase', openid: 'user_a', caseId: 'c1' });
+    assertEqual(res.code, 200);
+    assertEqual(res.data.caseId, 'c1');
+    var item = _db.square_cases[0];
+    assertEqual(item.status, 'deleted');
+    assertEqual(item.deletedBy, 'user_a');
+    assertOk(item.deletedAt > 0, '应写入 deletedAt 审计时间');
+  });
+
+  await test('管理员删除他人案例成功', async function () {
+    resetDB();
+    _currentOpenid = 'oyd9W3WM_s1vmGwvgULd1qIWkw88';
+    _db.square_cases = [
+      { _id: 'c1', _openid: 'user_b', status: 'published', contentType: 'real_case' }
+    ];
+    var res = await square.main({
+      action: 'deleteCase',
+      openid: 'oyd9W3WM_s1vmGwvgULd1qIWkw88',
+      caseId: 'c1'
+    });
+    assertEqual(res.code, 200);
+    assertEqual(_db.square_cases[0].status, 'deleted');
+    assertEqual(_db.square_cases[0].deletedBy, 'oyd9W3WM_s1vmGwvgULd1qIWkw88');
+  });
+
+  await test('非作者非管理员删除他人案例返回 403', async function () {
+    resetDB();
+    _currentOpenid = 'user_c';
+    _db.square_cases = [
+      { _id: 'c1', _openid: 'user_a', status: 'published', contentType: 'real_case' }
+    ];
+    var res = await square.main({ action: 'deleteCase', openid: 'user_c', caseId: 'c1' });
+    assertEqual(res.code, 403);
+    assertOk(res.message.indexOf('无权') > -1);
+    // 不应被删除
+    assertEqual(_db.square_cases[0].status, 'published');
+  });
+
+  await test('官方案例：非管理员删除返回 403', async function () {
+    resetDB();
+    _currentOpenid = 'user_a';
+    // 即使是作者本人，官方案例也只能管理员删
+    _db.square_cases = [
+      { _id: 'c1', _openid: 'user_a', status: 'published', contentType: 'official_case' }
+    ];
+    var res = await square.main({ action: 'deleteCase', openid: 'user_a', caseId: 'c1' });
+    assertEqual(res.code, 403);
+    assertOk(res.message.indexOf('官方案例') > -1);
+    assertEqual(_db.square_cases[0].status, 'published');
+  });
+
+  await test('官方案例：管理员删除成功', async function () {
+    resetDB();
+    _currentOpenid = 'oyd9W3WM_s1vmGwvgULd1qIWkw88';
+    _db.square_cases = [
+      { _id: 'c1', _openid: 'user_a', status: 'published', contentType: 'official_case' }
+    ];
+    var res = await square.main({
+      action: 'deleteCase',
+      openid: 'oyd9W3WM_s1vmGwvgULd1qIWkw88',
+      caseId: 'c1'
+    });
+    assertEqual(res.code, 200);
+    assertEqual(_db.square_cases[0].status, 'deleted');
+  });
+
+  await test('重复删除幂等：返回 alreadyDeleted=true，不重复写审计字段', async function () {
+    resetDB();
+    _currentOpenid = 'user_a';
+    var baseDeletedAt = 1000;
+    _db.square_cases = [
+      { _id: 'c1', _openid: 'user_a', status: 'deleted', deletedAt: baseDeletedAt, deletedBy: 'user_a', contentType: 'real_case' }
+    ];
+    var res = await square.main({ action: 'deleteCase', openid: 'user_a', caseId: 'c1' });
+    assertEqual(res.code, 200);
+    assertEqual(res.data.alreadyDeleted, true);
+    // deletedAt 不应被刷新
+    assertEqual(_db.square_cases[0].deletedAt, baseDeletedAt);
+  });
+
+  await test('删除同步清理 inspirations 集合中引用该案例的记录', async function () {
+    resetDB();
+    _currentOpenid = 'user_a';
+    _db.square_cases = [
+      { _id: 'c1', _openid: 'user_a', status: 'published', contentType: 'real_case' }
+    ];
+    _db.inspirations = [
+      { _id: 'i1', _openid: 'user_a', caseId: 'c1', fromCase: true },
+      { _id: 'i2', _openid: 'user_b', caseId: 'c1', fromCase: true },
+      { _id: 'i3', _openid: 'user_a', caseId: 'other', fromCase: true }
+    ];
+    var res = await square.main({ action: 'deleteCase', openid: 'user_a', caseId: 'c1' });
+    assertEqual(res.code, 200);
+    var remaining = (_db.inspirations || []).map(function (x) { return x._id; });
+    assertEqual(remaining.length, 1);
+    assertEqual(remaining[0], 'i3', '仅应清理引用 c1 的记录');
+  });
+
+  // ---------- [11] getCaseDetail 拦截已删除案例 ----------
+
+  console.log('\n[11] getCaseDetail 拦截已删除案例');
+
+  await test('已删除案例 getCaseDetail 返回 404', async function () {
+    resetDB();
+    _currentOpenid = 'visitor';
+    _db.square_cases = [
+      { _id: 'c1', _openid: 'author', status: 'deleted', isAnonymous: false, viewCount: 0 }
+    ];
+    var res = await square.main({ action: 'getCaseDetail', caseId: 'c1', openid: 'visitor' });
+    assertEqual(res.code, 404);
+    assertOk(res.message.indexOf('已删除') > -1);
+    // 不应再增加浏览数
+    assertEqual(_db.square_cases[0].viewCount, 0);
+  });
+
+  await test('已删除案例：作者本人 getCaseDetail 也返回 404', async function () {
+    resetDB();
+    _currentOpenid = 'author';
+    _db.square_cases = [
+      { _id: 'c1', _openid: 'author', status: 'deleted', isAnonymous: false, viewCount: 0 }
+    ];
+    var res = await square.main({ action: 'getCaseDetail', caseId: 'c1', openid: 'author' });
+    assertEqual(res.code, 404);
+  });
+
+  // ---------- [12] 未知 action ----------
+
+  console.log('\n[12] 未知 action');
 
   await test('未知 action 返回 400', async function () {
     resetDB();
@@ -936,9 +1094,9 @@ async function run() {
     assertOk(res.message.indexOf('未知') > -1);
   });
 
-  // ---------- [11] 案例发布页 Page 表单校验 ----------
+  // ---------- [13] 案例发布页 Page 表单校验 ----------
 
-  console.log('\n[11] 案例发布页 _applySceneParams 与 onSubmit 校验');
+  console.log('\n[13] 案例发布页 _applySceneParams 与 onSubmit 校验');
 
   // 注入 wx / getApp / Page mock
   var _storage = {};
@@ -1234,9 +1392,9 @@ async function run() {
     assertEqual(ids[1], 'cloud://new.jpg');
   });
 
-  // ---------- [12] 成功发布全流程 ----------
+  // ---------- [14] 成功发布全流程 ----------
 
-  console.log('\n[12] 成功发布全流程（Page → 云函数）');
+  console.log('\n[14] 成功发布全流程（Page → 云函数）');
 
   await test('完整发布流程：上传 + 调用 publishCase 成功', async function () {
     resetDB();
@@ -1307,10 +1465,10 @@ async function run() {
     assertEqual(page.data.submitting, false, '流程结束后 submitting 应为 false');
   });
 
-  // ---------- [13] 灵感图"发到案例"参数语义回归 ----------
+  // ---------- [15] 灵感图"发到案例"参数语义回归 ----------
   // 回归 inspiration/detail.js onTapPublishToCase 的字段映射 BUG 修复
   // BUG 描述：原代码 stageId/subStageId 互换、stageName 误传子阶段ID别名
-  console.log('\n[13] 灵感图"发到案例"参数语义回归（修复后）');
+  console.log('\n[15] 灵感图"发到案例"参数语义回归（修复后）');
 
   // 加载 inspiration/detail.js（依赖 stagesData 与 wx/getApp/Page mock）
   // 重置 require 缓存确保重新加载

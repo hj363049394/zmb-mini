@@ -220,6 +220,8 @@ exports.main = async (event, context) => {
       return await publishOfficialCase(event);
     case 'updateCase':
       return await updateCase(event);
+    case 'deleteCase':
+      return await deleteCase(event);
     case 'checkAdmin':
       return await checkAdmin(event);
     case 'addComment':
@@ -482,6 +484,8 @@ async function getCaseDetail(event) {
     var res = await db.collection(COLLECTION_CASES).doc(event.caseId).get();
     if (!res.data) return { code: 404, message: '案例不存在' };
     var caseData = res.data;
+    // 软删除拦截：已删除的案例返回 404，避免详情页打开已删内容
+    if (caseData.status === 'deleted') return { code: 404, message: '案例已删除' };
     // 脱敏
     if (caseData.isAnonymous) delete caseData._openid;
 
@@ -959,6 +963,61 @@ async function updateCase(event) {
   } catch (e) {
     console.error('[square.updateCase] 更新失败:', e);
     return { code: 500, message: '更新失败: ' + e.message };
+  }
+}
+
+// ========== 删除案例（软删除） ==========
+// 仅作者本人或管理员可删；官方案例仅管理员可删
+// 软删除：标记 status='deleted'，列表查询 where status:'published' 自动过滤
+// 同步清理：inspirations 中引用该案例的记录（避免"我的灵感"点进去 404）
+async function deleteCase(event) {
+  var openid = resolveOpenid(event);
+  if (!openid) return { code: 401, message: '未登录' };
+  if (!event.caseId) return { code: 400, message: '缺少 caseId' };
+
+  try {
+    // 1. 读案例，判断权限
+    var res = await db.collection(COLLECTION_CASES).doc(event.caseId).get();
+    if (!res.data) return { code: 404, message: '案例不存在' };
+    var caseData = res.data;
+
+    var isOwner = caseData._openid === openid;
+    var isAdminUser = isAdmin(openid);
+
+    // 官方案例仅管理员可删；普通案例作者本人或管理员可删
+    if (caseData.contentType === 'official_case') {
+      if (!isAdminUser) return { code: 403, message: '官方案例仅管理员可删除' };
+    } else {
+      if (!isOwner && !isAdminUser) return { code: 403, message: '无权删除他人案例' };
+    }
+
+    // 已删除的幂等返回
+    if (caseData.status === 'deleted') {
+      return { code: 200, data: { caseId: event.caseId, alreadyDeleted: true } };
+    }
+
+    // 2. 软删除：标记 deleted，保留原数据供审计
+    await db.collection(COLLECTION_CASES).doc(event.caseId).update({
+      data: { status: 'deleted', deletedAt: Date.now(), deletedBy: openid }
+    });
+
+    // 3. 同步清理 inspirations 中引用该案例的记录
+    //    避免"我的灵感"页点进去 404（collectCase 时双写 inspirations）
+    try {
+      await ensureCollection(COLLECTION_INSPIRATIONS);
+      await db.collection(COLLECTION_INSPIRATIONS)
+        .where({ caseId: event.caseId }).remove();
+    } catch (e) {
+      console.warn('[deleteCase] 清理 inspirations 失败:', e);
+    }
+
+    return { code: 200, data: { caseId: event.caseId } };
+  } catch (e) {
+    console.error('[square.deleteCase] 删除失败:', e);
+    if (isCollectionNotExistError(e)) {
+      return { code: 404, message: '案例不存在' };
+    }
+    return { code: 500, message: '删除失败: ' + e.message };
   }
 }
 

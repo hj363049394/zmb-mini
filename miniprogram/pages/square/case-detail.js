@@ -290,6 +290,55 @@ Page({
     });
   },
 
+  // 删除案例（软删除）：仅作者本人或管理员可删
+  onDeleteCase: function () {
+    var self = this;
+    if (!this.data.canEdit) {
+      wx.showToast({ title: '无权删除', icon: 'none' });
+      return;
+    }
+    if (this.data.acting) return;
+
+    wx.showModal({
+      title: '删除案例',
+      content: '删除后不可恢复，评论和收藏将一并清理，确认删除？',
+      confirmColor: '#dc2626',
+      confirmText: '删除',
+      success: function (res) {
+        if (!res.confirm) return;
+        self._doDelete();
+      }
+    });
+  },
+
+  _doDelete: function () {
+    var self = this;
+    this.setData({ acting: true });
+    wx.showLoading({ title: '删除中...', mask: true });
+
+    var openid = app.globalData.openid;
+    var payload = { action: 'deleteCase', caseId: this.data.id };
+    if (openid && openid !== 'local_dev_user') payload.openid = openid;
+
+    app.callCloudFunction('square', payload).then(function (res) {
+      wx.hideLoading();
+      self.setData({ acting: false });
+      if (res && res.code === 200) {
+        wx.showToast({ title: '已删除', icon: 'success' });
+        setTimeout(function () {
+          wx.navigateBack();
+        }, 800);
+      } else {
+        wx.showToast({ title: (res && res.message) || '删除失败', icon: 'none' });
+      }
+    }).catch(function (err) {
+      wx.hideLoading();
+      self.setData({ acting: false });
+      console.error('[case-detail] 删除失败:', err);
+      wx.showToast({ title: '删除失败', icon: 'none' });
+    });
+  },
+
   noop: function () {},
 
   // ========== V2.5.1 案例评论 ==========

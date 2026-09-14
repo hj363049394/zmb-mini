@@ -317,6 +317,11 @@
   opacity: 0.5;
 }
 
+/* V2.6 删除按钮：红色描边，区分其他操作按钮 */
+.cd-action-btn.danger {
+  color: #DC2626;
+}
+
 .cd-action-icon {
   font-size: 18px;
 }
