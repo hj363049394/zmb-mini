@@ -1138,13 +1138,13 @@ async function run() {
     assertOk(toastMsg.indexOf('装修类型') > -1);
   });
 
-  await test('onSubmit: 照片超 6 张提示', function () {
+  await test('onSubmit: 照片超 10 张提示', function () {
     _globalData.openid = 'login_user';
     var toastMsg = '';
     var origToast = global.wx.showToast;
     global.wx.showToast = function (o) { toastMsg = o.title; };
     var page = createPublishPage({});
-    page.data.localPhotos = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+    page.data.localPhotos = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k'];
     page.data.space = '客厅';
     page.data.style = '北欧';
     page.data.renovationType = 'rough';

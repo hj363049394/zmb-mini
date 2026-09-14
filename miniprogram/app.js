@@ -956,28 +956,30 @@ App({
     this.pushAllToCloud();
   },
 
-  callCloudFunction: function (name, data) {
+  callCloudFunction: function (name, data, opts) {
     var self = this;
     return new Promise(function (resolve, reject) {
       if (!wx.cloud || self.globalData.cloudAvailable === false) {
         reject({ errMsg: "云开发不可用" });
         return;
       }
-      wx.cloud.callFunction({
-        name: name,
-        data: data,
-        success: function (res) {
-          if (res.result) {
-            resolve(res.result);
-          } else {
-            reject({ errMsg: "云函数返回为空" });
-          }
-        },
-        fail: function (err) {
-          console.error("云函数调用失败:", name, err);
-          reject(err);
-        },
-      });
+      var callOpts = { name: name, data: data };
+      // 支持调用方传 timeout（毫秒），默认不传走微信内置 3s
+      if (opts && opts.timeout) {
+        callOpts.timeout = opts.timeout;
+      }
+      callOpts.success = function (res) {
+        if (res.result) {
+          resolve(res.result);
+        } else {
+          reject({ errMsg: "云函数返回为空" });
+        }
+      };
+      callOpts.fail = function (err) {
+        console.error("云函数调用失败:", name, err);
+        reject(err);
+      };
+      wx.cloud.callFunction(callOpts);
     });
   },
 

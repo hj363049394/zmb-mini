@@ -25,7 +25,7 @@ var RENOVATION_OPTIONS = [
   { id: 'partial', name: '局部改造' },
   { id: 'luxury', name: '精装房' }
 ];
-var MAX_PHOTOS = 6;
+var MAX_PHOTOS = 10;
 var MAX_NOTE_LENGTH = 1000;
 
 Page({
@@ -469,7 +469,7 @@ Page({
         payload.action = isOfficial ? 'publishOfficialCase' : 'publishCase';
       }
 
-      return app.callCloudFunction('square', payload);
+      return app.callCloudFunction('square', payload, { timeout: 20000 });
     }).then(function (res) {
       wx.hideLoading();
       self.setData({ submitting: false });
