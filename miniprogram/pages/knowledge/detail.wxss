@@ -181,6 +181,17 @@
   line-height: 1.85;
 }
 
+/* 首字下沉（dropcap）：仅对段落正文首字生效，品牌色衬线大字 */
+.kb-dropcap::first-letter {
+  font-size: 38px;
+  font-weight: 700;
+  color: var(--kb-primary);
+  font-family: "Songti SC", "Source Han Serif SC", serif;
+  float: left;
+  line-height: 0.85;
+  margin: 4px 6px 0 0;
+}
+
 .kb-section-list {
   padding: 0;
 }

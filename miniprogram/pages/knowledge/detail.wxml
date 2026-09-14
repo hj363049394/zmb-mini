@@ -35,7 +35,7 @@
             <text class="kb-section-label">{{sec.label}}</text>
           </view>
         </view>
-        <view class="kb-section-body" wx:if="{{sec.type === 'text'}}">{{sec.content}}</view>
+        <view class="kb-section-body" wx:if="{{sec.type === 'text'}}"><text class="kb-dropcap">{{sec.content}}</text></view>
         <view class="kb-section-list" wx:else>
           <view class="kb-list-line" wx:for="{{sec.content}}" wx:for-item="line" wx:for-index="li" wx:key="*this">
             <text class="kb-list-num">{{li + 1}}</text>
