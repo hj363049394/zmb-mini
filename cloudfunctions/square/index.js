@@ -243,8 +243,8 @@ async function publishCase(event) {
   if (!openid) return { code: 401, message: '未登录' };
 
   // 参数校验
-  if (!event.photos || !Array.isArray(event.photos) || event.photos.length < 1 || event.photos.length > 6) {
-    return { code: 400, message: '请上传 1-6 张照片' };
+  if (!event.photos || !Array.isArray(event.photos) || event.photos.length < 1 || event.photos.length > 10) {
+    return { code: 400, message: '请上传 1-10 张照片' };
   }
   if (!event.space) return { code: 400, message: '请选择空间类型' };
   if (!event.style) return { code: 400, message: '请选择装修风格' };
@@ -832,8 +832,8 @@ async function publishOfficialCase(event) {
   if (!isAdmin(openid)) return { code: 403, message: '无权限，仅管理员可发布官方案例' };
 
   // 参数校验（与 publishCase 一致）
-  if (!event.photos || !Array.isArray(event.photos) || event.photos.length < 1 || event.photos.length > 9) {
-    return { code: 400, message: '请上传 1-9 张照片' };
+  if (!event.photos || !Array.isArray(event.photos) || event.photos.length < 1 || event.photos.length > 10) {
+    return { code: 400, message: '请上传 1-10 张照片' };
   }
   if (!event.space) return { code: 400, message: '请选择空间类型' };
   if (!event.style) return { code: 400, message: '请选择装修风格' };

@@ -318,11 +318,11 @@ async function run() {
     assertOk(res.message.indexOf('照片') > -1);
   });
 
-  await test('照片超过 6 张返回 400', async function () {
+  await test('照片超过 10 张返回 400', async function () {
     resetDB();
     _currentOpenid = 'user_a';
     var photos = [];
-    for (var i = 0; i < 7; i++) photos.push('cloud://' + i + '.jpg');
+    for (var i = 0; i < 11; i++) photos.push('cloud://' + i + '.jpg');
     var res = await square.main({ action: 'publishCase', openid: 'user_a', photos: photos, space: '客厅', style: '北欧' });
     assertEqual(res.code, 400);
   });
