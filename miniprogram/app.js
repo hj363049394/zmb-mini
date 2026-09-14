@@ -132,6 +132,9 @@ function mergeSubStageUpdatedAtMap(localUpdated, cloudUpdated) {
 
 App({
   onLaunch: function () {
+    // 检测小程序新版本（微信后台静默下载，下载完成后提示用户重启更新）
+    this.checkUpdate();
+
     // stage_id 全局唯一化本地数据迁移（幂等，按 STAGES_VERSION 标记触发）
     // 云端数据回写由 pullCloudData→applyCloudDataToLocal 内的二次迁移处理
     try {
@@ -209,6 +212,37 @@ App({
   // 页面不存在兜底：空 path 或非法路径重定向到首页，避免 onPageNotFound 报错和白屏
   onPageNotFound: function () {
     wx.reLaunch({ url: '/pages/progress/index' });
+  },
+
+  // 检测小程序新版本：微信客户端后台静默下载，下载完成后弹窗提示用户重启更新
+  // 注意：onUpdateReady 仅在真机（线上版/体验版）触发，开发者工具不会触发
+  checkUpdate: function () {
+    if (!wx.canIUse('getUpdateManager')) return;
+    try {
+      var updateManager = wx.getUpdateManager();
+      updateManager.onCheckForUpdate(function (res) {
+        console.log('[checkUpdate] 是否有新版本:', res.hasUpdate);
+      });
+      updateManager.onUpdateReady(function () {
+        wx.showModal({
+          title: '更新提示',
+          content: '新版本已准备好，是否重启应用？',
+          confirmText: '重启更新',
+          cancelText: '稍后',
+          confirmColor: '#C2410C',
+          success: function (res) {
+            if (res.confirm) {
+              updateManager.applyUpdate();
+            }
+          }
+        });
+      });
+      updateManager.onUpdateFailed(function () {
+        wx.showToast({ title: '新版本下载失败，请检查网络', icon: 'none' });
+      });
+    } catch (e) {
+      console.error('[checkUpdate] 异常', e);
+    }
   },
 
   login: function () {
