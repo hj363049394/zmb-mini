@@ -399,6 +399,48 @@ Page({
     });
   },
 
+  // ========== 调用 square 云函数（带超时 + 自动重试） ==========
+  // 首次发布常因云函数冷启动超时（默认 3s），这里直接用 wx.cloud.callFunction
+  // 传 timeout:20s 绕过默认限制；失败自动重试一次（云函数已热启动必成功）
+  _callSquareWithRetry: function (payload) {
+    var attempt = 0;
+    var maxRetry = 1;
+
+    function callOnce() {
+      return new Promise(function (resolve, reject) {
+        wx.cloud.callFunction({
+          name: 'square',
+          data: payload,
+          timeout: 20000,
+          success: function (res) {
+            if (res && res.result) {
+              resolve(res.result);
+            } else {
+              reject({ errMsg: '云函数返回为空' });
+            }
+          },
+          fail: function (err) {
+            console.error('[case-publish] square 调用失败 (第' + (attempt + 1) + '次):', err);
+            reject(err);
+          }
+        });
+      }).catch(function (err) {
+        // 超时类错误才重试（其他错误如参数错误直接抛出）
+        var isTimeout = err && err.errMsg && err.errMsg.indexOf('timed out') > -1;
+        if (isTimeout && attempt < maxRetry) {
+          attempt++;
+          console.log('[case-publish] 超时重试第 ' + attempt + ' 次...');
+          wx.showLoading({ title: '正在发布...', mask: true });
+          // 给云函数一点热启动时间
+          return new Promise(function (r) { setTimeout(r, 500); }).then(callOnce);
+        }
+        throw err;
+      });
+    }
+
+    return callOnce();
+  },
+
   // ========== 提交发布 ==========
   onSubmit: function () {
     var self = this;
@@ -469,7 +511,7 @@ Page({
         payload.action = isOfficial ? 'publishOfficialCase' : 'publishCase';
       }
 
-      return app.callCloudFunction('square', payload, { timeout: 20000 });
+      return self._callSquareWithRetry(payload);
     }).then(function (res) {
       wx.hideLoading();
       self.setData({ submitting: false });

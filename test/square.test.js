@@ -958,7 +958,18 @@ async function run() {
     removeStorageSync: function (k) { delete _storage[k]; },
     chooseMedia: function () {},
     previewImage: function () {},
-    cloud: { uploadFile: function () { return Promise.resolve({ fileID: 'cloud://new.jpg' }); } }
+    cloud: {
+      uploadFile: function () { return Promise.resolve({ fileID: 'cloud://new.jpg' }); },
+      callFunction: function (opts) {
+        // 兼容 wx.cloud.callFunction 的回调与 Promise 形式
+        var res = { result: { code: 200 } };
+        if (opts && typeof opts.success === 'function') {
+          opts.success(res);
+          return;
+        }
+        return Promise.resolve(res);
+      }
+    }
   };
   global.getApp = function () { return _appSingleton; };
 
@@ -1232,12 +1243,20 @@ async function run() {
     _currentOpenid = 'login_user';
     _globalData.openid = 'login_user';
 
-    // 记录所有 callCloudFunction 调用（onLoad 会先发 checkAdmin）
+    // 记录所有 wx.cloud.callFunction 调用（onLoad 会先发 checkAdmin 走 app.callCloudFunction）
     var capturedPayloads = [];
-    var origCall = _appSingleton.callCloudFunction;
-    _appSingleton.callCloudFunction = function (name, payload) {
-      capturedPayloads.push(payload);
-      return square.main(payload);
+    var origCloudCall = global.wx.cloud.callFunction;
+    global.wx.cloud.callFunction = function (opts) {
+      capturedPayloads.push(opts.data);
+      // 调真实 square.main 处理
+      var res = square.main(opts.data);
+      if (res && typeof res.then === 'function') {
+        res.then(function (r) {
+          if (opts && typeof opts.success === 'function') opts.success({ result: r });
+        });
+      } else {
+        if (opts && typeof opts.success === 'function') opts.success({ result: res });
+      }
     };
 
     // 用 finished 标志捕获 onSubmit 异步链完成
@@ -1269,7 +1288,7 @@ async function run() {
     }
 
     global.wx.showToast = origToast;
-    _appSingleton.callCloudFunction = origCall;
+    global.wx.cloud.callFunction = origCloudCall;
 
     var pubPayload = null;
     for (var j = 0; j < capturedPayloads.length; j++) {
