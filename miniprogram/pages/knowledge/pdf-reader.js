@@ -49,6 +49,7 @@ Page({
       productId: this.data.productId,
       mode: 'read'
     }).then(function (res) {
+      console.log('[pdf-reader] 云函数返回:', JSON.stringify(res));
       if (!res || !res.success) {
         // mode=read 返回 needPaid → 云函数是旧版，未部署 mode=read 分支
         if (res && res.needPaid) {
@@ -63,6 +64,18 @@ Page({
         self.setData({ loadStatus: 'error' });
         return;
       }
+      // 诊断：检查 URL 是否含旧错误前缀"装修明白"（说明云函数未部署最新版）
+      if (res.url && res.url.indexOf('%E8%A3%85%E4%BF%AE%E6%98%8E%E7%99%BD') !== -1) {
+        console.error('[pdf-reader] 云函数返回旧版 URL（含"装修明白"），云函数未部署最新版');
+        wx.showModal({
+          title: '云函数未更新',
+          content: '云函数返回的 PDF 地址仍是旧版（"装修明白知识库"），需重新部署 cloudfunctions/createDownloadUrl。请右键该文件夹 → 上传并部署：云端安装依赖。',
+          showCancel: false
+        });
+        self.setData({ loadStatus: 'error' });
+        return;
+      }
+      console.log('[pdf-reader] 开始 downloadFile:', res.url);
       // 2. downloadFile 下载到临时路径
       return self._downloadFile(res.url);
     }).then(function (tempPath) {
