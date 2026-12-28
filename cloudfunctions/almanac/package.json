@@ -4,6 +4,7 @@
   "description": "黄历数据查询云函数",
   "main": "index.js",
   "dependencies": {
+    "lunar-javascript": "^1.8.2",
     "wx-server-sdk": "~2.6.3"
   }
 }

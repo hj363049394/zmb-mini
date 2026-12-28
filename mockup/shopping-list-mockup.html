@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>装明白 - 采购清单功能效果图</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+  body {
+    background: #e8e6e3;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 30px 20px;
+  }
+  .stage { display: flex; gap: 40px; align-items: flex-start; }
+  .screen-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .screen-title { font-size: 15px; font-weight: 700; color: #44403c; }
+  .screen-sub { font-size: 12px; color: #78716c; margin-top: 2px; }
+
+  /* 手机外壳 */
+  .phone {
+    width: 375px;
+    background: #FAFAF8;
+    border-radius: 40px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25), 0 0 0 10px #1a1a1a, 0 0 0 12px #333;
+    position: relative;
+  }
+  .status-bar {
+    height: 44px;
+    background: #7C2D12;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 24px 6px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .status-bar .right { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+
+  /* ===== 屏1：清单主页 ===== */
+  .nav-bar {
+    background: linear-gradient(135deg, #7C2D12 0%, #B45309 100%);
+    padding: 10px 16px 16px;
+    border-radius: 0 0 20px 20px;
+    position: relative;
+    box-shadow: 0 8px 24px rgba(124, 45, 18, 0.2);
+  }
+  .nav-bar::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 160px; height: 160px;
+    background: radial-gradient(circle, rgba(252, 211, 77, 0.22) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .nav-title-row { display: flex; align-items: center; justify-content: space-between; }
+  .nav-title { color: #fff; font-size: 18px; font-weight: 700; }
+  .nav-more { color: rgba(255,255,255,0.85); font-size: 20px; }
+
+  .summary-card {
+    margin-top: 12px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+  }
+  .sum-left { flex: 1; }
+  .sum-row { display: flex; gap: 18px; }
+  .sum-num { color: #fff; font-size: 18px; font-weight: 700; }
+  .sum-num small { font-size: 11px; font-weight: 500; opacity: 0.8; }
+  .sum-label { color: rgba(255,255,255,0.7); font-size: 10px; margin-top: 2px; }
+  .sum-progress {
+    width: 92px; text-align: center;
+    border-left: 1px solid rgba(255,255,255,0.25);
+    padding-left: 14px;
+  }
+  .progress-ring {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: conic-gradient(#FCD34D 0 33%, rgba(255,255,255,0.25) 33% 100%);
+    margin: 0 auto;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .progress-ring-inner {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: #A16207;
+    color: #fff; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .progress-text { color: rgba(255,255,255,0.75); font-size: 10px; margin-top: 4px; }
+
+  /* 阶段筛选 chips */
+  .stage-chips {
+    display: flex; gap: 8px;
+    padding: 14px 16px 4px;
+    overflow: hidden;
+  }
+  .chip {
+    padding: 6px 13px;
+    border-radius: 16px;
+    font-size: 12px;
+    color: #57534e;
+    background: #fff;
+    border: 1px solid #e7e5e4;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .chip.active {
+    background: linear-gradient(135deg, #C2410C, #B45309);
+    color: #fff;
+    border-color: transparent;
+    font-weight: 600;
+    box-shadow: 0 3px 8px rgba(194, 65, 12, 0.3);
+  }
+  .chip .chip-count { font-size: 10px; opacity: 0.75; margin-left: 2px; }
+
+  .list-body { padding: 10px 16px 90px; }
+
+  /* 阶段分组 */
+  .stage-group { margin-bottom: 16px; }
+  .stage-header {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .stage-icon {
+    width: 26px; height: 26px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .stage-name { font-size: 15px; font-weight: 700; color: #1c1917; }
+  .stage-meta { font-size: 11px; color: #a8a29e; margin-left: auto; }
+  .stage-warn {
+    display: flex; align-items: center; gap: 5px;
+    background: linear-gradient(135deg, #fef2f2, #fff1f2);
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin-bottom: 8px;
+    font-size: 11px;
+    color: #b91c1c;
+    line-height: 1.4;
+  }
+  .stage-warn.amber {
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    border-color: #fde68a;
+    color: #92400e;
+  }
+
+  /* 清单项卡片 */
+  .item-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    border: 1px solid #f5f5f4;
+  }
+  .item-card.done { opacity: 0.65; }
+  .item-main { display: flex; align-items: center; gap: 10px; }
+  .item-check {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 1.5px solid #d6d3d1;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: #fff;
+  }
+  .item-check.checked { background: #16a34a; border-color: #16a34a; }
+  .item-info { flex: 1; min-width: 0; }
+  .item-name-row { display: flex; align-items: center; gap: 6px; }
+  .item-name { font-size: 14px; font-weight: 600; color: #1c1917; }
+  .item-size {
+    font-size: 10px; color: #0369a1;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 4px;
+    padding: 1px 5px;
+    white-space: nowrap;
+  }
+  .item-desc { font-size: 11px; color: #78716c; margin-top: 3px; line-height: 1.45; }
+  .item-right { text-align: right; flex-shrink: 0; }
+  .item-budget { font-size: 13px; font-weight: 700; color: #C2410C; }
+  .item-budget small { font-size: 10px; color: #a8a29e; font-weight: 500; }
+  .item-actual { font-size: 10px; color: #16a34a; margin-top: 2px; }
+  .item-link {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 9px; padding-top: 9px;
+    border-top: 1px dashed #f0eeec;
+  }
+  .item-note { font-size: 10.5px; color: #a8a29e; display: flex; align-items: center; gap: 3px; }
+  .item-actions { display: flex; gap: 8px; }
+  .mini-btn {
+    font-size: 11px; padding: 5px 11px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+  .mini-btn.primary { background: linear-gradient(135deg, #C2410C, #B45309); color: #fff; }
+  .mini-btn.ghost { background: #fff; color: #57534e; border: 1px solid #e7e5e4; }
+  .mini-btn.green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+
+  /* 浮动添加按钮 */
+  .fab {
+    position: absolute;
+    bottom: 76px; right: 18px;
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #C2410C, #B45309);
+    color: #fff;
+    font-size: 26px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 20px rgba(194, 65, 12, 0.4);
+    z-index: 5;
+  }
+
+  /* TabBar */
+  .tabbar {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 62px;
+    background: rgba(255,255,255,0.96);
+    border-top: 1px solid #f0eeec;
+    display: flex;
+    padding-bottom: 8px;
+    z-index: 4;
+  }
+  .tab-item {
+    flex: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 2px;
+    font-size: 10px;
+    color: #a8a29e;
+  }
+  .tab-item.active { color: #C2410C; font-weight: 600; }
+  .tab-icon { font-size: 20px; }
+
+  /* ===== 屏2：单品详情 + 商品推荐 ===== */
+  .detail-hero {
+    background: linear-gradient(135deg, #7C2D12 0%, #B45309 100%);
+    padding: 10px 16px 18px;
+    border-radius: 0 0 20px 20px;
+    color: #fff;
+    position: relative;
+  }
+  .back-row { display: flex; align-items: center; gap: 8px; }
+  .back-arrow {
+    width: 28px; height: 28px;
+    background: rgba(255,255,255,0.18);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .detail-title { font-size: 17px; font-weight: 700; flex: 1; text-align: center; margin-right: 28px; }
+  .detail-tags { display: flex; gap: 6px; margin-top: 12px; }
+  .dtag {
+    font-size: 10px;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 3px 9px;
+    border-radius: 10px;
+  }
+  .dtag.hot { background: rgba(252, 211, 77, 0.25); border-color: rgba(252,211,77,0.5); color: #FDE68A; }
+
+  .detail-body { padding: 12px 16px 30px; }
+
+  .notice-card {
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    border: 1px solid #fde68a;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .notice-title { font-size: 13px; font-weight: 700; color: #92400e; display: flex; align-items: center; gap: 5px; margin-bottom: 6px; }
+  .notice-item { font-size: 11.5px; color: #a16207; line-height: 1.7; display: flex; gap: 6px; }
+  .notice-item .dot { color: #f59e0b; }
+
+  .section-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 14px 0 8px;
+  }
+  .section-title2 { font-size: 14px; font-weight: 700; color: #1c1917; display: flex; align-items: center; gap: 6px; }
+  .section-title2::before {
+    content: '';
+    width: 3px; height: 13px;
+    background: #C2410C;
+    border-radius: 2px;
+  }
+  .section-hint { font-size: 10px; color: #a8a29e; }
+
+  /* 商品档位卡 */
+  .tier-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    border: 1px solid #f5f5f4;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .tier-badge {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    flex-shrink: 0;
+    color: #fff;
+  }
+  .tier-badge .t1 { font-size: 11px; font-weight: 700; }
+  .tier-badge .t2 { font-size: 8px; opacity: 0.8; margin-top: 1px; }
+  .tier-badge.s { background: linear-gradient(135deg, #059669, #10b981); }
+  .tier-badge.m { background: linear-gradient(135deg, #C2410C, #B45309); }
+  .tier-badge.l { background: linear-gradient(135deg, #7C2D12, #9A3412); }
+  .tier-info { flex: 1; min-width: 0; }
+  .tier-name { font-size: 13px; font-weight: 600; color: #1c1917; }
+  .tier-spec { font-size: 10.5px; color: #78716c; margin-top: 3px; line-height: 1.5; }
+  .tier-match { font-size: 10px; color: #16a34a; margin-top: 3px; }
+  .tier-right { text-align: right; flex-shrink: 0; }
+  .tier-price { font-size: 15px; font-weight: 700; color: #C2410C; }
+  .tier-price small { font-size: 9px; }
+  .tier-go {
+    margin-top: 6px;
+    font-size: 10px;
+    background: #fff7ed;
+    color: #C2410C;
+    border: 1px solid #fed7aa;
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  .tier-go2 {
+    margin-top: 6px;
+    font-size: 10px;
+    background: #fff;
+    color: #57534e;
+    border: 1px solid #e7e5e4;
+    padding: 4px 10px;
+    border-radius: 10px;
+  }
+
+  .compare-hint {
+    display: flex; align-items: center; gap: 6px;
+    background: #f5f5f4;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 11px;
+    color: #78716c;
+    line-height: 1.5;
+    margin-top: 4px;
+  }
+  .compare-hint b { color: #C2410C; }
+
+  /* 底部操作条 */
+  .bottom-cta {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: #fff;
+    border-top: 1px solid #f0eeec;
+    padding: 10px 16px 22px;
+    display: flex; gap: 10px;
+    z-index: 4;
+  }
+  .cta-btn {
+    flex: 1;
+    padding: 11px 0;
+    border-radius: 22px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .cta-btn.main {
+    background: linear-gradient(135deg, #C2410C, #B45309);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(194, 65, 12, 0.35);
+  }
+  .cta-btn.sub {
+    background: #fff;
+    color: #57534e;
+    border: 1px solid #e7e5e4;
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- ================ 屏1：采购清单主页 ================ -->
+  <div class="screen-wrap">
+    <div class="phone">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="right"><span>●●●</span><span>WiFi</span><span>100%</span></div>
+      </div>
+
+      <div class="nav-bar">
+        <div class="nav-title-row">
+          <div class="nav-title">采购清单</div>
+          <div class="nav-more">⋯</div>
+        </div>
+        <div class="summary-card">
+          <div class="sum-left">
+            <div class="sum-row">
+              <div class="sum-item">
+                <div class="sum-num">28<small> 项</small></div>
+                <div class="sum-label">清单总项</div>
+              </div>
+              <div class="sum-item">
+                <div class="sum-num">¥4.6<small>万</small></div>
+                <div class="sum-label">清单预算</div>
+              </div>
+              <div class="sum-item">
+                <div class="sum-num">¥2.1<small>万</small></div>
+                <div class="sum-label">已花</div>
+              </div>
+            </div>
+          </div>
+          <div class="sum-progress">
+            <div class="progress-ring"><div class="progress-ring-inner">9/28</div></div>
+            <div class="progress-text">已完成 33%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 阶段筛选 -->
+      <div class="stage-chips">
+        <div class="chip active">全部 <span class="chip-count">28</span></div>
+        <div class="chip">设计期 <span class="chip-count">4</span></div>
+        <div class="chip">水电期 <span class="chip-count">7</span></div>
+        <div class="chip">泥木期 <span class="chip-count">6</span></div>
+        <div class="chip">安装期 <span class="chip-count">8</span></div>
+        <div class="chip">软装期 <span class="chip-count">3</span></div>
+      </div>
+
+      <div class="list-body">
+        <!-- 设计期分组 -->
+        <div class="stage-group">
+          <div class="stage-header">
+            <div class="stage-icon" style="background:#f0f9ff;">📐</div>
+            <div class="stage-name">设计期</div>
+            <div class="stage-meta">2/4 已完成</div>
+          </div>
+
+          <div class="item-card done">
+            <div class="item-main">
+              <div class="item-check checked">✓</div>
+              <div class="item-info">
+                <div class="item-name-row">
+                  <div class="item-name" style="text-decoration:line-through;color:#78716c;">中央空调</div>
+                  <div class="item-size">内嵌 320×450</div>
+                </div>
+                <div class="item-desc">需在水电交底前确定品牌型号，出点位图</div>
+              </div>
+              <div class="item-right">
+                <div class="item-budget">¥18,000</div>
+                <div class="item-actual">实花 ¥16,500 ↓</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="item-card">
+            <div class="item-main">
+              <div class="item-check"></div>
+              <div class="item-info">
+                <div class="item-name-row">
+                  <div class="item-name">嵌入式冰箱</div>
+                  <div class="item-size">预留 910×1780</div>
+                </div>
+                <div class="item-desc">零嵌款需确认散热间隙，橱柜下单前定型号</div>
+              </div>
+              <div class="item-right">
+                <div class="item-budget">¥8,000<small>内</small></div>
+              </div>
+            </div>
+            <div class="item-link">
+              <div class="item-note">⏰ 水电交底前必须定</div>
+              <div class="item-actions">
+                <div class="mini-btn ghost">记一笔</div>
+                <div class="mini-btn primary">挑型号 ›</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 水电期分组 -->
+        <div class="stage-group">
+          <div class="stage-header">
+            <div class="stage-icon" style="background:#fff7ed;">⚡</div>
+            <div class="stage-name">水电期</div>
+            <div class="stage-meta">1/7 已完成</div>
+          </div>
+          <div class="stage-warn">
+            ⚠️ 内嵌家电必须在水电交底前确认型号，否则点位无法精准预留
+          </div>
+
+          <div class="item-card">
+            <div class="item-main">
+              <div class="item-check"></div>
+              <div class="item-info">
+                <div class="item-name-row">
+                  <div class="item-name">洗碗机</div>
+                  <div class="item-size">预留 600×600</div>
+                </div>
+                <div class="item-desc">13套嵌入式，需预留上下水+独立插座</div>
+              </div>
+              <div class="item-right">
+                <div class="item-budget">¥4,500<small>内</small></div>
+              </div>
+            </div>
+            <div class="item-link">
+              <div class="item-note">⏰ 本周内确认</div>
+              <div class="item-actions">
+                <div class="mini-btn ghost">记一笔</div>
+                <div class="mini-btn primary">挑型号 ›</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="item-card">
+            <div class="item-main">
+              <div class="item-check"></div>
+              <div class="item-info">
+                <div class="item-name-row">
+                  <div class="item-name">净水器</div>
+                  <div class="item-size">橱下 410×430</div>
+                </div>
+                <div class="item-desc">RO反渗透，水电期预留水路和电源</div>
+              </div>
+              <div class="item-right">
+                <div class="item-budget">¥2,000<small>内</small></div>
+              </div>
+            </div>
+            <div class="item-link">
+              <div class="item-note">💡 关联知识库·内嵌家电选型</div>
+              <div class="item-actions">
+                <div class="mini-btn green">已看攻略</div>
+                <div class="mini-btn primary">挑型号 ›</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 泥木期分组 -->
+        <div class="stage-group">
+          <div class="stage-header">
+            <div class="stage-icon" style="background:#f0fdf4;">🧱</div>
+            <div class="stage-name">泥木期</div>
+            <div class="stage-meta">0/6 已完成</div>
+          </div>
+          <div class="stage-warn amber">
+            💡 瓷砖进场前确认浴室柜/淋浴房尺寸，壁龛位置提前留
+          </div>
+          <div class="item-card">
+            <div class="item-main">
+              <div class="item-check"></div>
+              <div class="item-info">
+                <div class="item-name-row">
+                  <div class="item-name">浴室柜</div>
+                  <div class="item-size">定做 800 宽</div>
+                </div>
+              </div>
+              <div class="item-right">
+                <div class="item-budget">¥3,000<small>内</small></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fab">＋</div>
+
+      <div class="tabbar">
+        <div class="tab-item"><div class="tab-icon">🏠</div>进度</div>
+        <div class="tab-item"><div class="tab-icon">💰</div>记账</div>
+        <div class="tab-item active"><div class="tab-icon">🛒</div>清单</div>
+        <div class="tab-item"><div class="tab-icon">💡</div>灵感</div>
+        <div class="tab-item"><div class="tab-icon">👤</div>我的</div>
+      </div>
+    </div>
+    <div class="screen-title">屏1 · 采购清单主页</div>
+    <div class="screen-sub">按装修阶段分组 · 每项带尺寸预留提醒 · 可关联记账</div>
+  </div>
+
+  <!-- ================ 屏2：单品详情 + 档位推荐 ================ -->
+  <div class="screen-wrap">
+    <div class="phone">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="right"><span>●●●</span><span>WiFi</span><span>100%</span></div>
+      </div>
+
+      <div class="detail-hero">
+        <div class="back-row">
+          <div class="back-arrow">‹</div>
+          <div class="detail-title">嵌入式冰箱</div>
+        </div>
+        <div class="detail-tags">
+          <div class="dtag">设计期 · 必须项</div>
+          <div class="dtag hot">⏰ 水电交底前定</div>
+          <div class="dtag">预算 ¥8,000 内</div>
+        </div>
+      </div>
+
+      <div class="detail-body">
+        <!-- 尺寸预留提醒（复用知识库内容） -->
+        <div class="notice-card">
+          <div class="notice-title">⚠️ 施工预留提醒</div>
+          <div class="notice-item"><span class="dot">●</span><span>嵌入式冰箱需预留 <b>910×1780×650mm</b> 空间（含散热间隙 2cm）</span></div>
+          <div class="notice-item"><span class="dot">●</span><span>独立回路插座，勿与微波炉共用（冰箱断电会化冻）</span></div>
+          <div class="notice-item"><span class="dot">●</span><span>橱柜门板需提前确认铰链开合角度（135°才能全抽屉拉出）</span></div>
+        </div>
+
+        <!-- 三档商品推荐（CPS 挂钩） -->
+        <div class="section-bar">
+          <div class="section-title2">按预算挑型号</div>
+          <div class="section-hint">甄选推荐 · 可比价</div>
+        </div>
+
+        <div class="tier-card">
+          <div class="tier-badge s"><div class="t1">刚需</div><div class="t2">400L+</div></div>
+          <div class="tier-info">
+            <div class="tier-name">海尔 501L 零嵌</div>
+            <div class="tier-spec">超薄零嵌 62.6cm · 风冷无霜 · 双循环</div>
+            <div class="tier-match">✓ 匹配你的预留尺寸</div>
+          </div>
+          <div class="tier-right">
+            <div class="tier-price"><small>¥</small>4,299</div>
+            <div class="tier-go">去比价 ›</div>
+          </div>
+        </div>
+
+        <div class="tier-card">
+          <div class="tier-badge m"><div class="t1">改善</div><div class="t2">500L+</div></div>
+          <div class="tier-info">
+            <div class="tier-name">容声 536L 全嵌</div>
+            <div class="tier-spec">底部散热真零嵌 · 变频一级 · 干湿分储</div>
+            <div class="tier-match">✓ 匹配你的预留尺寸</div>
+          </div>
+          <div class="tier-right">
+            <div class="tier-price"><small>¥</small>6,499</div>
+            <div class="tier-go">去比价 ›</div>
+          </div>
+        </div>
+
+        <div class="tier-card">
+          <div class="tier-badge l"><div class="t1">高端</div><div class="t2">600L+</div></div>
+          <div class="tier-info">
+            <div class="tier-name">卡萨帝 551L 嵌入</div>
+            <div class="tier-spec">自由嵌入式 · 阻氧干湿分储 · 三系统</div>
+            <div class="tier-match">✓ 匹配你的预留尺寸</div>
+          </div>
+          <div class="tier-right">
+            <div class="tier-price"><small>¥</small>9,999</div>
+            <div class="tier-go2">去比价 ›</div>
+          </div>
+        </div>
+
+        <div class="compare-hint">
+          📌 <span>三档都符合你家 <b>910×1780</b> 的预留位。买前记得让橱柜设计师复核开合方向。价格来自电商平台实时比价</span>
+        </div>
+      </div>
+
+      <div class="bottom-cta">
+        <div class="cta-btn sub">记一笔花费</div>
+        <div class="cta-btn main">标记「已定型号」</div>
+      </div>
+    </div>
+    <div class="screen-title">屏2 · 单品详情（型号推荐）</div>
+    <div class="screen-sub">尺寸硬提醒 · 三档预算选型 · CPS 比价入口</div>
+  </div>
+
+</div>
+</body>
+</html>
