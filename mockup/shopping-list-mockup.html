@@ -93,10 +93,34 @@
   }
   .progress-text { color: rgba(255,255,255,0.75); font-size: 10px; margin-top: 4px; }
 
+  /* 记账页内切换器 */
+  .page-switch {
+    display: flex;
+    margin: 14px 16px 0;
+    background: #f5f5f4;
+    border-radius: 12px;
+    padding: 4px;
+  }
+  .ps-item {
+    flex: 1;
+    text-align: center;
+    padding: 9px 0;
+    border-radius: 9px;
+    font-size: 14px;
+    color: #78716c;
+    font-weight: 500;
+  }
+  .ps-item.active {
+    background: #fff;
+    color: #C2410C;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+
   /* 阶段筛选 chips */
   .stage-chips {
     display: flex; gap: 8px;
-    padding: 14px 16px 4px;
+    padding: 12px 16px 4px;
     overflow: hidden;
   }
   .chip {
@@ -422,6 +446,12 @@
         </div>
       </div>
 
+      <!-- 记账页内切换器：记账账单 | 采购清单 -->
+      <div class="page-switch">
+        <div class="ps-item">💰 记账账单</div>
+        <div class="ps-item active">🛒 采购清单</div>
+      </div>
+
       <!-- 阶段筛选 -->
       <div class="stage-chips">
         <div class="chip active">全部 <span class="chip-count">28</span></div>
@@ -571,14 +601,14 @@
 
       <div class="tabbar">
         <div class="tab-item"><div class="tab-icon">🏠</div>进度</div>
-        <div class="tab-item"><div class="tab-icon">💰</div>记账</div>
-        <div class="tab-item active"><div class="tab-icon">🛒</div>清单</div>
-        <div class="tab-item"><div class="tab-icon">💡</div>灵感</div>
+        <div class="tab-item active"><div class="tab-icon">💰</div>记账</div>
+        <div class="tab-item"><div class="tab-icon">💬</div>广场</div>
+        <div class="tab-item"><div class="tab-icon">✅</div>验收</div>
         <div class="tab-item"><div class="tab-icon">👤</div>我的</div>
       </div>
     </div>
-    <div class="screen-title">屏1 · 采购清单主页</div>
-    <div class="screen-sub">按装修阶段分组 · 每项带尺寸预留提醒 · 可关联记账</div>
+    <div class="screen-title">屏1 · 采购清单主页（记账 Tab 内）</div>
+    <div class="screen-sub">TabBar 保持现状 · 记账页内切换 · 按阶段分组带尺寸提醒</div>
   </div>
 
   <!-- ================ 屏2：单品详情 + 档位推荐 ================ -->
