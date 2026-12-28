@@ -117,6 +117,68 @@
     box-shadow: 0 2px 6px rgba(0,0,0,0.06);
   }
 
+  /* 维度切换：按阶段 | 按房间 */
+  .dim-switch {
+    display: flex;
+    margin: 12px 16px 0;
+    border: 1px solid #e7e5e4;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .dim-item {
+    flex: 1;
+    text-align: center;
+    padding: 8px 0;
+    font-size: 12.5px;
+    color: #78716c;
+    background: #fff;
+  }
+  .dim-item.active { background: #fff7ed; color: #C2410C; font-weight: 700; }
+
+  /* 时间轴样式 */
+  .stage-group { position: relative; }
+  .stage-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    flex-shrink: 0;
+    border: 2.5px solid #d6d3d1;
+    background: #fff;
+    z-index: 2;
+  }
+  .stage-dot.current { border-color: #C2410C; background: #C2410C; box-shadow: 0 0 0 3px rgba(194,65,12,0.15); }
+  .stage-dot.done { border-color: #16a34a; background: #16a34a; }
+  .stage-now {
+    font-size: 9px; color: #C2410C;
+    background: #fff7ed; border: 1px solid #fdba74;
+    border-radius: 4px; padding: 1px 5px;
+    font-weight: 700;
+  }
+  .timeline-line {
+    position: absolute; left: 21px; top: 18px; bottom: 10px;
+    width: 2px; background: #eeece9;
+  }
+  .stage-body { margin-left: 20px; }
+  .room-tag {
+    font-size: 10.5px;
+    color: #78716c;
+    background: #f5f5f4;
+    border-radius: 4px;
+    padding: 1px 7px;
+    margin: 8px 0 4px;
+    display: inline-block;
+    font-weight: 600;
+  }
+  .sync-tip {
+    display: flex; align-items: center; gap: 6px;
+    background: #f5f5f4;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 10.5px;
+    color: #78716c;
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+  .sync-tip b { color: #C2410C; }
+
   /* 阶段筛选 chips */
   .stage-chips {
     display: flex; gap: 8px;
@@ -452,145 +514,268 @@
         <div class="ps-item active">🛒 采购清单</div>
       </div>
 
-      <!-- 阶段筛选 -->
-      <div class="stage-chips">
-        <div class="chip active">全部 <span class="chip-count">28</span></div>
-        <div class="chip">设计期 <span class="chip-count">4</span></div>
-        <div class="chip">水电期 <span class="chip-count">7</span></div>
-        <div class="chip">泥木期 <span class="chip-count">6</span></div>
-        <div class="chip">安装期 <span class="chip-count">8</span></div>
-        <div class="chip">软装期 <span class="chip-count">3</span></div>
+      <!-- 维度切换：按阶段（默认）| 按房间 -->
+      <div class="dim-switch">
+        <div class="dim-item active">📅 按装修阶段</div>
+        <div class="dim-item">🏠 按房间空间</div>
       </div>
 
       <div class="list-body">
-        <!-- 设计期分组 -->
+        <div class="sync-tip">
+          🔄 <span>与<b>待办清单</b>数据互通：待办里勾掉"购买PVC线管"，这里自动变绿；这里标记"已定型号"，待办同步完成</span>
+        </div>
+
+        <!-- 设计期（已完成） -->
         <div class="stage-group">
+          <div class="timeline-line"></div>
           <div class="stage-header">
-            <div class="stage-icon" style="background:#f0f9ff;">📐</div>
+            <div class="stage-dot done"></div>
             <div class="stage-name">设计期</div>
             <div class="stage-meta">2/4 已完成</div>
           </div>
-
-          <div class="item-card done">
-            <div class="item-main">
-              <div class="item-check checked">✓</div>
-              <div class="item-info">
-                <div class="item-name-row">
-                  <div class="item-name" style="text-decoration:line-through;color:#78716c;">中央空调</div>
-                  <div class="item-size">内嵌 320×450</div>
+          <div class="stage-body">
+            <div class="item-card done">
+              <div class="item-main">
+                <div class="item-check checked">✓</div>
+                <div class="item-info">
+                  <div class="item-name-row">
+                    <div class="item-name" style="text-decoration:line-through;color:#78716c;">中央空调</div>
+                    <div class="item-size">内嵌 320×450</div>
+                    <div class="item-pri must">必备</div>
+                  </div>
+                  <div class="item-desc">已出点位图 · 实花 ¥16,500 ↓</div>
                 </div>
-                <div class="item-desc">需在水电交底前确定品牌型号，出点位图</div>
-              </div>
-              <div class="item-right">
-                <div class="item-budget">¥18,000</div>
-                <div class="item-actual">实花 ¥16,500 ↓</div>
+                <div class="item-right">
+                  <div class="item-budget">¥18,000</div>
+                </div>
               </div>
             </div>
-          </div>
-
-          <div class="item-card">
-            <div class="item-main">
-              <div class="item-check"></div>
-              <div class="item-info">
-                <div class="item-name-row">
-                  <div class="item-name">嵌入式冰箱</div>
-                  <div class="item-size">预留 910×1780</div>
+            <div class="item-card">
+              <div class="item-main">
+                <div class="item-check"></div>
+                <div class="item-info">
+                  <div class="item-name-row">
+                    <div class="item-name">嵌入式冰箱</div>
+                    <div class="item-size">预留 910×1780</div>
+                    <div class="item-pri must">必备</div>
+                  </div>
+                  <div class="item-desc">零嵌款需确认散热间隙，橱柜下单前定型号</div>
                 </div>
-                <div class="item-desc">零嵌款需确认散热间隙，橱柜下单前定型号</div>
+                <div class="item-right">
+                  <div class="item-budget">¥8,000<small>内</small></div>
+                </div>
               </div>
-              <div class="item-right">
-                <div class="item-budget">¥8,000<small>内</small></div>
-              </div>
-            </div>
-            <div class="item-link">
-              <div class="item-note">⏰ 水电交底前必须定</div>
-              <div class="item-actions">
-                <div class="mini-btn ghost">记一笔</div>
-                <div class="mini-btn primary">挑型号 ›</div>
+              <div class="item-link">
+                <div class="item-note">⏰ 水电交底前必须定</div>
+                <div class="item-actions">
+                  <div class="mini-btn ghost">记一笔</div>
+                  <div class="mini-btn primary">挑型号 ›</div>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 水电期分组 -->
+        <!-- 水电期（当前进行中） -->
         <div class="stage-group">
+          <div class="timeline-line"></div>
           <div class="stage-header">
-            <div class="stage-icon" style="background:#fff7ed;">⚡</div>
+            <div class="stage-dot current"></div>
             <div class="stage-name">水电期</div>
+            <div class="stage-now">进行中</div>
             <div class="stage-meta">1/7 已完成</div>
           </div>
-          <div class="stage-warn">
-            ⚠️ 内嵌家电必须在水电交底前确认型号，否则点位无法精准预留
-          </div>
+          <div class="stage-body">
+            <div class="stage-warn">
+              ⚠️ 内嵌家电必须在水电交底前确认型号，否则点位无法精准预留
+            </div>
 
-          <div class="item-card">
-            <div class="item-main">
-              <div class="item-check"></div>
-              <div class="item-info">
-                <div class="item-name-row">
-                  <div class="item-name">洗碗机</div>
-                  <div class="item-size">预留 600×600</div>
+            <div class="room-tag">🔌 辅材（与待办联动）</div>
+            <div class="item-card">
+              <div class="item-main">
+                <div class="item-check checked">✓</div>
+                <div class="item-info">
+                  <div class="item-name-row">
+                    <div class="item-name" style="text-decoration:line-through;color:#78716c;">PVC线管</div>
+                    <div class="item-pri must">必备</div>
+                  </div>
+                  <div class="item-desc">红强电/蓝弱电，已按点位图算量</div>
                 </div>
-                <div class="item-desc">13套嵌入式，需预留上下水+独立插座</div>
-              </div>
-              <div class="item-right">
-                <div class="item-budget">¥4,500<small>内</small></div>
-              </div>
-            </div>
-            <div class="item-link">
-              <div class="item-note">⏰ 本周内确认</div>
-              <div class="item-actions">
-                <div class="mini-btn ghost">记一笔</div>
-                <div class="mini-btn primary">挑型号 ›</div>
+                <div class="item-right">
+                  <div class="item-budget">¥600</div>
+                  <div class="item-actual">实花 ¥540 ↓</div>
+                </div>
               </div>
             </div>
-          </div>
+            <div class="item-card">
+              <div class="item-main">
+                <div class="item-check"></div>
+                <div class="item-info">
+                  <div class="item-name-row">
+                    <div class="item-name">4平方国标铜线</div>
+                    <div class="item-pri must">必备</div>
+                  </div>
+                  <div class="item-desc">空调/烤箱/即热热水器回路专用</div>
+                </div>
+                <div class="item-right">
+                  <div class="item-budget">¥1,200</div>
+                </div>
+              </div>
+            </div>
+            <div class="item-card">
+              <div class="item-main">
+                <div class="item-check"></div>
+                <div class="item-info">
+                  <div class="item-name-row">
+                    <div class="item-name">开关插座面板</div>
+                    <div class="item-pri must">必备</div>
+                  </div>
+                  <div class="item-desc">全屋38个点位，泥木期墙面完成后安装</div>
+                </div>
+                <div class="item-right">
+                  <div class="item-budget">¥1,500</div>
+                </div>
+              </div>
+              <div class="item-link">
+                <div class="item-note">💡 待办"只看采购"同步此项</div>
+                <div class="item-actions">
+                  <div class="mini-btn ghost">记一笔</div>
+                  <div class="mini-btn primary">挑型号 ›</div>
+                </div>
+              </div>
+            </div>
 
-          <div class="item-card">
-            <div class="item-main">
-              <div class="item-check"></div>
-              <div class="item-info">
-                <div class="item-name-row">
-                  <div class="item-name">净水器</div>
-                  <div class="item-size">橱下 410×430</div>
+            <div class="room-tag">🍳 厨房</div>
+            <div class="item-card">
+              <div class="item-main">
+                <div class="item-check"></div>
+                <div class="item-info">
+                  <div class="item-name-row">
+                    <div class="item-name">洗碗机</div>
+                    <div class="item-size">预留 600×600</div>
+                    <div class="item-pri recommend">推荐</div>
+                  </div>
+                  <div class="item-desc">13套嵌入式，需预留上下水+独立插座</div>
                 </div>
-                <div class="item-desc">RO反渗透，水电期预留水路和电源</div>
+                <div class="item-right">
+                  <div class="item-budget">¥4,500<small>内</small></div>
+                </div>
               </div>
-              <div class="item-right">
-                <div class="item-budget">¥2,000<small>内</small></div>
+              <div class="item-link">
+                <div class="item-note">⏰ 本周内确认</div>
+                <div class="item-actions">
+                  <div class="mini-btn ghost">记一笔</div>
+                  <div class="mini-btn primary">挑型号 ›</div>
+                </div>
               </div>
             </div>
-            <div class="item-link">
-              <div class="item-note">💡 关联知识库·内嵌家电选型</div>
-              <div class="item-actions">
-                <div class="mini-btn green">已看攻略</div>
-                <div class="mini-btn primary">挑型号 ›</div>
+
+            <div class="room-tag">🚿 卫浴</div>
+            <div class="item-card">
+              <div class="item-main">
+                <div class="item-check"></div>
+                <div class="item-info">
+                  <div class="item-name-row">
+                    <div class="item-name">智能马桶盖</div>
+                    <div class="item-pri recommend">推荐</div>
+                  </div>
+                  <div class="item-desc">⚠️ 马桶旁预留三孔防溅插座（距地30-40cm）</div>
+                </div>
+                <div class="item-right">
+                  <div class="item-budget">¥2,000<small>内</small></div>
+                </div>
+              </div>
+              <div class="item-link">
+                <div class="item-note">💡 关联知识库·内嵌家电选型</div>
+                <div class="item-actions">
+                  <div class="mini-btn green">已看攻略</div>
+                  <div class="mini-btn primary">挑型号 ›</div>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 泥木期分组 -->
+        <!-- 泥木期（未来） -->
         <div class="stage-group">
           <div class="stage-header">
-            <div class="stage-icon" style="background:#f0fdf4;">🧱</div>
+            <div class="stage-dot"></div>
             <div class="stage-name">泥木期</div>
             <div class="stage-meta">0/6 已完成</div>
           </div>
-          <div class="stage-warn amber">
-            💡 瓷砖进场前确认浴室柜/淋浴房尺寸，壁龛位置提前留
-          </div>
-          <div class="item-card">
-            <div class="item-main">
-              <div class="item-check"></div>
-              <div class="item-info">
-                <div class="item-name-row">
-                  <div class="item-name">浴室柜</div>
-                  <div class="item-size">定做 800 宽</div>
+          <div class="stage-body">
+            <div class="stage-warn amber">
+              💡 瓷砖进场前确认浴室柜/淋浴房尺寸，壁龛位置提前留
+            </div>
+            <div class="item-card">
+              <div class="item-main">
+                <div class="item-check"></div>
+                <div class="item-info">
+                  <div class="item-name-row">
+                    <div class="item-name">瓷砖</div>
+                    <div class="item-pri must">必备</div>
+                  </div>
+                  <div class="item-desc">客餐厅+厨卫，按面积+5%损耗算量</div>
+                </div>
+                <div class="item-right">
+                  <div class="item-budget">¥12,000</div>
                 </div>
               </div>
-              <div class="item-right">
-                <div class="item-budget">¥3,000<small>内</small></div>
+            </div>
+            <div class="item-card">
+              <div class="item-main">
+                <div class="item-check"></div>
+                <div class="item-info">
+                  <div class="item-name-row">
+                    <div class="item-name">浴室柜</div>
+                    <div class="item-size">定做 800 宽</div>
+                    <div class="item-pri must">必备</div>
+                  </div>
+                </div>
+                <div class="item-right">
+                  <div class="item-budget">¥3,000<small>内</small></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 软装期（未来） -->
+        <div class="stage-group">
+          <div class="stage-header">
+            <div class="stage-dot"></div>
+            <div class="stage-name">软装期</div>
+            <div class="stage-meta">0/24 已完成</div>
+          </div>
+          <div class="stage-body">
+            <div class="item-card">
+              <div class="item-main">
+                <div class="item-check"></div>
+                <div class="item-info">
+                  <div class="item-name-row">
+                    <div class="item-name">床+床垫</div>
+                    <div class="item-pri must">必备</div>
+                  </div>
+                  <div class="item-desc">床垫选独立弹簧+乳胶层，硬度适中偏硬</div>
+                </div>
+                <div class="item-right">
+                  <div class="item-budget">¥6,000</div>
+                </div>
+              </div>
+            </div>
+            <div class="item-card">
+              <div class="item-main">
+                <div class="item-check"></div>
+                <div class="item-info">
+                  <div class="item-name-row">
+                    <div class="item-name">窗帘</div>
+                    <div class="item-pri must">必备</div>
+                  </div>
+                  <div class="item-desc">遮光率≥90%，双层（纱帘+遮光帘）</div>
+                </div>
+                <div class="item-right">
+                  <div class="item-budget">¥2,000</div>
+                </div>
               </div>
             </div>
           </div>
@@ -607,8 +792,8 @@
         <div class="tab-item"><div class="tab-icon">👤</div>我的</div>
       </div>
     </div>
-    <div class="screen-title">屏1 · 采购清单主页（记账 Tab 内）</div>
-    <div class="screen-sub">TabBar 保持现状 · 记账页内切换 · 按阶段分组带尺寸提醒</div>
+    <div class="screen-title">屏1 · 全周期采购清单（记账 Tab 内）</div>
+    <div class="screen-sub">阶段时间轴（进行中高亮）× 房间子分组 · 吸收待办材料项 · 勾选与待办互通</div>
   </div>
 
   <!-- ================ 屏2：单品详情 + 档位推荐 ================ -->
