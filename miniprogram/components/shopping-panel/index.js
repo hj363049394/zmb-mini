@@ -220,10 +220,23 @@ Component({
       this.triggerEvent('checkedchange', { checkedCount: checked.length });
     },
 
-    // 去比价：复制联盟长链 → 引导打开京东APP（CPS 归因走推广位 cmy82cdd30qhqol0iq8pehml6）
+    // 去比价：优先直跳京东购物小程序（union-click 长链透传，归因走推广位 cmy82cdd30qhqol0iq8pehml6）
+    // 跳转被取消/不支持时降级为复制长链引导京东APP
     onGoCompare: function (e) {
+      var that = this;
       var url = e.currentTarget.dataset.url;
       if (!url) return;
+      wx.navigateToMiniProgram({
+        appId: 'wx91d27dbf599dff74', // 京东购物小程序
+        path: 'pages/union/proxy/proxy?spreadUrl=' + encodeURIComponent(url),
+        fail: function () {
+          that._copyLink(url);
+        }
+      });
+    },
+
+    // 降级：复制联盟长链 → 引导打开京东APP粘贴
+    _copyLink: function (url) {
       wx.setClipboardData({
         data: url,
         success: function () {

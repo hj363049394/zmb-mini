@@ -61,10 +61,24 @@ Page({
     this.setData({ checked: idx === -1 });
   },
 
-  // 去比价：复制联盟长链
+  // 去比价：优先直跳京东购物小程序（联盟归因透传），失败降级为复制长链引导京东APP
+  // 京东购物小程序 open-type=launchApp 的 app-parameter 传 union-click 长链，归因不丢
   onGoCompare: function (e) {
+    var that = this;
     var url = e.currentTarget.dataset.url;
     if (!url) return;
+    wx.navigateToMiniProgram({
+      appId: 'wx91d27dbf599dff74', // 京东购物小程序
+      path: 'pages/union/proxy/proxy?spreadUrl=' + encodeURIComponent(url),
+      fail: function () {
+        // 用户取消/环境不支持 → 降级复制链接
+        that._copyLink(url);
+      }
+    });
+  },
+
+  // 降级方案：复制联盟长链 → 引导打开京东APP粘贴
+  _copyLink: function (url) {
     wx.setClipboardData({
       data: url,
       success: function () {
