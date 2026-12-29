@@ -1,0 +1,101 @@
+<!-- 采购清单面板（V2）：阶段时间轴 × 房间子分组 / 维度切换 -->
+<view class="sp-root">
+  <!-- 维度切换器 -->
+  <view class="dim-switch">
+    <view class="dim-item {{dim === 'stage' ? 'active' : ''}}" data-dim="stage" bindtap="onDimSwitch">📅 按装修阶段</view>
+    <view class="dim-item {{dim === 'room' ? 'active' : ''}}" data-dim="room" bindtap="onDimSwitch">🏠 按房间空间</view>
+  </view>
+
+  <!-- 互通提示 -->
+  <view class="sync-tip">
+    <text class="sync-tip-icon">💡</text>
+    <text>这里标记<text class="hl">买齐</text>，待办里对应的「购买材料」会自动勾掉；点类别可看联盟精选型号，复制链接去京东APP比价下单。</text>
+  </view>
+
+  <!-- ===== 按装修阶段视图 ===== -->
+  <view wx:if="{{dim === 'stage'}}">
+    <view class="stage-group" wx:for="{{stageGroups}}" wx:key="stage" wx:for-item="sg">
+      <!-- 阶段头：时间轴节点 -->
+      <view class="stage-header">
+        <view class="stage-dot {{sg.status}}"></view>
+        <view class="stage-name">{{sg.stage}}</view>
+        <view class="stage-now" wx:if="{{sg.status === 'current'}}">进行中</view>
+        <view class="stage-meta">{{sg.total}}款</view>
+      </view>
+
+      <!-- 房间子分组 -->
+      <view class="stage-body">
+        <view class="room-block" wx:for="{{sg.rooms}}" wx:key="room" wx:for-item="rg">
+          <view class="room-tag" wx:if="{{sg.rooms.length > 1}}">{{rg.room}}</view>
+
+          <view class="item-card {{cat.checked ? 'done' : ''}}" wx:for="{{rg.categories}}" wx:key="name" wx:for-item="cat">
+            <view class="item-main" data-cat="{{cat.name}}" data-from="stage" bindtap="onOpenDetail">
+              <view class="item-check {{cat.checked ? 'checked' : ''}}" data-cat="{{cat.name}}" catchtap="onToggleChecked">{{cat.checked ? '✓' : ''}}</view>
+              <view class="item-info">
+                <view class="item-name-row">
+                  <text class="item-name">{{cat.name}}</text>
+                  <text class="item-count">{{cat.goods.length}}款推荐</text>
+                </view>
+                <view class="item-desc" wx:if="{{cat.firstGoods}}">券后 ¥{{cat.firstGoods.price}} 起 · 佣金 {{cat.firstGoods.commission}}%</view>
+              </view>
+              <view class="item-go">›</view>
+            </view>
+
+            <!-- 展开商品推荐列表 -->
+            <view class="goods-list" wx:if="{{expanded[cat.name]}}">
+              <view class="goods-item" wx:for="{{cat.goods}}" wx:key="idx" wx:for-item="g">
+                <view class="goods-info">
+                  <view class="goods-name">{{g.nameShort}}</view>
+                  <view class="goods-meta">券后 ¥{{g.price}} · 佣金{{g.commission}}%</view>
+                </view>
+                <view class="goods-btn" data-url="{{g.url}}" catchtap="onGoCompare">去比价</view>
+              </view>
+              <view class="goods-more" data-cat="{{cat.name}}" data-from="stage" catchtap="onOpenDetail">查看全部 {{cat.goods.length}} 款并比价 ›</view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 按房间空间视图 ===== -->
+  <view wx:else>
+    <view class="stage-group" wx:for="{{roomGroups}}" wx:key="room" wx:for-item="rg">
+      <view class="stage-header">
+        <view class="room-dot"></view>
+        <view class="stage-name">{{rg.room}}</view>
+        <view class="stage-meta">{{rg.total}}款</view>
+      </view>
+      <view class="stage-body">
+        <view class="stage-sub" wx:for="{{rg.stages}}" wx:key="stage" wx:for-item="stg">
+          <view class="stage-tag" wx:if="{{rg.stages.length > 1}}">{{stg.stage}}期</view>
+          <view class="item-card {{cat.checked ? 'done' : ''}}" wx:for="{{stg.categories}}" wx:key="name" wx:for-item="cat">
+            <view class="item-main" data-cat="{{cat.name}}" data-from="room" bindtap="onOpenDetail">
+              <view class="item-check {{cat.checked ? 'checked' : ''}}" data-cat="{{cat.name}}" catchtap="onToggleChecked">{{cat.checked ? '✓' : ''}}</view>
+              <view class="item-info">
+                <view class="item-name-row">
+                  <text class="item-name">{{cat.name}}</text>
+                  <text class="item-count">{{cat.goods.length}}款推荐</text>
+                </view>
+                <view class="item-desc" wx:if="{{cat.firstGoods}}">券后 ¥{{cat.firstGoods.price}} 起 · 佣金 {{cat.firstGoods.commission}}%</view>
+              </view>
+              <view class="item-go">›</view>
+            </view>
+            <view class="goods-list" wx:if="{{expanded[cat.name]}}">
+              <view class="goods-item" wx:for="{{cat.goods}}" wx:key="idx" wx:for-item="g">
+                <view class="goods-info">
+                  <view class="goods-name">{{g.nameShort}}</view>
+                  <view class="goods-meta">券后 ¥{{g.price}} · 佣金{{g.commission}}%</view>
+                </view>
+                <view class="goods-btn" data-url="{{g.url}}" catchtap="onGoCompare">去比价</view>
+              </view>
+              <view class="goods-more" data-cat="{{cat.name}}" data-from="room" catchtap="onOpenDetail">查看全部 {{cat.goods.length}} 款并比价 ›</view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="sp-footer">共 {{stats.goods}} 款联盟精选 · 下单支持小程序更新</view>
+</view>

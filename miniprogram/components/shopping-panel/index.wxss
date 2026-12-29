@@ -1,0 +1,155 @@
+/* shopping-panel 采购清单面板样式（V2 设计语言：深棕#7C2D12 主橙#C2410C 米白#FAFAF8） */
+.sp-root { padding: 0 0 40rpx; }
+
+/* 维度切换 */
+.dim-switch {
+  display: flex;
+  margin: 20rpx 24rpx 0;
+  border: 1rpx solid #e7e5e4;
+  border-radius: 20rpx;
+  overflow: hidden;
+  background: #fff;
+}
+.dim-item {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 0;
+  font-size: 25rpx;
+  color: #78716c;
+}
+.dim-item.active { background: #fff7ed; color: #C2410C; font-weight: 700; }
+
+/* 互通提示 */
+.sync-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 10rpx;
+  margin: 20rpx 24rpx;
+  background: #f5f5f4;
+  border-radius: 16rpx;
+  padding: 18rpx 22rpx;
+  font-size: 21rpx;
+  color: #78716c;
+  line-height: 1.5;
+}
+.sync-tip-icon { flex-shrink: 0; }
+.sync-tip .hl { color: #C2410C; font-weight: 600; }
+
+/* 阶段时间轴 */
+.stage-group { position: relative; padding: 0 24rpx; }
+.stage-header {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  padding: 20rpx 0 14rpx;
+}
+.stage-dot {
+  width: 24rpx; height: 24rpx; border-radius: 50%;
+  border: 5rpx solid #d6d3d1;
+  background: #fff;
+  flex-shrink: 0;
+}
+.stage-dot.current { border-color: #C2410C; background: #C2410C; box-shadow: 0 0 0 6rpx rgba(194,65,12,0.15); }
+.stage-dot.done { border-color: #16a34a; background: #16a34a; }
+.room-dot {
+  width: 24rpx; height: 24rpx; border-radius: 50%;
+  background: #7C2D12;
+  flex-shrink: 0;
+}
+.stage-name { font-size: 30rpx; font-weight: 700; color: #1c1917; }
+.stage-now {
+  font-size: 18rpx; color: #C2410C;
+  background: #fff7ed; border: 1rpx solid #fdba74;
+  border-radius: 8rpx; padding: 2rpx 10rpx;
+  font-weight: 700;
+}
+.stage-meta { font-size: 22rpx; color: #a8a29e; margin-left: auto; }
+
+.stage-body { margin-left: 38rpx; }
+.room-tag {
+  font-size: 21rpx;
+  color: #78716c;
+  background: #f5f5f4;
+  border-radius: 8rpx;
+  padding: 2rpx 14rpx;
+  margin: 8rpx 0 8rpx;
+  display: inline-block;
+  font-weight: 600;
+}
+.stage-sub { margin-bottom: 8rpx; }
+.stage-tag {
+  font-size: 20rpx;
+  color: #9a3412;
+  background: #fff7ed;
+  border-radius: 8rpx;
+  padding: 2rpx 12rpx;
+  margin: 4rpx 0 8rpx;
+  display: inline-block;
+}
+
+/* 类别卡片 */
+.item-card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 22rpx 26rpx;
+  margin-bottom: 14rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04);
+  border: 1rpx solid #f5f5f4;
+}
+.item-card.done { opacity: 0.62; }
+.item-main { display: flex; align-items: center; gap: 18rpx; }
+.item-check {
+  width: 44rpx; height: 44rpx; border-radius: 50%;
+  border: 3rpx solid #d6d3d1;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24rpx; color: #fff;
+  box-sizing: border-box;
+}
+.item-check.checked { background: #16a34a; border-color: #16a34a; }
+.item-info { flex: 1; min-width: 0; }
+.item-name-row { display: flex; align-items: center; gap: 12rpx; }
+.item-name { font-size: 28rpx; font-weight: 600; color: #1c1917; }
+.item-count {
+  font-size: 20rpx; color: #C2410C;
+  background: #fff7ed;
+  border-radius: 6rpx;
+  padding: 1rpx 8rpx;
+  white-space: nowrap;
+}
+.item-desc { font-size: 22rpx; color: #78716c; margin-top: 6rpx; }
+.item-go { font-size: 40rpx; color: #d6d3d1; flex-shrink: 0; line-height: 1; }
+
+/* 商品推荐列表 */
+.goods-list {
+  margin-top: 18rpx;
+  padding-top: 6rpx;
+  border-top: 1rpx dashed #f0eeec;
+}
+.goods-item {
+  display: flex; align-items: center; gap: 16rpx;
+  padding: 14rpx 0;
+}
+.goods-info { flex: 1; min-width: 0; }
+.goods-name { font-size: 24rpx; color: #44403c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.goods-meta { font-size: 20rpx; color: #a8a29e; margin-top: 4rpx; }
+.goods-btn {
+  flex-shrink: 0;
+  font-size: 22rpx; padding: 10rpx 22rpx;
+  border-radius: 24rpx;
+  font-weight: 600;
+  background: linear-gradient(135deg, #C2410C, #B45309);
+  color: #fff;
+}
+.goods-more {
+  font-size: 22rpx; color: #C2410C;
+  padding: 10rpx 0 4rpx;
+  font-weight: 600;
+}
+
+.sp-footer {
+  text-align: center;
+  font-size: 21rpx;
+  color: #a8a29e;
+  padding: 30rpx 0 10rpx;
+}

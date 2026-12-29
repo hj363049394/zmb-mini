@@ -5,6 +5,31 @@
   justify-content: space-between;
 }
 
+/* V1.15 记账账单 | 采购清单 切换器 */
+.page-switch {
+  display: flex;
+  margin: 10px 16px 0;
+  background: #f5f5f4;
+  border-radius: 12px;
+  padding: 3px;
+}
+.ps-item {
+  flex: 1;
+  text-align: center;
+  padding: 9px 0;
+  border-radius: 9px;
+  font-size: 14px;
+  color: #78716c;
+  font-weight: 500;
+}
+.ps-item.active {
+  background: #fff;
+  color: #C2410C;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+}
+
+
 .family-share-tag {
   display: flex;
   align-items: center;

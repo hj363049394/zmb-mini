@@ -105,7 +105,7 @@ Page({
 
     // 软装清单阶段
     if (subId === 'sub_rz') {
-      var sfCategories = sfData.getCategoriesWithSpending();
+      var sfCategories = this._sfWithCps();
       var sfCollapsed = {};
       sfCategories.forEach(function(cat) {
         sfCollapsed[cat.id] = false; // 默认展开
@@ -172,7 +172,7 @@ Page({
   onShow: function() {
     // 刷新软装清单花费数据
     if (this.data.isSoftFurnishing) {
-      var sfCategories = sfData.getCategoriesWithSpending();
+      var sfCategories = this._sfWithCps();
       var sfProgress = sfData.getProgress();
       this.setData({ sfCategories: sfCategories, sfProgress: sfProgress });
     }
@@ -585,9 +585,36 @@ Page({
   toggleSfItem: function(e) {
     var itemId = e.currentTarget.dataset.itemId;
     sfData.toggleItem(itemId);
-    var sfCategories = sfData.getCategoriesWithSpending();
+    var sfCategories = this._sfWithCps();
     var sfProgress = sfData.getProgress();
     this.setData({ sfCategories: sfCategories, sfProgress: sfProgress });
+  },
+
+  // V1.15：为软装物品挂上联盟比价入口（cpsGoods 来自 shoppingData.getGoodsBySfItemId）
+  _sfWithCps: function() {
+    var shoppingData = require('../../data/shoppingData.js');
+    var sfCategories = sfData.getCategoriesWithSpending();
+    for (var i = 0; i < sfCategories.length; i++) {
+      var items = sfCategories[i].items;
+      for (var j = 0; j < items.length; j++) {
+        items[j].cpsGoods = shoppingData.getGoodsBySfItemId(items[j].id) || [];
+      }
+    }
+    return sfCategories;
+  },
+
+  // V1.15：软装物品「去比价」— 复制联盟长链，引导京东APP打开
+  onSfGoCompare: function(e) {
+    var itemId = e.currentTarget.dataset.itemId;
+    var shoppingData = require('../../data/shoppingData.js');
+    var goods = shoppingData.getGoodsBySfItemId(itemId) || [];
+    if (!goods.length) return;
+    var cat = '';
+    var keys = Object.keys(shoppingData.categories);
+    for (var i = 0; i < keys.length; i++) {
+      if (shoppingData.categories[keys[i]].sf === itemId) { cat = keys[i]; break; }
+    }
+    wx.navigateTo({ url: '/pages/shopping/detail?cat=' + encodeURIComponent(cat) + '&from=soft' });
   },
 
   // 软装清单：切换花费明细展开
@@ -649,7 +676,7 @@ Page({
     var priority = this.data.sfPopupPriority || 'must';
     this.closeSfPopup();
     sfData.addCustomItem(catId, name, priority);
-    var sfCategories = sfData.getCategoriesWithSpending();
+    var sfCategories = this._sfWithCps();
     var sfProgress = sfData.getProgress();
     this.setData({ sfCategories: sfCategories, sfProgress: sfProgress });
     wx.showToast({ title: '已添加', icon: 'success' });

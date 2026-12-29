@@ -26,7 +26,10 @@ Page({
     canvasWidth: 375,
     canvasHeight: 667,
     // V1.14 家庭共享状态
-    familyShared: false
+    familyShared: false,
+    // V1.15 记账页视图切换：bill=记账账单 | shopping=采购清单
+    viewMode: 'bill',
+    shoppingCheckedCount: 0
   },
 
   onLoad: function () {
@@ -41,8 +44,32 @@ Page({
     }
     // V1.14：刷新家庭共享状态
     this.setData({ familyShared: !!getApp().globalData.family_id });
-    this.loadLocalData();
-    this.loadCloudData();
+    if (this.data.viewMode === 'shopping') {
+      // 清单视图：从详情页返回后刷新勾选/已定状态
+      var panel = this.selectComponent('#shoppingPanel');
+      if (panel) panel.refresh();
+    } else {
+      this.loadLocalData();
+      this.loadCloudData();
+    }
+  },
+
+  // 💰记账账单 | 🛒采购清单 切换
+  onSwitchView: function (e) {
+    var mode = e.currentTarget.dataset.mode;
+    if (mode === this.data.viewMode) return;
+    this.setData({ viewMode: mode });
+    if (mode === 'shopping') {
+      var panel = this.selectComponent('#shoppingPanel');
+      if (panel) panel.refresh();
+    } else {
+      this.loadLocalData();
+    }
+  },
+
+  // 清单勾选统计回调（预留：后续与记账预算联动）
+  onShoppingCheckedChange: function (e) {
+    this.setData({ shoppingCheckedCount: (e.detail && e.detail.checkedCount) || 0 });
   },
 
   onUnload: function() {

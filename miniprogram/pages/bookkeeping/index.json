@@ -1,4 +1,7 @@
 {
   "navigationBarTitleText": "装修记账",
-  "enablePullDownRefresh": false
+  "enablePullDownRefresh": false,
+  "usingComponents": {
+    "shopping-panel": "/components/shopping-panel/index"
+  }
 }

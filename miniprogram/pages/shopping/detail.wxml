@@ -1,0 +1,38 @@
+<view class="container">
+  <!-- 类别头卡 -->
+  <view class="hero">
+    <view class="hero-top">
+      <view class="hero-title-row">
+        <text class="hero-title">{{cat}}</text>
+        <view class="hero-stage-tag">{{stage}}期 · {{room}}</view>
+      </view>
+      <view class="hero-check {{checked ? 'on' : ''}}" bindtap="onToggleChecked">
+        <view class="hero-check-box {{checked ? 'checked' : ''}}">{{checked ? '✓' : ''}}</view>
+        <text>{{checked ? '已买齐' : '标记买齐'}}</text>
+      </view>
+    </view>
+    <view class="hero-sub">{{goods.length}} 款联盟精选 · 点「去比价」复制链接，打开京东APP领券下单</view>
+  </view>
+
+  <!-- 商品推荐列表 -->
+  <view class="goods-card {{pickedIdx === index ? 'picked' : ''}}" wx:for="{{goods}}" wx:key="idx" wx:for-item="g" wx:for-index="index">
+    <view class="goods-head">
+      <view class="goods-name">{{g.name}}</view>
+      <view class="badge cheapest" wx:if="{{cheapestIdx === index && goods.length > 1}}">💰 最低价</view>
+      <view class="badge comm" wx:if="{{bestCommissionIdx === index && goods.length > 1}}">🎁 高返佣</view>
+    </view>
+    <view class="goods-price-row">
+      <view class="goods-price">券后 ¥{{g.price}}</view>
+      <view class="goods-commission">下单佣金 {{g.commission}}%</view>
+    </view>
+    <view class="goods-actions">
+      <view class="btn-pick {{pickedIdx === index ? 'on' : ''}}" data-idx="{{index}}" bindtap="onPickGoods">{{pickedIdx === index ? '✓ 已定这款' : '标记已定'}}</view>
+      <view class="btn-compare" data-url="{{g.url}}" bindtap="onGoCompare">去比价 ›</view>
+    </view>
+  </view>
+
+  <view class="detail-tip">
+    <text class="detail-tip-icon">💡</text>
+    <text>比价小技巧：同一型号多平台对比，注意主材尽量选京东自营/旗舰店，售后有保障；辅材凑单满减更划算。</text>
+  </view>
+</view>

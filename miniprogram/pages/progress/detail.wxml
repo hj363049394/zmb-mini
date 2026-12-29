@@ -170,6 +170,9 @@ module.exports = {
               <text class="sf-item-name {{sfItem.completed ? 'done' : ''}}">{{sfItem.name}}</text>
               <view class="sf-priority-tag {{sfItem.priority}}">{{sfItem.priority === 'must' ? '入住必备' : sfItem.priority === 'recommend' ? '强烈推荐' : '可选添置'}}</view>
             </view>
+            <view class="sf-item-actions" wx:if="{{sfItem.cpsGoods.length > 0}}">
+              <text class="sf-cps-link" data-item-id="{{sfItem.id}}" catchtap="onSfGoCompare">🛒 去比价（{{sfItem.cpsGoods.length}}款联盟精选）</text>
+            </view>
             <text class="sf-item-recommend" wx:if="{{sfItem.recommend}}">💡 {{sfItem.recommend}}</text>
             <text class="sf-item-reason" wx:if="{{sfItem.reason}}">{{sfItem.reason}}</text>
             <view class="sf-spending" wx:if="{{sfItem.spending > 0}}">
