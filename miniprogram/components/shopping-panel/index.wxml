@@ -31,12 +31,13 @@
           <view class="item-card {{cat.checked ? 'done' : ''}}" wx:for="{{rg.categories}}" wx:key="name" wx:for-item="cat">
             <view class="item-main" data-cat="{{cat.name}}" data-from="stage" bindtap="onOpenDetail">
               <view class="item-check {{cat.checked ? 'checked' : ''}}" data-cat="{{cat.name}}" catchtap="onToggleChecked">{{cat.checked ? '✓' : ''}}</view>
+              <view class="item-icon">{{cat.icon}}</view>
               <view class="item-info">
                 <view class="item-name-row">
                   <text class="item-name">{{cat.name}}</text>
                   <text class="item-count">{{cat.goods.length}}款推荐</text>
                 </view>
-                <view class="item-desc" wx:if="{{cat.firstGoods}}">券后 ¥{{cat.firstGoods.price}} 起 · 佣金 {{cat.firstGoods.commission}}%</view>
+                <view class="item-desc" wx:if="{{cat.firstGoods}}">券后 ¥{{cat.firstGoods.price}} 起</view>
               </view>
               <view class="item-go">›</view>
             </view>
@@ -46,7 +47,7 @@
               <view class="goods-item" wx:for="{{cat.goods}}" wx:key="idx" wx:for-item="g">
                 <view class="goods-info">
                   <view class="goods-name">{{g.nameShort}}</view>
-                  <view class="goods-meta">券后 ¥{{g.price}} · 佣金{{g.commission}}%</view>
+                  <view class="goods-meta">券后 ¥{{g.price}}</view>
                 </view>
                 <view class="goods-btn" data-url="{{g.url}}" catchtap="onGoCompare">去比价</view>
               </view>
@@ -72,12 +73,13 @@
           <view class="item-card {{cat.checked ? 'done' : ''}}" wx:for="{{stg.categories}}" wx:key="name" wx:for-item="cat">
             <view class="item-main" data-cat="{{cat.name}}" data-from="room" bindtap="onOpenDetail">
               <view class="item-check {{cat.checked ? 'checked' : ''}}" data-cat="{{cat.name}}" catchtap="onToggleChecked">{{cat.checked ? '✓' : ''}}</view>
+              <view class="item-icon">{{cat.icon}}</view>
               <view class="item-info">
                 <view class="item-name-row">
                   <text class="item-name">{{cat.name}}</text>
                   <text class="item-count">{{cat.goods.length}}款推荐</text>
                 </view>
-                <view class="item-desc" wx:if="{{cat.firstGoods}}">券后 ¥{{cat.firstGoods.price}} 起 · 佣金 {{cat.firstGoods.commission}}%</view>
+                <view class="item-desc" wx:if="{{cat.firstGoods}}">券后 ¥{{cat.firstGoods.price}} 起</view>
               </view>
               <view class="item-go">›</view>
             </view>
@@ -85,7 +87,7 @@
               <view class="goods-item" wx:for="{{cat.goods}}" wx:key="idx" wx:for-item="g">
                 <view class="goods-info">
                   <view class="goods-name">{{g.nameShort}}</view>
-                  <view class="goods-meta">券后 ¥{{g.price}} · 佣金{{g.commission}}%</view>
+                  <view class="goods-meta">券后 ¥{{g.price}}</view>
                 </view>
                 <view class="goods-btn" data-url="{{g.url}}" catchtap="onGoCompare">去比价</view>
               </view>

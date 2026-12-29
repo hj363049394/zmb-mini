@@ -5,13 +5,13 @@ var shoppingData = require('../../data/shoppingData.js');
 Page({
   data: {
     cat: '',
+    catIcon: '🛒',
     stage: '',
     room: '',
     goods: [],
     checked: false,
     pickedIdx: -1,
-    cheapestIdx: -1,
-    bestCommissionIdx: -1
+    cheapestIdx: -1
   },
 
   onLoad: function (options) {
@@ -26,22 +26,21 @@ Page({
     var checked = wx.getStorageSync('shopping_checked') || [];
     var picked = wx.getStorageSync('shopping_picked') || {};
 
-    // 最便宜 + 最高佣金标记（辅助比价决策）
-    var cheapestIdx = -1, bestCommissionIdx = -1, minPrice = Infinity, maxComm = -1;
+    // 最低价标记（辅助比价决策；佣金为运营数据不对用户展示）
+    var cheapestIdx = -1, minPrice = Infinity;
     goods.forEach(function (g, i) {
       if (g.price < minPrice) { minPrice = g.price; cheapestIdx = i; }
-      if (g.commission > maxComm) { maxComm = g.commission; bestCommissionIdx = i; }
     });
 
     this.setData({
       cat: cat,
+      catIcon: shoppingData.getCatIcon(cat),
       stage: meta.stage,
       room: meta.room,
       goods: goods,
       checked: checked.indexOf(cat) !== -1,
       pickedIdx: picked[cat] !== undefined ? picked[cat] : -1,
-      cheapestIdx: cheapestIdx,
-      bestCommissionIdx: bestCommissionIdx
+      cheapestIdx: cheapestIdx
     });
     wx.setNavigationBarTitle({ title: cat });
   },

@@ -110,13 +110,14 @@ Component({
         // 类别按空间子分组（mockup 的房间子标签）
         var roomMap = {};
         var roomOrder = [];
-        cats.forEach(function (c) {
+          cats.forEach(function (c) {
           if (!roomMap[c.room]) { roomMap[c.room] = []; roomOrder.push(c.room); }
           roomMap[c.room].push({
             name: c.name,
+            icon: shoppingData.getCatIcon(c.name),
             checked: checked.indexOf(c.name) !== -1,
             picked: picked[c.name] !== undefined ? picked[c.name] : -1,
-            goods: that._goodsView(c.goods),
+            goods: c.goods,
             firstGoods: c.goods[0] || null
           });
         });
@@ -144,9 +145,10 @@ Component({
           if (!stageMap[c.stage]) { stageMap[c.stage] = []; stageOrder.push(c.stage); }
           stageMap[c.stage].push({
             name: c.name,
+            icon: shoppingData.getCatIcon(c.name),
             checked: checked.indexOf(c.name) !== -1,
             picked: picked[c.name] !== undefined ? picked[c.name] : -1,
-            goods: that._goodsView(c.goods),
+            goods: c.goods,
             firstGoods: c.goods[0] || null
           });
         });
@@ -157,19 +159,6 @@ Component({
         });
       }
       return groups;
-    },
-
-    _goodsView: function (goods) {
-      return goods.map(function (g, i) {
-        return {
-          idx: i,
-          name: g.name,
-          nameShort: g.name.length > 28 ? g.name.slice(0, 28) + '…' : g.name,
-          price: g.price,
-          commission: g.commission,
-          url: g.url
-        };
-      });
     },
 
     // ===== 交互 =====

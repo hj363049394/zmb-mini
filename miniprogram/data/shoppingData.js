@@ -8,11 +8,64 @@
 //   room   空间分组（全屋/厨房/卫浴/卧室/客厅/阳台）
 //   sf     关联软装清单物品ID（软装清单页挂「去比价」用，硬装材料为 null）
 // 商品字段：name 商品名 | price 券后价 | commission 佣金比例% | url 推广长链
+// commission 仅用于运营侧分析转化率，不展示给用户（避免「返佣」联想损伤信任）
 
 var JD_PROMOTION_ID = 'cmy82cdd30qhqol0iq8pehml6';
 
 // 阶段分组顺序（清单页「按装修阶段」视图的时间轴顺序）
 var STAGE_ORDER = ['水电', '防水', '瓦工', '油漆', '美缝', '安装收尾', '软装'];
+
+// 类别图标（清单页类别行/详情页头卡）
+var CAT_ICONS = {
+  '电线': '🔌', 'PVC线管': '🧵', 'PPR水管': '🚰', '空开漏保': '⚡', '86暗盒': '📦',
+  '防水涂料': '🛡️', '地漏': '🕳️', '角阀': '🚿', '阳角线': '📐', '瓷砖胶': '🧱',
+  '腻子粉': '🪣', '乳胶漆': '🎨', '美缝剂': '✨', '玻璃胶': '🔫', '生料带': '➰',
+  '开关插座面板': '🔘', '灯具': '💡', '马桶': '🚽', '花洒': '🚿', '浴霸': '🔥',
+  '浴巾架': '🧺', '冰箱': '🧊', '油烟机灶具': '🍳', '洗碗机': '🍽️', '烤箱/蒸箱': '🔥',
+  '垃圾处理器': '♻️', '微波炉': '📻', '净水器': '💧', '智能马桶盖': '🚽', '空调': '❄️',
+  '洗衣机': '🌀', '热水器': '♨️', '电视': '📺', '扫地机器人': '🤖', '床垫': '🛏️',
+  '窗帘': '🪟', '沙发': '🛋️', '全屋WiFi': '📶'
+};
+
+// 从商品名提取规格标签（用户扫一眼即懂差异，替代整段冗长名称）
+// 策略：按优先级匹配常见规格模式，最多取 3 个
+function _extractSpecs(name) {
+  var specs = [];
+  function push(s) { if (s && specs.indexOf(s) === -1 && specs.length < 3) specs.push(s); }
+
+  var m;
+  // 尺寸：75英寸/1.8米x2米/100米/850G/㎡ 等
+  if ((m = name.match(/(\d{2,3}(?:\.\d)?英寸)/))) push(m[1]);
+  if ((m = name.match(/(\d(?:\.\d)?米\s*[xX×]\s*\d(?:\.\d)?米)/))) push(m[1].replace(/\s/g, ''));
+  if ((m = name.match(/(\d{1,4}(?:\.\d{1,2})?米)(?!.*[xX×])/))) push(m[1]);
+  if ((m = name.match(/(\d+(?:\.\d)?平方(?:毫米)?)/))) push(m[1]);
+  if ((m = name.match(/(\d{3,4}G(?:\+G)?|\d+斤|\d+KG|㎡)/))) push(m[1]);
+  // 家电容量/参数：15套/10公斤/1.5匹/60L/500G（排除"套机"误匹配）
+  if ((m = name.match(/(\d{1,2}套(?!机))/))) push(m[1]);
+  if ((m = name.match(/(\d{1,2}公斤)/))) push(m[1]);
+  if ((m = name.match(/(\d(?:\.\d)?匹)/))) push(m[1]);
+  if ((m = name.match(/(\d{2,3}[L升](?:\)|）)?)/))) push(m[1]);
+  // 参数标签：能效等级/刷新率/接口规格
+  if ((m = name.match(/(一级能效|二级能效|三级能效)/))) push(m[1]);
+  if ((m = name.match(/(\d{3,4}Hz(?:高刷|刷新)?)/))) push(m[1]);
+  if ((m = name.match(/(4K|8K|Mini\s?LED|QD-Mini)/))) push(m[1].replace(/\s/g, ''));
+  if ((m = name.match(/(Wi-?Fi\s?[67]|WiFi\s?[67])/))) push(m[1].replace(/\s/g, ''));
+  if ((m = name.match(/(带漏保|断路器|阻燃|国标纯铜|纯铜)/))) push(m[1]);
+  if ((m = name.match(/(全遮光|半遮光)/))) push(m[1]);
+  if ((m = name.match(/(真皮|布艺|乳胶|记忆绵|弹簧)/))) push(m[1]);
+  if ((m = name.match(/(上下水|水箱版|嵌入式|独立式)/))) push(m[1]);
+  if ((m = name.match(/(\d+件装|\d+支装|\d+个装|\d+只装|\d+卷装)/))) push(m[1]);
+  return specs;
+}
+
+// 精简商品名：去掉【】促销段和以旧换新等填充词，取主标题
+// 若截得太短（如整名只有「品牌+【促销】」结构）则回退用原名截断
+function _shortName(name) {
+  var s = name.split('【')[0].trim();
+  s = s.replace(/以旧换新|国家补贴|价保|2026新款|2025新款|家用|旗舰店/g, '').trim();
+  if (s.length < 10) s = name.replace(/以旧换新|国家补贴|价保/g, '').trim();
+  return s.length > 34 ? s.slice(0, 34) + '…' : s;
+}
 
 var cpsGoods = {
   // ===== 电线（阶段：水电｜空间：全屋）=====
@@ -452,10 +505,30 @@ var shoppingData = {
   promotionId: JD_PROMOTION_ID,
   stageOrder: STAGE_ORDER,
   categories: cpsGoods,
+  catIcons: CAT_ICONS,
 
-  // 某类别商品列表
+  // 类别图标
+  getCatIcon: function (cat) {
+    return CAT_ICONS[cat] || '🛒';
+  },
+
+  // 某类别商品列表（附规格标签 + 精简名，视图层直接用；白名单字段，不含佣金）
   getGoodsByCategory: function (cat) {
-    return (cpsGoods[cat] && cpsGoods[cat].goods) || [];
+    var goods = (cpsGoods[cat] && cpsGoods[cat].goods) || [];
+    return this._view(goods);
+  },
+
+  // 视图转换：规格标签 + 精简名（隐藏佣金——佣金是运营数据，不进 UI）
+  _view: function (goods) {
+    return goods.map(function (g) {
+      return {
+        name: g.name,
+        nameShort: _shortName(g.name),
+        specs: _extractSpecs(g.name),
+        price: g.price,
+        url: g.url
+      };
+    });
   },
 
   // 按阶段取类别（保持声明顺序）
@@ -464,7 +537,7 @@ var shoppingData = {
     var keys = Object.keys(cpsGoods);
     for (var i = 0; i < keys.length; i++) {
       var c = cpsGoods[keys[i]];
-      if (c.stage === stage) result.push({ name: keys[i], room: c.room, sf: c.sf || null, goods: c.goods });
+      if (c.stage === stage) result.push({ name: keys[i], room: c.room, sf: c.sf || null, goods: this._view(c.goods) });
     }
     return result;
   },
@@ -475,7 +548,7 @@ var shoppingData = {
     var keys = Object.keys(cpsGoods);
     for (var i = 0; i < keys.length; i++) {
       var c = cpsGoods[keys[i]];
-      if (c.room === room) result.push({ name: keys[i], stage: c.stage, sf: c.sf || null, goods: c.goods });
+      if (c.room === room) result.push({ name: keys[i], stage: c.stage, sf: c.sf || null, goods: this._view(c.goods) });
     }
     return result;
   },
@@ -484,7 +557,7 @@ var shoppingData = {
   getGoodsBySfItemId: function (sfItemId) {
     var keys = Object.keys(cpsGoods);
     for (var i = 0; i < keys.length; i++) {
-      if (cpsGoods[keys[i]].sf === sfItemId) return cpsGoods[keys[i]].goods;
+      if (cpsGoods[keys[i]].sf === sfItemId) return this._view(cpsGoods[keys[i]].goods);
     }
     return [];
   },

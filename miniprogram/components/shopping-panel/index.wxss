@@ -107,6 +107,15 @@
   box-sizing: border-box;
 }
 .item-check.checked { background: #16a34a; border-color: #16a34a; }
+.item-icon {
+  font-size: 34rpx;
+  width: 56rpx; height: 56rpx;
+  background: #fafaf9;
+  border-radius: 12rpx;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  line-height: 1;
+}
 .item-info { flex: 1; min-width: 0; }
 .item-name-row { display: flex; align-items: center; gap: 12rpx; }
 .item-name { font-size: 28rpx; font-weight: 600; color: #1c1917; }

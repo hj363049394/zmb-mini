@@ -3,6 +3,7 @@
   <view class="hero">
     <view class="hero-top">
       <view class="hero-title-row">
+        <text class="hero-icon">{{catIcon}}</text>
         <text class="hero-title">{{cat}}</text>
         <view class="hero-stage-tag">{{stage}}期 · {{room}}</view>
       </view>
@@ -11,19 +12,21 @@
         <text>{{checked ? '已买齐' : '标记买齐'}}</text>
       </view>
     </view>
-    <view class="hero-sub">{{goods.length}} 款联盟精选 · 点「去比价」复制链接，打开京东APP领券下单</view>
+    <view class="hero-sub">{{goods.length}} 款联盟精选 · 点「去比价」直达京东，领券下单</view>
   </view>
 
   <!-- 商品推荐列表 -->
   <view class="goods-card {{pickedIdx === index ? 'picked' : ''}}" wx:for="{{goods}}" wx:key="idx" wx:for-item="g" wx:for-index="index">
     <view class="goods-head">
-      <view class="goods-name">{{g.name}}</view>
+      <view class="goods-name">{{g.nameShort}}</view>
       <view class="badge cheapest" wx:if="{{cheapestIdx === index && goods.length > 1}}">💰 最低价</view>
-      <view class="badge comm" wx:if="{{bestCommissionIdx === index && goods.length > 1}}">🎁 高返佣</view>
+    </view>
+    <view class="spec-row" wx:if="{{g.specs.length}}">
+      <view class="spec-tag" wx:for="{{g.specs}}" wx:key="*this" wx:for-item="sp">{{sp}}</view>
     </view>
     <view class="goods-price-row">
       <view class="goods-price">券后 ¥{{g.price}}</view>
-      <view class="goods-commission">下单佣金 {{g.commission}}%</view>
+      <view class="goods-price-note">以实际页面券后价为准</view>
     </view>
     <view class="goods-actions">
       <view class="btn-pick {{pickedIdx === index ? 'on' : ''}}" data-idx="{{index}}" bindtap="onPickGoods">{{pickedIdx === index ? '✓ 已定这款' : '标记已定'}}</view>
