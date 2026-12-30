@@ -519,15 +519,18 @@ var shoppingData = {
   },
 
   // 视图转换：规格标签 + 精简名（隐藏佣金——佣金是运营数据，不进 UI）
+  // img：可选静态商品图（表格「商品图」列提供时直出，无则由云函数联盟API异步补）
   _view: function (goods) {
     return goods.map(function (g) {
-      return {
+      var v = {
         name: g.name,
         nameShort: _shortName(g.name),
         specs: _extractSpecs(g.name),
         price: g.price,
         url: g.url
       };
+      if (g.img) v.img = g.img;
+      return v;
     });
   },
 
