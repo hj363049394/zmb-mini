@@ -44,8 +44,14 @@ Page({
     }
     // V1.14：刷新家庭共享状态
     this.setData({ familyShared: !!getApp().globalData.family_id });
+    // V1.17：进度页采购入口跳转 → 自动切到采购清单视图
+    var wantShopping = wx.getStorageSync('bookkeeping_view_mode') === 'shopping';
+    if (wantShopping) {
+      wx.removeStorageSync('bookkeeping_view_mode');
+      this.setData({ viewMode: 'shopping' });
+    }
     if (this.data.viewMode === 'shopping') {
-      // 清单视图：从详情页返回后刷新勾选/已定状态
+      // 清单视图：从详情页返回后刷新勾选状态
       var panel = this.selectComponent('#shoppingPanel');
       if (panel) panel.refresh();
     } else {

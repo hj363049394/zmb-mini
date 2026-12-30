@@ -64,16 +64,29 @@
     </view>
   </view>
 
-  <!-- ========== V1.10 计划中：进行中子阶段卡片（最多2个） ========== -->
-  <view class="mini-section plan-section" wx:if="{{inProgressSubStages.length > 0}}">
-    <view class="mini-section-header" catchtap="togglePlanCollapsed">
-      <text class="mini-section-title">📋 计划中</text>
-      <view class="mini-section-badge plan">{{inProgressTotal}}个进行中</view>
-      <text class="mini-section-toggle {{!planCollapsed ? 'expanded' : ''}}">›</text>
+  <!-- ========== 采购清单入口条（V1.17：进度→采购→记账链路的首页锚点） ========== -->
+  <view class="shop-entry {{shopAllDone ? 'dim' : ''}}" bindtap="goToShopping">
+    <view class="shop-entry-left">
+      <text class="shop-entry-icon">🛒</text>
+      <text class="shop-entry-title">采购清单</text>
+      <view class="shop-entry-badge {{shopAllDone ? 'done' : ''}}">{{shopDoneCount}}/{{shopTotalCount}}</view>
     </view>
-    <block wx:if="{{!planCollapsed}}">
+    <view class="shop-entry-right">
+      <text class="shop-entry-hint">{{shopAllDone ? '已全部买好' : '该阶段要买什么，点这看'}}</text>
+      <text class="shop-entry-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- ========== V1.10 计划中：进行中子阶段（V1.17 压缩为单行状态条） ========== -->
+  <view class="mini-section plan-section" wx:if="{{inProgressSubStages.length > 0}}">
+    <view class="plan-statusbar" catchtap="onPlanBarTap">
+      <text class="plan-statusbar-icon">{{inProgressSubStages[0].icon}}</text>
+      <text class="plan-statusbar-text">{{planBarText}}</text>
+      <view class="plan-pulse-dot"></view>
+      <text class="plan-statusbar-action">{{inProgressTotal > 1 ? (planExpanded ? '收起 ▲' : '展开全部 ' + inProgressTotal + ' 个') : '去处理 ›'}}</text>
+    </view>
+    <block wx:if="{{planExpanded && inProgressTotal > 1}}">
       <view class="plan-mini-card" wx:for="{{inProgressSubStages}}" wx:key="key"
-            wx:if="{{planExpanded || index < 2}}"
             data-stage-id="{{item.stageId}}" data-sub-id="{{item.subId}}"
             bindtap="goToDetail">
         <view class="plan-icon-box">
@@ -88,10 +101,6 @@
           </view>
         </view>
         <text class="plan-card-arrow">›</text>
-      </view>
-      <view class="plan-view-all" wx:if="{{inProgressTotal > 2}}" catchtap="togglePlanExpand">
-        <text>{{planExpanded ? '收起' : '查看全部 ' + inProgressTotal + ' 个进行中'}}</text>
-        <text class="plan-view-all-arrow {{planExpanded ? 'expanded' : ''}}">›</text>
       </view>
     </block>
   </view>

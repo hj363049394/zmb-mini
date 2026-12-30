@@ -1,10 +1,16 @@
 // 采购清单商品图工具：本地缓存优先，无缓存时经云函数 goods-image 从联盟 API 拉取
 // 缓存结构 shopping_images：{ cat: { imgs: {idx: url}, updatedAt } }
 // 面板只读缓存（图在详情页访问后回填面板展示），详情页负责拉取
+// 失败记忆：云函数拉取失败 1 次 → 本设备标记停用（shopping_images_disabled），避免反复无效云调用刷报错
+// （图片方案重新上线时删除该标记即可恢复）
 var TTL = 30 * 86400000;
 
 function _cache() {
   return wx.getStorageSync('shopping_images') || {};
+}
+
+function _disabled() {
+  return wx.getStorageSync('shopping_images_disabled') === true;
 }
 
 function getCatImages(cat) {
@@ -18,6 +24,10 @@ function ensureImages(cat, goods, callback) {
   var cached = getCatImages(cat);
   if (cached) {
     callback(cached, false);
+    return;
+  }
+  if (_disabled()) {
+    callback(null, false);
     return;
   }
   var app = getApp();
@@ -40,9 +50,11 @@ function ensureImages(cat, goods, callback) {
       wx.setStorageSync('shopping_images', cache);
       callback(imgs, true);
     } else {
+      wx.setStorageSync('shopping_images_disabled', true);
       callback(null, false);
     }
   }).catch(function () {
+    wx.setStorageSync('shopping_images_disabled', true);
     callback(null, false);
   });
 }

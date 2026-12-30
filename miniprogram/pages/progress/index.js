@@ -29,7 +29,11 @@ Page({
     inProgressSubStages: [],
     inProgressTotal: 0,
     planExpanded: false,
-    planCollapsed: true,
+    planBarText: '',
+    // V1.17 采购清单入口
+    shopDoneCount: 0,
+    shopTotalCount: 0,
+    shopAllDone: false,
     // V1.10 业主行动清单：轻量入口（最紧迫3条 pending）
     todoMiniList: [],
     todoDoneCount: 0,
@@ -453,6 +457,8 @@ Page({
 
     // V1.10 计划中：构建进行中子阶段卡片数据
     var inProgressSubStages = this._buildInProgressSubStages(stages, subStageStatus);
+    // V1.17 采购清单入口数据（有效勾选 = shopping_checked + 软装已完成映射）
+    var shopStats = this._buildShopStats();
 
     this.setData({
       decorationType: type,
@@ -470,8 +476,52 @@ Page({
       todayStr: todayStr,
       expandedStages: expandedStages,
       inProgressSubStages: inProgressSubStages,
-      inProgressTotal: this._inProgressTotal || 0
+      inProgressTotal: this._inProgressTotal || 0,
+      planBarText: this._planBarText(inProgressSubStages),
+      shopDoneCount: shopStats.done,
+      shopTotalCount: shopStats.total,
+      shopAllDone: shopStats.total > 0 && shopStats.done >= shopStats.total
     });
+  },
+
+  // V1.17 采购清单统计：已买好类别数 / 总类别数（含自定义项计入总数）
+  _buildShopStats: function () {
+    var shoppingData = require('../../data/shoppingData.js');
+    var total = Object.keys(shoppingData.categories).length;
+    var checked = wx.getStorageSync('shopping_checked') || [];
+    var sfDone = wx.getStorageSync('sf_completed_items') || [];
+    var doneSet = {};
+    checked.forEach(function (c) { doneSet[c] = true; });
+    Object.keys(shoppingData.categories).forEach(function (name) {
+      var sf = shoppingData.categories[name].sf;
+      if (sf && sfDone.indexOf(sf) !== -1) doneSet[name] = true;
+    });
+    return { done: Object.keys(doneSet).length, total: total };
+  },
+
+  // V1.17 计划中单行文案：1 个进行中直接「阶段·子阶段」，多个「N 个并行施工」
+  _planBarText: function (cards) {
+    if (!cards.length) return '';
+    if (cards.length === 1) {
+      return cards[0].stageName + ' · ' + cards[0].subName + ' 施工中';
+    }
+    return cards[0].stageName + ' 等 ' + cards.length + ' 个并行施工中';
+  },
+
+  // V1.17 计划中状态条点击：单卡片直达详情；多卡片就地展开/收起
+  onPlanBarTap: function () {
+    if (this.data.inProgressTotal === 1) {
+      var card = this.data.inProgressSubStages[0];
+      this.goToDetail({ currentTarget: { dataset: { stageId: card.stageId, subId: card.subId } } });
+      return;
+    }
+    this.setData({ planExpanded: !this.data.planExpanded });
+  },
+
+  // V1.17 采购清单入口：跳记账 Tab 并自动切到采购视图
+  goToShopping: function () {
+    wx.setStorageSync('bookkeeping_view_mode', 'shopping');
+    wx.switchTab({ url: '/pages/bookkeeping/index' });
   },
 
   // V1.10 构建"计划中"进行中子阶段卡片
@@ -1051,11 +1101,6 @@ Page({
   // V1.15 计划中就地展开/收起
   togglePlanExpand: function() {
     this.setData({ planExpanded: !this.data.planExpanded });
-  },
-
-  // V1.15 计划中折叠/展开（整块收起）
-  togglePlanCollapsed: function() {
-    this.setData({ planCollapsed: !this.data.planCollapsed });
   },
 
   // V1.15 待办清单折叠/展开
