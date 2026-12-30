@@ -21,20 +21,23 @@
   </view>
 
   <!-- 商品推荐列表 -->
-  <view class="goods-card {{pickedIdx === index ? 'picked' : ''}}" wx:for="{{goods}}" wx:key="idx" wx:for-item="g" wx:for-index="index">
+  <view class="goods-card {{decided && !decided.custom && decided.idx === index ? 'picked' : ''}}" wx:for="{{goods}}" wx:key="idx" wx:for-item="g" wx:for-index="index">
     <view class="goods-head">
-      <view class="goods-name">{{g.nameShort}}</view>
+      <image class="goods-img" wx:if="{{g.img}}" src="{{g.img}}" mode="aspectFill" lazy-load="{{true}}" />
+      <view class="goods-head-main">
+        <view class="goods-name">{{g.nameShort}}</view>
+        <view class="spec-row" wx:if="{{g.specs.length}}">
+          <view class="spec-tag" wx:for="{{g.specs}}" wx:key="*this" wx:for-item="sp">{{sp}}</view>
+        </view>
+      </view>
       <view class="badge cheapest" wx:if="{{cheapestIdx === index && goods.length > 1}}">💰 最低价</view>
-    </view>
-    <view class="spec-row" wx:if="{{g.specs.length}}">
-      <view class="spec-tag" wx:for="{{g.specs}}" wx:key="*this" wx:for-item="sp">{{sp}}</view>
     </view>
     <view class="goods-price-row">
       <view class="goods-price">券后 ¥{{g.price}}</view>
       <view class="goods-price-note">以实际页面券后价为准</view>
     </view>
     <view class="goods-actions">
-      <view class="btn-pick {{pickedIdx === index ? 'on' : ''}}" data-idx="{{index}}" bindtap="onPickGoods">{{pickedIdx === index ? '✓ 已定这款' : '标记已定'}}</view>
+      <view class="btn-pick {{decided && !decided.custom && decided.idx === index ? 'on' : ''}}" data-idx="{{index}}" bindtap="onPickGoods">{{decided && !decided.custom && decided.idx === index ? '✓ 已定这款' : '标记已定'}}</view>
       <view class="btn-compare" data-url="{{g.url}}" bindtap="onGoCompare">去比价 ›</view>
     </view>
   </view>

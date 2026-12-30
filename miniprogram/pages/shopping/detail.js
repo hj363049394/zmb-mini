@@ -3,6 +3,7 @@
 // 勾选与记账联动逻辑统一走 utils/shopping-bill.js（与清单面板两端一致）
 var shoppingData = require('../../data/shoppingData.js');
 var billUtil = require('../../utils/shopping-bill.js');
+var imgUtil = require('../../utils/shopping-images.js');
 
 Page({
   data: {
@@ -30,6 +31,9 @@ Page({
     }
     var goods = shoppingData.getGoodsByCategory(cat);
     var decided = billUtil.getDecidedOf(cat);
+    // 商品图：缓存优先，未命中走云函数联盟API拉取（异步回填）
+    var cachedImgs = imgUtil.getCatImages(cat);
+    if (cachedImgs) goods = imgUtil.applyToGoods(goods, cachedImgs);
 
     // 最低价标记（辅助比价决策；佣金为运营数据不对用户展示）
     var cheapestIdx = -1, minPrice = Infinity;
@@ -48,6 +52,21 @@ Page({
       cheapestIdx: cheapestIdx
     });
     wx.setNavigationBarTitle({ title: cat });
+    this._loadImages();
+  },
+
+  // 拉取商品图（无缓存时经云函数调联盟API；成功后面板缓存同步生效）
+  // 每次进入页面只尝试一次，避免拉取失败反复消耗联盟API配额
+  _loadImages: function () {
+    if (this._imgTried) return;
+    this._imgTried = true;
+    var that = this;
+    if (this.data.goods.length && this.data.goods[0].img) return;
+    imgUtil.ensureImages(this.data.cat, this.data.goods, function (imgs) {
+      if (imgs) {
+        that.setData({ goods: imgUtil.applyToGoods(that.data.goods, imgs) });
+      }
+    });
   },
 
   onShow: function () {

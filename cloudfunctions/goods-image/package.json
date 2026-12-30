@@ -1,0 +1,9 @@
+{
+  "name": "goods-image",
+  "version": "1.0.0",
+  "description": "采购清单商品图查询：京东联盟API关键词搜图 + 云DB缓存",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

@@ -4,6 +4,7 @@
 // 待办互通：类别勾选 → 自动勾掉待办对应「购买材料」项；待办全勾 → 清单自动显示买齐
 var shoppingData = require('../../data/shoppingData.js');
 var billUtil = require('../../utils/shopping-bill.js');
+var imgUtil = require('../../utils/shopping-images.js');
 
 // 阶段组 → 子阶段 ID 映射（用于从进度状态推导时间轴 done/current/future）
 var STAGE_SUBS = {
@@ -59,6 +60,11 @@ Component({
       });
     },
 
+    // 商品图合并进构建数据（只读本地缓存；图在详情页访问时拉取）
+    _withImages: function (goods, cat) {
+      return imgUtil.applyToGoods(goods, imgUtil.getCatImages(cat));
+    },
+
     // 推导时间轴组状态：组内子阶段全部completed→done；任一in_progress→current；否则future
     _stageStatus: function (stageName, subStatus) {
       var subs = STAGE_SUBS[stageName] || [];
@@ -92,7 +98,7 @@ Component({
             icon: shoppingData.getCatIcon(c.name),
             checked: checked.indexOf(c.name) !== -1,
             decided: decided[c.name] || null,
-            goods: c.goods,
+            goods: that._withImages(c.goods, c.name),
             firstGoods: c.goods[0] || null
           });
         });
@@ -123,7 +129,7 @@ Component({
             icon: shoppingData.getCatIcon(c.name),
             checked: checked.indexOf(c.name) !== -1,
             decided: decided[c.name] || null,
-            goods: c.goods,
+            goods: that._withImages(c.goods, c.name),
             firstGoods: c.goods[0] || null
           });
         });

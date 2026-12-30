@@ -46,6 +46,7 @@
             <!-- 展开商品推荐列表 -->
             <view class="goods-list" wx:if="{{expanded[cat.name]}}">
               <view class="goods-item" wx:for="{{cat.goods}}" wx:key="idx" wx:for-item="g">
+                <image class="goods-thumb" wx:if="{{g.img}}" src="{{g.img}}" mode="aspectFill" lazy-load="{{true}}" />
                 <view class="goods-info">
                   <view class="goods-name">{{g.nameShort}}</view>
                   <view class="goods-meta">券后 ¥{{g.price}}</view>
@@ -87,6 +88,7 @@
             </view>
             <view class="goods-list" wx:if="{{expanded[cat.name]}}">
               <view class="goods-item" wx:for="{{cat.goods}}" wx:key="idx" wx:for-item="g">
+                <image class="goods-thumb" wx:if="{{g.img}}" src="{{g.img}}" mode="aspectFill" lazy-load="{{true}}" />
                 <view class="goods-info">
                   <view class="goods-name">{{g.nameShort}}</view>
                   <view class="goods-meta">券后 ¥{{g.price}}</view>
