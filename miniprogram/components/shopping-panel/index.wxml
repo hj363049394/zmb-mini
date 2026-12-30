@@ -32,8 +32,7 @@
               <view class="item-icon">{{cat.icon}}</view>
               <view class="item-info">
                 <view class="item-name">{{cat.name}}</view>
-                <view class="item-decided" wx:if="{{cat.decided}}">看中 {{cat.decided.name}} · ¥{{cat.decided.price}}</view>
-                <view class="item-sub" wx:elif="{{cat.hasTips}}">有采购要点</view>
+                <view class="item-sub" wx:if="{{cat.hasTips}}">有采购要点</view>
               </view>
               <view class="act-tips" data-cat="{{cat.name}}" catchtap="onShowTips">怎么买</view>
               <view class="act-cmp" data-cat="{{cat.name}}" data-from="stage" catchtap="onOpenDetail">查看推荐 ›</view>
@@ -82,8 +81,7 @@
               <view class="item-icon">{{cat.icon}}</view>
               <view class="item-info">
                 <view class="item-name">{{cat.name}}</view>
-                <view class="item-decided" wx:if="{{cat.decided}}">看中 {{cat.decided.name}} · ¥{{cat.decided.price}}</view>
-                <view class="item-sub" wx:elif="{{cat.hasTips}}">有采购要点</view>
+                <view class="item-sub" wx:if="{{cat.hasTips}}">有采购要点</view>
               </view>
               <view class="act-tips" data-cat="{{cat.name}}" catchtap="onShowTips">怎么买</view>
               <view class="act-cmp" data-cat="{{cat.name}}" data-from="room" catchtap="onOpenDetail">查看推荐 ›</view>

@@ -1,6 +1,7 @@
-// 采购清单联动工具：买齐勾选 + 待办同步 + 记账生成 + 已定型号管理
-// 清单面板组件与详情页共用，保证两端行为一致
-// 记账联动（方案三）：勾「买齐」时录入实花金额 → 生成一条 bookkeeping 支出记录（金额可留空只标记不记账）
+// 采购清单联动工具：买好勾选 + 待办同步 + 软装清单联动 + 记账生成
+// 清单面板与详情页共用，保证两端行为一致
+// 记账联动：勾「买好」时录入实花金额 → 生成一条 bookkeeping 支出记录（留空只标记，费用算在装修款里）
+// 软装联动：带 sf 映射的类别勾选后，软装清单对应物品自动标记完成（单向，避免双向打架）
 var stagesData = require('../data/stages.js');
 var shoppingData = require('../data/shoppingData.js');
 
@@ -34,28 +35,7 @@ function _today() {
   return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
 }
 
-// ===== 已定型号（shopping_decided：{cat: {name, price, idx, custom}}）=====
-
-function getDecided() {
-  return wx.getStorageSync('shopping_decided') || {};
-}
-
-function getDecidedOf(cat) {
-  return getDecided()[cat] || null;
-}
-
-// info 传 null/undefined 表示清除
-function setDecided(cat, info) {
-  var d = getDecided();
-  if (info) {
-    d[cat] = info;
-  } else {
-    delete d[cat];
-  }
-  wx.setStorageSync('shopping_decided', d);
-}
-
-// ===== 买齐勾选 =====
+// ===== 买好勾选 =====
 
 function isChecked(cat) {
   return (wx.getStorageSync('shopping_checked') || []).indexOf(cat) !== -1;
@@ -104,9 +84,11 @@ function _resolveBillStage(stageName) {
 }
 
 // 生成并保存一条记账支出（云端优先，本地兜底，与记账页 add.js 同一数据结构）
+// 软装关联类别带 sfItemId，软装清单页的花费聚合自动识别
 function _saveBillRecord(cat, amount) {
   var typePrefix = wx.getStorageSync('decoration_type') || 'rough';
   var billStage = _resolveBillStage((shoppingData.categories[cat] && shoppingData.categories[cat].stage) || '其他');
+  var sfId = getSfItemId(cat);
   var record = {
     id: 'book_' + Date.now(),
     amount: amount,
@@ -116,7 +98,7 @@ function _saveBillRecord(cat, amount) {
     sub_stage_id: '',
     date: _today(),
     note: cat + '（采购清单自动记账）',
-    sfItemId: '',
+    sfItemId: sfId,
     images: [],
     created_at: new Date().toISOString()
   };
@@ -152,23 +134,40 @@ function _saveLocal(typePrefix, record) {
   wx.setStorageSync(typePrefix + '_bookkeepingRecords', records);
 }
 
-// 勾选买齐：checked 存储 + 待办同步 + 记账（amount>0 时生成支出）
-// 返回 { syncing, billSaved } 供调用方提示
+// 类别的软装物品ID（categories[cat].sf），软装联动用
+function getSfItemId(cat) {
+  return (shoppingData.categories[cat] && shoppingData.categories[cat].sf) || '';
+}
+
+// 采购清单勾「买好」→ 同步软装清单物品完成（单向：采购→软装；软装完成态反向展示由视图推导）
+function _syncSoftFurnishing(cat) {
+  var sfId = getSfItemId(cat);
+  if (!sfId) return false;
+  var completed = wx.getStorageSync('sf_completed_items') || [];
+  if (completed.indexOf(sfId) !== -1) return false;
+  completed.push(sfId);
+  wx.setStorageSync('sf_completed_items', completed);
+  return true;
+}
+
+// 勾选买好：checked 存储 + 待办同步 + 软装联动 + 记账（amount>0 时生成支出）
+// 返回 { syncing, billSaved, sfSynced } 供调用方提示
 function checkCategory(cat, amount) {
   var checked = wx.getStorageSync('shopping_checked') || [];
   if (checked.indexOf(cat) === -1) checked.push(cat);
   wx.setStorageSync('shopping_checked', checked);
   var syncing = _syncTodos(cat);
+  var sfSynced = _syncSoftFurnishing(cat);
   var billSaved = false;
   var amt = Number(amount) || 0;
   if (amt > 0) {
     _saveBillRecord(cat, amt);
     billSaved = true;
   }
-  return { syncing: syncing, billSaved: billSaved };
+  return { syncing: syncing, billSaved: billSaved, sfSynced: sfSynced };
 }
 
-// 取消买齐（不删除已生成的记账支出，钱可能已实际花费）
+// 取消买好（联动状态保留：软装完成/已记账不回滚，避免误触清状态）
 function uncheckCategory(cat) {
   var checked = wx.getStorageSync('shopping_checked') || [];
   var idx = checked.indexOf(cat);
@@ -178,9 +177,7 @@ function uncheckCategory(cat) {
 
 module.exports = {
   CAT_TODO_MAP: CAT_TODO_MAP,
-  getDecided: getDecided,
-  getDecidedOf: getDecidedOf,
-  setDecided: setDecided,
+  getSfItemId: getSfItemId,
   isChecked: isChecked,
   checkCategory: checkCategory,
   uncheckCategory: uncheckCategory

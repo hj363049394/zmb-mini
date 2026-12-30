@@ -52,13 +52,12 @@ Component({
     _refresh: function () {
       var type = wx.getStorageSync('decoration_type') || 'rough';
       var subStatus = wx.getStorageSync(type + '_subStageStatus') || {};
-      var checked = wx.getStorageSync('shopping_checked') || [];
-      var decided = billUtil.getDecided();
+      var checked = this._effectiveChecked(wx.getStorageSync('shopping_checked') || []);
       var customs = this._customsByStage();
 
       this.setData({
-        stageGroups: this._buildStageGroups(subStatus, checked, decided, customs),
-        roomGroups: this._buildRoomGroups(checked, decided),
+        stageGroups: this._buildStageGroups(subStatus, checked, customs),
+        roomGroups: this._buildRoomGroups(checked),
         stats: shoppingData.getStats(),
         checkedCount: checked.length
       });
@@ -74,6 +73,20 @@ Component({
         if (list.length) byStage[order[i]] = list;
       }
       return byStage;
+    },
+
+    // 有效勾选集：shopping_checked + 软装清单已完成物品的映射类别（软装页勾完成 → 采购清单显示已买好）
+    _effectiveChecked: function (checked) {
+      var sfDone = wx.getStorageSync('sf_completed_items') || [];
+      if (!sfDone.length) return checked;
+      var merged = checked.slice();
+      var cats = shoppingData.categories;
+      Object.keys(cats).forEach(function (name) {
+        if (cats[name].sf && sfDone.indexOf(cats[name].sf) !== -1 && merged.indexOf(name) === -1) {
+          merged.push(name);
+        }
+      });
+      return merged;
     },
 
     // 商品图合并进构建数据（只读本地缓存；图在详情页访问时拉取）
@@ -96,7 +109,7 @@ Component({
       return doneCount > 0 ? 'done' : 'future';
     },
 
-    _buildStageGroups: function (subStatus, checked, decided, customs) {
+    _buildStageGroups: function (subStatus, checked, customs) {
       var that = this;
       var groups = [];
       var order = shoppingData.stageOrder;
@@ -113,7 +126,6 @@ Component({
             name: c.name,
             icon: shoppingData.getCatIcon(c.name),
             checked: checked.indexOf(c.name) !== -1,
-            decided: decided[c.name] || null,
             hasTips: tipsData.hasTips(c.name),
             goods: that._withImages(c.goods, c.name),
             firstGoods: c.goods[0] || null
@@ -131,7 +143,7 @@ Component({
       return groups;
     },
 
-    _buildRoomGroups: function (checked, decided) {
+    _buildRoomGroups: function (checked) {
       var that = this;
       var groups = [];
       for (var i = 0; i < ROOM_ORDER.length; i++) {
@@ -146,7 +158,7 @@ Component({
             name: c.name,
             icon: shoppingData.getCatIcon(c.name),
             checked: checked.indexOf(c.name) !== -1,
-            decided: decided[c.name] || null,
+            hasTips: tipsData.hasTips(c.name),
             goods: that._withImages(c.goods, c.name),
             firstGoods: c.goods[0] || null
           });
@@ -265,15 +277,7 @@ Component({
         wx.showToast({ title: '已取消', icon: 'none', duration: 800 });
         return;
       }
-      var decided = billUtil.getDecidedOf(cat);
-      this.setData({
-        checkPopup: {
-          show: true,
-          cat: cat,
-          amount: decided && decided.price > 0 ? String(decided.price) : '',
-          amountNum: decided && decided.price > 0 ? decided.price : 0
-        }
-      });
+      this.setData({ checkPopup: { show: true, cat: cat, amount: '', amountNum: 0 } });
     },
 
     // 弹窗：金额输入（type=digit，限 9 位整数防溢出）
@@ -304,6 +308,8 @@ Component({
       this.triggerEvent('checkedchange', { checkedCount: (wx.getStorageSync('shopping_checked') || []).length });
       if (res.billSaved) {
         wx.showToast({ title: '已记账 ¥' + popup.amountNum, icon: 'none', duration: 1500 });
+      } else if (res.sfSynced) {
+        wx.showToast({ title: '已买好，软装清单同步', icon: 'none', duration: 1500 });
       } else if (res.syncing) {
         wx.showToast({ title: '已同步待办', icon: 'success', duration: 900 });
       } else {

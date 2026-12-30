@@ -12,18 +12,13 @@
         <text>{{checked ? '已买好' : '标记买好'}}</text>
       </view>
     </view>
-    <!-- 已定型号摘要 -->
-    <view class="hero-decided" wx:if="{{decided}}">
-      <text class="hero-decided-text">看中：{{decided.name}} · ¥{{decided.price}}</text>
-      <text class="hero-decided-clear" catchtap="onClearDecided">清除</text>
-    </view>
     <view class="hero-sub">{{goods.length}} 款联盟精选 · 领券下单</view>
     <!-- 采购要点入口 -->
     <view class="hero-tips" wx:if="{{hasTips}}" bindtap="onShowTips">📋 看采购要点 · 怎么买不踩坑 ›</view>
   </view>
 
   <!-- 商品推荐列表 -->
-  <view class="goods-card {{decided && !decided.custom && decided.idx === index ? 'picked' : ''}}" wx:for="{{goods}}" wx:key="idx" wx:for-item="g" wx:for-index="index">
+  <view class="goods-card" wx:for="{{goods}}" wx:key="idx" wx:for-item="g" wx:for-index="index">
     <view class="goods-head">
       <image class="goods-img" wx:if="{{g.img}}" src="{{g.img}}" mode="aspectFill" lazy-load="{{true}}" />
       <view class="goods-head-main">
@@ -39,38 +34,13 @@
       <view class="goods-price-note">以实际页面券后价为准</view>
     </view>
     <view class="goods-actions">
-      <view class="btn-pick {{decided && !decided.custom && decided.idx === index ? 'on' : ''}}" data-idx="{{index}}" bindtap="onPickGoods">{{decided && !decided.custom && decided.idx === index ? '✓ 已选这款' : '选这款'}}</view>
-      <view class="btn-compare" data-url="{{g.url}}" bindtap="onGoCompare">去京东看 ›</view>
+      <view class="btn-compare full" data-url="{{g.url}}" bindtap="onGoCompare">去京东看 ›</view>
     </view>
   </view>
-
-  <!-- 手工登记入口（线下/其他渠道购买） -->
-  <view class="custom-pick" bindtap="onCustomPick">＋ 没有合适的？手工登记已定型号和价格（线下购买也支持）</view>
 
   <view class="detail-tip">
     <text class="detail-tip-icon">💡</text>
-    <text>比价小技巧：同一型号多平台对比，注意主材尽量选京东自营/旗舰店，售后有保障；辅材凑单满减更划算。</text>
-  </view>
-
-  <!-- 选这款弹窗（记录看中的型号） -->
-  <view class="ck-mask" wx:if="{{pickPopup.show}}" catchtap="onClosePickPopup">
-    <view class="ck-dialog" catchtap="noop">
-      <view class="ck-title">{{pickPopup.custom ? '手工登记看中的型号' : '记录看中的型号'}}</view>
-      <view class="ck-sub">勾「买好」时这个价格会自动预填</view>
-      <view class="pk-field">
-        <text class="pk-label">型号</text>
-        <input class="pk-input" value="{{pickPopup.name}}" bindinput="onPickNameInput" placeholder="如：海尔 3匹 新一级变频" placeholder-class="ck-ph" />
-      </view>
-      <view class="pk-field">
-        <text class="pk-label">价格</text>
-        <text class="pk-yen">¥</text>
-        <input class="pk-input" type="digit" value="{{pickPopup.price}}" bindinput="onPickPriceInput" placeholder="0" placeholder-class="ck-ph" maxlength="12" />
-      </view>
-      <view class="ck-actions">
-        <view class="ck-btn ghost" catchtap="onClosePickPopup">取消</view>
-        <view class="ck-btn main" catchtap="onConfirmPick">保存</view>
-      </view>
-    </view>
+    <text>看完觉得合适就直接在京东下单；买好后回到采购清单勾选「买好」记账。线下买的也一样——勾选时填实际花费即可。</text>
   </view>
 
   <!-- 买好记账弹窗（双按钮语义） -->
