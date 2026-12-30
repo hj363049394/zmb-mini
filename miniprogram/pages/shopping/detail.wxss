@@ -238,6 +238,66 @@ page { background: #FAFAF8; }
   width: 110rpx;
   flex-shrink: 0;
 }
+
+/* === 采购要点入口 + 半屏弹窗 === */
+.hero-tips {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 14rpx;
+  padding: 8rpx 20rpx;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 24rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #FFEDD5;
+}
+.tips-sheet {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  max-height: 75vh;
+  background: #fff;
+  border-radius: 28rpx 28rpx 0 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 1000;
+}
+.tips-head {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 30rpx 30rpx 20rpx;
+  border-bottom: 1rpx solid #F2EEE8;
+}
+.tips-icon { font-size: 40rpx; line-height: 1; }
+.tips-head-info { flex: 1; min-width: 0; }
+.tips-title { font-size: 32rpx; font-weight: 700; color: #292524; }
+.tips-sub { font-size: 22rpx; color: #78716C; margin-top: 4rpx; }
+.tips-close {
+  width: 52rpx; height: 52rpx;
+  border-radius: 50%;
+  background: #F5F5F4;
+  color: #78716C;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26rpx;
+  flex-shrink: 0;
+}
+.tips-body { flex: 1; padding: 10rpx 30rpx 30rpx; box-sizing: border-box; max-height: 56vh; }
+.tips-sec { margin-top: 22rpx; }
+.tips-sec-title {
+  font-size: 24rpx; font-weight: 700; color: #57534E;
+  margin-bottom: 12rpx;
+}
+.tips-sec-title.warn { color: #B45309; }
+.tips-li { display: flex; align-items: flex-start; gap: 12rpx; padding: 7rpx 0; }
+.tips-dot {
+  width: 8rpx; height: 8rpx; border-radius: 50%;
+  background: #C2410C;
+  flex-shrink: 0;
+  margin-top: 14rpx;
+}
+.tips-dot.warn { background: #EFAA17; }
+.tips-text { flex: 1; font-size: 25rpx; color: #44403C; line-height: 1.6; }
 .pk-yen {
   font-size: 28rpx;
   font-weight: 700;

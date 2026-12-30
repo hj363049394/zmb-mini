@@ -17,7 +17,9 @@
       <text class="hero-decided-text">已定：{{decided.name}} · 意向价 ¥{{decided.price}}</text>
       <text class="hero-decided-clear" catchtap="onClearDecided">清除</text>
     </view>
-    <view class="hero-sub">{{goods.length}} 款联盟精选 · 点「去比价」直达京东，领券下单</view>
+    <view class="hero-sub">{{goods.length}} 款联盟精选 · 领券下单</view>
+    <!-- 采购要点入口 -->
+    <view class="hero-tips" wx:if="{{hasTips}}" bindtap="onShowTips">📋 看采购要点 · 怎么买不踩坑 ›</view>
   </view>
 
   <!-- 商品推荐列表 -->
@@ -71,19 +73,43 @@
     </view>
   </view>
 
-  <!-- 买齐记账弹窗 -->
+  <!-- 买齐记账弹窗（双按钮语义） -->
   <view class="ck-mask" wx:if="{{checkPopup.show}}" catchtap="onCloseCheckPopup">
     <view class="ck-dialog" catchtap="noop">
-      <view class="ck-title">标记「{{cat}}」买齐</view>
-      <view class="ck-sub">这个类别实际花了多少钱？将自动记入账单</view>
+      <view class="ck-title">「{{cat}}」买齐了</view>
+      <view class="ck-sub">花了多少？装修公司包的料不用填</view>
       <view class="ck-field">
         <text class="ck-yen">¥</text>
-        <input class="ck-input" type="digit" value="{{checkPopup.amount}}" focus="{{checkPopup.show}}" bindinput="onCheckAmountInput" placeholder="填实际花费，留空只标记" placeholder-class="ck-ph" />
+        <input class="ck-input" type="digit" value="{{checkPopup.amount}}" focus="{{checkPopup.show}}" bindinput="onCheckAmountInput" placeholder="自己买的填实际花费" placeholder-class="ck-ph" />
       </view>
       <view class="ck-actions">
         <view class="ck-btn ghost" catchtap="onCloseCheckPopup">取消</view>
-        <view class="ck-btn main" catchtap="onConfirmCheck">确认{{checkPopup.amountNum > 0 ? '并记账' : ''}}</view>
+        <view class="ck-btn main" catchtap="onConfirmCheck">{{checkPopup.amountNum > 0 ? '买齐了，记这笔 ¥' + checkPopup.amountNum : '买齐了，钱算在装修款里'}}</view>
       </view>
+    </view>
+  </view>
+
+  <!-- 采购要点弹窗（半屏） -->
+  <view class="ck-mask" wx:if="{{tipsPopup.show}}" catchtap="onCloseTips">
+    <view class="tips-sheet" catchtap="noop">
+      <view class="tips-head">
+        <text class="tips-icon">{{catIcon}}</text>
+        <view class="tips-head-info">
+          <view class="tips-title">{{tipsPopup.tip.title}}</view>
+          <view class="tips-sub">{{cat}} · {{tipsPopup.tip.subs}}</view>
+        </view>
+        <view class="tips-close" catchtap="onCloseTips">✕</view>
+      </view>
+      <scroll-view scroll-y class="tips-body">
+        <view class="tips-sec">
+          <view class="tips-sec-title">怎么买</view>
+          <view class="tips-li" wx:for="{{tipsPopup.tip.items}}" wx:key="*this"><text class="tips-dot"></text><text class="tips-text">{{item}}</text></view>
+        </view>
+        <view class="tips-sec" wx:if="{{tipsPopup.tip.warns.length}}">
+          <view class="tips-sec-title warn">⚠️ 容易遗漏</view>
+          <view class="tips-li" wx:for="{{tipsPopup.tip.warns}}" wx:key="*this"><text class="tips-dot warn"></text><text class="tips-text">{{item}}</text></view>
+        </view>
+      </scroll-view>
     </view>
   </view>
 </view>

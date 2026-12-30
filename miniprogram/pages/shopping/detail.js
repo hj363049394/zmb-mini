@@ -2,6 +2,7 @@
 // 顶部类别卡（勾选买齐→记账弹窗）+ 商品推荐列表（已定弹窗/去比价）
 // 勾选与记账联动逻辑统一走 utils/shopping-bill.js（与清单面板两端一致）
 var shoppingData = require('../../data/shoppingData.js');
+var tipsData = require('../../data/shoppingTips.js');
 var billUtil = require('../../utils/shopping-bill.js');
 var imgUtil = require('../../utils/shopping-images.js');
 
@@ -15,8 +16,11 @@ Page({
     checked: false,
     decided: null,   // 已定型号 {name, price, idx, custom}
     cheapestIdx: -1,
-    // 买齐记账弹窗
+    hasTips: false,
+    // 买齐记账弹窗（双按钮语义）
     checkPopup: { show: false, amount: '', amountNum: 0 },
+    // 采购要点弹窗
+    tipsPopup: { show: false, tip: null },
     // 已定型号弹窗（idx=-1 表示手工登记）
     pickPopup: { show: false, idx: -1, name: '', price: '', priceNum: 0, custom: false }
   },
@@ -52,8 +56,23 @@ Page({
       cheapestIdx: cheapestIdx
     });
     wx.setNavigationBarTitle({ title: cat });
+    this.setData({ hasTips: tipsData.hasTips(cat) });
     this._loadImages();
   },
+
+  // 采购要点弹窗
+  onShowTips: function () {
+    var tip = tipsData.getTips(this.data.cat);
+    if (!tip) return;
+    this.setData({ tipsPopup: { show: true, tip: tip } });
+  },
+
+  onCloseTips: function () {
+    this.setData({ 'tipsPopup.show': false });
+  },
+
+  // 阻止冒泡占位
+  noop: function () {},
 
   // 拉取商品图（无缓存时经云函数调联盟API；成功后面板缓存同步生效）
   // 每次进入页面只尝试一次，避免拉取失败反复消耗联盟API配额
@@ -113,7 +132,7 @@ Page({
     var res = billUtil.checkCategory(this.data.cat, popup.amountNum);
     this.setData({ checkPopup: { show: false, amount: '', amountNum: 0 }, checked: true });
     if (res.billSaved) {
-      wx.showToast({ title: '已买齐，记账 ¥' + popup.amountNum, icon: 'none', duration: 1500 });
+      wx.showToast({ title: '已记账 ¥' + popup.amountNum, icon: 'none', duration: 1500 });
     } else if (res.syncing) {
       wx.showToast({ title: '已买齐·待办同步', icon: 'success', duration: 900 });
     } else {

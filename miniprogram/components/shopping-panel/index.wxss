@@ -97,7 +97,6 @@
   border: 1rpx solid #f5f5f4;
 }
 .item-card.done { opacity: 0.62; }
-.item-main { display: flex; align-items: center; gap: 18rpx; }
 .item-check {
   width: 44rpx; height: 44rpx; border-radius: 50%;
   border: 3rpx solid #d6d3d1;
@@ -200,17 +199,6 @@
 }
 .tips-dot.warn { background: #EFAA17; }
 .tips-text { flex: 1; font-size: 25rpx; color: #44403C; line-height: 1.6; }
-.item-name-row { display: flex; align-items: center; gap: 12rpx; }
-.item-name { font-size: 28rpx; font-weight: 600; color: #1c1917; }
-.item-count {
-  font-size: 20rpx; color: #C2410C;
-  background: #fff7ed;
-  border-radius: 6rpx;
-  padding: 1rpx 8rpx;
-  white-space: nowrap;
-}
-.item-desc { font-size: 22rpx; color: #78716c; margin-top: 6rpx; }
-.item-go { font-size: 40rpx; color: #d6d3d1; flex-shrink: 0; line-height: 1; }
 
 /* 商品推荐列表 */
 .goods-list {
