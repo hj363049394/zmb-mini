@@ -1,6 +1,8 @@
 // 采购详情页：单类别全部商品比价（V2 屏2）
-// 顶部类别卡（勾选买齐）+ 商品推荐列表（去比价/标记已定）
+// 顶部类别卡（勾选买齐→记账弹窗）+ 商品推荐列表（已定弹窗/去比价）
+// 勾选与记账联动逻辑统一走 utils/shopping-bill.js（与清单面板两端一致）
 var shoppingData = require('../../data/shoppingData.js');
+var billUtil = require('../../utils/shopping-bill.js');
 
 Page({
   data: {
@@ -10,8 +12,12 @@ Page({
     room: '',
     goods: [],
     checked: false,
-    pickedIdx: -1,
-    cheapestIdx: -1
+    decided: null,   // 已定型号 {name, price, idx, custom}
+    cheapestIdx: -1,
+    // 买齐记账弹窗
+    checkPopup: { show: false, amount: '', amountNum: 0 },
+    // 已定型号弹窗（idx=-1 表示手工登记）
+    pickPopup: { show: false, idx: -1, name: '', price: '', priceNum: 0, custom: false }
   },
 
   onLoad: function (options) {
@@ -23,8 +29,7 @@ Page({
       return;
     }
     var goods = shoppingData.getGoodsByCategory(cat);
-    var checked = wx.getStorageSync('shopping_checked') || [];
-    var picked = wx.getStorageSync('shopping_picked') || {};
+    var decided = billUtil.getDecidedOf(cat);
 
     // 最低价标记（辅助比价决策；佣金为运营数据不对用户展示）
     var cheapestIdx = -1, minPrice = Infinity;
@@ -38,30 +43,67 @@ Page({
       stage: meta.stage,
       room: meta.room,
       goods: goods,
-      checked: checked.indexOf(cat) !== -1,
-      pickedIdx: picked[cat] !== undefined ? picked[cat] : -1,
+      checked: billUtil.isChecked(cat),
+      decided: decided,
       cheapestIdx: cheapestIdx
     });
     wx.setNavigationBarTitle({ title: cat });
   },
 
-  // 标记买齐（与清单页勾选同步）
-  onToggleChecked: function () {
-    var cat = this.data.cat;
-    var checked = wx.getStorageSync('shopping_checked') || [];
-    var idx = checked.indexOf(cat);
-    if (idx === -1) {
-      checked.push(cat);
-      wx.showToast({ title: '已标记买齐', icon: 'success', duration: 800 });
-    } else {
-      checked.splice(idx, 1);
-    }
-    wx.setStorageSync('shopping_checked', checked);
-    this.setData({ checked: idx === -1 });
+  onShow: function () {
+    // 从面板返回等场景刷新勾选/已定状态
+    this.setData({
+      checked: billUtil.isChecked(this.data.cat),
+      decided: billUtil.getDecidedOf(this.data.cat)
+    });
   },
 
-  // 去比价：优先直跳京东购物小程序（联盟归因透传），失败降级为复制长链引导京东APP
-  // 京东购物小程序 open-type=launchApp 的 app-parameter 传 union-click 长链，归因不丢
+  // ===== 标记买齐（记账弹窗，与面板一致）=====
+
+  onToggleChecked: function () {
+    var cat = this.data.cat;
+    if (billUtil.isChecked(cat)) {
+      billUtil.uncheckCategory(cat);
+      this.setData({ checked: false });
+      wx.showToast({ title: '已取消买齐', icon: 'none', duration: 800 });
+      return;
+    }
+    var decided = this.data.decided;
+    this.setData({
+      checkPopup: {
+        show: true,
+        amount: decided && decided.price > 0 ? String(decided.price) : '',
+        amountNum: decided && decided.price > 0 ? decided.price : 0
+      }
+    });
+  },
+
+  onCheckAmountInput: function (e) {
+    this.setData({
+      'checkPopup.amount': e.detail.value,
+      'checkPopup.amountNum': Number(e.detail.value) || 0
+    });
+  },
+
+  onCloseCheckPopup: function () {
+    this.setData({ 'checkPopup.show': false });
+  },
+
+  onConfirmCheck: function () {
+    var popup = this.data.checkPopup;
+    var res = billUtil.checkCategory(this.data.cat, popup.amountNum);
+    this.setData({ checkPopup: { show: false, amount: '', amountNum: 0 }, checked: true });
+    if (res.billSaved) {
+      wx.showToast({ title: '已买齐，记账 ¥' + popup.amountNum, icon: 'none', duration: 1500 });
+    } else if (res.syncing) {
+      wx.showToast({ title: '已买齐·待办同步', icon: 'success', duration: 900 });
+    } else {
+      wx.showToast({ title: '已标记买齐', icon: 'success', duration: 900 });
+    }
+  },
+
+  // ===== 去比价：直跳京东购物小程序，失败降级复制长链 =====
+
   onGoCompare: function (e) {
     var that = this;
     var url = e.currentTarget.dataset.url;
@@ -70,13 +112,11 @@ Page({
       appId: 'wx91d27dbf599dff74', // 京东购物小程序
       path: 'pages/union/proxy/proxy?spreadUrl=' + encodeURIComponent(url),
       fail: function () {
-        // 用户取消/环境不支持 → 降级复制链接
         that._copyLink(url);
       }
     });
   },
 
-  // 降级方案：复制联盟长链 → 引导打开京东APP粘贴
   _copyLink: function (url) {
     wx.setClipboardData({
       data: url,
@@ -91,19 +131,63 @@ Page({
     });
   },
 
-  // 标记已定型号
+  // ===== 已定型号（含意向价，支持手工登记线下购买）=====
+
+  // 点商品卡「标记已定」→ 已定是它则清除，否则弹价格确认
   onPickGoods: function (e) {
     var idx = Number(e.currentTarget.dataset.idx);
-    var cat = this.data.cat;
-    var picked = wx.getStorageSync('shopping_picked') || {};
-    if (picked[cat] === idx) {
-      delete picked[cat];
-      this.setData({ pickedIdx: -1 });
-    } else {
-      picked[cat] = idx;
-      this.setData({ pickedIdx: idx });
-      wx.showToast({ title: '已标记选定型号', icon: 'success', duration: 800 });
+    var decided = this.data.decided;
+    if (decided && !decided.custom && decided.idx === idx) {
+      billUtil.setDecided(this.data.cat, null);
+      this.setData({ decided: null });
+      wx.showToast({ title: '已取消已定', icon: 'none', duration: 800 });
+      return;
     }
-    wx.setStorageSync('shopping_picked', picked);
-  }
+    var g = this.data.goods[idx];
+    this.setData({
+      pickPopup: { show: true, idx: idx, name: g.nameShort, price: String(g.price), priceNum: g.price, custom: false }
+    });
+  },
+
+  // 手工登记（线下/其他渠道购买）
+  onCustomPick: function () {
+    this.setData({
+      pickPopup: { show: true, idx: -1, name: '', price: '', priceNum: 0, custom: true }
+    });
+  },
+
+  onPickNameInput: function (e) {
+    this.setData({ 'pickPopup.name': e.detail.value });
+  },
+
+  onPickPriceInput: function (e) {
+    this.setData({ 'pickPopup.price': e.detail.value, 'pickPopup.priceNum': Number(e.detail.value) || 0 });
+  },
+
+  onClosePickPopup: function () {
+    this.setData({ 'pickPopup.show': false });
+  },
+
+  // 确认已定：记录型号+意向价；勾买齐时该价格自动预填记账金额
+  onConfirmPick: function () {
+    var popup = this.data.pickPopup;
+    var name = (popup.name || '').trim();
+    if (!name) {
+      wx.showToast({ title: '填一下型号名称', icon: 'none' });
+      return;
+    }
+    var info = { name: name, price: popup.priceNum, idx: popup.idx, custom: popup.custom };
+    billUtil.setDecided(this.data.cat, info);
+    this.setData({ decided: info, pickPopup: { show: false, idx: -1, name: '', price: '', priceNum: 0, custom: false } });
+    wx.showToast({ title: '已记录，买齐时自动带出价格', icon: 'none', duration: 1400 });
+  },
+
+  // 清除已定
+  onClearDecided: function () {
+    billUtil.setDecided(this.data.cat, null);
+    this.setData({ decided: null });
+  },
+
+  // 阻止冒泡占位
+  noop: function () {}
 });

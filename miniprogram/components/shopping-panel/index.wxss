@@ -162,3 +162,78 @@
   color: #a8a29e;
   padding: 30rpx 0 10rpx;
 }
+
+/* === 已定型号标记 === */
+.item-decided {
+  color: #B45309 !important;
+  font-weight: 600;
+}
+
+/* === 买齐记账弹窗 === */
+.ck-mask {
+  position: fixed;
+  left: 0; top: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ck-dialog {
+  width: 560rpx;
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 36rpx 32rpx 28rpx;
+  box-sizing: border-box;
+}
+.ck-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #292524;
+  text-align: center;
+}
+.ck-sub {
+  font-size: 22rpx;
+  color: #78716c;
+  text-align: center;
+  margin-top: 10rpx;
+  line-height: 1.5;
+}
+.ck-field {
+  display: flex;
+  align-items: center;
+  margin-top: 28rpx;
+  padding: 0 24rpx;
+  height: 84rpx;
+  border: 1rpx solid #E7E5E4;
+  border-radius: 14rpx;
+  background: #FAFAF9;
+}
+.ck-yen {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #C2410C;
+  margin-right: 10rpx;
+}
+.ck-input { flex: 1; font-size: 30rpx; color: #292524; }
+.ck-ph { color: #a8a29e; font-size: 24rpx; }
+.ck-actions {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 30rpx;
+}
+.ck-btn {
+  flex: 1;
+  height: 78rpx;
+  border-radius: 14rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 27rpx;
+  font-weight: 600;
+}
+.ck-btn.ghost { background: #F5F5F4; color: #57534E; }
+.ck-btn.main {
+  background: linear-gradient(135deg, #C2410C, #B45309);
+  color: #fff;
+}

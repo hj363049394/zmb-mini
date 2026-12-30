@@ -12,6 +12,11 @@
         <text>{{checked ? '已买齐' : '标记买齐'}}</text>
       </view>
     </view>
+    <!-- 已定型号摘要 -->
+    <view class="hero-decided" wx:if="{{decided}}">
+      <text class="hero-decided-text">已定：{{decided.name}} · 意向价 ¥{{decided.price}}</text>
+      <text class="hero-decided-clear" catchtap="onClearDecided">清除</text>
+    </view>
     <view class="hero-sub">{{goods.length}} 款联盟精选 · 点「去比价」直达京东，领券下单</view>
   </view>
 
@@ -34,8 +39,48 @@
     </view>
   </view>
 
+  <!-- 手工登记入口（线下/其他渠道购买） -->
+  <view class="custom-pick" bindtap="onCustomPick">＋ 没有合适的？手工登记已定型号和价格（线下购买也支持）</view>
+
   <view class="detail-tip">
     <text class="detail-tip-icon">💡</text>
     <text>比价小技巧：同一型号多平台对比，注意主材尽量选京东自营/旗舰店，售后有保障；辅材凑单满减更划算。</text>
+  </view>
+
+  <!-- 已定型号弹窗 -->
+  <view class="ck-mask" wx:if="{{pickPopup.show}}" catchtap="onClosePickPopup">
+    <view class="ck-dialog" catchtap="noop">
+      <view class="ck-title">{{pickPopup.custom ? '手工登记已定型号' : '记录已定型号'}}</view>
+      <view class="ck-sub">买齐时这个价格会自动预填记账金额</view>
+      <view class="pk-field">
+        <text class="pk-label">型号</text>
+        <input class="pk-input" value="{{pickPopup.name}}" bindinput="onPickNameInput" placeholder="如：海尔 3匹 新一级变频" placeholder-class="ck-ph" />
+      </view>
+      <view class="pk-field">
+        <text class="pk-label">意向价</text>
+        <text class="pk-yen">¥</text>
+        <input class="pk-input" type="digit" value="{{pickPopup.price}}" bindinput="onPickPriceInput" placeholder="0" placeholder-class="ck-ph" />
+      </view>
+      <view class="ck-actions">
+        <view class="ck-btn ghost" catchtap="onClosePickPopup">取消</view>
+        <view class="ck-btn main" catchtap="onConfirmPick">保存</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 买齐记账弹窗 -->
+  <view class="ck-mask" wx:if="{{checkPopup.show}}" catchtap="onCloseCheckPopup">
+    <view class="ck-dialog" catchtap="noop">
+      <view class="ck-title">标记「{{cat}}」买齐</view>
+      <view class="ck-sub">这个类别实际花了多少钱？将自动记入账单</view>
+      <view class="ck-field">
+        <text class="ck-yen">¥</text>
+        <input class="ck-input" type="digit" value="{{checkPopup.amount}}" focus="{{checkPopup.show}}" bindinput="onCheckAmountInput" placeholder="填实际花费，留空只标记" placeholder-class="ck-ph" />
+      </view>
+      <view class="ck-actions">
+        <view class="ck-btn ghost" catchtap="onCloseCheckPopup">取消</view>
+        <view class="ck-btn main" catchtap="onConfirmCheck">确认{{checkPopup.amountNum > 0 ? '并记账' : ''}}</view>
+      </view>
+    </view>
   </view>
 </view>

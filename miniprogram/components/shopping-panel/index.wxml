@@ -37,7 +37,8 @@
                   <text class="item-name">{{cat.name}}</text>
                   <text class="item-count">{{cat.goods.length}}款推荐</text>
                 </view>
-                <view class="item-desc" wx:if="{{cat.firstGoods}}">券后 ¥{{cat.firstGoods.price}} 起</view>
+                <view class="item-desc item-decided" wx:if="{{cat.decided}}">已定 {{cat.decided.name}} · ¥{{cat.decided.price}}</view>
+                <view class="item-desc" wx:elif="{{cat.firstGoods}}">券后 ¥{{cat.firstGoods.price}} 起</view>
               </view>
               <view class="item-go">›</view>
             </view>
@@ -79,7 +80,8 @@
                   <text class="item-name">{{cat.name}}</text>
                   <text class="item-count">{{cat.goods.length}}款推荐</text>
                 </view>
-                <view class="item-desc" wx:if="{{cat.firstGoods}}">券后 ¥{{cat.firstGoods.price}} 起</view>
+                <view class="item-desc item-decided" wx:if="{{cat.decided}}">已定 {{cat.decided.name}} · ¥{{cat.decided.price}}</view>
+                <view class="item-desc" wx:elif="{{cat.firstGoods}}">券后 ¥{{cat.firstGoods.price}} 起</view>
               </view>
               <view class="item-go">›</view>
             </view>
@@ -95,6 +97,22 @@
             </view>
           </view>
         </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 买齐记账弹窗：预填已定型号价格，留空则只标记不记账 -->
+  <view class="ck-mask" wx:if="{{checkPopup.show}}" catchtap="onCloseCheckPopup">
+    <view class="ck-dialog" catchtap="noop">
+      <view class="ck-title">标记「{{checkPopup.cat}}」买齐</view>
+      <view class="ck-sub">这个类别实际花了多少钱？将自动记入账单</view>
+      <view class="ck-field">
+        <text class="ck-yen">¥</text>
+        <input class="ck-input" type="digit" value="{{checkPopup.amount}}" focus="{{checkPopup.show}}" bindinput="onAmountInput" placeholder="填实际花费，留空只标记" placeholder-class="ck-ph" />
+      </view>
+      <view class="ck-actions">
+        <view class="ck-btn ghost" catchtap="onCloseCheckPopup">取消</view>
+        <view class="ck-btn main" catchtap="onConfirmCheck">确认{{checkPopup.amountNum > 0 ? '并记账' : ''}}</view>
       </view>
     </view>
   </view>
