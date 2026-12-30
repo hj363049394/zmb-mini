@@ -253,7 +253,7 @@ Component({
       });
     },
 
-    // ===== 买齐勾选（双按钮语义）=====
+    // ===== 买好勾选（双按钮语义）=====
 
     // 类别勾选：未勾选 → 弹金额弹窗（主按钮按是否填金额切换语义）；已勾选 → 直接取消
     onToggleChecked: function (e) {
@@ -262,7 +262,7 @@ Component({
         billUtil.uncheckCategory(cat);
         this._refresh();
         this.triggerEvent('checkedchange', { checkedCount: (wx.getStorageSync('shopping_checked') || []).length });
-        wx.showToast({ title: '已取消买齐', icon: 'none', duration: 800 });
+        wx.showToast({ title: '已取消', icon: 'none', duration: 800 });
         return;
       }
       var decided = billUtil.getDecidedOf(cat);
@@ -276,10 +276,14 @@ Component({
       });
     },
 
-    // 弹窗：金额输入（type=digit）
+    // 弹窗：金额输入（type=digit，限 9 位整数防溢出）
     onAmountInput: function (e) {
-      var num = Number(e.detail.value) || 0;
-      this.setData({ 'checkPopup.amount': e.detail.value, 'checkPopup.amountNum': num });
+      var raw = (e.detail.value || '').replace(/^0+(?=\d)/, '');
+      var parts = raw.split('.');
+      if (parts[0].length > 9) parts[0] = parts[0].slice(0, 9);
+      if (parts[1]) parts[1] = parts[1].slice(0, 2);
+      var val = parts[1] !== undefined ? parts[0] + '.' + parts[1] : parts[0];
+      this.setData({ 'checkPopup.amount': val, 'checkPopup.amountNum': Number(val) || 0 });
     },
 
     // 弹窗：关闭
@@ -301,9 +305,9 @@ Component({
       if (res.billSaved) {
         wx.showToast({ title: '已记账 ¥' + popup.amountNum, icon: 'none', duration: 1500 });
       } else if (res.syncing) {
-        wx.showToast({ title: '已买齐·待办同步', icon: 'success', duration: 900 });
+        wx.showToast({ title: '已同步待办', icon: 'success', duration: 900 });
       } else {
-        wx.showToast({ title: '已标记买齐', icon: 'success', duration: 900 });
+        wx.showToast({ title: '已标记买好', icon: 'success', duration: 900 });
       }
     },
 
@@ -313,59 +317,6 @@ Component({
       var expanded = this.data.expanded;
       expanded[cat] = !expanded[cat];
       this.setData({ expanded: expanded });
-    },
-
-    // 类别勾选：标记该类材料已买齐（资产视角）
-    // 已勾选 → 直接取消；未勾选 → 弹出记账弹窗（预填已定型号价格，可留空只标记）
-    onToggleChecked: function (e) {
-      var cat = e.currentTarget.dataset.cat;
-      if (billUtil.isChecked(cat)) {
-        billUtil.uncheckCategory(cat);
-        this._refresh();
-        this.triggerEvent('checkedchange', { checkedCount: (wx.getStorageSync('shopping_checked') || []).length });
-        wx.showToast({ title: '已取消买齐', icon: 'none', duration: 800 });
-        return;
-      }
-      var decided = billUtil.getDecidedOf(cat);
-      this.setData({
-        checkPopup: {
-          show: true,
-          cat: cat,
-          amount: decided && decided.price > 0 ? String(decided.price) : '',
-          amountNum: decided && decided.price > 0 ? decided.price : 0
-        }
-      });
-    },
-
-    // 弹窗：金额输入（type=digit）
-    onAmountInput: function (e) {
-      var num = Number(e.detail.value) || 0;
-      this.setData({ 'checkPopup.amount': e.detail.value, 'checkPopup.amountNum': num });
-    },
-
-    // 弹窗：关闭
-    onCloseCheckPopup: function () {
-      this.setData({ 'checkPopup.show': false });
-    },
-
-    // 阻止冒泡占位
-    noop: function () {},
-
-    // 弹窗：确认 → 勾选买齐 + 待办同步 + 记账（金额>0 时）
-    onConfirmCheck: function () {
-      var popup = this.data.checkPopup;
-      if (!popup.cat) return;
-      var res = billUtil.checkCategory(popup.cat, popup.amountNum);
-      this.setData({ checkPopup: { show: false, cat: '', amount: '', amountNum: 0 } });
-      this._refresh();
-      this.triggerEvent('checkedchange', { checkedCount: (wx.getStorageSync('shopping_checked') || []).length });
-      if (res.billSaved) {
-        wx.showToast({ title: '已买齐，记账 ¥' + popup.amountNum, icon: 'none', duration: 1500 });
-      } else if (res.syncing) {
-        wx.showToast({ title: '已买齐·待办同步', icon: 'success', duration: 900 });
-      } else {
-        wx.showToast({ title: '已标记买齐', icon: 'success', duration: 900 });
-      }
     },
 
     // 去比价：优先直跳京东购物小程序（union-click 长链透传，归因走推广位 cmy82cdd30qhqol0iq8pehml6）

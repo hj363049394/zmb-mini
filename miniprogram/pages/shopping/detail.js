@@ -96,14 +96,14 @@ Page({
     });
   },
 
-  // ===== 标记买齐（记账弹窗，与面板一致）=====
+  // ===== 标记买好（记账弹窗，与面板一致）=====
 
   onToggleChecked: function () {
     var cat = this.data.cat;
     if (billUtil.isChecked(cat)) {
       billUtil.uncheckCategory(cat);
       this.setData({ checked: false });
-      wx.showToast({ title: '已取消买齐', icon: 'none', duration: 800 });
+      wx.showToast({ title: '已取消', icon: 'none', duration: 800 });
       return;
     }
     var decided = this.data.decided;
@@ -116,11 +116,14 @@ Page({
     });
   },
 
+  // 弹窗：金额输入（限 9 位整数防溢出）
   onCheckAmountInput: function (e) {
-    this.setData({
-      'checkPopup.amount': e.detail.value,
-      'checkPopup.amountNum': Number(e.detail.value) || 0
-    });
+    var raw = (e.detail.value || '').replace(/^0+(?=\d)/, '');
+    var parts = raw.split('.');
+    if (parts[0].length > 9) parts[0] = parts[0].slice(0, 9);
+    if (parts[1]) parts[1] = parts[1].slice(0, 2);
+    var val = parts[1] !== undefined ? parts[0] + '.' + parts[1] : parts[0];
+    this.setData({ 'checkPopup.amount': val, 'checkPopup.amountNum': Number(val) || 0 });
   },
 
   onCloseCheckPopup: function () {
@@ -134,9 +137,9 @@ Page({
     if (res.billSaved) {
       wx.showToast({ title: '已记账 ¥' + popup.amountNum, icon: 'none', duration: 1500 });
     } else if (res.syncing) {
-      wx.showToast({ title: '已买齐·待办同步', icon: 'success', duration: 900 });
+      wx.showToast({ title: '已同步待办', icon: 'success', duration: 900 });
     } else {
-      wx.showToast({ title: '已标记买齐', icon: 'success', duration: 900 });
+      wx.showToast({ title: '已标记买好', icon: 'success', duration: 900 });
     }
   },
 
@@ -169,16 +172,16 @@ Page({
     });
   },
 
-  // ===== 已定型号（含意向价，支持手工登记线下购买）=====
+  // ===== 选这款（记录看中的型号，含线下购买）=====
 
-  // 点商品卡「标记已定」→ 已定是它则清除，否则弹价格确认
+  // 点商品卡「选这款」→ 已选是它则清除，否则弹价格确认
   onPickGoods: function (e) {
     var idx = Number(e.currentTarget.dataset.idx);
     var decided = this.data.decided;
     if (decided && !decided.custom && decided.idx === idx) {
       billUtil.setDecided(this.data.cat, null);
       this.setData({ decided: null });
-      wx.showToast({ title: '已取消已定', icon: 'none', duration: 800 });
+      wx.showToast({ title: '已清除', icon: 'none', duration: 800 });
       return;
     }
     var g = this.data.goods[idx];
@@ -217,10 +220,10 @@ Page({
     var info = { name: name, price: popup.priceNum, idx: popup.idx, custom: popup.custom };
     billUtil.setDecided(this.data.cat, info);
     this.setData({ decided: info, pickPopup: { show: false, idx: -1, name: '', price: '', priceNum: 0, custom: false } });
-    wx.showToast({ title: '已记录，买齐时自动带出价格', icon: 'none', duration: 1400 });
+    wx.showToast({ title: '已记下，买好时自动带出价格', icon: 'none', duration: 1400 });
   },
 
-  // 清除已定
+  // 清除已选
   onClearDecided: function () {
     billUtil.setDecided(this.data.cat, null);
     this.setData({ decided: null });

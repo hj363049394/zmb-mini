@@ -9,12 +9,12 @@
       </view>
       <view class="hero-check {{checked ? 'on' : ''}}" bindtap="onToggleChecked">
         <view class="hero-check-box {{checked ? 'checked' : ''}}">{{checked ? '✓' : ''}}</view>
-        <text>{{checked ? '已买齐' : '标记买齐'}}</text>
+        <text>{{checked ? '已买好' : '标记买好'}}</text>
       </view>
     </view>
     <!-- 已定型号摘要 -->
     <view class="hero-decided" wx:if="{{decided}}">
-      <text class="hero-decided-text">已定：{{decided.name}} · 意向价 ¥{{decided.price}}</text>
+      <text class="hero-decided-text">看中：{{decided.name}} · ¥{{decided.price}}</text>
       <text class="hero-decided-clear" catchtap="onClearDecided">清除</text>
     </view>
     <view class="hero-sub">{{goods.length}} 款联盟精选 · 领券下单</view>
@@ -39,8 +39,8 @@
       <view class="goods-price-note">以实际页面券后价为准</view>
     </view>
     <view class="goods-actions">
-      <view class="btn-pick {{decided && !decided.custom && decided.idx === index ? 'on' : ''}}" data-idx="{{index}}" bindtap="onPickGoods">{{decided && !decided.custom && decided.idx === index ? '✓ 已定这款' : '标记已定'}}</view>
-      <view class="btn-compare" data-url="{{g.url}}" bindtap="onGoCompare">去比价 ›</view>
+      <view class="btn-pick {{decided && !decided.custom && decided.idx === index ? 'on' : ''}}" data-idx="{{index}}" bindtap="onPickGoods">{{decided && !decided.custom && decided.idx === index ? '✓ 已选这款' : '选这款'}}</view>
+      <view class="btn-compare" data-url="{{g.url}}" bindtap="onGoCompare">去京东看 ›</view>
     </view>
   </view>
 
@@ -52,19 +52,19 @@
     <text>比价小技巧：同一型号多平台对比，注意主材尽量选京东自营/旗舰店，售后有保障；辅材凑单满减更划算。</text>
   </view>
 
-  <!-- 已定型号弹窗 -->
+  <!-- 选这款弹窗（记录看中的型号） -->
   <view class="ck-mask" wx:if="{{pickPopup.show}}" catchtap="onClosePickPopup">
     <view class="ck-dialog" catchtap="noop">
-      <view class="ck-title">{{pickPopup.custom ? '手工登记已定型号' : '记录已定型号'}}</view>
-      <view class="ck-sub">买齐时这个价格会自动预填记账金额</view>
+      <view class="ck-title">{{pickPopup.custom ? '手工登记看中的型号' : '记录看中的型号'}}</view>
+      <view class="ck-sub">勾「买好」时这个价格会自动预填</view>
       <view class="pk-field">
         <text class="pk-label">型号</text>
         <input class="pk-input" value="{{pickPopup.name}}" bindinput="onPickNameInput" placeholder="如：海尔 3匹 新一级变频" placeholder-class="ck-ph" />
       </view>
       <view class="pk-field">
-        <text class="pk-label">意向价</text>
+        <text class="pk-label">价格</text>
         <text class="pk-yen">¥</text>
-        <input class="pk-input" type="digit" value="{{pickPopup.price}}" bindinput="onPickPriceInput" placeholder="0" placeholder-class="ck-ph" />
+        <input class="pk-input" type="digit" value="{{pickPopup.price}}" bindinput="onPickPriceInput" placeholder="0" placeholder-class="ck-ph" maxlength="12" />
       </view>
       <view class="ck-actions">
         <view class="ck-btn ghost" catchtap="onClosePickPopup">取消</view>
@@ -73,18 +73,18 @@
     </view>
   </view>
 
-  <!-- 买齐记账弹窗（双按钮语义） -->
+  <!-- 买好记账弹窗（双按钮语义） -->
   <view class="ck-mask" wx:if="{{checkPopup.show}}" catchtap="onCloseCheckPopup">
     <view class="ck-dialog" catchtap="noop">
-      <view class="ck-title">「{{cat}}」买齐了</view>
+      <view class="ck-title">「{{cat}}」买好了</view>
       <view class="ck-sub">花了多少？装修公司包的料不用填</view>
       <view class="ck-field">
         <text class="ck-yen">¥</text>
-        <input class="ck-input" type="digit" value="{{checkPopup.amount}}" focus="{{checkPopup.show}}" bindinput="onCheckAmountInput" placeholder="自己买的填实际花费" placeholder-class="ck-ph" />
+        <input class="ck-input" type="digit" value="{{checkPopup.amount}}" focus="{{checkPopup.show}}" bindinput="onCheckAmountInput" placeholder="自己买的填实际花费" placeholder-class="ck-ph" maxlength="12" />
       </view>
       <view class="ck-actions">
         <view class="ck-btn ghost" catchtap="onCloseCheckPopup">取消</view>
-        <view class="ck-btn main" catchtap="onConfirmCheck">{{checkPopup.amountNum > 0 ? '买齐了，记这笔 ¥' + checkPopup.amountNum : '买齐了，钱算在装修款里'}}</view>
+        <view class="ck-btn main" catchtap="onConfirmCheck">{{checkPopup.amountNum > 0 ? '买好了，记这笔' : '买好了，算在装修款'}}</view>
       </view>
     </view>
   </view>

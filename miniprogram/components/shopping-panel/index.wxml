@@ -9,7 +9,7 @@
   <!-- 互通提示 -->
   <view class="sync-tip">
     <text class="sync-tip-icon">💡</text>
-    <text>勾选<text class="hl">买齐</text>自动记一笔账（装修公司包的料可以不填金额）；点「要点」看怎么买不踩坑。</text>
+    <text>勾选<text class="hl">买好</text>自动记一笔账（装修公司包的料可以不填金额）；点「怎么买」看避坑要点。</text>
   </view>
 
   <!-- ===== 按装修阶段视图 ===== -->
@@ -32,11 +32,11 @@
               <view class="item-icon">{{cat.icon}}</view>
               <view class="item-info">
                 <view class="item-name">{{cat.name}}</view>
-                <view class="item-decided" wx:if="{{cat.decided}}">已定 {{cat.decided.name}} · ¥{{cat.decided.price}}</view>
+                <view class="item-decided" wx:if="{{cat.decided}}">看中 {{cat.decided.name}} · ¥{{cat.decided.price}}</view>
                 <view class="item-sub" wx:elif="{{cat.hasTips}}">有采购要点</view>
               </view>
-              <view class="act-tips" data-cat="{{cat.name}}" catchtap="onShowTips">要点</view>
-              <view class="act-cmp" data-cat="{{cat.name}}" data-from="stage" catchtap="onOpenDetail">比价 ›</view>
+              <view class="act-tips" data-cat="{{cat.name}}" catchtap="onShowTips">怎么买</view>
+              <view class="act-cmp" data-cat="{{cat.name}}" data-from="stage" catchtap="onOpenDetail">查看推荐 ›</view>
             </view>
 
             <!-- 展开商品推荐（比价详情入口的快捷预览，保留但轻量） -->
@@ -82,11 +82,11 @@
               <view class="item-icon">{{cat.icon}}</view>
               <view class="item-info">
                 <view class="item-name">{{cat.name}}</view>
-                <view class="item-decided" wx:if="{{cat.decided}}">已定 {{cat.decided.name}} · ¥{{cat.decided.price}}</view>
+                <view class="item-decided" wx:if="{{cat.decided}}">看中 {{cat.decided.name}} · ¥{{cat.decided.price}}</view>
                 <view class="item-sub" wx:elif="{{cat.hasTips}}">有采购要点</view>
               </view>
-              <view class="act-tips" data-cat="{{cat.name}}" catchtap="onShowTips">要点</view>
-              <view class="act-cmp" data-cat="{{cat.name}}" data-from="room" catchtap="onOpenDetail">比价 ›</view>
+              <view class="act-tips" data-cat="{{cat.name}}" catchtap="onShowTips">怎么买</view>
+              <view class="act-cmp" data-cat="{{cat.name}}" data-from="room" catchtap="onOpenDetail">查看推荐 ›</view>
             </view>
             <view class="goods-list" wx:if="{{expanded[cat.name]}}">
               <view class="goods-item" wx:for="{{cat.goods}}" wx:key="idx" wx:for-item="g">
@@ -131,18 +131,18 @@
     </view>
   </view>
 
-  <!-- 买齐记账弹窗（双按钮语义） -->
+  <!-- 买好记账弹窗（双按钮语义） -->
   <view class="ck-mask" wx:if="{{checkPopup.show}}" catchtap="onCloseCheckPopup">
     <view class="ck-dialog" catchtap="noop">
-      <view class="ck-title">「{{checkPopup.cat}}」买齐了</view>
+      <view class="ck-title">「{{checkPopup.cat}}」买好了</view>
       <view class="ck-sub">花了多少？装修公司包的料不用填</view>
       <view class="ck-field">
         <text class="ck-yen">¥</text>
-        <input class="ck-input" type="digit" value="{{checkPopup.amount}}" focus="{{checkPopup.show}}" bindinput="onAmountInput" placeholder="自己买的填实际花费" placeholder-class="ck-ph" />
+        <input class="ck-input" type="digit" value="{{checkPopup.amount}}" focus="{{checkPopup.show}}" bindinput="onAmountInput" placeholder="自己买的填实际花费" placeholder-class="ck-ph" maxlength="12" />
       </view>
       <view class="ck-actions">
         <view class="ck-btn ghost" catchtap="onCloseCheckPopup">取消</view>
-        <view class="ck-btn main" catchtap="onConfirmCheck">{{checkPopup.amountNum > 0 ? '买齐了，记这笔 ¥' + checkPopup.amountNum : '买齐了，钱算在装修款里'}}</view>
+        <view class="ck-btn main" catchtap="onConfirmCheck">{{checkPopup.amountNum > 0 ? '买好了，记这笔' : '买好了，算在装修款'}}</view>
       </view>
     </view>
   </view>
