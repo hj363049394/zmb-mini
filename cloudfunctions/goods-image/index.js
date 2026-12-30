@@ -13,10 +13,11 @@ var db = cloud.database();
 
 // ===== 京东联盟开放 API 配置（appkey/secretkey 来自 推广管理→网站/社交媒体管理 的审核通过媒体）=====
 var JD_CONFIG = {
-  appKey: 'FILL_APP_KEY',       // ← 网站管理/社交媒体管理里的 appkey
-  appSecret: 'FILL_APP_SECRET', // ← 对应的 secretkey
+  appKey: '35b1d88cf5cc9aca26065eb09a7c24f1',
+  appSecret: 'a7faf80ff2984dd2802185acfbf9e8bc',
   gateway: 'https://router.jd.com/api',
-  methods: ['jd.union.open.goods.search', 'jd.union.open.goods.query'],
+  // goods.search 在 router.jd.com 不存在（实测 code15），主用 goods.query（关键词商品查询，申请制）
+  methods: ['jd.union.open.goods.query', 'jd.union.open.goods.search'],
   apiVersion: '1.0'
 };
 
@@ -89,8 +90,10 @@ function _tokens(name) {
 // 解析响应：{best:{img,skuId,skuName,price}} 或 {error}
 // 挑最优：1) 必须有图 2) 优先自营(owner=g) 3) 名称词命中多 4) 价格差小
 function _parseSearch(resBody, refPrice, nameTokens) {
-  var root = resBody['jd_union_open_goods_search_responce'] ||
-             resBody['jd_union_open_goods_query_responce'];
+  var root = resBody['jd_union_open_goods_query_response'] ||
+             resBody['jd_union_open_goods_search_response'] ||
+             resBody['jd_union_open_goods_query_responce'] ||
+             resBody['jd_union_open_goods_search_responce'];
   if (!root || !root.queryResult) return { error: '网关无 queryResult' };
   var qr;
   try { qr = JSON.parse(root.queryResult); } catch (e) { return { error: 'queryResult 解析失败' }; }
