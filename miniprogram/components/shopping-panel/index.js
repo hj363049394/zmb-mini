@@ -3,6 +3,7 @@
 // 数据源：data/shoppingData.js（38类别/146商品/京东联盟推广位）
 // 待办互通：类别勾选 → 自动勾掉待办对应「购买材料」项；待办全勾 → 清单自动显示买齐
 var shoppingData = require('../../data/shoppingData.js');
+var tipsData = require('../../data/shoppingTips.js');
 var billUtil = require('../../utils/shopping-bill.js');
 var imgUtil = require('../../utils/shopping-images.js');
 
@@ -36,7 +37,9 @@ Component({
     stats: { categories: 0, goods: 0 },
     checkedCount: 0,
     expanded: {},  // 类别展开态（商品推荐列表）
-    checkPopup: { show: false, cat: '', amount: '', amountNum: 0 } // 买齐记账弹窗
+    checkPopup: { show: false, cat: '', amount: '', amountNum: 0 }, // 买齐记账弹窗
+    tipsPopup: { show: false, cat: '', icon: '', tip: null },       // 采购要点弹窗
+    customPopup: { show: false, stage: '', name: '' }               // 自定义采购项弹窗
   },
 
   lifetimes: {
@@ -51,13 +54,26 @@ Component({
       var subStatus = wx.getStorageSync(type + '_subStageStatus') || {};
       var checked = wx.getStorageSync('shopping_checked') || [];
       var decided = billUtil.getDecided();
+      var customs = this._customsByStage();
 
       this.setData({
-        stageGroups: this._buildStageGroups(subStatus, checked, decided),
+        stageGroups: this._buildStageGroups(subStatus, checked, decided, customs),
         roomGroups: this._buildRoomGroups(checked, decided),
         stats: shoppingData.getStats(),
         checkedCount: checked.length
       });
+    },
+
+    // 自定义采购项：{stage: [{name, checked}]}，存 shopping_custom
+    _customsByStage: function () {
+      var all = wx.getStorageSync('shopping_custom') || {};
+      var byStage = {};
+      var order = shoppingData.stageOrder;
+      for (var i = 0; i < order.length; i++) {
+        var list = all[order[i]] || [];
+        if (list.length) byStage[order[i]] = list;
+      }
+      return byStage;
     },
 
     // 商品图合并进构建数据（只读本地缓存；图在详情页访问时拉取）
@@ -80,7 +96,7 @@ Component({
       return doneCount > 0 ? 'done' : 'future';
     },
 
-    _buildStageGroups: function (subStatus, checked, decided) {
+    _buildStageGroups: function (subStatus, checked, decided, customs) {
       var that = this;
       var groups = [];
       var order = shoppingData.stageOrder;
@@ -98,6 +114,7 @@ Component({
             icon: shoppingData.getCatIcon(c.name),
             checked: checked.indexOf(c.name) !== -1,
             decided: decided[c.name] || null,
+            hasTips: tipsData.hasTips(c.name),
             goods: that._withImages(c.goods, c.name),
             firstGoods: c.goods[0] || null
           });
@@ -107,6 +124,7 @@ Component({
           stage: stage,
           status: that._stageStatus(stage, subStatus),
           rooms: rooms,
+          customs: customs[stage] || [],
           total: cats.reduce(function (s, c) { return s + c.goods.length; }, 0)
         });
       }
@@ -147,6 +165,146 @@ Component({
     // 维度切换
     onDimSwitch: function (e) {
       this.setData({ dim: e.currentTarget.dataset.dim });
+    },
+
+    // 类别展开/收起商品推荐
+    onToggleExpand: function (e) {
+      var cat = e.currentTarget.dataset.cat;
+      var expanded = this.data.expanded;
+      expanded[cat] = !expanded[cat];
+      this.setData({ expanded: expanded });
+    },
+
+    // ===== 采购要点弹窗 =====
+
+    onShowTips: function (e) {
+      var cat = e.currentTarget.dataset.cat;
+      var tip = tipsData.getTips(cat);
+      if (!tip) return;
+      this.setData({
+        tipsPopup: { show: true, cat: cat, icon: shoppingData.getCatIcon(cat), tip: tip }
+      });
+    },
+
+    onCloseTips: function () {
+      this.setData({ 'tipsPopup.show': false });
+    },
+
+    // ===== 自定义采购项 =====
+
+    onOpenCustom: function (e) {
+      this.setData({ customPopup: { show: true, stage: e.currentTarget.dataset.stage, name: '' } });
+    },
+
+    onCustomNameInput: function (e) {
+      this.setData({ 'customPopup.name': e.detail.value });
+    },
+
+    onCloseCustom: function () {
+      this.setData({ 'customPopup.show': false });
+    },
+
+    onConfirmCustom: function () {
+      var popup = this.data.customPopup;
+      var name = (popup.name || '').trim();
+      if (!name) {
+        wx.showToast({ title: '填一下物品名称', icon: 'none' });
+        return;
+      }
+      var all = wx.getStorageSync('shopping_custom') || {};
+      if (!all[popup.stage]) all[popup.stage] = [];
+      all[popup.stage].push({ name: name, checked: false, custom: true });
+      wx.setStorageSync('shopping_custom', all);
+      this.setData({ customPopup: { show: false, stage: '', name: '' } });
+      this._refresh();
+      wx.showToast({ title: '已添加', icon: 'success', duration: 800 });
+    },
+
+    // 自定义项勾选（只标记，不记账不联动待办）
+    onToggleCustom: function (e) {
+      var stage = e.currentTarget.dataset.stage;
+      var idx = Number(e.currentTarget.dataset.idx);
+      var all = wx.getStorageSync('shopping_custom') || {};
+      if (!all[stage] || !all[stage][idx]) return;
+      all[stage][idx].checked = !all[stage][idx].checked;
+      wx.setStorageSync('shopping_custom', all);
+      this._refresh();
+    },
+
+    // 自定义项删除（长按）
+    onRemoveCustom: function (e) {
+      var stage = e.currentTarget.dataset.stage;
+      var idx = Number(e.currentTarget.dataset.idx);
+      var all = wx.getStorageSync('shopping_custom') || {};
+      if (!all[stage] || !all[stage][idx]) return;
+      var that = this;
+      wx.showModal({
+        title: '删除采购项',
+        content: '确定删除「' + all[stage][idx].name + '」？',
+        confirmColor: '#DC2626',
+        success: function (res) {
+          if (res.confirm) {
+            all[stage].splice(idx, 1);
+            if (!all[stage].length) delete all[stage];
+            wx.setStorageSync('shopping_custom', all);
+            that._refresh();
+          }
+        }
+      });
+    },
+
+    // ===== 买齐勾选（双按钮语义）=====
+
+    // 类别勾选：未勾选 → 弹金额弹窗（主按钮按是否填金额切换语义）；已勾选 → 直接取消
+    onToggleChecked: function (e) {
+      var cat = e.currentTarget.dataset.cat;
+      if (billUtil.isChecked(cat)) {
+        billUtil.uncheckCategory(cat);
+        this._refresh();
+        this.triggerEvent('checkedchange', { checkedCount: (wx.getStorageSync('shopping_checked') || []).length });
+        wx.showToast({ title: '已取消买齐', icon: 'none', duration: 800 });
+        return;
+      }
+      var decided = billUtil.getDecidedOf(cat);
+      this.setData({
+        checkPopup: {
+          show: true,
+          cat: cat,
+          amount: decided && decided.price > 0 ? String(decided.price) : '',
+          amountNum: decided && decided.price > 0 ? decided.price : 0
+        }
+      });
+    },
+
+    // 弹窗：金额输入（type=digit）
+    onAmountInput: function (e) {
+      var num = Number(e.detail.value) || 0;
+      this.setData({ 'checkPopup.amount': e.detail.value, 'checkPopup.amountNum': num });
+    },
+
+    // 弹窗：关闭
+    onCloseCheckPopup: function () {
+      this.setData({ 'checkPopup.show': false });
+    },
+
+    // 阻止冒泡占位
+    noop: function () {},
+
+    // 弹窗：主按钮（填了金额→记账；没填→只标记）
+    onConfirmCheck: function () {
+      var popup = this.data.checkPopup;
+      if (!popup.cat) return;
+      var res = billUtil.checkCategory(popup.cat, popup.amountNum);
+      this.setData({ checkPopup: { show: false, cat: '', amount: '', amountNum: 0 } });
+      this._refresh();
+      this.triggerEvent('checkedchange', { checkedCount: (wx.getStorageSync('shopping_checked') || []).length });
+      if (res.billSaved) {
+        wx.showToast({ title: '已记账 ¥' + popup.amountNum, icon: 'none', duration: 1500 });
+      } else if (res.syncing) {
+        wx.showToast({ title: '已买齐·待办同步', icon: 'success', duration: 900 });
+      } else {
+        wx.showToast({ title: '已标记买齐', icon: 'success', duration: 900 });
+      }
     },
 
     // 类别展开/收起商品推荐

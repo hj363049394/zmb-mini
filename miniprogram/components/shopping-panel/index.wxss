@@ -106,6 +106,8 @@
   font-size: 24rpx; color: #fff;
   box-sizing: border-box;
 }
+/* === V3 清单行：勾选 + 图标 + 名称 + 要点/比价 === */
+.item-row { display: flex; align-items: center; gap: 16rpx; }
 .item-check.checked { background: #16a34a; border-color: #16a34a; }
 .item-icon {
   font-size: 34rpx;
@@ -117,6 +119,87 @@
   line-height: 1;
 }
 .item-info { flex: 1; min-width: 0; }
+.item-name { font-size: 27rpx; font-weight: 600; color: #1c1917; }
+.item-sub { font-size: 21rpx; color: #a8a29e; margin-top: 2rpx; }
+.item-decided { font-size: 21rpx; color: #B45309; font-weight: 600; margin-top: 2rpx; }
+.act-tips {
+  flex-shrink: 0;
+  font-size: 21rpx; font-weight: 600;
+  color: #C2410C;
+  border: 1rpx solid #FDBA74;
+  border-radius: 24rpx;
+  padding: 6rpx 20rpx;
+}
+.act-cmp {
+  flex-shrink: 0;
+  font-size: 21rpx;
+  color: #78716C;
+  padding: 6rpx 4rpx;
+}
+.act-del {
+  flex-shrink: 0;
+  font-size: 21rpx;
+  color: #a8a29e;
+  padding: 6rpx 12rpx;
+}
+.custom-item { display: flex; align-items: center; gap: 16rpx; padding: 14rpx 0; }
+.add-custom {
+  text-align: center;
+  font-size: 23rpx;
+  color: #A8A29E;
+  padding: 16rpx 0 6rpx;
+  font-weight: 500;
+}
+.item-card.done .item-name { color: #a8a29e; text-decoration: line-through; }
+
+/* === 采购要点半屏弹窗 === */
+.tips-sheet {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  max-height: 75vh;
+  background: #fff;
+  border-radius: 28rpx 28rpx 0 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 1000;
+}
+.tips-head {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 30rpx 30rpx 20rpx;
+  border-bottom: 1rpx solid #F2EEE8;
+}
+.tips-icon { font-size: 40rpx; line-height: 1; }
+.tips-head-info { flex: 1; min-width: 0; }
+.tips-title { font-size: 32rpx; font-weight: 700; color: #292524; }
+.tips-sub { font-size: 22rpx; color: #78716C; margin-top: 4rpx; }
+.tips-close {
+  width: 52rpx; height: 52rpx;
+  border-radius: 50%;
+  background: #F5F5F4;
+  color: #78716C;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26rpx;
+  flex-shrink: 0;
+}
+.tips-body { flex: 1; padding: 10rpx 30rpx 30rpx; box-sizing: border-box; max-height: 56vh; }
+.tips-sec { margin-top: 22rpx; }
+.tips-sec-title {
+  font-size: 24rpx; font-weight: 700; color: #57534E;
+  margin-bottom: 12rpx;
+}
+.tips-sec-title.warn { color: #B45309; }
+.tips-li { display: flex; align-items: flex-start; gap: 12rpx; padding: 7rpx 0; }
+.tips-dot {
+  width: 8rpx; height: 8rpx; border-radius: 50%;
+  background: #C2410C;
+  flex-shrink: 0;
+  margin-top: 14rpx;
+}
+.tips-dot.warn { background: #EFAA17; }
+.tips-text { flex: 1; font-size: 25rpx; color: #44403C; line-height: 1.6; }
 .item-name-row { display: flex; align-items: center; gap: 12rpx; }
 .item-name { font-size: 28rpx; font-weight: 600; color: #1c1917; }
 .item-count {
