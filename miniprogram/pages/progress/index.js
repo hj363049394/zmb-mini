@@ -461,6 +461,11 @@ Page({
     var shopStats = this._buildShopStats();
     // V1.18 AI 助手入口（类目过审后 config/assistant.js ENABLED 改 true）
     var assistantEnabled = require('../../config/assistant.js').ENABLED;
+    // V1.18.1 首次引导气泡：未使用过 AI 且展示不足 3 次时显示
+    var aiUsed = wx.getStorageSync('ai_fab_used') === true;
+    var aiTipCount = wx.getStorageSync('ai_fab_tip_count') || 0;
+    var showAiTip = assistantEnabled && !aiUsed && aiTipCount < 3;
+    if (showAiTip) wx.setStorageSync('ai_fab_tip_count', aiTipCount + 1);
 
     this.setData({
       decorationType: type,
@@ -483,7 +488,8 @@ Page({
       shopDoneCount: shopStats.done,
       shopTotalCount: shopStats.total,
       shopAllDone: shopStats.total > 0 && shopStats.done >= shopStats.total,
-      assistantEnabled: assistantEnabled
+      assistantEnabled: assistantEnabled,
+      showAiTip: showAiTip
     });
   },
 
@@ -529,7 +535,15 @@ Page({
 
   // V1.18 AI 助手入口
   goToAssistant: function () {
+    // 使用过即不再显示引导气泡和呼吸光圈
+    wx.setStorageSync('ai_fab_used', true);
+    if (this.data.showAiTip) this.setData({ showAiTip: false });
     wx.navigateTo({ url: '/pages/assistant/index' });
+  },
+
+  // V1.18.1 引导气泡点「知道了」：本次关闭，最多再示 3 次
+  onAiTipTap: function () {
+    this.setData({ showAiTip: false });
   },
 
   // V1.10 构建"计划中"进行中子阶段卡片
