@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>装明白 · AI装修助手 演示</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: #F9F7F4; overflow: hidden; }
+  body { width: 780px; height: 1688px; }
+  /* 手机画布 390x844，2x 渲染保证录屏文字清晰 */
+  #phone {
+    position: absolute; top: 0; left: 0;
+    width: 390px; height: 844px;
+    transform: scale(2); transform-origin: 0 0;
+    background: #F9F7F4;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    color: #292524;
+    overflow: hidden;
+  }
+  /* ===== 状态栏 ===== */
+  .statusbar {
+    position: absolute; top: 0; left: 0; right: 0; height: 44px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px 0 22px; font-size: 14px; font-weight: 600; color: #292524;
+  }
+  .statusbar .sicons { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+  /* ===== 导航栏（小程序样式 + 胶囊） ===== */
+  .navbar {
+    position: absolute; top: 44px; left: 0; right: 0; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    border-bottom: 0.5px solid rgba(237,232,226,.9); background: rgba(249,247,244,.95);
+  }
+  .nav-title { font-size: 16px; font-weight: 600; color: #292524; }
+  .capsule {
+    position: absolute; right: 10px; top: 7px;
+    width: 87px; height: 30px; border-radius: 15px;
+    border: 0.5px solid rgba(0,0,0,.12);
+    background: rgba(255,255,255,.85);
+    display: flex; align-items: center;
+  }
+  .capsule .cap-btn { flex: 1; display: flex; align-items: center; justify-content: center; height: 100%; }
+  .capsule .cap-btn:first-child { border-right: 0.5px solid rgba(0,0,0,.12); }
+  .cap-dots { display: flex; gap: 3px; }
+  .cap-dots i { width: 4px; height: 4px; border-radius: 50%; background: #292524; }
+  .cap-home { width: 11px; height: 11px; border: 1.5px solid #292524; border-radius: 3px; position: relative; }
+  .cap-home::after { content: ''; position: absolute; top: 2.5px; left: 2.5px; width: 3px; height: 3px; background: #292524; border-radius: 1px; }
+  /* ===== AI 生成标注（合规） ===== */
+  .ai-banner {
+    position: absolute; top: 92px; left: 12px; right: 12px;
+    background: #FFFBEB; border: 0.5px solid #FDE68A;
+    color: #92400E; font-size: 11px; line-height: 1.5;
+    padding: 6px 10px; border-radius: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .ai-banner .dot { width: 5px; height: 5px; border-radius: 50%; background: #F59E0B; flex-shrink: 0; }
+  /* ===== 聊天区 ===== */
+  .chat {
+    position: absolute; top: 126px; bottom: 76px; left: 0; right: 0;
+    overflow-y: auto; padding: 10px 14px 16px;
+    scroll-behavior: smooth;
+  }
+  .chat::-webkit-scrollbar { display: none; }
+  .ctx-pill {
+    margin: 2px auto 12px; width: fit-content;
+    background: #EDE8E2; color: #78716C; font-size: 11px;
+    padding: 4px 12px; border-radius: 10px;
+  }
+  .msg { display: flex; gap: 8px; margin-bottom: 14px; align-items: flex-start; }
+  .msg.user { flex-direction: row-reverse; }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .msg.ai .avatar { background: linear-gradient(135deg, #7C2D12, #C2410C); color: #fff; }
+  .msg.user .avatar { background: #EDE8E2; font-size: 15px; }
+  .bubble-wrap { max-width: 272px; display: flex; flex-direction: column; gap: 8px; }
+  .bubble {
+    padding: 10px 13px; border-radius: 14px; font-size: 14px; line-height: 1.6;
+    animation: pop .25s ease;
+  }
+  .msg.ai .bubble { background: #FFFDF9; border: 0.5px solid #EDE8E2; border-top-left-radius: 4px; color: #292524; }
+  .msg.user .bubble {
+    background: linear-gradient(135deg, #C2410C, #9A3412); color: #fff;
+    border-top-right-radius: 4px; box-shadow: 0 2px 8px rgba(194,65,12,.25);
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  /* 思考中 */
+  .thinking { display: flex; gap: 4px; padding: 12px 14px; }
+  .thinking i {
+    width: 6px; height: 6px; border-radius: 50%; background: #C2410C;
+    animation: blink 1s infinite;
+  }
+  .thinking i:nth-child(2) { animation-delay: .2s; }
+  .thinking i:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%,80%,100% { opacity: .25; } 40% { opacity: 1; } }
+  /* ===== 确认卡 ===== */
+  .card {
+    background: #FFFDF9; border: 1px solid #FED7AA; border-radius: 14px;
+    padding: 12px 14px; animation: pop .3s ease;
+    box-shadow: 0 4px 16px rgba(124,45,18,.08);
+  }
+  .card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .card-head .ic {
+    width: 30px; height: 30px; border-radius: 9px; background: #FFF7ED;
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+  }
+  .card-head .t { font-size: 14px; font-weight: 700; color: #7C2D12; }
+  .card-head .badge {
+    margin-left: auto; font-size: 11px; font-weight: 700; color: #059669;
+    background: #D1FAE5; padding: 2px 8px; border-radius: 9px; display: none;
+  }
+  .card.confirmed { border-color: #A7F3D0; }
+  .card.confirmed .badge { display: inline-block; }
+  .rows { display: flex; flex-direction: column; gap: 7px; padding-bottom: 10px; }
+  .row { display: flex; font-size: 13px; line-height: 1.5; }
+  .row .k { width: 64px; color: #A8A29E; flex-shrink: 0; }
+  .row .v { color: #292524; font-weight: 600; flex: 1; }
+  .row .v.money { color: #C2410C; font-size: 15px; font-weight: 800; }
+  .card-tip {
+    font-size: 11px; color: #A8A29E; background: #F9F7F4;
+    border-radius: 8px; padding: 6px 9px; margin-bottom: 10px; line-height: 1.5;
+  }
+  .actions { display: flex; gap: 9px; }
+  .btn {
+    flex: 1; height: 36px; border-radius: 10px; font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; border: none;
+  }
+  .btn-ghost { background: #F9F7F4; color: #78716C; border: 0.5px solid #EDE8E2; }
+  .btn-main {
+    background: linear-gradient(135deg, #C2410C, #9A3412); color: #fff;
+    box-shadow: 0 2px 8px rgba(194,65,12,.3);
+  }
+  .btn.pressing { transform: scale(.96); filter: brightness(.92); }
+  /* toast */
+  .toast {
+    position: absolute; top: 350px; left: 50%; transform: translateX(-50%) scale(.9);
+    background: rgba(5,150,105,.95); color: #fff; font-size: 13px; font-weight: 600;
+    padding: 9px 16px; border-radius: 12px; opacity: 0; transition: all .25s ease;
+    box-shadow: 0 6px 20px rgba(5,150,105,.4); white-space: nowrap; z-index: 30;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+  /* ===== 输入栏 ===== */
+  .inputbar {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 76px;
+    background: rgba(255,253,249,.98); border-top: 0.5px solid #EDE8E2;
+    display: flex; align-items: center; gap: 9px; padding: 0 12px 18px;
+  }
+  .mic-btn {
+    width: 38px; height: 38px; border-radius: 50%; border: none; flex-shrink: 0;
+    background: #FFF7ED; color: #C2410C; font-size: 17px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .mic-btn.active { background: #C2410C; color: #fff; }
+  .inputbox {
+    flex: 1; height: 38px; background: #F9F7F4; border: 0.5px solid #EDE8E2;
+    border-radius: 19px; display: flex; align-items: center; padding: 0 14px;
+    font-size: 14px; color: #292524; overflow: hidden; white-space: nowrap;
+  }
+  .inputbox .ph { color: #A8A29E; }
+  .caret {
+    display: inline-block; width: 2px; height: 16px; background: #C2410C;
+    margin-left: 1px; vertical-align: middle; animation: caret 1s steps(1) infinite;
+  }
+  @keyframes caret { 50% { opacity: 0; } }
+  .send-btn {
+    height: 38px; padding: 0 16px; border-radius: 19px; border: none; flex-shrink: 0;
+    background: linear-gradient(135deg, #C2410C, #9A3412); color: #fff;
+    font-size: 14px; font-weight: 700;
+  }
+  .send-btn.disabled { opacity: .45; }
+  /* ===== 语音浮层 ===== */
+  .voice-overlay {
+    position: absolute; inset: 0; background: rgba(41,37,36,.55);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity .25s ease; z-index: 40;
+  }
+  .voice-overlay.show { opacity: 1; }
+  .voice-panel {
+    width: 250px; height: 250px; border-radius: 24px; background: #FFFDF9;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+  }
+  .voice-panel .big-mic {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: linear-gradient(135deg, #C2410C, #9A3412); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 28px;
+    animation: pulse 1.2s ease infinite;
+  }
+  @keyframes pulse { 50% { transform: scale(1.08); box-shadow: 0 0 0 12px rgba(194,65,12,.15); } }
+  .waves { display: flex; align-items: center; gap: 4px; height: 30px; }
+  .waves i {
+    width: 4px; border-radius: 2px; background: #C2410C; height: 10px;
+    animation: wave 1s ease infinite;
+  }
+  .waves i:nth-child(1) { animation-delay: 0s; }
+  .waves i:nth-child(2) { animation-delay: .15s; }
+  .waves i:nth-child(3) { animation-delay: .3s; }
+  .waves i:nth-child(4) { animation-delay: .45s; }
+  .waves i:nth-child(5) { animation-delay: .6s; }
+  @keyframes wave { 50% { height: 26px; } }
+  .voice-hint { font-size: 14px; color: #78716C; font-weight: 600; }
+  /* home indicator */
+  .homebar {
+    position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
+    width: 130px; height: 5px; border-radius: 3px; background: rgba(41,37,36,.25); z-index: 50;
+  }
+</style>
+</head>
+<body>
+<div id="phone">
+  <div class="statusbar">
+    <span>9:41</span>
+    <span class="sicons">●●● ᯤ 🔋</span>
+  </div>
+  <div class="navbar">
+    <span class="nav-title">装明白 AI助手</span>
+    <div class="capsule">
+      <div class="cap-btn"><div class="cap-dots"><i></i><i></i><i></i></div></div>
+      <div class="cap-btn"><div class="cap-home"></div></div>
+    </div>
+  </div>
+  <div class="ai-banner"><span class="dot"></span>内容由 AI 生成，供参考 · 所有操作需你确认后生效</div>
+  <div class="chat" id="chat">
+    <div class="ctx-pill">装修第 3 天 · 水电瓦工进行中</div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <div class="inputbar">
+    <button class="mic-btn" id="micBtn">🎙️</button>
+    <div class="inputbox" id="inputbox"><span class="ph" id="ph">说出或输入，如：今天买沙发花了2500</span></div>
+    <button class="send-btn disabled" id="sendBtn">发送</button>
+  </div>
+  <div class="voice-overlay" id="voiceOverlay">
+    <div class="voice-panel">
+      <div class="big-mic">🎙️</div>
+      <div class="waves"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="voice-hint">正在聆听 · 松开识别文字</div>
+    </div>
+  </div>
+  <div class="homebar"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const chat = $('chat'), inputbox = $('inputbox'), ph = $('ph'), sendBtn = $('sendBtn'), toast = $('toast');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function scrollBottom() { chat.scrollTop = chat.scrollHeight; }
+
+function aiMsg(html) {
+  const m = document.createElement('div'); m.className = 'msg ai';
+  m.innerHTML = '<div class="avatar">🤖</div><div class="bubble-wrap"><div class="bubble">' + html + '</div></div>';
+  chat.appendChild(m); scrollBottom(); return m;
+}
+function userMsg(text) {
+  const m = document.createElement('div'); m.className = 'msg user';
+  m.innerHTML = '<div class="avatar">🏠</div><div class="bubble-wrap"><div class="bubble">' + text + '</div></div>';
+  chat.appendChild(m); scrollBottom(); return m;
+}
+function thinkingMsg() {
+  const m = document.createElement('div'); m.className = 'msg ai';
+  m.innerHTML = '<div class="avatar">🤖</div><div class="bubble-wrap"><div class="bubble"><div class="thinking"><i></i><i></i><i></i></div></div></div>';
+  chat.appendChild(m); scrollBottom(); return m;
+}
+function removeMsg(m) { m.remove(); }
+
+function confirmCard(cfg) {
+  const m = document.createElement('div'); m.className = 'msg ai';
+  m.innerHTML =
+    '<div class="avatar">🤖</div><div class="bubble-wrap">' +
+    '<div class="card" id="card">' +
+      '<div class="card-head"><div class="ic">' + cfg.icon + '</div><div class="t">' + cfg.title + '</div><span class="badge">已确认 ✓</span></div>' +
+      '<div class="rows">' + cfg.rows.map(r =>
+        '<div class="row"><div class="k">' + r.k + '</div><div class="v ' + (r.cls || '') + '">' + r.v + '</div></div>'
+      ).join('') + '</div>' +
+      '<div class="card-tip">' + cfg.tip + '</div>' +
+      '<div class="actions"><button class="btn btn-ghost">取消</button><button class="btn btn-main">' + cfg.confirmText + '</button></div>' +
+    '</div></div>';
+  chat.appendChild(m); scrollBottom(); return m;
+}
+
+async function confirmCardAction(cardMsg) {
+  const btn = cardMsg.querySelector('.btn-main');
+  btn.classList.add('pressing'); await sleep(280); btn.classList.remove('pressing');
+  await sleep(150);
+  const card = cardMsg.querySelector('.card');
+  card.classList.add('confirmed');
+  card.querySelector('.actions').remove();
+}
+
+async function showToast(text) {
+  toast.textContent = text; toast.classList.add('show');
+  await sleep(1700); toast.classList.remove('show');
+}
+
+async function typeText(text) {
+  ph.style.display = 'none';
+  const caret = document.createElement('span'); caret.className = 'caret'; inputbox.appendChild(caret);
+  for (const ch of text) {
+    caret.insertAdjacentText('beforebegin', ch);
+    await sleep(115);
+  }
+  sendBtn.classList.remove('disabled');
+  await sleep(400);
+}
+async function sendInput() {
+  const clone = inputbox.cloneNode(true);
+  const p = clone.querySelector('.ph'); if (p) p.remove();
+  const ct = clone.querySelector('.caret'); if (ct) ct.remove();
+  const text = clone.textContent.trim();
+  inputbox.innerHTML = ''; ph.style.display = '';
+  const c = document.createElement('span'); c.className = 'caret'; inputbox.appendChild(c);
+  sendBtn.classList.add('disabled');
+  userMsg(text);
+  return text;
+}
+function clearCaret() { inputbox.innerHTML = ''; ph.style.display = ''; }
+
+async function run() {
+  await sleep(800);
+  aiMsg('你好，我是装明白 AI 助手 🏠<br>记账、进度、待办，说一句话我来办。');
+  await sleep(900);
+
+  /* ===== 场景1：文字记账 ===== */
+  await typeText('今天买沙发花了2500');
+  await sendInput();
+  const t1 = thinkingMsg(); await sleep(1500); removeMsg(t1);
+  aiMsg('好的，这笔帮你记下，请确认：');
+  const c1 = confirmCard({
+    icon: '📝', title: '记账确认',
+    rows: [
+      { k: '物品', v: '沙发（客厅）' },
+      { k: '金额', v: '¥ 2,500.00', cls: 'money' },
+      { k: '归类', v: '软装 · 家具家电' },
+      { k: '日期', v: '今天 · 1月1日' }
+    ],
+    tip: '确认后记入账单，并同步软装清单「沙发」状态',
+    confirmText: '✓ 确认记账'
+  });
+  await sleep(2600);
+  await confirmCardAction(c1);
+  await showToast('✓ 已记入账单 ¥2,500');
+  await sleep(500);
+  aiMsg('已记入账单：沙发 ¥2,500（软装）✓<br>可以在「记账」页查看这笔支出。');
+  await sleep(1400);
+
+  /* ===== 场景2：进度更新 ===== */
+  await typeText('木工阶段今天完工了');
+  await sendInput();
+  const t2 = thinkingMsg(); await sleep(1500); removeMsg(t2);
+  aiMsg('帮你更新装修进度，请确认：');
+  const c2 = confirmCard({
+    icon: '🔨', title: '进度确认',
+    rows: [
+      { k: '操作', v: '将「木工」标记为已完成' },
+      { k: '位置', v: '水电瓦工 · 第4/8项' },
+      { k: '影响', v: '自动生成下一步准备待办' }
+    ],
+    tip: '确认后时间轴同步更新，可在进度页查看',
+    confirmText: '✓ 确认完成'
+  });
+  await sleep(2600);
+  await confirmCardAction(c2);
+  await showToast('✓ 木工阶段已完工');
+  await sleep(500);
+  aiMsg('已更新进度：木工完成 ✓<br>已生成 3 条下一步准备待办，记得按时采购材料。');
+  await sleep(1400);
+
+  /* ===== 场景3：语音添加待办 ===== */
+  const mic = $('micBtn');
+  mic.classList.add('active'); await sleep(200);
+  $('voiceOverlay').classList.add('show');
+  await sleep(2600);
+  $('voiceOverlay').classList.remove('show'); mic.classList.remove('active');
+  await sleep(300);
+  await typeText('明天上午去验收瓷砖');
+  await sleep(300);
+  await sendInput();
+  const t3 = thinkingMsg(); await sleep(1500); removeMsg(t3);
+  aiMsg('听清楚了，帮你添加待办，请确认：');
+  const c3 = confirmCard({
+    icon: '✅', title: '待办确认',
+    rows: [
+      { k: '内容', v: '明天上午去验收瓷砖' },
+      { k: '提醒', v: '明天 09:00' },
+      { k: '来源', v: '语音输入' }
+    ],
+    tip: '确认后加入待办清单，完成时自动同步进度',
+    confirmText: '✓ 添加待办'
+  });
+  await sleep(2600);
+  await confirmCardAction(c3);
+  await showToast('✓ 已添加待办');
+  await sleep(500);
+  aiMsg('已添加待办：明天上午去验收瓷砖 ✓');
+  await sleep(1200);
+  aiMsg('今天的三件事都办好了 🎉<br>任何 AI 操作都需你确认后生效，放心使用。');
+  clearCaret();
+}
+
+window.demo = { run };
+</script>
+</body>
+</html>
