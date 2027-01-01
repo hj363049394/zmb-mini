@@ -4,6 +4,6 @@
   "description": "AI装修助手意图解析（hy4-flash，成长计划额度）",
   "main": "index.js",
   "dependencies": {
-    "wx-server-sdk": "4.0.3-beta.2"
+    "wx-server-sdk": "4.0.3"
   }
 }
