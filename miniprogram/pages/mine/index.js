@@ -51,6 +51,7 @@ Page({
 
   onLoad: function () {
     this.loadLocalProfile();
+    this.setData({ assistantEnabled: require('../../config/assistant.js').ENABLED });
   },
 
   onShow: function () {
@@ -379,6 +380,10 @@ Page({
 
   onKnowledge: function () {
     wx.navigateTo({ url: "/pages/knowledge/index" });
+  },
+
+  onAssistant: function () {
+    wx.navigateTo({ url: "/pages/assistant/index" });
   },
 
   onFavorites: function () {

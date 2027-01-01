@@ -1,0 +1,63 @@
+<view class="page">
+  <!-- AI 生成合规标注 -->
+  <view class="ai-banner"><view class="dot"></view><text>内容由 AI 生成，供参考 · 所有操作需你确认后生效</text></view>
+
+  <scroll-view class="chat" scroll-y scroll-into-view="{{scrollInto}}" scroll-with-animation>
+    <view class="ctx-pill" wx:if="{{dayText}}">{{dayText}}</view>
+    <block wx:for="{{messages}}" wx:key="id">
+      <!-- AI 文字消息 -->
+      <view wx:if="{{item.role === 'ai' && item.kind === 'text'}}" class="msg" id="{{item.id}}">
+        <view class="avatar ai">🤖</view>
+        <view class="bubble-wrap">
+          <view class="bubble ai-bubble">
+            <view wx:if="{{item.thinking}}" class="thinking"><view class="t-dot"></view><view class="t-dot"></view><view class="t-dot"></view></view>
+            <text wx:else>{{item.text}}</text>
+          </view>
+        </view>
+      </view>
+      <!-- 用户消息 -->
+      <view wx:elif="{{item.role === 'user'}}" class="msg row-rev" id="{{item.id}}">
+        <view class="avatar user">🏠</view>
+        <view class="bubble-wrap">
+          <view class="bubble user-bubble"><text>{{item.text}}</text></view>
+        </view>
+      </view>
+      <!-- 确认卡 -->
+      <view wx:elif="{{item.kind === 'card'}}" class="msg" id="{{item.id}}">
+        <view class="avatar ai">🤖</view>
+        <view class="bubble-wrap wide">
+          <view class="card {{item.done && !item.cancelled ? 'confirmed' : ''}} {{item.cancelled ? 'cancelled' : ''}}">
+            <view class="card-head">
+              <view class="card-ic">{{item.card.icon}}</view>
+              <text class="card-title">{{item.card.title}}</text>
+              <text wx:if="{{item.done && !item.cancelled}}" class="card-badge">已确认 ✓</text>
+              <text wx:if="{{item.cancelled}}" class="card-badge gray">已取消</text>
+            </view>
+            <view class="rows">
+              <view class="row" wx:for="{{item.card.rows}}" wx:for-item="r" wx:key="k">
+                <text class="rk">{{r.k}}</text>
+                <text class="rv {{r.money ? 'money' : ''}}">{{r.v}}</text>
+              </view>
+            </view>
+            <view class="card-tip">{{item.card.tip}}</view>
+            <view class="actions" wx:if="{{!item.done}}">
+              <view class="btn ghost" data-id="{{item.id}}" catchtap="onCardCancel">取消</view>
+              <view class="btn main" data-id="{{item.id}}" catchtap="onCardConfirm">{{item.card.confirmText}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+    <view class="chat-endpad"></view>
+  </scroll-view>
+
+  <!-- 输入栏 -->
+  <view class="inputbar">
+    <view class="mic-btn {{recording ? 'active' : ''}} {{canVoice ? '' : 'off'}}" bindtap="onMicTap">
+      <text>{{recording ? '⏹' : '🎙️'}}</text>
+    </view>
+    <input class="inputbox" value="{{inputValue}}" placeholder="说出或输入，如：今天买沙发花了2500"
+           placeholder-class="ph" confirm-type="send" bindinput="onInputChange" bindconfirm="onSend" />
+    <view class="send-btn {{inputValue ? '' : 'disabled'}}" bindtap="onSend">发送</view>
+  </view>
+</view>

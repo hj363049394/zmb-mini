@@ -459,6 +459,8 @@ Page({
     var inProgressSubStages = this._buildInProgressSubStages(stages, subStageStatus);
     // V1.17 采购清单入口数据（有效勾选 = shopping_checked + 软装已完成映射）
     var shopStats = this._buildShopStats();
+    // V1.18 AI 助手入口（类目过审后 config/assistant.js ENABLED 改 true）
+    var assistantEnabled = require('../../config/assistant.js').ENABLED;
 
     this.setData({
       decorationType: type,
@@ -480,7 +482,8 @@ Page({
       planBarText: this._planBarText(inProgressSubStages),
       shopDoneCount: shopStats.done,
       shopTotalCount: shopStats.total,
-      shopAllDone: shopStats.total > 0 && shopStats.done >= shopStats.total
+      shopAllDone: shopStats.total > 0 && shopStats.done >= shopStats.total,
+      assistantEnabled: assistantEnabled
     });
   },
 
@@ -522,6 +525,11 @@ Page({
   goToShopping: function () {
     wx.setStorageSync('bookkeeping_view_mode', 'shopping');
     wx.switchTab({ url: '/pages/bookkeeping/index' });
+  },
+
+  // V1.18 AI 助手入口
+  goToAssistant: function () {
+    wx.navigateTo({ url: '/pages/assistant/index' });
   },
 
   // V1.10 构建"计划中"进行中子阶段卡片

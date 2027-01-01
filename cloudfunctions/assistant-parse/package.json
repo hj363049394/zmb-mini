@@ -1,0 +1,9 @@
+{
+  "name": "assistant-parse",
+  "version": "1.0.0",
+  "description": "AI装修助手意图解析（hy4-flash，成长计划额度）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "4.0.3-beta.2"
+  }
+}

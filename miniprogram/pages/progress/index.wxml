@@ -77,6 +77,18 @@
     </view>
   </view>
 
+  <!-- ========== AI 助手入口（V1.18：一句话完成记账/进度/待办） ========== -->
+  <view class="ai-entry" wx:if="{{assistantEnabled}}" bindtap="goToAssistant">
+    <view class="ai-entry-left">
+      <text class="ai-entry-icon">🤖</text>
+      <text class="ai-entry-title">AI 助手</text>
+    </view>
+    <view class="ai-entry-right">
+      <text class="ai-entry-hint">说话就能记账 · 改进度 · 加待办</text>
+      <text class="ai-entry-arrow">›</text>
+    </view>
+  </view>
+
   <!-- ========== V1.10 计划中：进行中子阶段（V1.17 压缩为单行状态条） ========== -->
   <view class="mini-section plan-section" wx:if="{{inProgressSubStages.length > 0}}">
     <view class="plan-statusbar" catchtap="onPlanBarTap">

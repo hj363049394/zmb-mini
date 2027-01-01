@@ -155,6 +155,13 @@
         </view>
         <text class="quick-label">我的吐槽</text>
       </view>
+      <view class="quick-item" wx:if="{{assistantEnabled}}" bindtap="onAssistant">
+        <view class="quick-icon-wrap orange">
+          <text class="quick-icon">🤖</text>
+        </view>
+        <text class="quick-label">AI 助手</text>
+        <text class="quick-badge gray">Beta</text>
+      </view>
     </view>
   </view>
 

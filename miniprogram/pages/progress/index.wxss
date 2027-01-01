@@ -1074,6 +1074,36 @@
 .shop-entry-hint { font-size: 11.5px; color: #B45309; }
 .shop-entry-arrow { font-size: 14px; color: #C2410C; font-weight: 700; }
 
+/* === V1.18 AI 助手入口条 === */
+.ai-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 12px;
+  padding: 10px 14px;
+  background: linear-gradient(135deg, #7C2D12, #C2410C);
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(124, 45, 18, 0.22);
+}
+.ai-entry-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ai-entry-icon { font-size: 17px; line-height: 1; }
+.ai-entry-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #FFF7ED;
+}
+.ai-entry-right {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.ai-entry-hint { font-size: 11px; color: rgba(255, 247, 237, 0.85); }
+.ai-entry-arrow { font-size: 14px; color: #FED7AA; font-weight: 700; }
+
 /* === V1.17 计划中单行状态条 === */
 .plan-statusbar {
   display: flex;
