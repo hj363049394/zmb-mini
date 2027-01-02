@@ -41,7 +41,15 @@ function buildSystemPrompt(ctx) {
     '',
     '金额规则：识别数字金额（2500、2千5、两千五百块 都转成数字 2500）；没有金额的买东西描述，amount 填 0 并把物品写清楚。',
     '日期规则：默认 today；用户明确说了日期（如"昨天""12月30日"）才转成 YYYY-MM-DD，转不出就 today。',
-    'stage 规则：根据物品常识归类（建材水电类→水电瓦工，家具家电窗帘→软装入住，瓷砖地板→主材安装，油漆涂料→木工油漆）；上下文有明确阶段就用它。'
+    'stage 规则：根据物品常识归类（建材水电类→水电瓦工，家具家电窗帘→软装入住，瓷砖地板→主材安装，油漆涂料→木工油漆）；上下文有明确阶段就用它。',
+    '',
+    '5. 查询（只读，不修改任何数据）：{"type":"query","q":"progress|today_cost|total_cost|stage_bill|todo","stage":"阶段名或空字符串"}',
+    '   例："帮我看下我现在的装修进度" → {"type":"query","q":"progress"}',
+    '   例："我今天花了多少钱" → {"type":"query","q":"today_cost"}',
+    '   例："装修到现在总共花了多少" → {"type":"query","q":"total_cost"}',
+    '   例："水电瓦工花了多少钱" → {"type":"query","q":"stage_bill","stage":"水电瓦工"}',
+    '   例："我还有哪些待办没做" → {"type":"query","q":"todo"}',
+    '   用户想「看/查/问」进度、花费、金额、待办时都用 query；用户报数字报花钱动作才是 record。'
   ].join('\n');
 }
 
@@ -147,8 +155,12 @@ exports.main = async (event, context) => {
       return { code: 1, reply: '这句话我还没学会怎么处理，换个说法试试，比如「今天买沙发花了2500」' };
     }
     // 严格白名单：类型不认识按 unknown 兜底
-    if (['record', 'progress', 'todo', 'unknown'].indexOf(intent.type) === -1) {
-      return { code: 0, intent: { type: 'unknown', reply: '这个操作我暂时不支持，目前能帮你：记账、完成施工阶段、添加待办。' } };
+    if (['record', 'progress', 'todo', 'query', 'unknown'].indexOf(intent.type) === -1) {
+      return { code: 0, intent: { type: 'unknown', reply: '这个操作我暂时不支持，目前能帮你：记账、完成施工阶段、添加待办、查进度查花费。' } };
+    }
+    // query 意图的查询类型二次校验：无效 q 转友好引导
+    if (intent.type === 'query' && ['progress', 'today_cost', 'total_cost', 'stage_bill', 'todo'].indexOf(intent.q || '') === -1) {
+      return { code: 0, intent: { type: 'unknown', reply: '这个我还不太会查。可以问我：装修进度、今天花了多少、总共花了多少、某阶段花了多少、待办情况。' } };
     }
     return { code: 0, intent: intent };
   } catch (e) {

@@ -25,7 +25,7 @@ Page({
 
   onLoad: function () {
     this._buildContext();
-    this._pushAiText('你好，我是装明白 AI 助手 🏠\n记账、进度、待办，说一句话我来办。');
+    this._pushAiText('你好，我是装明白 AI 助手 🏠\n说一句话就能记账、改进度、加待办，也可以随时问我「装修进度」「今天花了多少」。');
     this._initVoice();
   },
 
@@ -152,6 +152,11 @@ Page({
         that._updateMsg(thinkId, { thinking: false, text: intent.reply || '这个操作我暂时不支持。' });
         return;
       }
+      // 查询类：只读操作，不走确认卡，本地数据直接计算回复（金额/进度不经过模型，杜绝幻觉）
+      if (intent.type === 'query') {
+        that._updateMsg(thinkId, { thinking: false, text: that._runQuery(intent) });
+        return;
+      }
       that._updateMsg(thinkId, { thinking: false, text: that._leadText(intent) });
       that._pushCard(that._buildCard(intent));
     }).catch(function () {
@@ -165,6 +170,117 @@ Page({
     if (intent.type === 'progress') return '帮你更新装修进度，请确认：';
     if (intent.type === 'todo') return '帮你添加待办，请确认：';
     return '请确认：';
+  },
+
+  // ===== 查询类意图（只读）：数据本地计算，模型只负责识别意图 =====
+  _runQuery: function (intent) {
+    var q = intent.q || '';
+    if (q === 'progress') return this._queryProgress();
+    if (q === 'today_cost') return this._queryCost('today');
+    if (q === 'total_cost') return this._queryCost('all');
+    if (q === 'stage_bill') return this._queryCost('stage', intent.stage || '');
+    if (q === 'todo') return this._queryTodo();
+    return '这个我还不太会查，可以问我：装修进度、今天花了多少、总共花了多少、某阶段花了多少、待办情况。';
+  },
+
+  // 装修进度总览（口径与进度页一致：不含自定义子阶段）
+  _queryProgress: function () {
+    var type = wx.getStorageSync('decoration_type') || 'rough';
+    var prefix = type + '_';
+    var stages = stagesData.getStages(type, true);
+    var statusMap = wx.getStorageSync(prefix + 'subStageStatus') || {};
+    var total = 0, done = 0;
+    var inProgressNames = [];
+    var nextPending = '';
+    stages.forEach(function (stage) {
+      (stage.sub_stages || []).forEach(function (sub) {
+        if (sub.custom) return;
+        total += 1;
+        var st = statusMap[sub.id] || 'pending';
+        if (st === 'completed') done += 1;
+        else if (st === 'in_progress') {
+          if (inProgressNames.indexOf(stage.name + ' · ' + sub.name) === -1) inProgressNames.push(stage.name + ' · ' + sub.name);
+        } else if (st === 'pending' && !nextPending) {
+          nextPending = stage.name + ' · ' + sub.name;
+        }
+      });
+    });
+    var lines = [];
+    var startDate = wx.getStorageSync('progress_start_date');
+    if (startDate) {
+      var days = Math.max(1, Math.ceil((Date.now() - new Date(startDate).getTime()) / 86400000));
+      lines.push('🗓 装修第 ' + days + ' 天');
+    } else {
+      lines.push('🗓 还没设定开工日期（可在进度页设置）');
+    }
+    if (inProgressNames.length) {
+      lines.push('🔨 进行中：' + inProgressNames.slice(0, 3).join('、') + (inProgressNames.length > 3 ? ' 等 ' + inProgressNames.length + ' 项' : ''));
+    } else if (done === 0) {
+      lines.push('🔨 还没有开始施工的项目');
+    } else {
+      lines.push('🔨 当前没有施工中的项目');
+    }
+    var pct = total ? Math.round(done * 100 / total) : 0;
+    lines.push('📊 整体进度：' + done + '/' + total + ' 项已完成（' + pct + '%）');
+    if (nextPending) lines.push('⏭ 下一项：' + nextPending);
+    return lines.join('\n');
+  },
+
+  // 花费查询：mode = today | all | stage
+  _queryCost: function (mode, stageName) {
+    var type = wx.getStorageSync('decoration_type') || 'rough';
+    var records = wx.getStorageSync(type + '_bookkeepingRecords') || [];
+    var today = (this._ctx && this._ctx.today) || '';
+    var list;
+    if (mode === 'today') {
+      list = records.filter(function (r) { return r.date === today; });
+    } else if (mode === 'stage') {
+      list = records.filter(function (r) { return stageName && ((r.stage === stageName) || (r.stage || '').indexOf(stageName) !== -1); });
+    } else {
+      list = records;
+    }
+    if (!list.length) {
+      if (mode === 'today') return '💰 今天还没有记账支出。记一笔可以说「今天买水泥花了300」。';
+      if (mode === 'stage') return '💰「' + stageName + '」阶段还没有记账记录。';
+      return '💰 还没有任何记账记录。记一笔可以说「今天买沙发花了2500」。';
+    }
+    var sum = 0;
+    list.forEach(function (r) { sum += Number(r.amount) || 0; });
+    var lines = [];
+    if (mode === 'today') {
+      lines.push('💰 今天共支出 ' + this._fmtMoney(sum) + '，共 ' + list.length + ' 笔：');
+    } else if (mode === 'stage') {
+      lines.push('💰「' + stageName + '」阶段共支出 ' + this._fmtMoney(sum) + '，共 ' + list.length + ' 笔：');
+    } else {
+      lines.push('💰 装修至今总支出 ' + this._fmtMoney(sum) + '，共 ' + list.length + ' 笔');
+      if (list.length > 5) lines.push('（最近 5 笔如下，明细见「记账」页）');
+    }
+    list.slice(0, 5).forEach(function (r) {
+      var name = r.item || r.category || (r.note || '支出').replace(/（.*?）/g, '');
+      lines.push('· ' + name + '  ' + this._fmtMoney(Number(r.amount) || 0));
+    }.bind(this));
+    if (mode !== 'all' && list.length > 5) lines.push('…共 ' + list.length + ' 笔，明细见「记账」页');
+    return lines.join('\n');
+  },
+
+  // 待办概览
+  _queryTodo: function () {
+    var todos = todoStore.getLocalTodos() || [];
+    var pending = todos.filter(function (t) {
+      var st = t.status || 'pending';
+      return st !== 'done' && st !== 'completed';
+    });
+    if (!pending.length) {
+      var doneCount = todos.length;
+      return doneCount ? '📋 待办都清空啦（共完成 ' + doneCount + ' 项）。' : '📋 暂无待办。施工开始后会自动生成下一步准备待办。';
+    }
+    var lines = ['📋 有 ' + pending.length + ' 项待办未完成：'];
+    pending.slice(0, 5).forEach(function (t) {
+      var dl = t.deadline ? '（' + t.deadline + '）' : '';
+      lines.push('· ' + (t.title || '待办') + dl);
+    });
+    if (pending.length > 5) lines.push('…共 ' + pending.length + ' 项，明细见「待办」页');
+    return lines.join('\n');
   },
 
   _fmtMoney: function (n) {
