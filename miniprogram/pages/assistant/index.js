@@ -143,6 +143,7 @@ Page({
     }, { timeout: 30000 }).then(function (res) {
       that.setData({ sending: false });
       if (!res || res.code !== 0) {
+        if (res && res.debug) console.error('[assistant-parse debug]', res.debug); // 排查期：输出云函数错误摘要
         that._updateMsg(thinkId, { thinking: false, text: (res && res.reply) || 'AI 服务开小差了，稍后再试一次' });
         return;
       }

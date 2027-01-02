@@ -64,12 +64,18 @@ exports.main = async (event, context) => {
     if (!text) return { code: 1, reply: '请说点什么吧，比如「今天买沙发花了2500」' };
     var ctx = (event && event.context) || {};
 
+    // 分步打点：定位 AI 链路异常位置（排查期临时日志，定位后移除）
+    console.log('[step1] createNewInstance begin');
     // 成长计划额度：以本次调用用户身份发起（见使用指南「云函数」章节）
     const userCloud = cloud.createNewInstance({
       env: cloud.DYNAMIC_CURRENT_ENV,
       user: { event: event, context: context }
     });
-    const model = userCloud.ai().createModel('cloudbase');
+    console.log('[step2] ai() begin');
+    const ai = userCloud.ai();
+    console.log('[step3] createModel begin');
+    const model = ai.createModel('cloudbase');
+    console.log('[step4] generateText begin, model =', MODEL);
 
     const res = await model.generateText({
       model: MODEL,
@@ -78,6 +84,7 @@ exports.main = async (event, context) => {
         { role: 'user', content: text }
       ]
     });
+    console.log('[step5] generateText ok, raw =', String(res && (res.text || (res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content))).slice(0, 300));
 
     const raw = (res && res.text) ||
       (res && res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content) || '';
@@ -92,7 +99,13 @@ exports.main = async (event, context) => {
     }
     return { code: 0, intent: intent };
   } catch (e) {
-    console.error('assistant-parse error', e);
-    return { code: 2, reply: 'AI 服务开小差了，稍后再试一次' };
+    // 完整序列化错误（含服务端响应体），定位 AI 服务端拒绝原因
+    console.error('assistant-parse error:', JSON.stringify({
+      message: e && e.message,
+      errCode: e && (e.code || e.errCode),
+      data: e && e.response && e.response.data,
+      step: e && e._step
+    }));
+    return { code: 2, reply: 'AI 服务开小差了，稍后再试一次', debug: String((e && (e.message || e.errMsg || e.code)) || e).slice(0, 120) };
   }
 };
