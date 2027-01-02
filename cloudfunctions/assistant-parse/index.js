@@ -10,7 +10,39 @@
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV, timeout: 60000 });
 
-const MODEL = 'hy4-flash';
+// 成长计划可抵扣的生文模型（官方文档：不同模型资源池相互独立，429 限流时可切换）
+const MODELS = ['hy4-flash', 'hy4', 'deepseek-v4.1-flash'];
+
+function isRateLimitError(e) {
+  var body = '';
+  try { body = JSON.stringify(e && e.response && e.response.data) || ''; } catch (_) {}
+  var s = String((e && e.message) || '') + body;
+  return s.indexOf('429') !== -1 || s.indexOf('EXCEED_CONCURRENT') !== -1;
+}
+
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+// 429 并发限流处理（官方建议：重试 + 切换模型）：单模型退避重试 1 次，仍限流换下一个模型
+async function generateIntent(model, messages) {
+  var lastErr = null;
+  for (var i = 0; i < MODELS.length; i++) {
+    try {
+      return await model.generateText({ model: MODELS[i], messages: messages });
+    } catch (e) {
+      lastErr = e;
+      console.log('[retry] model ' + MODELS[i] + ' failed:', String(e && e.message));
+      if (!isRateLimitError(e)) throw e; // 非限流错误不重试，直接抛出
+      await sleep(1500);
+      try {
+        return await model.generateText({ model: MODELS[i], messages: messages });
+      } catch (e2) {
+        lastErr = e2;
+        console.log('[retry] model ' + MODELS[i] + ' retry failed:', String(e2 && e2.message), '切换下一个模型');
+      }
+    }
+  }
+  throw lastErr;
+}
 
 function buildSystemPrompt(ctx) {
   var subList = (ctx.substages || []).map(function (s) {
@@ -75,15 +107,12 @@ exports.main = async (event, context) => {
     const ai = userCloud.ai();
     console.log('[step3] createModel begin');
     const model = ai.createModel('cloudbase');
-    console.log('[step4] generateText begin, model =', MODEL);
+    console.log('[step4] generateText begin, models =', MODELS.join('/'));
 
-    const res = await model.generateText({
-      model: MODEL,
-      messages: [
-        { role: 'system', content: buildSystemPrompt(ctx) },
-        { role: 'user', content: text }
-      ]
-    });
+    const res = await generateIntent(model, [
+      { role: 'system', content: buildSystemPrompt(ctx) },
+      { role: 'user', content: text }
+    ]);
     console.log('[step5] generateText ok, raw =', String(res && (res.text || (res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content))).slice(0, 300));
 
     const raw = (res && res.text) ||
