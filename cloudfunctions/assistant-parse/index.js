@@ -1,48 +1,17 @@
 /**
- * AI装修助手 · 意图解析云函数
+ * AI装修助手 · 意图解析云函数（GLM 直调版）
  * 用户一句话（文字/语音转写）→ 大模型解析为结构化操作指令 → 前端确认卡 → 用户确认后执行
  *
- * 模型：hy4-flash（小程序成长计划 AI 资源包可抵扣额度）
- * 额度来源治理要求：必须以本次调用的用户身份发起（createNewInstance 传 user），
- *   否则按管理员身份调用，不消耗成长计划额度
- * SDK 要求：wx-server-sdk 4.0.3-beta.2+（见 docs.cloudbase.net/ai/ai-inspire-plan-guide）
+ * 直调智谱开放平台 OpenAI 兼容接口：Token 费用由智谱侧按量计费（Flash 系列免费），与云开发套餐/成长计划解耦
+ * API Key 从云函数环境变量 ZHIPU_API_KEY 读取（控制台 → 云函数 → assistant-parse → 配置 → 环境变量），不进代码库
+ * 零 npm 依赖（Node 原生 https）：部署选「上传并部署：所有文件」即可，无需云端安装依赖
  */
-const cloud = require('wx-server-sdk');
-cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV, timeout: 60000 });
+const https = require('https');
 
-// 成长计划可抵扣的生文模型（官方文档：不同模型资源池相互独立，429 限流时可切换）
-const MODELS = ['hy4-flash', 'hy4', 'deepseek-v4.1-flash'];
-
-function isRateLimitError(e) {
-  var body = '';
-  try { body = JSON.stringify(e && e.response && e.response.data) || ''; } catch (_) {}
-  var s = String((e && e.message) || '') + body;
-  return s.indexOf('429') !== -1 || s.indexOf('EXCEED_CONCURRENT') !== -1;
-}
-
-function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-
-// 429 并发限流处理（官方建议：重试 + 切换模型）：单模型退避重试 1 次，仍限流换下一个模型
-async function generateIntent(model, messages) {
-  var lastErr = null;
-  for (var i = 0; i < MODELS.length; i++) {
-    try {
-      return await model.generateText({ model: MODELS[i], messages: messages });
-    } catch (e) {
-      lastErr = e;
-      console.log('[retry] model ' + MODELS[i] + ' failed:', String(e && e.message));
-      if (!isRateLimitError(e)) throw e; // 非限流错误不重试，直接抛出
-      await sleep(1500);
-      try {
-        return await model.generateText({ model: MODELS[i], messages: messages });
-      } catch (e2) {
-        lastErr = e2;
-        console.log('[retry] model ' + MODELS[i] + ' retry failed:', String(e2 && e2.message), '切换下一个模型');
-      }
-    }
-  }
-  throw lastErr;
-}
+const API_HOST = 'open.bigmodel.cn';
+const API_PATH = '/api/paas/v4/chat/completions';
+// 智谱免费模型降级链：glm-4-flash 最稳定放首位（实测限流为瞬时随机，Flash 系列互为备份）
+const MODELS = ['glm-4-flash', 'glm-4.5-flash', 'glm-4.7-flash'];
 
 function buildSystemPrompt(ctx) {
   var subList = (ctx.substages || []).map(function (s) {
@@ -90,35 +59,90 @@ function extractJson(raw) {
   }
 }
 
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+// 调用智谱 chat/completions，统一返回 { status, body }（网络错误 status=0）
+function postChat(model, messages) {
+  var apiKey = process.env.ZHIPU_API_KEY;
+  if (!apiKey) return Promise.resolve({ status: 0, body: { error: { message: 'ZHIPU_API_KEY 未配置（云函数环境变量）' } } });
+  // thinking disabled：意图解析不需要思考模式，提速省 Token（glm-4-flash 忽略该参数，实测安全）
+  var payload = JSON.stringify({ model: model, messages: messages, temperature: 0.1, thinking: { type: 'disabled' } });
+  return new Promise(function (resolve) {
+    var req = https.request({
+      hostname: API_HOST,
+      path: API_PATH,
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + apiKey,
+        'Content-Length': Buffer.byteLength(payload)
+      },
+      timeout: 25000
+    }, function (res) {
+      var chunks = [];
+      res.on('data', function (c) { chunks.push(c); });
+      res.on('end', function () {
+        var raw = Buffer.concat(chunks).toString('utf8');
+        var body;
+        try { body = JSON.parse(raw); } catch (_) { body = { raw: raw.slice(0, 500) }; }
+        resolve({ status: res.statusCode, body: body });
+      });
+    });
+    req.on('timeout', function () { req.destroy(new Error('request timeout')); });
+    req.on('error', function (err) { resolve({ status: 0, body: { error: { message: err.message } } }); });
+    req.write(payload);
+    req.end();
+  });
+}
+
+// 可重试条件：限流或模型不可用。注意智谱限流返回 HTTP 200 + body.error.code 13xx（1301 繁忙/1302 并发/1305 访问量过大），不能只看状态码
+function isRetryable(res) {
+  if (res.status === 429) return true;
+  var err = res.body && res.body.error;
+  if (err && String(err.code || '').indexOf('13') === 0) return true;
+  if (res.status === 400 || res.status === 404) {
+    return JSON.stringify(res.body || {}).indexOf('model') !== -1;
+  }
+  return false;
+}
+
+function pickText(res) {
+  try { return res.body.choices[0].message.content || ''; } catch (_) { return ''; }
+}
+
+// 单模型退避重试 1 次，仍失败换下一个免费模型；全部失败抛出最后一次的 { status, body }
+async function generateIntent(messages) {
+  var last = null;
+  for (var i = 0; i < MODELS.length; i++) {
+    console.log('[ai] call', MODELS[i]);
+    var res = await postChat(MODELS[i], messages);
+    if (res.status === 200 && pickText(res)) return res;
+    last = res;
+    console.log('[ai] failed', MODELS[i], res.status, JSON.stringify(res.body).slice(0, 300));
+    if (!isRetryable(res)) break;
+    await sleep(1000);
+    res = await postChat(MODELS[i], messages);
+    if (res.status === 200 && pickText(res)) return res;
+    last = res;
+    console.log('[ai] retry failed', MODELS[i], res.status, '→ 切换下一个模型');
+  }
+  throw last;
+}
+
 exports.main = async (event, context) => {
   try {
     var text = String(event && event.text || '').trim();
     if (!text) return { code: 1, reply: '请说点什么吧，比如「今天买沙发花了2500」' };
     var ctx = (event && event.context) || {};
 
-    // 分步打点：定位 AI 链路异常位置（排查期临时日志，定位后移除）
-    console.log('[step1] createNewInstance begin');
-    // 成长计划额度：以本次调用用户身份发起（见使用指南「云函数」章节）
-    const userCloud = cloud.createNewInstance({
-      env: cloud.DYNAMIC_CURRENT_ENV,
-      user: { event: event, context: context }
-    });
-    console.log('[step2] ai() begin');
-    const ai = userCloud.ai();
-    console.log('[step3] createModel begin');
-    const model = ai.createModel('cloudbase');
-    console.log('[step4] generateText begin, models =', MODELS.join('/'));
-
-    const res = await generateIntent(model, [
+    var res = await generateIntent([
       { role: 'system', content: buildSystemPrompt(ctx) },
       { role: 'user', content: text }
     ]);
-    console.log('[step5] generateText ok, raw =', String(res && (res.text || (res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content))).slice(0, 300));
+    var raw = pickText(res);
+    console.log('[ai] ok, raw =', raw.slice(0, 300));
 
-    const raw = (res && res.text) ||
-      (res && res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content) || '';
-    const intent = extractJson(raw);
-
+    var intent = extractJson(raw);
     if (!intent || !intent.type) {
       return { code: 1, reply: '这句话我还没学会怎么处理，换个说法试试，比如「今天买沙发花了2500」' };
     }
@@ -128,36 +152,10 @@ exports.main = async (event, context) => {
     }
     return { code: 0, intent: intent };
   } catch (e) {
-    // 完整 dump 错误对象所有字段（含网关原始响应体），定位服务端拒绝原因
-    var dumped = dumpErr(e);
-    console.error('assistant-parse error:', JSON.stringify(dumped));
-
-    // 诊断：管理员身份直调一次（非允许来源，仅用于分辨"user身份链路问题" vs "环境无额度"）
-    try {
-      const adminModel = cloud.ai().createModel('cloudbase');
-      await adminModel.generateText({
-        model: MODELS[0],
-        messages: [{ role: 'user', content: '回复ok两个字母' }]
-      });
-      console.warn('[diag] ADMIN call SUCCEEDED — user身份链路异常（管理员通道可用），修复方向：user身份传递');
-      return { code: 2, reply: 'AI 服务开小差了，稍后再试一次', debug: 'DIAG_ADMIN_OK' };
-    } catch (e2) {
-      console.error('[diag] ADMIN call failed too:', JSON.stringify(dumpErr(e2)));
-      return { code: 2, reply: 'AI 服务开小差了，稍后再试一次', debug: 'DIAG_ALL_FAILED:' + String(dumped.code || '') };
-    }
+    var status = e && e.status;
+    var body = e && e.body;
+    console.error('assistant-parse error:', status, JSON.stringify(body || e).slice(0, 500));
+    var detail = (body && body.error && body.error.message) || (body && body.msg) || '';
+    return { code: 2, reply: 'AI 服务开小差了，稍后再试一次', debug: 'HTTP ' + status + (detail ? ' ' + String(detail).slice(0, 100) : '') };
   }
 };
-
-// 错误对象全字段 dump（TcbError 的原始响应体藏在自有属性里）
-function dumpErr(e) {
-  if (!e || typeof e !== 'object') return { raw: String(e) };
-  var out = { message: e && e.message, code: e && (e.code || e.errCode) };
-  Object.keys(e).forEach(function (k) {
-    try {
-      var v = e[k];
-      var s = (v && typeof v === 'object') ? JSON.stringify(v) : String(v);
-      if (s && s !== 'undefined' && s.length < 600) out['x_' + k] = s;
-    } catch (_) {}
-  });
-  return out;
-}
