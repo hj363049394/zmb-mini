@@ -128,13 +128,36 @@ exports.main = async (event, context) => {
     }
     return { code: 0, intent: intent };
   } catch (e) {
-    // 完整序列化错误（含服务端响应体），定位 AI 服务端拒绝原因
-    console.error('assistant-parse error:', JSON.stringify({
-      message: e && e.message,
-      errCode: e && (e.code || e.errCode),
-      data: e && e.response && e.response.data,
-      step: e && e._step
-    }));
-    return { code: 2, reply: 'AI 服务开小差了，稍后再试一次', debug: String((e && (e.message || e.errMsg || e.code)) || e).slice(0, 120) };
+    // 完整 dump 错误对象所有字段（含网关原始响应体），定位服务端拒绝原因
+    var dumped = dumpErr(e);
+    console.error('assistant-parse error:', JSON.stringify(dumped));
+
+    // 诊断：管理员身份直调一次（非允许来源，仅用于分辨"user身份链路问题" vs "环境无额度"）
+    try {
+      const adminModel = cloud.ai().createModel('cloudbase');
+      await adminModel.generateText({
+        model: MODELS[0],
+        messages: [{ role: 'user', content: '回复ok两个字母' }]
+      });
+      console.warn('[diag] ADMIN call SUCCEEDED — user身份链路异常（管理员通道可用），修复方向：user身份传递');
+      return { code: 2, reply: 'AI 服务开小差了，稍后再试一次', debug: 'DIAG_ADMIN_OK' };
+    } catch (e2) {
+      console.error('[diag] ADMIN call failed too:', JSON.stringify(dumpErr(e2)));
+      return { code: 2, reply: 'AI 服务开小差了，稍后再试一次', debug: 'DIAG_ALL_FAILED:' + String(dumped.code || '') };
+    }
   }
 };
+
+// 错误对象全字段 dump（TcbError 的原始响应体藏在自有属性里）
+function dumpErr(e) {
+  if (!e || typeof e !== 'object') return { raw: String(e) };
+  var out = { message: e && e.message, code: e && (e.code || e.errCode) };
+  Object.keys(e).forEach(function (k) {
+    try {
+      var v = e[k];
+      var s = (v && typeof v === 'object') ? JSON.stringify(v) : String(v);
+      if (s && s !== 'undefined' && s.length < 600) out['x_' + k] = s;
+    } catch (_) {}
+  });
+  return out;
+}
